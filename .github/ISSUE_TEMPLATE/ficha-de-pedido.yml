@@ -1,21 +1,17 @@
 name: Ficha de pedido
 description: Preencha para registrar um novo pedido de produção do Estúdio Tales.
 title: "Pedido: "
-assignees:
-  - talesjacob-gif
 body:
   - type: markdown
     attributes:
       value: |
-        Preencha todos os campos. Todo pedido deve ter um cessionário marcado. Nenhum trabalho começa em issue sem cessionário.
-  - type: dropdown
+        Preencha todos os campos. Não apague o @codex do texto e não marque ninguém como cessionário.
+  - type: input
     id: projeto
     attributes:
       label: Projeto de destino
-      description: Em qual projeto o trabalho vai ser feito?
-      options:
-        - experimento-1
-        - Projeto novo (dizer o nome no objetivo)
+      description: Escreva o nome do jogo. Ele vira o nome da pasta do jogo neste repositório.
+      placeholder: "Ex.: fagulha"
     validations:
       required: true
   - type: textarea
@@ -39,6 +35,6 @@ body:
     attributes:
       label: Referências e orientações necessárias
       description: O que precisa ser lido ou seguido antes de começar?
-      value: "Antes de produzir, ler e seguir o manual em estudio-tales/modelos, arquivo README.md."
+      value: "@codex Antes de produzir, ler e seguir o manual em estudio-tales/modelos, arquivo README.md."
     validations:
       required: true
