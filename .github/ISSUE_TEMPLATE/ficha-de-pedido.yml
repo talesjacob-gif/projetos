@@ -4,15 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Preencha todos os campos. Não apague o @codex do texto e não marque ninguém como cessionário.
-  - type: input
-    id: projeto
-    attributes:
-      label: Projeto de destino
-      description: Escreva o nome do jogo. Ele vira o nome da pasta do jogo neste repositório.
-      placeholder: "Ex.: fagulha"
-    validations:
-      required: true
+        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos. Não apague o @codex do texto e não marque ninguém como cessionário.
   - type: textarea
     id: objetivo
     attributes:
