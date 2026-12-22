@@ -4,7 +4,7 @@ Pedidos, autorizações e produção dos jogos do Estúdio Tales.
 Cada jogo é criado em uma pasta própria dentro deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
 
 Cada novo pedido de produção deve ser registrado em uma issue, contendo:
-- Projeto de destino: a pasta do jogo.
+- Título: o nome do jogo, que também é o nome da pasta dele.
 - Objetivo do pedido.
 - Entrega esperada.
 - Referências e orientações necessárias.
