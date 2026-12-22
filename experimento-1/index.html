@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Fagulha - Experimento 1</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app" aria-live="polite">
+    <header class="top">
+      <h1>Fagulha</h1>
+      <p class="subtitle">Segure o calor sem apagar.</p>
+    </header>
+
+    <section class="hud">
+      <div>
+        <span class="label">Pontos</span>
+        <strong id="score">0</strong>
+      </div>
+      <div>
+        <span class="label">Tempo</span>
+        <strong id="time">30</strong>
+      </div>
+      <div>
+        <span class="label">Brasa</span>
+        <strong id="heat">50</strong>
+      </div>
+    </section>
+
+    <section id="arena" class="arena" aria-label="Área do jogo">
+      <button id="spark" class="spark" type="button" aria-label="Aumentar brasa">Toque</button>
+      <p class="hint">Toque na fagulha para manter a brasa entre 15 e 90.</p>
+    </section>
+
+    <section id="overlay" class="overlay" role="dialog" aria-modal="true">
+      <div class="card">
+        <h2 id="title">Pronto para jogar?</h2>
+        <p id="message">Toque na fagulha para manter a brasa viva por 30 segundos.</p>
+        <button id="action" type="button">Iniciar</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="./game.js"></script>
+</body>
+</html>
