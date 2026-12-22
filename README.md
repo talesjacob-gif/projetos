@@ -9,7 +9,7 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Entrega esperada.
 - Referências e orientações necessárias.
 
-Todo pedido deve ter um cessionário marcado. Nenhum trabalho começa em issue sem cessionário.
+Todo pedido deve ter @codex escrito no texto. Não marcar ninguém como cessionário.
 
 A aprovação e o acompanhamento ficam registrados nos comentários da própria issue.
 
