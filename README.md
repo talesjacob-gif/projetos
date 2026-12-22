@@ -11,6 +11,8 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 
 Todo pedido deve ter @codex escrito no texto. Não marcar ninguém como cessionário.
 
+Cada jogo tem uma única issue, que é o histórico dele. Ajustes, resultados e aprovações entram como comentários nessa mesma issue.
+
 A aprovação e o acompanhamento ficam registrados nos comentários da própria issue.
 
-Sempre que o trabalho for concluído ou interrompido por qualquer motivo, o responsável deverá responder na issue, informando o resultado ou explicando o impedimento.
+Sempre que o trabalho for concluído ou interrompido por qualquer motivo, o Codex deverá responder na issue, informando o resultado ou explicando o impedimento.
