@@ -1,8 +1,10 @@
-# pedidos
-Caixa central de pedidos, autorizações e início da produção dos projetos do Estúdio Tales.
+# projetos
+Pedidos, autorizações e produção dos jogos do Estúdio Tales.
+
+Cada jogo é criado em uma pasta própria dentro deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
 
 Cada novo pedido de produção deve ser registrado em uma issue, contendo:
-- Projeto de destino.
+- Projeto de destino: a pasta do jogo.
 - Objetivo do pedido.
 - Entrega esperada.
 - Referências e orientações necessárias.
