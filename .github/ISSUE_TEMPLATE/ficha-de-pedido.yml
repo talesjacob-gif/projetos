@@ -1,6 +1,5 @@
 name: Ficha de pedido
 description: Preencha para registrar um novo pedido de produção do Estúdio Tales.
-title: "Pedido: "
 body:
   - type: markdown
     attributes:
