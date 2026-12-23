@@ -1,0 +1,173 @@
+
+name: Produzir com OpenAI
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: producao-api-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  produzir:
+    if: >-
+      github.actor == 'talesjacob-gif' &&
+      github.event.comment.body == 'APROVADO API' &&
+      github.event.issue.pull_request == null &&
+      github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Produzir jogo pela API
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python3 <<'PY'
+          import os, json, pathlib, re, subprocess
+          import urllib.request
+
+          issue = json.loads(
+              pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text()
+          )["issue"]
+
+          number = issue["number"]
+          name = issue["title"].strip()
+
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]{0,79}", name):
+              raise SystemExit("Nome de jogo inválido.")
+
+          target = pathlib.Path("jogos") / name
+          branch = f"openai/issue-{number}"
+
+          if target.exists():
+              raise SystemExit("Jogo já existente.")
+
+          existing = subprocess.check_output(
+              ["git", "ls-remote", "--heads", "origin", branch],
+              text=True
+          )
+
+          if existing.strip():
+              raise SystemExit("Produção já existente para esta issue.")
+
+          manual = pathlib.Path("modelos/MANUAL.md").read_text()
+
+          files = [
+              "index.html",
+              "manifest.webmanifest",
+              "sw.js",
+              "icon.svg",
+              "README.md"
+          ]
+
+          schema = {
+              "type": "object",
+              "properties": {
+                  file: {"type": "string"} for file in files
+              },
+              "required": files,
+              "additionalProperties": False
+          }
+
+          payload = {
+              "model": "gpt-6-sol",
+              "reasoning": {"effort": "high"},
+              "max_output_tokens": 24000,
+              "instructions": (
+                  "Produza um jogo original para iPhone. "
+                  "Siga o manual criativo do Estúdio. "
+                  "Priorize diversão, qualidade visual, áudio, "
+                  "controles por toque e dificuldade progressiva. "
+                  "Entregue um PWA completo, com HTML, CSS e JavaScript "
+                  "integrados ao index.html. "
+                  "Não inclua serviços pagos ou dependências externas. "
+                  "Não declare testes que não realizou."
+              ),
+              "input": json.dumps({
+                  "pedido": issue["body"],
+                  "nome": name,
+                  "manual": manual
+              }, ensure_ascii=False),
+              "text": {
+                  "format": {
+                      "type": "json_schema",
+                      "name": "jogo",
+                      "strict": True,
+                      "schema": schema
+                  }
+              }
+          }
+
+          request = urllib.request.Request(
+              "https://api.openai.com/v1/responses",
+              data=json.dumps(payload).encode(),
+              headers={
+                  "Authorization": "Bearer " + os.environ["OPENAI_API_KEY"],
+                  "Content-Type": "application/json"
+              }
+          )
+
+          with urllib.request.urlopen(request, timeout=900) as response:
+              result = json.load(response)
+
+          if result.get("status") != "completed":
+              raise SystemExit("Produção incompleta.")
+
+          output = "".join(
+              item["text"]
+              for message in result.get("output", [])
+              for item in message.get("content", [])
+              if item.get("type") == "output_text"
+          )
+
+          game = json.loads(output)
+
+          if set(game) != set(files) or not all(
+              game[file].strip() for file in files
+          ):
+              raise SystemExit("Arquivos incompletos.")
+
+          json.loads(game["manifest.webmanifest"])
+
+          target.mkdir(parents=True)
+
+          for file in files:
+              (target / file).write_text(game[file], encoding="utf-8")
+
+          print("Consumo da API:", result.get("usage", {}))
+          print("Arquivos de produção criados.")
+          PY
+
+      - name: Registrar entrega no GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "Estudio Tales"
+          git config user.email "actions@users.noreply.github.com"
+          gh auth setup-git
+
+          BRANCH="openai/issue-${ISSUE_NUMBER}"
+
+          git checkout -b "$BRANCH"
+          git add -- jogos/
+          git commit -m "Produzir jogo pela API OpenAI"
+          git push origin "$BRANCH"
+
+          gh pr create \
+            --draft \
+            --base "$BASE_BRANCH" \
+            --head "$BRANCH" \
+            --title "Producao OpenAI - Issue #${ISSUE_NUMBER}" \
+            --body "Closes #${ISSUE_NUMBER}. Versao preliminar. Requer verificacao de qualidade antes da publicacao."
