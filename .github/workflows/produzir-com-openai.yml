@@ -62,7 +62,12 @@ jobs:
           if existing.strip():
               raise SystemExit("Produção já existente para esta issue.")
 
-          manual = pathlib.Path("modelos/MANUAL.md").read_text()
+          modelos = {
+              str(p): p.read_text(encoding="utf-8")
+              for p in sorted(pathlib.Path("modelos").rglob("*"))
+              if p.is_file() and p.suffix.lower() in {".md", ".rst", ".txt"}
+          }
+          print("Arquivos de modelos enviados:", *modelos, sep="\n- ")
 
           files = [
               "index.html",
@@ -88,7 +93,8 @@ jobs:
               "max_output_tokens": 24000,
               "instructions": (
                   "Produza um jogo original para iPhone. "
-                  "Siga o manual criativo do Estúdio. "
+                  "Leia e siga todos os arquivos da pasta modelos do Estúdio, "
+                  "enviados em modelos, inclusive os critérios de qualidade. "
                   "Priorize diversão, qualidade visual, áudio, "
                   "controles por toque e dificuldade progressiva. "
                   "Entregue um PWA completo, com HTML, CSS e JavaScript "
@@ -100,9 +106,9 @@ jobs:
                   "se o pedido disser que é um teste."
               ),
               "input": json.dumps({
+                  "modelos": modelos,
                   "pedido": issue["body"],
-                  "nome": name,
-                  "manual": manual
+                  "nome": name
               }, ensure_ascii=False),
               "text": {
                   "format": {
