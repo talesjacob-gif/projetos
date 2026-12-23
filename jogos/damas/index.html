@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#104a75">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Damas">
+  <meta name="description" content="Jogo de damas para celular com toque, capturas, promocao e fim de partida.">
+  <title>Jogo de damas</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hud">
+      <p class="pill">Turno: <span id="turno">Vermelhas</span></p>
+      <p class="pill">Vermelhas: <span id="pecas-vermelhas">12</span></p>
+      <p class="pill">Pretas: <span id="pecas-pretas">12</span></p>
+      <p class="pill">Sem captura/promocao: <span id="contador-empate">0</span>/40</p>
+    </header>
+
+    <section id="start-screen" class="overlay visible" aria-live="polite">
+      <div class="card">
+        <h1>Jogo de damas</h1>
+        <p>Toque em uma peca para selecionar e toque em uma casa destacada para mover.</p>
+        <p>Captura e obrigatoria quando disponivel.</p>
+        <button id="start-btn" class="btn">Comecar</button>
+      </div>
+    </section>
+
+    <section id="end-screen" class="overlay" aria-live="polite">
+      <div class="card">
+        <h2 id="end-title">Fim de partida</h2>
+        <p id="end-message"></p>
+        <button id="restart-btn" class="btn">Jogar novamente</button>
+      </div>
+    </section>
+
+    <section class="board-wrap">
+      <div id="status" class="status" aria-live="polite"></div>
+      <div id="board" class="board" role="grid" aria-label="Tabuleiro de damas"></div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
