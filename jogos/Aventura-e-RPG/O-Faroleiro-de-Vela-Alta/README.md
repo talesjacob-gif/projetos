@@ -1,5 +1,9 @@
 # O Faroleiro de Vela Alta
 
+**[Jogar](https://talesjacob-gif.github.io/projetos/jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta/)**
+
+**[Pedir ajuste](https://github.com/talesjacob-gif/projetos/issues/43)**
+
 Aventura narrativa instalável para iPhone. Em três noites, visite o porto, a vila e o farol, converse com Lia e Davi, examine a pista de cada noite e escolha um rumo para a ilha. Depois, leia a placa dos baús, use V e M como anotações opcionais, selecione **um** baú e confirme. Um erro piora a tempestade e custa óleo, mas não bloqueia o fim. Suas escolhas determinam qual dos dois finais acontece. O tempo pretendido é de 10 a 15 minutos; **não foi medido**.
 
 ## Arquivos da entrega
