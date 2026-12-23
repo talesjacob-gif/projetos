@@ -9,7 +9,7 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Entrega esperada.
 - Referências e orientações necessárias.
 
-**Marque só o Tales (@talesjacob-gif) como cessionário. Nunca marque o Codex: só o Tales faz isso.**
+**Marque os três como cessionários: Tales (@talesjacob-gif), Codex e Copilot. Comece o pedido com a frase: "Este pedido é direcionado ao @codex."**
 
 Antes de pedir e de produzir, ler e seguir todos os arquivos da pasta modelos deste repositório.
 
