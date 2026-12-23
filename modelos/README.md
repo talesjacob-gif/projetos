@@ -1,6 +1,6 @@
 # O que ler antes de produzir
 
-Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o resto.
+Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o resto. A produção pela API usa esta mesma tabela para escolher os arquivos.
 
 | Quando | Ler |
 | --- | --- |

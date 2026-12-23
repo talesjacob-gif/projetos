@@ -16,10 +16,12 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 
 Como a produção acontece:
 
-1. O Tales comenta `@claude` ou `@codex` na issue, com o que quer. O Claude só atende a conta dele. Quando o Tales pedir na conversa para começar, o Claude pode fazer esse comentário por ele, uma vez para cada pedido ou ajuste.
-2. Quem foi chamado produz o jogo numa cópia separada e abre o pull request com `Closes #número`. No caso do Claude, a automação abre.
-3. O GitHub abre o Godot, gera o jogo e comenta na issue o link para jogar.
-4. O Tales joga. Se gostar, faz o merge, que publica. Se quiser ajuste, comenta de novo.
+1. Alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
+2. O Claude faz o jogo numa cópia separada.
+3. O GitHub passa o jogo pelo Godot, abre o pull request e comenta na issue o link para jogar.
+4. O Tales joga. Se gostar, faz o merge, que publica. Se quiser ajuste, comenta o que mudar e marca `@claude` de novo.
+
+O Codex ainda não está ligado às issues. Enquanto isso, `@codex` não começa nada sozinho.
 
 Antes de pedir e de produzir, ler o [modelos/README.md](modelos/README.md) e ler e seguir os arquivos que ele indica para o jogo.
 

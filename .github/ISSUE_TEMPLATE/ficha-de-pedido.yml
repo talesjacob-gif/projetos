@@ -12,7 +12,7 @@ body:
 
         **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-        **Para começar, o Tales comenta `@claude` ou `@codex` na issue. O link para jogar chega na mesma issue.**
+        **Para começar, marque `@claude` na issue, quando o Tales pedir. O link para jogar chega na mesma issue.**
   - type: dropdown
     id: categoria
     attributes:

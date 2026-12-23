@@ -6,7 +6,7 @@ Vale para todo jogo do Estúdio feito no Godot, para que qualquer IA trabalhe do
 
 - **Godot 4.8**, com GDScript. Não usar C#, que não exporta para navegador.
 - Não usar código do Godot 3. Na dúvida, consultar a [documentação oficial](https://docs.godotengine.org/en/stable/) da versão 4.8.
-- Trocar de versão é decisão do Tales. Muda aqui e em `.github/actions/godot/action.yml`, juntos.
+- Trocar de versão é decisão do Tales. Muda aqui e em `.github/workflows/claude.yml`, juntos.
 
 ## 2. Pastas
 
@@ -47,12 +47,12 @@ Em jogo pequeno, os arquivos ficam direto em `godot/`. Quando crescer, separar e
 
 ## 6. Como produzir
 
-1. O pedido começa quando o Tales comenta `@claude` ou `@codex` na issue do jogo.
-2. Quem foi chamado trabalha em uma cópia separada e muda só a pasta do jogo.
-3. O pull request é aberto com `Closes #número`: pela automação, quando é o Claude, ou pelo Codex. A automação do Godot gera o jogo e comenta o link na issue.
+1. O pedido começa quando alguém da equipe marca `@claude` na issue do jogo.
+2. O Claude trabalha em uma cópia separada e muda só a pasta do jogo.
+3. A automação passa o jogo pelo Godot, abre o pull request com `Closes #número` e comenta o link na issue.
 4. O Tales joga e faz o merge, que publica, ou pede ajuste na mesma issue.
 
-Quem produzir de outro jeito, como numa conversa com o Claude, abre o próprio pull request com `Closes #número`. O resto acontece igual.
+Quem produzir de outro jeito, como o Codex ou uma conversa com o Claude, exporta o jogo pelo Godot, guarda os arquivos `index` na pasta do jogo e abre o próprio pull request com `Closes #número`.
 
 ## 7. Antes de entregar
 
