@@ -1,0 +1,1 @@
+{"name":"Farol de Ecos","short_name":"Ecos","description":"Guie barcos pelo nevoeiro com luz e ritmo.","lang":"pt-BR","start_url":"./index.html","scope":"./","display":"standalone","orientation":"portrait","background_color":"#071624","theme_color":"#071624","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
