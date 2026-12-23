@@ -1,0 +1,139 @@
+:root {
+  --bg-1: #030712;
+  --bg-2: #101b3a;
+  --ink: #e6efff;
+  --accent: #ffe66d;
+  --accent-2: #7ef8c5;
+  --danger: #ff6f91;
+  --panel: rgba(15, 23, 42, 0.72);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: radial-gradient(circle at 20% 20%, #142653, var(--bg-1) 60%),
+    linear-gradient(150deg, var(--bg-2), var(--bg-1));
+  color: var(--ink);
+  font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  padding: max(env(safe-area-inset-top), 12px) 10px max(env(safe-area-inset-bottom), 12px);
+}
+
+.app {
+  width: min(96vw, 430px);
+}
+
+.top {
+  text-align: center;
+}
+
+h1 {
+  margin: 6px 0 0;
+  font-size: clamp(1.45rem, 3.8vw, 1.8rem);
+  letter-spacing: 0.02em;
+}
+
+.subtitle {
+  margin: 6px 0 12px;
+  opacity: 0.86;
+  font-size: 0.95rem;
+}
+
+.hud {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.pill {
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+}
+
+.stage-wrap {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: linear-gradient(180deg, #040810, #0b1329 42%, #111f3d 100%);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 12px;
+  padding: 18px;
+  text-align: center;
+  background: rgba(2, 6, 23, 0.74);
+}
+
+.overlay h2 {
+  margin: 0;
+}
+
+.overlay p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.overlay button,
+.controls button {
+  font: inherit;
+  border: none;
+  border-radius: 12px;
+  color: #091224;
+  background: linear-gradient(120deg, var(--accent), #ffd15a);
+  padding: 12px 16px;
+  font-weight: 700;
+}
+
+.overlay button:active,
+.controls button:active {
+  transform: scale(0.98);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.controls button {
+  background: linear-gradient(120deg, var(--accent-2), #5be3ff);
+  color: #06202b;
+  padding: 14px 0;
+  touch-action: manipulation;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 380px) {
+  .pill {
+    font-size: 0.85rem;
+  }
+}
