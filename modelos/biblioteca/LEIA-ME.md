@@ -1,6 +1,6 @@
 # Biblioteca de produção — Estúdio Tales
 
-Edição inicial • 23/12/2026. Complementa o [manual criativo](../MANUAL.md) e o [guia Apple](../APPLE-DEVELOPER.md). O objetivo é aprofundar o conhecimento de produção, não substituir trabalho criativo nem criar aprovações extras. A biblioteca é de estudo profissional e não determina um motor único.
+Edição inicial • 23/12/2026. Complementa o [manual criativo](../MANUAL.md) e o [guia Apple](../APPLE-DEVELOPER.md). O objetivo é aprofundar o conhecimento de produção, não substituir trabalho criativo nem criar aprovações extras. A biblioteca é de estudo profissional. O motor dos jogos novos é o Godot, conforme o [guia do Godot](../GODOT.md).
 
 ## Como consultar (obrigatório para a produção)
 1. Ler o manual e este índice antes de desenvolver. Identificar o tipo de jogo, dispositivo e as dúvidas de design e engenharia.

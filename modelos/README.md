@@ -1,6 +1,6 @@
 # O que ler antes de produzir
 
-Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o resto. A produção pela API usa esta mesma tabela para escolher os arquivos.
+Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o resto.
 
 | Quando | Ler |
 | --- | --- |
@@ -13,7 +13,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | Casual e Simulação | [Criação e diversão](biblioteca/01-criacao-e-diversao.md), [Narrativa e arte](biblioteca/02-narrativa-e-arte.md), [Controles](biblioteca/03-jogabilidade-e-controles.md), [Áudio e animação](biblioteca/04-audio-animacao-e-efeitos.md), [Programação](biblioteca/05-programacao-e-desempenho.md) |
 | Testes | [Criação e diversão](biblioteca/01-criacao-e-diversao.md), [Narrativa e arte](biblioteca/02-narrativa-e-arte.md), [Controles](biblioteca/03-jogabilidade-e-controles.md), [Áudio e animação](biblioteca/04-audio-animacao-e-efeitos.md), [Programação](biblioteca/05-programacao-e-desempenho.md) |
 | História com escolhas | [Narrativa e arte](biblioteca/02-narrativa-e-arte.md), [Guia do ink](biblioteca/fontes/ink/WritingWithInk.md) |
-| Feito no Godot | [Guia do Godot](GODOT.md), [Cenas](biblioteca/fontes/godot/scene_organization.rst), [Entradas](biblioteca/fontes/godot/input_examples.rst), [Áudio](biblioteca/fontes/godot/audio_buses.rst), [Desempenho](biblioteca/fontes/godot/general_optimization.rst) |
+| Feito no Godot (todo jogo novo) | [Guia do Godot](GODOT.md), [Cenas](biblioteca/fontes/godot/scene_organization.rst), [Entradas](biblioteca/fontes/godot/input_examples.rst), [Áudio](biblioteca/fontes/godot/audio_buses.rst), [Desempenho](biblioteca/fontes/godot/general_optimization.rst) |
 | Publicar em loja | [Publicação](biblioteca/06-publicacao-e-comercializacao.md) |
 
-A categoria e a história com escolhas são respondidas na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Godot e publicação em loja só valem quando o pedido falar deles.
+A categoria e a história com escolhas são respondidas na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Os jogos antigos, feitos em HTML, continuam em HTML quando receberem ajuste. Publicação em loja só vale quando o pedido falar dela.

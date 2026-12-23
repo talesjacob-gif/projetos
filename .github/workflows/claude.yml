@@ -1,0 +1,96 @@
+name: Claude
+
+# Quando o Tales escreve a marcação do Claude numa issue, o Claude produz o
+# jogo numa cópia separada. Depois esta automação abre o pull request e chama
+# a do Godot, que gera o jogo e comenta o link na issue.
+# Usa a assinatura do Claude (segredo CLAUDE_CODE_OAUTH_TOKEN), não a API.
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: claude-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  produzir:
+    # O repositório é público: só a conta do dono aciona.
+    if: >-
+      github.actor == github.repository_owner &&
+      contains(github.event.comment.body || github.event.issue.body, '@claude')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      REPO: ${{ github.repository }}
+      DONO: ${{ github.repository_owner }}
+      ISSUE: ${{ github.event.issue.number }}
+      TITULO: ${{ github.event.issue.title }}
+      PADRAO: ${{ github.event.repository.default_branch }}
+      REGISTRO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Conferir a chave da assinatura
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHAVE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          [ -z "$CHAVE" ] || exit 0
+          gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+            -f body="@$DONO ❌ **O Claude ainda não pode trabalhar aqui.** Falta guardar a chave da assinatura nos segredos do repositório, com o nome \`CLAUDE_CODE_OAUTH_TOKEN\`."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/godot
+
+      - name: Claude produz
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: |
+            --model opus
+            --allowedTools "Bash(godot:*)"
+            --append-system-prompt "Antes de tudo, leia AGENTS.md e modelos/README.md e siga os arquivos que ele indica, inclusive modelos/GODOT.md. Faça só o que a issue e o último comentário do dono pedem, na ordem de trabalho escrita na issue. Mude apenas a pasta do jogo, e nunca a pasta .github. O comando godot (4.8) já está instalado: importe, exporte e teste o jogo antes de terminar, sem guardar os arquivos index gerados. Não abra pull request nem faça merge: a automação abre o pull request, gera o jogo e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
+
+      - name: Abrir o pull request e gerar o jogo
+        if: steps.claude.outputs.branch_name != '' && !github.event.issue.pull_request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RAMO: ${{ steps.claude.outputs.branch_name }}
+        run: |
+          set -euo pipefail
+          git ls-remote --exit-code --heads origin "refs/heads/$RAMO" >/dev/null || { echo "O Claude só respondeu, sem mudar arquivos."; exit 0; }
+          git fetch -q origin "+refs/heads/$PADRAO:refs/remotes/origin/$PADRAO" "+refs/heads/$RAMO:refs/remotes/origin/$RAMO"
+          git diff --name-only "origin/$PADRAO...origin/$RAMO" > "$RUNNER_TEMP/mudou.txt"
+          [ -s "$RUNNER_TEMP/mudou.txt" ] || { echo "Nada mudou."; exit 0; }
+          numero=$(gh pr list --repo "$REPO" --head "$RAMO" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$numero" ]; then
+            link=$(gh pr create --repo "$REPO" --base "$PADRAO" --head "$RAMO" --title "$TITULO" \
+              --body "Closes #$ISSUE"$'\n\n'"Produzido pelo Claude a pedido do Tales. O merge publica o jogo.")
+            numero=${link##*/}
+          fi
+          if grep -qE '^jogos/[^/]+/[^/]+/godot/' "$RUNNER_TEMP/mudou.txt"; then
+            gh workflow run gerar-jogo-godot.yml --repo "$REPO" --ref "$PADRAO" -f pr="$numero"
+          else
+            gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+              -f body="@$DONO ✅ **Pronto para conferir:** https://github.com/$REPO/pull/$numero"
+          fi
+
+      - name: Avisar se deu erro
+        if: failure() && steps.claude.conclusion != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+            -f body="@$DONO ❌ **O trabalho parou com erro.** Nada foi publicado. Pode ser o limite da assinatura do Claude ou a chave vencida. Detalhes: $REGISTRO"
