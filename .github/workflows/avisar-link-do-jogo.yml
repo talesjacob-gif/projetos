@@ -1,0 +1,52 @@
+name: Avisar o link do jogo
+
+# Quando um jogo entra ou muda na versão principal, espera o site publicar
+# e comenta o link na issue do jogo (a issue que tem o mesmo nome da pasta).
+on:
+  push:
+    branches: [main]
+    paths: ["jogos/*/**"]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      DONO: ${{ github.repository_owner }}
+      NOME: ${{ github.event.repository.name }}
+      ANTES: ${{ github.event.before }}
+      DEPOIS: ${{ github.sha }}
+    steps:
+      - name: Comentar o link na issue
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/compare/$ANTES...$DEPOIS" --jq '.files[].filename' \
+            | awk -F/ '$1=="jogos" && NF>2 {print $2}' | sort -u > jogos.txt
+          while IFS= read -r jogo; do
+            pasta=$(jq -rn --arg j "$jogo" '$j|@uri')
+            gh api "repos/$REPO/contents/jogos/$pasta/index.html?ref=$DEPOIS" >/dev/null 2>&1 || { echo "$jogo: sem index.html"; continue; }
+            issue=$(gh api --paginate "repos/$REPO/issues?state=all&per_page=100" \
+              --jq '.[] | select(.pull_request==null) | [.number, .title] | @tsv' \
+              | awk -F'\t' -v j="$jogo" 'tolower($2)==tolower(j) {print $1}' | sort -n | tail -1)
+            [ -n "$issue" ] || { echo "$jogo: nenhuma issue com esse nome"; continue; }
+            link="https://$DONO.github.io/$NOME/jogos/$pasta/"
+            aviso="O link pode levar mais alguns minutos para abrir."
+            for _ in $(seq 40); do
+              if [ "$(curl -s -o /dev/null -w '%{http_code}' "$link" || true)" = 200 ]; then aviso=""; break; fi
+              sleep 10
+            done
+            {
+              echo "@$DONO o jogo **$jogo** está na versão principal. Para jogar: $link"
+              echo
+              [ -z "$aviso" ] || { echo "$aviso"; echo; }
+              echo "Para instalar no iPhone: abra o link no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início."
+            } > comentario.md
+            gh api "repos/$REPO/issues/$issue/comments" -F body=@comentario.md --jq .html_url
+          done < jogos.txt
