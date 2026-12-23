@@ -1,0 +1,5 @@
+# Regras de trabalho
+
+1. Cada jogo fica em uma pasta própria neste repositório, com o nome que está no título da issue. Nunca altere a pasta de outro jogo.
+2. Antes de começar, leia o manual no repositório `estudio-tales/modelos`, arquivo `README.md`, e siga esse manual.
+3. Ao terminar, ou se o trabalho parar por qualquer motivo, responda na issue com o resultado ou explicando o que impediu.
