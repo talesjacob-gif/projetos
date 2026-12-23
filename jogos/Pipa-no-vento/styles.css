@@ -1,0 +1,117 @@
+:root {
+  --sky-top: #93d8ff;
+  --sky-mid: #67bfff;
+  --sky-bottom: #3a93db;
+  --ink: #14324f;
+  --panel: rgba(255, 255, 255, 0.9);
+  --accent: #ff6d38;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bottom) 100%);
+  color: var(--ink);
+}
+
+.app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.hud {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 10px;
+  right: 10px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pill {
+  margin: 0;
+  text-align: center;
+  padding: 8px 6px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 2px solid rgba(20, 50, 79, 0.1);
+  font-weight: 700;
+  font-size: clamp(0.82rem, 3.2vw, 1rem);
+}
+
+#game {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(4, 23, 42, 0.42);
+}
+
+.overlay.visible {
+  display: flex;
+}
+
+.card {
+  width: min(460px, 100%);
+  padding: 22px 18px;
+  border-radius: 18px;
+  background: var(--panel);
+  border: 3px solid rgba(20, 50, 79, 0.16);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+h1,
+h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+}
+
+p {
+  margin: 0 0 12px;
+  line-height: 1.35;
+}
+
+.tip {
+  font-weight: 700;
+}
+
+.btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 26px;
+  min-width: 180px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
