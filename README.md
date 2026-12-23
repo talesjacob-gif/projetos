@@ -9,7 +9,7 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Entrega esperada.
 - Referências e orientações necessárias.
 
-Todo pedido deve ter @codex escrito no texto. Não marcar ninguém como cessionário.
+Todo pedido deve ter o Codex marcado como cessionário.
 
 Cada jogo tem uma única issue, que é o histórico dele. Ajustes, resultados e aprovações entram como comentários nessa mesma issue.
 

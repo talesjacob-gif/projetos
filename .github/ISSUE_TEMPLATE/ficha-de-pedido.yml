@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos. Não apague o @codex do texto e não marque ninguém como cessionário.
+        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos. Todo pedido deve ter o Codex marcado como cessionário.
   - type: textarea
     id: objetivo
     attributes:
