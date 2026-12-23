@@ -26,6 +26,6 @@ body:
     attributes:
       label: Referências e orientações necessárias
       description: O que precisa ser lido ou seguido antes de começar?
-      value: "@codex Antes de produzir, ler e seguir o manual em estudio-tales/modelos, arquivo README.md."
+      value: "@codex Antes de produzir, ler e seguir o manual em talesjacob-gif/modelos, arquivo README.md."
     validations:
       required: true
