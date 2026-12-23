@@ -1,7 +1,7 @@
 # projetos
 Pedidos, autorizações e produção dos jogos do Estúdio Tales.
 
-Cada jogo é criado em uma pasta própria dentro da pasta jogos deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
+Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes (que representam a categoria do respectivo jogo) contida dentro da pasta jogos deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
 
 Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Título: o nome do jogo, que também é o nome da pasta dele.
