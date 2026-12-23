@@ -11,6 +11,8 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 
 Todo pedido deve ter o Codex marcado como cessionário.
 
+Antes de produzir, ler e seguir o manual, no arquivo MANUAL.md deste repositório.
+
 Cada jogo tem uma única issue, que é o histórico dele. Ajustes, resultados e aprovações entram como comentários nessa mesma issue.
 
 A aprovação e o acompanhamento ficam registrados nos comentários da própria issue.
