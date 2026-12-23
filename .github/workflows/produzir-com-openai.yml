@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
   pull-requests: write
 
 concurrency:
@@ -30,10 +31,15 @@ jobs:
           persist-credentials: false
 
       - name: Produzir jogo pela API
+        id: produzir
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DONO: ${{ github.repository_owner }}
+          EXECUCAO: ${{ github.run_id }}
         run: |
-          python3 <<'PY'
+          python3 2> "$RUNNER_TEMP/erro.txt" <<'PY' || { cat "$RUNNER_TEMP/erro.txt" >&2; exit 1; }
           import os, json, pathlib, re, subprocess, unicodedata
           import urllib.request
 
@@ -50,18 +56,40 @@ jobs:
           categories = sorted(
               p.name for p in pathlib.Path("jogos").iterdir() if p.is_dir()
           )
+          def gh(caminho):
+              return [json.loads(x) for x in subprocess.check_output(
+                  ["gh", "api", "--paginate", "--jq", ".[] | @json",
+                   f"repos/{os.environ['REPO']}/{caminho}"], text=True
+              ).splitlines() if x]
+
+          # Só entram comentários da conta do dono; aprovações ficam de fora
+          comentarios = [
+              c["body"] for c in gh(f"issues/{number}/comments?per_page=100")
+              if c["user"]["login"] == os.environ["DONO"]
+              and not c["body"].startswith("APROVADO API")
+          ]
+
+          # Jogo que já existe vira ajuste
+          pastas = [pathlib.Path("jogos") / c / name for c in categories]
+          atual = next((p for p in pastas if p.exists()), None)
           branch = f"openai/issue-{number}"
 
-          if any((pathlib.Path("jogos") / c / name).exists() for c in categories):
-              raise SystemExit("Jogo já existente.")
-
-          existing = subprocess.check_output(
-              ["git", "ls-remote", "--heads", "origin", branch],
-              text=True
-          )
-
-          if existing.strip():
+          if atual:
+              if not comentarios:
+                  raise SystemExit("Ajuste sem pedido.")
+              if any(p["head"]["ref"].startswith(branch + "-ajuste-")
+                     or p["head"]["ref"] == branch
+                     for p in gh("pulls?state=open&per_page=100")):
+                  raise SystemExit("Pull request ainda aberto.")
+              branch += f"-ajuste-{os.environ['EXECUCAO']}"
+          elif subprocess.check_output(
+              ["git", "ls-remote", "--heads", "origin", branch], text=True
+          ).strip():
               raise SystemExit("Produção já existente para esta issue.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as saida:
+              print(f"branch={branch}", file=saida)
+              print(f"ajuste={'sim' if atual else 'nao'}", file=saida)
 
           def simples(texto):
               texto = unicodedata.normalize("NFKD", texto)
@@ -82,6 +110,8 @@ jobs:
           opcoes = {simples(c): c for c in categories}
           achou = re.search(r"\bcategoria (" + "|".join(opcoes) + r")\b", pedido)
           pedida = achou.group(1) if achou else None
+          if atual:
+              pedida = simples(atual.parent.name)
           escolhas = [opcoes[pedida]] if pedida else categories
 
           ler = tabela["sempre"] + tabela[pedida or "testes"]
@@ -103,11 +133,30 @@ jobs:
               "README.md"
           ]
 
+          jogo_atual = {}
+          if atual:
+              for p in sorted(atual.rglob("*")):
+                  if p.is_file():
+                      try:
+                          texto = p.read_text(encoding="utf-8")
+                      except UnicodeDecodeError:
+                          continue
+                      jogo_atual[p.relative_to(atual).as_posix()] = texto
+              files = list(jogo_atual)
+
+          ajuste = (
+              "Isto é um ajuste de um jogo que já existe, enviado em jogo_atual. "
+              "Faça somente o que o comentário mais recente pede e preserve o "
+              "resto. Devolva por inteiro cada arquivo que mudar e null nos que "
+              "não mudarem. Troque a versão do cache no service worker. "
+          ) if atual else ""
+
           schema = {
               "type": "object",
               "properties": {
                   "categoria": {"type": "string", "enum": escolhas},
-                  **{file: {"type": "string"} for file in files}
+                  **{file: {"type": ["string", "null"] if atual else "string"}
+                     for file in files}
               },
               "required": ["categoria", *files],
               "additionalProperties": False
@@ -117,10 +166,11 @@ jobs:
               "model": "gpt-6-sol",
               "reasoning": {"effort": "high"},
               "max_output_tokens": 24000,
-              "instructions": (
+              "instructions": ajuste + (
                   "Produza um jogo original para iPhone. "
-                  "Leia e siga todos os arquivos enviados em modelos, "
-                  "inclusive os critérios de qualidade. "
+                  "Leia e siga as regras enviadas em agents e readme e todos os arquivos "
+                  "enviados em modelos, inclusive os critérios de qualidade. "
+                  "A automação abre o pull request e responde na issue. "
                   "Priorize diversão, qualidade visual, áudio, "
                   "controles por toque e dificuldade progressiva. "
                   "Entregue um PWA completo, com HTML, CSS e JavaScript "
@@ -132,9 +182,13 @@ jobs:
                   "se o pedido disser que é um teste."
               ),
               "input": json.dumps({
+                  "agents": pathlib.Path("AGENTS.md").read_text(encoding="utf-8"),
+                  "readme": pathlib.Path("README.md").read_text(encoding="utf-8"),
                   "modelos": modelos,
                   "pedido": issue["body"],
-                  "nome": name
+                  "comentarios": comentarios,
+                  "nome": name,
+                  "jogo_atual": jogo_atual
               }, ensure_ascii=False),
               "text": {
                   "format": {
@@ -176,16 +230,22 @@ jobs:
 
           target = pathlib.Path("jogos") / category / name
 
-          if set(game) != set(files) or not all(
-              game[file].strip() for file in files
-          ):
+          if set(game) != set(files):
+              raise SystemExit("Arquivos incompletos.")
+          if atual:
+              game = {f: t for f, t in game.items()
+                      if t is not None and t != jogo_atual[f]}
+              if not game:
+                  raise SystemExit("Nada mudou.")
+          if not all(t.strip() for t in game.values()):
               raise SystemExit("Arquivos incompletos.")
 
-          json.loads(game["manifest.webmanifest"])
+          if "manifest.webmanifest" in game:
+              json.loads(game["manifest.webmanifest"])
 
-          target.mkdir(parents=True)
+          target.mkdir(parents=True, exist_ok=True)
 
-          for file in files:
+          for file in game:
               (target / file).write_text(game[file], encoding="utf-8")
 
           print("Consumo da API:", result.get("usage", {}))
@@ -193,25 +253,77 @@ jobs:
           PY
 
       - name: Registrar entrega no GitHub
+        id: entregar
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
+          BRANCH: ${{ steps.produzir.outputs.branch }}
         run: |
           git config user.name "Estudio Tales"
           git config user.email "actions@users.noreply.github.com"
           gh auth setup-git
-
-          BRANCH="openai/issue-${ISSUE_NUMBER}"
 
           git checkout -b "$BRANCH"
           git add -- jogos/
           git commit -m "Produzir jogo pela API OpenAI"
           git push origin "$BRANCH"
 
-          gh pr create \
+          LINK=$(gh pr create \
             --draft \
             --base "$BASE_BRANCH" \
             --head "$BRANCH" \
             --title "Producao OpenAI - Issue #${ISSUE_NUMBER}" \
-            --body "Closes #${ISSUE_NUMBER}. Versao preliminar. Requer verificacao de qualidade antes da publicacao."
+            --body "Closes #${ISSUE_NUMBER}. Versao preliminar. Requer verificacao de qualidade antes da publicacao.")
+          echo "link=$LINK" >> "$GITHUB_OUTPUT"
+
+      - name: Avisar o resultado na issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DONO: ${{ github.repository_owner }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          JOGO: ${{ github.event.issue.title }}
+          PRODUZIR: ${{ steps.produzir.outcome }}
+          ENTREGAR: ${{ steps.entregar.outcome }}
+          LINK: ${{ steps.entregar.outputs.link }}
+          AJUSTE: ${{ steps.produzir.outputs.ajuste }}
+          REGISTRO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          FEITO=produzido; [ "$AJUSTE" != sim ] || FEITO=ajustado
+          if [ "$PRODUZIR" = success ] && [ "$ENTREGAR" = success ]; then
+            {
+              echo "@$DONO ✅ **Deu certo: o jogo $JOGO foi $FEITO.**"
+              echo
+              echo "Para conferir: $LINK"
+              echo
+              echo "Ninguém testou o jogo ainda. O merge publica o jogo."
+            } > aviso.md
+          else
+            ERRO=$(tail -n 1 "$RUNNER_TEMP/erro.txt" 2>/dev/null || true)
+            if [ "$PRODUZIR" = success ]; then
+              MOTIVO="O jogo foi feito, mas não consegui abrir o pull request."
+            else
+              case "$ERRO" in
+                "Nome de jogo inválido.") MOTIVO="O título da issue só pode ter letras sem acento, números, espaço e hífen." ;;
+                "Ajuste sem pedido.") MOTIVO="Este jogo já existe. Escreva num comentário o que quer mudar e aprove de novo." ;;
+                "Pull request ainda aberto.") MOTIVO="Já existe um pull request aberto desta issue. Faça o merge ou feche antes de pedir outro ajuste." ;;
+                "Nada mudou.") MOTIVO="A OpenAI não mudou nada no jogo. Explique melhor o ajuste num comentário e aprove de novo." ;;
+                "Produção já existente para esta issue.") MOTIVO="Esta issue já teve uma produção. Para repetir, apague a branch openai/issue-$ISSUE_NUMBER." ;;
+                "Produção incompleta."|"Arquivos incompletos."|"Categoria inválida."|*JSONDecodeError*) MOTIVO="A OpenAI devolveu o jogo incompleto. Pode tentar de novo." ;;
+                *"HTTP Error 401"*|*"HTTP Error 403"*) MOTIVO="A OpenAI recusou a chave de acesso." ;;
+                *"HTTP Error 429"*) MOTIVO="A OpenAI recusou por limite de uso ou falta de saldo." ;;
+                *"HTTP Error 5"*) MOTIVO="A OpenAI estava fora do ar. Pode tentar de novo mais tarde." ;;
+                *) MOTIVO="Aconteceu um erro que eu não sei explicar, ou o tempo acabou." ;;
+              esac
+            fi
+            {
+              echo "@$DONO ❌ **Deu erro: o jogo $JOGO não foi entregue.**"
+              echo
+              echo "Motivo: $MOTIVO"
+              echo
+              echo "Detalhes: $REGISTRO"
+            } > aviso.md
+          fi
+          gh api "repos/$REPO/issues/$ISSUE_NUMBER/comments" -F body=@aviso.md --jq .html_url
