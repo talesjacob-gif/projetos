@@ -16,10 +16,6 @@ permissions:
   pull-requests: write
   id-token: write
 
-concurrency:
-  group: claude-${{ github.event.issue.number }}
-  cancel-in-progress: false
-
 env:
   GODOT: "4.8"
 
@@ -32,6 +28,10 @@ jobs:
       github.event.comment.author_association || github.event.issue.author_association) &&
       !github.event.issue.pull_request &&
       contains(github.event.comment.body || github.event.issue.body, '@claude')
+    # Fica aqui dentro para só entrar na fila quem passou pela condição acima.
+    concurrency:
+      group: claude-${{ github.event.issue.number }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
