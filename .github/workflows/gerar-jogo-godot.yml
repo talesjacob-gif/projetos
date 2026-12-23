@@ -1,0 +1,117 @@
+name: Gerar jogo do Godot
+
+# Quando um pull request muda o projeto Godot de um jogo
+# (jogos/categoria/jogo/godot), abre o Godot, gera a versão de navegador na
+# pasta do jogo, guarda no mesmo pull request e comenta o link na issue.
+# O merge publica. Não usa IA nem API paga.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths: ["jogos/*/*/godot/**"]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: godot-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  GODOT: "4.8"
+
+jobs:
+  gerar:
+    # Só pull requests deste repositório, nunca de cópias de outras pessoas.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      DONO: ${{ github.repository_owner }}
+      RAMO: ${{ github.head_ref }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      TEXTO: ${{ github.event.pull_request.body }}
+      PR: ${{ github.event.pull_request.html_url }}
+      REGISTRO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Guardar o Godot para as próximas vezes
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-web-${{ env.GODOT }}
+
+      - name: Baixar o Godot
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          url="https://github.com/godotengine/godot/releases/download/$GODOT-stable/Godot_v$GODOT-stable"
+          mkdir -p ~/godot/modelos
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/e.zip" "${url}_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/t.tpz" "${url}_export_templates.tpz"
+          unzip -oq "$RUNNER_TEMP/e.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v$GODOT-stable_linux.x86_64" ~/godot/godot
+          unzip -oqj "$RUNNER_TEMP/t.tpz" 'templates/web_nothreads_*.zip' templates/version.txt -d ~/godot/modelos
+
+      - name: Gerar os jogos
+        id: gerar
+        run: |
+          set -euo pipefail
+          destino=~/.local/share/godot/export_templates
+          mkdir -p "$destino"
+          cp -r ~/godot/modelos "$destino/$GODOT.stable"
+          git diff --name-only "$BASE...HEAD" \
+            | awk -F/ '$1=="jogos" && $4=="godot" {print $1 "/" $2 "/" $3}' | sort -u > "$RUNNER_TEMP/jogos.txt"
+          while IFS= read -r pasta; do
+            [ -f "$pasta/godot/project.godot" ] || continue
+            echo "Gerando $pasta"
+            rm -f "$pasta/index.html" "$pasta/index.pck"
+            ~/godot/godot --headless --path "$pasta/godot" --import
+            ~/godot/godot --headless --path "$pasta/godot" --export-release Web ../index.html 2>&1 | tee "$RUNNER_TEMP/godot.txt"
+            # O Godot pode terminar "bem" mesmo com erro no código do jogo.
+            if grep -qE 'SCRIPT ERROR|Parse Error' "$RUNNER_TEMP/godot.txt"; then exit 1; fi
+            test -s "$pasta/index.html"
+            test -s "$pasta/index.pck"
+            test -s "$pasta/index.wasm"
+            git add -- "$pasta"
+          done < "$RUNNER_TEMP/jogos.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -qm "Gerar versão de navegador pelo Godot"
+          git push origin "HEAD:refs/heads/$RAMO"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Avisar na issue
+        if: always() && !cancelled()
+        env:
+          RESULTADO: ${{ steps.gerar.outcome }}
+          COMMIT: ${{ steps.gerar.outputs.commit }}
+        run: |
+          set -euo pipefail
+          issue=$(grep -oiE 'closes #[0-9]+' <<< "$TEXTO" | head -1 | grep -oE '[0-9]+' || true)
+          [ -n "$issue" ] || { echo "O pull request não fecha nenhuma issue."; exit 0; }
+          if [ "$RESULTADO" = success ]; then
+            {
+              echo "@$DONO ✅ **Versão nova pronta para testar.**"
+              echo
+              while IFS= read -r pasta; do
+                [ -f "$pasta/index.html" ] || continue
+                caminho=$(jq -rn --arg c "$pasta" '$c|split("/")|map(@uri)|join("/")')
+                echo "Para jogar antes do merge: https://raw.githack.com/$REPO/$COMMIT/$caminho/index.html"
+                echo
+              done < "$RUNNER_TEMP/jogos.txt"
+              echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
+              echo
+              echo "Gostou? Faça o merge aqui: $PR"
+            } > "$RUNNER_TEMP/aviso.md"
+          else
+            printf '@%s ❌ **O Godot não conseguiu gerar o jogo.** Nada foi publicado.\n\nDetalhes: %s\n' "$DONO" "$REGISTRO" > "$RUNNER_TEMP/aviso.md"
+          fi
+          gh api "repos/$REPO/issues/$issue/comments" -F body=@"$RUNNER_TEMP/aviso.md" --jq .html_url
