@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0c2747">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Brisa do Farol">
+  <title>Brisa do Farol</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      --bg-1: #0c2747;
+      --bg-2: #176f96;
+      --bg-3: #98d7e4;
+      --sand: #f0c675;
+      --foam: #f2f8fb;
+      --danger: #c8464a;
+      --safe: #2a9d8f;
+      --text: #f6fbff;
+      --shadow: rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 15%, var(--bg-3) 0%, var(--bg-2) 45%, var(--bg-1) 100%);
+      color: var(--text);
+      font-family: "Trebuchet MS", "Avenir Next", sans-serif;
+      touch-action: none;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+
+    #app {
+      width: min(460px, 100vw);
+      height: 100vh;
+      max-height: 920px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+      padding: 10px 12px 14px;
+      position: relative;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 6px var(--shadow);
+      font-size: clamp(14px, 3.9vw, 18px);
+    }
+
+    .hud span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      background: linear-gradient(180deg, #90d7ea 0%, #2f89b3 58%, #1a4766 100%);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      height: clamp(62px, 10vh, 78px);
+    }
+
+    button.control {
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f8dca6, var(--sand));
+      color: #233242;
+      font-size: clamp(24px, 8vw, 34px);
+      font-weight: 800;
+      box-shadow: 0 5px 0 #c49346;
+      touch-action: none;
+    }
+
+    button.control:active,
+    button.control.active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #c49346;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 12px;
+      border-radius: 18px;
+      background: rgba(5, 23, 38, 0.86);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .overlay[hidden] {
+      display: none;
+    }
+
+    .card {
+      max-width: 320px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card h1 {
+      margin: 0;
+      font-size: clamp(28px, 8vw, 42px);
+      line-height: 1.05;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: clamp(14px, 3.8vw, 17px);
+      line-height: 1.45;
+      color: #d6edf5;
+    }
+
+    .card button {
+      margin-top: 6px;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #153449;
+      background: linear-gradient(180deg, #9df0dc, #58c4ac);
+      box-shadow: 0 5px 0 #2f8f7d;
+    }
+
+    .card button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #2f8f7d;
+    }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div class="hud">
+      <span id="score">Brisas 0/10</span>
+      <span id="time">Tempo 45s</span>
+      <span id="hits">Ondas 0/3</span>
+    </div>
+
+    <canvas id="game" width="900" height="1200" aria-label="Jogo Brisa do Farol"></canvas>
+
+    <div class="controls" aria-label="Controles de toque">
+      <button id="leftBtn" class="control" aria-label="Mover para esquerda">&lt;</button>
+      <button id="rightBtn" class="control" aria-label="Mover para direita">&gt;</button>
+    </div>
+
+    <section id="overlay" class="overlay">
+      <div class="card">
+        <h1 id="title">Brisa do Farol</h1>
+        <p id="message">Conduza o barquinho pela espuma e recolha 10 brisas douradas antes do tempo acabar. Desvie das ondas escuras!</p>
+        <button id="startBtn">Comecar travessia</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const overlay = document.getElementById("overlay");
+    const startBtn = document.getElementById("startBtn");
+    const titleEl = document.getElementById("title");
+    const messageEl = document.getElementById("message");
+    const scoreEl = document.getElementById("score");
+    const timeEl = document.getElementById("time");
+    const hitsEl = document.getElementById("hits");
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+
+    const state = {
+      running: false,
+      won: false,
+      score: 0,
+      hits: 0,
+      timeLeft: 45,
+      spawn: 0,
+      player: { x: canvas.width / 2, y: canvas.height - 155, w: 120, h: 64, speed: 500 },
+      items: [],
+      input: { left: false, right: false },
+      stars: Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.8 + 0.6,
+        d: Math.random() * 0.35 + 0.2
+      }))
+    };
+
+    function setButtonHold(button, key) {
+      const set = (value) => {
+        state.input[key] = value;
+        button.classList.toggle("active", value);
+      };
+      button.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        set(true);
+      });
+      button.addEventListener("pointerup", () => set(false));
+      button.addEventListener("pointercancel", () => set(false));
+      button.addEventListener("pointerleave", () => set(false));
+      button.addEventListener("contextmenu", (event) => event.preventDefault());
+    }
+
+    setButtonHold(leftBtn, "left");
+    setButtonHold(rightBtn, "right");
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") state.input.left = true;
+      if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") state.input.right = true;
+    });
+
+    window.addEventListener("keyup", (event) => {
+      if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") state.input.left = false;
+      if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") state.input.right = false;
+    });
+
+    function startGame() {
+      state.running = true;
+      state.won = false;
+      state.score = 0;
+      state.hits = 0;
+      state.timeLeft = 45;
+      state.items.length = 0;
+      state.spawn = 0;
+      state.player.x = canvas.width / 2;
+      scoreEl.textContent = "Brisas 0/10";
+      timeEl.textContent = "Tempo 45s";
+      hitsEl.textContent = "Ondas 0/3";
+      overlay.hidden = true;
+    }
+
+    startBtn.addEventListener("click", startGame);
+
+    function spawnItem() {
+      const darkWave = Math.random() < 0.35;
+      state.items.push({
+        type: darkWave ? "wave" : "breeze",
+        x: Math.random() * (canvas.width - 80) + 40,
+        y: -70,
+        vx: (Math.random() * 90 - 45),
+        vy: darkWave ? (260 + Math.random() * 120) : (190 + Math.random() * 85),
+        r: darkWave ? (42 + Math.random() * 10) : (26 + Math.random() * 8)
+      });
+    }
+
+    function update(dt) {
+      if (!state.running) return;
+
+      state.timeLeft = Math.max(0, state.timeLeft - dt);
+      timeEl.textContent = `Tempo ${Math.ceil(state.timeLeft)}s`;
+
+      state.spawn += dt;
+      if (state.spawn > 0.52) {
+        state.spawn = 0;
+        spawnItem();
+      }
+
+      const direction = (state.input.right ? 1 : 0) - (state.input.left ? 1 : 0);
+      state.player.x += direction * state.player.speed * dt;
+      state.player.x = Math.max(state.player.w / 2 + 8, Math.min(canvas.width - state.player.w / 2 - 8, state.player.x));
+
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const item = state.items[i];
+        item.y += item.vy * dt;
+        item.x += item.vx * dt;
+        if (item.x < item.r || item.x > canvas.width - item.r) item.vx *= -1;
+
+        const dx = item.x - state.player.x;
+        const dy = item.y - state.player.y;
+        const dist = Math.hypot(dx, dy);
+        const hitRange = item.r + 48;
+
+        if (dist < hitRange) {
+          if (item.type === "breeze") {
+            state.score += 1;
+            scoreEl.textContent = `Brisas ${state.score}/10`;
+          } else {
+            state.hits += 1;
+            hitsEl.textContent = `Ondas ${state.hits}/3`;
+          }
+          state.items.splice(i, 1);
+          continue;
+        }
+
+        if (item.y - item.r > canvas.height + 16) {
+          state.items.splice(i, 1);
+        }
+      }
+
+      if (state.score >= 10) finish(true);
+      if (state.hits >= 3 || state.timeLeft <= 0) finish(false);
+    }
+
+    function drawFarol() {
+      const x = canvas.width - 150;
+      ctx.save();
+      ctx.translate(x, 175);
+
+      ctx.fillStyle = "#f6ead1";
+      ctx.beginPath();
+      ctx.moveTo(-45, 205);
+      ctx.lineTo(45, 205);
+      ctx.lineTo(26, -40);
+      ctx.lineTo(-26, -40);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#cc5d4f";
+      ctx.fillRect(-28, -58, 56, 22);
+      ctx.fillStyle = "#ffd36a";
+      ctx.beginPath();
+      ctx.arc(0, -50, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      const pulse = Date.now() / 360;
+      ctx.globalAlpha = 0.22 + Math.sin(pulse) * 0.08;
+      ctx.fillStyle = "#fff6b8";
+      ctx.beginPath();
+      ctx.moveTo(-8, -50);
+      ctx.lineTo(-280, 36);
+      ctx.lineTo(-250, 90);
+      ctx.lineTo(8, -45);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPlayer() {
+      const { x, y, w, h } = state.player;
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.fillStyle = "#74472e";
+      ctx.beginPath();
+      ctx.moveTo(-w / 2, 10);
+      ctx.quadraticCurveTo(-w / 4, h / 2, 0, h / 2 + 8);
+      ctx.quadraticCurveTo(w / 4, h / 2, w / 2, 10);
+      ctx.lineTo(w / 2, -10);
+      ctx.lineTo(-w / 2, -10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#fff4d0";
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(0, -90);
+      ctx.lineTo(48, -12);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "#4e2f1e";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, -90);
+      ctx.lineTo(0, 14);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawItems() {
+      for (const item of state.items) {
+        if (item.type === "breeze") {
+          ctx.fillStyle = "#ffdc7f";
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 220, 0.45)";
+          ctx.beginPath();
+          ctx.arc(item.x - item.r * 0.25, item.y - item.r * 0.25, item.r * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "rgba(34, 56, 86, 0.85)";
+          ctx.beginPath();
+          ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "rgba(187, 219, 255, 0.6)";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(item.x, item.y + 2, item.r * 0.65, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function drawBackground(dt) {
+      for (const star of state.stars) {
+        star.y += star.d * dt * 60;
+        if (star.y > canvas.height + 4) {
+          star.y = -4;
+          star.x = Math.random() * canvas.width;
+        }
+        ctx.fillStyle = "rgba(245, 252, 255, 0.75)";
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const waveY = canvas.height - 190;
+      ctx.fillStyle = "rgba(250, 255, 255, 0.17)";
+      for (let i = 0; i < 6; i++) {
+        const shift = (Date.now() / 420 + i) % Math.PI;
+        ctx.beginPath();
+        ctx.ellipse(canvas.width / 2 + Math.sin(shift) * 70, waveY + i * 18, 330, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function finish(victory) {
+      state.running = false;
+      state.won = victory;
+      titleEl.textContent = victory ? "Farol alcancado!" : "A mare virou";
+      messageEl.textContent = victory
+        ? "Voce reuniu as 10 brisas e guiou o barquinho em seguranca."
+        : "Tente de novo: recolha 10 brisas antes de 3 ondas escuras ou do tempo acabar.";
+      startBtn.textContent = victory ? "Jogar novamente" : "Tentar novamente";
+      overlay.hidden = false;
+    }
+
+    let previous = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.034, (now - previous) / 1000);
+      previous = now;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackground(dt);
+      drawFarol();
+      update(dt);
+      drawItems();
+      drawPlayer();
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
