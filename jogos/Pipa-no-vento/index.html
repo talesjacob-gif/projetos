@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#5cc8ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pipa-no-vento">
+  <meta name="description" content="Guie a pipa pelo vento, colete brisas e evite nuvens de tempestade.">
+  <title>Pipa-no-vento</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="hud">
+      <p class="pill">Tempo: <span id="time">40</span>s</p>
+      <p class="pill">Brisas: <span id="score">0</span>/15</p>
+      <p class="pill">Linhas: <span id="lives">3</span></p>
+    </header>
+
+    <section id="start-screen" class="overlay visible" aria-live="polite">
+      <div class="card">
+        <h1>Pipa-no-vento</h1>
+        <p>Arraste a pipa pelo céu, colete 15 brisas e evite as nuvens pesadas.</p>
+        <p class="tip">Toque e arraste no céu para mover.</p>
+        <button id="start-btn" class="btn">Comecar</button>
+      </div>
+    </section>
+
+    <section id="end-screen" class="overlay" aria-live="polite">
+      <div class="card">
+        <h2 id="end-title">Fim de jogo</h2>
+        <p id="end-message"></p>
+        <button id="restart-btn" class="btn">Jogar de novo</button>
+      </div>
+    </section>
+
+    <canvas id="game" width="360" height="640" aria-label="Area de jogo"></canvas>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
