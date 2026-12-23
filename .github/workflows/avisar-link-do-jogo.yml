@@ -5,7 +5,7 @@ name: Avisar o link do jogo
 on:
   push:
     branches: [main]
-    paths: ["jogos/*/**"]
+    paths: ["jogos/*/*/**"]
 
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$REPO/compare/$ANTES...$DEPOIS" --jq '.files[].filename' \
-            | awk -F/ '$1=="jogos" && NF>2 {print $2}' | sort -u > jogos.txt
+            | awk -F/ '$1=="jogos" && NF>3 {print $2 "/" $3}' | sort -u > jogos.txt
           gh api graphql -f dono="$DONO" -f nome="$NOME" -f sha="$DEPOIS" -f query='
             query($dono: String!, $nome: String!, $sha: GitObjectID!) {
               repository(owner: $dono, name: $nome) {
@@ -44,8 +44,9 @@ jobs:
           jq -r --arg r "$REPO" '[.data.repository.object.associatedPullRequests.nodes[]
             | select(.merged) | .closingIssuesReferences.nodes[]
             | select(.repository.nameWithOwner==$r) | .number] | unique | .[]' pr.json > issues-do-pr.txt
-          while IFS= read -r jogo; do
-            pasta=$(jq -rn --arg j "$jogo" '$j|@uri')
+          while IFS= read -r caminho; do
+            jogo=${caminho#*/}
+            pasta=$(jq -rn --arg c "$caminho" '$c|split("/")|map(@uri)|join("/")')
             gh api "repos/$REPO/contents/jogos/$pasta/index.html?ref=$DEPOIS" >/dev/null 2>&1 || { echo "$jogo: sem index.html"; continue; }
             [ -s issues-do-pr.txt ] || { echo "$jogo: o pull request não fecha nenhuma issue"; continue; }
             link="https://$DONO.github.io/$NOME/jogos/$pasta/"

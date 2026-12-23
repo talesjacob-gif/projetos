@@ -4,7 +4,7 @@ Pequeno jogo de precisão e ritmo para iPhone, em português. O jogador guarda u
 
 ## Jogar e instalar
 
-Arquivos destinados a `jogos/Farol-de-Ecos/`. **Link relativo para testar após a publicação:** [Abrir Farol de Ecos](./index.html). A URL pública depende do endereço de publicação do repositório; não foi fornecida nem verificada aqui.
+Arquivos destinados a `jogos/Testes/Farol-de-Ecos/`. **Link relativo para testar após a publicação:** [Abrir Farol de Ecos](./index.html). A URL pública depende do endereço de publicação do repositório; não foi fornecida nem verificada aqui.
 
 Publicar os quatro arquivos do PWA juntos, em HTTPS. No Safari do iPhone, abrir a URL publicada e escolher **Compartilhar → Adicionar à Tela de Início**. O primeiro acesso precisa de rede; o service worker tenta armazenar os arquivos locais para acessos seguintes. Abrir `index.html` por `file://` não instala o service worker. O ícone é SVG: versões do iOS que não o aceitem para a Tela de Início podem substituí-lo por uma imagem da página.
 

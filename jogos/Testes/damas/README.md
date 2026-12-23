@@ -2,7 +2,7 @@
 
 Link para testar no celular:
 
-https://talesjacob-gif.github.io/projetos/jogos/damas/
+https://talesjacob-gif.github.io/projetos/jogos/Testes/damas/
 
 ## Descricao
 
@@ -26,7 +26,7 @@ Jogo de damas 8x8 para dois jogadores no mesmo aparelho, com controles de toque,
 
 ## Como foi testado
 
-- Execucao local abrindo `jogos/damas/index.html` no navegador.
+- Execucao local abrindo `jogos/Testes/damas/index.html` no navegador.
 - Testes manuais de selecao por toque/clique, destaque de jogadas validas e bloqueio de jogadas invalidas.
 - Testes manuais de captura simples e captura multipla obrigatoria.
 - Testes manuais de promocao para dama e movimentos de dama em ambos os sentidos.

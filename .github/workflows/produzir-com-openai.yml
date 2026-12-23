@@ -46,10 +46,12 @@ jobs:
           if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]{0,79}", name):
               raise SystemExit("Nome de jogo inválido.")
 
-          target = pathlib.Path("jogos") / name
+          categories = sorted(
+              p.name for p in pathlib.Path("jogos").iterdir() if p.is_dir()
+          )
           branch = f"openai/issue-{number}"
 
-          if target.exists():
+          if any((pathlib.Path("jogos") / c / name).exists() for c in categories):
               raise SystemExit("Jogo já existente.")
 
           existing = subprocess.check_output(
@@ -73,9 +75,10 @@ jobs:
           schema = {
               "type": "object",
               "properties": {
-                  file: {"type": "string"} for file in files
+                  "categoria": {"type": "string", "enum": categories},
+                  **{file: {"type": "string"} for file in files}
               },
-              "required": files,
+              "required": ["categoria", *files],
               "additionalProperties": False
           }
 
@@ -91,7 +94,10 @@ jobs:
                   "Entregue um PWA completo, com HTML, CSS e JavaScript "
                   "integrados ao index.html. "
                   "Não inclua serviços pagos ou dependências externas. "
-                  "Não declare testes que não realizou."
+                  "Não declare testes que não realizou. "
+                  "Em categoria, use a que o pedido indicar; se ele não "
+                  "indicar, escolha a mais adequada. Use Testes somente "
+                  "se o pedido disser que é um teste."
               ),
               "input": json.dumps({
                   "pedido": issue["body"],
@@ -131,6 +137,12 @@ jobs:
           )
 
           game = json.loads(output)
+          category = game.pop("categoria", None)
+
+          if category not in categories:
+              raise SystemExit("Categoria inválida.")
+
+          target = pathlib.Path("jogos") / category / name
 
           if set(game) != set(files) or not all(
               game[file].strip() for file in files
