@@ -1,7 +1,9 @@
 name: Avisar o link do jogo
 
 # Quando um jogo entra ou muda na versão principal, espera o site publicar
-# e comenta o link na issue do jogo (a issue que tem o mesmo nome da pasta).
+# e comenta o link na issue que o pull request fecha. Se o pull request não
+# apontar uma única issue, procura a que tem o mesmo nome da pasta. Se não achar
+# nenhuma, termina em vermelho.
 on:
   push:
     branches: [main]
@@ -10,6 +12,7 @@ on:
 permissions:
   contents: read
   issues: write
+  pull-requests: read
 
 jobs:
   avisar:
@@ -29,13 +32,36 @@ jobs:
           set -euo pipefail
           gh api "repos/$REPO/compare/$ANTES...$DEPOIS" --jq '.files[].filename' \
             | awk -F/ '$1=="jogos" && NF>2 {print $2}' | sort -u > jogos.txt
+          gh api graphql -f dono="$DONO" -f nome="$NOME" -f sha="$DEPOIS" -f query='
+            query($dono: String!, $nome: String!, $sha: GitObjectID!) {
+              repository(owner: $dono, name: $nome) {
+                object(oid: $sha) { ... on Commit {
+                  associatedPullRequests(first: 5) { nodes {
+                    merged
+                    closingIssuesReferences(first: 10) { nodes { number repository { nameWithOwner } } }
+                  } }
+                } }
+              }
+            }' > pr.json
+          jq -r --arg r "$REPO" '[.data.repository.object.associatedPullRequests.nodes[]
+            | select(.merged) | .closingIssuesReferences.nodes[]
+            | select(.repository.nameWithOwner==$r) | .number] | unique | .[]' pr.json > issues-do-pr.txt
+          falhou=0
           while IFS= read -r jogo; do
             pasta=$(jq -rn --arg j "$jogo" '$j|@uri')
             gh api "repos/$REPO/contents/jogos/$pasta/index.html?ref=$DEPOIS" >/dev/null 2>&1 || { echo "$jogo: sem index.html"; continue; }
-            issue=$(gh api --paginate "repos/$REPO/issues?state=all&per_page=100" \
-              --jq '.[] | select(.pull_request==null) | [.number, .title] | @tsv' \
-              | awk -F'\t' -v j="$jogo" 'tolower($2)==tolower(j) {print $1}' | sort -n | tail -1)
-            [ -n "$issue" ] || { echo "$jogo: nenhuma issue com esse nome"; continue; }
+            issue=""
+            if [ "$(wc -l < issues-do-pr.txt)" -eq 1 ]; then issue=$(cat issues-do-pr.txt); fi
+            if [ -z "$issue" ]; then
+              issue=$(gh api --paginate "repos/$REPO/issues?state=all&per_page=100" \
+                --jq '.[] | select(.pull_request==null) | [.number, .title] | @tsv' \
+                | awk -F'\t' -v j="$jogo" 'tolower($2)==tolower(j) {print $1}' | sort -n | tail -1)
+            fi
+            if [ -z "$issue" ]; then
+              echo "::error::$jogo: não achei a issue do jogo, então o link não foi avisado."
+              falhou=1
+              continue
+            fi
             link="https://$DONO.github.io/$NOME/jogos/$pasta/"
             aviso="O link pode levar mais alguns minutos para abrir."
             for _ in $(seq 40); do
@@ -50,3 +76,4 @@ jobs:
             } > comentario.md
             gh api "repos/$REPO/issues/$issue/comments" -F body=@comentario.md --jq .html_url
           done < jogos.txt
+          exit "$falhou"
