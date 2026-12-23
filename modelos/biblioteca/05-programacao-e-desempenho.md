@@ -21,4 +21,4 @@ qualquer estado -> menu (encerrar sessão)
 Ao encontrar travamento, medir duração de quadros e separar carregamento, simulação, CPU/GPU e memória conforme ferramentas disponíveis. Comparar antes/depois na mesma cena e aparelho. Não confundir FPS médio com ausência de engasgos; informar meta, período, dispositivo e percentis ou distribuição quando medidos.
 
 ## Verificação
-Executar início a fim, repetir ação/resultado, reiniciar e interromper sessão. Quando há progresso, verificar salvamento e recuperação; testar versão integrada. Documentar falhas, reproduzir e corrigir sem alterar outros jogos. Registrar licenças de dependências e recursos; não tornar o motor sugerido obrigatório.
+Executar início a fim, repetir ação/resultado, reiniciar e interromper sessão. Quando há progresso, verificar salvamento e recuperação; testar versão integrada. Em jogos web instaláveis, validar cache offline e dados salvos com identificador próprio do jogo (nome da pasta/versão) para evitar conflito com outras instalações. Documentar falhas, reproduzir e corrigir sem alterar outros jogos. Registrar licenças de dependências e recursos; não tornar o motor sugerido obrigatório.
