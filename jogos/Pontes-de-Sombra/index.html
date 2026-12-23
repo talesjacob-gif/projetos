@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Pontes de Sombra</title>
+  <meta name="description" content="Gire a lanterna e transforme sombras em pontes para cruzar uma cidade suspensa.">
+  <meta name="theme-color" content="#0b1633">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pontes de Sombra">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app" aria-live="polite">
+    <header class="top">
+      <h1>Pontes de Sombra</h1>
+      <p class="subtitle">Lanterna ambara sobre a cidade sem estrelas</p>
+    </header>
+
+    <section class="hud">
+      <div class="pill">Fase <strong id="phase">1</strong>/5</div>
+      <div class="pill">Luz <strong id="light-name">Lanterna</strong></div>
+      <div class="pill">Progresso <strong id="progress">0%</strong></div>
+    </section>
+
+    <section class="stage-wrap">
+      <canvas id="stage" width="720" height="1280" aria-label="Area principal do jogo"></canvas>
+
+      <div class="controls">
+        <button id="pause-btn" type="button">Pausar</button>
+        <button id="restart-btn" type="button">Reiniciar fase</button>
+        <button id="reset-save-btn" type="button">Zerar progresso</button>
+      </div>
+
+      <div id="overlay" class="overlay">
+        <h2 id="overlay-title">Cidade suspensa, noite eterna</h2>
+        <p id="overlay-text">Arraste o dedo no circulo de luz para girar a lanterna. Toque em um trecho conectado para caminhar.</p>
+        <button id="start-btn" type="button">Comecar</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="./game.js"></script>
+</body>
+</html>

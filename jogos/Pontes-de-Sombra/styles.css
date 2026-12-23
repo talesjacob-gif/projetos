@@ -1,0 +1,168 @@
+:root {
+  color-scheme: dark;
+  --ink: #e6ecff;
+  --mist: #9cb1e8;
+  --amber: #ffbf5b;
+  --amber-strong: #ff9a2c;
+  --sky-a: #020513;
+  --sky-b: #091a42;
+  --sky-c: #1d2b63;
+  --danger: #ff5f7f;
+  --safe: #8ed3ff;
+  --panel: rgba(5, 12, 31, 0.78);
+  --panel-border: rgba(171, 194, 255, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: "Trebuchet MS", "Avenir Next", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 16% 12%, rgba(84, 121, 255, 0.28), transparent 40%),
+    radial-gradient(circle at 84% 20%, rgba(255, 149, 43, 0.16), transparent 38%),
+    linear-gradient(165deg, var(--sky-a) 0%, var(--sky-b) 56%, var(--sky-c) 100%);
+  color: var(--ink);
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.app {
+  width: min(94vw, 460px);
+  display: grid;
+  gap: 0.65rem;
+}
+
+.top {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 1rem;
+  padding: 0.85rem 0.95rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.2rem, 3.9vw, 1.65rem);
+  letter-spacing: 0.02em;
+}
+
+.subtitle {
+  margin: 0.3rem 0 0;
+  color: var(--mist);
+  font-size: 0.92rem;
+}
+
+.hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.pill {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  padding: 0.5rem 0.55rem;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.pill strong {
+  color: #fff8df;
+}
+
+.stage-wrap {
+  position: relative;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  border: 1px solid var(--panel-border);
+  background: linear-gradient(180deg, rgba(10, 25, 58, 0.42), rgba(7, 12, 26, 0.8));
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.3);
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.controls {
+  position: absolute;
+  inset: auto 0.5rem 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  z-index: 4;
+}
+
+button {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0.7rem;
+  padding: 0.5rem 0.45rem;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--ink);
+  background: rgba(7, 15, 34, 0.78);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  align-content: center;
+  gap: 0.65rem;
+  text-align: center;
+  padding: 1.15rem;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 189, 98, 0.16), rgba(3, 10, 28, 0.93));
+}
+
+.overlay.hidden {
+  display: none;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.overlay p {
+  margin: 0;
+  line-height: 1.36;
+  color: #d3ddff;
+}
+
+#start-btn {
+  justify-self: center;
+  min-width: 9.5rem;
+  padding: 0.7rem 0.8rem;
+  border-color: rgba(255, 202, 129, 0.7);
+  background: linear-gradient(180deg, rgba(255, 167, 64, 0.9), rgba(221, 110, 22, 0.95));
+  color: #1c1205;
+  font-weight: 700;
+}
+
+@media (max-width: 390px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .hud {
+    grid-template-columns: 1fr;
+  }
+}
