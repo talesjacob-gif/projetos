@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos. **Marque o Codex como cessionário em todo pedido.**
+        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos. **Marque só o Tales (@talesjacob-gif) como cessionário. Nunca marque o Codex: só o Tales faz isso.**
   - type: textarea
     id: objetivo
     attributes:
