@@ -5,6 +5,7 @@ Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes
 
 Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Título: o nome do jogo, que também é o nome da pasta dele.
+- Categoria do jogo, e se ele tem história com escolhas.
 - Objetivo do pedido.
 - Entrega esperada.
 - Referências e orientações necessárias.
@@ -13,7 +14,7 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 
 **Assim que postar, mande o link da issue para o Tales na própria conversa em que ele fez o pedido. Ele abre o link, aprova e marca o Codex, que então começa o trabalho.**
 
-Antes de pedir e de produzir, ler e seguir todos os arquivos da pasta modelos deste repositório.
+Antes de pedir e de produzir, ler o [modelos/README.md](modelos/README.md) e ler e seguir os arquivos que ele indica para o jogo.
 
 Cada jogo tem uma única issue, que é o histórico dele. Ajustes, resultados e aprovações entram como comentários nessa mesma issue.
 

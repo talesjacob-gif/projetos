@@ -4,7 +4,7 @@ Edição inicial • 23/12/2026. Complementa o [manual criativo](../MANUAL.md) e
 
 ## Como consultar (obrigatório para a produção)
 1. Ler o manual e este índice antes de desenvolver. Identificar o tipo de jogo, dispositivo e as dúvidas de design e engenharia.
-2. Ler os guias temáticos pertinentes e **abrir as fontes originais** necessárias para embasar decisões. As cópias licenciadas abaixo podem substituir consultas on-line quando adequadas à versão da tecnologia. Não tratar a leitura de URLs como estudo.
+2. Ler os guias indicados para o jogo em [O que ler antes de produzir](../README.md) e **abrir as fontes originais** necessárias para embasar decisões. As cópias licenciadas abaixo podem substituir consultas on-line quando adequadas à versão da tecnologia. Não tratar a leitura de URLs como estudo.
 3. Na própria issue já existente, registrar sucintamente fontes efetivamente consultadas, o que foi aplicado e evidência de funcionamento da versão. Se alegar uma leitura, identificá-la por título/seção e data ou versão.
 4. Se uma fonte não puder ser acessada, usar uma alternativa licenciada ou indicar a lacuna e o impacto. Não afirmar que leu o que não leu; não parar trabalho independente por uma fonte não essencial.
 5. Escolher profundidade conforme risco e porte. Qualidade não diminui em um jogo pequeno: escopo menor, acabamento consistente.

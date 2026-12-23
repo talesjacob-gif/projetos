@@ -33,7 +33,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           python3 <<'PY'
-          import os, json, pathlib, re, subprocess
+          import os, json, pathlib, re, subprocess, unicodedata
           import urllib.request
 
           issue = json.loads(
@@ -62,11 +62,36 @@ jobs:
           if existing.strip():
               raise SystemExit("Produção já existente para esta issue.")
 
+          def simples(texto):
+              texto = unicodedata.normalize("NFKD", texto)
+              texto = texto.encode("ascii", "ignore").decode().lower()
+              return " ".join(re.findall(r"[a-z0-9]+", texto))
+
+          # Lê a tabela de modelos/README.md: quando -> arquivos
+          tabela = {}
+          for linha in pathlib.Path("modelos/README.md").read_text(
+              encoding="utf-8"
+          ).splitlines():
+              links = re.findall(r"\]\(([^)]+)\)", linha)
+              if linha.startswith("|") and links:
+                  tabela[simples(linha.split("|")[1])] = links
+
+          # Procura no pedido a categoria e a resposta sobre história
+          pedido = simples(issue["body"] or "")
+          opcoes = {simples(c): c for c in categories}
+          achou = re.search(r"\bcategoria (" + "|".join(opcoes) + r")\b", pedido)
+          pedida = achou.group(1) if achou else None
+          escolhas = [opcoes[pedida]] if pedida else categories
+
+          ler = tabela["sempre"] + tabela[pedida or "testes"]
+          if re.search(r"\bhistoria com escolhas sim\b", pedido):
+              ler += tabela["historia com escolhas"]
+
           modelos = {
-              str(p): p.read_text(encoding="utf-8")
-              for p in sorted(pathlib.Path("modelos").rglob("*"))
-              if p.is_file() and p.suffix.lower() in {".md", ".rst", ".txt"}
+              f"modelos/{a}": pathlib.Path("modelos", a).read_text(encoding="utf-8")
+              for a in dict.fromkeys(ler)
           }
+          print("Categoria do pedido:", pedida or "não informada")
           print("Arquivos de modelos enviados:", *modelos, sep="\n- ")
 
           files = [
@@ -80,7 +105,7 @@ jobs:
           schema = {
               "type": "object",
               "properties": {
-                  "categoria": {"type": "string", "enum": categories},
+                  "categoria": {"type": "string", "enum": escolhas},
                   **{file: {"type": "string"} for file in files}
               },
               "required": ["categoria", *files],
@@ -93,8 +118,8 @@ jobs:
               "max_output_tokens": 24000,
               "instructions": (
                   "Produza um jogo original para iPhone. "
-                  "Leia e siga todos os arquivos da pasta modelos do Estúdio, "
-                  "enviados em modelos, inclusive os critérios de qualidade. "
+                  "Leia e siga todos os arquivos enviados em modelos, "
+                  "inclusive os critérios de qualidade. "
                   "Priorize diversão, qualidade visual, áudio, "
                   "controles por toque e dificuldade progressiva. "
                   "Entregue um PWA completo, com HTML, CSS e JavaScript "
@@ -145,7 +170,7 @@ jobs:
           game = json.loads(output)
           category = game.pop("categoria", None)
 
-          if category not in categories:
+          if category not in escolhas:
               raise SystemExit("Categoria inválida.")
 
           target = pathlib.Path("jogos") / category / name
