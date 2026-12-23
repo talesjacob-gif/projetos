@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Trilha dos Vagalumes</title>
+  <meta name="description" content="Guie um vagalume pela trilha e colete luzes sem encostar nas sombras.">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vagalumes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app" aria-live="polite">
+    <header class="top">
+      <h1>Trilha dos Vagalumes</h1>
+      <p class="subtitle">Colete 12 luzes e desvie das sombras</p>
+    </header>
+
+    <section class="hud">
+      <div class="pill">Luzes: <strong id="score">0</strong>/12</div>
+      <div class="pill">Vida: <strong id="hp">3</strong></div>
+    </section>
+
+    <section class="stage-wrap">
+      <canvas id="stage" width="360" height="640" aria-label="Área do jogo"></canvas>
+      <div id="overlay" class="overlay">
+        <h2 id="overlay-title">Pronto para brilhar?</h2>
+        <p id="overlay-text">Toque em começar, use Esquerda e Direita para guiar o vagalume.</p>
+        <button id="start-btn" type="button">Começar</button>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Controles de toque">
+      <button id="left-btn" type="button">Esquerda</button>
+      <button id="right-btn" type="button">Direita</button>
+    </section>
+  </main>
+
+  <script src="./game.js"></script>
+</body>
+</html>
