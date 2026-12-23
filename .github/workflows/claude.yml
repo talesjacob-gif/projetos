@@ -1,9 +1,9 @@
 name: Claude
 
-# Quando o Tales escreve a marcação do Claude numa issue, o Claude produz o
-# jogo numa cópia separada. Depois esta automação abre o pull request e chama
-# a do Godot, que gera o jogo e comenta o link na issue.
-# Usa a assinatura do Claude (segredo CLAUDE_CODE_OAUTH_TOKEN), não a API.
+# Quando o Tales ou um colaborador escreve @claude numa issue, o Claude faz o jogo no Godot numa
+# cópia separada. Depois o GitHub gera o jogo, abre o pull request e comenta o
+# link na mesma issue. Outro @claude na issue ajusta o mesmo pull request.
+# Usa a assinatura do Claude (segredo CLAUDE_CODE_OAUTH_TOKEN). Sem API.
 on:
   issue_comment:
     types: [created]
@@ -15,17 +15,22 @@ permissions:
   issues: write
   pull-requests: write
   id-token: write
-  actions: write
 
 concurrency:
   group: claude-${{ github.event.issue.number }}
   cancel-in-progress: false
 
+env:
+  GODOT: "4.8"
+
 jobs:
   produzir:
-    # O repositório é público: só a conta do dono aciona.
+    # O repositório é público: só o dono e os colaboradores acionam, como o Muse
+    # e as IAs que postam pela conta do Tales. Comentário de estranho não faz nada.
     if: >-
-      github.actor == github.repository_owner &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+      github.event.comment.author_association || github.event.issue.author_association) &&
+      !github.event.issue.pull_request &&
       contains(github.event.comment.body || github.event.issue.body, '@claude')
     runs-on: ubuntu-latest
     timeout-minutes: 180
@@ -37,60 +42,135 @@ jobs:
       PADRAO: ${{ github.event.repository.default_branch }}
       REGISTRO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - name: Conferir a chave da assinatura
+      - name: Conferir a chave e o pull request aberto
+        id: inicio
         env:
           GH_TOKEN: ${{ github.token }}
           CHAVE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
-          [ -z "$CHAVE" ] || exit 0
-          gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
-            -f body="@$DONO ❌ **O Claude ainda não pode trabalhar aqui.** Falta guardar a chave da assinatura nos segredos do repositório, com o nome \`CLAUDE_CODE_OAUTH_TOKEN\`."
-          exit 1
+          set -euo pipefail
+          if [ -z "$CHAVE" ]; then
+            gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+              -f body="@$DONO ❌ **O Claude ainda não pode trabalhar aqui.** Falta guardar a chave da assinatura nos segredos do repositório, com o nome \`CLAUDE_CODE_OAUTH_TOKEN\`."
+            exit 1
+          fi
+          # Ajuste continua do pull request que já está aberto para esta issue.
+          gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | @json' \
+            | jq -rs --arg i "$ISSUE" --arg r "$REPO" '
+              [.[] | select(.head.repo.full_name == $r and (.head.ref | startswith("claude/"))
+                and ((.body // "") | test("^Closes #" + $i + "\\b")))][0]
+              | "ramo=\(.head.ref // "")", "numero=\(.number // "")"' >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:
+          ref: ${{ steps.inicio.outputs.ramo || github.event.repository.default_branch }}
           fetch-depth: 0
 
-      - uses: ./.github/actions/godot
+      - name: Guardar o Godot para as próximas vezes
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-web-${{ env.GODOT }}-v2
+
+      - name: Baixar o Godot
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          url="https://github.com/godotengine/godot/releases/download/$GODOT-stable/Godot_v$GODOT-stable"
+          mkdir -p ~/godot/modelos
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/e.zip" "${url}_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/t.tpz" "${url}_export_templates.tpz"
+          unzip -oq "$RUNNER_TEMP/e.zip" -d "$RUNNER_TEMP"
+          mv "$RUNNER_TEMP/Godot_v$GODOT-stable_linux.x86_64" ~/godot/godot
+          unzip -oqj "$RUNNER_TEMP/t.tpz" 'templates/web_nothreads_*.zip' templates/version.txt -d ~/godot/modelos
+          rm -f "$RUNNER_TEMP/e.zip" "$RUNNER_TEMP/t.tpz"
+
+      - name: Instalar o Godot
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.local/share/godot/export_templates
+          cp -r ~/godot/modelos ~/.local/share/godot/export_templates/"$(cat ~/godot/modelos/version.txt)"
+          echo "$HOME/godot" >> "$GITHUB_PATH"
 
       - name: Claude produz
         id: claude
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          base_branch: ${{ steps.inicio.outputs.ramo || github.event.repository.default_branch }}
+          # Comentários de outras pessoas não chegam ao Claude.
+          include_comments_by_actor: "${{ github.repository_owner }},muse-estudio,claude[bot],github-actions[bot]"
           claude_args: |
             --model opus
             --allowedTools "Bash(godot:*)"
-            --append-system-prompt "Antes de tudo, leia AGENTS.md e modelos/README.md e siga os arquivos que ele indica, inclusive modelos/GODOT.md. Faça só o que a issue e o último comentário do dono pedem, na ordem de trabalho escrita na issue. Mude apenas a pasta do jogo, e nunca a pasta .github. O comando godot (4.8) já está instalado: importe, exporte e teste o jogo antes de terminar, sem guardar os arquivos index gerados. Não abra pull request nem faça merge: a automação abre o pull request, gera o jogo e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
+            --append-system-prompt "Leia AGENTS.md e modelos/README.md e siga os arquivos que ele indica para o jogo, inclusive os de jogo feito no Godot. Faça só o que a issue e o comentário que chamou você pedem, na ordem de trabalho escrita na issue. Mude apenas a pasta do jogo, jogos/Categoria/Nome, com o nome que está no título da issue. Nunca mude a pasta .github. Faça o jogo no Godot 4.8, com GDScript, e ponha o projeto na subpasta godot, com um .gitignore para a pasta .godot. Use o renderizador gl_compatibility, também no celular. Crie o export_presets.cfg com uma exportação de nome Web para ../index.html, sem threads, com PWA ligado e ícones de 144, 180 e 512. Tudo tem que funcionar com o dedo no Safari do iPhone. O comando godot já está instalado: importe, exporte e teste antes de terminar, mas não guarde os arquivos index gerados. Não abra pull request, não faça merge e nunca comente APROVADO API: a automação gera o jogo, abre o pull request e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
 
-      - name: Abrir o pull request e gerar o jogo
-        if: steps.claude.outputs.branch_name != '' && !github.event.issue.pull_request
+      - name: Gerar o jogo, abrir o pull request e mandar o link
+        if: steps.claude.outputs.branch_name != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          RAMO: ${{ steps.claude.outputs.branch_name }}
+          NOVO: ${{ steps.claude.outputs.branch_name }}
+          ABERTO: ${{ steps.inicio.outputs.ramo }}
+          NUMERO: ${{ steps.inicio.outputs.numero }}
         run: |
           set -euo pipefail
-          git ls-remote --exit-code --heads origin "refs/heads/$RAMO" >/dev/null || { echo "O Claude só respondeu, sem mudar arquivos."; exit 0; }
-          git fetch -q origin "+refs/heads/$PADRAO:refs/remotes/origin/$PADRAO" "+refs/heads/$RAMO:refs/remotes/origin/$RAMO"
-          git diff --name-only "origin/$PADRAO...origin/$RAMO" > "$RUNNER_TEMP/mudou.txt"
-          [ -s "$RUNNER_TEMP/mudou.txt" ] || { echo "Nada mudou."; exit 0; }
-          numero=$(gh pr list --repo "$REPO" --head "$RAMO" --state open --json number --jq '.[0].number // empty')
-          if [ -z "$numero" ]; then
-            link=$(gh pr create --repo "$REPO" --base "$PADRAO" --head "$RAMO" --title "$TITULO" \
-              --body "Closes #$ISSUE"$'\n\n'"Produzido pelo Claude a pedido do Tales. O merge publica o jogo.")
-            numero=${link##*/}
-          fi
-          if grep -qE '^jogos/[^/]+/[^/]+/godot/' "$RUNNER_TEMP/mudou.txt"; then
-            gh workflow run gerar-jogo-godot.yml --repo "$REPO" --ref "$PADRAO" -f pr="$numero"
+          cd "$RUNNER_TEMP"
+          git clone -q "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" entrega
+          cd entrega
+          git rev-parse -q --verify "origin/$NOVO" >/dev/null || { echo "O Claude só respondeu, sem mudar arquivos."; exit 0; }
+          git diff --quiet "origin/${ABERTO:-$PADRAO}...origin/$NOVO" && { echo "Nada mudou."; exit 0; }
+          git checkout -q "$NOVO"
+
+          git diff --name-only "origin/$PADRAO...HEAD" \
+            | awk -F/ '$1=="jogos" && $4=="godot" {print $1 "/" $2 "/" $3}' | sort -u > "$RUNNER_TEMP/jogos.txt"
+          while IFS= read -r pasta; do
+            [ -f "$pasta/godot/project.godot" ] || continue
+            echo "Gerando $pasta"
+            rm -f "$pasta/index.html" "$pasta/index.pck"
+            godot --headless --path "$pasta/godot" --import 2>&1 | tee "$RUNNER_TEMP/godot.txt"
+            godot --headless --path "$pasta/godot" --export-release Web ../index.html 2>&1 | tee -a "$RUNNER_TEMP/godot.txt"
+            # O Godot pode terminar "bem" mesmo com erro no código do jogo.
+            if grep -qE 'SCRIPT ERROR|Parse Error' "$RUNNER_TEMP/godot.txt"; then exit 1; fi
+            test -s "$pasta/index.html"
+            test -s "$pasta/index.pck"
+            test -s "$pasta/index.wasm"
+            git add -- "$pasta"
+          done < "$RUNNER_TEMP/jogos.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -qm "Gerar versão de navegador pelo Godot"
+
+          if [ -n "$NUMERO" ]; then
+            git push -q origin "HEAD:refs/heads/$ABERTO"
+            git push -q origin --delete "$NOVO"
           else
-            gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
-              -f body="@$DONO ✅ **Pronto para conferir:** https://github.com/$REPO/pull/$numero"
+            git push -q origin "HEAD:refs/heads/$NOVO"
+            link=$(gh pr create --repo "$REPO" --base "$PADRAO" --head "$NOVO" --title "$TITULO" \
+              --body "Closes #$ISSUE"$'\n\n'"Produzido pelo Claude a pedido do Tales. O merge publica o jogo.")
+            NUMERO=${link##*/}
           fi
 
+          commit=$(git rev-parse HEAD)
+          {
+            echo "@$DONO ✅ **Pronto para testar.**"
+            echo
+            while IFS= read -r pasta; do
+              [ -f "$pasta/index.html" ] || continue
+              caminho=$(jq -rn --arg c "$pasta" '$c|split("/")|map(@uri)|join("/")')
+              echo "Para jogar antes do merge: https://raw.githack.com/$REPO/$commit/$caminho/index.html"
+              echo
+              echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
+              echo
+            done < "$RUNNER_TEMP/jogos.txt"
+            echo "Gostou? Faça o merge aqui: https://github.com/$REPO/pull/$NUMERO"
+          } > "$RUNNER_TEMP/aviso.md"
+          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@"$RUNNER_TEMP/aviso.md" --jq .html_url
+
       - name: Avisar se deu erro
-        if: failure() && steps.claude.conclusion != 'skipped'
+        if: failure() && steps.inicio.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
-            -f body="@$DONO ❌ **O trabalho parou com erro.** Nada foi publicado. Pode ser o limite da assinatura do Claude ou a chave vencida. Detalhes: $REGISTRO"
+            -f body="@$DONO ❌ **O trabalho parou com erro.** Nada foi publicado. Pode ser o limite da assinatura, a chave vencida ou um erro ao gerar o jogo. Detalhes: $REGISTRO"
