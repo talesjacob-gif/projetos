@@ -14,6 +14,8 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 
 **Assim que postar, mande o link da issue para o Tales na própria conversa em que ele fez o pedido. Ele abre o link, aprova e marca o Codex, que então começa o trabalho.**
 
+**Quando o Claude abrir um pedido que o Tales pediu na conversa, ele é obrigado a comentar em seguida, na própria issue, somente `APROVADO API`. Isso começa a produção pela API, sem marcar o Codex. Vale uma vez para cada jogo ou ajuste que o Tales pedir. Nenhuma outra IA pode aprovar.**
+
 Antes de pedir e de produzir, ler o [modelos/README.md](modelos/README.md) e ler e seguir os arquivos que ele indica para o jogo.
 
 Cada jogo tem uma única issue, que é o histórico dele. Ajustes, resultados e aprovações entram como comentários nessa mesma issue.
