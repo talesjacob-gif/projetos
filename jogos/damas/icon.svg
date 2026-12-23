@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Icone do jogo de damas">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f3a5a"/>
+      <stop offset="1" stop-color="#2a7db2"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <g transform="translate(64 64)">
+    <rect width="384" height="384" rx="36" fill="#f0dfc8"/>
+    <g fill="#8a5432">
+      <rect x="48" y="0" width="48" height="48"/>
+      <rect x="144" y="0" width="48" height="48"/>
+      <rect x="240" y="0" width="48" height="48"/>
+      <rect x="336" y="0" width="48" height="48"/>
+      <rect x="0" y="48" width="48" height="48"/>
+      <rect x="96" y="48" width="48" height="48"/>
+      <rect x="192" y="48" width="48" height="48"/>
+      <rect x="288" y="48" width="48" height="48"/>
+      <rect x="48" y="96" width="48" height="48"/>
+      <rect x="144" y="96" width="48" height="48"/>
+      <rect x="240" y="96" width="48" height="48"/>
+      <rect x="336" y="96" width="48" height="48"/>
+      <rect x="0" y="144" width="48" height="48"/>
+      <rect x="96" y="144" width="48" height="48"/>
+      <rect x="192" y="144" width="48" height="48"/>
+      <rect x="288" y="144" width="48" height="48"/>
+      <rect x="48" y="192" width="48" height="48"/>
+      <rect x="144" y="192" width="48" height="48"/>
+      <rect x="240" y="192" width="48" height="48"/>
+      <rect x="336" y="192" width="48" height="48"/>
+      <rect x="0" y="240" width="48" height="48"/>
+      <rect x="96" y="240" width="48" height="48"/>
+      <rect x="192" y="240" width="48" height="48"/>
+      <rect x="288" y="240" width="48" height="48"/>
+      <rect x="48" y="288" width="48" height="48"/>
+      <rect x="144" y="288" width="48" height="48"/>
+      <rect x="240" y="288" width="48" height="48"/>
+      <rect x="336" y="288" width="48" height="48"/>
+      <rect x="0" y="336" width="48" height="48"/>
+      <rect x="96" y="336" width="48" height="48"/>
+      <rect x="192" y="336" width="48" height="48"/>
+      <rect x="288" y="336" width="48" height="48"/>
+    </g>
+    <circle cx="120" cy="264" r="54" fill="#d83a30" stroke="#ffffff" stroke-opacity="0.35" stroke-width="10"/>
+    <circle cx="264" cy="120" r="54" fill="#1e2125" stroke="#ffffff" stroke-opacity="0.28" stroke-width="10"/>
+  </g>
+</svg>
