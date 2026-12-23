@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Pontes de Sombra icon 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#081330"/>
+      <stop offset="100%" stop-color="#233b78"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx="0.55" cy="0.4" r="0.55">
+      <stop offset="0%" stop-color="#fff3c8"/>
+      <stop offset="100%" stop-color="#ffaf4f" stop-opacity="0.1"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <path d="M36 356 L188 230 L344 306 L472 264 L472 368 L36 368 Z" fill="#8fc2ff" fill-opacity="0.86"/>
+  <rect x="180" y="112" width="56" height="164" rx="18" fill="#2a4175"/>
+  <rect x="304" y="88" width="50" height="188" rx="16" fill="#1f3466"/>
+  <circle cx="264" cy="156" r="86" fill="url(#lamp)"/>
+  <circle cx="264" cy="156" r="30" fill="#ffd08a"/>
+</svg>
