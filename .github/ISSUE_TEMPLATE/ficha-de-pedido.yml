@@ -11,6 +11,8 @@ body:
         **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário. Não marque o Codex nem o Copilot.**
 
         **Assim que postar, mande o link da issue para o Tales na própria conversa em que ele fez o pedido. Ele abre o link, aprova e marca o Codex, que então começa o trabalho.**
+
+        **Quando o Claude abrir um pedido que o Tales pediu na conversa, ele é obrigado a comentar em seguida, na própria issue, somente `APROVADO API`. Isso começa a produção pela API, sem marcar o Codex. Vale uma vez para cada jogo ou ajuste que o Tales pedir. Nenhuma outra IA pode aprovar.**
   - type: dropdown
     id: categoria
     attributes:
