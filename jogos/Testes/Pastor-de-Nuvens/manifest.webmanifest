@@ -1,0 +1,13 @@
+{
+  "name": "Pastor de Nuvens",
+  "short_name": "Pastor de Nuvens",
+  "description": "Sopre nuvens para regar as hortas e proteger as casas do vale.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#80c9db",
+  "theme_color": "#80c9db",
+  "orientation": "portrait",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
