@@ -78,6 +78,19 @@ Crie uma direção de arte que traduza a emoção do jogo e auxilie a leitura da
 - Combine forma, ícones, texto e contraste para comunicar estados importantes. Evite depender exclusivamente da cor.
 - Observe os elementos em movimento, dentro do cenário e na tela do aparelho-alvo. Ajuste a arte conforme sua função e sua coerência com o restante do jogo.
 
+**Quadro de cena (preencher para cenas-chave):**
+
+| Item | Descrição objetiva |
+| --- | --- |
+| Estado inicial | O que já aconteceu e o que o jogador precisa agora. |
+| Câmera | Enquadramento, distância, foco e movimento esperados. |
+| Luz | Clima, direção principal e contraste necessário para leitura. |
+| Movimento | Quais elementos se movem e com que intenção perceptível. |
+| Ação do jogador | Entrada principal esperada nesse momento. |
+| Resposta visual e sonora | O que confirma acerto, erro, risco e progresso. |
+| Transição | Como a cena muda para o próximo estado. |
+| Resultado | Consequência da ação e novo objetivo percebido. |
+
 **Entrega:** guia visual curto, imagens de referência comentadas e uma cena jogável representativa da identidade artística.
 
 **Critério de qualidade:** o conjunto tem personalidade e consistência. Durante a partida, o jogador consegue localizar elementos importantes e interpretar o que está acontecendo.
@@ -155,6 +168,13 @@ Reserve tempo de produção para refinar o jogo inteiro depois que a jogabilidad
 
 Em um jogo pequeno, as etapas podem ser breves e parcialmente simultâneas. Use a amostra de produção para definir o padrão de qualidade e estimar o esforço necessário antes de multiplicar o conteúdo.
 
+Escala recomendada, sem reduzir acabamento:
+- **Pequeno:** uma ideia principal bem acabada, com percurso completo e validação no aparelho-alvo.
+- **Médio:** integração de sistemas (jogabilidade, arte, áudio, progressão) com testes intermediários planejados.
+- **Grande:** amostra jogável aprovada com qualidade antes de ampliar mapas, capítulos ou modos.
+
+O que muda é o escopo. O nível de acabamento exigido permanece o mesmo.
+
 *Estudo de apoio — [Ball State University, CS390 — Deliverables, sections Game Design Document and Vertical Slice](https://www.cs.bsu.edu/~pvgestwicki/courses/cs390Sp26/deliverables/).*
 
 ### Como aprender com cada versão jogável
@@ -173,16 +193,17 @@ Guarde a versão jogada e os resultados. Uma opinião isolada é um indício; pr
 
 Adapte o trabalho ao repositório e ao quadro de produção existentes no Estúdio. Mantenha uma visão criativa compartilhada e versionada.
 
-| Registro sugerido | Conteúdo |
+Os registros do jogo devem ficar dentro da pasta do próprio jogo no repositório, para preservar histórico e contexto no mesmo lugar da entrega.
+
+| Registro sugerido (na pasta do jogo) | Conteúdo |
 | --- | --- |
 | `docs/design-do-jogo.md` | Documento de design (GDD) com conceito, pilares, regras, ciclo principal, narrativa, controles e progressão. |
 | `docs/direcao-de-arte.md` | Diretrizes visuais e sonoras, imagens de referência e exemplos da identidade. |
 | `docs/playtests.md` | Resultados de sessões, versões jogadas, observações e decisões. |
-| Issues | Cada trabalho criativo com objetivo, responsável, critérios observáveis e vínculo ao marco de produção. |
-| Milestones | Etapas de produção da seção 8. |
-| Pull requests | Entrega vinculada à issue, com mudanças, evidências e versão jogável quando aplicável. |
+| Issue única do jogo | Objetivo, aprovações, ajustes, impedimentos e resultados ao longo da produção. |
+| Pull request do jogo | Entrega vinculada à issue, com mudanças, evidências e versão jogável quando aplicável. |
 
-Use GitHub Projects para acompanhar o estado das issues e entregas, se já fizer parte da organização do Estúdio. Preserve as decisões criativas no repositório e atualize os registros conforme o jogo evolui. Vincule a ficha de iniciação e a autorização do projeto ao fluxo existente do Estúdio.
+Use GitHub Projects para acompanhar o estado das issues e entregas, se já fizer parte da organização do Estúdio. Preserve as decisões criativas no repositório e atualize os registros conforme o jogo evolui.
 
 **Modelo de issue criativa**
 
@@ -207,16 +228,11 @@ Qual versão jogável, captura, vídeo ou relato demonstra o resultado?
 
 ## 10. Conferência final da qualidade criativa
 
-Antes de considerar a versão pronta, examine o jogo integralmente em relação ao objetivo definido no conceito.
+Antes de considerar a versão pronta, aplique os critérios do [QUALIDADE.md](QUALIDADE.md) e registre evidências reais de teste.
 
-- [ ] **Ideia:** a proposta tem identidade e está presente na experiência jogável.
-- [ ] **Diversão:** as ações e decisões centrais sustentam o interesse pretendido.
-- [ ] **História:** há coerência entre objetivo, mundo, ações e desfecho.
-- [ ] **Visual:** a arte é consistente e comunica claramente o que importa.
-- [ ] **Controles:** as interações respondem de maneira previsível e satisfatória na plataforma-alvo.
-- [ ] **Ritmo:** a dificuldade, as novidades e as pausas estão bem distribuídas.
-- [ ] **Acabamento:** arte, áudio, interface, efeitos e transições estão integrados e refinados.
-- [ ] **Evidência:** a versão correspondente foi jogada e os problemas relevantes foram registrados e tratados.
+Neste manual, a conferência final deve apenas garantir aderência criativa ao conceito:
+- [ ] A proposta original continua reconhecível na versão jogável.
+- [ ] As escolhas de mecânica, narrativa, arte, ritmo e acabamento permanecem coerentes entre si.
+- [ ] O que não se aplica foi marcado com justificativa explícita.
 
-Adapte os critérios à proposta do jogo e registre a justificativa dos itens que não se aplicam. As referências estão indicadas junto aos temas estudados. Os procedimentos e exemplos deste manual constituem uma síntese prática original para o Estúdio.
-
+As referências estão indicadas junto aos temas estudados. Os procedimentos e exemplos deste manual constituem uma síntese prática original para o Estúdio.
