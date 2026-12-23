@@ -1,10 +1,12 @@
 name: Ficha de pedido
 description: Preencha para registrar um novo pedido de produção do Estúdio Tales.
+assignees:
+  - talesjacob-gif
 body:
   - type: markdown
     attributes:
       value: |
-        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos. Todo pedido deve ter o Codex marcado como cessionário.
+        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos. Todo pedido deve ter o Tales (@talesjacob-gif) marcado como cessionário. Depois de ler o pedido, o Tales marca o Codex para começar o trabalho.
   - type: textarea
     id: objetivo
     attributes:

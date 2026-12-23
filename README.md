@@ -9,7 +9,7 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Entrega esperada.
 - Referências e orientações necessárias.
 
-Todo pedido deve ter o Codex marcado como cessionário.
+Todo pedido deve ter o Tales (@talesjacob-gif) marcado como cessionário. Depois de ler o pedido, o Tales marca o Codex para começar o trabalho.
 
 Antes de pedir e de produzir, ler e seguir todos os arquivos da pasta modelos deste repositório.
 
