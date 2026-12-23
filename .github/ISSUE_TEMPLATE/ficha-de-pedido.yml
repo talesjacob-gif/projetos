@@ -8,11 +8,11 @@ body:
       value: |
         O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos.
 
-        **Todo jogo novo é feito no Godot, pelo Claude.**
+        **Todo jogo novo é feito no Godot, pelo Claude e/ou pelo Codex.**
 
         **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-        **Para começar, o Tales comenta `@claude` na issue. O link para jogar chega na mesma issue.**
+        **Para começar, o Tales comenta `@claude` ou `@codex` na issue. O link para jogar chega na mesma issue.**
   - type: dropdown
     id: categoria
     attributes:
