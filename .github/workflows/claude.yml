@@ -1,8 +1,9 @@
 name: Claude
 
 # Quando o Tales ou um colaborador escreve @claude numa issue, o Claude faz o jogo no Godot numa
-# cópia separada. Depois o GitHub gera o jogo, abre o pull request e comenta o
-# link na mesma issue. Outro @claude na issue ajusta o mesmo pull request.
+# cópia separada. Depois esta automação abre o pull request e chama a do Godot
+# (gerar-jogo-godot.yml), que comenta o link na mesma issue.
+# Outro @claude na issue ajusta o mesmo pull request.
 # Usa a assinatura do Claude (segredo CLAUDE_CODE_OAUTH_TOKEN). Sem API.
 on:
   issue_comment:
@@ -15,6 +16,7 @@ permissions:
   issues: write
   pull-requests: write
   id-token: write
+  actions: write
 
 env:
   GODOT: "4.8"
@@ -106,7 +108,7 @@ jobs:
             --allowedTools "Bash(godot:*)"
             --append-system-prompt "Leia AGENTS.md e modelos/README.md e siga os arquivos que ele indica para o jogo, inclusive os de jogo feito no Godot. Faça só o que a issue e o comentário que chamou você pedem, na ordem de trabalho escrita na issue. Mude apenas a pasta do jogo, jogos/Categoria/Nome, com o nome que está no título da issue. Nunca mude a pasta .github. Faça o jogo no Godot 4.8, com GDScript, e ponha o projeto na subpasta godot, com um .gitignore para a pasta .godot. Use o renderizador gl_compatibility, também no celular. Crie o export_presets.cfg com uma exportação de nome Web para ../index.html, sem threads, com PWA ligado e ícones de 144, 180 e 512. Tudo tem que funcionar com o dedo no Safari do iPhone. O comando godot já está instalado: importe, exporte e teste antes de terminar, mas não guarde os arquivos index gerados. Não abra pull request, não faça merge e nunca comente APROVADO API: a automação gera o jogo, abre o pull request e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
 
-      - name: Gerar o jogo, abrir o pull request e mandar o link
+      - name: Entregar o pull request e chamar o Godot
         if: steps.claude.outputs.branch_name != ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -121,25 +123,10 @@ jobs:
           git rev-parse -q --verify "origin/$NOVO" >/dev/null || { echo "O Claude só respondeu, sem mudar arquivos."; exit 0; }
           git diff --quiet "origin/${ABERTO:-$PADRAO}...origin/$NOVO" && { echo "Nada mudou."; exit 0; }
           git checkout -q "$NOVO"
-
-          git diff --name-only "origin/$PADRAO...HEAD" \
-            | awk -F/ '$1=="jogos" && $4=="godot" {print $1 "/" $2 "/" $3}' | sort -u > "$RUNNER_TEMP/jogos.txt"
-          while IFS= read -r pasta; do
-            [ -f "$pasta/godot/project.godot" ] || continue
-            echo "Gerando $pasta"
-            rm -f "$pasta/index.html" "$pasta/index.pck"
-            godot --headless --path "$pasta/godot" --import 2>&1 | tee "$RUNNER_TEMP/godot.txt"
-            godot --headless --path "$pasta/godot" --export-release Web ../index.html 2>&1 | tee -a "$RUNNER_TEMP/godot.txt"
-            # O Godot pode terminar "bem" mesmo com erro no código do jogo.
-            if grep -qE 'SCRIPT ERROR|Parse Error' "$RUNNER_TEMP/godot.txt"; then exit 1; fi
-            test -s "$pasta/index.html"
-            test -s "$pasta/index.pck"
-            test -s "$pasta/index.wasm"
-            git add -- "$pasta"
-          done < "$RUNNER_TEMP/jogos.txt"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --cached --quiet || git commit -qm "Gerar versão de navegador pelo Godot"
+          # O [skip ci] evita uma execução repetida: o Godot é chamado logo abaixo.
+          git commit -q --allow-empty -m "Entregar para o Godot [skip ci]"
 
           if [ -n "$NUMERO" ]; then
             git push -q origin "HEAD:refs/heads/$ABERTO"
@@ -151,21 +138,13 @@ jobs:
             NUMERO=${link##*/}
           fi
 
-          commit=$(git rev-parse HEAD)
-          {
-            echo "@$DONO ✅ **Pronto para testar.**"
-            echo
-            while IFS= read -r pasta; do
-              [ -f "$pasta/index.html" ] || continue
-              caminho=$(jq -rn --arg c "$pasta" '$c|split("/")|map(@uri)|join("/")')
-              echo "Para jogar antes do merge: https://raw.githack.com/$REPO/$commit/$caminho/index.html"
-              echo
-              echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
-              echo
-            done < "$RUNNER_TEMP/jogos.txt"
-            echo "Gostou? Faça o merge aqui: https://github.com/$REPO/pull/$NUMERO"
-          } > "$RUNNER_TEMP/aviso.md"
-          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@"$RUNNER_TEMP/aviso.md" --jq .html_url
+          git diff --name-only "origin/$PADRAO...HEAD" > "$RUNNER_TEMP/mudou.txt"
+          if grep -qE '^jogos/[^/]+/[^/]+/godot/' "$RUNNER_TEMP/mudou.txt"; then
+            gh workflow run gerar-jogo-godot.yml --repo "$REPO" --ref "$PADRAO" -f pr="$NUMERO"
+          else
+            gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+              -f body="@$DONO ✅ **Pronto para conferir:** https://github.com/$REPO/pull/$NUMERO"
+          fi
 
       - name: Avisar se deu erro
         if: failure() && steps.inicio.outcome == 'success'
@@ -173,4 +152,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
-            -f body="@$DONO ❌ **O trabalho parou com erro.** Nada foi publicado. Pode ser o limite da assinatura, a chave vencida ou um erro ao gerar o jogo. Detalhes: $REGISTRO"
+            -f body="@$DONO ❌ **O trabalho parou com erro.** Nada foi publicado. Pode ser o limite da assinatura ou a chave vencida. Detalhes: $REGISTRO"
