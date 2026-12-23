@@ -6,7 +6,11 @@ body:
   - type: markdown
     attributes:
       value: |
-        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos. **Marque os três como cessionários: Tales (@talesjacob-gif), Codex e Copilot. Comece o pedido com a frase: "Este pedido é direcionado ao @codex."**
+        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos.
+
+        **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário. Não marque o Codex nem o Copilot.**
+
+        **Assim que postar, mande o link da issue para o Tales na própria conversa em que ele fez o pedido. Ele abre o link, aprova e marca o Codex, que então começa o trabalho.**
   - type: textarea
     id: objetivo
     attributes:
