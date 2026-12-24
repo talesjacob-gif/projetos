@@ -17,3 +17,5 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | Publicar em loja | [Publicação](biblioteca/06-publicacao-e-comercializacao.md) |
 
 A categoria e a história com escolhas são respondidas na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Os jogos antigos, feitos em HTML, continuam em HTML quando receberem ajuste. Publicação em loja só vale quando o pedido falar dela.
+
+**Mudou algo nesta pasta? Revise este README no mesmo pull request.** Vale para arquivo criado, alterado, renomeado ou apagado. Confira se a tabela ainda aponta para tudo o que existe e se diz quando ler cada coisa. Se não precisar mudar, diga isso ao Tales.
