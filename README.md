@@ -69,3 +69,7 @@ Cada jogo tem uma única issue, que é o histórico dele. Ajustes, resultados e 
 A aprovação e o acompanhamento ficam registrados nos comentários da própria issue.
 
 Sempre que o trabalho for concluído ou interrompido por qualquer motivo, quem produziu deverá responder na issue, informando o resultado ou explicando o impedimento.
+
+## Vitrine
+
+A vitrine do Estúdio é a página da raiz (`index.html`). Cada jogo se cadastra nela com uma ficha `vitrine.json` e uma `capa.svg` na própria pasta, sem editar a vitrine. Como funciona: [VITRINE.md](VITRINE.md).
