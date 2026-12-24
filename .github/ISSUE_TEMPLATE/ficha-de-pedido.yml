@@ -139,7 +139,7 @@ body:
     attributes:
       label: Referências e orientações necessárias
       description: O que precisa ser lido ou seguido antes de começar?
-      value: "Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo."
+      value: "Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo. Ao entregar, a primeira linha da descrição do pull request é obrigatoriamente Closes # com o número desta issue, como manda a regra 7 do AGENTS.md."
     validations:
       required: true
   - type: checkboxes

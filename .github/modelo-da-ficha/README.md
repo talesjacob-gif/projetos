@@ -93,7 +93,7 @@ Jogo com começo e fim, que abre no iPhone pelo link e pode ser instalado na Tel
 
 ### Referências e orientações necessárias
 
-Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo.
+Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo. Ao entregar, a primeira linha da descrição do pull request é obrigatoriamente Closes # com o número desta issue, como manda a regra 7 do AGENTS.md.
 
 ### Revisão do Tales
 
