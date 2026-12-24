@@ -6,6 +6,7 @@ Todo pedido de jogo sai com esta cara. A IA que escrever o pedido copia os títu
 - **Imagens obrigatórias:** uma capa, uma de cada personagem principal e as cenas de começo, meio e fim. Elas mostram a ideia, e não precisam ser a arte final, que sai do `/arte`. Vídeo curto só se um movimento não der para explicar com imagem.
 - **Imagem tem que aparecer.** Anexe no pedido. Se a IA não conseguir anexar, guarde num ramo `ficha/Nome-do-jogo` e use o endereço `raw.githubusercontent.com` dela. Abra o pedido publicado e confira uma por uma.
 - **Nada em branco.** Se não se aplica, escreva "Não tem". Em jogo surpresa, escreva "Surpresa" onde contaria a história.
+- **Diga a posição do celular**, com as palavras "celular em pé" ou "celular deitado". A imagem do `/arte` sai nessa posição.
 - **Não mude os nomes dos títulos e não use linha de três traços:** a automação da arte lê o pedido por eles.
 
 O exemplo abaixo é um jogo inventado, só para mostrar o formato. Não é um pedido.

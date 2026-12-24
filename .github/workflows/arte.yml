@@ -6,6 +6,7 @@ name: Arte
 #   /arte texto          gera três propostas seguindo o texto
 #   /arte 2 texto        refaz a imagem 2 com a mudança pedida (uma imagem)
 #   /arte 2              escolhe a imagem 2 e guarda
+# A imagem sai em pé ou deitada conforme a ficha disser "celular em pé" ou "celular deitado".
 # Tocar na caixinha de uma imagem faz o mesmo que escolher por escrito.
 # Tocar em aprovar, no aviso do protótipo de um jogo grande, faz o mesmo que comentar /arte.
 # A escolhida vai para a pasta do jogo, em arte/referencia.jpg, e fica guardada. Escolher não
