@@ -151,13 +151,14 @@ const META = {
   "pipa-no-vento":{name:"Pipa no Vento",tag:"Casual • Habilidade",phrase:"Solte a pipa e voe alto.",cover:"capas/pipa-no-vento.svg"},
   "pontes-de-sombra":{name:"Pontes de Sombra",tag:"Estratégia • Mistério",phrase:"Atravesse antes da sombra.",cover:"capas/pontes-de-sombra.svg"},
   "trilha-dos-vagalumes":{name:"Trilha dos Vagalumes",tag:"Exploração • Tranquilo",phrase:"Siga as luzes pela floresta.",cover:"capas/trilha-dos-vagalumes.svg"},
-  "damas":{name:"Damas",tag:"Tabuleiro • Estratégia",phrase:"O clássico para jogar com amigos.",cover:"capas/damas.svg"}
+  "damas":{name:"Damas",tag:"Tabuleiro • Estratégia",phrase:"O clássico para jogar com amigos.",cover:"capas/damas.svg"},
+  "teste-de-movimentacao-2":{name:"Pasqualin",tag:"Casual • Bichinho virtual",phrase:"Toque, incline e veja ele reagir.",cover:"capas/pasqualin.svg"}
 };
 const FALLBACK = [
   ["Acao","Fagulha"],["Aventura-e-RPG","O-Faroleiro-de-Vela-Alta"],
   ["Testes","Trilha-dos-vagalumes"],["Testes","damas"],["Testes","Pipa-no-vento"],
   ["Testes","Farol-de-Ecos"],["Testes","Pastor-de-Nuvens"],["Testes","Pontes-de-Sombra"],
-  ["Testes","O-Faroleiro-Godot"]
+  ["Testes","O-Faroleiro-Godot"],["Casual-e-Simulacao","Teste-de-movimentacao-2"]
 ];
 let games = FALLBACK.map(([cat,folder])=>makeGame(cat,folder));
 let activeCat = "todas", query = "";
