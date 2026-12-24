@@ -14,9 +14,9 @@ body:
 
         **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-        **Para começar, só quando o Tales pedir, e nesta ordem, em comentários na issue:**
+        **O que acontece depois de abrir, nesta ordem. A produção só começa quando o Tales mandar:**
         0. **Só em jogo Grande: comente `@claude` para fazer o protótipo.** Ele não tem arte, e gasta a franquia do Claude. O Tales joga e toca em aprovar no aviso: as três imagens chegam sozinhas, sem comentar `/arte`. Se quiser mudar algo antes, comenta começando com `Feedback`.
-        1. **Comente `/arte`.** Chegam três imagens de como o jogo pode parecer. Isso gasta o crédito da API da OpenAI.
+        1. **Em jogo Curto, as três imagens de como o jogo pode parecer chegam sozinhas ao abrir o pedido.** Isso gasta o crédito da API da OpenAI, então só abra depois do ok do Tales. Para pedir outras, comente `/arte`.
         2. **O Tales toca na caixinha da imagem que quer.** Ela fica guardada, e nada começa sozinho. Para produzir, comente `@claude faça o jogo completo com a imagem escolhida`. Isso gasta a franquia do Claude.
         3. **O Codex procura erros na primeira versão, e o Claude corrige.** Se faltar o pedido, chega um aviso no pull request, e o próprio Tales comenta lá `@codex review`. Na issue o Codex não atende. Isso gasta a franquia dos dois.
         4. **O link da versão corrigida chega na mesma issue.** Para mudar algo, comente começando com a palavra `Feedback`. O Claude responde com sugestões, e nada muda até o Tales aprovar, comentando o que fazer e marcando `@claude`. As rodadas podem se repetir até a versão definitiva.

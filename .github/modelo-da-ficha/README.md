@@ -3,7 +3,7 @@
 Todo pedido de jogo sai com esta cara. A IA que escrever o pedido copia os títulos daqui para baixo, na mesma ordem, e troca o exemplo pelo jogo novo.
 
 - **Frases curtas.** O Tales lê no celular e precisa entender o jogo só de passar o olho.
-- **Imagens obrigatórias:** uma capa, uma de cada personagem principal e as cenas de começo, meio e fim. Elas mostram a ideia, e não precisam ser a arte final, que sai do `/arte`. Vídeo curto só se um movimento não der para explicar com imagem.
+- **Imagens obrigatórias:** uma capa, uma de cada personagem principal e as cenas de começo, meio e fim. Elas mostram a ideia, e não precisam ser a arte final, que chega em três opções sozinha ao abrir o pedido de jogo Curto. Vídeo curto só se um movimento não der para explicar com imagem.
 - **Imagem tem que aparecer.** Anexe no pedido. Se a IA não conseguir anexar, guarde num ramo `ficha/Nome-do-jogo` e use o endereço `raw.githubusercontent.com` dela. Abra o pedido publicado e confira uma por uma.
 - **Nada em branco.** Se não se aplica, escreva "Não tem". Em jogo surpresa, escreva "Surpresa" onde contaria a história.
 - **Diga a posição do celular**, com as palavras "celular em pé" ou "celular deitado". A imagem do `/arte` sai nessa posição.

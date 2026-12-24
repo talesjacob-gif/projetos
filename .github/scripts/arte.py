@@ -333,6 +333,12 @@ def propor(issue, qual, pedido):
     return "\n".join(linhas)
 
 
+def pedido_curto(issue):
+    """Jogo Grande só ganha arte depois que o Tales aprova o protótipo."""
+    achado = re.search(r"^#+\s*Tamanho do jogo\s*\n+\s*(.+?)\s*$", (issue["body"] or "").replace("\r", ""), re.M)
+    return bool(achado) and achado[1] == "Curto"
+
+
 def main():
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as arquivo:
         evento = json.load(arquivo)
@@ -343,7 +349,12 @@ def main():
             if texto:
                 comentar(issue["number"], f"@{dono} {texto}")
             return
-        qual, pedido = ler_comando(evento["comment"]["body"])
+        if "comment" in evento:
+            qual, pedido = ler_comando(evento["comment"]["body"])
+        elif pedido_curto(issue):
+            qual, pedido = None, ""
+        else:
+            return
         if qual and not pedido:
             texto = escolher(issue, evento["repository"]["default_branch"], qual)
         else:
