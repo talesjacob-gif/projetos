@@ -28,6 +28,7 @@ Em jogo pequeno, os arquivos ficam direto em `godot/`. Quando crescer, separar e
 - Renderizador **Compatibilidade** (`gl_compatibility`), também no celular. É o que abre no Safari.
 - Exportação chamada **Web**, para `../index.html`, sem threads, com o aplicativo instalável (PWA) ligado e ícones de 144, 180 e 512.
 - Os arquivos de `godot-base` já vêm assim. Trocar o nome, a cor de fundo e a orientação, e criar os ícones `icone.png` (512), `icone-180.png` e `icone-144.png`.
+- Imagens importadas com compressão **Lossless** (`compress/mode=0`). Com a compressão de vídeo (VRAM), elas somem no navegador.
 - Nome do jogo único em `config/name`. Ele separa os dados e o cache de um jogo dos outros.
 
 ## 4. Nomes e código
@@ -46,6 +47,20 @@ Em jogo pequeno, os arquivos ficam direto em `godot/`. Quando crescer, separar e
 - Botões com pelo menos 44 x 44 pontos na tela do celular e longe das bordas.
 - Ao sair do jogo e voltar, a partida pausa e retoma sem susto.
 - O som só começa depois do primeiro toque; é regra do Safari.
+- Jogo em que o personagem anda livre usa **joystick virtual visível**. O Godot 4.8 já traz um, o `VirtualJoystick`; não instalar complemento:
+
+```gdscript
+var joystick := VirtualJoystick.new()
+joystick.joystick_mode = VirtualJoystick.JOYSTICK_DYNAMIC
+joystick.action_left = "ui_left"
+joystick.action_right = "ui_right"
+joystick.action_up = "ui_up"
+joystick.action_down = "ui_down"
+joystick.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+joystick.anchor_right = 0.5
+camada.add_child(joystick)  # dentro de um CanvasLayer
+# Em _physics_process: Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+```
 
 ## 6. Como produzir
 
