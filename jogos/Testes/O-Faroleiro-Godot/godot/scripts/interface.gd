@@ -251,10 +251,10 @@ func _posicionar() -> void:
 	_botao_som.position = Vector2(tela.x - MARGEM - 88, 18)
 	_botao_pausa.position = Vector2(tela.x - MARGEM - 88 - 104, 18)
 	_oleo.position = Vector2(MARGEM + 4, 22 + (_objetivo_caixa.size.y + 8 if _objetivo_caixa.visible else 0.0))
-	_caixa.position = Vector2(MARGEM, tela.y - 206)
-	_caixa.size = Vector2(tela.x - MARGEM * 2, 186)
+	_caixa.position = Vector2(MARGEM, tela.y - 190)
+	_caixa.size = Vector2(tela.x - MARGEM * 2, 172)
 	_escolhas.position = Vector2(tela.x * 0.5 - 420, tela.y - 30 - _escolhas.size.y)
-	_aviso.position = Vector2(tela.x * 0.5 - _aviso.size.x * 0.5, 120)
+	_aviso.position = Vector2(tela.x * 0.5 - _aviso.size.x * 0.5, 250)
 
 
 func _process(delta: float) -> void:
@@ -605,9 +605,13 @@ func _criar_mesa() -> void:
 	_mesa = Control.new()
 	_mesa.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_mesa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_placa = _rotulo("", 30, Color(0.18, 0.11, 0.05))
+	_placa = _rotulo("", 30, Color(0.20, 0.12, 0.05))
 	_placa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_placa.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var estilo_placa := _caixa_estilo(Color(0.86, 0.74, 0.52), Color(0.36, 0.24, 0.14), 6, 6)
+	estilo_placa.content_margin_left = 30
+	estilo_placa.content_margin_right = 30
+	_placa.add_theme_stylebox_override("normal", estilo_placa)
 	_mesa.add_child(_placa)
 	_dica_mesa = _rotulo("Toque nas frases para marcar V (verdade) ou M (mentira). Depois, toque em um baú.", 22, Color(0.92, 0.92, 0.98))
 	_dica_mesa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -673,8 +677,10 @@ func mostrar_mesa(enigma: Dictionary, marcas: Array, tela_de: Callable) -> void:
 	_placa.text = enigma["placa"]
 	var p0: Vector2 = tela_de.call(Vector2(610, 130))
 	var p1: Vector2 = tela_de.call(Vector2(990, 206))
-	_placa.position = p0
-	_placa.size = p1 - p0
+	_placa.reset_size()
+	var tam_placa := _placa.get_minimum_size()
+	_placa.size = Vector2(maxf(tam_placa.x, p1.x - p0.x), maxf(tam_placa.y, p1.y - p0.y))
+	_placa.position = Vector2((p0.x + p1.x) * 0.5 - _placa.size.x * 0.5, p0.y)
 	_dica_mesa.position = Vector2(p0.x - 160, p1.y + 14)
 	_dica_mesa.size = Vector2(p1.x - p0.x + 320, 60)
 	for i in 3:

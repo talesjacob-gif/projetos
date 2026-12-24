@@ -14,7 +14,7 @@ const POSES := {
 	"lanterna": {"f": [0.30, 0.55], "t": [-0.12, 0.25], "cab": 0.0, "corpo": 0.0},
 	"falar": {"f": [0.55, 1.0], "t": [-0.05, 0.3], "cab": 0.0, "corpo": 0.02},
 	"apontar": {"f": [1.55, 0.05], "t": [-0.15, 0.2], "cab": -0.12, "corpo": 0.04},
-	"cruzar": {"f": [0.55, 2.1], "t": [0.65, 2.0], "cab": 0.08, "corpo": -0.05},
+	"cruzar": {"f": [0.45, -2.0], "t": [0.35, -1.85], "cab": 0.08, "corpo": -0.05},
 	"acenar": {"f": [2.7, 0.5], "t": [-0.1, 0.2], "cab": -0.1, "corpo": -0.02},
 	"surpresa": {"f": [2.3, 0.6], "t": [2.0, 0.6], "cab": -0.2, "corpo": -0.08},
 	"triste": {"f": [0.02, 0.1], "t": [-0.02, 0.1], "cab": 0.38, "corpo": 0.10},
@@ -405,15 +405,22 @@ func _desenhar_cabeca() -> void:
 		draw_line(boca + fr * -3.0, boca + fr * 3.0, pele.darkened(0.4), 2.0)
 	match tipo:
 		"faroleiro":
-			# capuz de chuva amarelo
+			# capuz de chuva amarelo: cobre nuca e topo, deixa o rosto à mostra
 			var capuz := PackedVector2Array()
 			for i in 13:
-				var a := PI * 0.85 + i / 12.0 * PI * 1.25
-				capuz.append(centro + Vector2(cos(a + inc), sin(a + inc)) * (r + 5.0))
-			capuz.append(centro + fr * (r * 0.1) + cima * (-r * 0.6))
+				var a := PI * 0.55 + i / 12.0 * PI * 1.22
+				capuz.append(centro + Vector2(cos(a + inc), sin(a + inc)) * (r + 6.0))
+			var a_fim := PI * 1.77 + inc
+			capuz.append(centro + Vector2(cos(a_fim), sin(a_fim)) * (r * 0.62))
+			capuz.append(centro + Vector2(cos(PI * 1.25 + inc), sin(PI * 1.25 + inc)) * (r * 0.25))
+			capuz.append(centro + Vector2(cos(PI * 0.62 + inc), sin(PI * 0.62 + inc)) * (r * 0.55))
 			draw_colored_polygon(capuz, _d["casaco"])
-			draw_arc(centro, r + 5.0, PI * 1.05 + inc, PI * 1.95 + inc, 10, _d["casaco2"], 3.0)
-			draw_line(centro + fr * (r * 0.1) + cima * (r + 4.0), centro + fr * (r + 9.0) + cima * (r * 0.55), _d["casaco"], 6.0)
+			draw_arc(centro, r + 6.0, PI * 1.15 + inc, PI * 1.77 + inc, 10, _d["casaco2"], 3.0)
+			# aba do capuz sobre a testa
+			var aba_a := centro + Vector2(cos(PI * 1.77 + inc), sin(PI * 1.77 + inc)) * (r + 6.0)
+			draw_line(aba_a, aba_a + fr * 9.0 + cima * -3.0, _d["casaco"], 6.0)
+			# franja
+			draw_line(centro + cima * (r * 0.55) + fr * (r * 0.1), centro + cima * (r * 0.45) + fr * (r * 0.6), _d["cabelo"], 4.0)
 		"marta":
 			# chapéu de aba larga
 			var aba := centro + cima * (r * 0.55)

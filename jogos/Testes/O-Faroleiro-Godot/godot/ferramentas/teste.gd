@@ -167,7 +167,7 @@ func _roteiro() -> void:
 	await tocar_ponto("escada")
 	await esperar(0.6)
 	await foto("topo")
-	await tocar_ponto("lanterna")
+	jogo._ir_ao_ponto(jogo.lugar.ponto("lanterna"))
 	await esperar(0.5)
 	await esperar_livre_ou_fim()
 	print("confiança marta=", jogo.estado["conf_marta"], " tome=", jogo.estado["conf_tome"], " escolhas=", jogo.estado["escolhas"])
@@ -179,15 +179,14 @@ func _roteiro() -> void:
 var _fotos_cena := 0
 func esperar_livre_ou_fim() -> void:
 	var t := 0.0
-	while jogo.estado["etapa"] != "fim" and t < 60.0:
-		await esperar(0.5)
-		t += 0.5
-		if int(t * 2) % 5 == 0 and _fotos_cena < 6:
+	while jogo.estado["etapa"] != "fim" and t < 90.0:
+		await esperar(1.0)
+		t += 1.0
+		if int(t) % 3 == 0 and _fotos_cena < 10:
 			_fotos_cena += 1
 			await foto("cena_final_%d" % _fotos_cena)
 	auto = false
-	await esperar(1.5)
-	if ui._esperando == "cartao":
-		await foto("cartao_fim")
+	await esperar(2.5)
+	await foto("cartao_fim")
 	auto = true
-	await esperar(2.0)
+	await esperar(3.0)

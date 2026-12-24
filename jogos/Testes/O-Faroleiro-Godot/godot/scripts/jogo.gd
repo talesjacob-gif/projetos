@@ -2,14 +2,16 @@ extends Node2D
 # Controla a partida: lugares, conversas, escolhas, baús, salvamento e pausa.
 
 const ARQUIVO := "user://faroleiro_godot.json"
+# No navegador a partida fica no localStorage, com uma chave só deste jogo.
+const CHAVE_WEB := "estudio-tales:O-Faroleiro-Godot:partida:v1"
 const VERSAO := 1
 const CENA_PERSONAGEM := preload("res://cenas/personagem.tscn")
 const ZOOM_CONVERSA := 1.12
-const DISTANCIA_CONVERSA := 115.0
+const DISTANCIA_CONVERSA := 175.0
 const COR_NOME := {"marta": Color(0.55, 0.88, 0.78), "tome": Color(1.0, 0.62, 0.52), "eu": Color(1.0, 0.80, 0.42), "narra": Color.WHITE}
 const LUZ_FORA := Color(0.46, 0.53, 0.74)
 const LUZ_TEMPORAL := Color(0.36, 0.42, 0.62)
-const LUZ_DENTRO := Color(0.40, 0.38, 0.45)
+const LUZ_DENTRO := Color(0.52, 0.48, 0.54)
 
 const OBJETIVOS := {
 	"marta": "Fale com a pescadora no porto.",
@@ -147,25 +149,48 @@ func _padrao() -> Dictionary:
 
 func _carregar() -> void:
 	estado = _padrao()
-	if not FileAccess.file_exists(ARQUIVO):
+	var texto := ""
+	if OS.has_feature("web"):
+		var ls := JavaScriptBridge.get_interface("localStorage")
+		if ls:
+			var v: Variant = ls.getItem(CHAVE_WEB)
+			if v is String:
+				texto = v
+	if texto == "" and FileAccess.file_exists(ARQUIVO):
+		var f := FileAccess.open(ARQUIVO, FileAccess.READ)
+		if f:
+			texto = f.get_as_text()
+	if texto == "":
 		return
-	var f := FileAccess.open(ARQUIVO, FileAccess.READ)
-	if f == null:
-		return
-	var dados: Variant = JSON.parse_string(f.get_as_text())
+	var dados: Variant = JSON.parse_string(texto)
 	if dados is Dictionary and int(dados.get("versao", 0)) == VERSAO:
 		for k in dados:
 			estado[k] = dados[k]
+	print("Faroleiro: partida carregada na etapa ", estado["etapa"])
 
 
 func _salvar() -> void:
 	if jogador and is_instance_valid(jogador) and lugar and not _em_titulo:
 		estado["x"] = jogador.position.x
 		estado["lugar"] = lugar.id
+	var texto := JSON.stringify(estado)
+	if OS.has_feature("web"):
+		var ls := JavaScriptBridge.get_interface("localStorage")
+		if ls:
+			ls.setItem(CHAVE_WEB, texto)
 	var f := FileAccess.open(ARQUIVO, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify(estado))
+		f.store_string(texto)
 	_ultimo_salvo = _t
+
+
+func _apagar_partida() -> void:
+	if OS.has_feature("web"):
+		var ls := JavaScriptBridge.get_interface("localStorage")
+		if ls:
+			ls.removeItem(CHAVE_WEB)
+	if FileAccess.file_exists(ARQUIVO):
+		DirAccess.remove_absolute(ARQUIVO)
 
 
 func _flag(nome: String) -> bool:
@@ -225,8 +250,7 @@ func _continuar() -> void:
 
 
 func _recomecar() -> void:
-	if FileAccess.file_exists(ARQUIVO):
-		DirAccess.remove_absolute(ARQUIVO)
+	_apagar_partida()
 	get_tree().paused = false
 	var som := Som.ligado
 	estado = _padrao()
@@ -274,7 +298,7 @@ func _montar_lugar(qual: String, x: float) -> void:
 	camera.limit_left = 0
 	camera.limit_right = int(lugar.largura)
 	camera.limit_top = 0
-	camera.limit_bottom = 720
+	camera.limit_bottom = 780
 	_cor_base = LUZ_DENTRO if qual == "dentro" else LUZ_FORA.lerp(LUZ_TEMPORAL, float(estado["tempestade"]) / 2.0)
 	modulador.color = _cor_base
 	clima.dentro = qual == "dentro"
@@ -451,7 +475,7 @@ func _focar(a: Node2D, b: Node2D) -> void:
 	if lugar.camera_fixa:
 		return
 	var meio := (a.position.x + b.position.x) * 0.5
-	_foco = Vector2(meio, 392.0)
+	_foco = Vector2(meio, 425.0)
 	_zoom_alvo = ZOOM_CONVERSA
 
 
@@ -826,7 +850,13 @@ func _escolha_noite() -> void:
 	await _fim_noite()
 
 
+func _modo_cena() -> void:
+	ui.mostrar_hud(false)
+	marcadores.visivel = false
+
+
 func _cena_clarao() -> void:
+	_modo_cena()
 	jogador.gesto("erguer")
 	Som.tocar("luz", 0.0)
 	_tremer = 0.4
@@ -878,6 +908,7 @@ func _cena_clarao() -> void:
 
 
 func _cena_segredo() -> void:
+	_modo_cena()
 	jogador.gesto("oferecer")
 	Som.tocar("papel", -2.0, 0.6)
 	var tw := create_tween()
@@ -942,6 +973,7 @@ func _titulo() -> void:
 	var lugar_fundo := "porto"
 	_montar_lugar(lugar_fundo, 900.0)
 	jogador.visible = false
+	marcadores.visivel = false
 	_foco = Vector2(900.0, 360.0)
 	var tw := create_tween().set_loops()
 	tw.tween_property(self, "_foco", Vector2(1500.0, 360.0), 18.0).set_trans(Tween.TRANS_SINE)
@@ -953,6 +985,7 @@ func _titulo() -> void:
 	var rotulo := "Primeira noite concluída" if etapa == "fim" else "Primeira noite, em andamento"
 	var r := await ui.titulo(tem_salvo, rotulo)
 	tw.kill()
+	marcadores.visivel = true
 	_em_titulo = false
 	if r == "novo":
 		var som := Som.ligado
@@ -968,6 +1001,7 @@ func _titulo() -> void:
 
 
 func _intro() -> void:
+	marcadores.visivel = false
 	await ui.escurecer(1.0, 0.6)
 	Som.musica(-10.0)
 	_montar_lugar("porto", -60.0)
@@ -985,6 +1019,7 @@ func _intro() -> void:
 	ui.oleo(int(estado["oleo"]))
 	ui.mostrar_hud(true)
 	ui.objetivo(OBJETIVOS["marta"])
+	marcadores.visivel = true
 	ui.aviso("Toque no chão para andar. Toque nas pessoas e nas coisas.")
 	Som.musica(-16.0)
 	ui.bloquear(false)

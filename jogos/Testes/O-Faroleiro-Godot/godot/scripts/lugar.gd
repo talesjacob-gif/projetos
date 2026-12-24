@@ -90,14 +90,14 @@ func montar(qual: String) -> void:
 			_luz(Vector2(1120, 430), Color(1.0, 0.74, 0.40), 1.6, 1.4)
 			_luz_vela = _luz(Vector2(1265, 470), Color(1.0, 0.80, 0.45), 0.0, 1.1)
 		"farol":
-			largura = 1900.0
+			largura = 1750.0
 			inicio_x = 100.0
 			piso = "pedra"
 			ambiente = {"mar": -2.0, "vento": -3.0, "chuva": -6.0}
 			pontos = [
 				{"id": "voltar_vila", "tipo": "sair", "x": 50.0, "w": 70.0, "topo": 380.0, "y": 450.0, "esquerda": true},
-				{"id": "ancora", "tipo": "olhar", "x": 760.0, "w": 70.0, "topo": 470.0, "y": 470.0},
-				{"id": "porta", "tipo": "usar", "x": 1330.0, "w": 60.0, "topo": 420.0, "y": 430.0, "alvo": 1290.0},
+				{"id": "ancora", "tipo": "olhar", "x": 640.0, "w": 70.0, "topo": 470.0, "y": 470.0},
+				{"id": "porta", "tipo": "usar", "x": 1100.0, "w": 60.0, "topo": 420.0, "y": 430.0, "alvo": 1060.0},
 			]
 			_camada(_pintar_ceu, 0.0, true)
 			_camada(_pintar_nuvens, 0.0, true)
@@ -117,6 +117,7 @@ func montar(qual: String) -> void:
 			]
 			_camada(_pintar_dentro, 1.0, false)
 			_camada(_pintar_dentro_anim, 1.0, true)
+			_luz(Vector2(800, 330), Color(1.0, 0.74, 0.42), 0.9, 4.5)
 		"topo":
 			largura = 1600.0
 			camera_fixa = true
@@ -636,22 +637,22 @@ func _pintar_penhasco(c: Camada) -> void:
 		var sy := r.randf_range(620, 720)
 		c.draw_circle(Vector2(sx, sy), r.randf_range(10, 26), Color(0.30, 0.30, 0.32).darkened(r.randf() * 0.3))
 	# pedras grandes no mar à direita
-	c.draw_colored_polygon(PackedVector2Array([Vector2(1700, 600), Vector2(1760, 500), Vector2(1830, 520), Vector2(1900, 600)]), Color(0.22, 0.22, 0.26))
+	c.draw_colored_polygon(PackedVector2Array([Vector2(1500, 600), Vector2(1560, 500), Vector2(1630, 520), Vector2(1700, 600)]), Color(0.22, 0.22, 0.26))
 	# cerca velha
-	for i in 9:
-		var fx := 300 + i * 70.0
+	for i in 6:
+		var fx := 250 + i * 60.0
 		c.draw_line(Vector2(fx, 600), Vector2(fx, 540), Color(0.40, 0.32, 0.22), 6.0)
-	c.draw_line(Vector2(300, 555), Vector2(860, 560), Color(0.40, 0.32, 0.22), 4.0)
+	c.draw_line(Vector2(250, 555), Vector2(550, 560), Color(0.40, 0.32, 0.22), 4.0)
 	# âncora
-	c.draw_line(Vector2(760, 600), Vector2(760, 500), Color(0.35, 0.28, 0.24), 9.0)
-	c.draw_arc(Vector2(760, 560), 40.0, 0.2, PI - 0.2, 12, Color(0.35, 0.28, 0.24), 9.0)
-	c.draw_line(Vector2(735, 515), Vector2(785, 515), Color(0.35, 0.28, 0.24), 8.0)
-	c.draw_arc(Vector2(760, 492), 10.0, 0, TAU, 12, Color(0.35, 0.28, 0.24), 5.0)
+	c.draw_line(Vector2(640, 600), Vector2(640, 500), Color(0.35, 0.28, 0.24), 9.0)
+	c.draw_arc(Vector2(640, 560), 40.0, 0.2, PI - 0.2, 12, Color(0.35, 0.28, 0.24), 9.0)
+	c.draw_line(Vector2(615, 515), Vector2(665, 515), Color(0.35, 0.28, 0.24), 8.0)
+	c.draw_arc(Vector2(640, 492), 10.0, 0, TAU, 12, Color(0.35, 0.28, 0.24), 5.0)
 	_seta(c, 70, 600, "Vila", true)
 
 
 func _pintar_farol_perto(c: Camada) -> void:
-	var cx := 1330.0
+	var cx := 1100.0
 	var base := 600.0
 	var topo := 130.0
 	var wb := 120.0
@@ -689,7 +690,7 @@ func _pintar_farol_anim(c: Camada) -> void:
 	var v := 1.0 + tempestade * 0.6
 	for i in 10:
 		var tt := fmod(c.t * 0.7 + i * 0.137, 1.0)
-		var p := Vector2(1760 + i * 14.0, 600 - tt * 120.0 * v)
+		var p := Vector2(1560 + i * 14.0, 600 - tt * 120.0 * v)
 		c.draw_circle(p + Vector2(sin(i) * 30.0 * tt, 0), 6.0 + tt * 14.0, Color(0.85, 0.90, 0.98, 0.5 * (1.0 - tt)))
 	# grama balançando
 	var r := RandomNumberGenerator.new()
@@ -737,6 +738,10 @@ func _pintar_dentro(c: Camada) -> void:
 	c.draw_rect(Rect2(610, 130, 380, 76), Color(0.70, 0.60, 0.42))
 	c.draw_circle(Vector2(620, 140), 4.0, Color(0.3, 0.3, 0.3))
 	c.draw_circle(Vector2(980, 140), 4.0, Color(0.3, 0.3, 0.3))
+	var fonte := ThemeDB.fallback_font
+	var texto: String = Historia.ENIGMAS[0]["placa"]
+	var tam := fonte.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24)
+	c.draw_string(fonte, Vector2(800 - tam.x * 0.5, 178), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.22, 0.14, 0.07))
 
 
 func _pintar_dentro_anim(c: Camada) -> void:
