@@ -1,0 +1,107 @@
+# Modelo da ficha de pedido
+
+Todo pedido de jogo sai com esta cara. A IA que escrever o pedido copia os títulos daqui para baixo, na mesma ordem, e troca o exemplo pelo jogo novo.
+
+- **Frases curtas.** O Tales lê no celular e precisa entender o jogo só de passar o olho.
+- **Imagens obrigatórias:** uma capa, uma de cada personagem principal e as cenas de começo, meio e fim. Elas mostram a ideia, e não precisam ser a arte final, que sai do `/arte`. Vídeo curto só se um movimento não der para explicar com imagem.
+- **Imagem tem que aparecer.** Anexe no pedido. Se a IA não conseguir anexar, guarde num ramo `ficha/Nome-do-jogo` e use o endereço `raw.githubusercontent.com` dela. Abra o pedido publicado e confira uma por uma.
+- **Nada em branco.** Se não se aplica, escreva "Não tem". Em jogo surpresa, escreva "Surpresa" onde contaria a história.
+- **Não mude os nomes dos títulos e não use linha de três traços:** a automação da arte lê o pedido por eles.
+
+O exemplo abaixo é um jogo inventado, só para mostrar o formato. Não é um pedido.
+
+# Exemplo: Padaria-da-Meia-Noite
+
+![Capa: o robô padeiro atende fantasmas no balcão](capa.svg)
+
+> **Um robô padeiro serve pão quentinho a fantasmas antes que o sol nasça.**
+
+### Categoria
+
+Casual e Simulação
+
+### Tem história com escolhas?
+
+Não
+
+### Tamanho do jogo
+
+Curto
+
+### Pilares
+
+| | |
+| --- | --- |
+| **O que o jogador mais faz** | Arrasta o pão certo para o cliente certo |
+| **Pilar 1** | Aconchego: errar nunca dá bronca |
+| **Pilar 2** | Tudo com um dedo só |
+| **Pilar 3** | Cada fantasma tem um jeito próprio |
+| **O que não é** | Jogo de terror, nem de administrar dinheiro |
+| **Duração** | 10 minutos |
+| **Fica de fora** | Loja, moedas e placar |
+
+### Objetivo do pedido
+
+Testar se um jogo curto de atender clientes diverte no celular.
+
+### História
+
+O robô foi esquecido ligado na padaria. Toda noite os fantasmas do bairro aparecem com fome, e ele descobre do que cada um sente saudade.
+
+### Personagens
+
+| | Quem é | Como se mexe |
+| --- | --- | --- |
+| <img src="personagem-robo.svg" width="110" alt="Robô padeiro"> | **Robô padeiro.** Gentil e atrapalhado. É o jogador. | Desliza nas rodinhas e balança a antena quando acerta |
+| <img src="personagem-fantasma.svg" width="110" alt="Fantasma"> | **Fantasmas.** Cada um pede um pão diferente. | Flutuam, e murcham quando esperam demais |
+
+### Cenários
+
+Uma padaria pequena, vista de frente: balcão, forno aceso e uma janela. A janela mostra a hora, da lua alta até o sol nascer.
+
+### Jogabilidade e controles
+
+![Três cenas: preparar, atender e o sol nascer](cenas.svg)
+
+| Cena | O que acontece | O que o jogador faz |
+| --- | --- | --- |
+| **1. Começo** | A padaria abre, e um fantasma ensina o jogo | Toca no forno para assar |
+| **2. Meio** | A fila cresce, com pedidos diferentes | Arrasta cada pão até quem pediu |
+| **3. Fim** | O sol nasce, e os fantasmas se despedem | Assiste e vê quantos ficaram felizes |
+
+**Se errar:** o fantasma devolve o pão e pede de novo.
+
+### Sons e música
+
+| Momento | Som |
+| --- | --- |
+| Durante o jogo | Piano calmo, com o forno estalando ao fundo |
+| Pão pronto | Sininho |
+| Cliente feliz | Suspiro doce |
+| Pedido errado | "Hum?" curtinho |
+
+### Como o jogo deve parecer
+
+- **Modelo:** 2D, câmera parada de frente, celular deitado.
+- **Estilo:** desenho arredondado, com cara de livro infantil.
+- **Cores:** roxo e azul da noite, com a luz laranja do forno.
+- **Clima:** aconchegante e um pouco engraçado.
+
+### Entrega esperada
+
+Jogo com começo e fim, que abre no iPhone pelo link e pode ser instalado na Tela de Início.
+
+### Referências e orientações necessárias
+
+Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo.
+
+### Revisão do Tales
+
+Toque no que estiver bom. Se faltar algo, comente o que mudar. Tocar aqui não chama ninguém.
+
+- [ ] A ideia e os pilares
+- [ ] História e personagens
+- [ ] Cenários e visual
+- [ ] Jogabilidade
+- [ ] Sons
+- [ ] **Ficha aprovada**

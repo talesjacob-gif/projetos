@@ -13,7 +13,7 @@ A pasta [ideias](ideias/README.md) é o banco de ideias de jogos e mecânicas do
 
 | Se a mudança afetar | O que consultar |
 | --- | --- |
-| Como o pedido é elaborado, seus campos ou o registro da issue | [Ficha de pedido](.github/ISSUE_TEMPLATE/ficha-de-pedido.yml) |
+| Como o pedido é elaborado, seus campos ou o registro da issue | [Ficha de pedido](.github/ISSUE_TEMPLATE/ficha-de-pedido.yml) e [modelo da ficha](.github/modelo-da-ficha/README.md) |
 | Como o trabalho começa, é executado, revisado, entregue ou publicado | Somente as [automações](.github/workflows) e os scripts envolvidos |
 | Regras de produção, padrões de qualidade, arte ou entrega dos jogos | [Índice da biblioteca](biblioteca/README.md) e somente os arquivos pertinentes |
 
@@ -21,25 +21,30 @@ Se a mudança afetar mais de um item, consulte os envolvidos. Se houver dúvida 
 
 O desenho da esteira é uma representação visual das regras, não uma fonte de regras. Se a mudança alterar o fluxo que ele representa, informe ao Tales que o desenho precisará ser atualizado. Esta orientação sobre mudanças de regras não dispensa a leitura dos guias exigidos para produzir um jogo.
 
-Cada novo pedido de produção deve ser registrado em uma issue, contendo:
+Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [modelo da ficha](.github/modelo-da-ficha/README.md), contendo:
 - Título: o nome do jogo, que também é o nome da pasta dele.
 - Categoria do jogo, e se ele tem história com escolhas.
 - Tamanho: Curto, até uns 15 minutos e com uma ideia só, ou Grande, mais longo ou com vários sistemas.
 - Pilares: o que o jogo é e o que não é. O Tales aprova antes de o pedido ser aberto.
 - Objetivo do pedido.
-- Como o jogo deve parecer: estilo, lugar, cores e clima.
+- Imagens da ideia: capa, personagens e cenas de começo, meio e fim.
+- História, personagens e cenários.
+- Jogabilidade e controles.
+- Sons e música.
+- Como o jogo deve parecer: modelo (2D ou 3D, câmera), estilo, lugar, cores e clima.
 - Entrega esperada.
 - Referências e orientações necessárias.
+- Revisão do Tales: a lista que ele marca depois de ler. Marcar não chama ninguém.
 
 **Todo jogo novo é feito no Godot. Quem produz é o Claude e/ou o Codex, pelas assinaturas do Tales.**
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-Antes de programar, dá para escolher a arte: comentar `/arte` na issue gera três imagens de como o jogo pode parecer. O Tales toca na caixinha da imagem que quer, e o Claude começa o jogo na hora, seguindo essa imagem. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI, e escolher uma gasta a franquia do Claude. Só faça isso quando o Tales pedir.
+Antes de programar, dá para escolher a arte: comentar `/arte` na issue gera três imagens de como o jogo pode parecer. O Tales toca na caixinha da imagem que quer, e ela fica guardada para o jogo. Escolher não começa a produção: ela só começa quando o Tales mandar. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI. Escolher uma não gasta nada. Só faça isso quando o Tales pedir.
 
 Como a produção acontece:
 
-1. O Tales escolhe uma imagem do `/arte`, ou alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Marcar vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
+1. Alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Marcar vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
 2. O Claude faz o jogo numa cópia separada.
 3. O GitHub abre o pull request, passa o jogo pelo Godot e manda na issue o link para jogar. Se o trabalho parar sem jogo, o aviso na issue diz o motivo e o que o Tales precisa decidir. Se o pull request for fechado durante o trabalho, a automação reabre e avisa.
 4. **Rodada do Codex.** Ele procura erros na primeira versão, e o Claude corrige sozinho o que ele achar. Todo jogo passa por pelo menos uma. O pedido é o comentário `@codex review` no pull request, onde chega o aviso com o texto para copiar. Ele só funciona pela conta do Tales e gasta a franquia do Codex e a do Claude. Com a chave `CHAVE_PEDIR_CODEX` nos segredos, a automação faz esse pedido sozinha na primeira versão.
@@ -51,7 +56,7 @@ Como a produção acontece:
 
 1. O Tales aprova os pilares antes de o pedido ser aberto.
 2. O `@claude` faz só um protótipo, com formas simples e sem arte. O Tales joga. Se a ideia principal funcionar, ele toca em aprovar no próprio aviso, e chegam as três imagens. Se quiser mudar algo, comenta começando com `Feedback`, e isso se repete até ele aprovar.
-3. O Tales toca em uma das imagens, e o Claude completa o jogo em cima do protótipo.
+3. O Tales toca em uma das imagens, e ela fica guardada. Quando ele mandar, marcando `@claude`, o Claude completa o jogo em cima do protótipo.
 
 Jogo curto não tem protótipo. A rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
 

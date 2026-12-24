@@ -5,11 +5,11 @@ name: Arte
 #   /arte                gera três propostas
 #   /arte texto          gera três propostas seguindo o texto
 #   /arte 2 texto        refaz a imagem 2 com a mudança pedida (uma imagem)
-#   /arte 2              escolhe a imagem 2 e chama o Claude
+#   /arte 2              escolhe a imagem 2 e guarda
 # Tocar na caixinha de uma imagem faz o mesmo que escolher por escrito.
 # Tocar em aprovar, no aviso do protótipo de um jogo grande, faz o mesmo que comentar /arte.
-# A escolhida vai para a pasta do jogo, em arte/referencia.jpg, e esta automação chama a do
-# Claude (claude.yml), que programa o jogo seguindo a imagem.
+# A escolhida vai para a pasta do jogo, em arte/referencia.jpg, e fica guardada. Escolher não
+# começa a produção: ela só começa quando o Tales mandar.
 on:
   issue_comment:
     types: [created, edited]
@@ -18,7 +18,7 @@ permissions:
   contents: write
   issues: write
   pull-requests: read
-  actions: write
+  actions: read
 
 jobs:
   arte:

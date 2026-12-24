@@ -4,8 +4,8 @@ run-name: ${{ github.event.issue.title || format('Jogo da issue {0}', inputs.iss
 # Quando o Tales ou um colaborador escreve @claude numa issue, o Claude faz o jogo no Godot numa
 # cópia separada. Depois esta automação abre o pull request e chama a do Godot
 # (gerar-jogo-godot.yml), que comenta o link na mesma issue.
-# Também começa sozinha quando o Tales escolhe uma imagem (arte.yml) e quando o Codex acha
-# erros numa revisão que ele pediu (revisao.yml). As duas chamam esta aqui.
+# Também começa sozinha quando o Codex acha erros numa revisão que o Tales pediu (revisao.yml).
+# Escolher uma imagem (arte.yml) só guarda a imagem: não começa nada.
 # Comentário que começa com "Feedback" chama só para sugerir (feedback.yml): nada muda no jogo.
 # Outro @claude na issue ajusta o mesmo pull request.
 # O Claude salva cada etapa pronta. Se a rodada parar no meio, o próximo @claude continua
@@ -102,7 +102,7 @@ jobs:
           echo "Partindo de $base"
           echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "titulo=$(gh api "repos/$REPO/issues/$ISSUE" --jq .title)" >> "$GITHUB_OUTPUT"
-          # Chamado pela escolha da imagem, o Claude trabalha nesta cópia. Com @claude, a ação cria a dela.
+          # Chamado por outra automação, o Claude trabalha nesta cópia. Com @claude, a ação cria a dela.
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             echo "novo=claude/issue-$ISSUE-$(date -u +%Y%m%d-%H%M%S)" >> "$GITHUB_OUTPUT"
           fi
@@ -239,7 +239,7 @@ jobs:
           base_branch: ${{ steps.inicio.outputs.base }}
           # Comentários de outras pessoas não chegam ao Claude.
           include_comments_by_actor: "${{ github.repository_owner }},muse-estudio,claude[bot],github-actions[bot]"
-          # Só na chamada feita pelo arte.yml, que já conferiu quem escolheu a imagem.
+          # Só na chamada feita por outra automação ou à mão, na página Actions.
           prompt: ${{ steps.pedido.outputs.texto }}
           allowed_bots: ${{ github.event_name == 'workflow_dispatch' && 'github-actions[bot]' || '' }}
           claude_args: |

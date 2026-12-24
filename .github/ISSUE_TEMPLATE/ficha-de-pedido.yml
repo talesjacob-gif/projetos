@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos.
+        O título é o nome do jogo, e também o nome da pasta dele neste repositório. Preencha todos os campos. Se não se aplica, escreva "Não tem".
+
+        **O pedido tem que ficar com a cara do [modelo da ficha](https://github.com/talesjacob-gif/projetos/tree/main/.github/modelo-da-ficha), com imagens e fácil de revisar no celular.**
 
         **Todo jogo novo é feito no Godot, pelo Claude e/ou pelo Codex.**
 
@@ -15,7 +17,7 @@ body:
         **Para começar, só quando o Tales pedir, e nesta ordem, em comentários na issue:**
         0. **Só em jogo Grande: comente `@claude` para fazer o protótipo.** Ele não tem arte, e gasta a franquia do Claude. O Tales joga e toca em aprovar no aviso: as três imagens chegam sozinhas, sem comentar `/arte`. Se quiser mudar algo antes, comenta começando com `Feedback`.
         1. **Comente `/arte`.** Chegam três imagens de como o jogo pode parecer. Isso gasta o crédito da API da OpenAI.
-        2. **O Tales toca na caixinha da imagem que quer.** O Claude começa o jogo na hora, seguindo a imagem, e isso gasta a franquia da assinatura. Não precisa marcar ninguém.
+        2. **O Tales toca na caixinha da imagem que quer.** Ela fica guardada, e nada começa sozinho. Para produzir, comente `@claude faça o jogo completo com a imagem escolhida`. Isso gasta a franquia do Claude.
         3. **O Codex procura erros na primeira versão, e o Claude corrige.** Se faltar o pedido, chega um aviso no pull request, e o próprio Tales comenta lá `@codex review`. Na issue o Codex não atende. Isso gasta a franquia dos dois.
         4. **O link da versão corrigida chega na mesma issue.** Para mudar algo, comente começando com a palavra `Feedback`. O Claude responde com sugestões, e nada muda até o Tales aprovar, comentando o que fazer e marcando `@claude`. As rodadas podem se repetir até a versão definitiva.
   - type: dropdown
@@ -75,10 +77,52 @@ body:
     validations:
       required: true
   - type: textarea
+    id: imagens
+    attributes:
+      label: Imagens da ideia
+      description: "Capa, personagens principais e cenas de começo, meio e fim. Arraste as imagens para cá. Vídeo curto, se precisar."
+    validations:
+      required: true
+  - type: textarea
+    id: enredo
+    attributes:
+      label: História
+      description: "O que acontece, em poucas frases. Em jogo surpresa, escreva só Surpresa."
+    validations:
+      required: true
+  - type: textarea
+    id: personagens
+    attributes:
+      label: Personagens
+      description: "Quem são, como parecem e como se mexem."
+    validations:
+      required: true
+  - type: textarea
+    id: cenarios
+    attributes:
+      label: Cenários
+      description: "Os lugares do jogo e o que aparece neles."
+    validations:
+      required: true
+  - type: textarea
+    id: jogabilidade
+    attributes:
+      label: Jogabilidade e controles
+      description: "O que o jogador faz no começo, no meio e no fim, com que gestos, e o que acontece se errar."
+    validations:
+      required: true
+  - type: textarea
+    id: sons
+    attributes:
+      label: Sons e música
+      description: "A música e o som de cada momento importante."
+    validations:
+      required: true
+  - type: textarea
     id: visual
     attributes:
       label: Como o jogo deve parecer
-      description: Estilo, lugar, cores e clima. A IA de imagem usa este texto para criar as três propostas.
+      description: Modelo (2D ou 3D, câmera), estilo, lugar, cores e clima. A IA de imagem usa este texto para criar as três propostas.
       placeholder: "Ex.: 2D pintado, vila de pescadores à noite, chuva, cores frias com luzes quentes, clima de mistério."
     validations:
       required: true
@@ -98,3 +142,15 @@ body:
       value: "Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo."
     validations:
       required: true
+  - type: checkboxes
+    id: revisao
+    attributes:
+      label: Revisão do Tales
+      description: Deixe em branco. O Tales marca depois de ler. Marcar não chama ninguém.
+      options:
+        - label: A ideia e os pilares
+        - label: História e personagens
+        - label: Cenários e visual
+        - label: Jogabilidade
+        - label: Sons
+        - label: "**Ficha aprovada**"
