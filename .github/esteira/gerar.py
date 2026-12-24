@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 S = 2
-W, H = 680, 940
+W, H = 680, 1085
 im = Image.new("RGB", (W*S,H*S), "#FAF9F6")
 d = ImageDraw.Draw(im)
 colors = {"tales":("#D8431A","#FFEAE1"),"arte":("#1E7A50","#DDF4E7"),
@@ -43,35 +43,38 @@ def tag(x,y,label):
 txt(W/2,31,"Esteira do Estúdio",29)
 x,w,cx=113,300,263
 nodes=[
-    (63,48,"Abrir issue","tales",False),
-    (130,48,"Gerar arte /arte","arte",False),
-    (197,68,"Gostou da arte?","tales",True),
-    (288,48,"Claude cria jogo","claude",False),
-    (355,48,"Godot: link de teste","godot",False),
-    (422,68,"Gostou do jogo?","tales",True),
-    (513,68,"Pedir revisão?","tales",True),
-    (604,48,"Codex revisa","codex",False),
-    (671,68,"Achou erros?","codex",True),
-    (762,48,"Fazer merge","tales",False),
-    (829,48,"Link para instalar","entrega",False),
+    (63,48,"Aprovar a ficha","tales",False),
+    (130,48,"Abrir issue","tales",False),
+    (197,48,"3 artes automáticas","arte",False),
+    (264,68,"Gostou da arte?","tales",True),
+    (355,48,"Mandar para a IA","tales",False),
+    (422,48,"IA cria o jogo","claude",False),
+    (489,48,"Godot: link na issue","godot",False),
+    (556,68,"Gostou do jogo?","tales",True),
+    (647,68,"Pedir revisão?","tales",True),
+    (738,48,"Codex revisa","codex",False),
+    (805,68,"Achou erros?","codex",True),
+    (896,48,"Fazer merge","tales",False),
+    (963,48,"Link para instalar","entrega",False),
 ]
 for a,b in zip(nodes,nodes[1:]):
     arrow([(cx,a[0]+a[1]),(cx,b[0])])
-# Ramificações e retornos, iguais ao desenho anterior.
-arrow([(413,231),(454,231)],colors["arte"][0])
-arrow([(545,208),(545,154),(413,154)],colors["arte"][0])
-arrow([(413,456),(454,456)],colors["tales"][0])
-arrow([(545,433),(545,321),(413,321)],colors["tales"][0])
-arrow([(413,705),(454,705)],colors["codex"][0])
-arrow([(636,705),(657,705),(657,303),(413,303)],colors["codex"][0])
-arrow([(113,547),(64,547),(64,786),(113,786)])
+# Ramificações e retornos. Ajuste e correção voltam para o Godot, que manda um link novo.
+arrow([(413,298),(454,298)],colors["arte"][0])
+arrow([(545,275),(545,221),(413,221)],colors["arte"][0])
+arrow([(413,590),(454,590)],colors["claude"][0])
+arrow([(545,567),(545,522),(413,522)],colors["claude"][0])
+arrow([(413,839),(454,839)],colors["claude"][0])
+arrow([(636,839),(657,839),(657,504),(413,504)],colors["claude"][0])
+arrow([(113,681),(64,681),(64,920),(113,920)])
 for y,h,label,role,diamond in nodes:
     box(x,y,w,h,label,role,diamond)
-for y,label,role in [(231,"Refazer arte","arte"),(456,"Pedir ajustes","tales"),(705,"Claude corrige","codex")]:
+for y,label,role in [(298,"Refazer /arte","arte"),(590,"Claude ajusta","claude"),(839,"Claude corrige","claude")]:
     box(454,y-23,182,46,label,role)
-for y,label in [(275,"Sim"),(501,"Sim"),(592,"Sim"),(750,"Não")]:
+for y,label in [(342,"Sim"),(635,"Sim"),(726,"Sim"),(884,"Não")]:
     tag(cx+28,y,label)
-for x,y,label in [(433,220,"Não"),(433,445,"Não"),(433,694,"Sim"),(84,536,"Não")]:
+for x,y,label in [(433,287,"Não"),(433,579,"Não"),(433,828,"Sim"),(84,670,"Não")]:
     tag(x,y,label)
-txt(W/2,907,"Tales  ·  OpenAI  ·  Claude  ·  Godot  ·  Codex",15,"#526076",False)
+txt(W/2,1036,"IA: Codex, Claude, Muse ou outra",16,"#1D2433")
+txt(W/2,1062,"Jogo grande: protótipo aprovado antes das artes",14,"#526076",False)
 im.resize((W,H),Image.Resampling.LANCZOS).save(Path(__file__).with_name("esteira.png"),optimize=True)
