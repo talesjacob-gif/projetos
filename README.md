@@ -16,6 +16,8 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
+Antes de programar, dá para escolher a arte: comentar `/arte` na issue gera três imagens de como o jogo pode parecer. `/arte 2` escolhe a segunda, e `/arte 2` com um texto refaz a segunda com a mudança. O Claude segue a imagem escolhida. Isso gasta o crédito da API da OpenAI, então só use quando o Tales pedir.
+
 Como a produção acontece:
 
 1. Alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
