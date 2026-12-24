@@ -46,7 +46,7 @@ func _roteiro() -> void:
 	var c: Camaleao = jogo.camaleao
 	await esperar(1.5)
 	await foto("parado")
-	var tela := jogo.camera.unproject_position(c.global_position)
+	var tela: Vector2 = jogo.camera.unproject_position(c.global_position)
 	await tocar_tela(tela)
 	await esperar(0.1)
 	await foto("tocou_amassa")
@@ -80,7 +80,10 @@ func _roteiro() -> void:
 	await esperar(0.6)
 	await foto("mosca")
 	c.pegar_mosca(jogo.mosca)
-	await esperar(0.2)
+	for i in 30:
+		await get_tree().process_frame
+		if c.lingua_fase == 3:
+			break
 	await foto("lingua")
 	await esperar(1.5)
 	await foto("depois_mosca")
@@ -93,3 +96,7 @@ func _roteiro() -> void:
 	await foto("olhando_dedo")
 	print("FIM DO TESTE")
 	get_tree().quit()
+
+
+func _process(_d: float) -> void:
+	pass

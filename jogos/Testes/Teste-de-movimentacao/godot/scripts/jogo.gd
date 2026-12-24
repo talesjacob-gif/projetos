@@ -3,12 +3,15 @@ extends Node3D
 # a câmera parada, a gravidade pela inclinação do celular, o toque e a mosquinha.
 
 const GRAVIDADE := 24.0
-const MEIA_LARGURA_VISTA := 2.75   # meia largura mínima que a câmera mostra no plano do bicho
-const CAMERA_Z := 12.0
-const FUNDO := 3.4                 # quão funda é a casinha atrás dele
-const CANTO := 1.6
-const BORDA_FUNDO := 1.1
-const COR_PAREDE := Color(0.86, 0.93, 0.78)
+const CAIXA := Vector2(2.05, 2.9)  # meia largura e meia altura da casinha
+const FOLGA := 0.24                # moldura em volta da casinha
+const CAMERA_Z := 10.0
+const FUNDO := 2.6                 # quão funda é a casinha atrás dele
+const FRENTE := 1.4                # onde fica a borda da frente
+const CANTO := 1.55
+const BORDA_FUNDO := 1.0
+const BORDA_FRENTE := 0.3
+const COR_PAREDE := Color(0.8, 0.9, 0.72)
 
 var camaleao: Camaleao
 var mosca: Mosca
@@ -17,7 +20,7 @@ var sala: MeshInstance3D
 var sombra: MeshInstance3D
 var folhas: Node3D
 var dica: Label
-var limite := Vector2(2.4, 5.0)
+var limite := CAIXA
 var gravidade_tela := Vector2(0, -1)   # direção da gravidade na tela (y para cima)
 var _grav_teclado := -PI / 2.0
 var _usa_teclado := false
@@ -65,22 +68,18 @@ func _montar_luz() -> void:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = COR_PAREDE
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.82, 0.92, 0.78)
-	e.ambient_light_energy = 0.62
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.tonemap_exposure = 1.05
-	e.glow_enabled = true
-	e.glow_intensity = 0.25
-	e.glow_bloom = 0.05
+	e.ambient_light_color = Color(0.9, 0.96, 0.86)
+	e.ambient_light_energy = 0.75
+	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	amb.environment = e
 	add_child(amb)
 	# luz quente e macia vindo do alto, à esquerda, como de uma janela
 	var sol := DirectionalLight3D.new()
 	sol.light_color = Color(1.0, 0.9, 0.72)
-	sol.light_energy = 1.25
+	sol.light_energy = 0.3
 	sol.shadow_enabled = true
 	sol.shadow_blur = 2.5
-	sol.shadow_opacity = 0.55
+	sol.shadow_opacity = 0.45
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sol.directional_shadow_max_distance = 30.0
 	add_child(sol)
@@ -88,7 +87,7 @@ func _montar_luz() -> void:
 	# luz de preenchimento fria e fraca do outro lado
 	var fill := DirectionalLight3D.new()
 	fill.light_color = Color(0.8, 0.92, 1.0)
-	fill.light_energy = 0.28
+	fill.light_energy = 0.1
 	add_child(fill)
 	fill.look_at_from_position(Vector3.ZERO, Vector3(-0.6, -0.2, -0.75), Vector3.UP)
 
@@ -99,29 +98,25 @@ func _ajustar_tela() -> void:
 		return
 	_tamanho_ant = Vector2i(tam)
 	var aspecto := tam.x / maxf(tam.y, 1.0)
-	var meia_l := MEIA_LARGURA_VISTA
-	var meia_a := meia_l / aspecto
-	if aspecto > 0.8:
-		meia_a = MEIA_LARGURA_VISTA * 1.15
-		meia_l = meia_a * aspecto
-	camera.position = Vector3(0, 0.35, CAMERA_Z)
-	camera.fov = rad_to_deg(2.0 * atan(meia_a / CAMERA_Z))
-	camera.look_at(Vector3(0, 0, 0), Vector3.UP)
+	# a câmera enquadra a caixinha inteira com uma folga em volta, em pé ou deitado
+	var dist := CAMERA_Z - FRENTE
+	var tan_v := maxf((CAIXA.y + FOLGA) / dist, (CAIXA.x + FOLGA) / (dist * aspecto))
+	camera.position = Vector3(0, 0.3, CAMERA_Z)
+	camera.fov = rad_to_deg(2.0 * atan(tan_v))
+	camera.look_at(Vector3(0, -0.2, 0), Vector3.UP)
 	camera.near = 0.5
 	camera.far = 40.0
-	limite = Vector2(meia_l * 0.9, meia_a * 0.92)
+	limite = CAIXA
 	camaleao.limite = limite
 	camaleao.canto = CANTO
 	mosca.limite = limite
-	sala.mesh = _construir_sala(limite.x, limite.y)
-	_montar_folhas()
-	# mantém o bicho dentro se a tela mudou de tamanho
-	var p := Vector2(camaleao.position.x, camaleao.position.y)
-	p.x = clampf(p.x, -limite.x + Camaleao.RAIO, limite.x - Camaleao.RAIO)
-	p.y = clampf(p.y, -limite.y + Camaleao.RAIO, limite.y - Camaleao.RAIO)
-	camaleao.position = Vector3(p.x, p.y, 0)
+	if sala.mesh == null:
+		sala.mesh = _construir_sala(limite.x, limite.y)
+		sala.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_montar_folhas()
 	if dica:
-		dica.add_theme_font_size_override("font_size", int(clampf(tam.x / 16.0, 22.0, 40.0)))
+		dica.add_theme_font_size_override("font_size", int(clampf(tam.x / 17.0, 20.0, 34.0)))
+		dica.offset_top = maxf(tam.y * 0.06, 30.0)
 
 
 ## Contorno arredondado da casinha (sentido anti-horário) e a normal para fora.
@@ -139,28 +134,32 @@ func _contorno(w: float, h: float, r: float, por_canto: int) -> Array:
 func _construir_sala(w: float, h: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cont := _contorno(w, h, CANTO, 10)
+	var cont := _contorno(w, h, CANTO, 12)
 	var n_c := cont.size()
-	# anéis: do fundo arredondado até perto da câmera
+	# anéis: [deslocamento para fora, z, ângulo da normal, claridade]
+	# do fundo arredondado, pelas paredes, até a borda da frente e a moldura
 	var aneis: Array = []
-	var passos_borda := 8
-	for j in passos_borda + 1:
-		var th := PI / 2.0 * (1.0 - float(j) / float(passos_borda))
-		aneis.append([th, -FUNDO + BORDA_FUNDO - BORDA_FUNDO * sin(th), BORDA_FUNDO * (1.0 - cos(th))])
-	for z in [-FUNDO + BORDA_FUNDO + 1.0, 2.0, 6.0, CAMERA_Z + 2.0]:
-		aneis.append([0.0, z, 0.0])
+	var passos := 9
+	for j in passos + 1:
+		var th := PI / 2.0 * (1.0 - float(j) / float(passos))
+		aneis.append([-BORDA_FUNDO * (1.0 - cos(th)), -FUNDO + BORDA_FUNDO - BORDA_FUNDO * sin(th), th, 1.0 - 0.13 * sin(th * 2.0) - 0.04 * sin(th)])
+	aneis.append([0.0, (FRENTE - BORDA_FRENTE - FUNDO) * 0.5, 0.0, 1.0])
+	for j in passos + 1:
+		var fi := PI / 2.0 * float(j) / float(passos)
+		aneis.append([BORDA_FRENTE * (1.0 - cos(fi)), FRENTE - BORDA_FRENTE + BORDA_FRENTE * sin(fi), fi, 1.0 + 0.03 * sin(fi)])
+	aneis.append([1.2, FRENTE, PI / 2.0, 0.95])
+	aneis.append([40.0, FRENTE, PI / 2.0, 0.9])
 	var verts: Array = []
 	for an in aneis:
 		var linha: Array = []
 		for c in cont:
 			var p: Vector2 = c[0]
 			var n: Vector2 = c[1]
-			var th: float = an[0]
-			var pos := Vector3(p.x - n.x * an[2], p.y - n.y * an[2], an[1])
+			var o: float = an[0]
+			var th: float = an[2]
+			var pos := Vector3(p.x + n.x * o, p.y + n.y * o, an[1])
 			var nrm := (Vector3(-n.x, -n.y, 0) * cos(th) + Vector3(0, 0, 1) * sin(th)).normalized()
-			# sombrinha suave nos cantos (como luz rebatida de verdade)
-			var ao := 1.0 - 0.16 * sin(th * 2.0) - 0.05 * sin(th)
-			linha.append([pos, nrm, ao])
+			linha.append([pos, nrm, an[3]])
 		verts.append(linha)
 	for j in verts.size() - 1:
 		for i in n_c:
@@ -171,10 +170,9 @@ func _construir_sala(w: float, h: float) -> ArrayMesh:
 	for i in n_c:
 		var i2 := (i + 1) % n_c
 		_tri(st, fundo_c, verts[0][i], verts[0][i2])
-	var m := StandardMaterial3D.new()
-	m.albedo_color = COR_PAREDE
-	m.vertex_color_use_as_albedo = true
-	m.roughness = 0.92
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://scripts/parede.gdshader")
+	m.set_shader_parameter("cor", COR_PAREDE)
 	st.set_material(m)
 	return st.commit()
 
@@ -211,9 +209,9 @@ func _montar_folhas() -> void:
 	claro.albedo_color = Color(0.58, 0.84, 0.3)
 	claro.roughness = 0.6
 	var raminhos := [
-		[Vector3(-limite.x + 0.55, limite.y - 0.5, -FUNDO + 0.55), -1.0, 5],
-		[Vector3(limite.x - 0.5, limite.y - 0.9, -FUNDO + 0.5), 1.0, 4],
-		[Vector3(-limite.x + 0.35, -limite.y + 1.6, -FUNDO + 0.9), -1.0, 3],
+		[Vector3(-limite.x - 0.05, limite.y + 0.2, FRENTE + 0.06), -1.0, 5],
+		[Vector3(limite.x + 0.1, limite.y - 0.2, FRENTE + 0.06), 1.0, 4],
+		[Vector3(limite.x + 0.25, -limite.y + 0.9, FRENTE + 0.06), 1.0, 3],
 	]
 	for r in raminhos:
 		var no := Node3D.new()
@@ -221,6 +219,16 @@ func _montar_folhas() -> void:
 		no.set_meta("fase", randf() * TAU)
 		folhas.add_child(no)
 		var lado: float = r[1]
+		var cabo := MeshInstance3D.new()
+		var cm := CapsuleMesh.new()
+		cm.radius = 0.025
+		cm.height = 0.3 * float(r[2])
+		cabo.mesh = cm
+		cabo.material_override = verde
+		cabo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cabo.rotation.z = -lado * 0.75
+		cabo.position = Vector3(-lado * 0.1 * float(r[2]), -0.1 * float(r[2]), -0.02)
+		no.add_child(cabo)
 		for k in int(r[2]):
 			var folha := MeshInstance3D.new()
 			var s := SphereMesh.new()
@@ -232,31 +240,34 @@ func _montar_folhas() -> void:
 			folha.material_override = verde if k % 2 == 0 else claro
 			var a := -0.4 - float(k) * 0.55
 			folha.position = Vector3(-lado * (0.1 + float(k) * 0.22), -float(k) * 0.24, 0.05 * k)
-			folha.rotation = Vector3(0.3, 0.0, a * -lado)
-			folha.scale = Vector3(0.24, 0.045, 0.12)
+			folha.rotation = Vector3(0.0, 0.0, a * -lado)
+			folha.scale = Vector3(0.26, 0.1, 0.03)
+			folha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			no.add_child(folha)
 
 
 func _criar_sombra() -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
-	q.size = Vector2(3.0, 1.6)
+	q.size = Vector2(2.8, 1.5)
 	mi.mesh = q
-	var g := Gradient.new()
-	g.set_color(0, Color(0.15, 0.25, 0.1, 0.42))
-	g.set_color(1, Color(0.15, 0.25, 0.1, 0.0))
-	var tex := GradientTexture2D.new()
-	tex.gradient = g
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.5)
-	tex.fill_to = Vector2(0.5, 0.0)
-	tex.width = 128
-	tex.height = 128
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = tex
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float forca = 1.0;
+varying vec2 local;
+void vertex() {
+	local = VERTEX.xy / vec2(1.4, 0.75);
+}
+void fragment() {
+	float d = length(local);
+	ALBEDO = vec3(0.2, 0.32, 0.12);
+	ALPHA = (1.0 - smoothstep(0.15, 1.0, d)) * 0.45 * forca;
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
@@ -322,9 +333,10 @@ func _ler_gravidade(dt: float) -> void:
 	elif _janela and int(_janela.camok) == 1:
 		_sensor_ok = true
 		alvo = Vector2(float(_janela.camgx), float(_janela.camgy))
-		# deitado na mesa quase não há "para baixo" na tela: ele flutua devagar
-		if alvo.length() > 1.0:
-			alvo = alvo.normalized()
+		# com o celular em pé ou inclinado, gravidade cheia; deitado na mesa quase
+		# não há "para baixo" na tela e ele flutua devagarinho
+		var forca := smoothstep(0.08, 0.4, alvo.length())
+		alvo = alvo.normalized() * forca if alvo.length() > 0.001 else Vector2.ZERO
 	elif _usa_teclado:
 		alvo = Vector2(cos(_grav_teclado), sin(_grav_teclado))
 	else:
@@ -446,7 +458,7 @@ func _atualizar_sombra() -> void:
 	var x := Vector3(0, 0, 1).cross(nz).normalized()
 	var y := nz.cross(x).normalized()
 	sombra.global_transform = Transform3D(Basis(x, y, nz) * Basis.from_scale(Vector3.ONE * (0.75 + 0.35 * forca)), Vector3(ponto.x, ponto.y, -0.05) + nz * 0.02)
-	sombra.transparency = 1.0 - forca
+	(sombra.material_override as ShaderMaterial).set_shader_parameter("forca", forca)
 
 
 func _notification(what: int) -> void:

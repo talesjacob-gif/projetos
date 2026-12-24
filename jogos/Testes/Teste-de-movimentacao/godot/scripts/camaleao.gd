@@ -7,7 +7,7 @@ extends Node3D
 signal comeu_mosca
 
 # --- ajustes ---
-const RAIO := 1.25                 # tamanho do corpo para bater nas paredes
+const RAIO := 1.15                 # tamanho do corpo para bater nas paredes
 const RESTITUICAO := 0.18          # quanto quica
 const AGARRA := 0.36               # inclinação que as patinhas aguentam sem escorregar
 const ATRITO := 0.55
@@ -186,7 +186,7 @@ func _montar() -> void:
 
 	# patinhas: duas da frente, duas de trás
 	var pata_mat := _pele(true, -0.55, 0.12, -2.0)
-	for p in [Vector3(-0.28, -0.5, 0.36), Vector3(-0.18, -0.5, -0.3), Vector3(0.66, -0.52, 0.3), Vector3(0.7, -0.52, -0.26)]:
+	for p in [Vector3(-0.26, -0.48, 0.24), Vector3(-0.16, -0.48, -0.22), Vector3(0.66, -0.48, 0.22), Vector3(0.7, -0.48, -0.2)]:
 		pernas.append(_perna(p, pata_mat))
 
 	# cauda em espiral (uma bolinha atrás da outra, desenhadas de uma vez)
@@ -227,8 +227,8 @@ func _montar() -> void:
 	boca_aberta.scale = Vector3(1, 0.01, 1)
 
 	# olhos enormes, cada um na sua torrezinha
-	olhos.append(_olho(Vector3(-0.42, 0.2, 0.48), -0.38, 0.0))
-	olhos.append(_olho(Vector3(0.3, 0.3, 0.46), 0.42, 0.45))
+	olhos.append(_olho(Vector3(-0.42, 0.2, 0.46), -0.4, -0.75))
+	olhos.append(_olho(Vector3(0.3, 0.3, 0.44), 0.45, -0.1))
 
 	# língua comprida (fica solta no mundo para esticar até a mosquinha)
 	lingua = Node3D.new()
@@ -279,22 +279,27 @@ func _crista(pai: Node3D, centro: Vector2, raios: Vector2, z: float, a0: float, 
 
 
 func _perna(quadril: Vector3, mat: Material) -> Node3D:
+	# coxa saindo para o lado, joelho e canela descendo até o pé de dedos compridos
 	var q := Node3D.new()
 	q.position = quadril
 	modelo.add_child(q)
-	_capsula(q, Vector3(0, -0.28, 0), 0.105, 0.62, mat)
+	var lado := signf(quadril.z)
+	var coxa := _capsula(q, Vector3(0, -0.1, lado * 0.08), 0.12, 0.36, mat)
+	coxa.rotation.x = lado * 0.9
+	var joelho := Vector3(0, -0.2, lado * 0.17)
+	var canela := _capsula(q, joelho + Vector3(0, -0.17, 0.0), 0.11, 0.48, mat)
+	canela.rotation.x = -lado * 0.08
 	var pe := Node3D.new()
-	pe.position = Vector3(0, -0.64, 0.04)
+	pe.position = joelho + Vector3(0, -0.42, 0.03)
 	q.add_child(pe)
-	_esfera(pe, Vector3.ZERO, Vector3(0.13, 0.06, 0.12), mat, 16)
-	var unha := _mat(Color(0.93, 0.78, 0.45), 0.5)
-	for k in 3:
-		var a := (float(k) - 1.0) * 0.55
+	_esfera(pe, Vector3.ZERO, Vector3(0.15, 0.06, 0.13), mat, 16)
+	var unha := _mat(Color(0.93, 0.76, 0.42), 0.5)
+	for k in 4:
+		var a := (float(k) - 1.5) * 0.48
 		var dir := Vector3(sin(a), 0, cos(a))
-		var dedo := _capsula(pe, dir * 0.13 + Vector3(0, -0.01, 0), 0.04, 0.2, mat)
+		var dedo := _capsula(pe, dir * 0.15 + Vector3(0, -0.015, 0), 0.042, 0.22, mat)
 		dedo.rotation = Vector3(PI / 2.0, a, 0)
-		_esfera(pe, dir * 0.23 + Vector3(0, -0.015, 0), Vector3(0.035, 0.03, 0.035), unha, 8)
-	q.set_meta("pe", pe)
+		_esfera(pe, dir * 0.26 + Vector3(0, -0.02, 0), Vector3(0.036, 0.03, 0.036), unha, 8)
 	return q
 
 
@@ -304,28 +309,29 @@ func _olho(pos: Vector3, giro_y: float, palpebra_base: float) -> Dictionary:
 	torre.rotation.y = giro_y
 	cabeca.add_child(torre)
 	var pele_torre := _pele(false)
-	_esfera(torre, Vector3.ZERO, Vector3(0.37, 0.37, 0.36), pele_torre)
-	# aro serrilhado em volta do olho, como nas referências
+	_esfera(torre, Vector3(0, 0, -0.04), Vector3(0.35, 0.35, 0.33), pele_torre)
+	# aro de bolinhas miúdas em volta do olho, como nas referências
 	var aro_mat := _pele(false)
-	aro_mat.set_shader_parameter("escurecer", 0.12)
-	for i in 14:
-		var a := TAU * float(i) / 14.0
-		var b := _esfera(torre, Vector3(cos(a) * 0.3, sin(a) * 0.3, 0.2), Vector3(0.055, 0.055, 0.05), aro_mat, 8)
-		b.scale *= 1.0 if sin(a) > -0.3 else 0.7
+	aro_mat.set_shader_parameter("escurecer", 0.1)
+	for i in 20:
+		var a := TAU * float(i) / 20.0
+		if sin(a) < -0.5:
+			continue
+		_esfera(torre, Vector3(cos(a) * 0.295, sin(a) * 0.295, 0.16), Vector3(0.032, 0.032, 0.03), aro_mat, 8)
 	var globo := Node3D.new()
-	globo.position = Vector3(0, 0, 0.11)
+	globo.position = Vector3(0, 0, 0.13)
 	torre.add_child(globo)
-	_esfera(globo, Vector3.ZERO, Vector3.ONE * 0.31, _mat(Color(0.98, 0.97, 0.92), 0.12), 32)
-	var iris := _esfera(globo, Vector3(0, 0, 0.27), Vector3(0.16, 0.16, 0.06), _mat(Color(0.47, 0.5, 0.2), 0.25), 24)
-	var pupila := _esfera(globo, Vector3(0, 0, 0.305), Vector3(0.105, 0.105, 0.03), _mat(Color(0.03, 0.03, 0.03), 0.1), 24)
-	var brilho := _esfera(globo, Vector3(0.05, 0.06, 0.33), Vector3.ONE * 0.03, _mat(Color(1, 1, 1), 0.0, true), 8)
+	_esfera(globo, Vector3.ZERO, Vector3.ONE * 0.3, _mat(Color(0.98, 0.97, 0.92), 0.12), 32)
+	var iris := _esfera(globo, Vector3(0, 0, 0.255), Vector3(0.175, 0.175, 0.07), _mat(Color(0.5, 0.52, 0.22), 0.25), 24)
+	var pupila := _esfera(globo, Vector3(0, 0, 0.3), Vector3(0.115, 0.115, 0.03), _mat(Color(0.03, 0.03, 0.03), 0.1), 24)
+	var brilho := _esfera(globo, Vector3(0.055, 0.065, 0.33), Vector3.ONE * 0.032, _mat(Color(1, 1, 1), 0.0, true), 8)
 	var palpebra := Node3D.new()
 	palpebra.position = globo.position
 	torre.add_child(palpebra)
 	var pm := MeshInstance3D.new()
 	var hs := SphereMesh.new()
-	hs.radius = 0.335
-	hs.height = 0.335
+	hs.radius = 0.318
+	hs.height = 0.318
 	hs.is_hemisphere = true
 	hs.radial_segments = 32
 	hs.rings = 10
@@ -610,6 +616,7 @@ func _animar_rosto(dt: float) -> void:
 	abre = maxf(abre, susto * 0.55)
 	var atual := boca_aberta.scale.y
 	boca_aberta.scale = Vector3(1.0 - susto * 0.35, lerpf(atual, maxf(abre, 0.01), 1.0 - exp(-22.0 * dt)), 1.0)
+	boca_aberta.visible = boca_aberta.scale.y > 0.06
 	lingua_dentro.visible = lingua_fase == 0 or lingua_fase == 4
 
 
@@ -678,7 +685,7 @@ func _animar_olhos(dt: float) -> void:
 				o["piscar"] = 0.0
 		var base: float = o["base"]
 		var feche := base
-		feche = lerpf(feche, -0.7, susto)                 # olho arregalado ao cair
+		feche = lerpf(feche, -1.1, susto)                 # olho arregalado ao cair
 		feche = lerpf(feche, 1.45, rir * 0.92)            # olhinho apertado ao rir
 		feche = lerpf(feche, 0.3, clampf(tonto_t, 0.0, 1.0) * 0.4)
 		feche = lerpf(feche, 1.62, pisca)
@@ -686,8 +693,8 @@ func _animar_olhos(dt: float) -> void:
 		(o["palpebra"] as Node3D).rotation.x = o["fecha"]
 		# pupila diminui no susto
 		var ps := 1.0 - susto * 0.4
-		(o["pupila"] as Node3D).scale = Vector3(0.105 * ps, 0.105 * ps, 0.03)
-		(o["iris"] as Node3D).scale = Vector3(0.16, 0.16, 0.06) * (1.0 - susto * 0.2)
+		(o["pupila"] as Node3D).scale = Vector3(0.115 * ps, 0.115 * ps, 0.03)
+		(o["iris"] as Node3D).scale = Vector3(0.175, 0.175, 0.07) * (1.0 - susto * 0.2)
 
 
 func _animar_pernas(dt: float) -> void:

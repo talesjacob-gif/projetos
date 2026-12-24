@@ -53,8 +53,8 @@ void fragment() {
 		float y_linha = boca_y + sorriso * x * x * 0.6 - 0.04 * sorriso;
 		float d = abs(pos_obj.y - y_linha);
 		float frente = smoothstep(0.35, 0.6, pos_obj.z);
-		float linha = (1.0 - smoothstep(0.012, 0.03, d)) * frente * (1.0 - smoothstep(0.62, 0.8, abs(x)));
-		c = mix(c, c * vec3(0.38, 0.45, 0.25), linha * 0.9);
+		float linha = (1.0 - smoothstep(0.014, 0.036, d)) * frente * (1.0 - smoothstep(0.7, 0.86, abs(x)));
+		c = mix(c, c * vec3(0.3, 0.36, 0.2), linha);
 	}
 	ALBEDO = c;
 	ROUGHNESS = 0.42;
