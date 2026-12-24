@@ -48,8 +48,14 @@ header .avatar{margin-left:auto;width:42px;height:42px;border-radius:50%;backgro
 .game .name{font-size:17.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .game .cat{color:var(--muted);font-size:14px;margin-top:3px}
 .game .phrase{color:var(--muted);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.play{flex:0 0 auto;background:var(--pill);color:var(--blue);text-decoration:none;font-weight:800;font-size:14px;letter-spacing:.4px;padding:9px 20px;border-radius:999px}
+.actions{flex:0 0 auto;display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.play{background:var(--pill);color:var(--blue);text-decoration:none;text-align:center;font-weight:800;font-size:14px;letter-spacing:.4px;padding:9px 20px;border-radius:999px}
 .play:active{background:#dfe7f0}
+.share{display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;color:var(--muted);border:1px solid var(--line);font-family:inherit;font-weight:700;font-size:12.5px;padding:7px 10px;border-radius:999px;cursor:pointer}
+.share svg{width:15px;height:15px}
+.share:active{background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,16px);background:var(--petrol);color:#fff;font-size:14px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 10px 28px rgba(6,35,28,.30);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:20;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 .empty{color:var(--muted);text-align:center;padding:44px 10px;font-size:15.5px;line-height:1.5}
 .profile{text-align:center;padding-top:34px}
 .profile img{width:104px;height:104px;border-radius:26px;box-shadow:0 12px 30px rgba(6,35,28,.25)}
@@ -64,7 +70,7 @@ nav.tabs button{flex:1;background:none;border:0;font-family:inherit;padding:9px 
 nav.tabs button svg{width:26px;height:26px}
 nav.tabs button.on{color:var(--mint-dark)}
 .hidden{display:none!important}
-@media (max-width:380px){.banner h2{font-size:23px}.game .cover{width:64px;height:64px}.play{padding:8px 15px}}
+@media (max-width:380px){.banner h2{font-size:23px}.game .cover{width:64px;height:64px}.play{padding:8px 15px}.share{font-size:11.5px;padding:6px 8px}}
 </style>
 </head>
 <body>
@@ -135,6 +141,7 @@ nav.tabs button.on{color:var(--mint-dark)}
     </button>
   </div>
 </nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const CATS = [
@@ -180,7 +187,38 @@ function row(g){
     <img class="cover" src="${esc(g.cover)}" alt="Capa de ${esc(g.name)}" loading="lazy">
     <div class="info"><div class="name">${esc(g.name)}</div>
     <div class="cat">${esc(g.tag)}</div><div class="phrase">${esc(g.phrase)}</div></div>
-    <a class="play" href="${esc(g.href)}">JOGAR</a></div>`;
+    <div class="actions"><a class="play" href="${esc(g.href)}">JOGAR</a>
+    <button class="share" type="button" data-cat="${esc(g.cat)}" data-folder="${esc(g.folder)}" onclick="shareGame(this)" aria-label="Compartilhar ${esc(g.name)}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg>
+      Compartilhar</button></div></div>`;
+}
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+}
+async function copyLink(url){
+  try{ await navigator.clipboard.writeText(url); return true; }
+  catch(e){
+    const ta=document.createElement("textarea");
+    ta.value=url; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    let ok=false;
+    try{ ok=document.execCommand("copy"); }catch(err){}
+    ta.remove(); return ok;
+  }
+}
+async function shareGame(btn){
+  const g=games.find(x=>x.cat===btn.dataset.cat && x.folder===btn.dataset.folder);
+  if(!g) return;
+  const url=new URL(g.href,"https://talesjacob-gif.github.io/projetos/").href;
+  if(navigator.share){
+    try{ await navigator.share({title:g.name,text:g.name+" — "+g.phrase,url}); return; }
+    catch(e){ if(e && e.name==="AbortError") return; }
+  }
+  showToast(await copyLink(url) ? "Link copiado" : "Não deu para copiar o link");
 }
 function render(){
   const present = CATS.filter(([id])=>games.some(g=>g.cat===id));
