@@ -19,6 +19,13 @@ var incl_suave := 0.0
 var acel_antes := 9.8
 var sacudida_espera := 0.0
 
+# contador de quadros por segundo: so aparece com ?fps no fim do link
+var fps := Label.new()
+var fps_ligado := false
+var fps_t := 0.0
+var fps_quadros := 0
+var fps_pior := 0.0
+
 # testes automaticos (linha de comando)
 var roteiro := ""
 var roteiro_t := 0.0
@@ -56,6 +63,17 @@ func _ready() -> void:
 	dica.offset_top = -260
 	dica.offset_bottom = -150
 	camada.add_child(dica)
+
+	fps_ligado = "--fps" in OS.get_cmdline_user_args()
+	if web:
+		fps_ligado = str(JavaScriptBridge.eval("location.search", true)).to_lower().contains("fps")
+	fps.visible = fps_ligado
+	fps.position = Vector2(36, 70)
+	fps.add_theme_font_size_override("font_size", 40)
+	fps.add_theme_color_override("font_color", Color(0.12, 0.16, 0.1))
+	fps.add_theme_color_override("font_outline_color", Color(1, 1, 1, 0.85))
+	fps.add_theme_constant_override("outline_size", 8)
+	camada.add_child(fps)
 
 	get_viewport().size_changed.connect(_ajustar_tela)
 	_ajustar_tela()
@@ -104,10 +122,24 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	_inclinacao(dt)
+	if fps_ligado:
+		_contar_fps(dt)
 	dica_t += dt
 	dica.modulate.a = clampf(1.0 - (dica_t - 6.0) / 1.5, 0.0, 1.0)
 	if roteiro != "":
 		_rodar_roteiro(dt)
+
+
+func _contar_fps(dt: float) -> void:
+	# media de meio segundo e o quadro mais lento nesse tempo (engasgo)
+	fps_quadros += 1
+	fps_t += dt
+	fps_pior = maxf(fps_pior, dt)
+	if fps_t >= 0.5:
+		fps.text = "%d FPS   pior quadro: %d ms" % [roundi(fps_quadros / fps_t), roundi(fps_pior * 1000.0)]
+		fps_t = 0.0
+		fps_quadros = 0
+		fps_pior = 0.0
 
 
 func _inclinacao(dt: float) -> void:

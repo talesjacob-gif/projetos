@@ -1,6 +1,7 @@
 class_name Personagem
 extends Node2D
-## O camaleao: pose principal na malha com ossos e as poses proprias de reacao.
+## O camaleao: a pose principal na malha com ossos. Todas as reacoes sao movimento
+## desta mesma pintura, sem trocar de imagem, para nunca aparecer uma por cima da outra.
 ## A posicao deste no e o ponto dos pes no chao.
 
 signal comeu_mosca
@@ -30,11 +31,6 @@ var corpo := Node2D.new()
 var malha := Malha.new()
 var lingua := Line2D.new()
 var mat_malha := ShaderMaterial.new()
-var mat_pose := ShaderMaterial.new()
-var mat_raiva := ShaderMaterial.new()
-var poses := {}
-var alfa := {}
-var visivel := "malha"
 var dados: Dictionary
 var imagem_malha: Image
 var origem_tex := Vector2.ZERO
@@ -57,6 +53,11 @@ var inclina := Mola.new(90.0, 10.0)
 var cabeca := Mola.new(120.0, 8.0)
 var cauda := Mola.new(45.0, 3.6)
 var inflar := Mola.new(55.0, 5.5)
+# peso de cada reacao, de 0 a 1; molas, para entrar e sair sem pulo
+var riso := Mola.new(60.0, 11.0)
+var susto := Mola.new(70.0, 9.0)
+var achatar := Mola.new(80.0, 9.5)
+var enrolar := Mola.new(40.0, 9.0)
 var raiva := 0.0
 var raiva_alvo := 0.0
 var matiz := 0.0
@@ -118,31 +119,10 @@ func preparar(mundo_no: Node2D, sombra_no: Sprite2D) -> void:
 		var o: Dictionary = dados["olhos"][k]
 		mat_malha.set_shader_parameter(k + "_centro", Vector2(o["c"][0], o["c"][1]) - origem_tex)
 		mat_malha.set_shader_parameter(k + "_raio", float(o["R"]))
-	mat_pose.shader = shader
-	mat_pose.set_shader_parameter("usar_olhos", 0.0)
-	mat_raiva.shader = shader
-	mat_raiva.set_shader_parameter("usar_olhos", 0.0)
 
 	malha.configurar(tex, dados["malha"], pe)
 	malha.material = mat_malha
 	corpo.add_child(malha)
-	alfa["malha"] = 1.0
-
-	for nome in ["raiva", "caindo", "amassado", "rolando", "rindo"]:
-		var d: Dictionary = dados["poses"][nome]
-		var sp := Sprite2D.new()
-		sp.texture = load("res://arte/pose_%s.png" % nome)
-		sp.centered = false
-		sp.position = Vector2(d["x"], d["y"]) - pe
-		if nome == "caindo":
-			# a pose de queda foi pintada no ar; aqui ela fica com os pes no ponto do personagem
-			sp.position.y += pe.y - (d["y"] + d["h"]) + 12
-		sp.material = mat_raiva if nome == "raiva" else mat_pose
-		sp.modulate.a = 0.0
-		sp.visible = false
-		corpo.add_child(sp)
-		poses[nome] = sp
-		alfa[nome] = 0.0
 
 	lingua.texture = load("res://arte/lingua.png")
 	lingua.texture_mode = Line2D.LINE_TEXTURE_STRETCH
@@ -162,21 +142,17 @@ func preparar(mundo_no: Node2D, sombra_no: Sprite2D) -> void:
 
 func contem(ponto_mundo: Vector2) -> bool:
 	var q := corpo.to_local(mundo.to_global(ponto_mundo))
-	if visivel == "malha":
-		var t := q + Vector2(dados["pe"][0], dados["pe"][1]) - origem_tex
-		var ti := Vector2i(t)
-		if ti.x < 0 or ti.y < 0 or ti.x >= imagem_malha.get_width() or ti.y >= imagem_malha.get_height():
-			return false
-		# um pouco de folga em volta do desenho, para o dedo
-		for dx in [-14, 0, 14]:
-			for dy in [-14, 0, 14]:
-				var a := Vector2i(clampi(ti.x + dx, 0, imagem_malha.get_width() - 1), clampi(ti.y + dy, 0, imagem_malha.get_height() - 1))
-				if imagem_malha.get_pixelv(a).a > 0.5:
-					return true
+	var t := q + Vector2(dados["pe"][0], dados["pe"][1]) - origem_tex
+	var ti := Vector2i(t)
+	if ti.x < 0 or ti.y < 0 or ti.x >= imagem_malha.get_width() or ti.y >= imagem_malha.get_height():
 		return false
-	var sp: Sprite2D = poses[visivel]
-	var r := Rect2(sp.position, sp.texture.get_size()).grow(-30)
-	return r.has_point(q)
+	# um pouco de folga em volta do desenho, para o dedo
+	for dx in [-14, 0, 14]:
+		for dy in [-14, 0, 14]:
+			var a := Vector2i(clampi(ti.x + dx, 0, imagem_malha.get_width() - 1), clampi(ti.y + dy, 0, imagem_malha.get_height() - 1))
+			if imagem_malha.get_pixelv(a).a > 0.5:
+				return true
+	return false
 
 
 func dedo_desceu(p: Vector2) -> void:
@@ -429,15 +405,15 @@ func _rolar(pela_inclinacao: bool) -> void:
 
 
 func _levantar() -> void:
-	estado = Estado.EM_PE
 	# volta a ficar em pe pelo caminho mais curto, a partir de onde esta
-	inclina.valor = wrapf(giro if visivel == "rolando" else inclina.valor, -PI, PI)
+	inclina.valor = wrapf(giro if estado == Estado.ROLANDO else inclina.valor, -PI, PI)
 	inclina.velocidade = 0.0
 	giro = 0.0
 	amassa.empurrar(-7.0)
 	cabeca.empurrar(-1.0)
 	cauda.empurrar(-2.0)
 	girar_olhos = 1.5
+	estado = Estado.EM_PE
 
 
 func _visual(dt: float) -> void:
@@ -448,38 +424,26 @@ func _visual(dt: float) -> void:
 	inflar.passo(dt)
 	raiva = move_toward(raiva, raiva_alvo, dt * (2.6 if raiva_alvo > raiva else 0.9))
 
-	# qual imagem aparece
-	var alvo := "malha"
-	match estado:
-		Estado.SEGURO, Estado.NO_AR:
-			alvo = "caindo"
-		Estado.AMASSADO:
-			alvo = "amassado"
-		Estado.ROLANDO:
-			alvo = "rolando"
-		Estado.BRAVO:
-			alvo = "raiva" if inflar.valor > 0.72 else "malha"
-		Estado.EM_PE:
-			if rindo_t > 0.0 and rindo_t < 1.0:
-				alvo = "rindo"
-	if estado == Estado.EM_PE and lingua_t >= 0.0:
-		alvo = "malha"
-	visivel = alvo
-	for nome in alfa.keys():
-		var a: float = move_toward(alfa[nome], 1.0 if nome == alvo else 0.0, dt * 13.0)
-		alfa[nome] = a
-		if nome == "malha":
-			malha.modulate.a = a
-			malha.visible = a > 0.0
-		else:
-			poses[nome].modulate.a = a
-			poses[nome].visible = a > 0.0
+	# peso de cada reacao: cada um vai ate o alvo com mola, a partir de onde esta,
+	# entao uma reacao passa para outra sem pulo, mesmo interrompida no meio
+	riso.alvo = 1.0 if estado == Estado.EM_PE and rindo_t > 0.0 and rindo_t < 1.0 and lingua_t < 0.0 else 0.0
+	susto.alvo = 1.0 if estado in [Estado.SEGURO, Estado.NO_AR] else 0.0
+	achatar.alvo = 1.0 if estado == Estado.AMASSADO else 0.0
+	enrolar.alvo = 1.0 if estado == Estado.ROLANDO else 0.0
+	for m in [riso, susto, achatar, enrolar]:
+		m.passo(dt)
 
 	# amassa e estica: a pintura achata e alarga, e volta balancando
-	var a := clampf(amassa.valor, -0.32, 0.42)
-	corpo.scale = Vector2(1.0 + a * 0.55, 1.0 - a)
+	# amassado no chao: achata como gelatina e treme um pouco ate assentar
+	var gel := clampf(achatar.valor, 0.0, 1.2)
+	var a := clampf(amassa.valor + gel * 0.22 * (1.0 + 0.12 * sin(tempo * 21.0)), -0.32, 0.46)
+	# no ar ele estica para cima, assustado
+	a -= clampf(susto.valor, 0.0, 1.0) * 0.06
+	# enrolado para rolar: fica mais redondo
+	var e := clampf(enrolar.valor, 0.0, 1.0)
+	corpo.scale = Vector2(1.0 + a * 0.55 - e * 0.08, 1.0 - a - e * 0.1)
 	var r := giro if estado == Estado.ROLANDO else inclina.valor
-	var piv := PIVO_ROLAR if estado == Estado.ROLANDO or visivel == "rolando" else Vector2.ZERO
+	var piv := PIVO_ROLAR if estado == Estado.ROLANDO else Vector2.ZERO
 	pivo = pivo.lerp(piv, 1.0 - exp(-10.0 * dt))
 	corpo.rotation = r
 	corpo.position = pivo - pivo.rotated(r)
@@ -490,13 +454,10 @@ func _visual(dt: float) -> void:
 	# cor: troca de cor e vermelho de raiva
 	var mz: float = CORES[cor_i]
 	matiz = lerp_angle(matiz * TAU, mz * TAU, 1.0 - exp(-3.0 * dt)) / TAU
-	for m in [mat_malha, mat_pose]:
-		m.set_shader_parameter("matiz", matiz)
+	mat_malha.set_shader_parameter("matiz", matiz)
 	mat_malha.set_shader_parameter("raiva", raiva)
-	mat_pose.set_shader_parameter("raiva", raiva * 0.6)
 
-	if malha.visible:
-		_ossos()
+	_ossos()
 
 	# sombra no chao: fica mais fraca e mais longe quando ele sobe
 	var altura := maxf(0.0, CHAO_Y - pos.y)
@@ -510,20 +471,32 @@ func _ossos() -> void:
 	var resp := sin(t * 1.9)
 	var resp2 := sin(t * 1.9 - 0.55)
 	var inf := inflar.valor
+	var rs := maxf(riso.valor, 0.0)
+	var su := maxf(susto.valor, 0.0)
+	var ga := maxf(achatar.valor, 0.0)
+	var en := maxf(enrolar.valor, 0.0)
 	var olhar_x: float = (olho["esq"].x + 28.0) / 30.0
-	malha.corpo_desloc = Vector2(3.0 * sin(t * 0.45) + 1.2 * sin(t * 1.13), -2.5 * resp - inf * 6.0)
+	# risada: sacudidinhas rapidas, a cabeca vai primeiro e o corpo vem atras
+	var rir_cab := sin(t * 15.0)
+	var rir_corpo := absf(sin(t * 15.0 - 0.7))
+	malha.corpo_desloc = Vector2(3.0 * sin(t * 0.45) + 1.2 * sin(t * 1.13),
+		-2.5 * resp - inf * 6.0 - rs * 5.0 * rir_corpo - su * 16.0 + ga * 6.0)
 	malha.corpo_escala = Vector2(1.0 + inf * 0.12, 1.0 + inf * 0.05)
-	malha.escala[Malha.PEITO] = Vector2(1.0 + 0.012 * resp + inf * 0.2, 1.0 + 0.024 * resp + inf * 0.12)
+	malha.escala[Malha.PEITO] = Vector2(1.0 + 0.012 * resp + inf * 0.2 + rs * 0.012 * rir_corpo, 1.0 + 0.024 * resp + inf * 0.12 + rs * 0.02 * rir_corpo)
 	malha.escala[Malha.QUADRIL] = Vector2(1.0 + 0.010 * resp2 + inf * 0.12, 1.0 + 0.018 * resp2 + inf * 0.08)
 	var boca_aberta := 0.0
 	if lingua_t >= 0.0:
 		boca_aberta = 1.0
-	malha.giro[Malha.CABECA] = 0.022 * sin(t * 0.7) + 0.01 * sin(t * 1.63 + 1.0) + olhar_x * 0.03 + cabeca.valor * 0.05 - boca_aberta * 0.05
-	malha.desloc[Malha.CABECA] = Vector2(olhar_x * 4.0, -1.8 * sin(t * 1.9 - 0.8) + cabeca.valor * 6.0)
+	malha.giro[Malha.CABECA] = 0.022 * sin(t * 0.7) + 0.01 * sin(t * 1.63 + 1.0) + olhar_x * 0.03 + cabeca.valor * 0.05 - boca_aberta * 0.05 \
+		+ rs * (0.04 + 0.035 * rir_cab) + su * (0.07 + 0.02 * sin(t * 11.0)) - ga * 0.05 - en * 0.12
+	malha.desloc[Malha.CABECA] = Vector2(olhar_x * 4.0 + en * 10.0,
+		-1.8 * sin(t * 1.9 - 0.8) + cabeca.valor * 6.0 - rs * 3.0 * rir_cab + ga * 12.0 + en * 8.0)
 	malha.escala[Malha.CABECA] = Vector2(1.0 + inf * 0.06, 1.0 + inf * 0.05)
-	malha.giro[Malha.CAUDA1] = 0.045 * sin(t * 1.1 - 0.6) + cauda.valor * 0.25
-	malha.giro[Malha.CAUDA2] = 0.06 * sin(t * 1.1 - 1.4) + cauda.valor * 0.35
-	malha.escala[Malha.CAUDA2] = Vector2.ONE * (1.0 + 0.02 * sin(t * 0.9 - 2.0))
+	# cauda: chega por ultimo; no ar ela se debate, amassado ela abre, rolando ela enrola
+	var debate := su * 0.22 * sin(t * 9.0 - 1.0)
+	malha.giro[Malha.CAUDA1] = 0.045 * sin(t * 1.1 - 0.6) + cauda.valor * 0.25 + rs * 0.06 * sin(t * 15.0 - 1.6) + debate + ga * 0.12 - en * 0.22
+	malha.giro[Malha.CAUDA2] = 0.06 * sin(t * 1.1 - 1.4) + cauda.valor * 0.35 + rs * 0.08 * sin(t * 15.0 - 2.4) + debate * 1.3 + ga * 0.1 - en * 0.3
+	malha.escala[Malha.CAUDA2] = Vector2.ONE * (1.0 + 0.02 * sin(t * 0.9 - 2.0) - en * 0.06)
 	malha.atualizar()
 
 
@@ -541,6 +514,10 @@ func _olhos(dt: float) -> void:
 	if estado == Estado.BRAVO:
 		p_esq = maxf(p_esq, 0.12 * inflar.valor)
 		p_dir = maxf(p_dir, 0.12 * inflar.valor)
+	# olhos fechadinhos rindo, apertados no amassado e tontos rolando
+	var fechar := clampf(maxf(maxf(riso.valor * 0.9, achatar.valor * 0.55), enrolar.valor * 0.7), 0.0, 0.95)
+	p_esq = maxf(p_esq, fechar)
+	p_dir = maxf(p_dir, fechar)
 	mat_malha.set_shader_parameter("esq_piscar", p_esq)
 	mat_malha.set_shader_parameter("dir_piscar", p_dir)
 
