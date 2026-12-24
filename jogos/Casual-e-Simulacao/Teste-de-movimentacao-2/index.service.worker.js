@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798133718|2542341';
+const CACHE_VERSION = '1798137611|1939401';
 /** @type {string} */
 const CACHE_PREFIX = 'Teste de movimen-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
