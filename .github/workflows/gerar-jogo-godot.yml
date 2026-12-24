@@ -115,29 +115,52 @@ jobs:
         env:
           RESULTADO: ${{ steps.gerar.outcome }}
           COMMIT: ${{ steps.gerar.outputs.commit }}
+          RAMO: ${{ steps.pr.outputs.ramo }}
+          CHAVE_CODEX: ${{ secrets.CHAVE_PEDIR_CODEX }}
         run: |
           set -euo pipefail
           # Sem "Closes #número" na descrição, o aviso vai no próprio pull request.
           issue=$(jq -r '.body // ""' "$RUNNER_TEMP/pr.json" | grep -oiE 'closes #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           if [ "$RESULTADO" = success ]; then
+            : > "$RUNNER_TEMP/link.md"
+            while IFS= read -r pasta; do
+              [ -f "$pasta/index.html" ] || continue
+              caminho=$(jq -rn --arg c "$pasta" '$c|split("/")|map(@uri)|join("/")')
+              echo "https://raw.githack.com/$REPO/$COMMIT/$caminho/index.html" >> "$RUNNER_TEMP/link.md"
+            done < "$RUNNER_TEMP/jogos.txt"
+            # A primeira versão de um jogo passa pelo Codex antes de chegar ao Tales.
+            primeira=nao
+            if [ -n "$issue" ] && [[ "$RAMO" == claude/* ]]; then
+              pedidos=$(gh api --paginate "repos/$REPO/issues/$NUMERO/comments?per_page=100" --jq '.[]
+                | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR"))
+                | select(.body | test("^\\s*@codex\\s+review"; "i")) | .id' | wc -l)
+              [ "$pedidos" -gt 0 ] || primeira=sim
+            fi
+            # O Codex só atende pedido da conta do Tales. Sem a chave dele, ou se ela falhar, o pedido é à mão.
+            chamado=nao
+            if [ "$primeira" = sim ] && [ -n "$CHAVE_CODEX" ]; then
+              if GH_TOKEN="$CHAVE_CODEX" gh api "repos/$REPO/issues/$NUMERO/comments" -f body='@codex review' --jq .html_url; then chamado=sim; fi
+            fi
             {
-              echo "@$DONO ✅ **Pronto para testar.**"
-              echo
-              while IFS= read -r pasta; do
-                [ -f "$pasta/index.html" ] || continue
-                caminho=$(jq -rn --arg c "$pasta" '$c|split("/")|map(@uri)|join("/")')
-                echo "Para jogar antes do merge: https://raw.githack.com/$REPO/$COMMIT/$caminho/index.html"
+              if [ "$chamado" = sim ]; then
+                echo "@$DONO 🔎 **A primeira versão ficou pronta, e o Codex está procurando erros.** Espere: a versão corrigida chega aqui."
                 echo
-              done < "$RUNNER_TEMP/jogos.txt"
-              echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
-              echo
-              [ -z "$issue" ] || { echo "Quer mudar algo? Comente aqui na issue começando com a palavra **Feedback**. O Claude responde com sugestões, e nada muda até você aprovar."; echo; }
-              echo "Gostou? Faça o merge aqui: https://github.com/$REPO/pull/$NUMERO"
-              if [ -n "$issue" ]; then
+                echo "Se nada chegar em uma hora, jogue esta mesma: $(cat "$RUNNER_TEMP/link.md")"
+              elif [ "$primeira" = sim ]; then
+                echo "@$DONO 🔎 **A primeira versão ficou pronta. Falta o Codex procurar erros.** Abra https://github.com/$REPO/pull/$NUMERO e comente o texto abaixo. A versão corrigida chega aqui."
+                printf '\n```\n@codex review\n```\n\n'
+                echo "Quer ver como está antes? $(cat "$RUNNER_TEMP/link.md")"
+              else
+                echo "@$DONO ✅ **Pronto para testar.**"
                 echo
-                echo "Quer que o Codex procure erros antes? Abra esse mesmo link e comente o texto abaixo. O Claude corrige o que ele achar, e chega um link novo aqui."
-                printf '\n```\n@codex review\n```\n'
+                echo "Para jogar antes do merge: $(cat "$RUNNER_TEMP/link.md")"
+                echo
+                [ -z "$issue" ] || { echo "Quer mudar algo? Comente aqui na issue começando com a palavra **Feedback**. O Claude responde com sugestões, e nada muda até você aprovar."; echo; }
+                echo "Gostou? Faça o merge aqui: https://github.com/$REPO/pull/$NUMERO"
+                [ -z "$issue" ] || { echo; echo "Quer outra rodada do Codex? Comente \`@codex review\` no pull request."; }
               fi
+              echo
+              echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
             } > "$RUNNER_TEMP/aviso.md"
           else
             printf '@%s ❌ **O Godot não conseguiu gerar o jogo.** Nada foi publicado.\n\nDetalhes: %s\n' "$DONO" "$REGISTRO" > "$RUNNER_TEMP/aviso.md"

@@ -67,9 +67,10 @@ camada.add_child(joystick)  # dentro de um CanvasLayer
 1. Alguém da equipe comenta `/arte` na issue do jogo, e o Tales escolhe uma das imagens. Ela fica em `arte/referencia.jpg`, na pasta do jogo.
 2. A escolha da imagem já começa a produção. Sem imagem, ou para pedir ajuste, alguém da equipe marca `@claude` na mesma issue.
 3. O Claude trabalha em uma cópia separada e muda só a pasta do jogo. Se houver imagem escolhida, abre antes de programar e segue o estilo, as cores, a luz e a composição dela.
-4. A automação passa o jogo pelo Godot, abre o pull request com `Closes #número` e comenta o link na issue.
-5. Se o Tales comentar `@codex review` no pull request, o Codex procura erros e o Claude corrige os que forem reais, sem mudar mais nada.
-6. O Tales joga e faz o merge, que publica, ou comenta na mesma issue começando com `Feedback`. O Claude responde com sugestões e só muda o jogo depois que o Tales aprovar, marcando `@claude`.
+4. A automação passa o jogo pelo Godot e abre o pull request com `Closes #número`.
+5. O Codex procura erros na primeira versão, e o Claude corrige os que forem reais, sem mudar mais nada. O link da versão corrigida chega na issue.
+6. O Tales joga. Se quiser mudar algo, comenta na mesma issue começando com `Feedback`. O Claude responde com sugestões e só muda o jogo depois que o Tales aprovar, marcando `@claude`.
+7. As rodadas se repetem até a versão definitiva. A do Tales é opcional. O merge dele publica.
 
 A imagem vale só para aquele jogo. Sem imagem escolhida, seguir o que a issue descreve.
 

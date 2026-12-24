@@ -39,9 +39,11 @@ Como a produção acontece:
 
 1. O Tales escolhe uma imagem do `/arte`, ou alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Marcar vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
 2. O Claude faz o jogo numa cópia separada.
-3. O GitHub passa o jogo pelo Godot, abre o pull request e comenta na issue o link para jogar.
-4. Se quiser, o Tales comenta `@codex review` no pull request. O Codex procura erros, o Claude corrige sozinho o que ele achar e chega um link novo. O pedido só funciona pela conta do Tales, e gasta a franquia do Codex e a do Claude.
-5. O Tales joga. Se gostar, faz o merge, que publica. Se quiser mudar algo, comenta na issue começando com a palavra `Feedback`: o Claude responde com sugestões, sem mexer no jogo. Para aprovar, o Tales comenta o que fazer e marca `@claude`.
+3. O GitHub passa o jogo pelo Godot e abre o pull request.
+4. **Rodada do Codex.** Ele procura erros na primeira versão, e o Claude corrige sozinho o que ele achar. Todo jogo passa por pelo menos uma. O pedido é o comentário `@codex review` no pull request, que só funciona pela conta do Tales e gasta a franquia do Codex e a do Claude. Com a chave `CHAVE_PEDIR_CODEX` nos segredos, a automação faz esse pedido sozinha na primeira versão.
+5. O link da versão corrigida chega na issue, e o Tales joga.
+6. **Rodada do Tales, só se ele quiser.** Ele comenta na issue começando com a palavra `Feedback`, e o Claude responde com sugestões, sem mexer no jogo. Para aprovar, o Tales comenta o que fazer e marca `@claude`. Chega uma versão nova.
+7. As rodadas do Codex e do Tales podem se repetir até a versão definitiva. Quando gostar, o Tales faz o merge, que publica.
 
 O Codex só revisa pull requests. Em issue, `@codex` não começa nada.
 

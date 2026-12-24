@@ -62,8 +62,10 @@ jobs:
           achados=0
           [ -z "$REVISAO" ] || achados=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews/$REVISAO/comments?per_page=100" --jq '.[].id' | wc -l)
           if [ "$achados" -eq 0 ]; then
+            sha=$(jq -r .head.sha pr.json)
+            link=$(gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename | select(test("^jogos/[^/]+/[^/]+/index\\.html$")) | split("/") | map(@uri) | join("/")' | head -n 1)
             gh api "repos/$REPO/issues/$issue/comments" --jq .html_url \
-              -f body="$marca"$'\n'"@$DONO ✅ **O Codex revisou e não achou erro grave.** Se você gostou do jogo, pode fazer o merge: https://github.com/$REPO/pull/$PR"
+              -f body="$marca"$'\n'"@$DONO ✅ **O Codex revisou e não achou erro grave. Pronto para testar.**"$'\n\n'"Para jogar antes do merge: https://raw.githack.com/$REPO/$sha/$link"$'\n\n'"Quer mudar algo? Comente aqui começando com a palavra **Feedback**. O Claude responde com sugestões, e nada muda até você aprovar."$'\n\n'"Gostou? Faça o merge aqui: https://github.com/$REPO/pull/$PR"
             exit 0
           fi
           gh workflow run claude.yml --repo "$REPO" --ref "$PADRAO" -f issue="$issue" -f revisao="$REVISAO"
