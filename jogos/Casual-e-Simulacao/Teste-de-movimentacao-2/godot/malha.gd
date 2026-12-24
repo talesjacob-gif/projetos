@@ -49,6 +49,14 @@ func configurar(tex: Texture2D, dados: Dictionary, pe: Vector2) -> void:
 	indices = PackedInt32Array(dados["triangulos"])
 	ossos = PackedInt32Array(dados["ossos"])
 	pesos = PackedFloat32Array(dados["pesos"])
+	# o alto da espiral da cauda fica perto da nuca: ele segue a cauda, nao a cabeca,
+	# senao a cauda estica quando a cabeca mexe ou o corpo incha
+	for i in repouso.size():
+		var img := repouso[i] + origem
+		if img.x >= 805.0 and img.y < 1110.0:
+			for k in 3:
+				if ossos[i * 3 + k] == CABECA:
+					ossos[i * 3 + k] = CAUDA2
 	for i in PIVOS.size():
 		desloc.append(Vector2.ZERO)
 		giro.append(0.0)

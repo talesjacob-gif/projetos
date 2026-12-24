@@ -470,7 +470,7 @@ func _ossos() -> void:
 	var t := tempo
 	var resp := sin(t * 1.9)
 	var resp2 := sin(t * 1.9 - 0.55)
-	var inf := inflar.valor
+	var inf := clampf(inflar.valor, -0.3, 1.1)
 	var rs := maxf(riso.valor, 0.0)
 	var su := maxf(susto.valor, 0.0)
 	var ga := maxf(achatar.valor, 0.0)
@@ -483,7 +483,10 @@ func _ossos() -> void:
 		-2.5 * resp - inf * 6.0 - rs * 5.0 * rir_corpo - su * 16.0 + ga * 6.0)
 	malha.corpo_escala = Vector2(1.0 + inf * 0.12, 1.0 + inf * 0.05)
 	malha.escala[Malha.PEITO] = Vector2(1.0 + 0.012 * resp + inf * 0.2 + rs * 0.012 * rir_corpo, 1.0 + 0.024 * resp + inf * 0.12 + rs * 0.02 * rir_corpo)
-	malha.escala[Malha.QUADRIL] = Vector2(1.0 + 0.010 * resp2 + inf * 0.12, 1.0 + 0.018 * resp2 + inf * 0.08)
+	malha.escala[Malha.QUADRIL] = Vector2(1.0 + 0.010 * resp2 + inf * 0.07, 1.0 + 0.018 * resp2 + inf * 0.06)
+	# a cauda nao incha junto: desfaz a escala do corpo para ela manter a forma
+	var e_corpo: Vector2 = malha.corpo_escala * malha.escala[Malha.QUADRIL]
+	malha.escala[Malha.CAUDA1] = Vector2(1.0 / e_corpo.x, 1.0 / e_corpo.y)
 	var boca_aberta := 0.0
 	if lingua_t >= 0.0:
 		boca_aberta = 1.0
