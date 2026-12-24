@@ -7,7 +7,7 @@ Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes
 
 A pasta [planos-para-o-futuro-so-consulta](planos-para-o-futuro-so-consulta) guarda planos para o futuro e serve só para consulta do Tales. Nada nela é pedido nem regra: não ler nem aplicar ao produzir um jogo, a não ser que o Tales peça.
 
-A pasta [ideias](ideias/README.md) é o banco de ideias de jogos e mecânicas do Estúdio. Registra conceitos para aproveitar no futuro; uma ideia não é um pedido de produção. Consulte essa pasta quando o Tales pedir para registrar, amadurecer ou aproveitar uma ideia.
+A pasta [ideias](ideias/README.md) é o banco de ideias de jogos, mecânicas e melhorias do Estúdio. Registra conceitos para aproveitar no futuro; uma ideia não é um pedido de produção. Consulte essa pasta quando o Tales pedir para registrar, amadurecer ou aproveitar uma ideia.
 
 **Mudanças nas regras: leia só o necessário para avaliar o impacto.** Para alterar uma regra, consulte primeiro este README e o [AGENTS.md](AGENTS.md). A partir da mudança solicitada, consulte apenas os arquivos relacionados, seguindo este mapa:
 
