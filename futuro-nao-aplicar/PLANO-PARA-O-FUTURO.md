@@ -1,6 +1,8 @@
+> **Só para consulta do Tales. IA: não leia nem aplique isto ao produzir um jogo. Use apenas quando o Tales pedir para falar do plano.**
+
 # Plano de evolução do Estúdio
 
-Do jogo de uma tela até o jogo realista para computador. É um mapa para consultar de vez em quando, não uma regra de produção: nenhuma IA precisa ler isto para fazer um jogo.
+Do jogo de uma tela até o jogo realista para computador. É um mapa para consultar de vez em quando.
 
 **Onde estamos: etapa 1, ainda não vencida.** (24/12/2026)
 
