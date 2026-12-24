@@ -1,4 +1,4 @@
-"""Gera ou escolhe a arte de um jogo a partir de um comentário /arte. Ver .github/workflows/arte.yml."""
+"""Gera a arte de um jogo e, quando o Tales escolhe uma imagem, chama o Claude. Ver .github/workflows/arte.yml."""
 import base64
 import json
 import os
@@ -81,6 +81,14 @@ def pasta_do_jogo(issue):
             return f"jogos/{categoria}/{nome}"
     achado = re.search(r"^#+\s*Categoria\s*\n+\s*(.+?)\s*$", (issue["body"] or "").replace("\r", ""), re.M)
     return f"jogos/{CATEGORIAS.get(achado[1] if achado else '', 'Testes')}/{nome}"
+
+
+def ler_caixinhas(texto):
+    """Devolve (commit das imagens, números marcados), ou (None, []) se a escolha já foi feita."""
+    marca = re.search(r"<!-- arte commit=(\w+) -->", texto)
+    if not marca:
+        return None, []
+    return marca[1], [int(n) for n in re.findall(r"^- \[[xX]\] \*\*Quero a imagem ([1-3])\*\*", texto, re.M)]
 
 
 def montar_texto(issue, pedido, proposta):
@@ -172,8 +180,8 @@ def guardar_propostas(numero, imagens):
     return commit
 
 
-def buscar_proposta(numero, qual):
-    achado = gh("GET", f"contents/{qual}.jpg?ref=arte/issue-{numero}", falta_ok=True)
+def buscar_proposta(numero, qual, commit=None):
+    achado = gh("GET", f"contents/{qual}.jpg?ref={commit or f'arte/issue-{numero}'}", falta_ok=True)
     if not achado:
         raise Aviso(f"Não achei a imagem {qual} na última rodada. Peça novas com `/arte`.")
     return base64.b64decode(gh("GET", f"git/blobs/{achado['sha']}")["content"])
@@ -198,21 +206,22 @@ def ramo_do_jogo(numero, principal):
     return novo
 
 
-def claude_trabalhando(titulo):
-    for estado in ("in_progress", "queued"):
+def claude_trabalhando(issue):
+    nomes = (issue["title"], f"Jogo da issue {issue['number']}")
+    for estado in ("in_progress", "queued", "pending"):
         for r in gh("GET", f"actions/workflows/claude.yml/runs?status={estado}&per_page=50")["workflow_runs"]:
-            if r["display_title"] == titulo:
+            if r["display_title"] in nomes:
                 return True
     return False
 
 
 # ---------- Ações ----------
 
-def escolher(issue, principal, qual):
+def escolher(issue, principal, qual, commit=None):
     numero = issue["number"]
-    if claude_trabalhando(issue["title"]):
+    if claude_trabalhando(issue):
         raise Aviso("O Claude está trabalhando neste jogo agora. Espere ele terminar e escolha de novo.")
-    imagem = buscar_proposta(numero, qual)
+    imagem = buscar_proposta(numero, qual, commit)
     caminho = pasta_do_jogo(issue) + "/arte/referencia.jpg"
     ramo = ramo_do_jogo(numero, principal)
     endereco = "contents/" + urllib.parse.quote(caminho)
@@ -221,8 +230,37 @@ def escolher(issue, principal, qual):
     if antes:
         corpo["sha"] = antes["sha"]
     gh("PUT", endereco, corpo)
-    return (f"✅ **Imagem {qual} escolhida.** Ela é a referência visual do jogo.\n\n"
-            "Para o Claude programar seguindo essa imagem, marque o Claude aqui na issue.")
+    # Comentário feito por automação não aciona outra. Por isso o Claude é chamado direto.
+    gh("POST", "actions/workflows/claude.yml/dispatches", {"ref": principal, "inputs": {"issue": str(numero)}})
+    return (f"✅ **Imagem {qual} escolhida.** O Claude já vai começar o jogo seguindo essa imagem. "
+            "O link para jogar chega aqui.\n\n"
+            f"Foi engano? Cancele em https://github.com/{REPO}/actions/workflows/claude.yml")
+
+
+def escolher_tocando(evento):
+    """Trata o toque na caixinha. Devolve None quando não há nada a fazer."""
+    issue, numero = evento["issue"], evento["comment"]["id"]
+    quem = gh("GET", f"collaborators/{evento['sender']['login']}/permission")["permission"]
+    if quem not in ("admin", "write"):
+        return None
+    # Lê o comentário como está agora: um toque anterior pode já ter resolvido.
+    texto = gh("GET", f"issues/comments/{numero}")["body"].replace("\r", "")
+    commit, marcadas = ler_caixinhas(texto)
+    if not marcadas:
+        return None
+    limpo = re.sub(r"^- \[[xX]\] ", "- [ ] ", texto, flags=re.M)
+    try:
+        if len(marcadas) > 1:
+            raise Aviso("Você marcou mais de uma imagem. Desmarquei todas: toque só na que você quer.")
+        resposta = escolher(issue, evento["repository"]["default_branch"], marcadas[0], commit)
+    except Exception:
+        gh("PATCH", f"issues/comments/{numero}", {"body": limpo})
+        raise
+    fechado = re.sub(r"^- \[ \] \*\*Quero a imagem ([1-3])\*\*$",
+                     lambda m: "✅ **Escolhida**" if int(m[1]) == marcadas[0] else "", limpo, flags=re.M)
+    fechado = fechado.split("**O que fazer agora**")[0].replace(f"<!-- arte commit={commit} -->\n", "").rstrip()
+    gh("PATCH", f"issues/comments/{numero}", {"body": fechado})
+    return resposta
 
 
 def propor(issue, qual, pedido):
@@ -243,12 +281,13 @@ def propor(issue, qual, pedido):
         if not imagens:
             raise falha
     commit = guardar_propostas(numero, imagens)
-    linhas = ["🎨 **Como o jogo pode parecer**", ""]
+    linhas = ["🎨 **Como o jogo pode parecer**", "", f"<!-- arte commit={commit} -->", ""]
     for i in range(1, len(imagens) + 1):
-        linhas += [f"**Imagem {i}**", "", f"![Imagem {i}](https://raw.githubusercontent.com/{REPO}/{commit}/{i}.jpg)", ""]
+        linhas += [f"**Imagem {i}**", "", f"![Imagem {i}](https://raw.githubusercontent.com/{REPO}/{commit}/{i}.jpg)", "",
+                   f"- [ ] **Quero a imagem {i}**", ""]
     if falha:
         linhas += [f"⚠️ Parei antes de completar as três. {falha}", ""]
-    linhas += ["**O que fazer agora**", "- Gostou de uma? Comente `/arte 1`, com o número dela.",
+    linhas += ["**O que fazer agora**", "- Gostou de uma? Toque na caixinha dela. O Claude começa o jogo na hora, e isso gasta a franquia da assinatura.",
                "- Quase? Comente o número e o que mudar, como `/arte 1 mais escuro e com chuva`.",
                "- Nenhuma? Comente `/arte` e descreva o que quer ver.", "",
                f"Gasto estimado: US$ {gasto:.2f}." if gasto else "A OpenAI não informou o gasto desta vez."]
@@ -260,6 +299,11 @@ def main():
         evento = json.load(arquivo)
     issue, dono = evento["issue"], evento["repository"]["owner"]["login"]
     try:
+        if evento.get("action") == "edited":
+            texto = escolher_tocando(evento)
+            if texto:
+                comentar(issue["number"], f"@{dono} {texto}")
+            return
         qual, pedido = ler_comando(evento["comment"]["body"])
         if qual and not pedido:
             texto = escolher(issue, evento["repository"]["default_branch"], qual)

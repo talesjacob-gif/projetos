@@ -50,7 +50,7 @@ Em jogo pequeno, os arquivos ficam direto em `godot/`. Quando crescer, separar e
 ## 6. Como produzir
 
 1. Alguém da equipe comenta `/arte` na issue do jogo, e o Tales escolhe uma das imagens. Ela fica em `arte/referencia.jpg`, na pasta do jogo.
-2. A produção começa quando alguém da equipe marca `@claude` na mesma issue.
+2. A escolha da imagem já começa a produção. Sem imagem, ou para pedir ajuste, alguém da equipe marca `@claude` na mesma issue.
 3. O Claude trabalha em uma cópia separada e muda só a pasta do jogo. Se houver imagem escolhida, abre antes de programar e segue o estilo, as cores, a luz e a composição dela.
 4. A automação passa o jogo pelo Godot, abre o pull request com `Closes #número` e comenta o link na issue.
 5. O Tales joga e faz o merge, que publica, ou pede ajuste na mesma issue.
