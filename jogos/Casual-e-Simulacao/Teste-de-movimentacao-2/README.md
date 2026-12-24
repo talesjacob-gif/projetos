@@ -12,6 +12,12 @@ A [pose de raiva aprovada](arte/pose-raiva.png) orienta as cores e a expressão.
 
 [Sequência da reação e recuperação](validacao/cauda.jpg) · [Vídeo da primeira versão](validacao/Camaleao.mp4)
 
+## Captura da mosca
+
+Toque na tela para liberar o som e espere sem tocar no camaleão. A mosca tem olhos vermelhos, corpo escuro e duas asas translúcidas. Quando a língua acerta a mosca, as asas se recolhem. Ouça o lançamento, o contato e a engolida. A garganta se move, ele fecha os olhos e solta um suspiro satisfeito.
+
+[Captura com áudio](validacao/captura.mp4) · [Sequência de quadros](validacao/mosca.jpg)
+
 ## Jogar e instalar
 
 Abra o link de teste da issue no Safari. Acrescente `?fps` ao endereço para exibir a taxa de quadros e o maior tempo de quadro do intervalo. Para instalar, use o link definitivo depois da publicação, toque em **Compartilhar**, escolha **Adicionar à Tela de Início** e confirme em **Adicionar**.
@@ -26,7 +32,7 @@ godot --headless --path godot --export-release Web ../index.html
 python3 -m http.server 3000 --bind 127.0.0.1
 ```
 
-Abra [a versão local](http://127.0.0.1:3000/index.html). O projeto usa a [arte aprovada](arte/referencia.png) da issue, com malha contínua, controles separados para olhos e pálpebras e uma malha própria para a língua. Os dez efeitos do ElevenLabs ficam em [godot/sfx](godot/sfx). O jogo funciona sem credenciais e sem acesso ao microfone.
+Abra [a versão local](http://127.0.0.1:3000/index.html). O projeto usa a [arte aprovada](arte/referencia.png) da issue, com malha contínua, controles separados para olhos e pálpebras e uma malha própria para a língua. Os onze efeitos do ElevenLabs ficam em [godot/sfx](godot/sfx). O jogo funciona sem credenciais e sem acesso ao microfone.
 
 Para conferir a reação isolada, os quatro níveis, os toques rápidos, a recuperação e a interrupção por cócegas, execute este teste a partir da pasta do jogo após importar o projeto.
 
@@ -36,7 +42,7 @@ godot --headless --path godot --script ../validacao/teste_cauda.gd
 
 ## Revisão visual
 
-[Pose aprovada e jogo](validacao/comparacao.jpg) · [Expressões](validacao/reacoes.jpg) · [Dedos e sombras](validacao/dedos.jpg) · [Captura da mosca](validacao/mosca.jpg)
+[Pose aprovada e jogo](validacao/comparacao.jpg) · [Expressões da primeira versão](validacao/reacoes.jpg) · [Dedos e sombras](validacao/dedos.jpg)
 
 Os vídeos foram renderizados com passo fixo a 60 quadros por segundo. A taxa real de quadros, o áudio e a instalação no Safari ainda precisam de validação em um iPhone.
 

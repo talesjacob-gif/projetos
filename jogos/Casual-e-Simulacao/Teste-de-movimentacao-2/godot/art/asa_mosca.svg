@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="168" viewBox="-14 -42 28 42">
+  <defs>
+    <linearGradient id="vidro" x1="0%" y1="0%" x2="100%" y2="70%">
+      <stop stop-color="#fff"/><stop offset=".49" stop-color="#deffff" stop-opacity=".87"/>
+      <stop offset="1" stop-color="#87bdcf" stop-opacity=".65"/>
+    </linearGradient>
+  </defs>
+  <path d="M0-1C-8-12-17-36-4-40C11-44 14-25 0-1Z" fill="url(#vidro)" stroke="#6e94a2" stroke-width="1.3"/>
+  <path d="M0-3L-2-24L5-32M-2-24L-9-29M-1-15L7-23" stroke="#75a1b4" stroke-width="1" opacity=".8" fill="none"/>
+  <path d="M-9-28Q-9-40 1-38" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

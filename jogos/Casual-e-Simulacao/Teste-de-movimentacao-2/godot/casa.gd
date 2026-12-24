@@ -3,9 +3,16 @@ extends Node2D
 # Unidades da pintura aprovada. A origem vertical fica 510 px abaixo do topo.
 const POSE = preload("res://art/casa.png")
 const TONGUE = preload("res://art/lingua.png")
+const MOSCA := preload("res://art/mosca.svg")
+const ASA := preload("res://art/asa_mosca.svg")
+const LANCAR := 3.13
+const PEGAR := 3.265
+const RECOLHER := 3.506
+const ENGOLIR := 3.56
+const SABOREAR := 4.12
 const RIG = preload("res://rosto.gdshader")
 const ROOT = Vector2(550,605)
-const SOUNDS = ["curioso","carinho","satisfeito","cocegas","risada","susto","irritado","resmungo","lingua","captura"]
+const SOUNDS = ["curioso","carinho","satisfeito","cocegas","risada","susto","irritado","resmungo","lingua","captura","engolir"]
 # No primeiro aviso, reage sem inchar. A insistência enche as bochechas em etapas.
 const JANELA_CAUDA := 1.25
 const NIVEIS_RAIVA := [0.0, 0.0, 0.28, 0.64, 1.0]
@@ -50,6 +57,7 @@ var fly := Vector2.ZERO
 var catch_pos := Vector2.ZERO
 var flight := 0.0
 var lick := 0.0
+var garganta := 0.0
 var mouth := Vector2.ZERO
 var gaze := Vector2(.87,-.18)
 var second := gaze
@@ -156,7 +164,7 @@ func resize():
 func sound(id:String,volume:float=-3.0,pitch:float=1.0):
 	if not unlocked: return
 	if id==sound_name and elapsed-last_voice<.6: return
-	if id not in ["lingua","captura"]:
+	if id not in ["lingua","captura","engolir"]:
 		for previous in voices:
 			if previous.playing and previous.stream!=audio.captura:
 				if voice_tweens.has(previous): voice_tweens[previous].kill()
@@ -236,7 +244,7 @@ func press(pt:Vector2):
 		return
 	if start_zone=="": return
 	if mode=="mosca":
-		if age>=3.08 and age<3.61: return
+		if age>=3.08 and age<ENGOLIR + 0.12: return
 		if age<3.08:
 			flee = 0.
 			escape_from = fly
@@ -342,6 +350,7 @@ func advance(dt:float):
 	var gape := .0
 	var follow := elapsed-last_finger<1.43 or holding
 	lick = 0.
+	garganta = move_toward(garganta, 0.0, dt * 6.0)
 	rub = lerpf(rub,stroke_velocity if holding and elapsed-last_stroke<.13 else 0.,1.-exp(-dt*9.))
 	if follow: look = aim(finger)
 	until_look-=dt
@@ -440,17 +449,19 @@ func advance(dt:float):
 			tilt-=.075*smoothstep(2.5,3.0,t)
 			offset.x = 12.*pulse(t,2.96,.14)-19.*pulse(t,3.27,.12)
 			gape = smoothstep(2.78,3.084,t)*(1.-smoothstep(3.49,3.69,t))
-			lick = smoothstep(3.13,3.265,t)*(1.-smoothstep(3.304,3.506,t))
-			if prev<3.13 and t>=3.13: sound("lingua",-6)
-			if prev<3.26 and t>=3.26: sound("captura",-1)
-			if t>3.5:
-				close = smoothstep(3.51,3.69,t)*(1.-smoothstep(4.01,4.47,t))
-				grin = close
-				offset.y-=14.*pulse(t,3.76,.17)
-				lift = 0.
-				body.x+=3.*pulse(t,3.88,.16)
-			if prev<3.64 and t>=3.64: sound("satisfeito",-3)
-			if t>4.62:
+			lick = smoothstep(LANCAR, PEGAR, t) * (1.0 - smoothstep(3.304, RECOLHER, t))
+			if prev < LANCAR and t >= LANCAR: sound("lingua", -3.0)
+			if prev < PEGAR and t >= PEGAR: sound("captura", 1.5)
+			if prev < ENGOLIR and t >= ENGOLIR: sound("engolir", -2.0)
+			if t > RECOLHER:
+				garganta = pulse(t, ENGOLIR + 0.15, 0.12)
+				close = smoothstep(RECOLHER, 3.69, t) * (1.0 - smoothstep(4.22, 4.63, t))
+				grin = maxf(close, pulse(t, 4.45, 0.39))
+				offset.y -= 14.0 * garganta
+				lift = 0.0
+				body.x += 3.0 * pulse(t, 3.88, 0.16)
+			if prev < SABOREAR and t >= SABOREAR: sound("satisfeito", -4.0)
+			if t > 5.04:
 				until_blink=randf_range(1.5,3.)
 				enter("livre")
 	gaze = gaze.lerp(look,1.-exp(-dt*21.))
@@ -491,6 +502,7 @@ func upload_pose():
 	mat.set_shader_parameter("frown",frown)
 	mat.set_shader_parameter("happy",happy)
 	mat.set_shader_parameter("jaw",jaw)
+	mat.set_shader_parameter("garganta",garganta)
 	mat.set_shader_parameter("lids",Vector2(maxf(shut,blink_at(blink)),maxf(shut,blink_at(blink-.017))))
 
 func _draw():
@@ -504,7 +516,7 @@ func _draw():
 		draw_fly(escape_from+Vector2(-1200. if escape_from.x<555. else 1200.,-390.)*pow(flee/.64,1.5),1.)
 	if mode=="mosca":
 		if lick>.035: draw_tongue()
-		if age<3.26: draw_fly(fly,1.)
+		if age<PEGAR: draw_fly(fly,1.)
 		elif lick>.18: draw_fly(catch_pos,smoothstep(.18,.82,lick))
 
 func draw_tongue():
@@ -539,17 +551,18 @@ func draw_tongue():
 	strip.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,surface)
 	draw_mesh(strip,TONGUE)
 
-func draw_fly(at:Vector2,size:float):
-	var a := sin(elapsed*75.)*.49
-	for i in [-1,1]:
-		draw_set_transform(at+Vector2(1,-6)*size,i*(.65+a),Vector2(1.,1.4)*size)
-		draw_circle(Vector2(0,-9),8.,Color(.87,.98,1.,.71),true,-1,true)
-		draw_arc(Vector2(0,-9),8.,-3.1,.01,14,Color.WHITE,1.5,true)
-	draw_set_transform(at,.26*sin(elapsed*6.),Vector2.ONE*size)
-	draw_circle(Vector2(4,2),12,Color("332337"),true,-1,true)
-	draw_circle(Vector2(4,0),9,Color("594460"),true,-1,true)
-	draw_arc(Vector2(-1,0),9.,-1.25,1.27,14,Color("fab451"),4.,true)
-	draw_circle(Vector2(-8,0),9,Color("272139"),true,-1,true)
-	draw_circle(Vector2(-11,-2),5,Color("a4e8de"),true,-1,true)
-	draw_circle(Vector2(-13,-1),2.8,Color("291f33"),true,-1,true)
+func draw_fly(at: Vector2, size: float) -> void:
+	# As duas asas partem da mesma articulação no tórax e recolhem na captura.
+	var presa := mode == "mosca" and age >= PEGAR
+	var batida := 0.0 if presa else sin(elapsed * 63.0)
+	var escala := Vector2.ONE * size
+	var pivo := at + Vector2(1, -6) * size
+	var inclinacao := 0.10 if presa else 0.13 * sin(elapsed * 6.0)
+	for lado in [-1, 1]:
+		var abertura := 0.27 if presa else 0.55 + 0.32 * batida
+		var angulo: float = inclinacao + 0.36 + lado * abertura
+		draw_set_transform(pivo, angulo, escala)
+		draw_texture_rect(ASA, Rect2(-11, -34, 22, 34), false)
+	draw_set_transform(at, inclinacao, escala)
+	draw_texture_rect(MOSCA, Rect2(-27, -20, 54, 40), false)
 	draw_set_transform(Vector2.ZERO)

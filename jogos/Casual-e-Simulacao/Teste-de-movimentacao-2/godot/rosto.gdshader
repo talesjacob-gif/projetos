@@ -18,6 +18,7 @@ uniform float alert;
 uniform float frown;
 uniform float happy;
 uniform float jaw;
+uniform float garganta;
 uniform float clock_time;
 varying vec2 pos;
 varying float blush;
@@ -39,6 +40,7 @@ void vertex(){
  d+=vec2((p.x-611.)*.011*chest.x, chest.y+(p.y-684.)*.005*chest.x)*body*(1.-h);
  float cheek=bell((p.x-546.)/200.)*bell((p.y-713.)/74.);
  d.y+=cheek*(jaw*17.-happy*3.);
+ d.y+=garganta*12.*bell((p.x-555.)/90.)*bell((p.y-752.)/55.);
  // Sorriso e sobrancelhas puxam a pele adjacente, sem troca de pose.
  float corner=bell((p.x-373.)/76.)*bell((p.y-630.)/56.)+bell((p.x-737.)/53.)*bell((p.y-552.)/36.);
  d.y+=(frown*10.-happy*17.)*corner;
