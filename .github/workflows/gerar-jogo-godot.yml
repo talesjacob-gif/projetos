@@ -4,7 +4,8 @@ name: Gerar jogo do Godot
 # (jogos/categoria/jogo/godot), seja do Claude, do Codex ou de quem for, passa o
 # jogo pelo Godot, guarda a versão de navegador no mesmo pull request e comenta
 # o link na issue. O merge publica. Não usa IA nem API.
-# Quando falta pedir a revisão do Codex, o aviso vai no pull request: em issue ele não atende.
+# Quando falta pedir a revisão do Codex, o pedido vai no pull request, porque em issue ele não
+# atende. O link para jogar chega sempre na issue.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -183,8 +184,21 @@ jobs:
               echo
               echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
             } > "$RUNNER_TEMP/aviso.md"
-            # O Codex não atende em issue. O texto para copiar vai onde ele funciona.
-            if [ "$primeira" = sim ] && [ "$chamado" = nao ]; then destino=$NUMERO; fi
+            # O Codex não atende em issue: o texto para copiar vai no pull request, e o link, na issue.
+            if [ "$primeira" = sim ] && [ "$chamado" = nao ]; then
+              gh api "repos/$REPO/issues/$NUMERO/comments" -F body=@"$RUNNER_TEMP/aviso.md" --jq .html_url
+              {
+                echo "@$DONO 🎮 **A primeira versão ficou pronta. Já dá para jogar.**"
+                echo
+                echo "Para jogar: $(cat "$RUNNER_TEMP/link.md")"
+                echo
+                echo "Falta o Codex procurar erros. Para pedir, abra o pull request e copie o texto que está no aviso de lá: https://github.com/$REPO/pull/$NUMERO"
+                echo
+                echo "Espere a versão corrigida, que chega aqui, antes de fazer o merge."
+                echo
+                echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
+              } > "$RUNNER_TEMP/aviso.md"
+            fi
           else
             printf '@%s ❌ **O Godot não conseguiu gerar o jogo.** Nada foi publicado.\n\nDetalhes: %s\n' "$DONO" "$REGISTRO" > "$RUNNER_TEMP/aviso.md"
           fi

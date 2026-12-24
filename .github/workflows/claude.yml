@@ -9,7 +9,8 @@ run-name: ${{ github.event.issue.title || format('Jogo da issue {0}', inputs.iss
 # Comentário que começa com "Feedback" chama só para sugerir (feedback.yml): nada muda no jogo.
 # Outro @claude na issue ajusta o mesmo pull request.
 # O Claude salva cada etapa pronta. Se a rodada parar no meio, o próximo @claude continua
-# do que ficou salvo. Toda rodada que termina sem entregar avisa na issue.
+# do que ficou salvo. Toda rodada que termina sem entregar avisa na issue. Se parou sem jogo, o
+# aviso traz o motivo e as opções, copiados da parte Para continuar da resposta do Claude.
 # Usa a assinatura do Claude (segredo CLAUDE_CODE_OAUTH_TOKEN). Sem API.
 on:
   issue_comment:
@@ -224,7 +225,7 @@ jobs:
             --allowedTools "Bash(godot:*)"
             ${{ inputs.feedback == 'sim' && '--allowedTools "Read,Glob,Grep,LS" --disallowedTools "Edit,Write,NotebookEdit,Bash"' || '' }}
             ${{ github.event_name == 'workflow_dispatch' && inputs.feedback != 'sim' && '--permission-mode auto --allowedTools "Read,Glob,Grep,LS,Bash(git add:*),Bash(git rm:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git push origin HEAD)"' || '' }}
-            --append-system-prompt "Leia AGENTS.md e modelos/README.md e siga os arquivos que ele indica para o jogo, inclusive os de jogo feito no Godot. Faça só o que a issue e o comentário que chamou você pedem, na ordem de trabalho escrita na issue. Leia sempre todos os comentários do Tales. O que o Codex apontar numa revisão, corrija direto. Feedback do Tales, que é o relato do que ele achou do jogo, não é ordem: responda com sugestões e só mude o jogo no que ele já tiver aprovado. Se houver feedback dele, termine a resposta com o título Seu feedback e uma lista com cada ponto, sem deixar nenhum de fora: Feito, se ele aprovou e você fez, ou Sugestão, com o que você propõe. Se não houver, escreva nesse título que não encontrou feedback. Siga os pilares da issue, quando houver: só o Tales muda um pilar. Se a issue disser que o tamanho é Grande e ainda não houver protótipo nem jogo na pasta, faça só o protótipo e pare, mesmo que já exista imagem escolhida: a ação principal jogável do começo ao fim de um trecho curto, com formas simples e sem arte. Ao fazer um protótipo, crie na pasta do jogo o arquivo PROTOTIPO.md, com uma linha dizendo o que ele testa. Em ajuste de protótipo, mantenha esse arquivo. Apague só quando completar o jogo. Mude apenas a pasta do jogo, jogos/Categoria/Nome, com o nome que está no título da issue. Nunca mude a pasta .github. Faça o jogo no Godot 4.8, com GDScript, e ponha o projeto na subpasta godot, com um .gitignore para a pasta .godot. Use o renderizador gl_compatibility, também no celular. Crie o export_presets.cfg com uma exportação de nome Web para ../index.html, sem threads, com PWA ligado e ícones de 144, 180 e 512. Tudo tem que funcionar com o dedo no Safari do iPhone. Se houver arte/referencia.jpg na pasta do jogo, é a imagem que o Tales aprovou: abra antes de programar e siga o modelos/ARTE.md: a própria arte entra no jogo, e é proibido refazer personagem ou cenário com formas básicas. Se não der para usar a arte, pare antes de programar e diga na issue o que falta. No fim, compare uma captura do jogo com ela e corrija o que ficou longe. Se não conseguir, pare e avise, em vez de entregar uma versão parecida. Isso não vale para protótipo de jogo Grande, nem obriga a refazer jogo que já existia: em ajuste, mude só o que foi pedido. O comando godot já está instalado: importe, exporte e teste antes de terminar, mas não guarde os arquivos index gerados. Salve o trabalho no GitHub (add, commit e push) assim que o projeto abrir sem erro e de novo ao fim de cada etapa, sem esperar o final, e confira se cada push deu certo. Se já houver trabalho desta issue na pasta do jogo, continue dele em vez de recomeçar. Não abra pull request, não faça merge e nunca comente APROVADO API: a automação gera o jogo, abre o pull request e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
+            --append-system-prompt "Leia AGENTS.md e modelos/README.md e siga os arquivos que ele indica para o jogo, inclusive os de jogo feito no Godot. Faça só o que a issue e o comentário que chamou você pedem, na ordem de trabalho escrita na issue. Leia sempre todos os comentários do Tales. O que o Codex apontar numa revisão, corrija direto. Feedback do Tales, que é o relato do que ele achou do jogo, não é ordem: responda com sugestões e só mude o jogo no que ele já tiver aprovado. Se houver feedback dele, termine a resposta com o título Seu feedback e uma lista com cada ponto, sem deixar nenhum de fora: Feito, se ele aprovou e você fez, ou Sugestão, com o que você propõe. Se não houver, escreva nesse título que não encontrou feedback. Siga os pilares da issue, quando houver: só o Tales muda um pilar. Se a issue disser que o tamanho é Grande e ainda não houver protótipo nem jogo na pasta, faça só o protótipo e pare, mesmo que já exista imagem escolhida: a ação principal jogável do começo ao fim de um trecho curto, com formas simples e sem arte. Ao fazer um protótipo, crie na pasta do jogo o arquivo PROTOTIPO.md, com uma linha dizendo o que ele testa. Em ajuste de protótipo, mantenha esse arquivo. Apague só quando completar o jogo. Mude apenas a pasta do jogo, jogos/Categoria/Nome, com o nome que está no título da issue. Nunca mude a pasta .github. Faça o jogo no Godot 4.8, com GDScript, e ponha o projeto na subpasta godot, com um .gitignore para a pasta .godot. Use o renderizador gl_compatibility, também no celular. Crie o export_presets.cfg com uma exportação de nome Web para ../index.html, sem threads, com PWA ligado e ícones de 144, 180 e 512. Tudo tem que funcionar com o dedo no Safari do iPhone. Se houver arte/referencia.jpg na pasta do jogo, é a imagem que o Tales aprovou: abra antes de programar e siga o modelos/ARTE.md: a própria arte entra no jogo, e é proibido refazer personagem ou cenário com formas básicas. Se não der para usar a arte, pare antes de programar e diga na issue o que falta. Sempre que parar sem entregar o que foi pedido, ponha na resposta, antes do Seu feedback, um título Para continuar, exatamente com esse nome, e embaixo dele só isto, em até 80 palavras: uma linha com o Motivo e, se precisar de uma decisão do Tales, as opções em lista, cada uma começando com uma letra, A, B, C. A automação copia essa parte para o aviso que ele recebe. Não use esse título quando entregar o jogo ou o protótipo. No fim, compare uma captura do jogo com ela e corrija o que ficou longe. Se não conseguir, pare e avise, em vez de entregar uma versão parecida. Isso não vale para protótipo de jogo Grande, nem obriga a refazer jogo que já existia: em ajuste, mude só o que foi pedido. O comando godot já está instalado: importe, exporte e teste antes de terminar, mas não guarde os arquivos index gerados. Salve o trabalho no GitHub (add, commit e push) assim que o projeto abrir sem erro e de novo ao fim de cada etapa, sem esperar o final, e confira se cada push deu certo. Se já houver trabalho desta issue na pasta do jogo, continue dele em vez de recomeçar. Não abra pull request, não faça merge e nunca comente APROVADO API: a automação gera o jogo, abre o pull request e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
 
       - name: Postar a resposta do Claude
         if: always() && github.event_name == 'workflow_dispatch' && steps.claude.outputs.execution_file != ''
@@ -253,7 +254,44 @@ jobs:
           NUMERO: ${{ steps.inicio.outputs.numero }}
         run: |
           set -euo pipefail
+          # O aviso leva o motivo e as opções que o Claude escreveu na parte "Para continuar".
+          # A resposta dele está no arquivo da rodada ou no comentário que traz o número dela.
+          motivo() {
+            if [ -s "$RUNNER_TEMP/resposta.md" ]; then
+              cat "$RUNNER_TEMP/resposta.md"
+            else
+              gh api --paginate "repos/$REPO/issues/$ISSUE/comments?per_page=100" --jq '.[]
+                | select(.user.login | IN("claude[bot]","github-actions[bot]"))
+                | select(.body | contains("/actions/runs/'"$GITHUB_RUN_ID"'")) | .body'
+            fi | tr -d '\r' | awk '
+              /^#+ / { dentro = (tolower($0) ~ /^#+ *\**para continuar/); next }
+              /^---/ || /^ *• \[/ { dentro = 0 }
+              dentro' | head -c 1500 | iconv -c -f utf-8 -t utf-8
+          }
+          parou() {
+            {
+              echo "@$DONO ⚠️ **$1**"
+              echo
+              if [ -n "$MOTIVO" ]; then
+                echo "$MOTIVO"
+                echo
+                echo "**Para continuar:** responda aqui na issue com @claude e a sua escolha."
+              else
+                echo "O motivo está no último comentário do Claude, aqui na issue. Para continuar, responda aqui com @claude e o que fazer."
+              fi
+              if [ -n "$NUMERO" ]; then
+                echo
+                echo "Não faça o merge do pull request $NUMERO: $2"
+              fi
+            } > "$RUNNER_TEMP/parou.md"
+            gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@"$RUNNER_TEMP/parou.md" --jq .html_url
+          }
+          MOTIVO=$(motivo || true)
           sem_entrega() {
+            if [ -n "$MOTIVO" ]; then
+              parou "Parou antes de terminar. Nada novo foi entregue." "o que foi pedido ainda não está nele."
+              exit 0
+            fi
             gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
               -f body="@$DONO ⚠️ **A rodada terminou sem entregar jogo novo.** Nenhum arquivo mudou no GitHub. Se você só fez uma pergunta, a resposta está no comentário do Claude. Se pediu um jogo ou ajuste, algo falhou. Detalhes: $REGISTRO"
             exit 0
@@ -283,6 +321,17 @@ jobs:
           git diff --name-only "origin/$PADRAO...HEAD" > "$RUNNER_TEMP/mudou.txt"
           if grep -qE '^jogos/[^/]+/[^/]+/godot/' "$RUNNER_TEMP/mudou.txt"; then
             gh workflow run gerar-jogo-godot.yml --repo "$REPO" --ref "$PADRAO" -f pr="$NUMERO"
+            exit 0
+          fi
+          # Nada mudou no Godot. Só diz "pronto" se a pasta que mudou tiver um jogo para abrir.
+          jogo=nao
+          while IFS= read -r pasta; do
+            if [ -f "$pasta/index.html" ] || [ -f "$pasta/godot/project.godot" ]; then jogo=sim; fi
+          done < <(awk -F/ '$1=="jogos" && NF>3 {print $1 "/" $2 "/" $3}' "$RUNNER_TEMP/mudou.txt" | sort -u)
+          if [ "$jogo" = nao ] && grep -q '^jogos/' "$RUNNER_TEMP/mudou.txt"; then
+            parou "Parou, ainda não há jogo." "ele fecharia este pedido sem jogo."
+          elif [ -n "$MOTIVO" ]; then
+            parou "O ajuste parou antes de terminar." "o que foi pedido ainda não está completo."
           else
             gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
               -f body="@$DONO ✅ **Pronto para conferir:** https://github.com/$REPO/pull/$NUMERO"
