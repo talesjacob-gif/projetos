@@ -1,0 +1,39 @@
+# Critério de arte e fluidez
+
+Vale para todo jogo com imagem aprovada pelo Tales ou com personagem que se mexe. Protótipo de jogo grande fica de fora: ele continua com formas simples e sem arte.
+
+Jogo que já existia antes deste guia não precisa ser refeito. Num ajuste, mude só o que foi pedido.
+
+## 1. Criar a arte
+
+1. **Personagem original.** Silhueta, cores e nome próprios. Não pedir "parecido com" personagem conhecido.
+2. **Imagem na posição do jogo.** Celular em pé pede imagem em pé, com o personagem no tamanho em que vai aparecer.
+3. **Uma pose principal.** Tudo o que se mexe sai dela: mesmo ângulo, mesma luz, mesma escala.
+4. **Peças prontas para encaixar.** Cada parte em um arquivo separado, com fundo transparente e uma sobra pintada onde uma cobre a outra.
+5. **Teste de montagem.** As peças juntas e paradas reproduzem a imagem aprovada. Se não reproduzirem, refazer as peças antes de programar.
+6. **Pose própria para o que a principal não alcança**, como rolar ou virar de costas. Sem a pose, o movimento sai do pedido, com o ok do Tales.
+
+## 2. Usar a arte
+
+- **A arte aprovada entra no jogo.** Personagem e cenário usam a própria pintura. É proibido refazê-los com formas básicas, como esferas, cápsulas e retângulos.
+- Botões, textos e números podem ser feitos no Godot, no mesmo estilo.
+- Jogo em 3D precisa de modelo 3D pronto e fiel à imagem aprovada. Não montar o personagem com formas básicas.
+- **Se não der para usar a arte, parar.** Não entregar uma versão parecida no lugar. Dizer na issue o que falta, como peças separadas, fundo transparente ou outra pose, e esperar o Tales.
+
+## 3. Fluidez
+
+O personagem precisa parecer vivo o tempo todo, e não um desenho que toca uma animação de vez em quando.
+
+1. **Nunca totalmente parado.** Respiração, olhos, cabeça e cauda, ou o que ele tiver, se mexem em ritmos diferentes, sem repetição que se perceba.
+2. **Uma parte puxa a outra.** A cabeça vai primeiro, o corpo acompanha e as pontas chegam por último. As partes não começam nem param todas juntas.
+3. **Sem tranco.** Todo movimento acelera e freia com suavidade. Um passa para o outro a partir de onde o corpo está, sem pulo, mesmo se for interrompido no meio.
+4. **Peso no toque.** A resposta começa na hora. Ele amassa, estica e volta balançando até assentar.
+5. **A pintura dobra.** Ela se deforma nas juntas, com malha e ossos, em vez de girar como peça de papel. Ver [personagem_com_ossos](exemplos/personagem_com_ossos).
+6. **Lisura no iPhone.** Meta de 60 quadros por segundo, sem engasgo. Só vale como cumprida depois de vista no aparelho.
+7. **Poucos movimentos, muito bem feitos.** Respirar, piscar, olhar e reagir ao toque ficam prontos antes de entrar qualquer outro.
+
+## 4. Antes de entregar
+
+- Comparar uma captura do personagem parado com a imagem aprovada, lado a lado. Se rosto, proporções, textura, cores ou luz estiverem longe, corrigir. Se não conseguir, parar e avisar.
+- Olhar uma sequência de quadros de cada movimento. Procurar emenda aparente, peça solta, olho atravessando a pálpebra, sombra cortada e pulo entre um movimento e outro.
+- Dizer ao Tales o que falta conferir no iPhone.

@@ -66,7 +66,7 @@ camada.add_child(joystick)  # dentro de um CanvasLayer
 
 1. Alguém da equipe comenta `/arte` na issue do jogo, e o Tales escolhe uma das imagens. Ela fica em `arte/referencia.jpg`, na pasta do jogo.
 2. A escolha da imagem já começa a produção. Sem imagem, ou para pedir ajuste, alguém da equipe marca `@claude` na mesma issue.
-3. O Claude trabalha em uma cópia separada e muda só a pasta do jogo. Se houver imagem escolhida, abre antes de programar e segue o estilo, as cores, a luz e a composição dela.
+3. O Claude trabalha em uma cópia separada e muda só a pasta do jogo. Se houver imagem escolhida, abre antes de programar e usa a própria arte no jogo, como manda o [guia de arte](ARTE.md). Se não der para usar, para e avisa o Tales.
 4. A automação passa o jogo pelo Godot e abre o pull request com `Closes #número`.
 5. O Codex procura erros na primeira versão, e o Claude corrige os que forem reais, sem mudar mais nada. O link da versão corrigida chega na issue.
 6. O Tales joga. Se quiser mudar algo, comenta na mesma issue começando com `Feedback`. O Claude responde com sugestões e só muda o jogo depois que o Tales aprovar, marcando `@claude`.
@@ -83,5 +83,5 @@ Quem produzir de outro jeito, como o Codex ou uma conversa com o Claude, abre o 
 - O projeto abre e exporta sem erro.
 - Uma partida foi do começo ao fim, com vitória e derrota.
 - Toque, arraste e reinício foram conferidos.
-- Uma captura do jogo foi comparada com `arte/referencia.jpg`, quando houver, e o que ficou longe foi dito ao Tales.
+- Uma captura do jogo foi comparada com `arte/referencia.jpg`, quando houver. O que ficou longe foi corrigido ou, se não deu, o trabalho parou e o Tales foi avisado, como manda o [guia de arte](ARTE.md).
 - Dizer com clareza o que foi testado e o que não foi, principalmente no iPhone de verdade.
