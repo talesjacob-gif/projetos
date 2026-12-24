@@ -4,7 +4,8 @@ run-name: ${{ github.event.issue.title || format('Jogo da issue {0}', inputs.iss
 # Quando o Tales ou um colaborador escreve @claude numa issue, o Claude faz o jogo no Godot numa
 # cópia separada. Depois esta automação abre o pull request e chama a do Godot
 # (gerar-jogo-godot.yml), que comenta o link na mesma issue.
-# Também começa sozinha quando o Tales escolhe uma imagem: o arte.yml chama esta aqui.
+# Também começa sozinha quando o Tales escolhe uma imagem (arte.yml) e quando o Codex acha
+# erros numa revisão que ele pediu (revisao.yml). As duas chamam esta aqui.
 # Outro @claude na issue ajusta o mesmo pull request.
 # O Claude salva cada etapa pronta. Se a rodada parar no meio, o próximo @claude continua
 # do que ficou salvo. Toda rodada que termina sem entregar avisa na issue.
@@ -19,6 +20,9 @@ on:
       issue:
         description: Número da issue do jogo
         required: true
+      revisao:
+        description: Número da revisão do Codex a corrigir, se for o caso
+        required: false
 
 permissions:
   contents: write
@@ -104,13 +108,27 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NOVO: ${{ steps.inicio.outputs.novo }}
+          PR: ${{ steps.inicio.outputs.numero }}
+          REVISAO: ${{ inputs.revisao }}
         run: |
           set -euo pipefail
           git switch -q -c "$NOVO"
           {
-            echo "O Tales escolheu a arte deste jogo, e isso é a ordem para produzir."
-            echo "Produza o jogo que a issue abaixo pede, seguindo a imagem arte/referencia.jpg da pasta dele."
-            echo "Se o jogo já existir, mantenha o que funciona e leve o visual para essa imagem."
+            if [ -n "$REVISAO" ]; then
+              [[ "$REVISAO" =~ ^[0-9]+$ && "$PR" =~ ^[0-9]+$ ]]
+              echo "O Tales pediu uma revisão do Codex neste jogo, e ela achou os problemas abaixo."
+              echo "Confira cada um no código. Corrija os que forem reais e teste de novo a parte que mudou."
+              echo "Não corrija o que não for erro: explique por quê. Não mude mais nada no jogo."
+              echo "Na resposta, diga em português simples o que estava errado e o que mudou para quem joga."
+              echo
+              echo "# Problemas apontados pelo Codex"
+              gh api --paginate "repos/$REPO/pulls/$PR/comments?per_page=100" --jq '.[] | select(.pull_request_review_id == '"$REVISAO"')
+                | "\n## \(.path), linha \(.line // .original_line // "?")\n\n" + (.body | gsub("<[^>]*>"; "") | gsub("!\\[(?<t>[^]]*)\\]\\([^)]*\\)"; "[\(.t)]"))'
+            else
+              echo "O Tales escolheu a arte deste jogo, e isso é a ordem para produzir."
+              echo "Produza o jogo que a issue abaixo pede, seguindo a imagem arte/referencia.jpg da pasta dele."
+              echo "Se o jogo já existir, mantenha o que funciona e leve o visual para essa imagem."
+            fi
             echo
             echo "Você já está na sua cópia, no ramo $NOVO. Para salvar, use git add, git commit e git push origin HEAD."
             echo "Sua última mensagem será postada na issue: é a resposta para o Tales."

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 2226" font-family="Inter, Noto Sans, Liberation Sans, Arial, sans-serif">
+<rect width="1080" height="2226" fill="#FBF8F3"/>
+<defs><marker id="s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6B6459"/></marker></defs>
+<text x="60" y="112" font-size="58" font-weight="700" fill="#221F1A">A esteira do Estúdio</text>
+<text x="60" y="164" font-size="31" fill="#5C564C">Da ideia ao jogo instalado no iPhone</text>
+<circle cx="73" cy="236" r="13" fill="#E4572E"/>
+<text x="96" y="246" font-size="28" fill="#221F1A">Você</text>
+<circle cx="211.0" cy="236" r="13" fill="#2E86AB"/>
+<text x="234.0" y="246" font-size="28" fill="#221F1A">Automação</text>
+<circle cx="426.5" cy="236" r="13" fill="#3B8F6B"/>
+<text x="449.5" y="246" font-size="28" fill="#221F1A">OpenAI</text>
+<circle cx="595.5" cy="236" r="13" fill="#B8672F"/>
+<text x="618.5" y="246" font-size="28" fill="#221F1A">Claude</text>
+<circle cx="764.5" cy="236" r="13" fill="#6C5CB0"/>
+<text x="787.5" y="246" font-size="28" fill="#221F1A">Codex</text>
+<rect x="60" y="330" width="860" height="158" rx="18" fill="#FFFFFF" stroke="#E4572E" stroke-width="3"/>
+<circle cx="122" cy="409.0" r="36" fill="#E4572E"/>
+<text x="122" y="422.0" font-size="36" font-weight="700" fill="#FFF" text-anchor="middle">1</text>
+<text x="184" y="380" font-size="34" font-weight="700" fill="#221F1A">Conta a ideia do jogo</text>
+<text x="184" y="421" font-size="25" fill="#4A453C">O pedido vira uma issue, com a ficha preenchida.</text>
+<text x="184" y="460" font-size="24" font-weight="600" fill="#E4572E">Você</text>
+<path d="M122 492V528" stroke="#6B6459" stroke-width="4" marker-end="url(#s)"/>
+<rect x="60" y="534" width="860" height="158" rx="18" fill="#FFFFFF" stroke="#E4572E" stroke-width="3"/>
+<circle cx="122" cy="613.0" r="36" fill="#E4572E"/>
+<text x="122" y="626.0" font-size="36" font-weight="700" fill="#FFF" text-anchor="middle">2</text>
+<text x="184" y="584" font-size="34" font-weight="700" fill="#221F1A">Pede a arte: /arte</text>
+<text x="184" y="625" font-size="25" fill="#4A453C">Um comentário na issue. Pode ser postado para você.</text>
+<text x="184" y="664" font-size="24" font-weight="600" fill="#E4572E">Você</text>
+<path d="M122 696V732" stroke="#6B6459" stroke-width="4" marker-end="url(#s)"/>
+<rect x="60" y="738" width="860" height="158" rx="18" fill="#FFFFFF" stroke="#3B8F6B" stroke-width="3"/>
+<circle cx="122" cy="817.0" r="36" fill="#3B8F6B"/>
+<text x="122" y="830.0" font-size="36" font-weight="700" fill="#FFF" text-anchor="middle">3</text>
+<text x="184" y="788" font-size="34" font-weight="700" fill="#221F1A">Cria três imagens</text>
+<text x="184" y="829" font-size="25" fill="#4A453C">A automação mostra as três na issue, com caixinhas.</text>
+<text x="184" y="868" font-size="24" font-weight="600" fill="#3B8F6B">OpenAI · Crédito OpenAI · arte.yml</text>
+<path d="M122 900V936" stroke="#6B6459" stroke-width="4" marker-end="url(#s)"/>
+<rect x="60" y="942" width="860" height="158" rx="18" fill="#FFFFFF" stroke="#E4572E" stroke-width="3"/>
+<circle cx="122" cy="1021.0" r="36" fill="#E4572E"/>
+<text x="122" y="1034.0" font-size="36" font-weight="700" fill="#FFF" text-anchor="middle">4</text>
+<text x="184" y="992" font-size="34" font-weight="700" fill="#221F1A">Toca na imagem que quer</text>
+<text x="184" y="1033" font-size="25" fill="#4A453C">Só isso. O jogo começa sozinho.</text>
+<text x="184" y="1072" font-size="24" font-weight="600" fill="#E4572E">Você</text>
+<path d="M122 1104V1140" stroke="#6B6459" stroke-width="4" marker-end="url(#s)"/>
+<rect x="60" y="1146" width="860" height="158" rx="18" fill="#FFFFFF" stroke="#B8672F" stroke-width="3"/>
+<circle cx="122" cy="1225.0" r="36" fill="#B8672F"/>
+<text x="122" y="1238.0" font-size="36" font-weight="700" fill="#FFF" text-anchor="middle">5</text>
+<text x="184" y="1196" font-size="34" font-weight="700" fill="#221F1A">Programa o jogo</text>
+<text x="184" y="1237" font-size="25" fill="#4A453C">Segue a imagem escolhida e os guias, e salva cada etapa.</text>
+<text x="184" y="1276" font-size="24" font-weight="600" fill="#B8672F">Claude · Franquia do Claude · claude.yml</text>
+<path d="M122 1308V1344" stroke="#6B6459" stroke-width="4" marker-end="url(#s)"/>
+<rect x="60" y="1350" width="860" height="158" rx="18" fill="#FFFFFF" stroke="#2E86AB" stroke-width="3"/>
+<circle cx="122" cy="1429.0" r="36" fill="#2E86AB"/>
+<text x="122" y="1442.0" font-size="36" font-weight="700" fill="#FFF" text-anchor="middle">6</text>
+<text x="184" y="1400" font-size="34" font-weight="700" fill="#221F1A">Monta e manda o link de teste</text>
+<text x="184" y="1441" font-size="25" fill="#4A453C">O Godot gera a versão que abre no iPhone.</text>
+<text x="184" y="1480" font-size="24" font-weight="600" fill="#2E86AB">Automação · Sem gasto · gerar-jogo-godot.yml</text>
+<path d="M122 1512V1548" stroke="#6B6459" stroke-width="4" marker-end="url(#s)"/>
+<rect x="60" y="1554" width="860" height="158" rx="18" fill="#FFFFFF" stroke="#6C5CB0" stroke-width="3"/>
+<circle cx="122" cy="1633.0" r="36" fill="#6C5CB0"/>
+<text x="122" y="1646.0" font-size="36" font-weight="700" fill="#FFF" text-anchor="middle">7</text>
+<text x="184" y="1604" font-size="34" font-weight="700" fill="#221F1A">Procura erros, se você pedir</text>
+<text x="184" y="1645" font-size="25" fill="#4A453C">Comente @codex review. O Claude corrige sozinho.</text>
+<text x="184" y="1684" font-size="24" font-weight="600" fill="#6C5CB0">Codex · Franquia dos dois · revisao.yml</text>
+<path d="M122 1716V1752" stroke="#6B6459" stroke-width="4" marker-end="url(#s)"/>
+<rect x="60" y="1758" width="860" height="158" rx="18" fill="#FFFFFF" stroke="#E4572E" stroke-width="3"/>
+<circle cx="122" cy="1837.0" r="36" fill="#E4572E"/>
+<text x="122" y="1850.0" font-size="36" font-weight="700" fill="#FFF" text-anchor="middle">8</text>
+<text x="184" y="1808" font-size="34" font-weight="700" fill="#221F1A">Joga e decide</text>
+<text x="184" y="1849" font-size="25" fill="#4A453C">Gostou? Faz o merge. Quer mudar? Chama o Claude.</text>
+<text x="184" y="1888" font-size="24" font-weight="600" fill="#E4572E">Você</text>
+<path d="M122 1920V1956" stroke="#6B6459" stroke-width="4" marker-end="url(#s)"/>
+<rect x="60" y="1962" width="860" height="158" rx="18" fill="#FFFFFF" stroke="#2E86AB" stroke-width="3"/>
+<circle cx="122" cy="2041.0" r="36" fill="#2E86AB"/>
+<text x="122" y="2054.0" font-size="36" font-weight="700" fill="#FFF" text-anchor="middle">9</text>
+<text x="184" y="2012" font-size="34" font-weight="700" fill="#221F1A">Publica e manda o link definitivo</text>
+<text x="184" y="2053" font-size="25" fill="#4A453C">Com o passo a passo para instalar no iPhone.</text>
+<text x="184" y="2092" font-size="24" font-weight="600" fill="#2E86AB">Automação · Sem gasto · avisar-link-do-jogo.yml</text>
+<path d="M924 1837.0H978V1225.0H928" fill="none" stroke="#E4572E" stroke-width="4" marker-end="url(#s)"/>
+<text transform="translate(1014 1531.0) rotate(-90)" font-size="28" font-weight="600" fill="#E4572E" text-anchor="middle">Pediu ajuste: volta para o Claude</text>
+</svg>

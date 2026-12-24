@@ -1,0 +1,72 @@
+name: Revisão do Codex
+
+# O Tales comenta "@codex review" no pull request de um jogo. Quando o Codex termina, esta
+# automação avisa na issue do jogo e, se houver erro, chama o Claude (claude.yml) para corrigir
+# no mesmo pull request. Cada pedido do Tales vale uma correção: nada fica rodando em círculo.
+# O pedido precisa sair da conta dele, porque o Codex não aceita pedido de automação.
+on:
+  pull_request_review:
+    types: [submitted]
+  # Quando não acha nada, o Codex só atualiza o resumo dele no pull request.
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+  actions: write
+
+jobs:
+  devolver:
+    if: >-
+      (github.event_name == 'pull_request_review' &&
+      github.event.review.user.login == 'chatgpt-codex-connector[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == 'chatgpt-codex-connector[bot]' &&
+      contains(github.event.comment.body, '"has_any_findings":false,"has_unresolved_findings":false,"status":"completed"'))
+    concurrency:
+      group: revisao-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Avisar na issue e chamar o Claude
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DONO: ${{ github.repository_owner }}
+          PADRAO: ${{ github.event.repository.default_branch }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+          REVISAO: ${{ github.event.review.id }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/pulls/$PR" > pr.json
+          # Só jogo em produção: pull request aberto, feito pelo Claude, ligado a uma issue.
+          jq -e --arg r "$REPO" '.state == "open" and .head.repo.full_name == $r and (.head.ref | startswith("claude/"))' pr.json >/dev/null \
+            || { echo "Não é um jogo em produção."; exit 0; }
+          issue=$(jq -r '.body // "" | capture("^Closes #(?<n>[0-9]+)\\b").n' pr.json || true)
+          [ -n "$issue" ] || { echo "O pull request não fecha nenhuma issue."; exit 0; }
+
+          # Só vale se alguém da equipe pediu. Revisão automática não gasta a franquia do Claude.
+          pedido=$(gh api --paginate "repos/$REPO/issues/$PR/comments?per_page=100" --jq '.[]
+            | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR"))
+            | select(.body | test("^\\s*@codex\\s+review"; "i")) | .id' | tail -n 1)
+          [ -n "$pedido" ] || { echo "Ninguém pediu esta revisão."; exit 0; }
+          marca="<!-- revisao pedido=$pedido -->"
+          ja=$(gh api --paginate "repos/$REPO/issues/$issue/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | grep -cF "$marca" || true)
+          [ "$ja" = 0 ] || { echo "Este pedido já foi atendido."; exit 0; }
+
+          achados=0
+          [ -z "$REVISAO" ] || achados=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews/$REVISAO/comments?per_page=100" --jq '.[].id' | wc -l)
+          if [ "$achados" -eq 0 ]; then
+            gh api "repos/$REPO/issues/$issue/comments" --jq .html_url \
+              -f body="$marca"$'\n'"@$DONO ✅ **O Codex revisou e não achou erro grave.** Se você gostou do jogo, pode fazer o merge: https://github.com/$REPO/pull/$PR"
+            exit 0
+          fi
+          gh workflow run claude.yml --repo "$REPO" --ref "$PADRAO" -f issue="$issue" -f revisao="$REVISAO"
+          # Os detalhes ficam só no pull request, para não contar a história de um jogo surpresa.
+          gh api "repos/$REPO/issues/$issue/comments" --jq .html_url \
+            -f body="$marca"$'\n'"@$DONO 🔎 **O Codex apontou $achados problema(s), e o Claude já vai corrigir.** Espere o link novo aqui antes de fazer o merge."$'\n\n'"Quer parar? Cancele em https://github.com/$REPO/actions/workflows/claude.yml"
