@@ -6,110 +6,241 @@
 <title>Estúdio Tales</title>
 <meta name="theme-color" content="#06231c">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Estúdio Tales">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--bg:#06231c;--bg2:#0a2f26;--card:#0d382d;--mint:#3ee6a8;--mint2:#25c98d;--text:#eafff5;--muted:#9fd8c2;--line:rgba(62,230,168,.18)}
+:root{--ink:#101828;--muted:#667085;--faint:#98a2b3;--line:#eaecf0;--bg:#ffffff;--soft:#f2f4f7;--petrol:#06231c;--mint:#3ee6a8;--mint-dark:#0a7a55;--pill:#eef2f6;--blue:#0a6cff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--bg2),var(--bg) 40%);color:var(--text);min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 92px)}
-header{display:flex;align-items:center;gap:14px;margin-bottom:6px}
-header img{width:54px;height:54px;border-radius:14px}
-h1{font-size:30px;margin:0;letter-spacing:-.5px}
-.sub{color:var(--muted);margin:2px 0 18px;font-size:15px}
-.search{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:16px;outline:none}
-.search::placeholder{color:var(--muted)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;scrollbar-width:none}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 104px)}
+header{display:flex;align-items:center;gap:14px}
+header .logo{width:58px;height:58px;border-radius:15px;box-shadow:0 6px 18px rgba(6,35,28,.22)}
+header h1{font-size:31px;line-height:1.05;margin:0;letter-spacing:-.6px;font-weight:800}
+header .sub{color:var(--muted);font-size:15px;margin-top:4px}
+header .avatar{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--faint);flex:0 0 auto}
+.searchbar{margin-top:20px;display:flex;align-items:center;gap:9px;background:var(--soft);border-radius:13px;padding:0 14px;height:46px;color:var(--faint)}
+.searchbar input{border:0;outline:0;background:transparent;font-size:16px;width:100%;color:var(--ink);font-family:inherit}
+.searchbar input::placeholder{color:var(--faint)}
+.banner{position:relative;margin-top:22px;border-radius:22px;overflow:hidden;aspect-ratio:16/10.4;background:var(--petrol);box-shadow:0 14px 34px rgba(16,24,40,.20)}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%}
+.banner .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,18,44,.72) 0%,rgba(4,18,44,.42) 46%,rgba(4,18,44,0) 72%)}
+.banner .txt{position:absolute;left:20px;top:18px;right:44%;color:#fff}
+.banner .kicker{font-size:12px;font-weight:800;letter-spacing:1.6px;color:#ffd166}
+.banner h2{font-size:27px;line-height:1.13;margin:7px 0 8px;letter-spacing:-.4px;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.banner p{margin:0;font-size:14.5px;line-height:1.35;color:rgba(255,255,255,.92)}
+.banner a{position:absolute;left:20px;bottom:18px;background:#fff;color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px;padding:9px 16px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:22px 2px 4px;scrollbar-width:none;margin:0 -20px;padding-left:20px;padding-right:20px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:14px;font-weight:600}
-.chip.on{background:var(--mint);color:#043325;border-color:var(--mint)}
-h2{font-size:20px;margin:22px 0 10px}
-.game{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
-.tile{width:60px;height:60px;border-radius:15px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#043325;background:linear-gradient(135deg,var(--mint),#8ff5cf)}
-.game .info{flex:1;min-width:0}
-.game .name{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.game .cat{color:var(--muted);font-size:13px;margin-top:2px}
-.play{background:var(--mint);color:#043325;border:none;border-radius:999px;padding:8px 20px;font-weight:800;font-size:14px;text-decoration:none}
-.empty{color:var(--muted);text-align:center;padding:40px 0}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(4,26,20,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;padding:10px 0 8px}
-nav button .ic{display:block;font-size:22px;margin-bottom:2px}
-nav button.on{color:var(--mint)}
-.page{display:none}.page.on{display:block}
-.profile{text-align:center;padding-top:30px}
-.profile img{width:110px;height:110px;border-radius:28px}
-.profile p{color:var(--muted);line-height:1.5}
+.chip{flex:0 0 auto;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}
+.chip.on{background:var(--petrol);color:var(--mint);border-color:var(--petrol)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 4px}
+.section-head h2{font-size:23px;margin:0;letter-spacing:-.4px;font-weight:800}
+.section-head span{color:var(--blue);font-size:15px;font-weight:600}
+.game{display:flex;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid var(--line)}
+.game:last-child{border-bottom:0}
+.game .cover{width:74px;height:74px;border-radius:17px;object-fit:cover;flex:0 0 auto;box-shadow:0 5px 14px rgba(16,24,40,.18);background:var(--soft)}
+.game .info{min-width:0;flex:1}
+.game .name{font-size:17.5px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game .cat{color:var(--muted);font-size:14px;margin-top:3px}
+.game .phrase{color:var(--muted);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.play{flex:0 0 auto;background:var(--pill);color:var(--blue);text-decoration:none;font-weight:800;font-size:14px;letter-spacing:.4px;padding:9px 20px;border-radius:999px}
+.play:active{background:#dfe7f0}
+.empty{color:var(--muted);text-align:center;padding:44px 10px;font-size:15.5px;line-height:1.5}
+.profile{text-align:center;padding-top:34px}
+.profile img{width:104px;height:104px;border-radius:26px;box-shadow:0 12px 30px rgba(6,35,28,.25)}
+.profile h2{font-size:27px;margin:18px 0 6px;letter-spacing:-.4px}
+.profile p{color:var(--muted);margin:0;font-size:15.5px;line-height:1.55}
+.profile .count{margin:26px auto 0;max-width:320px;background:var(--soft);border-radius:18px;padding:18px}
+.profile .count b{font-size:30px;display:block;color:var(--petrol)}
+.profile .count span{color:var(--muted);font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabs .inner{max-width:560px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;background:none;border:0;font-family:inherit;padding:9px 0 7px;color:var(--faint);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs button svg{width:26px;height:26px}
+nav.tabs button.on{color:var(--mint-dark)}
+.hidden{display:none!important}
+@media (max-width:380px){.banner h2{font-size:23px}.game .cover{width:64px;height:64px}.play{padding:8px 15px}}
 </style>
 </head>
 <body>
-<section id="page-jogos" class="page on">
-<header><img src="icon.png" alt=""><div><h1>Estúdio Tales</h1></div></header>
-<p class="sub">Jogos do Estúdio, direto no seu iPhone.</p>
-<div class="chips" id="chips"></div>
-<div id="list"></div>
-</section>
-<section id="page-busca" class="page">
-<h1 style="margin-bottom:14px">Busca</h1>
-<input class="search" id="q" type="search" placeholder="Buscar jogo">
-<div id="results"></div>
-</section>
-<section id="page-perfil" class="page">
-<div class="profile">
-<img src="icon.png" alt="">
-<h1 style="margin-top:16px">Estúdio Tales</h1>
-<p>Estúdio de jogos do Tales.<br>Verde-menta sobre verde-petróleo:<br>a identidade da casa.</p>
-<p id="count"></p>
+<div class="wrap">
+  <header>
+    <img class="logo" src="icon.png" alt="Logo do Estúdio Tales">
+    <div>
+      <h1>Estúdio Tales</h1>
+      <div class="sub">Jogos e histórias para brincar</div>
+    </div>
+    <div class="avatar" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v1H4z"/></svg>
+    </div>
+  </header>
+
+  <main id="tab-jogos">
+    <label class="searchbar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <input id="search-top" type="search" placeholder="Buscar jogos" autocomplete="off">
+    </label>
+
+    <section class="banner">
+      <img src="capas/destaque.svg" alt="Dragãozinho e camaleãozinho na colina sob as estrelas">
+      <div class="shade"></div>
+      <div class="txt">
+        <div class="kicker">DESTAQUE</div>
+        <h2>Aventuras que acendem a imaginação</h2>
+        <p>Novos mundos para explorar, criar e jogar.</p>
+      </div>
+      <a href="jogos/Acao/Fagulha/">Ver agora&nbsp;&rsaquo;</a>
+    </section>
+
+    <div class="chips" id="chips"></div>
+    <div id="sections"></div>
+  </main>
+
+  <main id="tab-busca" class="hidden">
+    <label class="searchbar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <input id="search-busca" type="search" placeholder="Buscar jogos" autocomplete="off">
+    </label>
+    <div id="busca-results"></div>
+  </main>
+
+  <main id="tab-perfil" class="hidden">
+    <div class="profile">
+      <img src="icon.png" alt="Logo do Estúdio Tales">
+      <h2>Estúdio Tales</h2>
+      <p>Jogos e histórias para brincar,<br>feitos um de cada vez, com capricho.</p>
+      <div class="count"><b id="profile-count">–</b><span>jogos na vitrine</span></div>
+    </div>
+  </main>
 </div>
-</section>
-<nav>
-<button class="on" data-page="jogos"><span class="ic">🎮</span>Jogos</button>
-<button data-page="busca"><span class="ic">🔍</span>Busca</button>
-<button data-page="perfil"><span class="ic">👤</span>Perfil</button>
+
+<nav class="tabs">
+  <div class="inner">
+    <button id="btn-jogos" class="on" onclick="showTab('jogos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h4M8 7v4M15.5 10h.01M18 8h.01"/><path d="M7.3 5h9.4a5 5 0 0 1 4.9 6.2l-.7 3.6a3 3 0 0 1-5.3 1.4L14.2 15H9.8l-1.4 1.2a3 3 0 0 1-5.3-1.4l-.7-3.6A5 5 0 0 1 7.3 5z"/></svg>
+      Jogos
+    </button>
+    <button id="btn-busca" onclick="showTab('busca')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      Busca
+    </button>
+    <button id="btn-perfil" onclick="showTab('perfil')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.4 4.1-5 7.5-5s6.3 1.6 7.5 5"/></svg>
+      Perfil
+    </button>
+  </div>
 </nav>
+
 <script>
-const CATS={"Acao":"Ação","Aventura-e-RPG":"Aventura e RPG","Casual-e-Simulacao":"Casual e Simulação","Esporte-e-Corrida":"Esporte e Corrida","Estrategia-e-Tabuleiro":"Estratégia e Tabuleiro","Quebra-cabeca":"Quebra-cabeça","Testes":"Testes"};
-const FALLBACK=[
-["Aventura-e-RPG","O-Faroleiro-de-Vela-Alta"],
-["Testes","Trilha-dos-vagalumes"],["Testes","damas"],["Testes","Pipa-no-vento"],
-["Testes","Pontes-de-Sombra"],["Testes","Farol-de-Ecos"],["Testes","Pastor-de-Nuvens"],
-["Testes","O-Faroleiro-Godot"]];
-let games=FALLBACK.map(([c,n])=>({cat:c,name:n})),filter="Todas";
-const pretty=n=>n.replace(/-/g," ").replace(/\b\w/g,s=>s.toUpperCase());
-function row(g){return `<div class="game"><div class="tile">${pretty(g.name)[0]}</div><div class="info"><div class="name">${pretty(g.name)}</div><div class="cat">${CATS[g.cat]||g.cat}</div></div><a class="play" href="jogos/${g.cat}/${g.name}/">JOGAR</a></div>`}
+const CATS = [
+  ["Acao","Ação"],["Aventura-e-RPG","Aventura e RPG"],["Casual-e-Simulacao","Casual e Simulação"],
+  ["Esporte-e-Corrida","Esporte e Corrida"],["Estrategia-e-Tabuleiro","Estratégia e Tabuleiro"],
+  ["Quebra-cabeca","Quebra-cabeça"],["Testes","Testes"]
+];
+const META = {
+  "fagulha":{name:"Fagulha",tag:"Aventura • Ação",phrase:"Uma faísca, uma grande jornada.",cover:"capas/fagulha.svg"},
+  "o-faroleiro-de-vela-alta":{name:"O Faroleiro de Vela Alta",tag:"Aventura • Narrativa",phrase:"Histórias à luz do farol.",cover:"capas/o-faroleiro-de-vela-alta.svg"},
+  "farol-de-ecos":{name:"Farol de Ecos",tag:"Exploração • Mistério",phrase:"Siga o eco até a luz.",cover:"capas/farol-de-ecos.svg"},
+  "o-faroleiro-godot":{name:"O Faroleiro",tag:"Aventura • Godot",phrase:"A primeira noite no farol.",cover:"capas/o-faroleiro-godot.svg"},
+  "pastor-de-nuvens":{name:"Pastor de Nuvens",tag:"Casual • Tranquilo",phrase:"Guie as ovelhinhas pelo céu.",cover:"capas/pastor-de-nuvens.svg"},
+  "pipa-no-vento":{name:"Pipa no Vento",tag:"Casual • Habilidade",phrase:"Solte a pipa e voe alto.",cover:"capas/pipa-no-vento.svg"},
+  "pontes-de-sombra":{name:"Pontes de Sombra",tag:"Estratégia • Mistério",phrase:"Atravesse antes da sombra.",cover:"capas/pontes-de-sombra.svg"},
+  "trilha-dos-vagalumes":{name:"Trilha dos Vagalumes",tag:"Exploração • Tranquilo",phrase:"Siga as luzes pela floresta.",cover:"capas/trilha-dos-vagalumes.svg"},
+  "damas":{name:"Damas",tag:"Tabuleiro • Estratégia",phrase:"O clássico para jogar com amigos.",cover:"capas/damas.svg"}
+};
+const FALLBACK = [
+  ["Acao","Fagulha"],["Aventura-e-RPG","O-Faroleiro-de-Vela-Alta"],
+  ["Testes","Trilha-dos-vagalumes"],["Testes","damas"],["Testes","Pipa-no-vento"],
+  ["Testes","Farol-de-Ecos"],["Testes","Pastor-de-Nuvens"],["Testes","Pontes-de-Sombra"],
+  ["Testes","O-Faroleiro-Godot"]
+];
+let games = FALLBACK.map(([cat,folder])=>makeGame(cat,folder));
+let activeCat = "todas", query = "";
+
+function makeGame(cat,folder){
+  const key = folder.toLowerCase();
+  const m = META[key] || {};
+  return {cat, folder, key,
+    name: m.name || folder.replace(/-/g," "),
+    tag: m.tag || (CATS.find(c=>c[0]===cat)||[])[1] || cat,
+    phrase: m.phrase || "Um jogo do Estúdio Tales.",
+    cover: m.cover || "icon.png",
+    href: "jogos/"+cat+"/"+folder+"/"};
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function row(g){
+  return `<div class="game">
+    <img class="cover" src="${esc(g.cover)}" alt="Capa de ${esc(g.name)}" loading="lazy">
+    <div class="info"><div class="name">${esc(g.name)}</div>
+    <div class="cat">${esc(g.tag)}</div><div class="phrase">${esc(g.phrase)}</div></div>
+    <a class="play" href="${esc(g.href)}">JOGAR</a></div>`;
+}
 function render(){
- const cats=["Todas",...Object.keys(CATS).filter(c=>games.some(g=>g.cat===c))];
- document.getElementById("chips").innerHTML=cats.map(c=>`<button class="chip ${c===filter?'on':''}" onclick="setFilter('${c}')">${c==="Todas"?"Todas":CATS[c]}</button>`).join("");
- const shown=games.filter(g=>filter==="Todas"||g.cat===filter);
- document.getElementById("list").innerHTML=shown.length?shown.map(row).join(""):'<div class="empty">Nenhum jogo nesta categoria ainda.</div>';
- document.getElementById("count").textContent=games.length+" jogos na vitrine.";
- search();
+  const present = CATS.filter(([id])=>games.some(g=>g.cat===id));
+  document.getElementById("chips").innerHTML =
+    [["todas","Todos"],...present].map(([id,label])=>
+      `<button class="chip ${activeCat===id?"on":""}" onclick="setCat('${id}')">${label}</button>`).join("");
+  const q = norm(query.trim());
+  const match = g => !q || norm(g.name+" "+g.tag).includes(q);
+  let html = "";
+  for(const [id,label] of present){
+    if(activeCat!=="todas" && activeCat!==id) continue;
+    const list = games.filter(g=>g.cat===id && match(g));
+    if(!list.length) continue;
+    html += `<div class="section-head"><h2>${activeCat==="todas"&&id!=="Testes"?"Jogos":label}</h2><span>Ver tudo</span></div>` + list.map(row).join("");
+  }
+  document.getElementById("sections").innerHTML =
+    html || `<div class="empty">Nenhum jogo encontrado.<br>Tente outro nome.</div>`;
+  const found = games.filter(match);
+  document.getElementById("busca-results").innerHTML = q
+    ? (found.length ? `<div class="section-head"><h2>Resultados</h2></div>`+found.map(row).join("")
+                    : `<div class="empty">Nenhum jogo com esse nome.</div>`)
+    : `<div class="section-head"><h2>Todos os jogos</h2></div>` + games.map(row).join("");
+  document.getElementById("profile-count").textContent = games.length;
 }
-function setFilter(c){filter=c;render()}
-function search(){
- const q=document.getElementById("q").value.toLowerCase();
- const r=games.filter(g=>pretty(g.name).toLowerCase().includes(q));
- document.getElementById("results").innerHTML=r.length?r.map(row).join(""):'<div class="empty">Nada encontrado.</div>';
+function setCat(id){activeCat=id;render()}
+function showTab(tab){
+  for(const t of ["jogos","busca","perfil"]){
+    document.getElementById("tab-"+t).classList.toggle("hidden",t!==tab);
+    document.getElementById("btn-"+t).classList.toggle("on",t===tab);
+  }
+  window.scrollTo({top:0});
 }
-document.getElementById("q").addEventListener("input",search);
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
- document.getElementById("page-"+b.dataset.page).classList.add("on");
- if(b.dataset.page==="busca")document.getElementById("q").focus();
-});
+for(const id of ["search-top","search-busca"]){
+  document.getElementById(id).addEventListener("input",e=>{
+    query = e.target.value;
+    for(const other of ["search-top","search-busca"])
+      if(other!==id) document.getElementById(other).value = query;
+    render();
+  });
+}
 render();
-(async()=>{try{
- const found=[];
- for(const c of Object.keys(CATS)){
-  const r=await fetch(`https://api.github.com/repos/talesjacob-gif/projetos/contents/jogos/${c}`);
-  if(!r.ok)continue;
-  const items=await r.json();
-  items.filter(i=>i.type==="dir").forEach(i=>found.push({cat:c,name:i.name}));
- }
- if(found.length){games=found;render()}
-}catch(e){}})();
+(async()=>{
+  try{
+    const found = [];
+    for(const [cat] of CATS){
+      const r = await fetch("https://api.github.com/repos/talesjacob-gif/projetos/contents/jogos/"+cat,
+        {headers:{"Accept":"application/vnd.github+json"}});
+      if(!r.ok) continue;
+      const items = await r.json();
+      for(const it of items) if(it.type==="dir") found.push(makeGame(cat,it.name));
+    }
+    if(found.length){
+      const order = FALLBACK.map(([,f])=>f.toLowerCase());
+      found.sort((a,b)=>{
+        const ia=order.indexOf(a.key), ib=order.indexOf(b.key);
+        return (ia<0?99:ia)-(ib<0?99:ib);
+      });
+      games = found; render();
+    }
+  }catch(e){/* mantém a lista de reserva */}
+})();
 </script>
 </body>
 </html>
