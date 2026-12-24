@@ -132,6 +132,11 @@ jobs:
               echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
               echo
               echo "Gostou? Faça o merge aqui: https://github.com/$REPO/pull/$NUMERO"
+              if [ -n "$issue" ]; then
+                echo
+                echo "Quer que o Codex procure erros antes? Abra esse mesmo link e comente o texto abaixo. O Claude corrige o que ele achar, e chega um link novo aqui."
+                printf '\n```\n@codex review\n```\n'
+              fi
             } > "$RUNNER_TEMP/aviso.md"
           else
             printf '@%s ❌ **O Godot não conseguiu gerar o jogo.** Nada foi publicado.\n\nDetalhes: %s\n' "$DONO" "$REGISTRO" > "$RUNNER_TEMP/aviso.md"
