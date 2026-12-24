@@ -44,10 +44,10 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$REPO/pulls/$PR" > pr.json
-          # Só jogo em produção: pull request aberto, feito pelo Claude, ligado a uma issue.
-          jq -e --arg r "$REPO" '.state == "open" and .head.repo.full_name == $r and (.head.ref | startswith("claude/"))' pr.json >/dev/null \
+          # Só jogo em produção: pull request aberto e ligado a uma issue, seja do Claude ou do Codex.
+          jq -e --arg r "$REPO" '.state == "open" and .head.repo.full_name == $r' pr.json >/dev/null \
             || { echo "Não é um jogo em produção."; exit 0; }
-          issue=$(jq -r '.body // "" | capture("^Closes #(?<n>[0-9]+)\\b").n' pr.json || true)
+          issue=$(jq -r '.body // "" | capture("\\bcloses #(?<n>[0-9]+)\\b"; "i").n' pr.json || true)
           [ -n "$issue" ] || { echo "O pull request não fecha nenhuma issue."; exit 0; }
 
           # Só vale se alguém da equipe pediu. Revisão automática não gasta a franquia do Claude.
