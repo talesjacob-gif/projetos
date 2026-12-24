@@ -10,7 +10,7 @@ body:
 
         **O pedido tem que ficar com a cara do [modelo da ficha](https://github.com/talesjacob-gif/projetos/tree/main/.github/modelo-da-ficha), com imagens e fácil de revisar no celular.**
 
-        **Todo jogo novo é feito no Godot, pelo Claude e/ou pelo Codex.**
+        **Todo jogo novo é feito no Godot, pela IA que o Tales escolher: Codex, Claude, Muse ou outra.**
 
         **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
@@ -138,8 +138,16 @@ body:
     id: referencias
     attributes:
       label: Referências e orientações necessárias
-      description: O que precisa ser lido ou seguido antes de começar?
-      value: "Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo. Ao entregar, a primeira linha da descrição do pull request é obrigatoriamente Closes # com o número desta issue, como manda a regra 7 do AGENTS.md."
+      description: Não apague este texto: é o que a IA que produzir vai seguir. Acrescente referências embaixo.
+      value: |
+        **Para a IA que for produzir, seja o Codex, o Claude, o Muse ou outra:**
+
+        1. Comece por esta issue. O pedido inteiro está aqui: a ficha e todos os comentários. Não dependa de conversa de fora nem peça ao Tales para repetir.
+        2. Leia as regras em [AGENTS.md](https://github.com/talesjacob-gif/projetos/blob/main/AGENTS.md) e, no [índice da biblioteca](https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/README.md), os guias indicados para este jogo.
+        3. Se o Tales escolheu uma imagem, o comentário da escolha diz em que pasta e ramo ela está. Use essa arte.
+        4. Jogo Curto: entregue o jogo completo. Jogo Grande: entregue primeiro só o protótipo e pare.
+        5. Entregue num pull request, com o projeto Godot na pasta do jogo. A primeira linha da descrição é Closes # com o número desta issue. Se foi a automação do GitHub que chamou você, só salve o trabalho: ela abre o pull request.
+        6. **Só terminou quando o link para jogar no navegador estiver nos comentários desta issue.** A automação gera e posta esse link depois do pull request. Confira se chegou e se o jogo abre. Se não chegou, comente aqui o que faltou.
     validations:
       required: true
   - type: checkboxes
