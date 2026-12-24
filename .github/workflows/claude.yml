@@ -308,6 +308,21 @@ jobs:
           # O [skip ci] evita uma execução repetida: o Godot é chamado logo abaixo.
           git commit -q --allow-empty -m "Entregar para o Godot [skip ci]"
 
+          # O pull request pode ter sido fechado ou aprovado enquanto o Claude trabalhava.
+          if [ -n "$NUMERO" ]; then
+            situacao=$(gh api "repos/$REPO/pulls/$NUMERO" --jq 'if .merged then "aprovado" else .state end')
+            if [ "$situacao" = closed ]; then
+              if gh pr reopen "$NUMERO" --repo "$REPO"; then
+                gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+                  -f body="@$DONO ℹ️ **O pull request $NUMERO foi fechado durante o trabalho, e eu reabri para entregar.** Nada foi publicado. Se fechou de propósito, é só fechar de novo."
+              else
+                NUMERO=""
+              fi
+            elif [ "$situacao" = aprovado ]; then
+              NUMERO=""
+            fi
+          fi
+          # Sem pull request aberto, a entrega sai num novo.
           if [ -n "$NUMERO" ]; then
             git push -q origin "HEAD:refs/heads/$ABERTO"
             git push -q origin --delete "$NOVO"
