@@ -19,11 +19,11 @@ Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-Antes de programar, dá para escolher a arte: comentar `/arte` na issue gera três imagens de como o jogo pode parecer. `/arte 2` escolhe a segunda, e `/arte 2` com um texto refaz a segunda com a mudança. O Claude segue a imagem escolhida. Isso gasta o crédito da API da OpenAI, então só use quando o Tales pedir.
+Antes de programar, dá para escolher a arte: comentar `/arte` na issue gera três imagens de como o jogo pode parecer. O Tales toca na caixinha da imagem que quer, e o Claude começa o jogo na hora, seguindo essa imagem. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI, e escolher uma gasta a franquia do Claude. Só faça isso quando o Tales pedir.
 
 Como a produção acontece:
 
-1. Alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
+1. O Tales escolhe uma imagem do `/arte`, ou alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Marcar vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
 2. O Claude faz o jogo numa cópia separada.
 3. O GitHub passa o jogo pelo Godot, abre o pull request e comenta na issue o link para jogar.
 4. O Tales joga. Se gostar, faz o merge, que publica. Se quiser ajuste, comenta o que mudar e marca `@claude` de novo.

@@ -14,8 +14,8 @@ body:
 
         **Para começar, só quando o Tales pedir, e nesta ordem, em comentários na issue:**
         1. **Comente `/arte`.** Chegam três imagens de como o jogo pode parecer. Isso gasta o crédito da API da OpenAI.
-        2. **O Tales escolhe uma**, por exemplo com `/arte 2`.
-        3. **Marque `@claude`.** Ele programa seguindo a imagem, e o link para jogar chega na mesma issue.
+        2. **O Tales toca na caixinha da imagem que quer.** O Claude começa o jogo na hora, seguindo a imagem, e isso gasta a franquia da assinatura. Não precisa marcar ninguém.
+        3. **O link para jogar chega na mesma issue.** Para pedir ajuste, comente o que mudar e marque `@claude`.
   - type: dropdown
     id: categoria
     attributes:

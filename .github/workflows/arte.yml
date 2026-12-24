@@ -5,26 +5,35 @@ name: Arte
 #   /arte                gera três propostas
 #   /arte texto          gera três propostas seguindo o texto
 #   /arte 2 texto        refaz a imagem 2 com a mudança pedida (uma imagem)
-#   /arte 2              escolhe a imagem 2, sem gastar nada
-# A escolhida vai para a pasta do jogo, em arte/referencia.jpg, e o Claude segue essa imagem.
+#   /arte 2              escolhe a imagem 2 e chama o Claude
+# Tocar na caixinha de uma imagem faz o mesmo que escolher por escrito.
+# A escolhida vai para a pasta do jogo, em arte/referencia.jpg, e esta automação chama a do
+# Claude (claude.yml), que programa o jogo seguindo a imagem.
 on:
   issue_comment:
-    types: [created]
+    types: [created, edited]
 
 permissions:
   contents: write
   issues: write
   pull-requests: read
-  actions: read
+  actions: write
 
 jobs:
   arte:
     # O repositório é público: comentário de estranho não gasta o crédito.
+    # Na edição, só vale o toque de uma pessoa na lista de imagens que esta automação postou.
+    # O arte.py ainda confere se essa pessoa pode mudar o repositório.
     if: >-
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
       !github.event.issue.pull_request &&
+      ((github.event.action == 'created' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
       startsWith(github.event.comment.body, '/arte') &&
-      !contains(github.event.comment.body, '@claude')
+      !contains(github.event.comment.body, '@claude')) ||
+      (github.event.action == 'edited' &&
+      github.event.sender.type == 'User' &&
+      github.event.comment.user.login == 'github-actions[bot]' &&
+      contains(github.event.comment.body, '<!-- arte commit=')))
     concurrency:
       group: arte-${{ github.event.issue.number }}
       cancel-in-progress: false
