@@ -1,0 +1,16 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+uniform vec4 metal : source_color;
+uniform float luz = 0.;
+void fragment(){
+	vec3 n = normalize(NORMAL);
+	vec3 r = reflect(vec3(0.,0.,-1.),n);
+	float l = dot(n,normalize(vec3(-0.55,0.8,0.65)));
+	float a = dot(r,normalize(vec3(-0.55,0.8,0.65)));
+	float b = dot(r,normalize(vec3(0.85,-0.18,0.5)));
+	float faixa = exp(-32.*pow(abs(r.y+0.12*r.x-0.48),2.));
+	float borda = pow(1.-abs(n.z),3.);
+	vec3 cor = metal.rgb*(.28+.42*max(0.,l)+.33*n.z+.19*r.y+.31*faixa);
+	cor += vec3(1.,.87,.66)*(.7*pow(max(0.,a),16.)+.34*faixa+.22*pow(max(0.,b),9.)+.33*borda);
+	ALBEDO = cor + luz*vec3(.47,.35,.15);
+}
