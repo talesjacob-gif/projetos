@@ -7,7 +7,17 @@ Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes
 
 A pasta [planos-para-o-futuro-so-consulta](planos-para-o-futuro-so-consulta) guarda planos para o futuro e serve só para consulta do Tales. Nada nela é pedido nem regra: não ler nem aplicar ao produzir um jogo, a não ser que o Tales peça.
 
-**Mudança nas regras é sempre analisada em conjunto.** O README, a ficha de pedido, as automações, o desenho da esteira, o `AGENTS.md` e a pasta `modelos` funcionam juntos e não podem se contradizer. Sempre que um deles for mudar, leia os outros, diga ao Tales o que mais precisa mudar e leve tudo no mesmo pull request. Se nada mais mudar, diga isso também.
+**Mudanças nas regras: leia só o necessário para avaliar o impacto.** Para alterar uma regra, consulte primeiro este README e o [AGENTS.md](AGENTS.md). A partir da mudança solicitada, consulte apenas os arquivos relacionados, seguindo este mapa:
+
+| Se a mudança afetar | O que consultar |
+| --- | --- |
+| Como o pedido é elaborado, seus campos ou o registro da issue | [Ficha de pedido](.github/ISSUE_TEMPLATE/ficha-de-pedido.yml) |
+| Como o trabalho começa, é executado, revisado, entregue ou publicado | Somente as [automações](.github/workflows) e os scripts envolvidos |
+| Regras de produção, padrões de qualidade, arte ou entrega dos jogos | [Índice dos modelos](modelos/README.md) e somente os arquivos pertinentes |
+
+Se a mudança afetar mais de um item, consulte os envolvidos. Se houver dúvida sobre uma dependência, confira o arquivo específico antes de decidir. Não leia os demais por obrigação. Informe ao Tales quais arquivos precisam mudar e reúna as alterações necessárias no mesmo pull request; se nenhum outro precisar mudar, diga isso.
+
+O desenho da esteira é uma representação visual das regras, não uma fonte de regras. Se a mudança alterar o fluxo que ele representa, informe ao Tales que o desenho precisará ser atualizado. Esta orientação sobre mudanças de regras não dispensa a leitura dos modelos exigidos para produzir um jogo.
 
 Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Título: o nome do jogo, que também é o nome da pasta dele.
