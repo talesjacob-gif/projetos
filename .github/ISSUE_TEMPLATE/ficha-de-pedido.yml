@@ -138,7 +138,7 @@ body:
     id: referencias
     attributes:
       label: Referências e orientações necessárias
-      description: Não apague este texto: é o que a IA que produzir vai seguir. Acrescente referências embaixo.
+      description: "Não apague este texto: é o que a IA que produzir vai seguir. Acrescente referências embaixo."
       value: |
         **Para a IA que for produzir, seja o Codex, o Claude, o Muse ou outra:**
 
