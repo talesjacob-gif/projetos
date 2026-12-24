@@ -10,13 +10,13 @@ body:
 
         **O pedido tem que ficar com a cara do [modelo da ficha](https://github.com/talesjacob-gif/projetos/tree/main/.github/modelo-da-ficha), com imagens e fácil de revisar no celular.**
 
-        **Todo jogo novo é feito no Godot, pelo Claude e/ou pelo Codex.**
+        **Todo jogo novo é feito no Godot, pela IA que o Tales escolher: Codex, Claude, Muse ou outra.**
 
         **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-        **Para começar, só quando o Tales pedir, e nesta ordem, em comentários na issue:**
+        **O que acontece depois de abrir, nesta ordem. A produção só começa quando o Tales mandar:**
         0. **Só em jogo Grande: comente `@claude` para fazer o protótipo.** Ele não tem arte, e gasta a franquia do Claude. O Tales joga e toca em aprovar no aviso: as três imagens chegam sozinhas, sem comentar `/arte`. Se quiser mudar algo antes, comenta começando com `Feedback`.
-        1. **Comente `/arte`.** Chegam três imagens de como o jogo pode parecer. Isso gasta o crédito da API da OpenAI.
+        1. **Em jogo Curto, as três imagens de como o jogo pode parecer chegam sozinhas ao abrir o pedido.** Isso gasta o crédito da API da OpenAI, então só abra depois do ok do Tales. Para pedir outras, comente `/arte`.
         2. **O Tales toca na caixinha da imagem que quer.** Ela fica guardada, e nada começa sozinho. Para produzir, comente `@claude faça o jogo completo com a imagem escolhida`. Isso gasta a franquia do Claude.
         3. **O Codex procura erros na primeira versão, e o Claude corrige.** Se faltar o pedido, chega um aviso no pull request, e o próprio Tales comenta lá `@codex review`. Na issue o Codex não atende. Isso gasta a franquia dos dois.
         4. **O link da versão corrigida chega na mesma issue.** Para mudar algo, comente começando com a palavra `Feedback`. O Claude responde com sugestões, e nada muda até o Tales aprovar, comentando o que fazer e marcando `@claude`. As rodadas podem se repetir até a versão definitiva.
@@ -122,8 +122,8 @@ body:
     id: visual
     attributes:
       label: Como o jogo deve parecer
-      description: Modelo (2D ou 3D, câmera), estilo, lugar, cores e clima. A IA de imagem usa este texto para criar as três propostas.
-      placeholder: "Ex.: 2D pintado, vila de pescadores à noite, chuva, cores frias com luzes quentes, clima de mistério."
+      description: Modelo (2D ou 3D, câmera), celular em pé ou celular deitado, estilo, lugar, cores e clima. A IA de imagem usa este texto para criar as três propostas.
+      placeholder: "Ex.: 2D pintado, celular deitado, vila de pescadores à noite, chuva, cores frias com luzes quentes, clima de mistério."
     validations:
       required: true
   - type: textarea
@@ -138,8 +138,16 @@ body:
     id: referencias
     attributes:
       label: Referências e orientações necessárias
-      description: O que precisa ser lido ou seguido antes de começar?
-      value: "Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo. Ao entregar, a primeira linha da descrição do pull request é obrigatoriamente Closes # com o número desta issue, como manda a regra 7 do AGENTS.md."
+      description: "Não apague este texto: é o que a IA que produzir vai seguir. Acrescente referências embaixo."
+      value: |
+        **Para a IA que for produzir, seja o Codex, o Claude, o Muse ou outra:**
+
+        1. Comece por esta issue. O pedido inteiro está aqui: a ficha e todos os comentários. Não dependa de conversa de fora nem peça ao Tales para repetir.
+        2. Leia as regras em [AGENTS.md](https://github.com/talesjacob-gif/projetos/blob/main/AGENTS.md) e, no [índice da biblioteca](https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/README.md), os guias indicados para este jogo.
+        3. Se o Tales escolheu uma imagem, o comentário da escolha diz em que pasta e ramo ela está. Use essa arte.
+        4. Jogo Curto: entregue o jogo completo. Jogo Grande: entregue primeiro só o protótipo e pare.
+        5. Entregue num pull request, com o projeto Godot na pasta do jogo. A primeira linha da descrição é Closes # com o número desta issue. Se foi a automação do GitHub que chamou você, só salve o trabalho: ela abre o pull request.
+        6. **Só terminou quando o link para jogar no navegador estiver nos comentários desta issue.** A automação gera e posta esse link depois do pull request. Confira se chegou e se o jogo abre. Se não chegou, comente aqui o que faltou.
     validations:
       required: true
   - type: checkboxes

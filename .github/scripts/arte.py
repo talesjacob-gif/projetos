@@ -12,7 +12,7 @@ import uuid
 
 MODELO = "gpt-image-2.6-sunburst"
 QUALIDADE = "high"
-TAMANHO = "1536x864"
+DEITADO, EM_PE = "1536x864", "864x1536"
 # Dólares por milhão de tokens, conferidos em 24/12/2026. Servem só para a estimativa do comentário.
 PRECO_TEXTO, PRECO_IMAGEM_ENTRADA, PRECO_IMAGEM_SAIDA = 5.0, 8.0, 30.0
 PROPOSTAS = [
@@ -93,9 +93,19 @@ def ler_caixinhas(texto):
     return marca[1], [int(n) for n in re.findall(r"^- \[[xX]\] \*\*Quero a imagem ([1-3])\*\*", texto, re.M)]
 
 
+def tamanho(issue, pedido):
+    """O comentário vale mais que a ficha. Quem não diz a posição do celular recebe imagem deitada."""
+    for texto in (pedido, issue["body"] or ""):
+        achado = re.search(r"\b(?:celular|tela|imagem)\s+(?:(em pé|na vertical|vertical)|deitad[oa]|(?:na )?horizontal)\b", texto, re.I)
+        if achado:
+            return EM_PE if achado[1] else DEITADO
+    return DEITADO
+
+
 def montar_texto(issue, pedido, proposta):
+    posicao = "na vertical, com o celular em pé" if tamanho(issue, pedido) == EM_PE else "na horizontal"
     partes = [
-        "Crie uma captura de tela de como este jogo de celular pode parecer durante a partida, na horizontal.",
+        f"Crie uma captura de tela de como este jogo de celular pode parecer durante a partida, {posicao}.",
         "Deve parecer um jogo pronto e bem acabado, feito por artistas, com um estilo visual único e coerente.",
         "Mostre só a tela do jogo: sem moldura de celular, sem mãos e sem marca d'água. Evite textos na imagem.",
         "Personagens, cenários e símbolos originais, sem copiar obras ou marcas existentes.",
@@ -147,18 +157,18 @@ def custo(uso):
             + uso.get("output_tokens", 0) * PRECO_IMAGEM_SAIDA) / 1e6
 
 
-def opcoes(texto):
-    return {"model": MODELO, "prompt": texto, "size": TAMANHO, "quality": QUALIDADE,
+def opcoes(texto, medida):
+    return {"model": MODELO, "prompt": texto, "size": medida, "quality": QUALIDADE,
             "output_format": "jpeg", "output_compression": 88, "n": 1}
 
 
-def gerar(texto):
-    return openai("images/generations", opcoes(texto))
+def gerar(texto, medida):
+    return openai("images/generations", opcoes(texto, medida))
 
 
-def refazer(imagem, texto):
+def refazer(imagem, texto, medida):
     limite = uuid.uuid4().hex
-    partes = [f'--{limite}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in opcoes(texto).items()]
+    partes = [f'--{limite}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in opcoes(texto, medida).items()]
     partes.append(f'--{limite}\r\nContent-Disposition: form-data; name="image"; filename="base.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'.encode())
     return openai("images/edits", b"".join(partes) + imagem + f"\r\n--{limite}--\r\n".encode(), f"multipart/form-data; boundary={limite}")
 
@@ -290,14 +300,15 @@ def escolher_tocando(evento):
 
 def propor(issue, qual, pedido):
     numero, gasto, imagens, falha = issue["number"], 0.0, [], None
+    medida = tamanho(issue, pedido)
     if qual:
         base = buscar_proposta(numero, qual)
-        imagem, gasto = refazer(base, "Mantenha o mesmo jogo, o mesmo estilo e a mesma composição. Mude só isto: " + pedido)
+        imagem, gasto = refazer(base, "Mantenha o mesmo jogo, o mesmo estilo e a mesma composição. Mude só isto: " + pedido, medida)
         imagens = [imagem]
     else:
         for proposta in PROPOSTAS:
             try:
-                imagem, valor = gerar(montar_texto(issue, pedido, proposta))
+                imagem, valor = gerar(montar_texto(issue, pedido, proposta), medida)
             except Aviso as erro:
                 falha = erro
                 break
@@ -308,7 +319,10 @@ def propor(issue, qual, pedido):
     commit = guardar_propostas(numero, imagens)
     linhas = ["🎨 **Como o jogo pode parecer**", "", f"<!-- arte commit={commit} -->", ""]
     for i in range(1, len(imagens) + 1):
-        linhas += [f"**Imagem {i}**", "", f"![Imagem {i}](https://raw.githubusercontent.com/{REPO}/{commit}/{i}.jpg)", "",
+        endereco = f"https://raw.githubusercontent.com/{REPO}/{commit}/{i}.jpg"
+        # Imagem em pé vai menor, para caber inteira na tela do celular.
+        imagem = f'<img src="{endereco}" width="280" alt="Imagem {i}">' if medida == EM_PE else f"![Imagem {i}]({endereco})"
+        linhas += [f"**Imagem {i}**", "", imagem, "",
                    f"- [ ] **Quero a imagem {i}**", ""]
     if falha:
         linhas += [f"⚠️ Parei antes de completar as três. {falha}", ""]
@@ -317,6 +331,12 @@ def propor(issue, qual, pedido):
                "- Nenhuma? Comente `/arte` e descreva o que quer ver.", "",
                f"Gasto estimado: US$ {gasto:.2f}." if gasto else "A OpenAI não informou o gasto desta vez."]
     return "\n".join(linhas)
+
+
+def pedido_curto(issue):
+    """Jogo Grande só ganha arte depois que o Tales aprova o protótipo."""
+    achado = re.search(r"^#+\s*Tamanho do jogo\s*\n+\s*(.+?)\s*$", (issue["body"] or "").replace("\r", ""), re.M)
+    return bool(achado) and achado[1] == "Curto"
 
 
 def main():
@@ -329,7 +349,12 @@ def main():
             if texto:
                 comentar(issue["number"], f"@{dono} {texto}")
             return
-        qual, pedido = ler_comando(evento["comment"]["body"])
+        if "comment" in evento:
+            qual, pedido = ler_comando(evento["comment"]["body"])
+        elif pedido_curto(issue):
+            qual, pedido = None, ""
+        else:
+            return
         if qual and not pedido:
             texto = escolher(issue, evento["repository"]["default_branch"], qual)
         else:

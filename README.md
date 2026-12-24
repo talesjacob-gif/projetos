@@ -31,16 +31,16 @@ Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [
 - História, personagens e cenários.
 - Jogabilidade e controles.
 - Sons e música.
-- Como o jogo deve parecer: modelo (2D ou 3D, câmera), estilo, lugar, cores e clima.
+- Como o jogo deve parecer: modelo (2D ou 3D, câmera, celular em pé ou deitado), estilo, lugar, cores e clima.
 - Entrega esperada.
 - Referências e orientações necessárias.
 - Revisão do Tales: a lista que ele marca depois de ler. Marcar não chama ninguém.
 
-**Todo jogo novo é feito no Godot. Quem produz é o Claude e/ou o Codex, pelas assinaturas do Tales.**
+**Todo jogo novo é feito no Godot. Quem produz é a IA que o Tales escolher: Codex, Claude, Muse ou outra.** Ela segue a própria issue, que traz as instruções na parte "Referências e orientações necessárias", e só termina quando o link para jogar estiver nos comentários.
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-Antes de programar, dá para escolher a arte: comentar `/arte` na issue gera três imagens de como o jogo pode parecer. O Tales toca na caixinha da imagem que quer, e ela fica guardada para o jogo. Escolher não começa a produção: ela só começa quando o Tales mandar. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI. Escolher uma não gasta nada. Só faça isso quando o Tales pedir.
+Antes de programar, o Tales escolhe a arte. **Em jogo Curto, abrir o pedido já gera as três imagens sozinho.** Em jogo Grande, elas chegam quando ele aprova o protótipo. Para pedir outras, comentar `/arte` na issue gera três imagens de como o jogo pode parecer, em pé ou deitadas conforme a ficha disser "celular em pé" ou "celular deitado". O Tales toca na caixinha da imagem que quer, e ela fica guardada para o jogo. Escolher não começa a produção: ela só começa quando o Tales mandar. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI. Escolher uma não gasta nada. Como abrir o pedido já gasta, só abra depois que o Tales aprovar a ficha, e não comente `/arte` sem ele pedir.
 
 Como a produção acontece:
 

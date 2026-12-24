@@ -3,9 +3,10 @@
 Todo pedido de jogo sai com esta cara. A IA que escrever o pedido copia os títulos daqui para baixo, na mesma ordem, e troca o exemplo pelo jogo novo.
 
 - **Frases curtas.** O Tales lê no celular e precisa entender o jogo só de passar o olho.
-- **Imagens obrigatórias:** uma capa, uma de cada personagem principal e as cenas de começo, meio e fim. Elas mostram a ideia, e não precisam ser a arte final, que sai do `/arte`. Vídeo curto só se um movimento não der para explicar com imagem.
+- **Imagens obrigatórias:** uma capa, uma de cada personagem principal e as cenas de começo, meio e fim. Elas mostram a ideia, e não precisam ser a arte final, que chega em três opções sozinha ao abrir o pedido de jogo Curto. Vídeo curto só se um movimento não der para explicar com imagem.
 - **Imagem tem que aparecer.** Anexe no pedido. Se a IA não conseguir anexar, guarde num ramo `ficha/Nome-do-jogo` e use o endereço `raw.githubusercontent.com` dela. Abra o pedido publicado e confira uma por uma.
 - **Nada em branco.** Se não se aplica, escreva "Não tem". Em jogo surpresa, escreva "Surpresa" onde contaria a história.
+- **Diga a posição do celular**, com as palavras "celular em pé" ou "celular deitado". A imagem do `/arte` sai nessa posição.
 - **Não mude os nomes dos títulos e não use linha de três traços:** a automação da arte lê o pedido por eles.
 
 O exemplo abaixo é um jogo inventado, só para mostrar o formato. Não é um pedido.
@@ -93,7 +94,14 @@ Jogo com começo e fim, que abre no iPhone pelo link e pode ser instalado na Tel
 
 ### Referências e orientações necessárias
 
-Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo. Ao entregar, a primeira linha da descrição do pull request é obrigatoriamente Closes # com o número desta issue, como manda a regra 7 do AGENTS.md.
+**Para a IA que for produzir, seja o Codex, o Claude, o Muse ou outra:**
+
+1. Comece por esta issue. O pedido inteiro está aqui: a ficha e todos os comentários. Não dependa de conversa de fora nem peça ao Tales para repetir.
+2. Leia as regras em [AGENTS.md](https://github.com/talesjacob-gif/projetos/blob/main/AGENTS.md) e, no [índice da biblioteca](https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/README.md), os guias indicados para este jogo.
+3. Se o Tales escolheu uma imagem, o comentário da escolha diz em que pasta e ramo ela está. Use essa arte.
+4. Jogo Curto: entregue o jogo completo. Jogo Grande: entregue primeiro só o protótipo e pare.
+5. Entregue num pull request, com o projeto Godot na pasta do jogo. A primeira linha da descrição é Closes # com o número desta issue. Se foi a automação do GitHub que chamou você, só salve o trabalho: ela abre o pull request.
+6. **Só terminou quando o link para jogar no navegador estiver nos comentários desta issue.** A automação gera e posta esse link depois do pull request. Confira se chegou e se o jogo abre. Se não chegou, comente aqui o que faltou.
 
 ### Revisão do Tales
 

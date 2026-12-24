@@ -2,15 +2,19 @@ name: Arte
 
 # Quando o Tales ou um colaborador escreve /arte numa issue de jogo, a IA de imagem da OpenAI
 # mostra na mesma issue como o jogo pode parecer. Usa o crédito da API (segredo OPENAI_API_KEY).
+#   abrir o pedido       gera três propostas sozinho, se o jogo for Curto
 #   /arte                gera três propostas
 #   /arte texto          gera três propostas seguindo o texto
 #   /arte 2 texto        refaz a imagem 2 com a mudança pedida (uma imagem)
 #   /arte 2              escolhe a imagem 2 e guarda
+# A imagem sai em pé ou deitada conforme a ficha disser "celular em pé" ou "celular deitado".
 # Tocar na caixinha de uma imagem faz o mesmo que escolher por escrito.
 # Tocar em aprovar, no aviso do protótipo de um jogo grande, faz o mesmo que comentar /arte.
 # A escolhida vai para a pasta do jogo, em arte/referencia.jpg, e fica guardada. Escolher não
 # começa a produção: ela só começa quando o Tales mandar.
 on:
+  issues:
+    types: [opened]
   issue_comment:
     types: [created, edited]
 
@@ -27,11 +31,16 @@ jobs:
     # O arte.py ainda confere se essa pessoa pode mudar o repositório.
     if: >-
       !github.event.issue.pull_request &&
-      ((github.event.action == 'created' &&
+      ((github.event_name == 'issues' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) &&
+      contains(github.event.issue.body, '### Tamanho do jogo')) ||
+      (github.event_name == 'issue_comment' &&
+      github.event.action == 'created' &&
       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
       startsWith(github.event.comment.body, '/arte') &&
       !contains(github.event.comment.body, '@claude')) ||
-      (github.event.action == 'edited' &&
+      (github.event_name == 'issue_comment' &&
+      github.event.action == 'edited' &&
       github.event.sender.type == 'User' &&
       github.event.comment.user.login == 'github-actions[bot]' &&
       (contains(github.event.comment.body, '<!-- arte commit=') ||
