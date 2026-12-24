@@ -40,8 +40,8 @@ Como a produção acontece:
 1. O Tales escolhe uma imagem do `/arte`, ou alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Marcar vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
 2. O Claude faz o jogo numa cópia separada.
 3. O GitHub passa o jogo pelo Godot, abre o pull request e comenta na issue o link para jogar.
-4. Se quiser, o Tales comenta `@codex review` no pull request. O Codex procura erros, o Claude corrige sozinho o que ele achar, junto com o feedback do Tales que estiver pendente, e chega um link novo. A resposta lista cada ponto do feedback, com Feito ou Não feito. O pedido só funciona pela conta do Tales, e gasta a franquia do Codex e a do Claude.
-5. O Tales joga. Se gostar, faz o merge, que publica. Se quiser ajuste, comenta o que mudar e marca `@claude` de novo.
+4. Se quiser, o Tales comenta `@codex review` no pull request. O Codex procura erros, o Claude corrige sozinho o que ele achar e chega um link novo. O pedido só funciona pela conta do Tales, e gasta a franquia do Codex e a do Claude.
+5. O Tales joga. Se gostar, faz o merge, que publica. Se quiser mudar algo, comenta na issue começando com a palavra `Feedback`: o Claude responde com sugestões, sem mexer no jogo. Para aprovar, o Tales comenta o que fazer e marca `@claude`.
 
 O Codex só revisa pull requests. Em issue, `@codex` não começa nada.
 

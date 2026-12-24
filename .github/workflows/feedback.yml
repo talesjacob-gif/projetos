@@ -1,0 +1,40 @@
+name: Feedback do Tales
+
+# Quando o Tales ou alguém da equipe escreve na issue de um jogo um comentário que começa com
+# "Feedback", esta automação chama o Claude (claude.yml) só para responder com sugestões.
+# Nada muda no jogo até o Tales aprovar, comentando na mesma issue o que fazer e marcando @claude.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+  actions: write
+
+jobs:
+  sugerir:
+    # O repositório é público: comentário de estranho não gasta a franquia.
+    # O claude.yml tem esta mesma lista de começos, para não atender o comentário duas vezes.
+    if: >-
+      !github.event.issue.pull_request &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      (startsWith(github.event.comment.body, 'feedback') ||
+      startsWith(github.event.comment.body, '# feedback') ||
+      startsWith(github.event.comment.body, '## feedback') ||
+      startsWith(github.event.comment.body, '### feedback') ||
+      startsWith(github.event.comment.body, '**feedback'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Chamar o Claude para sugerir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DONO: ${{ github.repository_owner }}
+          PADRAO: ${{ github.event.repository.default_branch }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          gh workflow run claude.yml --repo "$REPO" --ref "$PADRAO" -f issue="$ISSUE" -f feedback=sim
+          gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+            -f body="@$DONO 💬 **Recebi o seu feedback.** O Claude vai responder aqui com sugestões. Nada muda no jogo até você aprovar."

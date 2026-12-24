@@ -69,4 +69,4 @@ jobs:
           gh workflow run claude.yml --repo "$REPO" --ref "$PADRAO" -f issue="$issue" -f revisao="$REVISAO"
           # Os detalhes ficam só no pull request, para não contar a história de um jogo surpresa.
           gh api "repos/$REPO/issues/$issue/comments" --jq .html_url \
-            -f body="$marca"$'\n'"@$DONO 🔎 **O Codex apontou $achados problema(s), e o Claude já vai corrigir, junto com o seu feedback pendente.** Espere o link novo aqui antes de fazer o merge."$'\n\n'"Quer parar? Cancele em https://github.com/$REPO/actions/workflows/claude.yml"
+            -f body="$marca"$'\n'"@$DONO 🔎 **O Codex apontou $achados problema(s), e o Claude já vai corrigir.** Espere o link novo aqui antes de fazer o merge."$'\n\n'"Quer parar? Cancele em https://github.com/$REPO/actions/workflows/claude.yml"

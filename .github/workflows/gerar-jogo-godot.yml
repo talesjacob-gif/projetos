@@ -131,6 +131,7 @@ jobs:
               done < "$RUNNER_TEMP/jogos.txt"
               echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
               echo
+              [ -z "$issue" ] || { echo "Quer mudar algo? Comente aqui na issue começando com a palavra **Feedback**. O Claude responde com sugestões, e nada muda até você aprovar."; echo; }
               echo "Gostou? Faça o merge aqui: https://github.com/$REPO/pull/$NUMERO"
               if [ -n "$issue" ]; then
                 echo
