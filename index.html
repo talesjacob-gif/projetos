@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Estúdio Tales</title>
+<meta name="theme-color" content="#06231c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estúdio Tales">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#06231c;--bg2:#0a2f26;--card:#0d382d;--mint:#3ee6a8;--mint2:#25c98d;--text:#eafff5;--muted:#9fd8c2;--line:rgba(62,230,168,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--bg2),var(--bg) 40%);color:var(--text);min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 92px)}
+header{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+header img{width:54px;height:54px;border-radius:14px}
+h1{font-size:30px;margin:0;letter-spacing:-.5px}
+.sub{color:var(--muted);margin:2px 0 18px;font-size:15px}
+.search{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);font-size:16px;outline:none}
+.search::placeholder{color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:14px;font-weight:600}
+.chip.on{background:var(--mint);color:#043325;border-color:var(--mint)}
+h2{font-size:20px;margin:22px 0 10px}
+.game{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tile{width:60px;height:60px;border-radius:15px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#043325;background:linear-gradient(135deg,var(--mint),#8ff5cf)}
+.game .info{flex:1;min-width:0}
+.game .name{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game .cat{color:var(--muted);font-size:13px;margin-top:2px}
+.play{background:var(--mint);color:#043325;border:none;border-radius:999px;padding:8px 20px;font-weight:800;font-size:14px;text-decoration:none}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(4,26,20,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;padding:10px 0 8px}
+nav button .ic{display:block;font-size:22px;margin-bottom:2px}
+nav button.on{color:var(--mint)}
+.page{display:none}.page.on{display:block}
+.profile{text-align:center;padding-top:30px}
+.profile img{width:110px;height:110px;border-radius:28px}
+.profile p{color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<section id="page-jogos" class="page on">
+<header><img src="icon.png" alt=""><div><h1>Estúdio Tales</h1></div></header>
+<p class="sub">Jogos do Estúdio, direto no seu iPhone.</p>
+<div class="chips" id="chips"></div>
+<div id="list"></div>
+</section>
+<section id="page-busca" class="page">
+<h1 style="margin-bottom:14px">Busca</h1>
+<input class="search" id="q" type="search" placeholder="Buscar jogo">
+<div id="results"></div>
+</section>
+<section id="page-perfil" class="page">
+<div class="profile">
+<img src="icon.png" alt="">
+<h1 style="margin-top:16px">Estúdio Tales</h1>
+<p>Estúdio de jogos do Tales.<br>Verde-menta sobre verde-petróleo:<br>a identidade da casa.</p>
+<p id="count"></p>
+</div>
+</section>
+<nav>
+<button class="on" data-page="jogos"><span class="ic">🎮</span>Jogos</button>
+<button data-page="busca"><span class="ic">🔍</span>Busca</button>
+<button data-page="perfil"><span class="ic">👤</span>Perfil</button>
+</nav>
+<script>
+const CATS={"Acao":"Ação","Aventura-e-RPG":"Aventura e RPG","Casual-e-Simulacao":"Casual e Simulação","Esporte-e-Corrida":"Esporte e Corrida","Estrategia-e-Tabuleiro":"Estratégia e Tabuleiro","Quebra-cabeca":"Quebra-cabeça","Testes":"Testes"};
+const FALLBACK=[
+["Aventura-e-RPG","O-Faroleiro-de-Vela-Alta"],
+["Testes","Trilha-dos-vagalumes"],["Testes","damas"],["Testes","Pipa-no-vento"],
+["Testes","Pontes-de-Sombra"],["Testes","Farol-de-Ecos"],["Testes","Pastor-de-Nuvens"],
+["Testes","O-Faroleiro-Godot"]];
+let games=FALLBACK.map(([c,n])=>({cat:c,name:n})),filter="Todas";
+const pretty=n=>n.replace(/-/g," ").replace(/\b\w/g,s=>s.toUpperCase());
+function row(g){return `<div class="game"><div class="tile">${pretty(g.name)[0]}</div><div class="info"><div class="name">${pretty(g.name)}</div><div class="cat">${CATS[g.cat]||g.cat}</div></div><a class="play" href="jogos/${g.cat}/${g.name}/">JOGAR</a></div>`}
+function render(){
+ const cats=["Todas",...Object.keys(CATS).filter(c=>games.some(g=>g.cat===c))];
+ document.getElementById("chips").innerHTML=cats.map(c=>`<button class="chip ${c===filter?'on':''}" onclick="setFilter('${c}')">${c==="Todas"?"Todas":CATS[c]}</button>`).join("");
+ const shown=games.filter(g=>filter==="Todas"||g.cat===filter);
+ document.getElementById("list").innerHTML=shown.length?shown.map(row).join(""):'<div class="empty">Nenhum jogo nesta categoria ainda.</div>';
+ document.getElementById("count").textContent=games.length+" jogos na vitrine.";
+ search();
+}
+function setFilter(c){filter=c;render()}
+function search(){
+ const q=document.getElementById("q").value.toLowerCase();
+ const r=games.filter(g=>pretty(g.name).toLowerCase().includes(q));
+ document.getElementById("results").innerHTML=r.length?r.map(row).join(""):'<div class="empty">Nada encontrado.</div>';
+}
+document.getElementById("q").addEventListener("input",search);
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+ document.getElementById("page-"+b.dataset.page).classList.add("on");
+ if(b.dataset.page==="busca")document.getElementById("q").focus();
+});
+render();
+(async()=>{try{
+ const found=[];
+ for(const c of Object.keys(CATS)){
+  const r=await fetch(`https://api.github.com/repos/talesjacob-gif/projetos/contents/jogos/${c}`);
+  if(!r.ok)continue;
+  const items=await r.json();
+  items.filter(i=>i.type==="dir").forEach(i=>found.push({cat:c,name:i.name}));
+ }
+ if(found.length){games=found;render()}
+}catch(e){}})();
+</script>
+</body>
+</html>
