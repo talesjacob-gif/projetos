@@ -27,7 +27,7 @@ progress::-webkit-progress-value{background:#627b2a;border-radius:10px}
 </head>
 <body>
 <canvas id="canvas" tabindex="0" aria-label="Camaleão interativo"></canvas>
-<div id="wait"><img src="index.512x512.png" alt="Camaleão"><progress max="1"></progress></div>
+<div id="wait"><img src="index.512x512.png" alt="Pasqualin"><progress max="1"></progress></div>
 <div id="meter"></div>
 <script src="index.js"></script>
 <script>
@@ -41,7 +41,7 @@ function size(){
 size();addEventListener('resize',size);
 window.meter=v=>document.getElementById('meter').textContent=v;
 document.addEventListener('contextmenu',e=>e.preventDefault());
-const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3376960,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3391236,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const engine=new Engine(config);
 engine.startGame({canvas:screenGame,onProgress:(n,d)=>{if(d)wait.querySelector('progress').value=n/d}})
 .then(()=>{wait.remove();screenGame.focus()})
