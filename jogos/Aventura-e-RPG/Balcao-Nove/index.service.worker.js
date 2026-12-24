@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798089102|2477646';
+const CACHE_VERSION = '1798092681|2538976';
 /** @type {string} */
 const CACHE_PREFIX = 'Balcao Nove-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
