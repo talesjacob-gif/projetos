@@ -5,7 +5,7 @@ Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes
 
 A pasta [planos-para-o-futuro-so-consulta](planos-para-o-futuro-so-consulta) guarda planos para o futuro e serve só para consulta do Tales. Nada nela é pedido nem regra: não ler nem aplicar ao produzir um jogo, a não ser que o Tales peça.
 
-**Mudança nas regras é sempre analisada em conjunto.** O README, a ficha de pedido, as automações, o `AGENTS.md` e a pasta `modelos` funcionam juntos. Antes de sugerir uma mudança em um deles, leia os outros, diga ao Tales o que mais precisa mudar e leve tudo no mesmo pull request. Se nada mais mudar, diga isso também.
+**Mudança nas regras é sempre analisada em conjunto.** O README, a ficha de pedido, as automações, o `AGENTS.md` e a pasta `modelos` funcionam juntos e não podem se contradizer. Sempre que um deles for mudar, leia os outros, diga ao Tales o que mais precisa mudar e leve tudo no mesmo pull request. Se nada mais mudar, diga isso também.
 
 Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Título: o nome do jogo, que também é o nome da pasta dele.
