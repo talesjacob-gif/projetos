@@ -24,6 +24,8 @@ O desenho da esteira é uma representação visual das regras, não uma fonte de
 Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Título: o nome do jogo, que também é o nome da pasta dele.
 - Categoria do jogo, e se ele tem história com escolhas.
+- Tamanho: Curto, até uns 15 minutos e com uma ideia só, ou Grande, mais longo ou com vários sistemas.
+- Pilares: o que o jogo é e o que não é. O Tales aprova antes de o pedido ser aberto.
 - Objetivo do pedido.
 - Como o jogo deve parecer: estilo, lugar, cores e clima.
 - Entrega esperada.
@@ -44,6 +46,14 @@ Como a produção acontece:
 5. O link da versão corrigida chega na issue, e o Tales joga.
 6. **Rodada do Tales, só se ele quiser.** Ele comenta na issue começando com a palavra `Feedback`, e o Claude responde com sugestões, sem mexer no jogo. Para aprovar, o Tales comenta o que fazer e marca `@claude`. Chega uma versão nova.
 7. As rodadas do Codex e do Tales podem se repetir até a versão definitiva. Quando gostar, o Tales faz o merge, que publica.
+
+**Jogo grande tem três paradas:**
+
+1. O Tales aprova os pilares antes de o pedido ser aberto.
+2. O `@claude` faz só um protótipo, com formas simples e sem arte. O Tales joga. Se a ideia principal funcionar, ele toca em aprovar no próprio aviso, e chegam as três imagens. Se quiser mudar algo, comenta começando com `Feedback`, e isso se repete até ele aprovar.
+3. O Tales toca em uma das imagens, e o Claude completa o jogo em cima do protótipo.
+
+Jogo curto não tem protótipo. A rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
 
 O Codex só revisa pull requests. Em issue, `@codex` não começa nada.
 

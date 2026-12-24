@@ -14,7 +14,7 @@ Comece pelo que o jogador fará e sentirá. Uma boa ideia de jogo pode ser expli
 - Escolha a emoção principal que deseja provocar (curiosidade, tensão, alegria, descoberta, domínio de uma habilidade, tranquilidade ou outra).
 - Imagine três maneiras diferentes de realizar essa experiência. Compare originalidade, viabilidade e potencial de diversão.
 - Analise referências e identifique o motivo pelo qual suas mecânicas funcionam. Use esse aprendizado para criar soluções próprias.
-- Estabeleça até três pilares criativos que orientarão as decisões de produção.
+- Estabeleça até três pilares criativos que orientarão as decisões de produção. Os pilares aprovados ficam na issue do jogo, e as paradas do jogo grande seguem o [README](../README.md).
 - Delimite o conteúdo da primeira versão de acordo com a capacidade da equipe.
 
 **Exemplo original** — O jogador cultiva um jardim suspenso em uma cidade acima das nuvens. A chuva é escassa e precisa ser distribuída entre plantas que oferecem benefícios diferentes. A experiência pretende combinar tranquilidade, descoberta e decisões de planejamento.

@@ -72,6 +72,8 @@ camada.add_child(joystick)  # dentro de um CanvasLayer
 6. O Tales joga. Se quiser mudar algo, comenta na mesma issue começando com `Feedback`. O Claude responde com sugestões e só muda o jogo depois que o Tales aprovar, marcando `@claude`.
 7. As rodadas se repetem até a versão definitiva. A do Tales é opcional. O merge dele publica.
 
+Os pilares aprovados ficam na issue do jogo, e as paradas do jogo grande seguem o [README](../README.md).
+
 A imagem vale só para aquele jogo. Sem imagem escolhida, seguir o que a issue descreve.
 
 Quem produzir de outro jeito, como o Codex ou uma conversa com o Claude, abre o próprio pull request com `Closes #número`. O Godot roda e o link chega do mesmo jeito.

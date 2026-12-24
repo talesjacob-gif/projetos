@@ -7,6 +7,7 @@ name: Arte
 #   /arte 2 texto        refaz a imagem 2 com a mudança pedida (uma imagem)
 #   /arte 2              escolhe a imagem 2 e chama o Claude
 # Tocar na caixinha de uma imagem faz o mesmo que escolher por escrito.
+# Tocar em aprovar, no aviso do protótipo de um jogo grande, faz o mesmo que comentar /arte.
 # A escolhida vai para a pasta do jogo, em arte/referencia.jpg, e esta automação chama a do
 # Claude (claude.yml), que programa o jogo seguindo a imagem.
 on:
@@ -33,7 +34,8 @@ jobs:
       (github.event.action == 'edited' &&
       github.event.sender.type == 'User' &&
       github.event.comment.user.login == 'github-actions[bot]' &&
-      contains(github.event.comment.body, '<!-- arte commit=')))
+      (contains(github.event.comment.body, '<!-- arte commit=') ||
+      contains(github.event.comment.body, '<!-- prototipo -->'))))
     concurrency:
       group: arte-${{ github.event.issue.number }}
       cancel-in-progress: false
