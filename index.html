@@ -222,6 +222,20 @@ for(const id of ["search-top","search-busca"]){
   });
 }
 render();
+async function enrich(list){
+  await Promise.all(list.map(async g=>{
+    try{
+      const r=await fetch(g.href+"vitrine.json",{cache:"no-cache"});
+      if(!r.ok) return;
+      const f=await r.json();
+      if(f.nome) g.name=f.nome;
+      if(f.tag) g.tag=f.tag;
+      if(f.frase) g.phrase=f.frase;
+      if(f.capa) g.cover=/^(https?:|\/)/.test(f.capa)?f.capa:g.href+f.capa;
+    }catch(e){/* sem ficha: mantém nome/capa de reserva */}
+  }));
+}
+enrich(games).then(render);
 (async()=>{
   try{
     const found = [];
@@ -238,7 +252,7 @@ render();
         const ia=order.indexOf(a.key), ib=order.indexOf(b.key);
         return (ia<0?99:ia)-(ib<0?99:ib);
       });
-      games = found; render();
+      games = found; render(); enrich(games).then(render);
     }
   }catch(e){/* mantém a lista de reserva */}
 })();
