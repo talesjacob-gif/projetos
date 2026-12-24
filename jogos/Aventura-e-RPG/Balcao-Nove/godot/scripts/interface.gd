@@ -150,9 +150,15 @@ func _montar_topo() -> void:
 	col.add_child(baixo)
 	_cracha.pressed.connect(func() -> void: cracha_tocado.emit())
 
-	_botao_menu = _botao("☰")
+	_botao_menu = _botao("")
 	_botao_menu.custom_minimum_size = Vector2(76, 76)
-	_botao_menu.add_theme_font_size_override("font_size", 30)
+	for k in 3:
+		var barra := ColorRect.new()
+		barra.color = COR_TEXTO
+		barra.position = Vector2(22, 25 + k * 12)
+		barra.size = Vector2(32, 4)
+		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_botao_menu.add_child(barra)
 	_botao_menu.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_botao_menu.position = Vector2(MARGEM - 16, -26 - 76)
 	_botao_menu.pressed.connect(func() -> void: menu_pedido.emit())

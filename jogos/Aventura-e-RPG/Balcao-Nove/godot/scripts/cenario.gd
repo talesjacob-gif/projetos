@@ -44,10 +44,21 @@ void fragment() {
 		}
 	}
 	a /= 25.0;
+	float nitido = texture(TEXTURE, UV).a;
+	float largo = 0.0;
+	for (int i = -2; i <= 2; i++) {
+		for (int j = -2; j <= 2; j++) {
+			largo += texture(TEXTURE, UV + vec2(float(i), float(j)) * TEXTURE_PIXEL_SIZE * 3.0).a;
+		}
+	}
+	largo /= 25.0;
+	// com o vidro limpo, a luz de trás desenha a borda de quem está ali
+	float borda = clamp(a * (1.0 - largo) * 1.8, 0.0, 1.0) * claro * 0.55;
 	vec3 bg = texture(fundo, regiao.xy + UV * regiao.zw).rgb;
 	float lum = dot(bg, vec3(0.3, 0.55, 0.15));
 	float m = mix(smoothstep(0.26, 0.5, lum), smoothstep(0.12, 0.3, lum), claro);
-	COLOR = vec4(cor.rgb, a * m * forca);
+	vec3 c = mix(cor.rgb, vec3(1.0, 0.72, 0.42), borda);
+	COLOR = vec4(c, mix(a, max(a, nitido), claro * 0.5) * m * forca);
 }
 """
 
@@ -60,8 +71,8 @@ void fragment() {
 	float lum = dot(bg, vec3(0.3, 0.55, 0.15));
 	float m = smoothstep(0.26, 0.5, lum);
 	// vidro limpo: um corredor escuro, azul-esverdeado, com luz quente no fundo
-	vec3 corredor = mix(vec3(0.05, 0.11, 0.12), vec3(0.16, 0.20, 0.18), smoothstep(0.2, 1.0, UV.y));
-	corredor += vec3(0.55, 0.36, 0.16) * 0.5 * exp(-pow(distance(UV, vec2(0.5, 0.38)) * 2.6, 2.0));
+	vec3 corredor = mix(vec3(0.05, 0.16, 0.19), vec3(0.12, 0.25, 0.26), smoothstep(0.2, 1.0, UV.y));
+	corredor += vec3(0.85, 0.55, 0.25) * 0.38 * exp(-pow(distance(UV, vec2(0.5, 0.36)) * 2.4, 2.0));
 	vec4 limpo = vec4(corredor, m * claro * 0.9);
 	// faixa de reflexo que passa devagar
 	float d = fract(UV.x * 0.8 + UV.y * 0.35 - TIME * 0.025);
@@ -79,7 +90,7 @@ shader_type canvas_item;
 uniform float escuro = 0.0;
 void fragment() {
 	vec2 c = (UV - vec2(0.5, 0.46)) * vec2(1.0, 1.25);
-	float v = smoothstep(0.32, 0.85, length(c)) * 0.55;
+	float v = smoothstep(0.36, 0.9, length(c)) * 0.45;
 	COLOR = vec4(0.01, 0.02, 0.03, clamp(v + escuro, 0.0, 1.0));
 }
 """

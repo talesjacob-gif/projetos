@@ -6,6 +6,8 @@ config/name="Balcao Nove"
 config/description="Um balcão de achados e perdidos, às três da manhã."
 run/main_scene="res://cenas/jogo.tscn"
 config/icon="res://icone.png"
+boot_splash/bg_color=Color(0.04, 0.07, 0.08, 1)
+boot_splash/image="res://icone.png"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
