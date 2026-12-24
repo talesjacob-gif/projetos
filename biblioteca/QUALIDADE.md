@@ -1,6 +1,6 @@
 # Qualidade mensurável para jogos do Estúdio
 
-Este guia complementa o [MANUAL](MANUAL.md), o [APPLE-DEVELOPER](APPLE-DEVELOPER.md) e a [biblioteca](biblioteca/LEIA-ME.md). O objetivo é definir como verificar qualidade com evidência real, sem inventar resultado e sem transformar revisão de código em prova de diversão.
+Este guia complementa o [MANUAL](MANUAL.md), o [APPLE-DEVELOPER](APPLE-DEVELOPER.md) e os [guias de produção](guias/LEIA-ME.md). O objetivo é definir como verificar qualidade com evidência real, sem inventar resultado e sem transformar revisão de código em prova de diversão.
 
 Preencher cada item como: **passou**, **falhou**, **pendente** ou **não se aplica** (com motivo). Sem prova, o item fica pendente.
 

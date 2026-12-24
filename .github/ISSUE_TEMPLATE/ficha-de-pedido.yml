@@ -95,6 +95,6 @@ body:
     attributes:
       label: Referências e orientações necessárias
       description: O que precisa ser lido ou seguido antes de começar?
-      value: "Antes de produzir, ler o modelos/README.md e ler e seguir os arquivos que ele indica para este jogo."
+      value: "Antes de produzir, ler o biblioteca/README.md e ler e seguir os arquivos que ele indica para este jogo."
     validations:
       required: true

@@ -15,11 +15,11 @@ A pasta [ideias](ideias/README.md) é o banco de ideias de jogos e mecânicas do
 | --- | --- |
 | Como o pedido é elaborado, seus campos ou o registro da issue | [Ficha de pedido](.github/ISSUE_TEMPLATE/ficha-de-pedido.yml) |
 | Como o trabalho começa, é executado, revisado, entregue ou publicado | Somente as [automações](.github/workflows) e os scripts envolvidos |
-| Regras de produção, padrões de qualidade, arte ou entrega dos jogos | [Índice dos modelos](modelos/README.md) e somente os arquivos pertinentes |
+| Regras de produção, padrões de qualidade, arte ou entrega dos jogos | [Índice da biblioteca](biblioteca/README.md) e somente os arquivos pertinentes |
 
 Se a mudança afetar mais de um item, consulte os envolvidos. Se houver dúvida sobre uma dependência, confira o arquivo específico antes de decidir. Não leia os demais por obrigação. Informe ao Tales quais arquivos precisam mudar e reúna as alterações necessárias no mesmo pull request; se nenhum outro precisar mudar, diga isso.
 
-O desenho da esteira é uma representação visual das regras, não uma fonte de regras. Se a mudança alterar o fluxo que ele representa, informe ao Tales que o desenho precisará ser atualizado. Esta orientação sobre mudanças de regras não dispensa a leitura dos modelos exigidos para produzir um jogo.
+O desenho da esteira é uma representação visual das regras, não uma fonte de regras. Se a mudança alterar o fluxo que ele representa, informe ao Tales que o desenho precisará ser atualizado. Esta orientação sobre mudanças de regras não dispensa a leitura dos guias exigidos para produzir um jogo.
 
 Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Título: o nome do jogo, que também é o nome da pasta dele.
@@ -41,7 +41,7 @@ Como a produção acontece:
 
 1. O Tales escolhe uma imagem do `/arte`, ou alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Marcar vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
 2. O Claude faz o jogo numa cópia separada.
-3. O GitHub passa o jogo pelo Godot e abre o pull request.
+3. O GitHub abre o pull request, passa o jogo pelo Godot e manda na issue o link para jogar. Se o trabalho parar sem jogo, o aviso na issue diz o motivo e o que o Tales precisa decidir. Se o pull request for fechado durante o trabalho, a automação reabre e avisa.
 4. **Rodada do Codex.** Ele procura erros na primeira versão, e o Claude corrige sozinho o que ele achar. Todo jogo passa por pelo menos uma. O pedido é o comentário `@codex review` no pull request, onde chega o aviso com o texto para copiar. Ele só funciona pela conta do Tales e gasta a franquia do Codex e a do Claude. Com a chave `CHAVE_PEDIR_CODEX` nos segredos, a automação faz esse pedido sozinha na primeira versão.
 5. O link da versão corrigida chega na issue, e o Tales joga.
 6. **Rodada do Tales, só se ele quiser.** Ele comenta na issue começando com a palavra `Feedback`, e o Claude responde com sugestões, sem mexer no jogo. Para aprovar, o Tales comenta o que fazer e marca `@claude`. Chega uma versão nova.
@@ -57,7 +57,7 @@ Jogo curto não tem protótipo. A rodada do Codex só começa com o jogo complet
 
 O Codex só revisa pull requests. Em issue, `@codex` não começa nada.
 
-Antes de pedir e de produzir, ler o [modelos/README.md](modelos/README.md) e ler e seguir os arquivos que ele indica para o jogo.
+Antes de pedir e de produzir, ler o [biblioteca/README.md](biblioteca/README.md) e ler e seguir os arquivos que ele indica para o jogo.
 
 Cada jogo tem uma única issue, que é o histórico dele. Ajustes, resultados e aprovações entram como comentários nessa mesma issue.
 

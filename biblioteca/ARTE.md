@@ -7,11 +7,12 @@ Jogo que já existia antes deste guia não precisa ser refeito. Num ajuste, mude
 ## 1. Criar a arte
 
 1. **Personagem original.** Silhueta, cores e nome próprios. Não pedir "parecido com" personagem conhecido.
-2. **Imagem na posição do jogo.** Celular em pé pede imagem em pé, com o personagem no tamanho em que vai aparecer.
-3. **Uma pose principal.** Tudo o que se mexe sai dela: mesmo ângulo, mesma luz, mesma escala.
-4. **Peças prontas para encaixar.** Cada parte em um arquivo separado, com fundo transparente e uma sobra pintada onde uma cobre a outra.
-5. **Teste de montagem.** As peças juntas e paradas reproduzem a imagem aprovada. Se não reproduzirem, refazer as peças antes de programar.
-6. **Pose própria para o que a principal não alcança**, como rolar ou virar de costas. Sem a pose, o movimento sai do pedido, com o ok do Tales.
+2. **Movimentos primeiro.** Antes de desenhar, listar o que o personagem vai fazer no jogo. A lista decide quais partes ficam soltas: se ele não anda, não precisa de pernas separadas.
+3. **Imagem na posição do jogo.** Celular em pé pede imagem em pé, com o personagem no tamanho em que vai aparecer.
+4. **Uma pose principal.** Tudo o que se mexe sai dela: mesmo ângulo, mesma luz, mesma escala.
+5. **Peças tiradas da pose principal.** Recortar ou editar a própria imagem, e pintar só o que estava escondido. Não gerar cada peça do zero, porque o ângulo e a proporção mudam. Cada parte fica em um arquivo separado, com fundo transparente e uma sobra pintada onde uma cobre a outra.
+6. **Teste de montagem, sem esperar o Tales.** Quem cria as peças junta todas, paradas, e compara com a pose principal antes de entregar. Quem programa confere de novo. Se baterem, o trabalho segue sozinho. Se não baterem, corrigir as peças e testar outra vez. Só chamar o Tales se não der para corrigir, já com o motivo e as opções.
+7. **Pose própria para o que a principal não alcança**, como rolar ou virar de costas. Sem a pose, o movimento sai do pedido, com o ok do Tales.
 
 ## 2. Usar a arte
 
