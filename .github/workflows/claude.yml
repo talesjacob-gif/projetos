@@ -4,6 +4,8 @@ name: Claude
 # cópia separada. Depois esta automação abre o pull request e chama a do Godot
 # (gerar-jogo-godot.yml), que comenta o link na mesma issue.
 # Outro @claude na issue ajusta o mesmo pull request.
+# O Claude salva cada etapa pronta. Se a rodada parar no meio, o próximo @claude continua
+# do que ficou salvo. Toda rodada que termina sem entregar avisa na issue.
 # Usa a assinatura do Claude (segredo CLAUDE_CODE_OAUTH_TOKEN). Sem API.
 on:
   issue_comment:
@@ -61,11 +63,26 @@ jobs:
             | jq -rs --arg i "$ISSUE" --arg r "$REPO" '
               [.[] | select(.head.repo.full_name == $r and (.head.ref | startswith("claude/"))
                 and ((.body // "") | test("^Closes #" + $i + "\\b")))][0]
-              | "ramo=\(.head.ref // "")", "numero=\(.number // "")"' >> "$GITHUB_OUTPUT"
+              | "ramo=\(.head.ref // "")", "numero=\(.number // "")"' > "$RUNNER_TEMP/aberto.txt"
+          cat "$RUNNER_TEMP/aberto.txt" >> "$GITHUB_OUTPUT"
+
+          # Se a última rodada parou antes de entregar, continua da cópia que ela salvou:
+          # a mais nova desta issue, sem pull request e com algo que ainda não foi entregue.
+          ramo=$(sed -n 's/^ramo=//p' "$RUNNER_TEMP/aberto.txt")
+          base=${ramo:-$PADRAO}
+          salvo=$(gh api --paginate "repos/$REPO/git/matching-refs/heads/claude/issue-$ISSUE-" \
+            --jq '.[].ref | sub("^refs/heads/"; "")' | sort | tail -n 1)
+          if [ -n "$salvo" ] && [ "$salvo" != "$ramo" ]; then
+            pedidos=$(gh api "repos/$REPO/pulls?state=all&head=$DONO:$salvo" --jq length)
+            novos=$(gh api "repos/$REPO/compare/$base...$salvo" --jq .ahead_by)
+            if [ "$pedidos" = 0 ] && [ "$novos" -gt 0 ]; then base=$salvo; fi
+          fi
+          echo "Partindo de $base"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
         with:
-          ref: ${{ steps.inicio.outputs.ramo || github.event.repository.default_branch }}
+          ref: ${{ steps.inicio.outputs.base }}
           fetch-depth: 0
 
       - name: Guardar o Godot para as próximas vezes
@@ -97,19 +114,23 @@ jobs:
 
       - name: Claude produz
         id: claude
+        # Para antes do limite da rodada, para dar tempo de avisar na issue.
+        timeout-minutes: 160
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          base_branch: ${{ steps.inicio.outputs.ramo || github.event.repository.default_branch }}
+          # Permissão da própria automação, que vale a rodada toda. A do aplicativo do
+          # Claude vence em 1 hora e fez perder a primeira noite do Faroleiro.
+          github_token: ${{ github.token }}
+          base_branch: ${{ steps.inicio.outputs.base }}
           # Comentários de outras pessoas não chegam ao Claude.
           include_comments_by_actor: "${{ github.repository_owner }},muse-estudio,claude[bot],github-actions[bot]"
           claude_args: |
             --model opus
             --allowedTools "Bash(godot:*)"
-            --append-system-prompt "Leia AGENTS.md e modelos/README.md e siga os arquivos que ele indica para o jogo, inclusive os de jogo feito no Godot. Faça só o que a issue e o comentário que chamou você pedem, na ordem de trabalho escrita na issue. Mude apenas a pasta do jogo, jogos/Categoria/Nome, com o nome que está no título da issue. Nunca mude a pasta .github. Faça o jogo no Godot 4.8, com GDScript, e ponha o projeto na subpasta godot, com um .gitignore para a pasta .godot. Use o renderizador gl_compatibility, também no celular. Crie o export_presets.cfg com uma exportação de nome Web para ../index.html, sem threads, com PWA ligado e ícones de 144, 180 e 512. Tudo tem que funcionar com o dedo no Safari do iPhone. O comando godot já está instalado: importe, exporte e teste antes de terminar, mas não guarde os arquivos index gerados. Não abra pull request, não faça merge e nunca comente APROVADO API: a automação gera o jogo, abre o pull request e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
+            --append-system-prompt "Leia AGENTS.md e modelos/README.md e siga os arquivos que ele indica para o jogo, inclusive os de jogo feito no Godot. Faça só o que a issue e o comentário que chamou você pedem, na ordem de trabalho escrita na issue. Mude apenas a pasta do jogo, jogos/Categoria/Nome, com o nome que está no título da issue. Nunca mude a pasta .github. Faça o jogo no Godot 4.8, com GDScript, e ponha o projeto na subpasta godot, com um .gitignore para a pasta .godot. Use o renderizador gl_compatibility, também no celular. Crie o export_presets.cfg com uma exportação de nome Web para ../index.html, sem threads, com PWA ligado e ícones de 144, 180 e 512. Tudo tem que funcionar com o dedo no Safari do iPhone. O comando godot já está instalado: importe, exporte e teste antes de terminar, mas não guarde os arquivos index gerados. Salve o trabalho no GitHub (add, commit e push) assim que o projeto abrir sem erro e de novo ao fim de cada etapa, sem esperar o final, e confira se cada push deu certo. Se já houver trabalho desta issue na pasta do jogo, continue dele em vez de recomeçar. Não abra pull request, não faça merge e nunca comente APROVADO API: a automação gera o jogo, abre o pull request e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
 
       - name: Entregar o pull request e chamar o Godot
-        if: steps.claude.outputs.branch_name != ''
         env:
           GH_TOKEN: ${{ github.token }}
           NOVO: ${{ steps.claude.outputs.branch_name }}
@@ -117,11 +138,17 @@ jobs:
           NUMERO: ${{ steps.inicio.outputs.numero }}
         run: |
           set -euo pipefail
+          sem_entrega() {
+            gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+              -f body="@$DONO ⚠️ **A rodada terminou sem entregar jogo novo.** Nenhum arquivo mudou no GitHub. Se você só fez uma pergunta, a resposta está no comentário do Claude. Se pediu um jogo ou ajuste, algo falhou. Detalhes: $REGISTRO"
+            exit 0
+          }
+          [ -n "$NOVO" ] || sem_entrega
           cd "$RUNNER_TEMP"
           git clone -q "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" entrega
           cd entrega
-          git rev-parse -q --verify "origin/$NOVO" >/dev/null || { echo "O Claude só respondeu, sem mudar arquivos."; exit 0; }
-          git diff --quiet "origin/${ABERTO:-$PADRAO}...origin/$NOVO" && { echo "Nada mudou."; exit 0; }
+          git rev-parse -q --verify "origin/$NOVO" >/dev/null || sem_entrega
+          git diff --quiet "origin/${ABERTO:-$PADRAO}...origin/$NOVO" && sem_entrega
           git checkout -q "$NOVO"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -147,9 +174,9 @@ jobs:
           fi
 
       - name: Avisar se deu erro
-        if: failure() && steps.inicio.outcome == 'success'
+        if: (failure() || cancelled()) && steps.inicio.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
-            -f body="@$DONO ❌ **O trabalho parou com erro.** Nada foi publicado. Pode ser o limite da assinatura ou a chave vencida. Detalhes: $REGISTRO"
+            -f body="@$DONO ❌ **O trabalho parou com erro.** Nada foi publicado. Pode ser o limite da assinatura, o tempo máximo ou a chave vencida. Se alguma etapa já estava salva, outro @claude continua dela. Detalhes: $REGISTRO"
