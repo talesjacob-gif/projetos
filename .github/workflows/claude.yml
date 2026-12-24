@@ -204,12 +204,34 @@ jobs:
           cp -r ~/godot/modelos ~/.local/share/godot/export_templates/"$(cat ~/godot/modelos/version.txt)"
           echo "$HOME/godot" >> "$GITHUB_PATH"
 
+      # Remova esta etapa e a opção path_to_claude_code_executable quando a Action
+      # já instalar uma versão compatível com o Opus 5.6 por padrão.
+      - name: Preparar Claude Code para o Opus 5.6
+        id: claude_code
+        shell: bash
+        env:
+          CLAUDE_CODE_VERSION: "2.1.354"
+        run: |
+          prefix="$RUNNER_TEMP/claude-code"
+          executavel="$prefix/bin/claude"
+
+          if timeout --kill-after=10s 2m npm install --global --prefix "$prefix" \
+               --no-audit --no-fund "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" &&
+             versao=$(timeout --kill-after=5s 15s "$executavel" --version) &&
+             [[ "$versao" == "$CLAUDE_CODE_VERSION (Claude Code)" ]]; then
+            printf 'Claude Code verificado: %s\n' "$versao"
+            printf 'executavel=%s\n' "$executavel" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Claude Code::Não foi possível confirmar a versão preferida. A Action usará sua versão padrão, que pode selecionar um Opus anterior."
+          fi
+
       - name: Claude produz
         id: claude
         # Para antes do limite da rodada, para dar tempo de avisar na issue.
         timeout-minutes: 160
         uses: anthropics/claude-code-action@v1
         with:
+          path_to_claude_code_executable: ${{ steps.claude_code.outputs.executavel }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Permissão da própria automação, que vale a rodada toda. A do aplicativo do
           # Claude vence em 1 hora e fez perder a primeira noite do Faroleiro.
