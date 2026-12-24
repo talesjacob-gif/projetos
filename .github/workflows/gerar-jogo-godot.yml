@@ -52,6 +52,18 @@ jobs:
           jq -e --arg r "$REPO" '.state=="open" and .head.repo.full_name==$r' "$RUNNER_TEMP/pr.json"
           jq -r '"ramo=\(.head.ref)", "sha=\(.head.sha)", "base=\(.base.sha)"' "$RUNNER_TEMP/pr.json" >> "$GITHUB_OUTPUT"
 
+      - name: Avisar se não deu para começar
+        if: failure() && steps.pr.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          [[ "$NUMERO" =~ ^[0-9]+$ ]]
+          pr="$RUNNER_TEMP/pr.json"
+          issue=$(jq -r '.body // ""' "$pr" | grep -oiE 'closes #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
+          motivo="Não consegui ler o pull request $NUMERO."
+          if [ "$(jq -r '.state // ""' "$pr" || true)" = closed ]; then motivo="O pull request $NUMERO está fechado."; fi
+          gh api "repos/$REPO/issues/${issue:-$NUMERO}/comments" --jq .html_url \
+            -f body="@$DONO ❌ **O link do jogo não foi gerado.** $motivo O que já estava salvo continua salvo. Detalhes: $REGISTRO"
+
       - uses: actions/checkout@v4
         with:
           ref: ${{ steps.pr.outputs.sha }}
