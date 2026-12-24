@@ -152,7 +152,15 @@ jobs:
                 echo
                 echo "Para jogar: $(cat "$RUNNER_TEMP/link.md")"
                 echo
-                echo "Se sim, comente \`/arte\`. Se não, comente começando com \`Feedback\`. Não faça o merge ainda: ele publicaria o protótipo."
+                # O arte.yml reconhece esta marca e o texto da caixinha. Mudou aqui? Mude lá e no arte.py.
+                echo "<!-- prototipo -->"
+                echo "**Gostou?** Toque na caixinha. Chegam três imagens para você escolher, e isso gasta o crédito da OpenAI."
+                echo
+                echo "- [ ] **Aprovar o protótipo e ver as três imagens**"
+                echo
+                echo "**Quer mudar algo?** Comente começando com a palavra **Feedback**. O Claude responde com sugestões, você aprova o que quiser e chega um protótipo novo."
+                echo
+                echo "Não faça o merge ainda: ele publicaria o protótipo."
               elif [ "$chamado" = sim ]; then
                 echo "@$DONO 🔎 **A primeira versão ficou pronta, e o Codex está procurando erros.** Espere: a versão corrigida chega aqui."
                 echo

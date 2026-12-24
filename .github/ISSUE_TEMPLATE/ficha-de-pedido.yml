@@ -13,7 +13,7 @@ body:
         **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
         **Para começar, só quando o Tales pedir, e nesta ordem, em comentários na issue:**
-        0. **Só em jogo Grande: comente `@claude` para fazer o protótipo.** Ele não tem arte. O Tales joga e só segue para o `/arte` se a ideia principal funcionar. Isso gasta a franquia do Claude.
+        0. **Só em jogo Grande: comente `@claude` para fazer o protótipo.** Ele não tem arte, e gasta a franquia do Claude. O Tales joga e toca em aprovar no aviso: as três imagens chegam sozinhas, sem comentar `/arte`. Se quiser mudar algo antes, comenta começando com `Feedback`.
         1. **Comente `/arte`.** Chegam três imagens de como o jogo pode parecer. Isso gasta o crédito da API da OpenAI.
         2. **O Tales toca na caixinha da imagem que quer.** O Claude começa o jogo na hora, seguindo a imagem, e isso gasta a franquia da assinatura. Não precisa marcar ninguém.
         3. **O Codex procura erros na primeira versão, e o Claude corrige.** Se a issue avisar que falta o pedido, o próprio Tales comenta `@codex review` no pull request. Isso gasta a franquia dos dois.

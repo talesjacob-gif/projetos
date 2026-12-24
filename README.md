@@ -50,8 +50,8 @@ Como a produção acontece:
 **Jogo grande tem três paradas:**
 
 1. O Tales aprova os pilares antes de o pedido ser aberto.
-2. O `@claude` faz só um protótipo, com formas simples e sem arte. O Tales joga e diz se a ideia principal funciona.
-3. O Tales pede o `/arte` e toca em uma imagem. Isso aprova o protótipo, e o Claude completa o jogo em cima dele.
+2. O `@claude` faz só um protótipo, com formas simples e sem arte. O Tales joga. Se a ideia principal funcionar, ele toca em aprovar no próprio aviso, e chegam as três imagens. Se quiser mudar algo, comenta começando com `Feedback`, e isso se repete até ele aprovar.
+3. O Tales toca em uma das imagens, e o Claude completa o jogo em cima do protótipo.
 
 Jogo curto não tem protótipo. A rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
 

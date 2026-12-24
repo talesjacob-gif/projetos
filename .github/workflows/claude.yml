@@ -147,7 +147,7 @@ jobs:
               echo "O Tales escolheu a arte deste jogo, e isso é a ordem para produzir."
               echo "Produza o jogo que a issue abaixo pede, seguindo a imagem arte/referencia.jpg da pasta dele."
               echo "Se o jogo já existir, mantenha o que funciona e leve o visual para essa imagem."
-              echo "Se a pasta do jogo tiver o arquivo PROTOTIPO.md, a escolha da imagem aprovou o protótipo: complete o jogo em cima dele e apague esse arquivo."
+              echo "Se a pasta do jogo tiver o arquivo PROTOTIPO.md, o Tales já aprovou o protótipo: complete o jogo em cima dele e apague esse arquivo."
               echo "Se a issue disser que o tamanho é Grande e ainda não houver protótipo nem jogo na pasta, faça só o protótipo e pare."
             fi
             echo
