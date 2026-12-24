@@ -18,6 +18,13 @@ uniform float usar_olhos = 1.0;
 uniform float matiz = 0.0;
 uniform float raiva = 0.0;
 
+// no fragment o COLOR ja vem multiplicado pela textura; guardamos a cor do vertice (transparencia)
+varying vec4 cor_vertice;
+
+void vertex() {
+	cor_vertice = COLOR;
+}
+
 vec3 girar_matiz(vec3 c, float a) {
 	vec3 k = vec3(0.57735);
 	float co = cos(a);
@@ -54,5 +61,5 @@ void fragment() {
 	float l = dot(cor, vec3(0.3, 0.59, 0.11));
 	vec3 verm = vec3(0.98, 0.32, 0.17) * (0.30 + 1.05 * l);
 	cor = mix(cor, verm, raiva * pele);
-	COLOR = vec4(cor, base.a) * COLOR;
+	COLOR = vec4(cor, base.a) * cor_vertice;
 }

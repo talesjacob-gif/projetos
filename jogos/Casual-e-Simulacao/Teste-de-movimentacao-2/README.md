@@ -2,10 +2,37 @@
 
 Pedido: [issue #86](https://github.com/talesjacob-gif/projetos/issues/86). Categoria Casual e Simulação, por decisão do Tales em 24/12/2026.
 
-Ainda não tem jogo. O teste de montagem das peças não passou: cabeça, olhos e cauda encaixam, mas o corpo e as patinhas não reproduzem a pose principal. Ver `arte/teste-de-montagem.png` (esquerda: pose aprovada; direita: as peças juntas e paradas).
+Link para jogar: chega na issue quando a automação publicar o pull request.
 
-A pasta `arte/` guarda o pacote aprovado pelo Tales, com nomes legíveis:
+Um camaleão numa casinha verde clarinha. Só personagem, movimentação e reações. Não é jogo: não tem fase, ponto nem menu.
 
-- `pose-principal.png` e `pose-raiva.png`;
-- `pecas/`: as 10 peças separadas, com fundo transparente;
-- `poses-de-reacao/`: caindo assustado, amassado no chão, rolando de lado e rindo de olhos fechados (imagem inteira, com a casinha ao fundo).
+## Como mexer com ele
+
+- **Tocar nele:** ele amassa, estica e ri.
+- **Segurar o dedo nele:** fica bravo, incha e fica vermelho. Ao soltar, ele murcha balançando e volta à cor dele.
+- **Cutucar 5 vezes seguidas:** fica bravo sozinho e depois murcha.
+- **Arrastar e soltar:** ele é levantado, cai assustado e amassa no chão como gelatina. Solto de lado com força, ele rola.
+- **Inclinar o celular:** ele pende e escorrega para o lado mais baixo. Inclinado demais, ele tomba e rola. Quando o celular volta a ficar reto, ele se levanta.
+- **Sacudir o celular:** ele pula e cai.
+- **Tocar fora dele:** troca de cor.
+- **Mosquinha:** voa pela casinha. Quando chega perto, ele pega com a língua. Tocar na mosquinha faz ele tentar pegar na hora.
+- Os olhos seguem o dedo e, de vez em quando, giram cada um para um lado.
+
+No computador: setas para os lados imitam a inclinação e a barra de espaço imita a sacudida.
+
+## Como foi feito (caminho B, aprovado pelo Tales)
+
+- A pose principal aprovada foi recortada e presa numa malha com ossos (cabeça, peito, quadril, cauda e chão). A pintura dobra nas juntas: ele respira, balança o peso, mexe a cabeça e a cauda, e os pés ficam no chão.
+- As íris foram tiradas da própria pose. Elas se mexem por baixo das pálpebras, e a pele de cima desce para piscar.
+- A pose de raiva e as 4 poses de reação entram inteiras, recortadas do fundo, para inflar, cair, amassar, rolar e rir.
+- A casinha é o próprio fundo das poses, com o personagem e a sombra tirados. A sombra também é da pose principal e acompanha o personagem.
+- A língua é a peça aprovada, esticada da boca até a mosquinha.
+- O pacote não tem mosquinha. Ela é um pontinho desenhado no Godot (corpo escuro e asas claras).
+
+## Arquivos
+
+- `arte/`: pacote aprovado pelo Tales, com nomes legíveis; `teste-de-montagem-recorte.jpg` (o recorte montado ao lado da pose aprovada); `comparacao-captura-parado.jpg` (captura do jogo parado ao lado da pose aprovada); `quadros-*.jpg` (sequências de quadros do toque, da raiva, da queda e da língua).
+- `ferramentas/`: scripts que tiram as peças do pacote de arte.
+- `godot/`: o projeto (Godot 4.8, renderizador Compatibilidade).
+
+Testes automáticos: `godot --path godot -- --roteiro=parado`, `--roteiro=tudo` ou `--roteiro=lingua`. Eles salvam as capturas na pasta de dados do usuário.

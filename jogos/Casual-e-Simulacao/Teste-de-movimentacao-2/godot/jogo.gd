@@ -4,7 +4,7 @@ extends Node2D
 ## Inclinar o celular: escorrega e rola. Sacudir: pula. Tocar fora dele: troca de cor.
 
 const TAM_ARTE := Vector2(1152, 2048)
-const MARGEM_PAREDE := 250.0
+const MARGEM_PAREDE := 330.0
 
 var mundo := Node2D.new()
 var personagem := Personagem.new()
@@ -201,6 +201,16 @@ func _rodar_roteiro(dt: float) -> void:
 			if passou.call(1.3):
 				_captura("parado")
 				get_tree().quit()
+		"lingua":
+			if passou.call(1.0):
+				mosca.position = personagem._boca_mundo() + Vector2(-260, -230)
+				mosca.alvo = mosca.position
+				mosca.espera_lingua = 0.0
+			for i in 12:
+				if passou.call(1.0 + i * 0.035):
+					_captura("lingua_%02d" % i)
+			if passou.call(2.0):
+				get_tree().quit()
 		"tudo":
 			for i in 12:
 				if passou.call(0.5 + i * 0.25):
@@ -233,6 +243,7 @@ func _rodar_roteiro(dt: float) -> void:
 			for i in 10:
 				if passou.call(10.55 + i * 0.08):
 					_captura("queda_%02d" % i)
+					print("queda ", personagem.estado, " ", personagem.pos, " ", personagem.vel, " dedo ", dedo)
 			if passou.call(13.0):
 				personagem.inclinacao = 0.0
 			if passou.call(14.0):

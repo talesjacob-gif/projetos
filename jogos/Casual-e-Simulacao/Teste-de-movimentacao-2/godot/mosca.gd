@@ -26,7 +26,7 @@ func _novo_alvo() -> void:
 	alvo = Vector2(randf_range(area.position.x, area.end.x), randf_range(area.position.y, area.end.y))
 	# de vez em quando passa perto da boca dele
 	if personagem != null and randf() < 0.45:
-		alvo = personagem._boca_mundo() + Vector2(randf_range(-320, 320), randf_range(-380, -120))
+		alvo = personagem._boca_mundo() + Vector2(randf_range(-420, -140), randf_range(-260, 60))
 
 
 func _process(dt: float) -> void:

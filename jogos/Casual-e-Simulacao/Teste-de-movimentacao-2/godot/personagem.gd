@@ -8,8 +8,9 @@ signal comeu_mosca
 enum Estado { EM_PE, SEGURO, NO_AR, AMASSADO, ROLANDO, BRAVO }
 
 const CHAO_Y := 1445.0
+const TETO_Y := 900.0        # mais alto que os pes podem subir: a cabeca fica dentro da casinha
 const GRAVIDADE := 4200.0
-const BOCA := Vector2(532, 1128)        # ponta da boca, na pose principal
+const BOCA := Vector2(430, 1146)        # canto da frente da boca, na pose principal
 const ALCANCE_LINGUA := 560.0
 const TEMPO_SEGURAR := 0.38             # segurar o dedo parado deixa ele bravo
 const ARRASTE_MINIMO := 24.0
@@ -145,7 +146,7 @@ func preparar(mundo_no: Node2D, sombra_no: Sprite2D) -> void:
 
 	lingua.texture = load("res://arte/lingua.png")
 	lingua.texture_mode = Line2D.LINE_TEXTURE_STRETCH
-	lingua.width = 30.0
+	lingua.width = 40.0
 	var curva := Curve.new()
 	curva.add_point(Vector2(0.0, 0.7))
 	curva.add_point(Vector2(0.85, 0.95))
@@ -188,7 +189,7 @@ func dedo_desceu(p: Vector2) -> void:
 	olhar_ponto = p
 	if dedo_nele:
 		# resposta na hora: ele amassa um pouco ja no toque
-		amassa.empurrar(3.0)
+		amassa.empurrar(1.5)
 		cabeca.empurrar(0.25)
 		if estado == Estado.NO_AR:
 			_segurar()
@@ -208,8 +209,8 @@ func dedo_subiu(p: Vector2) -> void:
 	olhar_troca = 0.6
 	if estado == Estado.SEGURO:
 		estado = Estado.NO_AR
-		vel = dedo_vel.limit_length(2600.0)
-		vel.y = minf(vel.y, 900.0)
+		vel = dedo_vel.limit_length(2200.0)
+		vel.y = clampf(vel.y, -1500.0, 900.0)
 	elif estado == Estado.BRAVO and bravo_sozinho <= 0.0:
 		_murchar()
 	elif dedo_nele and dedo_t < TEMPO_SEGURAR and estado == Estado.EM_PE:
@@ -218,7 +219,7 @@ func dedo_subiu(p: Vector2) -> void:
 
 
 func _cutucar() -> void:
-	amassa.empurrar(9.0)
+	amassa.empurrar(5.5)
 	cabeca.empurrar(1.2)
 	cauda.empurrar(1.4)
 	rindo_t = 1.05
@@ -267,13 +268,13 @@ func trocar_cor() -> void:
 func sacudir() -> void:
 	if estado in [Estado.EM_PE, Estado.ROLANDO, Estado.AMASSADO]:
 		estado = Estado.NO_AR
-		vel = Vector2(randf_range(-350, 350), -1750)
+		vel = Vector2(randf_range(-350, 350), -1500)
 		rindo_t = 0.0
 		amassa.empurrar(-6.0)
 
 
 func tentar_pegar(m: Node2D) -> bool:
-	if estado != Estado.EM_PE or lingua_t >= 0.0 or alfa["malha"] < 0.95 or inflar.valor > 0.1:
+	if estado != Estado.EM_PE or lingua_t >= 0.0 or inflar.valor > 0.1:
 		return false
 	var boca := _boca_mundo()
 	if boca.distance_to(m.position) > ALCANCE_LINGUA:
@@ -330,7 +331,7 @@ func _mover(dt: float) -> void:
 					_murchar()
 		Estado.SEGURO:
 			var alvo := dedo_pos + agarre
-			alvo.y = minf(alvo.y, CHAO_Y)
+			alvo.y = clampf(alvo.y, TETO_Y, CHAO_Y)
 			var antes := pos
 			pos = pos.lerp(alvo, 1.0 - exp(-18.0 * dt))
 			vel = (pos - antes) / maxf(dt, 0.001)
@@ -341,6 +342,11 @@ func _mover(dt: float) -> void:
 			vel.x += inclinacao * 900.0 * dt
 			pos += vel * dt
 			_paredes(0.5)
+			if pos.y < TETO_Y:
+				pos.y = TETO_Y
+				if vel.y < 0.0:
+					vel.y = -vel.y * 0.3
+					amassa.empurrar(4.0)
 			alvo_incl = clampf(vel.x * 0.00025, -0.4, 0.4)
 			amassa.alvo = -clampf(absf(vel.y) * 0.00006, 0.0, 0.15)
 			if pos.y >= CHAO_Y and vel.y > 0.0:
@@ -440,7 +446,7 @@ func _visual(dt: float) -> void:
 	cauda.alvo = -vel.x * 0.00025 - inclina.valor * 0.7
 	cauda.passo(dt)
 	inflar.passo(dt)
-	raiva = move_toward(raiva, raiva_alvo, dt * (1.4 if raiva_alvo > raiva else 0.8))
+	raiva = move_toward(raiva, raiva_alvo, dt * (2.6 if raiva_alvo > raiva else 0.9))
 
 	# qual imagem aparece
 	var alvo := "malha"
@@ -460,7 +466,7 @@ func _visual(dt: float) -> void:
 		alvo = "malha"
 	visivel = alvo
 	for nome in alfa.keys():
-		var a: float = move_toward(alfa[nome], 1.0 if nome == alvo else 0.0, dt * 9.0)
+		var a: float = move_toward(alfa[nome], 1.0 if nome == alvo else 0.0, dt * 13.0)
 		alfa[nome] = a
 		if nome == "malha":
 			malha.modulate.a = a
@@ -506,8 +512,8 @@ func _ossos() -> void:
 	var inf := inflar.valor
 	var olhar_x: float = (olho["esq"].x + 28.0) / 30.0
 	malha.corpo_desloc = Vector2(3.0 * sin(t * 0.45) + 1.2 * sin(t * 1.13), -2.5 * resp - inf * 6.0)
-	malha.corpo_escala = Vector2(1.0 + inf * 0.08, 1.0 + inf * 0.035)
-	malha.escala[Malha.PEITO] = Vector2(1.0 + 0.012 * resp + inf * 0.14, 1.0 + 0.024 * resp + inf * 0.1)
+	malha.corpo_escala = Vector2(1.0 + inf * 0.12, 1.0 + inf * 0.05)
+	malha.escala[Malha.PEITO] = Vector2(1.0 + 0.012 * resp + inf * 0.2, 1.0 + 0.024 * resp + inf * 0.12)
 	malha.escala[Malha.QUADRIL] = Vector2(1.0 + 0.010 * resp2 + inf * 0.12, 1.0 + 0.018 * resp2 + inf * 0.08)
 	var boca_aberta := 0.0
 	if lingua_t >= 0.0:
