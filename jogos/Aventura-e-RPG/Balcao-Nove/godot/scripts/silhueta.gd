@@ -145,10 +145,11 @@ func _desenhar_cabeca(c: Vector2, r: float) -> void:
 			_elipse(c + Vector2(0, -r * 0.1), Vector2(r * 1.25, r * 1.25), w)
 			draw_rect(Rect2(c.x - r * 1.2, c.y, r * 2.4, r * 1.5), w)
 		"menina":
-			draw_circle(c + Vector2(-r * 1.15, -r * 0.2), r * 0.42, w)
-			draw_circle(c + Vector2(r * 1.15, -r * 0.2), r * 0.42, w)
-			draw_line(c + Vector2(-r * 0.8, -r * 0.4), c + Vector2(-r * 1.1, -r * 0.2), w, 6.0)
-			draw_line(c + Vector2(r * 0.8, -r * 0.4), c + Vector2(r * 1.1, -r * 0.2), w, 6.0)
+			# maria-chiquinhas caindo dos lados
+			_elipse(c + Vector2(-r * 1.08, r * 0.15), Vector2(r * 0.3, r * 0.55), w)
+			_elipse(c + Vector2(r * 1.08, r * 0.15), Vector2(r * 0.3, r * 0.55), w)
+			draw_line(c + Vector2(-r * 0.75, -r * 0.45), c + Vector2(-r * 1.05, -r * 0.25), w, 7.0)
+			draw_line(c + Vector2(r * 0.75, -r * 0.45), c + Vector2(r * 1.05, -r * 0.25), w, 7.0)
 
 
 func _desenhar_bracos(x: float, ombro: float, larg: float, cab: Vector2, r: float, g: float) -> void:

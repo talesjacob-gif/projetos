@@ -86,7 +86,7 @@ void fragment() {
 
 const SHADER_RETANGULO := """
 shader_type canvas_item;
-uniform float borda = 0.12;
+uniform float borda = 0.3;
 void fragment() {
 	vec2 d = min(UV, 1.0 - UV);
 	float e = smoothstep(0.0, borda, d.x) * smoothstep(0.0, borda, d.y);
@@ -178,7 +178,7 @@ func _ready() -> void:
 	_brilhos.draw.connect(_desenhar_brilhos)
 	add_child(_brilhos)
 
-	for r in [Rect2(0, 0, 250, 640), Rect2(1150, -20, 400, 580), Rect2(220, -20, 380, 580), Rect2(560, -20, 620, 660), Rect2(-40, 540, 1620, 340)]:
+	for r in [Rect2(-120, -60, 420, 720), Rect2(1110, -80, 520, 700), Rect2(180, -80, 460, 700), Rect2(520, -80, 700, 760), Rect2(-120, 500, 1780, 460)]:
 		var c := ColorRect.new()
 		c.position = r.position
 		c.size = r.size
