@@ -193,8 +193,8 @@ def ramo_do_jogo(numero, principal):
     """O mesmo ponto de partida que o claude.yml usa: o pull request aberto ou a última cópia salva."""
     abertos = gh("GET", "pulls?state=open&per_page=100")
     for pr in abertos:
-        if ((pr["head"].get("repo") or {}).get("full_name") == REPO and pr["head"]["ref"].startswith("claude/")
-                and re.match(rf"Closes #{numero}\b", pr["body"] or "")):
+        if ((pr["head"].get("repo") or {}).get("full_name") == REPO
+                and re.search(rf"\bcloses #{numero}\b", pr["body"] or "", re.I)):
             return pr["head"]["ref"]
     ramos = sorted(r["ref"].removeprefix("refs/heads/") for r in gh("GET", f"git/matching-refs/heads/claude/issue-{numero}-"))
     if ramos:

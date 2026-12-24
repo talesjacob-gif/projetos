@@ -7,7 +7,7 @@ run-name: ${{ github.event.issue.title || format('Jogo da issue {0}', inputs.iss
 # Também começa sozinha quando o Codex acha erros numa revisão que o Tales pediu (revisao.yml).
 # Escolher uma imagem (arte.yml) só guarda a imagem: não começa nada.
 # Comentário que começa com "Feedback" chama só para sugerir (feedback.yml): nada muda no jogo.
-# Outro @claude na issue ajusta o mesmo pull request.
+# Outro @claude na issue ajusta o mesmo pull request, seja ele do Claude ou do Codex.
 # O Claude salva cada etapa pronta. Se a rodada parar no meio, o próximo @claude continua
 # do que ficou salvo. Toda rodada que termina sem entregar avisa na issue. Se parou sem jogo, o
 # aviso traz o motivo e as opções, copiados da parte Para continuar da resposta do Claude.
@@ -80,24 +80,26 @@ jobs:
               -f body="@$DONO ❌ **O Claude ainda não pode trabalhar aqui.** Falta guardar a chave da assinatura nos segredos do repositório, com o nome \`CLAUDE_CODE_OAUTH_TOKEN\`."
             exit 1
           fi
-          # Ajuste continua do pull request que já está aberto para esta issue.
+          # Ajuste continua do pull request que já está aberto para esta issue, seja de quem for.
           gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[] | @json' \
             | jq -rs --arg i "$ISSUE" --arg r "$REPO" '
-              [.[] | select(.head.repo.full_name == $r and (.head.ref | startswith("claude/"))
-                and ((.body // "") | test("^Closes #" + $i + "\\b")))][0]
+              [.[] | select(.head.repo.full_name == $r
+                and ((.body // "") | test("\\bcloses #" + $i + "\\b"; "i")))][0]
               | "ramo=\(.head.ref // "")", "numero=\(.number // "")"' > "$RUNNER_TEMP/aberto.txt"
           cat "$RUNNER_TEMP/aberto.txt" >> "$GITHUB_OUTPUT"
 
           # Se a última rodada parou antes de entregar, continua da cópia que ela salvou:
           # a mais nova desta issue, sem pull request e com algo que ainda não foi entregue.
+          # Com pull request aberto, só serve a cópia que já contém tudo o que está nele. Senão, a
+          # cópia que só guarda a imagem escolhida tomaria o lugar do jogo que o Codex fez.
           ramo=$(sed -n 's/^ramo=//p' "$RUNNER_TEMP/aberto.txt")
           base=${ramo:-$PADRAO}
           salvo=$(gh api --paginate "repos/$REPO/git/matching-refs/heads/claude/issue-$ISSUE-" \
             --jq '.[].ref | sub("^refs/heads/"; "")' | sort | tail -n 1)
           if [ -n "$salvo" ] && [ "$salvo" != "$ramo" ]; then
             pedidos=$(gh api "repos/$REPO/pulls?state=all&head=$DONO:$salvo" --jq length)
-            novos=$(gh api "repos/$REPO/compare/$base...$salvo" --jq .ahead_by)
-            if [ "$pedidos" = 0 ] && [ "$novos" -gt 0 ]; then base=$salvo; fi
+            read -r novos faltam < <(gh api "repos/$REPO/compare/$base...$salvo" --jq '"\(.ahead_by) \(.behind_by)"')
+            if [ "$pedidos" = 0 ] && [ "$novos" -gt 0 ] && { [ -z "$ramo" ] || [ "$faltam" = 0 ]; }; then base=$salvo; fi
           fi
           echo "Partindo de $base"
           echo "base=$base" >> "$GITHUB_OUTPUT"

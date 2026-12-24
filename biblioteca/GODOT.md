@@ -76,7 +76,7 @@ Os pilares aprovados ficam na issue do jogo, e as paradas do jogo grande seguem 
 
 A imagem vale só para aquele jogo. Sem imagem escolhida, seguir o que a issue descreve.
 
-Quem produzir de outro jeito, como o Codex ou uma conversa com o Claude, abre o próprio pull request com `Closes #número`. O Godot roda e o link chega do mesmo jeito.
+Quem produzir de outro jeito, como o Codex ou uma conversa com o Claude, abre o próprio pull request com `Closes #número`. O Godot roda e o link chega do mesmo jeito. Quando o Tales pedir ajuste marcando `@claude`, o Claude continua nesse mesmo pull request.
 
 ## 7. Antes de entregar
 
