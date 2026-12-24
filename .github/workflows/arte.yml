@@ -1,0 +1,43 @@
+name: Arte
+
+# Quando o Tales ou um colaborador escreve /arte numa issue de jogo, a IA de imagem da OpenAI
+# mostra na mesma issue como o jogo pode parecer. Usa o crédito da API (segredo OPENAI_API_KEY).
+#   /arte                gera três propostas
+#   /arte texto          gera três propostas seguindo o texto
+#   /arte 2 texto        refaz a imagem 2 com a mudança pedida (uma imagem)
+#   /arte 2              escolhe a imagem 2, sem gastar nada
+# A escolhida vai para a pasta do jogo, em arte/referencia.jpg, e o Claude segue essa imagem.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: read
+  actions: read
+
+jobs:
+  arte:
+    # O repositório é público: comentário de estranho não gasta o crédito.
+    if: >-
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      !github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/arte') &&
+      !contains(github.event.comment.body, '@claude')
+    concurrency:
+      group: arte-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Gerar ou escolher a arte
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          REGISTRO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 .github/scripts/arte.py

@@ -13,6 +13,8 @@ Vale para todo jogo do Estúdio feito no Godot, para que qualquer IA trabalhe do
 ```
 jogos/Categoria/Nome-do-Jogo/
   README.md      link para jogar e link da issue
+  arte/
+    referencia.jpg   imagem que o Tales escolheu; não mudar nem apagar
   godot/         o projeto; é aqui que se trabalha
     project.godot
     export_presets.cfg
@@ -47,10 +49,13 @@ Em jogo pequeno, os arquivos ficam direto em `godot/`. Quando crescer, separar e
 
 ## 6. Como produzir
 
-1. O pedido começa quando alguém da equipe marca `@claude` na issue do jogo.
-2. O Claude trabalha em uma cópia separada e muda só a pasta do jogo.
-3. A automação passa o jogo pelo Godot, abre o pull request com `Closes #número` e comenta o link na issue.
-4. O Tales joga e faz o merge, que publica, ou pede ajuste na mesma issue.
+1. Alguém da equipe comenta `/arte` na issue do jogo, e o Tales escolhe uma das imagens. Ela fica em `arte/referencia.jpg`, na pasta do jogo.
+2. A produção começa quando alguém da equipe marca `@claude` na mesma issue.
+3. O Claude trabalha em uma cópia separada e muda só a pasta do jogo. Se houver imagem escolhida, abre antes de programar e segue o estilo, as cores, a luz e a composição dela.
+4. A automação passa o jogo pelo Godot, abre o pull request com `Closes #número` e comenta o link na issue.
+5. O Tales joga e faz o merge, que publica, ou pede ajuste na mesma issue.
+
+A imagem vale só para aquele jogo. Sem imagem escolhida, seguir o que a issue descreve.
 
 Quem produzir de outro jeito, como o Codex ou uma conversa com o Claude, abre o próprio pull request com `Closes #número`. O Godot roda e o link chega do mesmo jeito.
 
@@ -59,4 +64,5 @@ Quem produzir de outro jeito, como o Codex ou uma conversa com o Claude, abre o 
 - O projeto abre e exporta sem erro.
 - Uma partida foi do começo ao fim, com vitória e derrota.
 - Toque, arraste e reinício foram conferidos.
+- Uma captura do jogo foi comparada com `arte/referencia.jpg`, quando houver, e o que ficou longe foi dito ao Tales.
 - Dizer com clareza o que foi testado e o que não foi, principalmente no iPhone de verdade.

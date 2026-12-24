@@ -12,7 +12,10 @@ body:
 
         **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-        **Para começar, marque `@claude` na issue, quando o Tales pedir. O link para jogar chega na mesma issue.**
+        **Para começar, só quando o Tales pedir, e nesta ordem, em comentários na issue:**
+        1. **Comente `/arte`.** Chegam três imagens de como o jogo pode parecer. Isso gasta o crédito da API da OpenAI.
+        2. **O Tales escolhe uma**, por exemplo com `/arte 2`.
+        3. **Marque `@claude`.** Ele programa seguindo a imagem, e o link para jogar chega na mesma issue.
   - type: dropdown
     id: categoria
     attributes:
@@ -44,6 +47,14 @@ body:
       label: Objetivo do pedido
       description: O que você quer e para quê?
       placeholder: "Ex.: recriar o jogo Fagulha como um teste pequeno do Estúdio."
+    validations:
+      required: true
+  - type: textarea
+    id: visual
+    attributes:
+      label: Como o jogo deve parecer
+      description: Estilo, lugar, cores e clima. A IA de imagem usa este texto para criar as três propostas.
+      placeholder: "Ex.: 2D pintado, vila de pescadores à noite, chuva, cores frias com luzes quentes, clima de mistério."
     validations:
       required: true
   - type: textarea
