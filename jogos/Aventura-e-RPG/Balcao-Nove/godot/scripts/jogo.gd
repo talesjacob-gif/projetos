@@ -153,8 +153,6 @@ func _visita(i: int) -> void:
 		Som.tocar("errado", -3.0)
 		await _rodar(v["erros"].get(resultado, v["erro"]), v["quem"])
 		await _rodar(v["erro_fim"], v["quem"])
-	if resultado != "":
-		dados["removidos"].append(resultado)
 	await _rodar(v["saida"], v["quem"])
 	cenario.silhueta.sair()
 	cenario.silhueta_forca(0.0, 1.6)
@@ -164,6 +162,10 @@ func _visita(i: int) -> void:
 	if resultado != "":
 		linha_resultado = ("Entregue: " if acerto else "Levou: ") + String(H.OBJETOS[resultado]["nome"]).to_lower() + "."
 	dados["registros"].append({"hora": v["hora"], "linhas": [String(v["hora"]) + ". " + String(v["registro"]), linha_resultado]})
+	# Tudo da visita muda de uma vez, sem espera no meio, para que um
+	# salvamento ao sair do app nunca guarde só metade dela.
+	if resultado != "":
+		dados["removidos"].append(resultado)
 	dados["acertos"][i] = acerto
 	dados["entregues"][i] = resultado
 	dados["visita"] = i + 1

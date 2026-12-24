@@ -9,6 +9,9 @@ signal tocado(id: String)
 const TAMANHO := Vector2(1536, 864)
 const ALINHAMENTO_VERTICAL := 0.3  # em telas mais largas, corta mais embaixo
 const ALVO_MINIMO := 74.0  # área mínima de toque, em pixels da imagem
+# Linha da imagem que sempre fica na tela, mesmo nas telas mais largas, para
+# que a frente do balcão (onde abre a gaveta) nunca fique cortada.
+const FUNDO_SEMPRE_VISIVEL := 690.0
 
 const VIDRO := Rect2(625, 15, 480, 530)
 const LAMPADA := Vector2(262, 478)
@@ -24,7 +27,7 @@ const AREAS := {
 	"guardachuvas": Rect2(1172, 138, 130, 268), "relogio": Rect2(1316, 168, 126, 154), "redoma": Rect2(1452, 195, 80, 128),
 	"mascara": Rect2(1292, 348, 96, 50), "mapa": Rect2(1412, 334, 92, 68), "pote": Rect2(1198, 428, 60, 102),
 	"camera": Rect2(1298, 448, 94, 74), "vaso": Rect2(1430, 420, 106, 232), "trem": Rect2(0, 300, 168, 210),
-	"vidro": Rect2(625, 15, 480, 530), "gaveta": Rect2(440, 720, 700, 144),
+	"vidro": Rect2(625, 15, 480, 530), "gaveta": Rect2(440, 625, 700, 239),
 }
 
 const SHADER_SILHUETA := """
@@ -307,7 +310,11 @@ func _ajustar() -> void:
 	var tela := get_viewport_rect().size
 	_escala = maxf(tela.x / TAMANHO.x, tela.y / TAMANHO.y)
 	scale = Vector2(_escala, _escala)
-	position = Vector2((tela.x - TAMANHO.x * _escala) / 2.0, (tela.y - TAMANHO.y * _escala) * ALINHAMENTO_VERTICAL)
+	var y := (tela.y - TAMANHO.y * _escala) * ALINHAMENTO_VERTICAL
+	y = minf(y, tela.y - FUNDO_SEMPRE_VISIVEL * _escala)
+	position = Vector2((tela.x - TAMANHO.x * _escala) / 2.0, y)
+	if is_instance_valid(_brilhos):
+		_brilhos.queue_redraw()
 
 
 func para_imagem(p: Vector2) -> Vector2:
@@ -437,6 +444,10 @@ func _desenhar_brilhos() -> void:
 	var k := 0
 	for id in ids:
 		var c: Vector2 = AREAS[id].get_center()
+		if id == "gaveta":
+			# o brilho fica na parte da gaveta que aparece na tela
+			var fundo := para_imagem(get_viewport_rect().size).y
+			c.y = minf(c.y, (AREAS[id].position.y + minf(fundo, AREAS[id].end.y)) / 2.0)
 		var fase := _tempo * 2.0 + k * 1.3
 		var a := 0.35 + 0.35 * sin(fase)
 		var r := 7.0 + 2.0 * sin(fase)

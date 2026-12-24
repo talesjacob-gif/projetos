@@ -135,7 +135,10 @@ func _tocar(p: Vector2) -> void:
 
 
 func _tocar_area(id: String) -> void:
-	var r: Rect2 = jogo.cenario.retangulo_na_tela(id)
+	# toca no meio da parte que aparece na tela, como faria um dedo
+	var r: Rect2 = jogo.cenario.retangulo_na_tela(id).intersection(get_viewport().get_visible_rect())
+	if r.size.y < 40.0 or r.size.x < 40.0:
+		push_error("TESTE: %s está fora da tela (%s)" % [id, r])
 	await _tocar(r.get_center())
 
 
