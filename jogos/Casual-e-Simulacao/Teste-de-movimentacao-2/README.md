@@ -1,8 +1,16 @@
-# Camaleão interativo · v1
+# Pasqualin · Camaleão interativo
 
-[Issue #86 e links de teste](https://github.com/talesjacob-gif/projetos/issues/86) · [Jogar após a publicação](https://talesjacob-gif.github.io/projetos/jogos/Casual-e-Simulacao/Teste-de-movimentacao-2/) · [Demonstração com áudio](validacao/Camaleao.mp4)
+[Issue #86 e links de teste](https://github.com/talesjacob-gif/projetos/issues/86) · [Jogar a versão publicada](https://talesjacob-gif.github.io/projetos/jogos/Casual-e-Simulacao/Teste-de-movimentacao-2/) · [Reação da cauda com áudio](validacao/cauda.mp4)
 
-O camaleão mantém os pés no chão. Faça carinho na testa, toque três vezes para provocar um resmungo ou faça cócegas na barriga. Toque na espiral da cauda para chamar a atenção dele. Arraste o dedo no cenário para guiar o olhar e aguarde a mosquinha aparecer. O primeiro toque habilita o áudio.
+O camaleão mantém os pés no chão. Faça carinho na testa, toque três vezes para provocar um resmungo ou faça cócegas na barriga. Arraste o dedo no cenário para guiar o olhar e aguarde a mosquinha aparecer. O primeiro toque habilita o áudio.
+
+## Reação da cauda
+
+No primeiro toque, Pasqualin olha para a cauda e reclama. Se você insistir, ele franze a testa, incha e fica vermelho. A reação chega ao máximo com quatro toques seguidos, com até 1,25 segundo entre eles. Dê uma pausa para vê-lo voltar ao normal.
+
+A [pose de raiva aprovada](arte/pose-raiva.png) orienta as cores e a expressão. A espiral inteira gira ao redor do mesmo ponto. A flexão fica na base e as patas continuam apoiadas.
+
+[Sequência da reação e recuperação](validacao/cauda.jpg) · [Vídeo da primeira versão](validacao/Camaleao.mp4)
 
 ## Jogar e instalar
 
@@ -20,10 +28,16 @@ python3 -m http.server 3000 --bind 127.0.0.1
 
 Abra [a versão local](http://127.0.0.1:3000/index.html). O projeto usa a [arte aprovada](arte/referencia.png) da issue, com malha contínua, controles separados para olhos e pálpebras e uma malha própria para a língua. Os dez efeitos do ElevenLabs ficam em [godot/sfx](godot/sfx). O jogo funciona sem credenciais e sem acesso ao microfone.
 
+Para conferir a reação isolada, os quatro níveis, os toques rápidos, a recuperação e a interrupção por cócegas, execute este teste a partir da pasta do jogo após importar o projeto.
+
+```sh
+godot --headless --path godot --script ../validacao/teste_cauda.gd
+```
+
 ## Revisão visual
 
 [Pose aprovada e jogo](validacao/comparacao.jpg) · [Expressões](validacao/reacoes.jpg) · [Dedos e sombras](validacao/dedos.jpg) · [Captura da mosca](validacao/mosca.jpg)
 
-O vídeo foi renderizado com passo fixo a 60 quadros por segundo. A taxa real de quadros, o áudio e a instalação no Safari ainda precisam de validação em um iPhone.
+Os vídeos foram renderizados com passo fixo a 60 quadros por segundo. A taxa real de quadros, o áudio e a instalação no Safari ainda precisam de validação em um iPhone.
 
 [Licença do Godot e avisos de terceiros](https://godotengine.org/license/)

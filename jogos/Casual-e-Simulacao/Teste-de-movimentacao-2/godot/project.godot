@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="Camaleão"
+config/name="Pasqualin"
 config/icon="res://art/icone.png"
 run/main_scene="res://casa.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
