@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#bec897">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Camaleão</title>
+<style>
+body,html{margin:0;width:100%;height:100%;background:#687d53;overflow:hidden;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{display:grid;place-items:center}
+canvas{outline:none;touch-action:none;display:block}
+#wait{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at 36% 38%,#fff2bf,#c3d19b 52%,#8ba56f);font:600 15px system-ui;color:#3b562b}
+img{border-radius:50%;width:min(40vw,180px);box-shadow:0 0 0 5px #fff9dc99,0 15px 45px #59632a4a}
+progress{appearance:none;-webkit-appearance:none;width:136px;height:6px;margin-top:36px;border:0;border-radius:10px;overflow:hidden}
+progress::-webkit-progress-bar{background:#51662630}
+progress::-webkit-progress-value{background:#627b2a;border-radius:10px}
+#meter{position:fixed;top:calc(8px + env(safe-area-inset-top));left:16px;color:white;background:#193325bb;padding:7px 12px;border-radius:16px;font:13px monospace;pointer-events:none}
+#meter:empty{display:none}
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+<link rel="manifest" href="index.manifest.json">
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="Camaleão interativo"></canvas>
+<div id="wait"><img src="index.512x512.png" alt="Camaleão"><progress max="1"></progress></div>
+<div id="meter"></div>
+<script src="index.js"></script>
+<script>
+const screenGame=document.querySelector('canvas'),wait=document.querySelector('#wait');
+function size(){
+ const w=Math.min(innerWidth,innerHeight*.77),h=innerHeight;
+ const ratio=Math.min(devicePixelRatio||1,870/w,1970/h);
+ screenGame.style.width=w+'px';screenGame.style.height=h+'px';
+ screenGame.width=Math.round(w*ratio);screenGame.height=Math.round(h*ratio)
+}
+size();addEventListener('resize',size);
+window.meter=v=>document.getElementById('meter').textContent=v;
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const config={"args":[],"canvasResizePolicy":0,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3376960,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const engine=new Engine(config);
+engine.startGame({canvas:screenGame,onProgress:(n,d)=>{if(d)wait.querySelector('progress').value=n/d}})
+.then(()=>{wait.remove();screenGame.focus()})
+.catch(err=>{console.error(err);wait.textContent='Não consegui abrir a casinha. Atualize a página com o WebGL 2 ativo.'});
+</script>
+</body></html>
+
