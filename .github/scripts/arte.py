@@ -1,4 +1,4 @@
-"""Gera a arte de um jogo e, quando o Tales escolhe uma imagem, chama o Claude. Ver .github/workflows/arte.yml."""
+"""Gera a arte de um jogo e guarda a imagem que o Tales escolhe, sem chamar ninguém. Ver .github/workflows/arte.yml."""
 import base64
 import json
 import os
@@ -232,11 +232,10 @@ def escolher(issue, principal, qual, commit=None):
     if antes:
         corpo["sha"] = antes["sha"]
     gh("PUT", endereco, corpo)
-    # Comentário feito por automação não aciona outra. Por isso o Claude é chamado direto.
-    gh("POST", "actions/workflows/claude.yml/dispatches", {"ref": principal, "inputs": {"issue": str(numero)}})
-    return (f"✅ **Imagem {qual} escolhida.** O Claude já vai começar o jogo seguindo essa imagem. "
-            "O link para jogar chega aqui.\n\n"
-            f"Foi engano? Cancele em https://github.com/{REPO}/actions/workflows/claude.yml")
+    # Escolher só guarda a imagem. A produção começa quando o Tales mandar.
+    return (f"✅ **Imagem {qual} escolhida e guardada.** Nada começou a ser produzido.\n\n"
+            "Quando quiser o jogo, comente aqui `@claude faça o jogo completo com a imagem escolhida`.\n\n"
+            f"Para quem for produzir: a imagem está em `{caminho}`, no ramo `{ramo}`.")
 
 
 def aprovar_prototipo(issue, principal, comentario, texto):
@@ -313,7 +312,7 @@ def propor(issue, qual, pedido):
                    f"- [ ] **Quero a imagem {i}**", ""]
     if falha:
         linhas += [f"⚠️ Parei antes de completar as três. {falha}", ""]
-    linhas += ["**O que fazer agora**", "- Gostou de uma? Toque na caixinha dela. O Claude começa o jogo na hora, e isso gasta a franquia da assinatura.",
+    linhas += ["**O que fazer agora**", "- Gostou de uma? Toque na caixinha dela. A imagem fica guardada, e nada começa até você mandar.",
                "- Quase? Comente o número e o que mudar, como `/arte 1 mais escuro e com chuva`.",
                "- Nenhuma? Comente `/arte` e descreva o que quer ver.", "",
                f"Gasto estimado: US$ {gasto:.2f}." if gasto else "A OpenAI não informou o gasto desta vez."]
