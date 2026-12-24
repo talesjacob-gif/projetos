@@ -129,8 +129,13 @@ jobs:
               echo "https://raw.githack.com/$REPO/$COMMIT/$caminho/index.html" >> "$RUNNER_TEMP/link.md"
             done < "$RUNNER_TEMP/jogos.txt"
             # A primeira versão de um jogo passa pelo Codex antes de chegar ao Tales.
+            # Protótipo não vai para o Codex: o Tales joga antes, para não gastar revisão com rascunho.
+            prototipo=nao
+            while IFS= read -r pasta; do
+              if [ -f "$pasta/PROTOTIPO.md" ]; then prototipo=sim; fi
+            done < "$RUNNER_TEMP/jogos.txt"
             primeira=nao
-            if [ -n "$issue" ] && [[ "$RAMO" == claude/* ]]; then
+            if [ "$prototipo" = nao ] && [ -n "$issue" ] && [[ "$RAMO" == claude/* ]]; then
               pedidos=$(gh api --paginate "repos/$REPO/issues/$NUMERO/comments?per_page=100" --jq '.[]
                 | select(.author_association | IN("OWNER","MEMBER","COLLABORATOR"))
                 | select(.body | test("^\\s*@codex\\s+review"; "i")) | .id' | wc -l)
@@ -142,7 +147,13 @@ jobs:
               if GH_TOKEN="$CHAVE_CODEX" gh api "repos/$REPO/issues/$NUMERO/comments" -f body='@codex review' --jq .html_url; then chamado=sim; fi
             fi
             {
-              if [ "$chamado" = sim ]; then
+              if [ "$prototipo" = sim ]; then
+                echo "@$DONO 🧱 **O protótipo está pronto para jogar.** Ele é feio de propósito. Responda só uma coisa: dá vontade de continuar jogando?"
+                echo
+                echo "Para jogar: $(cat "$RUNNER_TEMP/link.md")"
+                echo
+                echo "Se sim, comente \`/arte\`. Se não, comente começando com \`Feedback\`. Não faça o merge ainda: ele publicaria o protótipo."
+              elif [ "$chamado" = sim ]; then
                 echo "@$DONO 🔎 **A primeira versão ficou pronta, e o Codex está procurando erros.** Espere: a versão corrigida chega aqui."
                 echo
                 echo "Se nada chegar em uma hora, jogue esta mesma: $(cat "$RUNNER_TEMP/link.md")"
