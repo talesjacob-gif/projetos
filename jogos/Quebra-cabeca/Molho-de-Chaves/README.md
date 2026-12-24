@@ -23,7 +23,8 @@ O segundo teste envia eventos de toque e arraste ao controlador, avança o reló
 ## Evidência e limites
 
 - Passou em Godot 4.8 sem tela — importação, geometria dos aros, soluções, progressão por 12 fases, reinício e gravação. As vistas em provas/ foram rasterizadas a partir das malhas e transformações da cena, sem interface ou sombras de tela.
-- Pendente no iPhone — instalação offline, áreas seguras, suspensão, som, tempo de resposta com oito aros, legibilidade e percepção de dificuldade. Duração e diversão dependem de sessão com jogador.
+- O Tales relatou anéis parecendo sombra. Causa provável, não confirmada em navegador: a mistura de fundo 2D, 3D e MSAA na mesma tela. Agora anéis e chave são desenhados num SubViewport transparente, sem MSAA, colado entre o fundo e os botões.
+- Pendente no iPhone — cor e brilho dos anéis e da chave na tela, instalação offline, áreas seguras, suspensão, som, tempo de resposta com oito aros, legibilidade e percepção de dificuldade. Duração e diversão dependem de sessão com jogador.
 - Derrota não se aplica. A chave usa pivô animado e olhal modelado. O teste geométrico dos aros não certifica a sustentação da chave durante todo gesto.
 
 Mesa escolhida na issue, preservada em arte/referencia.jpg e usada em godot/mesa.jpg. Porta e jardim criados para o jogo. Música e efeitos originais gerados com Sound.

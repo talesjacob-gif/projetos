@@ -21,6 +21,19 @@ func executar() -> void:
 	jogo.montar()
 	toque(Vector2(53,84),true)
 	assert(jogo.vivos=="14")
+	# O metal tem câmera e imagem próprias, com a mesma proporção da tela e a mesma projeção do toque.
+	assert(jogo.metal.get_camera_3d()==jogo.camera and jogo.vitrine.texture!=null)
+	for tela in [Vector2i(540,960),Vector2i(1179,2556),Vector2i(750,1334)]:
+		root.size = tela
+		await process_frame
+		var visivel: Vector2 = root.get_visible_rect().size
+		assert(jogo.vitrine.size.is_equal_approx(visivel))
+		assert(absf(float(jogo.metal.size.x)/jogo.metal.size.y-visivel.x/visivel.y)<.003)
+		for id in jogo.vivos:
+			var v: Vector3 = jogo.aneis[id].position
+			var na_imagem: Vector2 = jogo.camera.unproject_position(v)/Vector2(jogo.metal.size)*visivel
+			assert(na_imagem.distance_to(jogo.projetar(v))<1.5)
+		print("Tela ",tela," metal ",jogo.metal.size)
 	var passos := 0
 	while jogo.fase<12 and passos<100:
 		passos += 1

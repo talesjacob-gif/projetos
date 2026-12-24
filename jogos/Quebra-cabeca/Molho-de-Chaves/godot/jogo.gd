@@ -7,6 +7,7 @@ const SONS := [MUSICA,preload("res://s1.mp3"),preload("res://s2.mp3"),preload("r
 var arquivo := "user://molho.cfg"
 const DICA := 30.
 const FREIO := 10.
+const PONTOS_METAL := 4000000.
 var fase := 0
 var vivos := ""
 var angulos := {}
@@ -15,6 +16,8 @@ var formas := {}
 var chave: Node3D
 var camera := Camera3D.new()
 var mesa := Node3D.new()
+var metal := SubViewport.new()
+var vitrine := TextureRect.new()
 var tela := Tela.new()
 var fundo := Tela.new()
 var audio: Array[AudioStreamPlayer] = []
@@ -39,14 +42,31 @@ var saida: Node3D
 var origem: Vector3
 
 func _ready() -> void:
-	add_child(camera)
-	camera.environment = Environment.new()
-	camera.environment.background_mode = Environment.BG_CANVAS
-	camera.environment.background_canvas_max_layer = -1
+	# O metal é desenhado numa imagem própria, transparente, e colado entre o fundo e os botões.
+	# Assim ele não depende de misturar 3D, fundo 2D e MSAA na mesma tela do navegador.
+	metal.transparent_bg = true
+	metal.msaa_3d = Viewport.MSAA_DISABLED
+	metal.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(metal)
+	metal.add_child(camera)
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	camera.position.z = 15
-	add_child(mesa)
+	camera.make_current()
+	metal.add_child(mesa)
+	var meio := CanvasLayer.new()
+	meio.layer = 0
+	add_child(meio)
+	var mistura := CanvasItemMaterial.new()
+	mistura.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
+	vitrine.material = mistura
+	vitrine.texture = metal.get_texture()
+	vitrine.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	vitrine.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	vitrine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	meio.add_child(vitrine)
+	ajustar_metal()
+	get_viewport().size_changed.connect(ajustar_metal)
 	for camada in [fundo,tela]:
 		var plano := CanvasLayer.new()
 		plano.layer = -2 if camada==fundo else 2
@@ -71,6 +91,14 @@ func _ready() -> void:
 	for corte in [G.MEIA,1.15]:
 		formas[corte] = P.arco(1,G.TUBO,corte)
 	montar()
+
+# Desenha com até o dobro dos pontos da tela, para a borda dos anéis ficar lisa.
+func ajustar_metal() -> void:
+	var pontos := Vector2(get_window().size).max(Vector2.ONE)
+	var escala := clampf(sqrt(PONTOS_METAL/(pontos.x*pontos.y)),.5,2.)
+	metal.size = Vector2i((pontos*escala).round()).maxi(2)
+	vitrine.position = Vector2.ZERO
+	vitrine.size = get_viewport().get_visible_rect().size
 
 func salvar() -> void:
 	var cfg := ConfigFile.new()
