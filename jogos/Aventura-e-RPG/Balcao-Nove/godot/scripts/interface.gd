@@ -31,7 +31,6 @@ var _pedido: Label
 var _aviso: Label
 var _cracha: Button
 var _cracha_nome: Label
-var _botao_som: Button
 var _botao_menu: Button
 var _fade: ColorRect
 var _modal: Control
@@ -154,25 +153,18 @@ func _montar_topo() -> void:
 	_botao_menu = _botao("☰")
 	_botao_menu.custom_minimum_size = Vector2(76, 76)
 	_botao_menu.add_theme_font_size_override("font_size", 30)
-	_botao_menu.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_botao_menu.position = Vector2(-MARGEM - 76, 18)
+	_botao_menu.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_botao_menu.position = Vector2(MARGEM - 16, -26 - 76)
 	_botao_menu.pressed.connect(func() -> void: menu_pedido.emit())
 	raiz.add_child(_botao_menu)
-	_botao_som = _botao("♪")
-	_botao_som.custom_minimum_size = Vector2(76, 76)
-	_botao_som.add_theme_font_size_override("font_size", 30)
-	_botao_som.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_botao_som.position = Vector2(-MARGEM - 76 - 92, 18)
-	_botao_som.pressed.connect(_alternar_som)
-	raiz.add_child(_botao_som)
 
 	_pedido = Label.new()
 	_pedido.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_pedido.position = Vector2(-330, 16)
-	_pedido.size = Vector2(660, 0)
+	_pedido.position = Vector2(-240, 14)
+	_pedido.size = Vector2(480, 0)
 	_pedido.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pedido.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_pedido.add_theme_font_size_override("font_size", 21)
+	_pedido.add_theme_font_size_override("font_size", 19)
 	_pedido.add_theme_stylebox_override("normal", _caixa(Color(0.05, 0.05, 0.05, 0.7), Color(0.6, 0.45, 0.25, 0.6), 10))
 	_pedido.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pedido.visible = false
@@ -192,19 +184,13 @@ func _montar_topo() -> void:
 	raiz.add_child(_aviso)
 
 
-func _alternar_som() -> void:
-	Som.definir_ligado(not Som.ligado)
-	atualizar_botao_som()
-
-
-func atualizar_botao_som() -> void:
-	_botao_som.text = "♪" if Som.ligado else "×"
+func _texto_som() -> String:
+	return "Som: ligado" if Som.ligado else "Som: desligado"
 
 
 func mostrar_topo(sim: bool) -> void:
 	_cracha.visible = sim
 	_botao_menu.visible = sim
-	_botao_som.visible = sim
 
 
 func definir_nome_cracha(nome: String, animar: bool = false) -> void:
@@ -265,9 +251,9 @@ func _montar_fala() -> void:
 
 	_fala_caixa = PanelContainer.new()
 	_fala_caixa.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_fala_caixa.offset_left = MARGEM + 40
-	_fala_caixa.offset_right = -MARGEM - 40
-	_fala_caixa.offset_top = -196
+	_fala_caixa.offset_left = 150
+	_fala_caixa.offset_right = -150
+	_fala_caixa.offset_top = -180
 	_fala_caixa.offset_bottom = -26
 	_fala_caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fala_caixa.visible = false
@@ -365,6 +351,9 @@ func escolher(opcoes: Array) -> int:
 		b.pressed.connect(func() -> void: escolheu.emit(i))
 		_escolhas.add_child(b)
 	_escolhas.visible = true
+	_escolhas.modulate.a = 0.0
+	create_tween().tween_property(_escolhas, "modulate:a", 1.0, 0.25)
+	_escudo(0.4)
 	var r: int = await escolheu
 	_escolhas.visible = false
 	return r
@@ -392,7 +381,20 @@ func _abrir_modal(largura: float, altura: float) -> PanelContainer:
 	_modal.add_child(p)
 	_modal.modulate.a = 0.0
 	create_tween().tween_property(_modal, "modulate:a", 1.0, 0.18)
+	_escudo(0.35)
 	return p
+
+
+# Segura os toques por um instante quando algo novo aparece, para o mesmo
+# toque que fechou uma fala não escolher uma opção sem querer.
+func _escudo(tempo: float) -> void:
+	var e := Control.new()
+	e.set_anchors_preset(Control.PRESET_FULL_RECT)
+	e.mouse_filter = Control.MOUSE_FILTER_STOP
+	raiz.add_child(e)
+	raiz.move_child(e, _fade.get_index())
+	await get_tree().create_timer(tempo).timeout
+	e.queue_free()
 
 
 func _fechar_modal() -> void:
@@ -573,14 +575,14 @@ func mostrar_desenho() -> void:
 	var t := ok.create_tween()
 	t.tween_interval(3.0)
 	t.tween_property(ok, "modulate:a", 1.0, 0.8)
-	t.tween_property(ok, "disabled", false, 0.0)
+	t.tween_callback(ok.set.bind("disabled", false))
 	await painel_fechado
 	_fechar_modal()
 
 
 # Menu do jogo. Devolve "continuar" ou "recomecar".
 func abrir_menu() -> String:
-	var p := _abrir_modal(560, 360)
+	var p := _abrir_modal(560, 440)
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_theme_constant_override("separation", 16)
@@ -600,6 +602,11 @@ func abrir_menu() -> String:
 	var b1 := _botao("Continuar", 420)
 	b1.pressed.connect(func() -> void: painel_fechado.emit("continuar"))
 	col.add_child(b1)
+	var bs := _botao(_texto_som(), 420)
+	bs.pressed.connect(func() -> void:
+		Som.definir_ligado(not Som.ligado)
+		bs.text = _texto_som())
+	col.add_child(bs)
 	var b2 := _botao("Recomeçar o turno do zero", 420)
 	b2.pressed.connect(func() -> void: painel_fechado.emit("recomecar"))
 	col.add_child(b2)

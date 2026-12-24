@@ -36,7 +36,6 @@ func _ready() -> void:
 	ui.menu_pedido.connect(_ao_menu)
 	_ler_argumentos()
 	_carregar()
-	ui.atualizar_botao_som()
 	_inicio()
 
 
