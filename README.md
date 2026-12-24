@@ -15,11 +15,11 @@ A pasta [ideias](ideias/README.md) é o banco de ideias de jogos e mecânicas do
 | --- | --- |
 | Como o pedido é elaborado, seus campos ou o registro da issue | [Ficha de pedido](.github/ISSUE_TEMPLATE/ficha-de-pedido.yml) |
 | Como o trabalho começa, é executado, revisado, entregue ou publicado | Somente as [automações](.github/workflows) e os scripts envolvidos |
-| Regras de produção, padrões de qualidade, arte ou entrega dos jogos | [Índice dos modelos](modelos/README.md) e somente os arquivos pertinentes |
+| Regras de produção, padrões de qualidade, arte ou entrega dos jogos | [Índice da biblioteca](biblioteca/README.md) e somente os arquivos pertinentes |
 
 Se a mudança afetar mais de um item, consulte os envolvidos. Se houver dúvida sobre uma dependência, confira o arquivo específico antes de decidir. Não leia os demais por obrigação. Informe ao Tales quais arquivos precisam mudar e reúna as alterações necessárias no mesmo pull request; se nenhum outro precisar mudar, diga isso.
 
-O desenho da esteira é uma representação visual das regras, não uma fonte de regras. Se a mudança alterar o fluxo que ele representa, informe ao Tales que o desenho precisará ser atualizado. Esta orientação sobre mudanças de regras não dispensa a leitura dos modelos exigidos para produzir um jogo.
+O desenho da esteira é uma representação visual das regras, não uma fonte de regras. Se a mudança alterar o fluxo que ele representa, informe ao Tales que o desenho precisará ser atualizado. Esta orientação sobre mudanças de regras não dispensa a leitura dos guias exigidos para produzir um jogo.
 
 Cada novo pedido de produção deve ser registrado em uma issue, contendo:
 - Título: o nome do jogo, que também é o nome da pasta dele.
@@ -57,7 +57,7 @@ Jogo curto não tem protótipo. A rodada do Codex só começa com o jogo complet
 
 O Codex só revisa pull requests. Em issue, `@codex` não começa nada.
 
-Antes de pedir e de produzir, ler o [modelos/README.md](modelos/README.md) e ler e seguir os arquivos que ele indica para o jogo.
+Antes de pedir e de produzir, ler o [biblioteca/README.md](biblioteca/README.md) e ler e seguir os arquivos que ele indica para o jogo.
 
 Cada jogo tem uma única issue, que é o histórico dele. Ajustes, resultados e aprovações entram como comentários nessa mesma issue.
 

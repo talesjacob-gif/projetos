@@ -1,5 +1,5 @@
-# modelos
-Manual e modelos para produzir os jogos do estúdio.
+# biblioteca
+Manual, guias e exemplos para produzir os jogos do estúdio.
 # Manual criativo de produção de jogos
 
 **Estúdio | Manual de trabalho | Versão 1.0**
