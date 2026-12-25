@@ -72,4 +72,4 @@ Sempre que o trabalho for concluído ou interrompido por qualquer motivo, quem p
 
 ## Vitrine
 
-A vitrine do Estúdio é a página da raiz (`index.html`). Cada jogo se cadastra nela com uma ficha `vitrine.json` e uma `capa.svg` na própria pasta, sem editar a vitrine. Como funciona: [VITRINE.md](VITRINE.md).
+A vitrine do Estúdio é a página da raiz (`index.html`). Cada jogo se cadastra nela com uma ficha `vitrine.json` e uma `capa.svg` na própria pasta, sem editar a vitrine. Como funciona: [VITRINE.md](VITRINE.md). A logo, as cores e o estilo do Estúdio são fixos: [Identidade visual](biblioteca/IDENTIDADE.md), obrigatória para qualquer IA.
