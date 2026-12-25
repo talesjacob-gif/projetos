@@ -8,7 +8,11 @@ uniform vec2 head;
 uniform float turn;
 uniform vec2 chest;
 uniform vec2 tail;
+uniform sampler2D antebracos : filter_linear, repeat_disable;
 uniform sampler2D limite_patas : filter_linear, repeat_disable;
+uniform int desenho;
+uniform float passo;
+uniform float batida;
 uniform float volume_corpo;
 uniform float rubor;
 uniform vec2 gaze;
@@ -28,9 +32,50 @@ vec2 rot(vec2 p,float a) {
  float c=cos(a),s=sin(a);
  return vec2(c*p.x-s*p.y,s*p.x+c*p.y);
 }
-void vertex(){
- vec2 p=VERTEX;
- pos=p;
+// Pesos em coordenadas locais do recorte das poses.
+float junta(vec2 p, vec2 centro, vec2 raio){
+ vec2 q=(p-centro)/raio;
+ return exp(-dot(q,q));
+}
+
+vec2 gargalhada(vec2 p){
+ vec2 eixo=vec2(341.,378.);
+ float rosto=(1.-smoothstep(390.,554.,p.y))*(1.-smoothstep(528.,618.,p.x));
+ vec2 d=(rot(p-eixo,turn)-(p-eixo)+head)*rosto;
+ float queixo=junta(p,vec2(342.,402.),vec2(154.,71.));
+ float labio=junta(p,vec2(353.,311.),vec2(142.,53.));
+ d.y+=(-20.*batida-33.*passo)*queixo+(8.*batida+15.*passo)*labio;
+ // Os cotovelos abrem enquanto as mãos sobem e apertam a barriga.
+ float esquerda=junta(p,vec2(320.,604.),vec2(79.,77.));
+ float direita=junta(p,vec2(445.,578.),vec2(105.,83.));
+ d+=esquerda*vec2(5.,4.)*batida;
+ d+=direita*vec2(-6.,3.)*batida;
+ d+=vec2(-6.,8.)*junta(p,vec2(570.,579.),vec2(59.,48.))*batida;
+ d.y-=7.*batida*junta(p,vec2(412.,683.),vec2(152.,47.));
+ float ponta=smoothstep(597.,654.,p.x)*(1.-smoothstep(551.,667.,p.y));
+ vec2 braco=p-vec2(675.,559.);
+ return mix(d,rot(braco,tail.x*.74)-braco+vec2(0.,tail.y*.64),ponta);
+}
+
+vec2 inflado(vec2 p){
+ // Queixo baixo, postura de frente e pernas flexionadas, como na pintura.
+ float h=(1.-smoothstep(509.,666.,p.y))*(1.-smoothstep(546.,686.,p.x));
+ vec2 eixo=vec2(347.,509.);
+ vec2 d=(rot(p-eixo,turn*.54)-(p-eixo)+head*vec2(.57,.52))*h;
+ float ar=sin(clock_time*5.6)*.75+.25*sin(clock_time*8.3);
+ float forca=volume_corpo-.95;
+ float bochecha=junta(p,vec2(339.,487.),vec2(393.,188.));
+ d+=vec2((p.x-337.)*.132,53.)*forca*bochecha;
+ d+=vec2((p.x-332.)*.009,4.)*ar*bochecha;
+ float entreolhos=junta(p,vec2(272.,265.),vec2(116.,77.));
+ d.y+=(ar*3.+forca*11.)*entreolhos;
+ d.y-=2.*ar*junta(p,vec2(332.,375.),vec2(168.,72.));
+ vec2 braco=p-vec2(713.,504.);
+ float ponta=smoothstep(656.,689.,p.x)*(1.-smoothstep(452.,554.,p.y));
+ return mix(d,rot(braco,tail.x*.53)-braco+vec2(0.,tail.y*.51),ponta);
+}
+
+vec2 repouso(vec2 p){
  // Ancoragem no pescoço. O peso da cabeça se dissolve antes dos joelhos.
  float neck=1.-smoothstep(640.,835.,p.y+max(0.,p.x-562.)*.53);
  float h=neck*(1.-smoothstep(766.,887.,p.x+0.21*max(0.,p.y-450.))) * smoothstep(80.,245.,p.x)*smoothstep(0.,203.,p.y);
@@ -45,26 +90,56 @@ void vertex(){
  float corner=bell((p.x-373.)/76.)*bell((p.y-630.)/56.)+bell((p.x-737.)/53.)*bell((p.y-552.)/36.);
  d.y+=(frown*10.-happy*17.)*corner;
  d.y+=(frown*16.-alert*7.)*(bell((p.x-505.)/74.)*bell((p.y-420.)/72.)+bell((p.x-663.)/51.)*bell((p.y-375.)/60.));
- blush=.052*frown*bell((p.x-510.)/210.)*bell((p.y-538.)/160.);
- // As bochechas se expandem para fora, com espaço para o focinho e as patas.
- float livre=1.-smoothstep(660.,866.,p.y);
- float bochecha=bell((p.y-604.)/237.)*bell((p.x-411.)/295.);
- float volume=volume_corpo*livre*smoothstep(94.,277.,p.x)*smoothstep(90.,231.,p.y);
- d.x+=volume*(clamp((p.x-560.)*.19,-48.,26.)-31.*bochecha);
- d.y+=volume*(clamp((p.y-539.)*.14,-33.,31.)+14.*bochecha);
- float labios=bell((p.y-594.+.21*(p.x-550.))/92.);
- float arco=clamp((p.x-550.)/205.,-1.,1.);
- d.y+=volume*((63.*arco*arco-29.+18.*arco)*labios-11.*corner);
- float testa=bell((p.x-501.)/65.)*bell((p.y-405.)/91.)
-            +bell((p.x-661.)/50.)*bell((p.y-377.)/71.);
- d.y+=volume*(20.*testa-9.*bell((p.x-376.)/55.)*bell((p.y-414.)/88.));
+ // Os braços antecipam a contração do tronco.
+ vec2 local=p-vec2(180.,195.);
+ if(desenho==0){
+   float mao=junta(local,vec2(492.,697.),vec2(106.,122.));
+   d+=vec2(20.,-20.)*mao*passo;
+   d.y+=passo*39.*junta(local,vec2(368.,577.),vec2(113.,100.));
+   d.y-=passo*16.*junta(local,vec2(265.,711.),vec2(75.,79.));
+ }else{
+   float virar=smoothstep(.12,.51,passo);
+   d*=1.-virar*.72;
+   d.y-=virar*(26.*junta(local,vec2(248.,315.),vec2(152.,103.))
+              +9.*junta(local,vec2(408.,304.),vec2(137.,77.)));
+   d.y+=virar*(23.*junta(local,vec2(553.,351.),vec2(94.,120.))
+              +19.*junta(local,vec2(518.,530.),vec2(116.,121.)));
+   d.x-=virar*22.*junta(local,vec2(535.,351.),vec2(108.,146.));
+ }
  // Uma rotação rígida em toda a espiral. Só a raiz flexiona.
  float ponta=smoothstep(748.,793.,p.x)*smoothstep(403.,490.,p.y)
      *(1.-smoothstep(672.,808.,p.y))*(1.-smoothstep(955.,1034.,p.x));
  vec2 braco=p-vec2(862.,696.);
- vec2 salto=vec2(29.,0.)*volume_corpo+vec2(-tail.y*.25,tail.y);
+ vec2 salto=vec2(-tail.y*.25,tail.y);
  d=mix(d,rot(braco,tail.x)-braco+salto,ponta);
- VERTEX+=d;
+ return d;
+}
+
+void vertex(){
+ vec2 p=VERTEX;
+ pos=p;
+ vec2 local=p-vec2(180.,195.);
+ vec2 delta=UV;
+ UV=(p+vec2(0.,510.))/vec2(1152.,2048.);
+ blush=.052*frown*bell((p.x-510.)/210.)*bell((p.y-538.)/160.);
+ vec2 d;
+ if(desenho==1) d=gargalhada(local);
+ else if(desenho==3) d=inflado(local);
+ else d=repouso(p);
+ // A flexão da perna absorve a virada, com os dedos apoiados.
+ float peso=smoothstep(638.,754.,local.y);
+ if(desenho>=2){
+   delta=mix(delta,vec2(delta.x*.81,0.),peso);
+   float agacha=smoothstep(.19,.51,passo)*(1.-peso);
+   d.y+=agacha*(535.-local.y)*.145;
+   // O peso se transfere para as patas dianteiras antes de levantar a crista.
+   float giro=junta(local,vec2(352.,393.),vec2(344.,281.));
+   d.x+=giro*agacha*(desenho==2 ? -13. : 11.);
+   if(desenho==2){
+     d.y+=agacha*22.*junta(local,vec2(346.,508.),vec2(176.,133.));
+   }
+ }
+ VERTEX+=d+passo*delta;
 }
 
 // A paleta mantém os relevos, o brilho do lado direito e as sombras do desenho.
@@ -160,9 +235,64 @@ vec3 mouth(vec2 p,vec3 base){
  return cor_raiva(queixo,rubor*cobertura_pele(queixo));
 }
 
+vec2 mascara(vec2 p){
+ vec4 m=texture(antebracos,(p-vec2(225.,490.))/vec2(380.,200.));
+ return m.rb*m.a;
+}
+
+vec3 riso_original(vec2 q){
+ return texture(alegria,(q+vec2(180.,705.))/vec2(1152.,2048.)).rgb;
+}
+
+vec3 mover_bracos(vec2 p,vec3 base){
+ // Cada mão segue um arco próprio em torno do cotovelo. Os dedos conservam
+ // a distância entre si até a palma encostar na barriga.
+ float giro=smoothstep(.015,.56,passo);
+ vec2 a=vec2(257.,603.);
+ vec2 b=vec2(564.,579.);
+ vec2 esq=a+rot(p-a,-giro*.96);
+ vec2 dir=b+rot(p-b,giro*1.12);
+ float e=mascara(esq).r;
+ float d=mascara(dir).g;
+ // Reconstrói a parte coberta pelas mãos a partir da pele da própria barriga.
+ float topo=555.-30.*smoothstep(344.,445.,p.x)+33.*smoothstep(471.,536.,p.x);
+ float fundo=675.-52.*smoothstep(380.,551.,p.x);
+ float parte=smoothstep(topo-34.,topo,p.y)*(1.-smoothstep(fundo,fundo+15.,p.y));
+ float lado=smoothstep(271.,300.,p.x)*(1.-smoothstep(546.,577.,p.x));
+ float vazio=parte*lado;
+ if(vazio>0.){
+   vec2 q=vec2(449.+(p.x-407.)*.48,662.+(p.y-596.)*.27);
+   vec3 barriga=riso_original(q);
+   barriga*=.73+.27*smoothstep(527.,646.,p.y)+.14*bell((p.x-393.)/74.);
+   barriga*=1.-.29*bell((p.x-295.)/39.);
+   vec3 lateral=riso_original(vec2(259.+(p.x-258.)*.4,546.+(p.y-585.)*.36));
+   barriga=mix(lateral,barriga,smoothstep(277.,305.,p.x));
+   vec3 ombro=riso_original(vec2(543.+(p.x-548.)*.71,516.+(p.y-563.)*.47));
+   barriga=mix(barriga,ombro,smoothstep(503.,543.,p.x));
+   base=mix(base,barriga,vazio);
+ }
+ vec2 sombra=vec2(-1.,3.);
+ float contato=mascara(esq-sombra).r+mascara(dir-sombra).g;
+ float difusa=mascara(esq-sombra*1.7).r+mascara(dir-sombra*1.7).g;
+ base*=1.-.11*min(1.,contato)-.065*min(1.,difusa);
+ return mix(mix(base,riso_original(esq),e),riso_original(dir),d);
+}
+
 void fragment(){
  vec2 p=pos;
  vec3 c=texture(TEXTURE,UV).rgb;
+ if(desenho==1 && passo>.015){
+   vec2 mao=p-vec2(180.,195.);
+   if(mao.x>175. && mao.x<634. && mao.y>482. && mao.y<790.) c=mix(c,mover_bracos(mao,c),smoothstep(.015,.095,passo));
+ }
+ if(desenho==3){
+   // No pico, mantém inclusive as sombras quentes e os reflexos da arte original.
+   float vermelho=smoothstep(.045,.31,c.r-max(c.g,c.b));
+   float frio=1.-smoothstep(.35,.94,rubor);
+   c.g+=vermelho*frio*(c.r-c.g)*.32;
+   c*=1.-.11*frio*vermelho;
+   c.b+=vermelho*frio*.025;
+ }else if(desenho!=1){
  if(rubor>0. && p.x>300. && p.x<950. && p.y>230. && p.y<963.){
    // A diferença em relação ao azul distingue a pele da parede esverdeada.
    float cobertura=cobertura_pele(c);
@@ -179,6 +309,14 @@ void fragment(){
  if(p.x>650. && p.x<769. && p.y>381. && p.y<504.) c=eye(p,c,true);
  if(jaw>.001 && p.x>370. && p.x<739. && p.y>515. && p.y<782.) c=mix(c,mouth(p,c),smoothstep(0.,.075,jaw));
  c.r+=blush*(1.-rubor);
+ }
+ // Só o fundo distante usa as coordenadas originais da sala.
+ if(desenho==1 || desenho==3){
+   vec2 q=p-vec2(180.,195.);
+   float interior=smoothstep(-22.,42.,q.x)*(1.-smoothstep(772.,833.,q.x))
+                 *smoothstep(-61.,1.,q.y)*(1.-smoothstep(760.,850.,q.y));
+   c=mix(texture(pintura,UV).rgb,c,interior);
+ }
  float light=1.-smoothstep(-300.,240.,p.y);
  float beam=bell((p.x+.49*p.y-492.+18.*sin(clock_time*.54))/105.);
  c=mix(c,vec3(1.,.933,.64),(.22*beam+.14)*light);

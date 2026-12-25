@@ -5,11 +5,21 @@ const POSE = preload("res://art/casa.png")
 const TONGUE = preload("res://art/lingua.png")
 const MOSCA := preload("res://art/mosca.svg")
 const ASA := preload("res://art/asa_mosca.svg")
-const LANCAR := 3.13
-const PEGAR := 3.265
-const RECOLHER := 3.506
-const ENGOLIR := 3.56
-const SABOREAR := 4.12
+# O relógio da língua começa no toque, independentemente do tempo de voo.
+const LANCAR := 0.26
+const PEGAR := LANCAR + 0.135
+const RECOLHER := PEGAR + 0.241
+const ENGOLIR := RECOLHER + 0.054
+const SABOREAR := ENGOLIR + 0.56
+const RAIO_MOSCA := 48.0
+const POUSOS := [
+	Vector2(736, 132), Vector2(485, 98), Vector2(283, 304),
+	Vector2(253, 574), Vector2(267, 419), Vector2(415, 143),
+	Vector2(651, 124), Vector2(311, 212)
+]
+const Poses = preload("res://poses.gd")
+const RISADA = preload("res://art/alegria.png")
+const IRRITADO = preload("res://art/raiva.png")
 const RIG = preload("res://rosto.gdshader")
 const ROOT = Vector2(550,605)
 const SOUNDS = ["curioso","carinho","satisfeito","cocegas","risada","susto","irritado","resmungo","lingua","captura","engolir"]
@@ -22,6 +32,12 @@ var ultimo_toque_cauda := -10.0
 var volume_corpo := 0.0
 var rubor := 0.0
 var impulso_cauda := 0.0
+var canvas := MeshInstance2D.new()
+var malhas: Array[ArrayMesh] = []
+# Um único curso de movimento permite trocar de reação passando pela postura neutra.
+var gesto := 0.0
+var batida := 0.0
+var desenho := -1
 var leaves := []
 var strip := ArrayMesh.new()
 var mat := ShaderMaterial.new()
@@ -43,7 +59,7 @@ var last_finger := -10.0
 var taps := 0
 var last_tap := -10.0
 var noticed := false
-var accelerate := false
+var direcao_voo := 0.0
 var flee := -1.0
 var escape_from := Vector2.ZERO
 var until_fly := 7.0
@@ -83,13 +99,14 @@ var rub := 0.0
 var stroke_velocity := 0.0
 
 func _ready():
-	var canvas := MeshInstance2D.new()
-	canvas.mesh = make_grid()
-	canvas.texture = POSE
+	for pontos in [Poses.RISO, Poses.RAIVA]:
+		malhas.append(Poses.malha(pontos, false))
+		malhas.append(Poses.malha(pontos, true))
 	mat.shader = RIG
 	mat.set_shader_parameter("pintura",POSE)
+	mat.set_shader_parameter("antebracos", preload("res://art/antebracos.svg"))
 	mat.set_shader_parameter("limite_patas",preload("res://art/limite_patas.svg"))
-	mat.set_shader_parameter("alegria",preload("res://art/alegria.png"))
+	mat.set_shader_parameter("alegria",RISADA)
 	mat.set_shader_parameter("pele",preload("res://art/palpebra-fechada.png"))
 	mat.set_shader_parameter("iris",preload("res://art/iris.png"))
 	canvas.material = mat
@@ -121,33 +138,6 @@ func _ready():
 	last_us = Time.get_ticks_usec()
 	advance(0.0)
 	upload_pose()
-
-func make_grid() -> ArrayMesh:
-	var vertices := PackedVector2Array()
-	var uv := PackedVector2Array()
-	var indices := PackedInt32Array()
-	const COL = 74
-	const ROW = 70
-	for y in ROW+1:
-		for x in COL+1:
-			var pt := Vector2(158+x*12,570+y*12)
-			if x==0: pt.x=-4096
-			if x==COL: pt.x=5248
-			if y==0: pt.y=-1500
-			if y==ROW: pt.y=3548
-			vertices.append(pt-Vector2(0,510))
-			uv.append(pt/Vector2(1152,2048))
-			if x<COL and y<ROW:
-				var k:int = y*(COL+1)+x
-				indices.append_array(PackedInt32Array([k,k+1,k+COL+1,k+1,k+COL+2,k+COL+1]))
-	var array := []
-	array.resize(Mesh.ARRAY_MAX)
-	array[Mesh.ARRAY_VERTEX] = vertices
-	array[Mesh.ARRAY_TEX_UV] = uv
-	array[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,array)
-	return mesh
 
 func resize():
 	screen = get_viewport_rect().size
@@ -191,10 +181,10 @@ func enter(next:String):
 		"bravo": sound("irritado" if randf()<.58 else "resmungo")
 		"riso": sound("cocegas",-5)
 		"mosca":
-			accelerate = false
 			noticed = false
 			flight = randf_range(-.65,.65)
-			until_fly = randf_range(16,31)
+			fly = POUSOS[0]
+			direcao_voo = 0.0
 		"curioso": sound("curioso",-8)
 		"livre": until_look = randf_range(.28,1.24)
 
@@ -239,16 +229,17 @@ func press(pt:Vector2):
 	finger = pt
 	last_finger = elapsed
 	var start_zone := zone(pt)
-	if mode=="mosca" and age<2.69 and pt.distance_to(fly)<82:
-		accelerate = true
+	# A mosca tem prioridade inclusive nos trechos próximos ao rosto.
+	if mode == "mosca" and pt.distance_to(fly) <= RAIO_MOSCA:
+		enter("captura")
+		until_fly = randf_range(8.0, 14.0)
 		return
-	if start_zone=="": return
-	if mode=="mosca":
-		if age>=3.08 and age<ENGOLIR + 0.12: return
-		if age<3.08:
-			flee = 0.
-			escape_from = fly
-		until_fly = randf_range(7,13)
+	if start_zone == "": return
+	if mode == "captura" and age < ENGOLIR + 0.12: return
+	if mode == "mosca":
+		flee = 0.0
+		escape_from = fly
+		until_fly = randf_range(3.0, 6.0)
 	if start_zone=="cauda":
 		incomodar_cauda()
 		return
@@ -259,6 +250,7 @@ func press(pt:Vector2):
 		if taps>=3:
 			if mode!="bravo": enter("bravo")
 			return
+	if mode == "riso" and start_zone == "riso" and age < 1.4: return
 	if mode!=start_zone or age>.73:
 		enter(start_zone)
 
@@ -332,7 +324,6 @@ func advance(dt:float):
 		flee+=dt
 		if flee>.64: flee=-1.
 	age+=dt
-	if mode=="mosca" and accelerate and age<2.6: age+=dt*1.1
 	atualizar_raiva(dt)
 	var t := age
 	var prev := t-dt
@@ -356,7 +347,7 @@ func advance(dt:float):
 	until_look-=dt
 	until_blink-=dt
 	blink+=dt
-	if until_blink<0. and mode!="mosca":
+	if until_blink<0. and mode!="captura":
 		blink = 0.
 		until_blink = randf_range(2.3,5.9) if randf()>.13 else .33
 	if until_look<0. and not follow:
@@ -405,27 +396,29 @@ func advance(dt:float):
 			body+=Vector2(3,-3)
 			if t>1.27: enter("livre")
 		"riso":
-			var surprise := pulse(t,.116,.106)
-			var laugh := smoothstep(.14,.29,t)*(1.-smoothstep(.96,1.4,t))
-			var beat := .5-.5*cos((t-.24)*23.)
-			lift = 1.23*surprise
-			close = laugh*1.26
+			var surprise := pulse(t, 0.09, 0.085)
+			var laugh := smoothstep(0.08, 0.26, t) * (1.0 - smoothstep(1.44, 1.73, t))
+			# Três impulsos diferentes de gargalhada e uma última expiração.
+			batida = pulse(t, 0.46, 0.085) + 0.88 * pulse(t, 0.72, 0.09)
+			batida += 0.72 * pulse(t, 0.98, 0.092) + 0.45 * pulse(t, 1.26, 0.105)
+			lift = 1.16 * surprise
+			close = minf(laugh * 1.55, 1.0)
 			grin = laugh
-			gape = .42*surprise+(.46+.58*beat)*laugh
-			offset.y = -19.*surprise+(-14.+24.*beat)*laugh
-			tilt+=.066*sin(9.*t)*laugh
-			body+=Vector2(-3.,7.)*laugh*beat
-			sway+=Vector2(.2,-11.)*laugh
-			if prev<.30 and t>=.30: sound("risada",-4)
-			if t>1.42:
-				if holding and zone(finger)=="riso": enter("riso")
+			gape = 0.33 * surprise + 0.87 * laugh
+			offset.y = -11.0 * surprise + (17.0 * batida - 8.0) * laugh
+			tilt -= 0.056 * sin(t * 8.0) * laugh
+			body += Vector2(-3.0, 7.0) * laugh * batida
+			sway += Vector2(0.13, -9.0) * laugh
+			if prev < 0.30 and t >= 0.30: sound("risada", -4)
+			if t > 1.80:
+				if holding and zone(finger) == "riso": enter("riso")
 				else: enter("livre")
 		"cauda":
 			var pausa := elapsed - ultimo_toque_cauda
 			var protesto := sin(PI * impulso_cauda)
 			var bravo := smoothstep(0.05, 0.84, volume_corpo)
 			look = Vector2(1.08,0.58).lerp(Vector2(0.18,0.03), bravo)
-			tilt += 0.052 * pulse(t,0.61,0.49) + 0.106 * bravo
+			tilt += 0.052 * pulse(t,0.61,0.49) * (1.0 - bravo)
 			offset += Vector2(-6.,-9.) * protesto
 			offset.y += 8.0 * bravo + 2.4 * sin(t * 17.) * bravo
 			sway += Vector2(0.16,-14.) * protesto + Vector2(-0.065,6.) * pulse(pausa,0.63,0.13)
@@ -435,35 +428,53 @@ func advance(dt:float):
 			if pausa > 1.62 and volume_corpo < 0.015:
 				enter("livre")
 		"mosca":
-			# O alvo para à esquerda, fora do contorno dos dois olhos.
-			var k := smoothstep(0.,2.77,t)
-			var path := Vector2(1130.-851.*k+sin(t*5.)*130.,195.+112.*sin(3.95*t+flight)+54.*cos(t*6.33))
-			var stop := Vector2(251.+32.*flight,602.+18.*flight)
-			fly = path.lerp(stop,smoothstep(1.94,2.85,t))
+			# Pequenas paradas entre arrancadas para facilitar a mira no celular.
+			var etapa := t / 1.72
+			var i := floori(etapa) % POUSOS.size()
+			var proxima: Vector2 = POUSOS[(i + 1) % POUSOS.size()]
+			var trecho := smoothstep(0.51, 1.0, fmod(etapa, 1.0))
+			fly = POUSOS[i].lerp(proxima, trecho)
+			fly += Vector2(12.0 * sin(t * 4.6 + flight), 10.0 * sin(t * 6.2) + 6.0 * sin(t * 2.1))
+			direcao_voo = lerp_angle(direcao_voo, (fly - Vector2(550, 517)).angle() + PI / 2.0, dt * 6.0)
 			look = aim(fly)
-			if t>2.49: look=Vector2(-1.04,.39)
-			if t>=.45 and not noticed:
-				noticed=true
-				if elapsed-last_voice>1.: sound("curioso",-7,1.08)
-			lift = smoothstep(.2,.43,t)
-			tilt-=.075*smoothstep(2.5,3.0,t)
-			offset.x = 12.*pulse(t,2.96,.14)-19.*pulse(t,3.27,.12)
-			gape = smoothstep(2.78,3.084,t)*(1.-smoothstep(3.49,3.69,t))
-			lick = smoothstep(LANCAR, PEGAR, t) * (1.0 - smoothstep(3.304, RECOLHER, t))
+			if t >= 0.38 and not noticed:
+				noticed = true
+				if elapsed-last_voice > 1.0: sound("curioso", -7, 1.08)
+			lift = 0.6 + 0.27 * sin(t * 3.7)
+			tilt += 0.086 * look.x
+			offset = look * 10.0
+			grin = 0.24 * pulse(fmod(t, 3.44), 1.14, 0.32)
+		"captura":
+			# Mantém a mosca na posição que o dedo acertou até a língua chegar.
+			look = aim(fly)
+			lift = 1.0
+			tilt += 0.086 * look.x
+			offset = look * (10.0 - 15.0 * pulse(t, 0.12, 0.09) + 13.0 * pulse(t, PEGAR, 0.11))
+			gape = smoothstep(0.0, LANCAR, t) * (1.0 - smoothstep(RECOLHER, 0.82, t))
+			lick = smoothstep(LANCAR, PEGAR, t) * (1.0 - smoothstep(PEGAR + 0.039, RECOLHER, t))
 			if prev < LANCAR and t >= LANCAR: sound("lingua", -3.0)
 			if prev < PEGAR and t >= PEGAR: sound("captura", 1.5)
 			if prev < ENGOLIR and t >= ENGOLIR: sound("engolir", -2.0)
 			if t > RECOLHER:
 				garganta = pulse(t, ENGOLIR + 0.15, 0.12)
-				close = smoothstep(RECOLHER, 3.69, t) * (1.0 - smoothstep(4.22, 4.63, t))
-				grin = maxf(close, pulse(t, 4.45, 0.39))
+				close = smoothstep(RECOLHER, 0.82, t) * (1.0 - smoothstep(1.35, 1.76, t))
+				grin = maxf(close, pulse(t, 1.58, 0.39))
 				offset.y -= 14.0 * garganta
 				lift = 0.0
-				body.x += 3.0 * pulse(t, 3.88, 0.16)
+				body.x += 3.0 * pulse(t, 1.01, 0.16)
 			if prev < SABOREAR and t >= SABOREAR: sound("satisfeito", -4.0)
-			if t > 5.04:
+			if t > 2.17:
 				until_blink=randf_range(1.5,3.)
 				enter("livre")
+	# A virada é rápida, o ganho de volume e cor continua depois dela.
+	var giro := 0.21 * smoothstep(0.0, 0.39, volume_corpo)
+	giro += 0.57 * smoothstep(0.38, 0.61, volume_corpo) + 0.22 * smoothstep(0.60, 0.98, volume_corpo)
+	var destino := -giro if mode == "cauda" else 0.0
+	if mode == "riso":
+		destino = smoothstep(0.08, 0.48, t) * (1.0 - smoothstep(1.31, 1.74, t))
+	else:
+		batida = move_toward(batida, 0.0, dt * 7.0)
+	gesto = move_toward(gesto, destino, dt * (5.65 if mode != "cauda" else 6.95))
 	gaze = gaze.lerp(look,1.-exp(-dt*21.))
 	var two := look
 	if mode=="cauda": two.x -= 0.44 * volume_corpo
@@ -487,6 +498,17 @@ func advance(dt:float):
 	catch_pos = mouth.lerp(fly,lick)
 
 func upload_pose():
+	# Cada quadro usa uma só pintura, inclusive nos trechos de passagem.
+	var curso := absf(gesto)
+	var volta := curso >= 0.5
+	var indice := (2 if gesto < 0.0 else 0) + int(volta)
+	if desenho != indice:
+		desenho = indice
+		canvas.mesh = malhas[desenho]
+		canvas.texture = IRRITADO if desenho == 3 else (RISADA if desenho == 1 else POSE)
+		mat.set_shader_parameter("desenho", desenho)
+	mat.set_shader_parameter("passo", 1.0 - curso if volta else curso)
+	mat.set_shader_parameter("batida", batida)
 	for i in 2:
 		leaves[i].material.set_shader_parameter("time",elapsed+i*11.)
 	mat.set_shader_parameter("clock_time",elapsed)
@@ -494,7 +516,8 @@ func upload_pose():
 	mat.set_shader_parameter("turn",turn)
 	mat.set_shader_parameter("tail",tail)
 	mat.set_shader_parameter("volume_corpo",volume_corpo)
-	mat.set_shader_parameter("rubor",rubor)
+	var cor := lerpf(rubor, volume_corpo, 0.70)
+	mat.set_shader_parameter("rubor", cor if desenho == 3 else minf(0.75, cor * 1.36))
 	mat.set_shader_parameter("chest",chest)
 	mat.set_shader_parameter("gaze",gaze)
 	mat.set_shader_parameter("second",second)
@@ -515,6 +538,8 @@ func _draw():
 	if flee>=0.:
 		draw_fly(escape_from+Vector2(-1200. if escape_from.x<555. else 1200.,-390.)*pow(flee/.64,1.5),1.)
 	if mode=="mosca":
+		draw_fly(fly, 1.0)
+	elif mode=="captura":
 		if lick>.035: draw_tongue()
 		if age<PEGAR: draw_fly(fly,1.)
 		elif lick>.18: draw_fly(catch_pos,smoothstep(.18,.82,lick))
@@ -552,17 +577,14 @@ func draw_tongue():
 	draw_mesh(strip,TONGUE)
 
 func draw_fly(at: Vector2, size: float) -> void:
-	# As duas asas partem da mesma articulação no tórax e recolhem na captura.
-	var presa := mode == "mosca" and age >= PEGAR
-	var batida := 0.0 if presa else sin(elapsed * 63.0)
-	var escala := Vector2.ONE * size
-	var pivo := at + Vector2(1, -6) * size
-	var inclinacao := 0.10 if presa else 0.13 * sin(elapsed * 6.0)
+	var presa := mode == "captura" and age >= PEGAR
+	var angulo := direcao_voo + (0.0 if presa else 0.18 * sin(elapsed * 7.0))
+	var escala := Vector2.ONE * size * 1.13
+	draw_set_transform(at, angulo, escala)
+	draw_texture_rect(MOSCA, Rect2(-36, -38, 72, 76), false)
 	for lado in [-1, 1]:
-		var abertura := 0.27 if presa else 0.55 + 0.32 * batida
-		var angulo: float = inclinacao + 0.36 + lado * abertura
-		draw_set_transform(pivo, angulo, escala)
-		draw_texture_rect(ASA, Rect2(-11, -34, 22, 34), false)
-	draw_set_transform(at, inclinacao, escala)
-	draw_texture_rect(MOSCA, Rect2(-27, -20, 54, 40), false)
+		var pivo := at + Vector2(7 * lado, 1).rotated(angulo) * escala
+		var abertura := 0.23 if presa else 0.97 + 0.36 * sin(elapsed * 72.0)
+		draw_set_transform(pivo, angulo + lado * abertura, escala)
+		draw_texture_rect(ASA, Rect2(-11, -48, 22, 48), false)
 	draw_set_transform(Vector2.ZERO)
