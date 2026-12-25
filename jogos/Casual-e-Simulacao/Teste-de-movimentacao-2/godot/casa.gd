@@ -3,8 +3,8 @@ extends Node2D
 # Unidades da pintura aprovada. A origem vertical fica 510 px abaixo do topo.
 const POSE = preload("res://art/casa.png")
 const TONGUE = preload("res://art/lingua.png")
-const MOSCA := preload("res://art/mosca.svg")
-const ASA := preload("res://art/asa_mosca.svg")
+const MOSCA := preload("res://art/mosca.png")
+const ORIGEM := Vector2(180,195)
 # O relógio da língua começa no toque, independentemente do tempo de voo.
 const LANCAR := 0.26
 const PEGAR := LANCAR + 0.135
@@ -18,26 +18,33 @@ const POUSOS := [
 	Vector2(651, 124), Vector2(311, 212)
 ]
 const Poses = preload("res://poses.gd")
-const RISADA = preload("res://art/alegria.png")
-const IRRITADO = preload("res://art/raiva.png")
+const BOCA_E_DEDOS = preload("res://art/alegria.png")
 const RIG = preload("res://rosto.gdshader")
 const ROOT = Vector2(550,605)
 const SOUNDS = ["curioso","carinho","satisfeito","cocegas","risada","susto","irritado","resmungo","lingua","captura","engolir"]
-# No primeiro aviso, reage sem inchar. A insistência enche as bochechas em etapas.
 const JANELA_CAUDA := 1.25
-const NIVEIS_RAIVA := [0.0, 0.0, 0.28, 0.64, 1.0]
-const TEMPO_ESVAZIAR := 1.65
+const JANELA_RISO := 0.85
+const NIVEIS_RAIVA := [0.0, 0.09, 0.26, 0.50, 0.77, 1.0]
 var toques_cauda := 0
 var ultimo_toque_cauda := -10.0
+var toques_barriga := 0
+var ultimo_toque_barriga := -10.0
 var volume_corpo := 0.0
+var velocidade_volume := 0.0
 var rubor := 0.0
 var impulso_cauda := 0.0
+var tranco := 0.0
+var riso := 0.0
+var sentar := 0.0
+var pulsacao := 0.0
+var levantar := Vector2.ZERO
+var maos := [Vector2.ZERO, Vector2.ZERO]
 var canvas := MeshInstance2D.new()
-var malhas: Array[ArrayMesh] = []
-# Um único curso de movimento permite trocar de reação passando pela postura neutra.
-var gesto := 0.0
-var batida := 0.0
-var desenho := -1
+var sala: ShaderMaterial
+var torso: Array[ShaderMaterial] = []
+var bracos: Array[ShaderMaterial] = []
+var inseto := Sprite2D.new()
+var asas := ShaderMaterial.new()
 var leaves := []
 var strip := ArrayMesh.new()
 var mat := ShaderMaterial.new()
@@ -98,20 +105,53 @@ var last_stroke := 0.0
 var rub := 0.0
 var stroke_velocity := 0.0
 
+func camada(shader: Shader, area: Rect2, passo: int = 0) -> ShaderMaterial:
+	var no := MeshInstance2D.new()
+	no.mesh = Poses.painel(area, passo)
+	no.position = ORIGEM
+	no.texture = POSE
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	no.material = material
+	no.show_behind_parent = true
+	add_child(no)
+	return material
+
 func _ready():
-	for pontos in [Poses.RISO, Poses.RAIVA]:
-		malhas.append(Poses.malha(pontos, false))
-		malhas.append(Poses.malha(pontos, true))
+	sala = camada(preload("res://sala.gdshader"), Rect2(-2600,-3000,6000,7000))
+	var recortes := [preload("res://art/apoio.svg"),preload("res://art/espiral.svg"),preload("res://art/dorso.svg")]
+	var areas := [Rect2(524,510,194,240),Rect2(542,286,236,340),Rect2(180,180,510,480)]
+	# A pata traseira esquerda fica atrás da barriga. A direita cobre o flanco.
+	for i in [3,1,2,0]:
+		var parte := camada(preload("res://corpo.gdshader"), Rect2(300,510,154,240) if i==3 else areas[i], 10)
+		parte.set_shader_parameter("parte", i)
+		parte.set_shader_parameter("recorte", recortes[i%3])
+		parte.set_shader_parameter("tronco", preload("res://art/tronco.png"))
+		torso.append(parte)
+	for i in 2:
+		var braco := camada(preload("res://braco.gdshader"), Rect2(120 if i==0 else 334,405,350,395))
+		braco.set_shader_parameter("esquerda", i == 0)
+		braco.set_shader_parameter("tinta",POSE)
+		braco.set_shader_parameter("recorte", preload("res://art/antebracos.svg"))
+		braco.set_shader_parameter("dedos", BOCA_E_DEDOS)
+		bracos.append(braco)
+	canvas.mesh = Poses.rosto()
+	canvas.position = ORIGEM
+	canvas.texture = POSE
 	mat.shader = RIG
-	mat.set_shader_parameter("pintura",POSE)
-	mat.set_shader_parameter("antebracos", preload("res://art/antebracos.svg"))
-	mat.set_shader_parameter("limite_patas",preload("res://art/limite_patas.svg"))
-	mat.set_shader_parameter("alegria",RISADA)
+	mat.set_shader_parameter("contorno",preload("res://art/contornos.svg"))
+	mat.set_shader_parameter("tinta",POSE)
+	mat.set_shader_parameter("interior",BOCA_E_DEDOS)
 	mat.set_shader_parameter("pele",preload("res://art/palpebra-fechada.png"))
 	mat.set_shader_parameter("iris",preload("res://art/iris.png"))
 	canvas.material = mat
 	canvas.show_behind_parent = true
 	add_child(canvas)
+	inseto.texture = MOSCA
+	inseto.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	asas.shader = preload("res://mosca.gdshader")
+	inseto.material = asas
+	add_child(inseto)
 	for i in 2:
 		var plant := Sprite2D.new()
 		plant.texture = preload("res://art/folhas.svg")
@@ -179,7 +219,8 @@ func enter(next:String):
 		"carinho":
 			if elapsed-last_voice>.64: sound("carinho")
 		"bravo": sound("irritado" if randf()<.58 else "resmungo")
-		"riso": sound("cocegas",-5)
+		"risinho": sound("cocegas", -4, 1.12)
+		"riso": sound("susto", -8, 1.13)
 		"mosca":
 			noticed = false
 			flight = randf_range(-.65,.65)
@@ -195,8 +236,7 @@ func incomodar_cauda() -> void:
 	var anterior := toques_cauda
 	toques_cauda = mini(toques_cauda + 1, NIVEIS_RAIVA.size() - 1)
 	ultimo_toque_cauda = elapsed
-	# A mola da cauda continua de onde estava mesmo durante uma rajada.
-	impulso_cauda = 1.0
+	tranco = minf(tranco + 7.2, 10.0)
 	if mode != "cauda":
 		enter("cauda")
 	var encheu := anterior < toques_cauda and toques_cauda == NIVEIS_RAIVA.size() - 1
@@ -204,19 +244,49 @@ func incomodar_cauda() -> void:
 		var voz := "resmungo" if sound_name == "irritado" and (anterior > 0 or elapsed-last_voice < 0.6) else "irritado"
 		sound(voz, -3.0, 1.06 - 0.045 * toques_cauda)
 
-func atualizar_raiva(dt:float) -> void:
+func atualizar_corpo(dt: float) -> void:
 	var pausa := elapsed - ultimo_toque_cauda
-	var alvo:float = NIVEIS_RAIVA[toques_cauda]
-	if mode != "cauda":
-		alvo = 0.0
-	else:
-		alvo *= 1.0 - smoothstep(JANELA_CAUDA, JANELA_CAUDA + TEMPO_ESVAZIAR, pausa)
-	impulso_cauda = move_toward(impulso_cauda, 0.0, dt / 0.56)
-	volume_corpo = lerpf(volume_corpo, alvo, 1.0 - exp(-dt * 5.5))
-	rubor = lerpf(rubor, volume_corpo, 1.0 - exp(-dt * 8.0))
-	if alvo == 0.0 and rubor < 0.002 and volume_corpo < 0.002:
+	var alvo: float = NIVEIS_RAIVA[toques_cauda] if mode == "cauda" else 0.0
+	alvo *= 1.0 - smoothstep(JANELA_CAUDA, 3.25, pausa)
+	# Pressão contínua. Um toque altera a meta e preserva o impulso do anterior.
+	velocidade_volume += (144.0*(alvo-volume_corpo) - 23.0*velocidade_volume)*dt
+	volume_corpo = clampf(volume_corpo+velocidade_volume*dt,0.0,1.0)
+	rubor = lerpf(rubor, volume_corpo, 1.0-exp(-dt*8.0))
+	tranco -= (119.0*impulso_cauda+14.0*tranco)*dt
+	impulso_cauda += tranco*dt
+	if alvo == 0.0 and rubor < 0.001 and volume_corpo < 0.001:
 		volume_corpo = 0.0
+		velocidade_volume = 0.0
 		rubor = 0.0
+	var t := age
+	var rir := mode == "riso"
+	var forca := 0.0
+	var face := 0.0
+	var senta := 0.0
+	var patas := Vector2.ZERO
+	if rir:
+		face = smoothstep(0.04,0.55,t)*(1.0-smoothstep(1.70,2.35,t))
+		senta = smoothstep(0.03,0.68,t)*(1.0-smoothstep(1.68,2.33,t))
+		patas.x = smoothstep(0.12,0.80,t)*(1.0-smoothstep(1.64,2.26,t))
+		patas.y = smoothstep(0.18,0.86,t)*(1.0-smoothstep(1.57,2.20,t))
+		forca = pulse(t,0.70,0.09)+0.83*pulse(t,0.96,0.10)
+		forca += 0.69*pulse(t,1.21,0.088)+0.55*pulse(t,1.46,0.13)
+	var seguir := 1.0-exp(-dt*(18.0 if rir else 8.0))
+	riso = lerpf(riso,face,seguir)
+	sentar = lerpf(sentar,senta,seguir)
+	levantar = levantar.lerp(patas,seguir)
+	pulsacao = lerpf(pulsacao,forca,seguir)
+
+func fazer_cocegas() -> void:
+	if mode == "riso": return
+	if elapsed-ultimo_toque_barriga > JANELA_RISO: toques_barriga = 0
+	ultimo_toque_barriga = elapsed
+	toques_barriga += 1
+	if toques_barriga == 3:
+		toques_barriga = 0
+		enter("riso")
+	else:
+		enter("risinho")
 
 func zone(pt:Vector2) -> String:
 	if pt.x>795 and (pt-Vector2(865,631)).length()<151: return "cauda"
@@ -240,17 +310,20 @@ func press(pt:Vector2):
 		flee = 0.0
 		escape_from = fly
 		until_fly = randf_range(3.0, 6.0)
+	if start_zone != "riso": toques_barriga = 0
 	if start_zone=="cauda":
 		incomodar_cauda()
 		return
 	toques_cauda = 0
+	if start_zone=="riso":
+		fazer_cocegas()
+		return
 	if start_zone=="carinho":
 		taps = taps+1 if elapsed-last_tap<.57 else 1
 		last_tap = elapsed
 		if taps>=3:
 			if mode!="bravo": enter("bravo")
 			return
-	if mode == "riso" and start_zone == "riso" and age < 1.4: return
 	if mode!=start_zone or age>.73:
 		enter(start_zone)
 
@@ -324,7 +397,7 @@ func advance(dt:float):
 		flee+=dt
 		if flee>.64: flee=-1.
 	age+=dt
-	atualizar_raiva(dt)
+	atualizar_corpo(dt)
 	var t := age
 	var prev := t-dt
 	var breath := sin(phase)+.16*sin(phase*2.-.8)
@@ -395,37 +468,33 @@ func advance(dt:float):
 			sway+=Vector2(.24,13.)
 			body+=Vector2(3,-3)
 			if t>1.27: enter("livre")
+		"risinho":
+			var impulso := pulse(t,0.23,0.16) + 0.53*pulse(t,0.44,0.11)
+			grin = minf(1.0,impulso*1.15)
+			gape = impulso*0.38
+			close = impulso*0.72
+			tilt -= 0.044*impulso
+			offset.y = -6.0*impulso
+			if t > 0.67: enter("livre")
 		"riso":
-			var surprise := pulse(t, 0.09, 0.085)
-			var laugh := smoothstep(0.08, 0.26, t) * (1.0 - smoothstep(1.44, 1.73, t))
-			# Três impulsos diferentes de gargalhada e uma última expiração.
-			batida = pulse(t, 0.46, 0.085) + 0.88 * pulse(t, 0.72, 0.09)
-			batida += 0.72 * pulse(t, 0.98, 0.092) + 0.45 * pulse(t, 1.26, 0.105)
-			lift = 1.16 * surprise
-			close = minf(laugh * 1.55, 1.0)
-			grin = laugh
-			gape = 0.33 * surprise + 0.87 * laugh
-			offset.y = -11.0 * surprise + (17.0 * batida - 8.0) * laugh
-			tilt -= 0.056 * sin(t * 8.0) * laugh
-			body += Vector2(-3.0, 7.0) * laugh * batida
-			sway += Vector2(0.13, -9.0) * laugh
-			if prev < 0.30 and t >= 0.30: sound("risada", -4)
-			if t > 1.80:
-				if holding and zone(finger) == "riso": enter("riso")
-				else: enter("livre")
+			grin = minf(1., riso*1.8)
+			close = minf(1., riso*2.)
+			gape = riso*(0.98-0.27*pulsacao)
+			tilt = riso*(-0.036+0.043*sin(8.4*t))
+			offset.y = 9.*pulse(t,0.17,0.125) - 9.*riso + 18.*pulsacao
+			sway += Vector2(-0.12,7.)*riso + Vector2(.11,-10.)*pulse(t,0.86,0.25)
+			if prev<0.49 and t>=0.49: sound("risada",-2,0.94)
+			if t > 2.62: enter("livre")
 		"cauda":
-			var pausa := elapsed - ultimo_toque_cauda
-			var protesto := sin(PI * impulso_cauda)
-			var bravo := smoothstep(0.05, 0.84, volume_corpo)
-			look = Vector2(1.08,0.58).lerp(Vector2(0.18,0.03), bravo)
-			tilt += 0.052 * pulse(t,0.61,0.49) * (1.0 - bravo)
-			offset += Vector2(-6.,-9.) * protesto
-			offset.y += 8.0 * bravo + 2.4 * sin(t * 17.) * bravo
-			sway += Vector2(0.16,-14.) * protesto + Vector2(-0.065,6.) * pulse(pausa,0.63,0.13)
-			lift = 0.58 * protesto * (1.0 - bravo)
-			gape = 0.14 * pulse(t,0.14,0.1) * (1.0 - bravo)
-			mad = maxf(0.58 * pulse(pausa,0.56,0.46), bravo)
-			if pausa > 1.62 and volume_corpo < 0.015:
+			var bravo := smoothstep(0.04,0.95,volume_corpo)
+			look = Vector2(1.08,0.54).lerp(Vector2(.42,.06),bravo)
+			tilt = (1.-bravo)*.076*impulso_cauda + .011*sin(4.3*t)
+			offset = Vector2(-6.,-13.)*impulso_cauda
+			offset.y += bravo*(3.*sin(7.*t)+2.)
+			sway += Vector2(.48,-39.)*impulso_cauda
+			lift = 1.62*impulso_cauda*(1.-bravo)
+			mad = minf(1., volume_corpo*1.2 + .22*pulse(elapsed-ultimo_toque_cauda,.47,.32))
+			if elapsed-ultimo_toque_cauda > 2.0 and volume_corpo < 0.003:
 				enter("livre")
 		"mosca":
 			# Pequenas paradas entre arrancadas para facilitar a mira no celular.
@@ -466,18 +535,9 @@ func advance(dt:float):
 			if t > 2.17:
 				until_blink=randf_range(1.5,3.)
 				enter("livre")
-	# A virada é rápida, o ganho de volume e cor continua depois dela.
-	var giro := 0.21 * smoothstep(0.0, 0.39, volume_corpo)
-	giro += 0.57 * smoothstep(0.38, 0.61, volume_corpo) + 0.22 * smoothstep(0.60, 0.98, volume_corpo)
-	var destino := -giro if mode == "cauda" else 0.0
-	if mode == "riso":
-		destino = smoothstep(0.08, 0.48, t) * (1.0 - smoothstep(1.31, 1.74, t))
-	else:
-		batida = move_toward(batida, 0.0, dt * 7.0)
-	gesto = move_toward(gesto, destino, dt * (5.65 if mode != "cauda" else 6.95))
 	gaze = gaze.lerp(look,1.-exp(-dt*21.))
 	var two := look
-	if mode=="cauda": two.x -= 0.44 * volume_corpo
+	if mode=="cauda": two.x -= 0.18 * volume_corpo
 	if mode=="livre" and not follow: two.x+=glance
 	second = second.lerp(two,1.-exp(-dt*16.))
 	offset+=Vector2(gaze.x*6.,gaze.y*4.-breath*3.2)
@@ -497,28 +557,55 @@ func advance(dt:float):
 	mouth = ROOT+(Vector2(493.,641.)-ROOT).rotated(turn)+head
 	catch_pos = mouth.lerp(fly,lick)
 
+func atualizar_bracos() -> void:
+	for i in 2:
+		var v := levantar[i]
+		var a := Vector2(270,517) if i==0 else Vector2(487,507)
+		var b := Vector2(274,598) if i==0 else Vector2(524,603)
+		var c := Vector2(263,684) if i==0 else Vector2(490,700)
+		# As mãos desenham arcos em profundidade. Os cotovelos abrem antes
+		# do pulso e os ombros acompanham a inclinação do tronco.
+		a += (Vector2(12,-18) if i==0 else Vector2(31,-60))*sentar
+		a += (Vector2(-30,65) if i==0 else Vector2(26,69))*volume_corpo
+		b += (Vector2(-29,32) if i==0 else Vector2(44,44))*volume_corpo
+		b += (Vector2(-15,1) if i==0 else Vector2(37,-33))*sentar
+		b += (Vector2(-33,-2) if i==0 else Vector2(31,-7))*sin(PI*v)
+		c = c.lerp(Vector2(297,616) if i==0 else Vector2(492,589),v)
+		c += (Vector2(-38,-22) if i==0 else Vector2(39,-25))*sin(PI*v)
+		c += (Vector2(5,4) if i==0 else Vector2(-7,5))*pulsacao
+		b.y += 6.*pulsacao
+		maos[i] = c
+		var material := bracos[i]
+		material.set_shader_parameter("ombro",a)
+		material.set_shader_parameter("cotovelo",b)
+		material.set_shader_parameter("pulso",c)
+		material.set_shader_parameter("levantar",v)
+		material.set_shader_parameter("rubor",rubor)
+
 func upload_pose():
-	# Cada quadro usa uma só pintura, inclusive nos trechos de passagem.
-	var curso := absf(gesto)
-	var volta := curso >= 0.5
-	var indice := (2 if gesto < 0.0 else 0) + int(volta)
-	if desenho != indice:
-		desenho = indice
-		canvas.mesh = malhas[desenho]
-		canvas.texture = IRRITADO if desenho == 3 else (RISADA if desenho == 1 else POSE)
-		mat.set_shader_parameter("desenho", desenho)
-	mat.set_shader_parameter("passo", 1.0 - curso if volta else curso)
-	mat.set_shader_parameter("batida", batida)
+	atualizar_bracos()
+	sala.set_shader_parameter("tempo",elapsed)
+	sala.set_shader_parameter("maos",levantar)
+	sala.set_shader_parameter("sentar",sentar)
+	sala.set_shader_parameter("inchar",volume_corpo)
+	for parte in torso:
+		parte.set_shader_parameter("inchar",volume_corpo)
+		parte.set_shader_parameter("rubor",rubor)
+		parte.set_shader_parameter("sentar",sentar)
+		parte.set_shader_parameter("cauda",tail)
+		parte.set_shader_parameter("peito",chest)
+		parte.set_shader_parameter("pulso",pulsacao)
+		parte.set_shader_parameter("mao_e",maos[0])
+		parte.set_shader_parameter("mao_d",maos[1])
+	mat.set_shader_parameter("riso",riso)
+	mat.set_shader_parameter("pulso",pulsacao)
+	mat.set_shader_parameter("inchar",volume_corpo)
+	mat.set_shader_parameter("rubor",rubor)
+	atualizar_mosca()
 	for i in 2:
 		leaves[i].material.set_shader_parameter("time",elapsed+i*11.)
-	mat.set_shader_parameter("clock_time",elapsed)
 	mat.set_shader_parameter("head",head)
 	mat.set_shader_parameter("turn",turn)
-	mat.set_shader_parameter("tail",tail)
-	mat.set_shader_parameter("volume_corpo",volume_corpo)
-	var cor := lerpf(rubor, volume_corpo, 0.70)
-	mat.set_shader_parameter("rubor", cor if desenho == 3 else minf(0.75, cor * 1.36))
-	mat.set_shader_parameter("chest",chest)
 	mat.set_shader_parameter("gaze",gaze)
 	mat.set_shader_parameter("second",second)
 	mat.set_shader_parameter("alert",alert)
@@ -535,12 +622,15 @@ func _draw():
 		if alpha>.01:
 			draw_circle(p,mote.z*2.9,Color(1,.94,.62,alpha*.15),true,-1,true)
 			draw_circle(p,mote.z,Color(1,1,.82,alpha),true,-1,true)
+	if mode=="captura" and lick>.035: draw_tongue()
+
+func atualizar_mosca():
+	inseto.visible = false
 	if flee>=0.:
 		draw_fly(escape_from+Vector2(-1200. if escape_from.x<555. else 1200.,-390.)*pow(flee/.64,1.5),1.)
 	if mode=="mosca":
 		draw_fly(fly, 1.0)
 	elif mode=="captura":
-		if lick>.035: draw_tongue()
 		if age<PEGAR: draw_fly(fly,1.)
 		elif lick>.18: draw_fly(catch_pos,smoothstep(.18,.82,lick))
 
@@ -577,14 +667,11 @@ func draw_tongue():
 	draw_mesh(strip,TONGUE)
 
 func draw_fly(at: Vector2, size: float) -> void:
+	inseto.visible = size > 0.01
+	inseto.position = at
 	var presa := mode == "captura" and age >= PEGAR
-	var angulo := direcao_voo + (0.0 if presa else 0.18 * sin(elapsed * 7.0))
-	var escala := Vector2.ONE * size * 1.13
-	draw_set_transform(at, angulo, escala)
-	draw_texture_rect(MOSCA, Rect2(-36, -38, 72, 76), false)
-	for lado in [-1, 1]:
-		var pivo := at + Vector2(7 * lado, 1).rotated(angulo) * escala
-		var abertura := 0.23 if presa else 0.97 + 0.36 * sin(elapsed * 72.0)
-		draw_set_transform(pivo, angulo + lado * abertura, escala)
-		draw_texture_rect(ASA, Rect2(-11, -48, 22, 48), false)
-	draw_set_transform(Vector2.ZERO)
+	var giro := 0.0 if presa else 0.1*sin(7.4*elapsed)
+	inseto.rotation = direcao_voo + giro
+	inseto.scale = Vector2.ONE * (112.0 / MOSCA.get_width()) * size
+	asas.set_shader_parameter("fase", 0.0 if presa else elapsed*84.0)
+	asas.set_shader_parameter("recolher", 1.0 if presa else 0.0)

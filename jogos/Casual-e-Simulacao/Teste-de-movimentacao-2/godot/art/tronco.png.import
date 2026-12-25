@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b38xhqq3flldx"
-path="res://.godot/imported/limite_patas.svg-19564451acd4454cbc2486a6f5e00730.ctex"
+uid="uid://b4xdrxuq6su1r"
+path="res://.godot/imported/tronco.png-cd4d38471de200a3ca4ed93c165235b7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/limite_patas.svg"
-dest_files=["res://.godot/imported/limite_patas.svg-19564451acd4454cbc2486a6f5e00730.ctex"]
+source_file="res://art/tronco.png"
+dest_files=["res://.godot/imported/tronco.png-cd4d38471de200a3ca4ed93c165235b7.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

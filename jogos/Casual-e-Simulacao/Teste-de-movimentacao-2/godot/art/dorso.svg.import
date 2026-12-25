@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4mrg1yqyiyih"
-path="res://.godot/imported/raiva.png-aa9e3478cad894ff9bb350d2976be601.ctex"
+uid="uid://qthpm41epqti"
+path="res://.godot/imported/dorso.svg-096d30e7cc6dac9edceeaefe8528d7f8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/raiva.png"
-dest_files=["res://.godot/imported/raiva.png-aa9e3478cad894ff9bb350d2976be601.ctex"]
+source_file="res://art/dorso.svg"
+dest_files=["res://.godot/imported/dorso.svg-096d30e7cc6dac9edceeaefe8528d7f8.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -41,3 +41,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

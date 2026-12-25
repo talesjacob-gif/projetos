@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tqwmh2gwa6v0"
-path="res://.godot/imported/asa_mosca.svg-285887c4df8ce0e221d1dc11b4239f1c.ctex"
+uid="uid://c6xdl27joxdwk"
+path="res://.godot/imported/apoio.svg-28a36080b41b2bd8d5e0ca1d0d1ee361.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/asa_mosca.svg"
-dest_files=["res://.godot/imported/asa_mosca.svg-285887c4df8ce0e221d1dc11b4239f1c.ctex"]
+source_file="res://art/apoio.svg"
+dest_files=["res://.godot/imported/apoio.svg-28a36080b41b2bd8d5e0ca1d0d1ee361.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
