@@ -4,7 +4,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 
 | Quando | Ler |
 | --- | --- |
-| Sempre | [Manual](MANUAL.md), [Qualidade](QUALIDADE.md), [Índice dos guias](guias/LEIA-ME.md), [Guia Apple](APPLE-DEVELOPER.md) |
+| Sempre | [Manual](MANUAL.md), [Qualidade](QUALIDADE.md), [Índice dos guias](guias/LEIA-ME.md), [Guia Apple](APPLE-DEVELOPER.md), [Identidade visual](IDENTIDADE.md) |
 | Ação | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Quebra-cabeça | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Aventura e RPG | [Criação e diversão](guias/01-criacao-e-diversao.md), [Narrativa e arte](guias/02-narrativa-e-arte.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |

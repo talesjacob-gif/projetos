@@ -9,11 +9,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Estúdio Tales">
+<link rel="apple-touch-icon" href="logo.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{--ink:#101828;--muted:#667085;--faint:#98a2b3;--line:#eaecf0;--bg:#ffffff;--soft:#f2f4f7;--petrol:#06231c;--mint:#3ee6a8;--mint-dark:#0a7a55;--pill:#eef2f6;--blue:#0a6cff}
+:root{--ink:#101828;--muted:#667085;--faint:#98a2b3;--line:#eaecf0;--bg:#ffffff;--soft:#f2f4f7;--petrol:#06231c;--mint:#3ee6a8;--mint-dark:#0a7a55;--gold:#d9b36c;--pill:#eef2f6;--blue:#0a6cff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;-webkit-font-smoothing:antialiased}
@@ -54,20 +55,6 @@ header .avatar{margin-left:auto;width:42px;height:42px;border-radius:50%;backgro
 .share{display:flex;align-items:center;justify-content:center;gap:5px;background:#fff;color:var(--muted);border:1px solid var(--line);font-family:inherit;font-weight:700;font-size:12.5px;padding:7px 10px;border-radius:999px;cursor:pointer}
 .share svg{width:15px;height:15px}
 .share:active{background:var(--soft)}
-.install{background:var(--petrol);color:var(--mint);border-color:var(--petrol)}
-.install:active{background:#0a352a}
-.modal{position:fixed;inset:0;background:rgba(6,35,28,.55);display:flex;align-items:flex-end;justify-content:center;z-index:30}
-.modal[hidden]{display:none}
-.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 22px calc(env(safe-area-inset-bottom) + 22px);max-height:92dvh;overflow:auto}
-.sheet .head{display:flex;gap:14px;align-items:center}
-.sheet .head img{width:64px;height:64px;border-radius:15px;object-fit:cover}
-.sheet h2{margin:0;font-size:22px;letter-spacing:-.3px}
-.sheet .sub{color:var(--muted);font-size:14.5px;margin-top:3px}
-.sheet ol{margin:18px 0;padding-left:22px;font-size:16px;line-height:1.55}
-.sheet li{margin:8px 0}
-.sheet .note{color:var(--muted);font-size:14.5px;line-height:1.5;background:var(--soft);border-radius:14px;padding:12px 14px}
-.sheet .open{display:block;text-align:center;background:var(--petrol);color:var(--mint);text-decoration:none;font-weight:800;font-size:16px;padding:14px;border-radius:999px;margin-top:16px}
-.sheet .close{width:100%;background:none;border:0;font-family:inherit;color:var(--muted);font-weight:700;font-size:15px;padding:14px 0 0;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,16px);background:var(--petrol);color:#fff;font-size:14px;font-weight:700;padding:11px 18px;border-radius:999px;box-shadow:0 10px 28px rgba(6,35,28,.30);opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:20;white-space:nowrap}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .empty{color:var(--muted);text-align:center;padding:44px 10px;font-size:15.5px;line-height:1.5}
@@ -90,7 +77,7 @@ nav.tabs button.on{color:var(--mint-dark)}
 <body>
 <div class="wrap">
   <header>
-    <img class="logo" src="icon.png" alt="Logo do Estúdio Tales">
+    <img class="logo" src="logo.svg" alt="Logo do Estúdio Tales">
     <div>
       <h1>Estúdio Tales</h1>
       <div class="sub">Jogos e histórias para brincar</div>
@@ -131,7 +118,7 @@ nav.tabs button.on{color:var(--mint-dark)}
 
   <main id="tab-perfil" class="hidden">
     <div class="profile">
-      <img src="icon.png" alt="Logo do Estúdio Tales">
+      <img src="logo.svg" alt="Logo do Estúdio Tales">
       <h2>Estúdio Tales</h2>
       <p>Jogos e histórias para brincar,<br>feitos um de cada vez, com capricho.</p>
       <div class="count"><b id="profile-count">–</b><span>jogos na vitrine</span></div>
@@ -155,22 +142,6 @@ nav.tabs button.on{color:var(--mint-dark)}
     </button>
   </div>
 </nav>
-<div class="modal" id="install-modal" hidden role="dialog" aria-modal="true" aria-labelledby="install-title">
-  <div class="sheet">
-    <div class="head"><img id="install-cover" alt=""><div>
-      <h2 id="install-title">Instalar jogo</h2>
-      <div class="sub">Ele vira um ícone sozinho na sua Tela de Início.</div>
-    </div></div>
-    <ol>
-      <li>Toque em <b>Abrir o jogo</b> aqui embaixo. Se ele não abrir no <b>Safari</b>, copie o link e cole no Safari.</li>
-      <li>No Safari, toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima).</li>
-      <li>Toque em <b>Adicionar à Tela de Início</b> e confirme.</li>
-    </ol>
-    <div class="note">No iPhone é assim para qualquer site: a Apple não deixa o jogo se instalar sozinho com um toque. O nome e o ícone já vão certos.</div>
-    <a class="open" id="install-open" href="#" target="_blank" rel="noopener">Abrir o jogo</a>
-    <button class="close" type="button" onclick="closeInstall()">Fechar</button>
-  </div>
-</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -207,7 +178,7 @@ function makeGame(cat,folder){
     name: m.name || folder.replace(/-/g," "),
     tag: m.tag || (CATS.find(c=>c[0]===cat)||[])[1] || cat,
     phrase: m.phrase || "Um jogo do Estúdio Tales.",
-    cover: m.cover || "icon.png",
+    cover: m.cover || "logo.svg",
     href: "jogos/"+cat+"/"+folder+"/"};
 }
 function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -218,9 +189,6 @@ function row(g){
     <div class="info"><div class="name">${esc(g.name)}</div>
     <div class="cat">${esc(g.tag)}</div><div class="phrase">${esc(g.phrase)}</div></div>
     <div class="actions"><a class="play" href="${esc(g.href)}">JOGAR</a>
-    <button class="share install" type="button" data-cat="${esc(g.cat)}" data-folder="${esc(g.folder)}" onclick="installGame(this)" aria-label="Instalar ${esc(g.name)} na Tela de Início">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5L16.5 11"/><path d="M5 20h14"/></svg>
-      Instalar</button>
     <button class="share" type="button" data-cat="${esc(g.cat)}" data-folder="${esc(g.folder)}" onclick="shareGame(this)" aria-label="Compartilhar ${esc(g.name)}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg>
       Compartilhar</button></div></div>`;
@@ -254,19 +222,6 @@ async function shareGame(btn){
   }
   showToast(await copyLink(text) ? "Link copiado" : "Não deu para copiar o link");
 }
-function installGame(btn){
-  const g=games.find(x=>x.cat===btn.dataset.cat && x.folder===btn.dataset.folder);
-  if(!g) return;
-  document.getElementById("install-title").textContent="Instalar "+g.name;
-  const cover=document.getElementById("install-cover");
-  cover.src=g.cover; cover.alt="Capa de "+g.name;
-  document.getElementById("install-open").href=new URL(g.href,"https://talesjacob-gif.github.io/projetos/").href;
-  document.getElementById("install-modal").hidden=false;
-}
-function closeInstall(){document.getElementById("install-modal").hidden=true}
-document.getElementById("install-modal").addEventListener("click",e=>{
-  if(e.target.id==="install-modal") closeInstall();
-});
 function render(){
   const present = CATS.filter(([id])=>games.some(g=>g.cat===id));
   document.getElementById("chips").innerHTML =
