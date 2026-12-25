@@ -1,6 +1,17 @@
 import { icone } from './icones.js'
 import { projeto, parte, exemplo, tela } from './modelos.js'
-import { criarMotor, transferir, inicial, imagem, ancestrais, interpolar, validar } from './motor.js'
+import { criarRascunho } from './rascunho.js'
+import { trilha, intervalo, inserirChave, moverChave, removerChave } from './poses.js'
+import {
+  disparar,
+  criarMotor,
+  transferir,
+  inicial,
+  imagem,
+  ancestrais,
+  interpolar,
+  validar,
+} from './motor.js'
 
 const $ = (id) => document.getElementById(id)
 const main = document.querySelector('main')
@@ -57,6 +68,7 @@ const posicao = () => (clipe ? Math.max(estado.toque, 0) : estado.tempo)
 const cor = ['#6be3c4', '#a29bff', '#f4b67d']
 const papeis = { corpo: 'Corpo', cabeca: 'Cabeça', olho: 'Olho', cauda: 'Cauda', livre: 'Livre' }
 const comandos = {
+  balancar: ['Activity', 'Balanço da cauda'],
   respirar: ['Wind', 'Respiração'],
   piscar: ['Eye', 'Piscar'],
   olhar: ['Focus', 'Seguir o olhar'],
@@ -67,11 +79,16 @@ function snapshot() {
   const { imagens, referencia, ...dados } = p
   return { ...structuredClone(dados), imagens: { ...imagens }, referencia }
 }
+const rascunho = criarRascunho(() => validar(snapshot()), aviso)
+function alterado() {
+  sujo = true
+  rascunho.agendar()
+}
 function registrar() {
   historico.push(snapshot())
   if (historico.length > 35) historico.shift()
   futuro = []
-  sujo = true
+  alterado()
   botoes()
 }
 function botoes() {
@@ -82,7 +99,7 @@ async function voltar(de, para) {
   if (!de.length) return
   para.push(snapshot())
   await abrir(de.pop(), false)
-  sujo = true
+  alterado()
 }
 clicar('desfazer', () => voltar(historico, futuro))
 clicar('refazer', () => voltar(futuro, historico))
@@ -90,6 +107,11 @@ async function abrir(novo, limpar = true) {
   await motor.montar(novo)
   p = novo
   simulando = false
+  if (!p.ciclos[clipe]) {
+    clipe = 0
+    estado = inicial()
+  }
+  if (!limpar) ir(Math.min(1, posicao() / ciclo().duracao))
   if (limpar) {
     repetir = true
     $('repetir').classList.add('ativo')
@@ -133,6 +155,7 @@ function selecionar(chave) {
   mapa()
   trilhas()
 }
+const miniaturas = new WeakMap()
 function miniatura(b) {
   const c = document.createElement('canvas'),
     ctx = c.getContext('2d')
@@ -141,7 +164,18 @@ function miniatura(b) {
   const raiz = ancestrais(p, b).find((a) => !a.area)
   const [x, y, rx, ry] = b.area || [375, 400, 410, 410]
   const d = Math.max(rx, ry) * 1.8
-  imagem(p.imagens[raiz.id]).then((img) => ctx.drawImage(img, x - d / 2, y - d / 2, d, d, 0, 0, 92, 92))
+  const cache = miniaturas.get(b),
+    chave = [raiz.id, x, y, d].join(':')
+  if (!cache || cache.chave !== chave) {
+    const pronta = imagem(p.imagens[raiz.id]).then((img) => {
+      const thumb = document.createElement('canvas')
+      thumb.width = thumb.height = 92
+      thumb.getContext('2d').drawImage(img, x - d / 2, y - d / 2, d, d, 0, 0, 92, 92)
+      return thumb
+    })
+    miniaturas.set(b, { chave, pronta })
+  }
+  miniaturas.get(b).pronta.then((thumb) => ctx.drawImage(thumb, 0, 0))
   return c
 }
 function camadas() {
@@ -188,6 +222,7 @@ function camadas() {
 function movimentos() {
   $('movimentos').innerHTML = ''
   for (const [chave, [i, nome]] of Object.entries(comandos)) {
+    if (chave === 'balancar' && !p.partes.some((b) => b.papel === 'cauda')) continue
     const btn = document.createElement('button')
     btn.className = 'mov'
     btn.setAttribute('aria-pressed', p.movimentos[chave])
@@ -225,11 +260,15 @@ function barra(el, nome, dados, campo, min, max, unidade = '', passo = 1, fn = (
       mudou = true
     }
     dados[campo] = Number(input.value)
+    rascunho.agendar()
     ler()
     fn()
     mapa()
   }
-  input.onchange = () => (mudou = false)
+  input.onchange = () => {
+    mudou = false
+    rascunho.gravar()
+  }
   ler()
   el.append(label)
 }
@@ -262,22 +301,14 @@ function inspecao() {
     const r = bloco(el, 'Diamond', 'Pose · ' + (pose.t * ciclo().duracao).toFixed(2) + ' s')
     const i = ciclo().poses.indexOf(pose)
     if (i > 0 && i < ciclo().poses.length - 1) {
-      const lista = ciclo().poses
-      barra(
-        r,
-        'Instante',
-        { t: pose.t * 100 },
-        't',
-        Math.floor(lista[i - 1].t * 100) + 1,
-        Math.ceil(lista[i + 1].t * 100) - 1,
-        '%',
-        1,
-        function () {
-          pose.t = Number(r.querySelector('input').value) / 100
-          ir(pose.t)
-          trilhas()
-        },
-      )
+      const [min, max] = intervalo(ciclo(), id, pose)
+      barra(r, 'Instante', { t: pose.t * 100 }, 't', min, max, '%', 1, function () {
+        pose = moverChave(ciclo(), id, pose, Number(r.querySelector('input').value))
+        r.querySelector('h3').innerHTML =
+          icone('Diamond', 16) + 'Pose · ' + (pose.t * ciclo().duracao).toFixed(2) + ' s'
+        ir(pose.t)
+        trilhas()
+      })
     }
     barra(r, 'Deslocar X', k, 0, -300, 300, ' px')
     barra(r, 'Deslocar Y', k, 1, -300, 300, ' px')
@@ -292,7 +323,7 @@ function inspecao() {
     $('removerPose').disabled = i === 0 || i === ciclo().poses.length - 1
     clicar('removerPose', () => {
       registrar()
-      ciclo().poses.splice(i, 1)
+      removerChave(ciclo(), id, pose)
       pose = null
       inspecao()
       trilhas()
@@ -313,11 +344,14 @@ function inspecao() {
     barra(r, 'Alcance do olhar', p, 'alcance', 0, 100, '%')
     const g = bloco(el, 'Clock3', 'Ajuste da parte')
     barra(g, 'Atraso', b, 'atraso', 0, 600, ' ms')
+    if (b.papel === 'cauda') barra(g, 'Balanço', b, 'balanco', 0, 30, '°')
     barra(g, 'Curvatura', b, 'dobra', -100, 100)
   } else {
     const r = bloco(el, 'Link2', 'Vínculos')
     opcoes(r, 'Função', papeis, b.papel, (v) => {
       b.papel = v
+      if (v === 'cauda') b.balanco ??= 0
+      movimentos()
       inspecao()
     })
     const pais = b.area ? {} : { '': 'Sem vínculo' }
@@ -336,8 +370,17 @@ function inspecao() {
     if (b.area) {
       const h = bloco(el, 'ScanLine', 'Área de influência')
       ;['Centro X', 'Centro Y', 'Raio X', 'Raio Y'].forEach((nome, i) =>
-        barra(h, nome, b.area, i, i > 1 ? 5 : 0, 800),
+        barra(h, nome, b.area, i, i > 1 ? 5 : 0, 800, '', 1, () => {
+          camadas()
+          $('selecao').firstChild.replaceWith(miniatura(b))
+        }),
       )
+      if (b.papel === 'olho') {
+        const pele = b.pele || [b.area[0], Math.max(0, b.area[1] - 1.22 * b.area[3])]
+        const o = bloco(el, 'Eye', 'Amostra da pálpebra')
+        barra(o, 'Origem X', pele, 0, 0, 750, ' px', 1, () => (b.pele = pele))
+        barra(o, 'Origem Y', pele, 1, 0, 800, ' px', 1, () => (b.pele = pele))
+      }
     }
   }
 }
@@ -394,7 +437,10 @@ function tocar(flag) {
   }
   if (flag && modo === 'ossos') selecionarModo('interagir')
 }
-function ir(t) {
+function ir(t, manterVoltas = false) {
+  if (!manterVoltas) estado.voltas = 0
+  estado.indice = clipe || 1
+  estado.anterior = null
   simulando = false
   const valor = Math.min(1, Math.max(0, t)) * ciclo().duracao
   estado.tempo = clipe ? 0 : valor
@@ -402,6 +448,8 @@ function ir(t) {
 }
 function trilhas() {
   $('clipe').replaceChildren(...p.ciclos.map((c, i) => new Option(c.nome, i)))
+  $('clipe').add(new Option('＋ Nova reação', 'nova'))
+  if (clipe) $('clipe').add(new Option('Editar reação…', 'editar'))
   $('clipe').value = clipe
   const m = $('marcas')
   m.innerHTML = ''
@@ -426,8 +474,14 @@ function trilhas() {
     faixa.className = 'faixa'
     faixa.style.setProperty('--cor', cor[i])
     faixa.dataset.id = b.id
-    for (const k of ciclo().poses) {
-      const d = document.createElement('b')
+    for (const k of trilha(ciclo(), b.id)) {
+      if (clipe && (k.t === 0 || k.t === 1)) continue
+      const d = document.createElement('button')
+      d.type = 'button'
+      d.setAttribute('aria-label', 'Pose de ' + b.nome + ' em ' + Math.round(k.t * 100) + '%')
+      d.onclick = (e) => {
+        if (e.detail === 0) abrirChave(b.id, k.t)
+      }
       d.style.left = k.t * 100 + '%'
       d.title = 'Editar pose'
       d.dataset.t = k.t
@@ -437,6 +491,11 @@ function trilhas() {
     m.append(faixa)
   })
   $('trilhas').setAttribute('aria-valuemax', ciclo().duracao)
+}
+function abrirChave(chave, t) {
+  selecionar(chave)
+  ir(t)
+  editarPose()
 }
 function editarPose() {
   if (!id) return
@@ -448,17 +507,11 @@ function editarPose() {
     aviso('Os extremos da reação preservam o repouso. Edite uma pose entre eles.')
     return
   }
-  registrar()
-  pose = c.poses.find((k) => Math.abs(k.t - t) < 0.009)
+  pose = c.poses.find((k) => Math.abs(k.t - t) < 0.0000001 && k.ajustes[id])
   if (!pose) {
-    const ajustes = Object.fromEntries(
-      p.partes.map((b) => [b.id, interpolar(c, b.id, t, p.elasticidade)]),
-    )
-    pose = { t, ajustes }
-    c.poses.push(pose)
-    c.poses.sort((a, b) => a.t - b.t)
+    registrar()
+    pose = inserirChave(c, id, t, interpolar(c, id, t, p.elasticidade))
   }
-  pose.ajustes[id] ||= [0, 0, 0, 100, 0]
   if (!clipe && (t === 0 || t === 1)) {
     c.poses[0].ajustes[id] = c.poses.at(-1).ajustes[id] = pose.ajustes[id]
   }
@@ -494,7 +547,58 @@ clicar('repetir', () => {
   repetir = !repetir
   $('repetir').classList.toggle('ativo', repetir)
 })
+function gerenciarReacao(nova) {
+  const original = clipe
+  $('clipe').value = clipe
+  let proposta = 'Reação ' + p.ciclos.length
+  while (p.ciclos.some((c) => c.nome === proposta)) proposta += ' nova'
+  dialogo(
+    nova ? 'Nova reação' : 'Editar reação',
+    '<label>Nome<input id="nomeReacao" maxlength="40"></label>' +
+      botao('confirmarReacao', 'Check', nova ? 'Criar reação' : 'Renomear', 'primario') +
+      (!nova && p.ciclos.length > 2 ? botao('excluirReacao', 'Trash2', 'Excluir esta reação') : ''),
+  )
+  $('nomeReacao').value = nova ? proposta : ciclo().nome
+  $('nomeReacao').select()
+  clicar('confirmarReacao', () => {
+    const nome = $('nomeReacao').value.trim()
+    if (!nome || p.ciclos.some((c, i) => (nova || i !== original) && c.nome === nome)) {
+      $('nomeReacao').setCustomValidity('Escolha um nome único.')
+      $('nomeReacao').reportValidity()
+      $('nomeReacao').oninput = () => $('nomeReacao').setCustomValidity('')
+      return
+    }
+    registrar()
+    if (nova) {
+      p.ciclos.push({
+        nome,
+        duracao: 1.2,
+        poses: [
+          { t: 0, ajustes: {} },
+          { t: 1, ajustes: {} },
+        ],
+      })
+      clipe = p.ciclos.length - 1
+    } else p.ciclos[original].nome = nome
+    fechar()
+    pose = null
+    ir(nova ? 0.5 : 0)
+    tocar(false)
+    atualizar()
+  })
+  if ($('excluirReacao'))
+    clicar('excluirReacao', () => {
+      registrar()
+      p.ciclos.splice(original, 1)
+      clipe = 0
+      pose = null
+      ir(0)
+      fechar()
+      atualizar()
+    })
+}
 $('clipe').onchange = () => {
+  if (['nova', 'editar'].includes($('clipe').value)) return gerenciarReacao($('clipe').value === 'nova')
   $('repetir').classList.toggle('ativo', repetir)
   clipe = +$('clipe').value
   pose = null
@@ -510,11 +614,15 @@ function buscar(e) {
 $('trilhas').onpointerdown = (e) => {
   tocar(false)
   if (modo === 'ossos') selecionarModo('interagir')
-  if (e.target.dataset.t) {
-    selecionar(e.target.dataset.id)
-    ir(+e.target.dataset.t)
-    editarPose()
-    return
+  // Se os alvos de toque se sobrepõem, escolha a chave mais próxima.
+  const faixa = e.target.closest('.faixa')
+  if (faixa) {
+    const rect = faixa.getBoundingClientRect()
+    const x = (e.clientX - rect.left) / rect.width
+    const chaves = Array.from(faixa.children).map((el) => Number(el.dataset.t))
+    const dist = (t) => Math.abs(t - x) * rect.width
+    const proxima = chaves.sort((a, b) => dist(a) - dist(b))[0]
+    if (proxima !== undefined && dist(proxima) <= 22) return abrirChave(faixa.dataset.id, proxima)
   }
   pose = null
   inspecao()
@@ -526,11 +634,10 @@ $('trilhas').onpointermove = (e) => {
 }
 function testar() {
   if (!p.movimentos.toque || !p.partes.length) return
-  if (simulando && rodando) return
-  clipe = 1
+  clipe = clipe || 1
+  disparar(p, estado, clipe)
   pose = null
   simulando = true
-  estado.toque = 0
   $('repetir').classList.remove('ativo')
   selecionarModo('interagir')
   trilhas()
@@ -587,16 +694,23 @@ $('area').onpointermove = (e) => {
       b.dx = limitar(Math.round(arrasto.dx + x - arrasto.x), 750)
       b.dy = limitar(Math.round(arrasto.dy + y - arrasto.y), 800)
     }
+    rascunho.agendar()
     mapa()
-    inspecao()
   }
 }
 $('area').onpointerup = () => {
   if (modo === 'interagir' && arrasto && arrasto.dist < 20 && performance.now() - arrasto.tempo < 450)
     testar()
+  if (arrasto && modo !== 'interagir') {
+    inspecao()
+    rascunho.gravar()
+  }
   arrasto = null
 }
-$('area').onpointercancel = () => (arrasto = null)
+$('area').onpointercancel = () => {
+  arrasto = null
+  inspecao()
+}
 $('area').onpointerleave = () => (alvo = [0, 0])
 
 function referencia(mostrar) {
@@ -634,7 +748,7 @@ function importar(ref = false) {
         throw Error('Escolha uma imagem PNG, JPEG ou WebP.')
       const img = await imagem(url)
       const ctx = tela(),
-        s = Math.min(750 / img.width, 800 / img.height)
+        s = Math.min(1, 750 / img.width, 800 / img.height)
       ctx.drawImage(
         img,
         (750 - img.width * s) / 2,
@@ -740,14 +854,27 @@ clicar('apagar', () => {
   })
 })
 function baixar(dados, sufixo) {
+  try {
+    validar(dados)
+  } catch (e) {
+    aviso('Não foi possível salvar. ' + e.message)
+    return false
+  }
   const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(dados)], { type: 'application/json' }))
+  const arquivo = new Blob([JSON.stringify(dados)], { type: 'application/json' })
+  if (arquivo.size > 100e6) {
+    aviso('O arquivo supera 100 MB. Reduza o número de imagens antes de salvar.')
+    return false
+  }
+  a.href = URL.createObjectURL(arquivo)
   a.download = (p.nome.replace(/[^A-Za-z0-9_-]/g, '_') || 'personagem') + '.' + sufixo + '.json'
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 60000)
+  return true
 }
 clicar('salvar', () => {
-  baixar(p, 'projeto')
+  if (!baixar(p, 'projeto')) return
+  rascunho.apagar()
   sujo = false
   aviso('Projeto salvo em arquivo. Use Abrir para retomar a edição.')
 })
@@ -755,7 +882,7 @@ clicar('exportar', () => {
   if (!p.partes.length) return aviso('Importe uma imagem antes de exportar.')
   dialogo(
     'Exportar personagem',
-    '<p>O pacote inclui as pinturas, a malha e os dois movimentos. A referência fica apenas no projeto editável.</p>' +
+    '<p>O pacote inclui as pinturas, a malha e os movimentos. A referência fica apenas no projeto editável.</p>' +
       botao('pacote', 'Download', 'Baixar pacote para o jogo', 'primario') +
       '<a href="./integracao/README.md" target="_blank">Integração no Godot</a><a href="./exemplos/index.html" target="_blank">Experimentar os exemplos</a>',
   )
@@ -769,6 +896,7 @@ async function trocar(fabrica) {
   if (sujo && !confirm('Abrir outro projeto e descartar as alterações ainda não salvas?')) return
   try {
     await abrir(await fabrica())
+    rascunho.apagar()
     referencia(false)
     fechar()
   } catch (e) {
@@ -816,15 +944,25 @@ function trazer() {
   arquivo.onchange = async () => {
     try {
       if (!arquivo.files.length) return
+      if (arquivo.files[0].size > 100e6) throw Error('Use um projeto com menos de 100 MB.')
       const outro = validar(JSON.parse(await arquivo.files[0].text()))
-      const { ciclo: novo, partes } = transferir(outro, p, clipe)
+      const destino = clipe
+      const { partes } = transferir(outro, p, destino ? 1 : 0)
       dialogo(
         'Trazer movimento',
-        `<p>Substituir <b>${esc(ciclo().nome)}</b> por <b>${esc(novo.nome)}</b> de ${esc(outro.nome)}? As funções de ${partes} de ${outro.partes.length} partes têm correspondência. A pintura e o restante do projeto serão preservados.</p>` +
+        `<label>Movimento de ${esc(outro.nome)}<select id="origem"></select></label>
+        <p>Substituir <b>${esc(ciclo().nome)}</b>? As funções de ${partes} de ${outro.partes.length} partes têm correspondência. A pintura e os demais movimentos serão preservados.</p>` +
           botao('ok', 'Copy', 'Aplicar movimento', 'primario'),
       )
+      outro.ciclos.forEach((c, i) => {
+        if (Boolean(i) === Boolean(destino))
+          $('origem').add(new Option(c.nome, i, false, c.nome === ciclo().nome))
+      })
       clicar('ok', () => {
+        const { ciclo: novo } = transferir(outro, p, Number($('origem').value))
         registrar()
+        clipe = destino
+        novo.nome = ciclo().nome
         p.ciclos[clipe] = novo
         pose = null
         ir(0)
@@ -843,9 +981,9 @@ function guia() {
     'Guia rápido',
     `<p><b>1. Escolha um projeto.</b> Abra o menu no nome do personagem para trocar de exemplo, abrir um arquivo ou começar do zero.</p>
   <p><b>2. Monte.</b> Use + em Camadas. A seta interage, a cruz move a parte e o osso revela os pivôs. Arraste um pivô para ajustar a rotação. Use a tela dividida para conferir a referência.</p>
-  <p><b>3. Anime.</b> Selecione a parte, escolha Repouso ou Toque, arraste a linha do tempo e use + Pose. Toque num losango para editar. Os ajustes de uma reação se somam ao repouso.</p>
+  <p><b>3. Anime.</b> Selecione a parte, escolha Repouso ou Toque, arraste a linha do tempo e use + Pose. Toque num losango para editar. Para criar outras reações, escolha Nova reação na lista de movimentos.</p>
   <p><b>4. Teste.</b> Arraste o dedo para guiar os olhos. Toque para disparar a reação. Use a barra de espaço para pausar e as setas para avançar ou voltar um quadro.</p>
-  <p><b>5. Guarde.</b> Salvar baixa o arquivo editável. Exporte o pacote para usar em outro jogo.</p><a href="./exemplos/index.html" target="_blank">Abrir exemplos</a>`,
+  <p><b>5. Guarde.</b> Salvar baixa o arquivo editável. O navegador também tenta guardar um rascunho local das alterações pendentes. Exporte o pacote para usar em outro jogo.</p><a href="./exemplos/index.html" target="_blank">Abrir exemplos</a>`,
   )
 }
 clicar('ajuda', guia)
@@ -886,12 +1024,14 @@ function quadro(agora) {
     if (rodando) {
       const t = (posicao() + dt * Number($('velocidade').value)) / ciclo().duracao
       if (simulando) {
+        if (estado.tempo + dt * Number($('velocidade').value) >= p.ciclos[0].duracao) estado.voltas++
         estado.tempo = (estado.tempo + dt * Number($('velocidade').value)) % p.ciclos[0].duracao
         estado.toque = t * ciclo().duracao
         if (t >= 1) {
           simulando = false
           clipe = 0
           estado.toque = -1
+          estado.anterior = null
           $('repetir').classList.toggle('ativo', repetir)
           trilhas()
           inspecao()
@@ -908,7 +1048,10 @@ function quadro(agora) {
           ir(1)
           tocar(false)
         }
-      } else ir(t % 1)
+      } else {
+        if (t >= 1 && !clipe) estado.voltas++
+        ir(t % 1, true)
+      }
     }
     for (let i = 0; i < 2; i++) estado.olhar[i] += (alvo[i] - estado.olhar[i]) * (1 - Math.exp(-dt * 11))
     motor.renderizar(estado)
@@ -938,6 +1081,39 @@ try {
   $('prancheta').addEventListener('zoom', ajustarResolucao)
   motor = await criarMotor(telaAtor)
   await abrir(await exemplo('pasqualin'))
+  const salvo = await rascunho.ler()
+  if (salvo) {
+    dialogo(
+      'Recuperar trabalho?',
+      '<p>Encontramos um rascunho de <b>' +
+        esc(salvo.projeto.nome) +
+        '</b> salvo neste navegador em ' +
+        new Date(salvo.quando).toLocaleString('pt-BR') +
+        '.</p>' +
+        botao('recuperar', 'Undo2', 'Recuperar rascunho', 'primario') +
+        botao('descartar', 'Trash2', 'Descartar rascunho'),
+    )
+    $('fechar').hidden = true
+    $('janela').oncancel = (e) => e.preventDefault()
+    const encerrar = () => {
+      $('fechar').hidden = false
+      $('janela').oncancel = null
+      fechar()
+    }
+    clicar('recuperar', async () => {
+      try {
+        await abrir(salvo.projeto)
+        sujo = true
+        encerrar()
+      } catch {
+        $('assunto').textContent = 'Não foi possível carregar este rascunho.'
+      }
+    })
+    clicar('descartar', () => {
+      rascunho.apagar()
+      encerrar()
+    })
+  }
   main.inert = false
   window.addEventListener('resize', trilhas)
   requestAnimationFrame(quadro)

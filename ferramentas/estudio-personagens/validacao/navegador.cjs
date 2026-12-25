@@ -32,6 +32,17 @@ async function testar(browser) {
   await clicar('[data-painel=direita]')
   await mudar('Atraso', 210)
   await mudar('Respiração', 79)
+  // A aba é recarregada sem Salvar. O rascunho deve manter a edição.
+  await pagina.waitForTimeout(650)
+  await pagina.reload()
+  await clicar('#recuperar')
+  await pagina.waitForSelector('#janela', { state: 'hidden' })
+  await clicar('[data-painel=direita]')
+  assert.equal(await pagina.locator('input[aria-label="Respiração"]').inputValue(), '79')
+  await clicar('[data-painel=esquerda]')
+  await pagina.locator('#camadas').getByText('Cauda').tap()
+  await clicar('[data-painel=direita]')
+  assert.equal(await pagina.locator('input[aria-label="Atraso"]').inputValue(), '210')
   const arquivo = await baixar('#salvar')
   const dados = JSON.parse(await fs.readFile(arquivo))
   assert.equal(dados.partes.find((v) => v.papel === 'cauda').atraso, 210)
@@ -50,9 +61,78 @@ async function testar(browser) {
   await pagina.setInputFiles('#leitor', arquivo)
   await pagina.waitForFunction(() => document.querySelector('#nome').textContent === 'Pasqualin')
   assert.equal(await pagina.locator('input[aria-label="Respiração"]').inputValue(), '79')
+  await clicar('[data-painel=tempo]')
+  await pagina.selectOption('#clipe', '1')
+  await clicar('#play')
+  const chave = pagina.locator('.faixa[data-id="fim"] button[data-t="0.4"]')
+  await chave.scrollIntoViewIfNeeded()
+  const r = await chave.boundingBox()
+  assert.ok(r.width >= 44 && r.height >= 44)
+  // Fora do desenho de 9 px, ainda dentro da área de toque.
+  await pagina.touchscreen.tap(r.x + 35, r.y + 22)
+  await mudar('Instante', 47)
+  await clicar('#fimPose')
+  assert.equal(await pagina.locator('.faixa[data-id="fim"] [data-t="0.47"]').count(), 1)
+  assert.equal(await pagina.locator('.faixa[data-id="topo"] [data-t="0.4"]').count(), 1)
+  await pagina.selectOption('#clipe', 'nova')
+  await pagina.fill('#nomeReacao', 'Aceno')
+  await clicar('#confirmarReacao')
+  await clicar('#novaPose')
+  await mudar('Rotação', 15)
+  await clicar('#fimPose')
+  const varios = JSON.parse(await fs.readFile(await baixar('#salvar')))
+  assert.equal(varios.ciclos[2].nome, 'Aceno')
+  assert.equal(Object.keys(varios.ciclos[2].poses[1].ajustes).length, 1)
+  await pagina.selectOption('#clipe', '0')
   await clicar('#testar')
   await pagina.waitForFunction(() => document.querySelector('#clipe').value === '1')
+  await clicar('#testar')
   await pagina.waitForFunction(() => document.querySelector('#clipe').value === '0')
+  // Abrir um arquivo v1 com uma única pintura, depois importar uma peça 16 × 12.
+  await clicar('#projeto')
+  await clicar('#ler')
+  const antiga = JSON.parse(await fs.readFile(arquivo))
+  antiga.versao = 1
+  delete antiga.movimentos.balancar
+  await pagina.setInputFiles('#leitor', {
+    name: 'antigo.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(antiga)),
+  })
+  await pagina.waitForFunction(() => document.querySelector('#clipe').options.length === 3)
+  await clicar('[data-painel=esquerda]')
+  await clicar('#adicionar')
+  await clicar('#img')
+  const pequena = await pagina.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 16
+    canvas.height = 12
+    canvas.getContext('2d').fillRect(0, 0, 16, 12)
+    return canvas.toDataURL().split(',')[1]
+  })
+  await pagina.setInputFiles('#arquivo', {
+    name: 'peca.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(pequena, 'base64'),
+  })
+  await pagina.waitForFunction(() => document.querySelectorAll('#camadas .item').length === 6)
+  const pecas = JSON.parse(await fs.readFile(await baixar('#salvar')))
+  assert.equal(pecas.versao, 2)
+  const area = await pagina.evaluate(async (src) => {
+    const img = new Image()
+    img.src = src
+    await img.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = 750
+    canvas.height = 800
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(img, 0, 0)
+    const bytes = ctx.getImageData(0, 0, 750, 800).data
+    let n = 0
+    for (let i = 3; i < bytes.length; i += 4) if (bytes[i]) n++
+    return n
+  }, pecas.imagens[pecas.partes.at(-1).id])
+  assert.equal(area, 16 * 12)
   for (const cena of ['Jardim', 'Luar']) {
     const pronto = pagina.waitForEvent('console', {
       predicate: (m) => m.text().includes('Personagem carregado Pasqualin'),

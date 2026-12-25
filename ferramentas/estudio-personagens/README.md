@@ -7,25 +7,31 @@ Ferramenta 2D para navegador com WebGL 2. Todo o trabalho de edição acontece n
 ## Comece com Pasqualin
 
 1. Arraste o dedo para guiar o olhar. Toque no palco ou em **Testar** para ver a cauda reagir. A reação se soma à respiração. No celular, alterne entre **Camadas**, **Ajustes** e **Tempo**.
-2. Selecione **Cauda**. Mude o atraso e a intensidade da respiração. O atraso vale para a parte selecionada. Respiração, duração do ciclo, elasticidade e alcance do olhar valem para o personagem ou ciclo inteiro.
+2. Selecione **Cauda**. Mude o atraso e o ângulo do balanço. Você também pode desativar o balanço em **Movimentos**. O atraso vale para a parte selecionada. Respiração, duração do ciclo, elasticidade e alcance do olhar valem para o personagem ou ciclo inteiro.
 3. Escolha **Toque na cauda** na linha do tempo para examinar só a reação. Passe para 0,25×, pause e use os botões de quadro anterior e seguinte. Cada passo representa 1/60 s.
-4. Selecione o instante e a parte desejados, toque em **Pose**, ajuste a rotação e conclua. Os losangos abrem poses existentes. O controle de instante muda a posição de uma pose intermediária. Os extremos da reação preservam o repouso.
+4. Selecione o instante e a parte desejados, toque em **Pose**, ajuste a rotação e conclua. Os losangos abrem poses existentes. O controle de instante muda a posição de uma pose intermediária da parte selecionada. Se duas partes tiverem poses no mesmo instante, você pode mover ou excluir cada uma de forma independente. Os extremos da reação preservam o repouso.
 5. Use o ícone de tela dividida para sobrepor a referência. Ajuste a transparência ou abra a comparação lado a lado em repouso.
 6. **Salvar** baixa um arquivo editável com a referência. Guarde o arquivo antes de fechar. Para reabrir, toque no nome do personagem e escolha **Abrir arquivo salvo**. Os exemplos iniciais permanecem disponíveis no mesmo menu.
 7. **Exportar** baixa o pacote para o jogo. Leve o arquivo e o [reprodutor](integracao/README.md) para o projeto escolhido.
 
+## Rascunhos e reações
+
+O editor tenta guardar um rascunho automático das alterações pendentes no armazenamento local do navegador (IndexedDB). Se a aba fechar antes de salvar, volte ao mesmo endereço no mesmo navegador e escolha **Recuperar rascunho**. Salvar o projeto em arquivo ou confirmar a troca de projeto limpa esse rascunho. Existe um rascunho por origem do navegador. Trabalhe em uma aba por vez. O navegador pode apagar dados locais ou impedir a gravação no modo privado. Use **Salvar** para guardar uma cópia permanente.
+
+Em **Tempo**, abra a lista de movimentos, selecione **Nova reação**, escolha um nome e insira poses. Cada reação tem duração e trilhas próprias. Para mudar o nome ou excluir, selecione uma reação e escolha **Editar reação**. A primeira reação é a padrão do botão **Testar** durante o repouso. Se você já selecionou outra, o botão dispara a selecionada. Um novo toque interrompe a reação atual com uma transição a partir da pose em exibição.
+
 ## Crie outro personagem
 
-No menu do nome, escolha **Novo projeto**. Importe PNGs transparentes. A tela mede 750 × 800 unidades. Imagens menores são ajustadas proporcionalmente à tela. Para facilitar o alinhamento, prepare todas as peças com a mesma margem transparente.
+No menu do nome, escolha **Novo projeto**. Importe PNGs transparentes. A tela mede 750 × 800 unidades. Peças menores ficam centralizadas no tamanho original. Imagens que ultrapassam a tela são reduzidas proporcionalmente. Para facilitar o alinhamento, prepare todas as peças com a mesma margem transparente.
 
 - Use **+** para adicionar uma pintura independente ou uma região deformável na pintura selecionada. As setas mudam a ordem das pinturas. O ícone de olho liga ou desliga a imagem ou a influência da região.
 - Em **Montagem**, indique a função, o vínculo com outra parte, a posição e a escala. A cruz move a parte. O osso mostra os pivôs que você pode arrastar. O retângulo indica a área de influência da região. Posicione os limites sobre as juntas e ajuste a curvatura aos poucos.
-- Para piscar e seguir o dedo, crie uma região com a função **Olho** para cada olho pintado. Ajuste o centro e os raios sobre a abertura. A pálpebra usa a cor da pintura logo acima. Para respirar, escolha **Corpo** e posicione o pivô perto dos pés.
+- Para piscar e seguir o dedo, crie uma região com a função **Olho** para cada olho pintado. Ajuste o centro e os raios sobre a abertura. A pálpebra usa por padrão a pintura logo acima. Para escolher outra amostra de pele, ajuste **Origem X** e **Origem Y** em **Montagem**. As piscadas seguem intervalos variados, independentes da duração do repouso. Para respirar, escolha **Corpo** e posicione o pivô perto dos pés.
 - Para reaproveitar um ciclo, abra a Pipa, escolha **Repouso** ou **Toque**, use **Trazer movimento de outro projeto** no menu do nome e escolha o arquivo salvo de Pasqualin. Confira as correspondências antes de aplicar. O editor associa por função e nome, depois por função em ordem de montagem. Partes livres exigem nomes iguais. Partes ausentes ficam de fora. A transferência substitui só o ciclo escolhido. É possível desfazer.
 
 ## O que foi conferido
 
-- [Referência e montagem em repouso](validacao/comparacao.png) com a pintura aprovada da [#86](https://github.com/talesjacob-gif/projetos/issues/86). A silhueta foi recortada com uma máscara vetorial. Uma malha contínua liga corpo, cabeça, olhos e cauda. A reação usa uma adaptação editável da curva de toque da versão publicada. Os ajustes de risada e raiva seguem na #86.
+- [Referência e montagem em repouso](validacao/comparacao.png) com a pintura aprovada da [#86](https://github.com/talesjacob-gif/projetos/issues/86). A silhueta foi recortada com uma máscara vetorial. Uma malha contínua liga corpo, cabeça, olhos e cauda. A reação de 1,82 s adapta as curvas da versão publicada. Inclui o olhar em direção à cauda, o movimento das pálpebras, o franzir dos olhos e a abertura da boca com a pintura original. As curvas de expressão ficam nos dados do personagem. A interface de poses edita as transformações das partes. Os ajustes de risada e raiva seguem na #86.
 - [Sete quadros de cada personagem](validacao/quadros.jpg) com reação, retorno e piscada. Pipa é uma coruja original sem cauda que usa o mesmo reprodutor para respirar, piscar, olhar e reagir.
 - [Jardim](validacao/jardim.png) e [Luar](validacao/luar.png) carregaram o mesmo pacote em projetos separados no Godot 4.8 e na exportação Web do Chromium. O editor foi testado com mouse e toque simulado.
 - **Ainda falta** testar no Safari de um iPhone físico, incluindo a meta de 60 quadros por segundo, gestos, arquivos e retorno do segundo plano. A execução por software no ambiente de testes não comprova a taxa no aparelho.
@@ -45,8 +51,8 @@ node validacao/motor.test.mjs
 node validacao/navegador.cjs
 ```
 
-## Escopo da versão 1
+## Escopo da versão 2
 
-Dois ciclos por pacote, até 24 partes e quatro regiões de olhos por pintura. As poses são 2D e a deformação é limitada à pintura disponível. Grandes rotações podem exigir novas peças. Cada jogo controla suas interações. Os exemplos demonstram reprodução e toque, sem incorporar a lógica do jogo do Pasqualin.
+O editor abre projetos válidos da versão 1 e grava na versão 2. Para usar esses pacotes em jogos, atualize juntos o script e o shader do reprodutor. Cada personagem aceita um repouso, várias reações nomeadas, até 24 partes e quatro regiões de olhos por pintura. As poses são 2D e a deformação é limitada à pintura disponível. Grandes rotações podem exigir novas peças. Cada jogo controla suas interações. Os exemplos demonstram reprodução e toque, sem incorporar a lógica do jogo do Pasqualin.
 
 A arte de Pasqualin vem do projeto do Estúdio Tales. Ícones de interface sob a [licença do Lucide](arte/LICENCA-lucide.txt). Os exemplos incluem os arquivos oficiais Web sem threads do [Godot 4.8 e licenças de terceiros](https://godotengine.org/license/).

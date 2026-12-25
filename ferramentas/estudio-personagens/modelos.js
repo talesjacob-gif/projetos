@@ -24,12 +24,12 @@ M608 410 Q618 394 614 417Z`
 
 export function projeto(nome = 'Sem título') {
   return {
-    versao: 1,
+    versao: 2,
     nome,
     partes: [],
     imagens: {},
     referencia: '',
-    movimentos: { respirar: true, piscar: true, olhar: true, toque: true },
+    movimentos: { balancar: true, respirar: true, piscar: true, olhar: true, toque: true },
     intensidade: 55,
     elasticidade: 32,
     alcance: 80,
@@ -64,6 +64,7 @@ export function parte(id, nome, papel, x, y, pai = '', area = null, atraso = 0) 
     pai,
     area,
     atraso,
+    balanco: 0,
     ativa: true,
     dx: 0,
     dy: 0,
@@ -80,6 +81,31 @@ export function tela() {
   return c.getContext('2d')
 }
 
+// Amostra da pintura de reação da #86. Empacotar apenas o interior
+// da boca permite abrir a mandíbula sobre a mesma malha, sem trocar a pose.
+async function bocaPasqualin() {
+  const arte = await imagem(new URL('./arte/reacao.png', import.meta.url))
+  const canvas = document.createElement('canvas')
+  canvas.width = 320
+  canvas.height = 64
+  const ctx = canvas.getContext('2d')
+  const cima = [277, 279, 273, 263, 248, 235, 224, 213, 204, 194, 176]
+  const baixo = [279, 296, 303, 305, 302, 295, 286, 274, 257, 236, 202]
+  for (let x = 0; x < 320; x++) {
+    const u = x / 32,
+      i = Math.floor(u)
+    const altura = (valores) => valores[i] + (valores[i + 1] - valores[i]) * (u - i)
+    const y = altura(cima)
+    ctx.drawImage(arte, 380 + (318 * x) / 320, 805 + y, 1, altura(baixo) - y, x, 0, 1, 64)
+  }
+  return {
+    imagem: canvas.toDataURL(),
+    area: [110, 380, 65, 0.21],
+    perfil: [
+      634, 630, 629, 629, 625, 620, 614, 608, 601, 595, 589, 583, 577, 572, 567, 563, 559, 557, 555, 550,
+    ].map((y) => y - 190),
+  }
+}
 export async function exemplo(tipo) {
   const p = projeto(tipo === 'pipa' ? 'Pipa' : 'Pasqualin')
   const ctx = tela()
@@ -94,6 +120,9 @@ export async function exemplo(tipo) {
       parte('a2', 'Asa direita', 'livre', 580, 435, 'base', [688, 541, 103, 177], 80),
     ]
     p.intensidade = 75
+    // As duas pálpebras usam o mesmo trecho da plumagem.
+    p.partes[2].pele = [236, 202]
+    p.partes[3].pele = [236, 202]
     p.ciclos[1].poses.splice(1, 0, {
       t: 0.32,
       ajustes: { a1: [0, 0, 9, 100, 0], a2: [0, 0, -9, 100, 0] },
@@ -111,12 +140,25 @@ export async function exemplo(tipo) {
       parte('e2', 'Olho direito', 'olho', 461, 255, 'topo', [461, 255, 52, 42]),
       parte('fim', 'Cauda', 'cauda', 553, 514, 'base', [646, 441, 120, 199], 160),
     ]
+    p.partes[0].boca = await bocaPasqualin()
+    p.partes[4].balanco = 4
     p.partes[2].inclinacao = 0.16
     p.partes[3].inclinacao = 0.5
     // Curva editável da reação à cauda da versão publicada (casa.gd).
     p.ciclos[1] = {
       nome: 'Toque na cauda',
       duracao: 1.82,
+      // Tempos e intensidades de casa.gd, incluindo o olhar e o franzir dos olhos.
+      expressoes: [
+        [0, 0, 0, 0, 0, 0, 0],
+        [0.1, 1.13, 0.64, 1, 0.69, 0, 0.31],
+        [0.19, 1.13, 0.64, 1, 1.03, 0, 0.12],
+        [0.3, 1.13, 0.64, 1, 0.6, 0, 0],
+        [0.46, 1.13, 0.64, 1, 0, 0.24, 0],
+        [0.63, 1.13, 0.64, 1, 0, 0.66, 0],
+        [0.84, 1.13, 0.64, 0.94, 0, 0.15, 0],
+        [1, 0, 0, 0, 0, 0, 0],
+      ],
       poses: [
         { t: 0, ajustes: {} },
         { t: 0.19, ajustes: { fim: [-3, -15, -14, 100, -9], topo: [1, -5, 2, 100, 0] } },

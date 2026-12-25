@@ -629,7 +629,25 @@ input[type='range']::-moz-range-thumb {
   border: 1px solid color-mix(in srgb, var(--cor) 34%, transparent);
   border-radius: 5px;
 }
-.faixa b {
+.faixa {
+  overflow: visible;
+}
+.faixa button {
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+}
+.faixa button:hover {
+  background: transparent;
+}
+.faixa button::after {
+  content: '';
+  left: 50%;
   position: absolute;
   width: 9px;
   height: 9px;
@@ -1035,4 +1053,23 @@ dialog:has(#conteudo .fila img) {
 }
 #ator {
   pointer-events: none;
+}
+
+@media (pointer: coarse), (max-width: 680px) {
+  #pistas {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  #trilhas,
+  #nomes {
+    min-height: 158px;
+  }
+  #trilhas {
+    touch-action: pan-y;
+    margin: 0 23px;
+  }
+  #nomes button,
+  .faixa {
+    min-height: 44px;
+  }
 }
