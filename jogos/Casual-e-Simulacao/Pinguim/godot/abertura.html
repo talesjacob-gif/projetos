@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>$GODOT_PROJECT_NAME</title>
+  $GODOT_HEAD_INCLUDE
+  <style>
+    html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#06231c}
+    body{font:16px system-ui,sans-serif;color:white;text-align:center}
+    canvas{display:block;outline:none}
+    #abertura{position:fixed;inset:0;display:grid;place-items:center;align-content:center;
+      gap:20px;background:radial-gradient(circle at center,#144f40,#06231c 68%);padding:22px}
+    img{border-radius:23%;box-shadow:0 14px 42px #001d2280;width:min(44vw,180px)}
+    h1{margin:0;font-size:32px;font-weight:800}
+    progress{width:180px;height:10px;accent-color:#3ee6a8}
+    button{color:#06231c;background:#3ee6a8;font:700 16px system-ui;padding:14px 20px;border:none;border-radius:18px}
+  </style>
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" aria-label="Pinguim"></canvas>
+  <main id="abertura">
+    <img src="index.apple-touch-icon.png" alt="">
+    <h1>Pinguim</h1>
+    <progress aria-label="Carregando o jogo"></progress>
+    <button hidden onclick="location.reload()">Tentar de novo</button>
+  </main>
+  <script src="$GODOT_URL"></script>
+  <script>
+    const abertura = document.getElementById("abertura");
+    const barra = document.querySelector("progress");
+    function falha(texto) {
+      barra.remove();
+      document.querySelector("h1").textContent = texto;
+      document.querySelector("button").hidden = false;
+    }
+    if (typeof Engine === "undefined") {
+      falha("Confira a conexão para carregar o jogo.");
+    } else if (Engine.getMissingFeatures({threads:$GODOT_THREADS_ENABLED}).length) {
+      falha("Use um navegador atualizado com WebGL 2.");
+    } else {
+      const jogo = new Engine($GODOT_CONFIG);
+      jogo.startGame({
+        onProgress(atual,total) {
+          if (total > 0) {
+            barra.max = total;
+            barra.value = atual;
+          }
+        }
+      }).then(() => abertura.remove()).catch(erro => {
+        console.error(erro);
+        falha("Não foi possível abrir o jogo. Confira a conexão.");
+      });
+    }
+  </script>
+</body>
+</html>
