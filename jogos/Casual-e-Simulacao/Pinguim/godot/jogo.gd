@@ -1,25 +1,27 @@
 extends Node2D
 
 const Cuidados := preload("res://cuidados.gd")
+const CASA := preload("res://casa.jpg")
 const LOGO := preload("res://estudio.png")
 const MENTA := Color("3ee6a8")
 const FUNDO := Color("06231c")
-const OURO := Color("d9b36c")
+const PEDRAS := ["d9b36c","38b8d4","66dcaf","c1a3ff","ff9388","e5edfa","ff9f55","6f98fc","8cdcec"]
 const CORES := {"peixe":"ffb492","banho":"93dffc","dormir":"d0bcff","brincar":"ffd182"}
 const PRINCIPAL := ["comer", "banho", "falar", "dormir", "brincar"]
 const COMIDAS := ["voltar", "peixe", "limao"]
 const LEGENDAS := {"comer":"Comer", "banho":"Banho", "falar":"Falar", "dormir":"Dormir",
 	"brincar":"Brincar", "voltar":"Voltar", "peixe":"Peixe", "limao":"Limão"}
 const DICAS := ["Toque na barriga dele", "Faça carinho na cabeça", "Experimente tocar nos pés",
-	"Toque nas nadadeiras", "Deslize para o lado", "Fale com ele pelo microfone"]
+	"Toque nas nadadeiras", "Deslize para o lado", "Fale com ele pelo microfone", "Toque na bochecha dele",
+	"Toque no bico", "Toque na neve para ele andar", "Veja as pedrinhas lá em cima"]
 const FALAS := {"permissao":"Permita o uso do microfone", "ouvindo":"Fale agora • toque para parar",
 	"preparando":"Ele está pensando…", "imitando":"Agora é a vez dele!"}
 const CENTRO := Vector2(375,400)
 const DESLIZE := 138.0
-const BICO := Vector2(375,299)
+const BICO := Vector2(397,222)
 const TEMPO_DICA := 6.0
 const SIMBOLOS := ["peixe","banho","falar","dormir","brincar","pedra","som",
-	"mudo","toque","parar","voltar","limao"]
+	"ajustes","mudo","toque","parar","voltar","limao"]
 const Ator := preload("res://personagem.gd")
 const Efeitos := preload("res://efeitos.gd")
 const Sons := preload("res://sons.gd")
@@ -28,7 +30,11 @@ const Sons := preload("res://sons.gd")
 @onready var sons: Sons = $Sons
 
 var cuidados := Cuidados.new()
-var reacoes: Dictionary
+var plumagem := preload("res://plumagem.gd").new()
+var aberto := false
+var iniciou := false
+var ocioso := 0.0
+var intervalo := 0.0
 var atual := ""
 var proximo_presente := false
 var dormindo := false
@@ -40,7 +46,8 @@ var centro: Vector2
 var botoes: Dictionary
 var icones: Dictionary
 var negrito := FontVariation.new()
-var luz := GradientTexture2D.new()
+var sombra := GradientTexture2D.new()
+var faixa := GradientTexture2D.new()
 var dedo := -1
 var origem: Vector2
 var botao := ""
@@ -52,41 +59,48 @@ var eventos: Array = []
 
 func _ready() -> void:
 	process_priority = 1
-	cuidados.carregar()
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval(FileAccess.get_file_as_string("res://navegador.js"), true)
+		voz = JavaScriptBridge.get_interface("vozPinguim")
+	cuidados.carregar(voz)
 	sons.ligado = cuidados.som
 	if not filhote.carregar("res://pinguim.json"):
 		push_error("Pacote do personagem inválido")
 		return
 	preload("res://otimizar.gd").preparar(filhote)
-	reacoes = JSON.parse_string(FileAccess.get_file_as_string("res://reacoes.json"))
-	reacoes.carinho = filhote.dados.ciclos[1]
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval(FileAccess.get_file_as_string("res://navegador.js"), true)
-		voz = JavaScriptBridge.get_interface("vozPinguim")
+	plumagem.vestir(filhote,cuidados.fase)
+	if voz:
+		voz.iniciar(cuidados.musica,cuidados.crescer,cuidados.som,JSON.stringify(PEDRAS))
 	for nome: String in SIMBOLOS:
 		icones[nome] = load("res://simbolos/%s.svg" % nome)
 	negrito.base_font = ThemeDB.fallback_font
 	negrito.variation_embolden = 0.7
-	luz.gradient = Gradient.new()
-	luz.gradient.offsets = PackedFloat32Array([0,0.48,1])
-	luz.gradient.colors = PackedColorArray([Color("268b78"),Color("0e554a"),FUNDO])
-	luz.fill = GradientTexture2D.FILL_RADIAL
-	luz.fill_from = Vector2(0.5,0.5)
-	luz.fill_to = Vector2(1,0.5)
-	luz.width = 512
-	luz.height = 512
+	sombra.gradient = Gradient.new()
+	sombra.gradient.offsets = PackedFloat32Array([0,0.58,1])
+	sombra.gradient.colors = PackedColorArray([Color("13284cc7"),Color("1f305574"),Color("20365d00")])
+	sombra.fill = GradientTexture2D.FILL_RADIAL
+	sombra.fill_from = Vector2(0.5,0.5)
+	sombra.fill_to = Vector2(1,0.5)
+	sombra.width = 512
+	sombra.height = 128
+	faixa.gradient = Gradient.new()
+	faixa.gradient.offsets = PackedFloat32Array([0,0.57,0.8,1])
+	faixa.gradient.colors = PackedColorArray([FUNDO,Color("06231cf7"),Color("06231cb0"),Color("06231c00")])
+	faixa.fill_to = Vector2(0,1)
+	faixa.height = 512
 	get_viewport().size_changed.connect(_ajustar)
 	_ajustar()
 
 func _ajustar() -> void:
 	tela = get_viewport_rect().size
-	centro = Vector2(tela.x/2, (tela.y-108)/2)
-	var escala := minf(1.03, (tela.y-627)/800)
+	var escala := minf(1.18+cuidados.fase*0.023, (tela.y-586)/777)
+	centro = Vector2(tela.x/2, minf(tela.y-406-354*escala,tela.y*0.503))
 	filhote.scale = Vector2.ONE * escala
 	filhote.position = centro - CENTRO*escala
 	efeitos.transform = filhote.transform
 	var x := centro.x
-	botoes = {"pedra":Rect2(x+108,42,132,110), "som":Rect2(x+248,42,112,110)}
+	botoes = {"pedra":Rect2(x-22,32,156,112), "som":Rect2(x+136,32,114,112),
+		"ajustes":Rect2(x+252,32,114,112)}
 	for i in menu.size():
 		var pos := x + (i - (menu.size()-1)/2.0) * (146 if menu == PRINCIPAL else 210)
 		botoes[menu[i]] = Rect2(pos-71,tela.y-268,142,218)
@@ -109,7 +123,7 @@ func _voz() -> void:
 	voz.tocar()
 
 func _conferir_voz() -> void:
-	if not voz or voz.estado == estado_voz:
+	if not voz or voz.aberto or voz.estado == estado_voz:
 		return
 	estado_voz = voz.estado
 	match estado_voz:
@@ -120,7 +134,8 @@ func _conferir_voz() -> void:
 			_reagir("ouvir")
 		"imitando":
 			_reagir("falar")
-			_cuidar("brincar")
+			if not voz.saudacao:
+				_cuidar("brincar")
 	queue_redraw()
 
 func _notification(what: int) -> void:
@@ -129,6 +144,7 @@ func _notification(what: int) -> void:
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
 		if voz:
 			voz.cancelar()
+		sons.ambiente(false,true)
 		sons.stop()
 		dedo = -1
 		botao = ""
@@ -139,7 +155,7 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 func _input(evento: InputEvent) -> void:
-	if not is_node_ready() or get_tree().paused:
+	if not is_node_ready() or get_tree().paused or (voz and voz.aberto):
 		return
 	if evento is InputEventMouseMotion and dedo == -1:
 		filhote.seguir(filhote.to_local(evento.position))
@@ -150,6 +166,8 @@ func _input(evento: InputEvent) -> void:
 			_acao("brincar")
 	elif evento is InputEventScreenTouch:
 		if evento.pressed and dedo == -1:
+			iniciou = true
+			ocioso = 0
 			dedo = evento.index
 			origem = evento.position
 			deslizou = false
@@ -162,8 +180,10 @@ func _input(evento: InputEvent) -> void:
 				var ponto := filhote.to_local(origem)
 				filhote.seguir(ponto)
 				efeitos.soltar("anel",ponto)
-				if dormindo or menu == COMIDAS or Rect2(10,0,730,800).has_point(ponto):
+				if dormindo or menu == COMIDAS or Rect2(120,32,510,750).has_point(ponto):
 					_tocar(ponto)
+				elif origem.y > 250 and origem.y < tela.y-275:
+					_acao("andar")
 			queue_redraw()
 		elif not evento.pressed and dedo == evento.index:
 			if not evento.canceled and botoes.has(botao) and botoes[botao].has_point(evento.position):
@@ -177,16 +197,21 @@ func _tocar(ponto: Vector2) -> void:
 		_acao("voltar")
 	elif dormindo:
 		_acao("acordar")
+	elif ponto.distance_to(BICO) < 39:
+		_acao("bravo")
+	elif ponto.y > 202 and ponto.y < 277 and absf(ponto.x-397) > 54:
+		_acao("vergonha")
 	elif ponto.y > 665 and absf(ponto.x-375) < 225:
 		_acao("pulo")
-	elif ponto.y > 360 and absf(ponto.x-375) > 155:
+	elif ponto.y > 330 and ponto.y < 623 and absf(ponto.x-375) > 135:
 		_acao("esq" if ponto.x < 375 else "dir")
-	elif ponto.y > 405:
+	elif ponto.y > 316:
 		_acao("risada")
 	else:
 		_acao("carinho")
 
 func _acao(nome: String) -> void:
+	ocioso = 0
 	if nome == "som":
 		sons.ligado = not sons.ligado
 		cuidados.som = sons.ligado
@@ -194,20 +219,19 @@ func _acao(nome: String) -> void:
 		sons.stop()
 		if voz:
 			voz.cancelar()
+			voz.som = sons.ligado
 		sons.tocar("oi")
 		queue_redraw()
 		return
-	if nome == "pedra":
+	if nome in ["pedra","ajustes"]:
 		cuidados.atualizar()
-		var faltam: int = Cuidados.META - cuidados.feitos.size()
-		if faltam <= 0:
-			_aviso("A próxima pedrinha vem amanhã")
-		elif faltam == 1:
-			_aviso("Falta um cuidado diferente hoje")
+		if voz:
+			voz.cancelar()
+			voz.abrir(nome,JSON.stringify(cuidados.datas),JSON.stringify(cuidados.feitos))
+			aberto = true
 		else:
-			_aviso("Faça %d cuidados diferentes hoje" % faltam)
-		if estado_voz == "livre":
-			sons.tocar("bolha")
+			_aviso("%d de 3 cuidados • %d pedrinhas" % [mini(3,cuidados.feitos.size()),cuidados.pedras])
+		sons.tocar("bolha")
 		return
 	if dormindo:
 		nome = "acordar"
@@ -228,6 +252,8 @@ func _acao(nome: String) -> void:
 		_ajustar()
 	dormindo = nome == "dormir"
 	_reagir(nome)
+	if voz:
+		voz.dormindo = dormindo
 	if nome not in ["acordar","limao"]:
 		_cuidar(nome)
 	dica = (dica+1)%DICAS.size()
@@ -239,24 +265,14 @@ func _cuidar(nome: String) -> void:
 	cuidados.salvar()
 	queue_redraw()
 
-# O pacote v1 tem um único espaço para reação. Ao interromper, a primeira
-# pose do próximo ciclo recebe as posições atuais, sem recarregar a malha.
 func _reagir(nome: String) -> void:
-	if atual == "presente" or nome == "acordar":
+	if atual == "presente" or nome == "acordar" or atual in ["peixe","limao"]:
 		efeitos.particulas.clear()
 		efeitos.queue_redraw()
-	var ciclo: Dictionary = reacoes[nome]
-	if filhote.toque >= 0:
-		var anterior: Dictionary = filhote.dados.ciclos[1]
-		var t: float = filhote.toque / anterior.duracao
-		ciclo = ciclo.duplicate(true)
-		for parte: Dictionary in filhote.dados.partes:
-			var atraso := minf(0.9, parte.atraso / (1000 * anterior.duracao))
-			var fase := maxf(0, t - atraso * 4 * t * (1-t))
-			ciclo.poses[0].ajustes[parte.id] = filhote._interpolar(anterior, parte.id, fase)
-	filhote.dados.ciclos[1] = ciclo
-	filhote.toque = -1
-	filhote.reagir()
+	# Dois eventos na mesma atualização ainda compartilham a última pose desenhada.
+	if filhote.toque == 0 and filhote.poses.is_empty():
+		filhote.toque = -1
+	filhote.reagir(nome)
 	atual = nome
 	eventos.clear()
 	match nome:
@@ -266,7 +282,7 @@ func _reagir(nome: String) -> void:
 			efeitos.soltar("coracao",Vector2(530,165),4)
 		"risada":
 			efeitos.soltar("coracao",Vector2(375,550),3)
-			eventos = [[0.56,"riso"]]
+			eventos = [[0.48,"riso"],[0.94,"riso"],[1.36,"riso"]]
 		"pulo", "acordar":
 			efeitos.soltar("estrela",Vector2(375,730),5)
 		"banho", "esq", "dir":
@@ -274,24 +290,28 @@ func _reagir(nome: String) -> void:
 			_neve()
 		"peixe":
 			efeitos.lancar(nome,BICO-Vector2(0,83),0.59)
-			eventos = [[1.44,"bolha"]]
+			eventos = [[1.39,"soluco"],[1.54,"bolha"]]
 		"limao":
 			efeitos.lancar(nome,BICO,0.31)
-			eventos = [[0.94,"limao"]]
+			eventos = [[1.04,"limao"]]
 		"brincar":
-			eventos = [[0.6,"neve"],[1.45,"tonto"]]
+			eventos = [[0.6,"neve"],[1.04,"neve"],[1.81,"tonto"]]
+		"vergonha":
+			eventos = [[0.92,"amor"]]
 		"presente":
-			efeitos.soltar("pedra",Vector2(375,555))
+			eventos = [[0.76,"pedra"]]
 			efeitos.soltar("coracao",Vector2(535,215),5)
 			_aviso("Uma pedrinha para você!",3)
 		"sono":
 			efeitos.soltar("z", Vector2(522,251))
-			efeitos.soltar("bolha",BICO+Vector2(33,109))
-	sons.tocar({"acordar":"pulo","banho":"neve","esq":"neve","dir":"neve","peixe":"bolha"}.get(nome,nome))
+			efeitos.soltar("bolha",BICO+Vector2(40,85))
+	sons.tocar({"andar":"neve","presente":"oi","acordar":"pulo","banho":"neve","esq":"neve","dir":"neve","peixe":"bolha"}.get(nome,nome))
 
 func _neve() -> void:
 	var x := 375 if atual in ["banho","brincar"] else (140 if atual == "esq" else 610)
-	efeitos.soltar("neve",Vector2(x,566),22)
+	efeitos.soltar("neve",Vector2(x,519),22)
+	if atual == "banho":
+		efeitos.soltar("floco", Vector2(375,26),21)
 
 # O reprodutor encerra uma reação no próprio quadro de desenho. Encadear
 # aqui evita mostrar o repouso acordado entre o bocejo e cada ronco.
@@ -300,8 +320,32 @@ func _process(_delta: float) -> void:
 		_reagir("sono")
 		filhote._atualizar()
 
-func _physics_process(delta: float) -> void:
+func _navegador() -> void:
 	_conferir_voz()
+	if not voz:
+		return
+	if aberto and not voz.aberto:
+		aberto = false
+		cuidados.musica = voz.musica
+		cuidados.crescer = voz.crescer
+		cuidados.salvar()
+		plumagem.vestir(filhote,cuidados.fase)
+		_ajustar()
+	if voz.inclinou:
+		voz.inclinou = false
+		if not aberto and not dormindo and estado_voz == "livre" and menu == PRINCIPAL:
+			_acao("brincar")
+
+func _physics_process(delta: float) -> void:
+	_navegador()
+	sons.ambiente(iniciou and cuidados.musica, estado_voz != "livre" or aberto or dormindo)
+	if aberto:
+		return
+	intervalo += delta
+	if intervalo >= 60:
+		intervalo = 0
+		cuidados.atualizar()
+		queue_redraw()
 	relogio -= delta
 	if relogio <= 0:
 		if mensagem == "":
@@ -316,22 +360,35 @@ func _physics_process(delta: float) -> void:
 			_reagir("ouvir")
 		elif proximo_presente and estado_voz == "livre":
 			proximo_presente = false
+			plumagem.vestir(filhote,cuidados.fase)
+			_ajustar()
 			_reagir("presente")
+		elif iniciou and menu == PRINCIPAL and dedo == -1 and estado_voz == "livre":
+			ocioso += delta
+			if ocioso > 21:
+				ocioso = 0
+				_reagir("chamar" if randf() < 0.48 else "andar")
 		return
 	while not eventos.is_empty() and filhote.toque >= eventos[0][0]:
 		match eventos.pop_front()[1]:
+			"soluco":
+				sons.tocar("soluco")
+			"amor":
+				efeitos.soltar("coracao",Vector2(507,207),3)
+			"pedra":
+				efeitos.cor_pedra = Color(PEDRAS[(cuidados.pedras-1)%PEDRAS.size()])
+				efeitos.soltar("pedra",Vector2(375,542))
 			"riso":
 				sons.tocar("risada")
 			"bolha":
-				sons.tocar("bolha")
 				efeitos.soltar("bolha",BICO)
 			"limao":
-				efeitos.soltar("limao",BICO)
+				efeitos.soltar("limao",BICO+Vector2(38,6))
 				sons.tocar("limao")
 			"neve":
 				_neve()
 			"tonto":
-				efeitos.soltar("estrela",Vector2(375,193),7)
+				efeitos.soltar("estrela",Vector2(375,113),6)
 				sons.tocar("pulo")
 
 func _texto(texto: String, p: Vector2, tamanho: int, cor: Color, forte := false) -> void:
@@ -352,46 +409,42 @@ func _draw() -> void:
 	if not is_node_ready():
 		return
 	var x := centro.x
-	var tamanho := minf(1410,tela.y-240)
-	draw_texture_rect(luz,Rect2(centro-Vector2.ONE*tamanho/2,Vector2.ONE*tamanho),false)
-	for pos: Vector2 in [Vector2(-283,-227),Vector2(300,-145),Vector2(192,-362),Vector2(-232,260)]:
-		var ponto := centro + pos*filhote.scale
-		var raio := 17 if pos.y < -200 else 11
-		var pontos := PackedVector2Array()
-		for i in 8:
-			pontos.append(ponto + Vector2.UP.rotated(i*PI/4) * raio * (0.24 if i%2 else 1.0))
-		draw_colored_polygon(pontos, OURO if pos.x < 0 else Color("88edd8"))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 112
-	for i in 42:
-		var p := Vector2(rng.randf_range(-370,370),rng.randf_range(-431,356))
-		draw_circle(centro + p*filhote.scale,rng.randf_range(1.2,4.5),Color(0.8,1,1,0.4),true,-1,true)
-	var base := centro + Vector2(0,350) * filhote.scale
-	draw_set_transform(base,0,filhote.scale * Vector2(1,0.15))
-	draw_circle(Vector2.ZERO,273,Color("0a4039"))
-	draw_circle(Vector2.ZERO,222,Color("062e2b"))
-	draw_set_transform(Vector2.ZERO)
+	var largura := minf(tela.x,maxf(780,tela.y*0.55))
+	var inicio_casa := x-largura/2
+	var altura := tela.y-296
+	var area := Rect2(inicio_casa,145,largura,altura)
+	var origem := CASA.get_size()
+	# Em telas curtas, corte só parte do chão. Preserve o formato da janela.
+	var recorte := minf(origem.y,origem.x*altura/largura)
+	draw_texture_rect_region(CASA,area,Rect2(0,0,origem.x,recorte))
+	var base := centro + Vector2(0,348) * filhote.scale
+	var tamanho := Vector2(621,104)*filhote.scale
+	draw_texture_rect(sombra,Rect2(base-tamanho/2,tamanho),false)
 	if dormindo:
-		draw_rect(Rect2(Vector2.ZERO,tela),Color(0.01,0.035,0.08,0.55))
+		draw_rect(area,Color(0.01,0.035,0.16,0.52))
+	draw_texture_rect(faixa,Rect2(inicio_casa,0,largura,353),false)
+	draw_texture_rect(faixa,Rect2(inicio_casa,tela.y-386,largura,-386),false)
 	var contorno := PackedVector2Array()
 	var uv := PackedVector2Array()
 	for i in 64:
 		var pos := Vector2.RIGHT.rotated(TAU*i/64)
-		contorno.append(Vector2(x-312,97)+pos*50)
+		contorno.append(Vector2(x-312,88)+pos*52)
 		uv.append((Vector2.ONE+pos)*0.5)
 	draw_colored_polygon(contorno, Color.WHITE, uv, LOGO)
-	_texto("Pinguim",Vector2(x-155,96),50,Color.WHITE,true)
-	for nome: String in ["pedra","som"]:
+	_texto("Pinguim",Vector2(x-155,87),48,Color.WHITE,true)
+	for nome: String in ["pedra","som","ajustes"]:
 		var p: Vector2 = botoes[nome].get_center()
-		_capsula(p,122 if nome == "pedra" else 84,82,Color("175344" if botao == nome else "11392f"))
+		_capsula(p,142 if nome == "pedra" else 91,88,Color("175344" if botao == nome else "11392f"))
 		if nome == "pedra":
 			_icone(nome,p-Vector2(23,0),52)
 			_texto(str(cuidados.pedras),p+Vector2(28,0),32,Color.WHITE,true)
+		elif nome == "ajustes":
+			_icone(nome,p,48)
 		else:
 			_icone("som" if sons.ligado else "mudo",p,46)
 	var inicio := x-329
 	for nome: String in CORES:
-		var p := Vector2(inicio,209)
+		var p := Vector2(inicio,195)
 		_icone(nome,p,45)
 		_capsula(p+Vector2(80,0),94,13,Color("245346"))
 		var preenchido: float = 94 * cuidados.niveis[nome]
@@ -407,19 +460,24 @@ func _rodape() -> void:
 		instrucao = "O que ele vai comer?"
 	elif estado_voz in FALAS:
 		instrucao = FALAS[estado_voz]
-	var p := Vector2(centro.x,tela.y-330)
-	if instrucao == "":
+	var p := Vector2(centro.x,tela.y-331)
+	var ajuda := instrucao == ""
+	if ajuda:
 		instrucao = DICAS[dica]
-		var largura := ThemeDB.fallback_font.get_string_size(instrucao,HORIZONTAL_ALIGNMENT_LEFT,-1,32).x
+	var largura := ThemeDB.fallback_font.get_string_size(instrucao,HORIZONTAL_ALIGNMENT_LEFT,-1,32).x
+	_capsula(p,largura+(103 if ajuda else 64),74,Color("11392f"))
+	if ajuda:
 		_icone("toque", p-Vector2(largura/2+15,0),44)
 		p.x += 28
-	_texto(instrucao,p,32,Color("c4eee0"))
+	_texto(instrucao,p,32,Color("e2fff5"))
 	for nome: String in menu:
 		var aceso := nome == "falar"
 		var ponto: Vector2 = botoes[nome].get_center() - Vector2(0,38)
 		var raio := 68 if aceso else 57
 		var icone := "peixe" if nome == "comer" else nome
 		var legenda: String = LEGENDAS[nome]
+		if dormindo and nome == "dormir":
+			legenda = "Acordar"
 		if aceso:
 			ponto.y -= 10
 			if estado_voz != "livre":

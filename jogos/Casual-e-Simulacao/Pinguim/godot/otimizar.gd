@@ -11,8 +11,6 @@ static func preparar(ator: Ator) -> void:
 	for camada: Dictionary in ator.camadas:
 		var no: MeshInstance2D = camada.no
 		var imagem := no.texture.get_image()
-		imagem.fix_alpha_edges()
-		no.texture.update(imagem)
 		var area := imagem.get_used_rect().grow(2)
 		var inicio := Vector2i((Vector2(area.position)/passo).floor()).max(Vector2i.ZERO)
 		var fim := Vector2i((Vector2(area.end)/passo).ceil()).min(Vector2i(Ator.COLUNAS,Ator.LINHAS))

@@ -3,6 +3,11 @@ render_mode unshaded;
 
 // O reprodutor WebGL usa a mesma função do Godot.
 uniform sampler2D arte : source_color, filter_linear;
+uniform sampler2D interior : source_color, filter_linear;
+uniform vec4 boca;
+uniform float perfil[20];
+uniform vec3 expressao;
+uniform vec2 amostras[4];
 uniform int n_olhos;
 uniform vec4 olhos[4];
 uniform vec4 olhares[4];
@@ -47,16 +52,41 @@ vec4 pintar(vec2 uv) {
         q.y += q.x*g.w;
         if (dot(q,q) < 1.) {
             float peso = 1.-smoothstep(.25,1.,length(q));
-            vec4 cor = texture(arte,uv-g.xy*peso/tamanho);
+            // O lado interno da pálpebra baixa na expressão de irritação.
+            float lado = n_olhos > 1 ? sign((olhos[0].x+olhos[1].x)*.5-o.x) : 0.;
+            float franzir = expressao.y * max(0.,1.+lado*q.x);
+            q.y += (.24 * expressao.x - .29 * franzir) * peso;
+            vec2 desvio = vec2(g.x,g.y + (.2 * expressao.x - .22 * franzir)*o.w);
+            vec4 cor = texture(arte,uv-desvio*peso/tamanho);
             float h = sqrt(1.-q.x*q.x);
             float vinco = .13*h;
             float d = q.y-vinco;
             float borda = (sign(d)*h-vinco);
-            float tampa = abs(d)-abs(borda)*(1.-g.z);
-            vec2 pele = vec2(q.x*.23, -1.22 - .065*q.y - q.x*g.w*.35);
-            vec4 tom = texture(arte,(o.xy+pele*o.zw)/tamanho);
+            float fechar = max(g.z, d < 0. ? min(.86,.44*franzir) : 0.);
+            float tampa = abs(d)-abs(borda)*(1.-fechar);
+            vec2 pele = vec2(q.x*.18, -.055*q.y - q.x*g.w*.32);
+            vec4 tom = texture(arte,(amostras[i]+pele*o.zw)/tamanho);
             tom.rgb *= .96-.18*dot(q,q)-.48*exp(-abs(tampa)*24.);
-            return mix(cor,tom,smoothstep(-.02,.02,tampa)*smoothstep(0.,.09,g.z));
+            return mix(cor,tom,smoothstep(-.02,.02,tampa)*smoothstep(0.,.09,fechar));
+        }
+    }
+    if (expressao.z > .001 && boca.y > 0.) {
+        vec2 p = uv*tamanho;
+        float u = (p.x-boca.x)/boca.y;
+        if(u>0. && u<1.) {
+            int j = min(18,int(19.*u));
+            float linha = mix(perfil[j],perfil[j+1],fract(19.*u));
+            float dy = p.y-linha;
+            float abertura = boca.z*expressao.z*pow(4.*u*(1.-u),.75);
+            float acima = abertura*boca.w;
+            float abaixo = abertura-acima;
+            float dist = min(dy+acima,abaixo-dy);
+            float deslocar = dy<0. ? acima*smoothstep(-32.,0.,dy) : -abaixo*(1.-smoothstep(abaixo,abaixo+90.,dy));
+            vec4 base = texture(arte,uv+vec2(0.,deslocar/tamanho.y));
+            if(dist<0.) return base;
+            vec4 dentro = texture(interior,vec2(u,(dy+acima)/max(.01,abertura)));
+            dentro.rgb *= .48+.52*smoothstep(0.,6.,dist);
+            return mix(base,dentro,smoothstep(0.,1.4,dist));
         }
     }
     return texture(arte,uv);

@@ -3,6 +3,9 @@ config_version=5
 [application]
 
 config/name="Pinguim"
+boot_splash/bg_color=Color(0.02353, 0.13725, 0.1098, 1)
+boot_splash/image="res://icone-180.png"
+boot_splash/fullsize=false
 run/main_scene="res://jogo.tscn"
 config/icon="res://icone.png"
 config/features=PackedStringArray("4.8", "GL Compatibility")

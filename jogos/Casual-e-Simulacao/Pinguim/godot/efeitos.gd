@@ -5,6 +5,7 @@ const PEDRA := preload("res://simbolos/pedra.svg")
 const PEIXE := preload("res://simbolos/peixe.svg")
 const LIMAO := preload("res://simbolos/limao.svg")
 const MAX_PARTICULAS := 68
+var cor_pedra := Color("d9b36c")
 var particulas: Array[Dictionary] = []
 
 func soltar(tipo: String, origem: Vector2, quantidade: int = 1) -> void:
@@ -14,6 +15,12 @@ func soltar(tipo: String, origem: Vector2, quantidade: int = 1) -> void:
 		var gravidade := 260.0
 		var vida := 1.18
 		match tipo:
+			"floco":
+				origem.x = randf_range(96,654)
+				v = Vector2(randf_range(-52,52),randf_range(25,167))
+				gravidade = 685
+				tamanho = randf_range(4,12)
+				vida = 1.6
 			"neve":
 				v *= 2.1
 				gravidade = 1050
@@ -28,7 +35,7 @@ func soltar(tipo: String, origem: Vector2, quantidade: int = 1) -> void:
 				gravidade = 0
 				tamanho = 58
 			"limao":
-				v = Vector2(312,-350)
+				v = Vector2(405,-85)
 				gravidade = 1550
 				tamanho = 100
 			"anel":
@@ -73,7 +80,7 @@ func _draw() -> void:
 					draw_arc(p.p, raio*0.74, 3.6, 4.7, 10, cor, 5, true)
 			"z":
 				draw_string(ThemeDB.fallback_font, p.p, "Z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(r*t+20), cor)
-			"neve":
+			"neve", "floco":
 				draw_circle(p.p,r,cor,true,-1,true)
 			"estrela":
 				draw_star(p.p, r, Color("ffd182") * cor)
@@ -81,6 +88,7 @@ func _draw() -> void:
 				var textura: Texture2D = p.get("imagem", CORACAO)
 				if p.tipo == "pedra":
 					textura = PEDRA
+					cor *= cor_pedra / Color("d9b36c")
 				elif p.tipo == "limao":
 					textura = LIMAO
 				elif p.tipo == "comida":
