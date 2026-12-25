@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 800" width="750" height="800">
+<defs>
+ <radialGradient id="a" cx=".38" cy=".24" r=".8"><stop stop-color="#ffcc89"/><stop offset=".48" stop-color="#f98969"/><stop offset=".85" stop-color="#c44865"/><stop offset="1" stop-color="#692951"/></radialGradient>
+ <linearGradient id="b" x2="0" y2="1"><stop stop-color="#fff8de"/><stop offset="1" stop-color="#ffc88b"/></linearGradient>
+ <linearGradient id="c" x2=".25" y2="1"><stop stop-color="#ffdc65"/><stop offset="1" stop-color="#ed612c"/></linearGradient>
+ <g id="wing"><path d="M188 386C57 358 19 569 40 647Q114 626 188 533" fill="url(#a)" stroke="#943553" stroke-width="7"/><path d="M125 438Q67 479 59 576Q94 479 125 438" fill="#ffbd8e"/></g>
+ <g id="foot" fill="url(#c)" stroke="#933552" stroke-width="6"><path d="M197 688q-33 81 26 47 21 39 44 1 55 29 27-48z"/></g>
+ <g id="eye"><circle r="106" fill="#fcaa72"/><circle cy="4" r="99" fill="#562548"/><circle cy="1" r="87" fill="url(#c)"/><circle r="73" fill="#301e3d"/><circle cx="-28" cy="-32" r="23" fill="white"/><circle cx="31" cy="30" r="10" fill="#bc9297"/></g>
+ <path id="v" d="M0 0q23 22 46 0-22 50-46 0" fill="#e99468"/>
+</defs>
+<use href="#wing"/><use href="#wing" transform="translate(750 0) scale(-1 1)"/>
+<path d="M120 315Q39 122 79 69Q202 154 274 129Q371 108 477 129Q562 147 670 69Q711 164 630 320C790 783 -41 821 120 315" fill="url(#a)" stroke="#8e3354" stroke-width="9"/>
+<ellipse cx="375" cy="491" rx="273" ry="236" fill="url(#a)"/>
+<path d="M375 296C112 40 -21 502 225 505C80 702 660 702 525 505C778 502 631 46 375 296" fill="url(#b)"/>
+<use href="#eye" x="236" y="353"/><use href="#eye" x="514" y="353"/>
+<g fill="#f8907a"><ellipse cx="171" cy="458" rx="35" ry="13"/><ellipse cx="579" cy="458" rx="35" ry="13"/></g>
+<path d="M327 423Q376 376 423 423Q409 461 375 475Q340 456 327 423" fill="url(#c)" stroke="#be5444" stroke-width="6"/>
+<path d="M341 421Q369 395 389 414" fill="none" stroke="#fff7af" stroke-width="9" stroke-linecap="round"/>
+<use href="#foot"/><use href="#foot" transform="translate(750 0) scale(-1 1)"/>
+<use href="#v" x="306" y="510"/><use href="#v" x="397" y="510"/><use href="#v" x="261" y="561"/><use href="#v" x="352" y="561"/><use href="#v" x="444" y="561"/>
+<path d="M294 175l52 9 28 47 27-47 54-9-81 87z" fill="#ffdf9e"/>
+</svg>

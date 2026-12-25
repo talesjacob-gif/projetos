@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#17191f" />
+    <link rel="icon" href="arte/simbolo.svg" />
+    <link rel="stylesheet" href="estilo.css" />
+    <title>Estúdio de Personagens · Tales</title>
+  </head>
+  <body>
+    <header>
+      <div class="marca">
+        <img src="arte/simbolo.svg" alt="Tales" width="32" /><strong>Estúdio de Personagens</strong>
+      </div>
+      <button id="projeto" title="Abrir, criar ou renomear projeto">
+        <i data-i="FolderOpen"></i><b id="nome">Pasqualin</b><i data-i="ChevronDown"></i>
+      </button>
+      <span class="espaco"></span>
+      <button id="desfazer" title="Desfazer (Ctrl Z)" data-i="Undo2"></button>
+      <button id="refazer" title="Refazer (Ctrl Shift Z)" data-i="Redo2"></button>
+      <span class="linha"></span>
+      <button id="ajuda" title="Guia rápido" data-i="CircleHelp"></button>
+      <button id="salvar" title="Salvar projeto" class="borda">
+        <i data-i="Save"></i><span>Salvar</span>
+      </button>
+      <button id="exportar" title="Exportar personagem" class="primario">
+        <i data-i="Download"></i><span>Exportar</span>
+      </button>
+    </header>
+    <main>
+      <aside id="esquerda">
+        <div class="titulo">
+          <i data-i="Layers3"></i>Camadas<span class="espaco"></span
+          ><button data-i="Plus" id="adicionar" title="Adicionar camada ou região"></button>
+        </div>
+        <div id="camadas"></div>
+        <div class="barra">
+          <button id="subir" data-i="ArrowUp" title="Subir camada"></button>
+          <button id="descer" data-i="ArrowDown" title="Descer camada"></button>
+          <button id="renomear" data-i="Pencil" title="Renomear parte"></button>
+          <span class="espaco"></span>
+          <button id="apagar" data-i="Trash2" title="Remover parte"></button>
+        </div>
+        <div class="titulo"><i data-i="Activity"></i>Movimentos</div>
+        <div id="movimentos"></div>
+      </aside>
+      <section id="palco">
+        <div class="ferramentas">
+          <div class="grupo">
+            <button
+              id="interagir"
+              title="Interagir com o personagem"
+              data-i="MousePointer2"
+              class="ativo"
+            ></button>
+            <button id="mover" title="Mover a parte selecionada" data-i="Move"></button>
+            <button id="ossos" title="Mostrar articulações e mover pivôs" data-i="Bone"></button>
+            <button
+              id="comparar"
+              title="Comparar com a referência"
+              data-i="SquareSplitHorizontal"
+            ></button>
+          </div>
+          <span class="espaco"></span>
+          <button id="testar" class="borda" title="Simular toque">
+            <i data-i="MousePointerClick"></i>Testar
+          </button>
+          <button id="ampliar" data-i="Maximize" title="Ampliar área de trabalho"></button>
+        </div>
+        <div id="area">
+          <div id="prancheta">
+            <canvas width="750" height="800" id="ator" aria-label="Prévia do personagem"></canvas>
+            <img alt="Referência sobreposta" id="fantasma" hidden />
+            <svg viewBox="0 0 750 800" id="mapa"></svg>
+          </div>
+        </div>
+        <button id="vazio" hidden class="primario"><i data-i="Plus"></i>Importar primeira imagem</button>
+        <div id="referencia" class="grupo" hidden>
+          <label>Referência <input id="opacidade" type="range" value="50" /></label>
+          <button id="lado" title="Lado a lado" data-i="GalleryHorizontalEnd"></button>
+          <button id="trocar" title="Importar referência" data-i="Upload"></button>
+          <button id="fecharRef" title="Ocultar referência" data-i="X"></button>
+        </div>
+        <div class="rodape">
+          <div class="grupo">
+            <button id="menos" data-i="Minus" title="Diminuir"></button
+            ><button id="zoom" title="Restaurar zoom">100%</button
+            ><button id="mais" data-i="Plus" title="Aumentar"></button
+            ><button id="ajustar" data-i="Focus" title="Centralizar"></button>
+          </div>
+          <span class="espaco"></span><span id="fps"></span>
+        </div>
+      </section>
+      <aside id="direita">
+        <div class="titulo"><i data-i="SlidersHorizontal"></i>Propriedades</div>
+        <div id="selecao"></div>
+        <nav>
+          <button id="animar" class="ativo">Animação</button><button id="montar">Montagem</button>
+        </nav>
+        <div id="inspecao"></div>
+      </aside>
+      <section id="tempo">
+        <div class="controle">
+          <select aria-label="Movimento da linha do tempo" id="clipe"></select>
+          <div class="transporte">
+            <button id="inicio" data-i="SkipBack" title="Voltar ao início"></button>
+            <button id="anterior" data-i="StepBack" title="Quadro anterior"></button>
+            <button id="play" title="Pausar" data-i="Pause" class="primario"></button>
+            <button id="proximo" data-i="StepForward" title="Próximo quadro"></button>
+            <button id="repetir" data-i="Repeat" title="Repetir" class="ativo"></button>
+          </div>
+          <select aria-label="Velocidade" id="velocidade">
+            <option value="0.25">0,25×</option>
+            <option value="0.5">0,5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+          <output id="contador"></output>
+          <span class="espaco"></span>
+          <button id="novaPose" class="borda" title="Criar ou editar pose">
+            <i data-i="DiamondPlus"></i><span>Pose</span>
+          </button>
+        </div>
+        <div id="pistas">
+          <div id="nomes"></div>
+          <div
+            id="trilhas"
+            role="slider"
+            aria-label="Posição da animação"
+            tabindex="0"
+            aria-valuemin="0"
+          >
+            <div id="marcas"></div>
+            <div id="cursor"></div>
+          </div>
+        </div>
+      </section>
+      <nav id="abas">
+        <button data-painel="esquerda"><i data-i="Layers3"></i>Camadas</button
+        ><button data-painel="direita"><i data-i="SlidersHorizontal"></i>Ajustes</button
+        ><button data-painel="tempo" class="ativo"><i data-i="Activity"></i>Tempo</button>
+      </nav>
+    </main>
+    <input type="file" accept="image/png,image/webp,image/jpeg" id="arquivo" hidden />
+    <input type="file" accept=".json,application/json" id="leitor" hidden />
+    <dialog id="janela">
+      <div class="titulo">
+        <span id="assunto"></span><span class="espaco"></span
+        ><button id="fechar" data-i="X" title="Fechar"></button>
+      </div>
+      <div id="conteudo"></div>
+    </dialog>
+    <div role="status" id="aviso" hidden></div>
+    <script type="module" src="editor.js"></script>
+  </body>
+</html>

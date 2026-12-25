@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#17191f" />
+  <link rel="icon" href="../arte/simbolo.svg" />
+  <title>Pasqualin · Dois projetos Godot</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #17191f;
+      color: #e7e9ef;
+      font: 14px system-ui;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      text-align: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+    }
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px;
+    }
+    a {
+      color: #c3c8d4;
+      text-decoration: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+    [aria-current] {
+      background: #6be3c4;
+      color: #142c25;
+      font-weight: 600;
+    }
+    main {
+      position: relative;
+      min-height: 0;
+      flex: 1;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      outline: none;
+      touch-action: none;
+    }
+    output {
+      display: grid;
+      place-content: center;
+      position: absolute;
+      inset: 0;
+      background: #17191f;
+      pointer-events: none;
+    }
+    [hidden] {
+      display: none;
+    }
+    footer {
+      font-size: 13px;
+      flex-wrap: wrap;
+      color: #b9bdc9;
+    }
+    footer a {
+      text-decoration: underline;
+      padding: 4px;
+    }
+  </style>
+  <nav>
+    <a href="../index.html">← Editor</a><a href="?cena=Jardim">Jardim</a><a href="?cena=Luar">Luar</a>
+  </nav>
+  <main>
+    <canvas id="canvas" tabindex="0" aria-label="Pasqualin"></canvas><output>Carregando o Godot…</output>
+  </main>
+  <footer>
+    Toque para reagir. Arraste para guiar o olhar.
+    <a href="https://godotengine.org/license/">Godot 4.8</a>
+  </footer>
+  <script src="motor/godot.js"></script>
+  <script>
+    const cena = new URLSearchParams(location.search).get('cena') === 'Luar' ? 'Luar' : 'Jardim'
+    document.querySelector('a[href="?cena=' + cena + '"]').setAttribute('aria-current', 'page')
+    const canvas = document.querySelector('canvas'),
+      aviso = document.querySelector('output')
+    const redimensionar = () => {
+      const escala = Math.min(devicePixelRatio, 2, 1400 / canvas.clientHeight)
+      canvas.width = Math.round(escala * canvas.clientWidth)
+      canvas.height = Math.round(escala * canvas.clientHeight)
+    }
+    new ResizeObserver(redimensionar).observe(canvas.parentNode)
+    redimensionar()
+    new Engine({
+      canvas,
+      executable: 'motor/godot',
+      mainPack: cena + '.pck',
+      canvasResizePolicy: 0,
+      onProgress: (lido, total) => {
+        if (total) aviso.textContent = 'Carregando · ' + Math.round((100 * lido) / total) + '%'
+      },
+    })
+      .startGame()
+      .then(() => (aviso.hidden = true))
+      .catch((e) => (aviso.textContent = 'Falha ao carregar. ' + e.message))
+  </script>
+</html>
