@@ -13,6 +13,14 @@ async function testar(browser) {
   })
   pagina.on('dialog', (d) => d.accept())
   const clicar = (s) => pagina.locator(s).tap()
+  // O toque no controle visível precisa realmente pedir o seletor do sistema.
+  const escolher = async (s, arquivo) => {
+    const [seletor] = await Promise.all([
+      pagina.waitForEvent('filechooser', { timeout: 5000 }),
+      clicar(s),
+    ])
+    await seletor.setFiles(arquivo)
+  }
   const mudar = (nome, valor) =>
     pagina.getByRole('slider', { name: nome, exact: true }).evaluate((el, n) => {
       el.value = n
@@ -27,9 +35,9 @@ async function testar(browser) {
   await pagina.waitForSelector('#camadas .item', { state: 'attached' })
   await clicar('#play')
   await clicar('#proximo')
-  await clicar('[data-painel=esquerda]')
+  await clicar('button[data-painel=esquerda]')
   await pagina.locator('#camadas').getByText('Cauda').tap()
-  await clicar('[data-painel=direita]')
+  await clicar('button[data-painel=direita]')
   await mudar('Atraso', 210)
   await mudar('Respiração', 79)
   // A aba é recarregada sem Salvar. O rascunho deve manter a edição.
@@ -37,11 +45,11 @@ async function testar(browser) {
   await pagina.reload()
   await clicar('#recuperar')
   await pagina.waitForSelector('#janela', { state: 'hidden' })
-  await clicar('[data-painel=direita]')
+  await clicar('button[data-painel=direita]')
   assert.equal(await pagina.locator('input[aria-label="Respiração"]').inputValue(), '79')
-  await clicar('[data-painel=esquerda]')
+  await clicar('button[data-painel=esquerda]')
   await pagina.locator('#camadas').getByText('Cauda').tap()
-  await clicar('[data-painel=direita]')
+  await clicar('button[data-painel=direita]')
   assert.equal(await pagina.locator('input[aria-label="Atraso"]').inputValue(), '210')
   const arquivo = await baixar('#salvar')
   const dados = JSON.parse(await fs.readFile(arquivo))
@@ -57,11 +65,10 @@ async function testar(browser) {
   await pagina.getByText('Pipa', { exact: true }).waitFor()
   assert.equal(await pagina.locator('#camadas .item').count(), 6)
   await clicar('#projeto')
-  await clicar('#ler')
-  await pagina.setInputFiles('#leitor', arquivo)
+  await escolher('#ler', arquivo)
   await pagina.waitForFunction(() => document.querySelector('#nome').textContent === 'Pasqualin')
   assert.equal(await pagina.locator('input[aria-label="Respiração"]').inputValue(), '79')
-  await clicar('[data-painel=tempo]')
+  await clicar('button[data-painel=tempo]')
   await pagina.selectOption('#clipe', '1')
   await clicar('#play')
   const chave = pagina.locator('.faixa[data-id="fim"] button[data-t="0.4"]')
@@ -90,19 +97,19 @@ async function testar(browser) {
   await pagina.waitForFunction(() => document.querySelector('#clipe').value === '0')
   // Abrir um arquivo v1 com uma única pintura, depois importar uma peça 16 × 12.
   await clicar('#projeto')
-  await clicar('#ler')
   const antiga = JSON.parse(await fs.readFile(arquivo))
   antiga.versao = 1
   delete antiga.movimentos.balancar
-  await pagina.setInputFiles('#leitor', {
+  await escolher('#ler', {
     name: 'antigo.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(antiga)),
   })
   await pagina.waitForFunction(() => document.querySelector('#clipe').options.length === 3)
-  await clicar('[data-painel=esquerda]')
+  await clicar('button[data-painel=esquerda]')
   await clicar('#adicionar')
-  await clicar('#img')
+  await escolher('#img', [])
+  assert(await pagina.locator('#janela').isVisible())
   const pequena = await pagina.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 16
@@ -110,11 +117,12 @@ async function testar(browser) {
     canvas.getContext('2d').fillRect(0, 0, 16, 12)
     return canvas.toDataURL().split(',')[1]
   })
-  await pagina.setInputFiles('#arquivo', {
+  const png = {
     name: 'peca.png',
     mimeType: 'image/png',
     buffer: Buffer.from(pequena, 'base64'),
-  })
+  }
+  await escolher('#img', png)
   await pagina.waitForFunction(() => document.querySelectorAll('#camadas .item').length === 6)
   const pecas = JSON.parse(await fs.readFile(await baixar('#salvar')))
   assert.equal(pecas.versao, 2)
@@ -133,6 +141,24 @@ async function testar(browser) {
     return n
   }, pecas.imagens[pecas.partes.at(-1).id])
   assert.equal(area, 16 * 12)
+  await clicar('#comparar')
+  await escolher('#trocar', png)
+  await pagina.getByText('Referência importada.', { exact: true }).waitFor()
+  await clicar('#fecharRef')
+  await clicar('#projeto')
+  await clicar('#novo')
+  await escolher('#primeira', png)
+  await pagina.waitForFunction(() => document.querySelectorAll('#camadas .item').length === 1)
+  await pagina.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await pagina.evaluate(async () => {
+    const blob = await (await fetch('arte/icone-180.png')).blob()
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+  })
+  await clicar('button[data-painel=esquerda]')
+  await clicar('#adicionar')
+  await clicar('#colar')
+  await pagina.waitForFunction(() => document.querySelectorAll('#camadas .item').length === 2)
+  await baixar('#salvar')
   for (const cena of ['Jardim', 'Luar']) {
     const pronto = pagina.waitForEvent('console', {
       predicate: (m) => m.text().includes('Personagem carregado Pasqualin'),

@@ -714,6 +714,7 @@ $('area').onpointercancel = () => {
 $('area').onpointerleave = () => (alvo = [0, 0])
 
 function referencia(mostrar) {
+  $('lado').disabled = !p.referencia
   $('referencia').hidden = !mostrar
   $('fantasma').hidden = !mostrar || !p.referencia
   $('comparar').classList.toggle('ativo', mostrar)
@@ -721,9 +722,9 @@ function referencia(mostrar) {
   pintarBarra($('opacidade'))
 }
 $('opacidade').oninput = () => referencia(true)
-clicar('comparar', () => (p.referencia ? referencia($('referencia').hidden) : importar(true)))
+clicar('comparar', () => referencia($('referencia').hidden))
 clicar('fecharRef', () => referencia(false))
-clicar('trocar', () => importar(true))
+$('novaReferencia').onchange = (e) => receberArquivo(e.target, (arquivo) => importar(arquivo, true))
 clicar('lado', () => {
   motor.renderizar({ ...inicial(), estatico: true })
   const foto = $('ator').toDataURL()
@@ -735,66 +736,103 @@ clicar('lado', () => {
   imgs[0].src = p.referencia
   imgs[1].src = foto
 })
-function importar(ref = false) {
-  fechar()
-  const input = $('arquivo')
-  input.value = ''
-  input.onchange = async () => {
-    const arquivo = input.files[0]
-    if (!arquivo) return
-    const url = URL.createObjectURL(arquivo)
-    try {
-      if (!['image/png', 'image/jpeg', 'image/webp'].includes(arquivo.type))
-        throw Error('Escolha uma imagem PNG, JPEG ou WebP.')
-      const img = await imagem(url)
-      const ctx = tela(),
-        s = Math.min(1, 750 / img.width, 800 / img.height)
-      ctx.drawImage(
-        img,
-        (750 - img.width * s) / 2,
-        (800 - img.height * s) / 2,
-        img.width * s,
-        img.height * s,
-      )
-      registrar()
-      if (ref) {
-        p.referencia = ctx.canvas.toDataURL()
-        referencia(true)
-      } else {
-        id = 'i' + Date.now()
-        const b = parte(
-          id,
-          arquivo.name.split('.')[0].slice(0, 30) || 'Imagem',
-          p.partes.length ? 'livre' : 'corpo',
-          375,
-          400,
-        )
-        p.imagens[id] = ctx.canvas.toDataURL()
-        p.partes.push(b)
-        p.referencia ||= p.imagens[id]
-        aba = 'montar'
-      }
-      pose = null
-      await remontar()
-    } catch (err) {
-      aviso(err.message)
-    } finally {
-      URL.revokeObjectURL(url)
-    }
-  }
-  input.click()
+// O próprio controle nativo recebe o toque. Ele permanece na tela até o
+// navegador fornecer um arquivo ou o usuário cancelar a escolha.
+function seletor(id, input, simbolo, texto, accept) {
+  return `<label id="${id}" class="seletor">${icone(simbolo)}${texto}
+    <input type="file" id="${input}" aria-label="${texto}" accept="${accept}">
+  </label>`
 }
-clicar('vazio', () => importar())
+function receberArquivo(input, acao) {
+  const arquivo = input.files[0]
+  if (!arquivo) return
+  input.value = ''
+  acao(arquivo)
+}
+let importando = false
+async function importar(arquivo, ref = false) {
+  if (importando) return
+  if (!ref && p.partes.length >= 24) return aviso('Limite de 24 partes por personagem.')
+  importando = true
+  fechar()
+  const url = URL.createObjectURL(arquivo)
+  try {
+    const img = await imagem(url)
+    const ctx = tela()
+    const s = Math.min(1, 750 / img.naturalWidth, 800 / img.naturalHeight)
+    const w = img.naturalWidth * s,
+      h = img.naturalHeight * s
+    ctx.drawImage(img, (750 - w) / 2, (800 - h) / 2, w, h)
+    const png = ctx.canvas.toDataURL('image/png')
+    if (!png.startsWith('data:image/png;base64,')) throw Error('Imagem inválida')
+    registrar()
+    if (ref) {
+      p.referencia = png
+      referencia(true)
+    } else {
+      id = 'i' + Date.now()
+      const nome = arquivo.name?.replace(/\.[^.]+$/, '').slice(0, 30) || 'Imagem colada'
+      const b = parte(id, nome, p.partes.length ? 'livre' : 'corpo', 375, 400)
+      p.imagens[id] = png
+      p.partes.push(b)
+      p.referencia ||= png
+      aba = 'montar'
+    }
+    pose = null
+    await remontar()
+    aviso(ref ? 'Referência importada.' : 'Imagem importada em Camadas.')
+  } catch {
+    aviso('Não consegui ler a imagem. Tente uma cópia em PNG ou JPEG.')
+  } finally {
+    URL.revokeObjectURL(url)
+    importando = false
+  }
+}
+async function colarImagem() {
+  try {
+    const itens = await navigator.clipboard.read()
+    for (const item of itens) {
+      const tipo = item.types.find((t) => t.startsWith('image/'))
+      if (tipo) return importar(await item.getType(tipo))
+    }
+    avisoColar('Copie a imagem em Fotos e toque novamente em Colar imagem.')
+  } catch {
+    avisoColar(
+      'Para colar, permita o acesso à área de transferência ou abra o link diretamente no Safari.',
+    )
+  }
+}
+function avisoColar(msg) {
+  if ($('janela').open && $('dicaImportar')) $('dicaImportar').textContent = msg
+  else aviso(msg)
+}
+$('primeira').onchange = (e) => receberArquivo(e.target, importar)
+clicar('colarPrimeira', colarImagem)
+document.addEventListener('paste', (e) => {
+  if (
+    !p ||
+    ($('janela').open && !$('dicaImportar')) ||
+    e.target.closest?.('input:not([type=file]),textarea')
+  )
+    return
+  const img = Array.from(e.clipboardData?.files || []).find((f) => f.type.startsWith('image/'))
+  if (img) {
+    e.preventDefault()
+    importar(img)
+  }
+})
 clicar('adicionar', () => {
   if (p.partes.length >= 24) return aviso('Limite de 24 partes por personagem.')
   dialogo(
     'Adicionar ao personagem',
-    botao('img', 'Image', 'Importar imagem') +
-      '<p>Cria uma camada independente. Para manter o recorte, use PNG transparente.</p>' +
+    seletor('img', 'arquivo', 'Image', 'Importar imagem', 'image/*') +
+      botao('colar', 'Copy', 'Colar imagem') +
+      '<p id="dicaImportar" role="status">Escolha em Fotos ou Arquivos. Se o seletor não abrir, copie a imagem e toque em Colar imagem.</p>' +
       botao('regiao', 'Bone', 'Criar região na malha') +
       '<p>Move uma área da pintura selecionada. Ajuste o pivô e o alcance em Montagem.</p>',
   )
-  clicar('img', () => importar())
+  $('arquivo').onchange = (e) => receberArquivo(e.target, importar)
+  clicar('colar', colarImagem)
   $('regiao').disabled = !id
   clicar('regiao', () => {
     registrar()
@@ -876,7 +914,7 @@ clicar('salvar', () => {
   if (!baixar(p, 'projeto')) return
   rascunho.apagar()
   sujo = false
-  aviso('Projeto salvo em arquivo. Use Abrir para retomar a edição.')
+  aviso('Projeto salvo em arquivo. Use Abrir projeto salvo para retomar a edição.')
 })
 clicar('exportar', () => {
   if (!p.partes.length) return aviso('Importe uma imagem antes de exportar.')
@@ -907,27 +945,28 @@ clicar('projeto', () => {
   dialogo(
     'Projeto',
     botao('novo', 'FilePlus', 'Novo projeto') +
-      botao('ler', 'FolderOpen', 'Abrir arquivo salvo') +
+      seletor('ler', 'leitor', 'FolderOpen', 'Abrir projeto salvo', '.json,application/json') +
       botao('batizar', 'Pencil', 'Renomear projeto') +
-      botao('transferir', 'Copy', 'Trazer movimento de outro projeto') +
+      seletor(
+        'transferir',
+        'movimentoExterno',
+        'Copy',
+        'Trazer movimento de outro projeto',
+        '.json,application/json',
+      ) +
       '<small>Exemplos editáveis</small>' +
       botao('pasqualin', 'Box', 'Pasqualin · Camaleão') +
       botao('pipa', 'Box', 'Pipa · Coruja') +
       botao('manual', 'CircleHelp', 'Guia rápido'),
   )
   clicar('batizar', () => nomear(p))
-  clicar('transferir', trazer)
+  $('movimentoExterno').onchange = (e) => receberArquivo(e.target, trazer)
   clicar('novo', () => trocar(() => projeto()))
   clicar('manual', guia)
   for (const tipo of ['pasqualin', 'pipa']) clicar(tipo, () => trocar(() => exemplo(tipo)))
-  clicar('ler', () => {
-    $('leitor').value = ''
-    $('leitor').click()
-  })
+  $('leitor').onchange = (e) => receberArquivo(e.target, abrirArquivo)
 })
-$('leitor').onchange = () => {
-  const arq = $('leitor').files[0]
-  if (!arq) return
+function abrirArquivo(arq) {
   fechar()
   trocar(async () => {
     if (arq.size > 100e6) throw Error('Use um projeto com menos de 100 MB.')
@@ -936,51 +975,44 @@ $('leitor').onchange = () => {
     return dados
   })
 }
-function trazer() {
+async function trazer(arquivo) {
   fechar()
-  const arquivo = document.createElement('input')
-  arquivo.type = 'file'
-  arquivo.accept = '.json,application/json'
-  arquivo.onchange = async () => {
-    try {
-      if (!arquivo.files.length) return
-      if (arquivo.files[0].size > 100e6) throw Error('Use um projeto com menos de 100 MB.')
-      const outro = validar(JSON.parse(await arquivo.files[0].text()))
-      const destino = clipe
-      const { partes } = transferir(outro, p, destino ? 1 : 0)
-      dialogo(
-        'Trazer movimento',
-        `<label>Movimento de ${esc(outro.nome)}<select id="origem"></select></label>
+  try {
+    if (arquivo.size > 100e6) throw Error('Use um projeto com menos de 100 MB.')
+    const outro = validar(JSON.parse(await arquivo.text()))
+    const destino = clipe
+    const { partes } = transferir(outro, p, destino ? 1 : 0)
+    dialogo(
+      'Trazer movimento',
+      `<label>Movimento de ${esc(outro.nome)}<select id="origem"></select></label>
         <p>Substituir <b>${esc(ciclo().nome)}</b>? As funções de ${partes} de ${outro.partes.length} partes têm correspondência. A pintura e os demais movimentos serão preservados.</p>` +
-          botao('ok', 'Copy', 'Aplicar movimento', 'primario'),
-      )
-      outro.ciclos.forEach((c, i) => {
-        if (Boolean(i) === Boolean(destino))
-          $('origem').add(new Option(c.nome, i, false, c.nome === ciclo().nome))
-      })
-      clicar('ok', () => {
-        const { ciclo: novo } = transferir(outro, p, Number($('origem').value))
-        registrar()
-        clipe = destino
-        novo.nome = ciclo().nome
-        p.ciclos[clipe] = novo
-        pose = null
-        ir(0)
-        fechar()
-        atualizar()
-        tocar(true)
-      })
-    } catch (e) {
-      aviso(e.message)
-    }
+        botao('ok', 'Copy', 'Aplicar movimento', 'primario'),
+    )
+    outro.ciclos.forEach((c, i) => {
+      if (Boolean(i) === Boolean(destino))
+        $('origem').add(new Option(c.nome, i, false, c.nome === ciclo().nome))
+    })
+    clicar('ok', () => {
+      const { ciclo: novo } = transferir(outro, p, Number($('origem').value))
+      registrar()
+      clipe = destino
+      novo.nome = ciclo().nome
+      p.ciclos[clipe] = novo
+      pose = null
+      ir(0)
+      fechar()
+      atualizar()
+      tocar(true)
+    })
+  } catch (e) {
+    aviso(e.message)
   }
-  arquivo.click()
 }
 function guia() {
   dialogo(
     'Guia rápido',
     `<p><b>1. Escolha um projeto.</b> Abra o menu no nome do personagem para trocar de exemplo, abrir um arquivo ou começar do zero.</p>
-  <p><b>2. Monte.</b> Use + em Camadas. A seta interage, a cruz move a parte e o osso revela os pivôs. Arraste um pivô para ajustar a rotação. Use a tela dividida para conferir a referência.</p>
+  <p><b>2. Monte.</b> Use + em Camadas para importar uma imagem ou colar uma cópia de Fotos. A seta interage, a cruz move a parte e o osso revela os pivôs. Arraste um pivô para ajustar a rotação. Use a tela dividida para conferir a referência.</p>
   <p><b>3. Anime.</b> Selecione a parte, escolha Repouso ou Toque, arraste a linha do tempo e use + Pose. Toque num losango para editar. Para criar outras reações, escolha Nova reação na lista de movimentos.</p>
   <p><b>4. Teste.</b> Arraste o dedo para guiar os olhos. Toque para disparar a reação. Use a barra de espaço para pausar e as setas para avançar ou voltar um quadro.</p>
   <p><b>5. Guarde.</b> Salvar baixa o arquivo editável. O navegador também tenta guardar um rascunho local das alterações pendentes. Exporte o pacote para usar em outro jogo.</p><a href="./exemplos/index.html" target="_blank">Abrir exemplos</a>`,

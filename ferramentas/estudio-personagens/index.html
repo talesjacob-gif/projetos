@@ -6,6 +6,11 @@
     <meta name="theme-color" content="#17191f" />
     <link rel="icon" href="arte/simbolo.svg" />
     <link rel="stylesheet" href="estilo.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="arte/icone-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Personagens" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Estúdio de Personagens · Tales</title>
   </head>
   <body>
@@ -75,11 +80,20 @@
             <svg viewBox="0 0 750 800" id="mapa"></svg>
           </div>
         </div>
-        <button id="vazio" hidden class="primario"><i data-i="Plus"></i>Importar primeira imagem</button>
+        <div id="vazio" hidden>
+          <label class="seletor destaque"
+            ><i data-i="Image"></i>Importar primeira imagem
+            <input type="file" accept="image/*" id="primeira" aria-label="Importar primeira imagem" />
+          </label>
+          <button class="borda" id="colarPrimeira"><i data-i="Copy"></i>Colar imagem</button>
+        </div>
         <div id="referencia" class="grupo" hidden>
           <label>Referência <input id="opacidade" type="range" value="50" /></label>
           <button id="lado" title="Lado a lado" data-i="GalleryHorizontalEnd"></button>
-          <button id="trocar" title="Importar referência" data-i="Upload"></button>
+          <label class="seletor" id="trocar" title="Importar referência"
+            ><i data-i="Upload"></i>
+            <input type="file" accept="image/*" id="novaReferencia" aria-label="Importar referência" />
+          </label>
           <button id="fecharRef" title="Ocultar referência" data-i="X"></button>
         </div>
         <div class="rodape">
@@ -142,8 +156,6 @@
         ><button data-painel="tempo" class="ativo"><i data-i="Activity"></i>Tempo</button>
       </nav>
     </main>
-    <input type="file" accept="image/png,image/webp,image/jpeg" id="arquivo" hidden />
-    <input type="file" accept=".json,application/json" id="leitor" hidden />
     <dialog id="janela">
       <div class="titulo">
         <span id="assunto"></span><span class="espaco"></span

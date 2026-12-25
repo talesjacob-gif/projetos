@@ -1073,3 +1073,60 @@ dialog:has(#conteudo .fila img) {
     min-height: 44px;
   }
 }
+
+/* O campo cobre a área do rótulo para o toque acionar o seletor do sistema. */
+.seletor {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #3b3e48;
+  background: var(--campo);
+  color: var(--claro);
+  padding: 0 11px;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 14px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+#conteudo .seletor {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.seletor:hover {
+  background: #343843;
+}
+.seletor:focus-within {
+  outline: 2px solid var(--verde);
+}
+.seletor input[type='file'] {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+#vazio {
+  display: grid;
+  gap: 10px;
+  width: max-content;
+}
+#vazio .destaque {
+  color: #092a23;
+  background: var(--verde);
+  font-weight: 650;
+}
+#trocar {
+  padding: 0;
+  justify-content: center;
+  min-width: 44px;
+  background: none;
+  border: none;
+}
+#vazio button,
+#conteudo button {
+  min-height: 44px;
+}

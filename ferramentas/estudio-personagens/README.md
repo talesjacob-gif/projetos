@@ -4,6 +4,12 @@
 
 Ferramenta 2D para navegador com WebGL 2. Todo o trabalho de edição acontece no aparelho. O editor e cada exemplo podem rodar sem as pastas dos jogos.
 
+## Usar no iPhone
+
+Abra o endereço do Estúdio diretamente no Safari. Toque em **Compartilhar → Adicionar à Tela de Início**, ative **Abrir como App** se essa opção aparecer e toque em **Adicionar**. O ícone abre o editor em tela cheia. É preciso conexão para carregar os arquivos do aplicativo.
+
+Antes de trocar de endereço, navegador ou abrir pelo ícone pela primeira vez, toque em **Salvar**. Para continuar a edição, toque no nome do personagem e escolha **Abrir projeto salvo**. Selecione o arquivo `.projeto.json` em Arquivos. O rascunho local pode ficar separado entre a aba e o ícone.
+
 ## Comece com Pasqualin
 
 1. Arraste o dedo para guiar o olhar. Toque no palco ou em **Testar** para ver a cauda reagir. A reação se soma à respiração. No celular, alterne entre **Camadas**, **Ajustes** e **Tempo**.
@@ -11,7 +17,7 @@ Ferramenta 2D para navegador com WebGL 2. Todo o trabalho de edição acontece n
 3. Escolha **Toque na cauda** na linha do tempo para examinar só a reação. Passe para 0,25×, pause e use os botões de quadro anterior e seguinte. Cada passo representa 1/60 s.
 4. Selecione o instante e a parte desejados, toque em **Pose**, ajuste a rotação e conclua. Os losangos abrem poses existentes. O controle de instante muda a posição de uma pose intermediária da parte selecionada. Se duas partes tiverem poses no mesmo instante, você pode mover ou excluir cada uma de forma independente. Os extremos da reação preservam o repouso.
 5. Use o ícone de tela dividida para sobrepor a referência. Ajuste a transparência ou abra a comparação lado a lado em repouso.
-6. **Salvar** baixa um arquivo editável com a referência. Guarde o arquivo antes de fechar. Para reabrir, toque no nome do personagem e escolha **Abrir arquivo salvo**. Os exemplos iniciais permanecem disponíveis no mesmo menu.
+6. **Salvar** baixa um arquivo editável com a referência. Guarde o arquivo antes de fechar. Para reabrir, toque no nome do personagem e escolha **Abrir projeto salvo**. Os exemplos iniciais permanecem disponíveis no mesmo menu.
 7. **Exportar** baixa o pacote para o jogo. Leve o arquivo e o [reprodutor](integracao/README.md) para o projeto escolhido.
 
 ## Rascunhos e reações
@@ -22,7 +28,9 @@ Em **Tempo**, abra a lista de movimentos, selecione **Nova reação**, escolha u
 
 ## Crie outro personagem
 
-No menu do nome, escolha **Novo projeto**. Importe PNGs transparentes. A tela mede 750 × 800 unidades. Peças menores ficam centralizadas no tamanho original. Imagens que ultrapassam a tela são reduzidas proporcionalmente. Para facilitar o alinhamento, prepare todas as peças com a mesma margem transparente.
+No menu do nome, escolha **Novo projeto**. Toque em **Importar primeira imagem**. Para adicionar mais peças, use **Camadas → + → Importar imagem**. Prefira PNGs transparentes. Se um visualizador embutido não abrir o seletor do sistema, abra o link no Safari ou copie a imagem em Fotos e use **Colar imagem**. Permita a colagem se o navegador solicitar.
+
+A tela mede 750 × 800 unidades. Peças menores ficam centralizadas no tamanho original. Imagens que ultrapassam a tela são reduzidas proporcionalmente. Para facilitar o alinhamento, prepare todas as peças com a mesma margem transparente.
 
 - Use **+** para adicionar uma pintura independente ou uma região deformável na pintura selecionada. As setas mudam a ordem das pinturas. O ícone de olho liga ou desliga a imagem ou a influência da região.
 - Em **Montagem**, indique a função, o vínculo com outra parte, a posição e a escala. A cruz move a parte. O osso mostra os pivôs que você pode arrastar. O retângulo indica a área de influência da região. Posicione os limites sobre as juntas e ajuste a curvatura aos poucos.
