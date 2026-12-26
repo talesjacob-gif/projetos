@@ -266,6 +266,11 @@ canvas {
   inset: 28% 12% 26% 18%;
   background: radial-gradient(closest-side, #000 0%, #000c 40%, transparent 96%);
 }
+#estado a {
+  padding: 13px 0;
+  color: var(--menta);
+  text-underline-offset: 4px;
+}
 #estado {
   position: absolute;
   inset: 0;

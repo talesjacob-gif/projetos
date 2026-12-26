@@ -238,7 +238,7 @@ async function montar() {
   for (const tela of telas) {
     tela.addEventListener('webglcontextlost', (e) => {
       e.preventDefault()
-      $('#estado').textContent = 'Retomando a animação…'
+      $('#estado span').textContent = 'Retomando a animação…'
       $('#estado').hidden = false
     })
     tela.addEventListener('webglcontextrestored', () => location.reload())
@@ -253,6 +253,6 @@ async function montar() {
 
 montar().catch((e) => {
   console.error(e)
-  $('#estado').textContent =
-    'Não foi possível abrir a prévia. Tente recarregar a página no Safari com WebGL 2.'
+  $('#estado span').textContent =
+    'Não foi possível iniciar o 3D. Você ainda pode assistir às três versões.'
 })

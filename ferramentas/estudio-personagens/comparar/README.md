@@ -1,6 +1,6 @@
 # Pinguim em movimento
 
-[Comparador](index.html) · [Pose original](referencia.jpg) · [Modelo animado](pinguim.glb) · [Projeto 2D](../personagens/pinguim.projeto.json)
+[Comparador](index.html) · [Vídeo lado a lado](../validacao/pinguim-abc.mp4) · [Pose original](referencia.jpg) · [Modelo animado](pinguim.glb) · [Projeto 2D](../personagens/pinguim.projeto.json)
 
 Esta prévia do Estúdio serve para escolher o movimento do filhote da [#112](https://github.com/talesjacob-gif/projetos/issues/112). Os três personagens usam a arte aprovada e o mesmo relógio.
 
