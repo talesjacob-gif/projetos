@@ -4,7 +4,9 @@ import { Document, NodeIO } from '@gltf-transform/core'
 import { BufferGeometry, Float32BufferAttribute, Matrix4, Quaternion, Euler, Vector3 } from 'three'
 import sharp from 'sharp'
 import validador from 'gltf-validator'
-import { movimento, eixo } from '../movimento.js'
+import { aberturas, ajustarGrade, contorno, costurar, noOmbro, cadeia, arredondar } from './ombros.mjs'
+import { criarAtlas, penugem, uvAsa } from './penugem.mjs'
+import { movimento } from '../movimento.js'
 
 const projeto = JSON.parse(
   await readFile(new URL('../../personagens/pinguim.projeto.json', import.meta.url), 'utf8'),
@@ -49,12 +51,12 @@ const lados = [-1, 1].map((lado) => {
   const id = esq ? 'E' : 'D'
   const olho = osso('Olho_' + id, cabeca, esq ? [341, 258, 99] : [450, 280, 96])
   const pe = osso('Pe_' + id, raiz, esq ? [296, 720, 25] : [432, 720, 25])
-  const amostras = [0, 0.17, 0.34, 0.51, 0.68, 0.85, 1]
+  const repouso = cadeia({ lado })
   let pai = peito
-  const asa = amostras.map((s, i) => {
-    const ponto = eixo({ lado, cobrir: 0, abrir: 0, espiar: 0, pendulo: 0 }, s, true)
+  const asa = repouso.map(({ centro, giro }, i) => {
+    const ponto = [375 + centro.x * 1000, 756 - centro.y * 1000, centro.z * 1000]
     pai = osso('Asa_' + id + '_' + i, pai, ponto)
-    return { s, osso: pai }
+    return { osso: pai, inversa: giro.invert() }
   })
   return { esq, olho, pe, asa, lado }
 })
@@ -66,19 +68,12 @@ skin.setInverseBindMatrices(
 )
 
 const origem = (id) => Buffer.from(projeto.imagens[id].split(',')[1], 'base64')
-async function textura(ids, nome) {
+async function textura(ids) {
   const png = await sharp(origem(ids[0]))
     .composite(ids.slice(1).map((id) => ({ input: origem(id) })))
     .png()
     .toBuffer()
   const pixels = await sharp(png).ensureAlpha().raw().toBuffer()
-  const mapa = doc.createTexture(nome).setImage(png).setMimeType('image/png')
-  const material = doc
-    .createMaterial(nome)
-    .setBaseColorTexture(mapa)
-    .setAlphaMode('BLEND')
-    .setRoughnessFactor(0.94)
-    .setMetallicFactor(0)
   const perfil = []
   for (let y = 0; y < 800; y++) {
     let a = 750,
@@ -90,7 +85,7 @@ async function textura(ids, nome) {
       }
     if (b > a) perfil.push({ y, c: (a + b + 1) / 2, r: (b - a + 1) / 2 })
   }
-  return { perfil, material }
+  return { perfil, pixels, png }
 }
 const gauss = (x, y, cx, cy, rx, ry) => Math.exp(-(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2))
 function relevo(x, y) {
@@ -113,23 +108,19 @@ function pesosTronco(x, y) {
     [raiz, base],
   ]
 }
-function pesosAsa(asa, y) {
-  const t = limitar((y - 400) / 221)
-  const indice = asa.findLastIndex((o) => o.s <= t)
-  const a = asa[indice],
-    b = asa[indice + 1]
-
-  const f = b ? (t - a.s) / (b.s - a.s) : 0
-  return [
-    [a.osso, 1 - f],
-    [b?.osso, f],
-  ]
-}
-
 // Anéis elípticos seguem o contorno da pintura. A textura frontal usa
 // projeção ortográfica e o verso usa somente faixas de plumagem.
 async function superficie(ids, nome, passo, n, amostra) {
-  const { perfil, material } = await textura(ids, nome)
+  const { perfil, pixels, png } = await textura(ids)
+  const tronco = nome === 'Tronco'
+  const atlas = tronco
+    ? await criarAtlas(pixels, await Promise.all([textura(['esq']), textura(['dir'])]))
+    : null
+  const material = doc
+    .createMaterial(nome)
+    .setAlphaMode('BLEND')
+    .setRoughnessFactor(0.94)
+    .setMetallicFactor(0)
   const p = [],
     uv = [],
     juntas = [],
@@ -137,15 +128,26 @@ async function superficie(ids, nome, passo, n, amostra) {
     cores = [],
     tri = []
   const linhas = perfil.filter((l, i) => i % passo === 0 || i === perfil.length - 1)
-  for (const [j, linha] of linhas.entries()) {
-    const raio = nome === 'Tronco' ? (linha.y > 365 && linha.y < 690 ? 17 : 4) : 1
+  const abert = tronco ? aberturas(n, linhas) : []
+  const perfis = linhas.map((linha, j) => {
+    const raio = tronco
+      ? 4 + Math.round(13 * suave(324, 414, linha.y) * (1 - suave(637, 722, linha.y)))
+      : 1
     const indice = Math.min(perfil.length - 1, j * passo)
     const vizinhas = perfil.slice(Math.max(0, indice - raio), indice + raio + 1)
     const r = vizinhas.reduce((s, l) => s + l.r, 0) / vizinhas.length
     const c = vizinhas.reduce((s, l) => s + l.c, 0) / vizinhas.length
-    const y = linha.y
+    return { r, c, y: linha.y }
+  })
+  for (let j = 0; j < linhas.length; j++) {
     for (let i = 0; i < n; i++) {
-      const ang = ((i / n) * 2 - 0.5) * Math.PI
+      const [col, row] = ajustarGrade(abert, i, j)
+      const ler = (chave) =>
+        perfis[Math.floor(row)][chave] * (1 - (row % 1)) + perfis[Math.ceil(row)][chave] * (row % 1)
+      const y = ler('y'),
+        c = ler('c'),
+        r = ler('r')
+      const ang = ((col / n) * 2 - 0.5) * Math.PI
       const u = Math.sin(ang),
         w = Math.cos(ang)
       const x = c + r * u
@@ -156,12 +158,12 @@ async function superficie(ids, nome, passo, n, amostra) {
         (v.tx ?? x) -
         (nome === 'Tronco'
           ? Math.sign(u) *
-            Math.min(44, Math.max(0, 0.22 - w) * r * (y < 360 ? 0.23 : 0.79)) *
+            Math.min(44, Math.max(0, 0.22 - w) * r * (0.13 + 0.64 * suave(326, 427, y))) *
             suave(0.5, 0.83, Math.abs(u))
           : 0)
       const ty = frente ? y : y + suave(0.54, 0.9, -w) * ((v.ty ?? y) - y)
       p.push(...pos(x, y, v.z).toArray())
-      uv.push(tx / 750, ty / 800)
+      uv.push(tx / (tronco ? 1024 : 750), ty / 800)
       const lista = v.pesos.filter(([o, f]) => o && f > 1e-7)
       if (lista.length > 4 || Math.abs(lista.reduce((s, [, f]) => s + f, 0) - 1) > 0.00001)
         throw Error('Influências inválidas em ' + nome)
@@ -171,7 +173,7 @@ async function superficie(ids, nome, passo, n, amostra) {
       }
       const tom = (v.luz ?? 1) * (frente ? 1 : 1 - 0.4 * w * w)
       cores.push(tom, tom, tom, v.alfa ?? 1)
-      if (j > 0) {
+      if (j > 0 && !noOmbro(abert, i, j - 1)) {
         const a = (j - 1) * n + i,
           b = (j - 1) * n + ((i + 1) % n)
         tri.push(a, a + n, b, b, a + n, b + n)
@@ -181,44 +183,46 @@ async function superficie(ids, nome, passo, n, amostra) {
   const fim = (linhas.length - 1) * n
   for (let k = 1; k < n - 1; k++) tri.push(0, k + 1, k, fim, fim + k, fim + k + 1)
 
-  // Fios da silhueta nascem na superfície e herdam os ossos do ponto de origem.
-  // A coordenada UV de cada fio vem da própria penugem, inclusive nas laterais.
-  if (nome === 'Tronco' || nome.startsWith('Nadadeira')) {
-    let seed = 739
-    const sorte = () => (seed = Math.imul(48271, seed) >>> 0) / 4294967296
-    const asa = nome !== 'Tronco'
-    for (let j = 1; j < linhas.length - 1; j++) {
-      for (const lado of [-1, 1]) {
-        for (let h = 0; h < (asa ? 9 : 28); h++) {
-          const k = Math.round((sorte() - 0.5) * n * 0.175)
-          const a = j * n + ((k + (lado < 0 ? 0 : n / 2) + n) % n)
-          const y = linhas[j].y
-          const dx = ((2.8 + 4.6 * sorte()) * lado * (asa ? 0.71 : 1)) / 1000
-          const dy = (sorte() - 0.78) * 0.008 + (y < 260 ? 0.004 : 0)
-          const py = p[a * 3 + 1] + (sorte() - 0.5) * 0.0046
-          const t = p.length / 3
-          for (let l = 0; l < 3; l++) {
-            p.push(
-              p[a * 3] + (l === 2 ? dx : -0.0017 * lado),
-              py + (l === 2 ? dy : (l - 0.5) * 0.00168),
-              p[a * 3 + 2] + 0.0007,
-            )
-            uv.push(uv[2 * a], uv[2 * a + 1])
-            juntas.push(...juntas.slice(a * 4, a * 4 + 4))
-            pesos.push(...pesos.slice(a * 4, a * 4 + 4))
-            cores.push(1, 1, 1, l === 2 ? 0 : cores[a * 4 + 3] * 0.62)
-          }
-          if (lado < 0) tri.push(t, t + 1, t + 2)
-          else tri.push(t, t + 2, t + 1)
-        }
-      }
+  const soldas = []
+  if (tronco) {
+    const dados = { p, uv, juntas, pesos, cores, tri }
+    const faces = tri.length
+    for (const a of abert) {
+      const borda = contorno(a, n)
+      atlas.pintar(a.lado, borda, uv)
+      soldas.push(...costurar(dados, borda, lados.find((l) => l.lado === a.lado).asa, a.lado, uvAsa))
     }
+    arredondar(dados, soldas)
+    penugem(dados, faces)
+    compactar(dados, soldas)
   }
+  const mapa = doc
+    .createTexture(nome)
+    .setImage(atlas ? await atlas.png() : png)
+    .setMimeType('image/png')
+  material.setBaseColorTexture(mapa)
   if (p.length / 3 > 65535) throw Error('Excedeu o limite de índices de 16 bits')
   const geo = new BufferGeometry()
   geo.setAttribute('position', new Float32BufferAttribute(p, 3))
   geo.setIndex(tri)
   geo.computeVertexNormals()
+  for (const [a, b] of soldas) {
+    // A abertura da UV nunca pode abrir a superfície em outro quadro.
+    for (const [dados, d] of [
+      [p, 3],
+      [juntas, 4],
+      [pesos, 4],
+    ]) {
+      for (let k = 0; k < d; k++)
+        if (dados[a * d + k] !== dados[b * d + k]) throw Error('Descontinuidade na junção do ombro')
+    }
+    const normal = geo.attributes.normal
+    const v = new Vector3()
+      .fromBufferAttribute(normal, a)
+      .add(new Vector3().fromBufferAttribute(normal, b))
+      .normalize()
+    for (const i of [a, b]) normal.setXYZ(i, v.x, v.y, v.z)
+  }
   const prim = doc
     .createPrimitive()
     .setMaterial(material)
@@ -226,17 +230,20 @@ async function superficie(ids, nome, passo, n, amostra) {
   for (const [chave, tipo, valores, t] of [
     ['POSITION', 'VEC3', p],
     ['NORMAL', 'VEC3', geo.attributes.normal.array],
-    ['TEXCOORD_0', 'VEC2', uv],
-    ['JOINTS_0', 'VEC4', juntas, Uint16Array],
+    ['TEXCOORD_0', 'VEC2', uv.map((x) => Math.round(65535 * limitar(x))), Uint16Array],
+    ['JOINTS_0', 'VEC4', juntas, Uint8Array],
     ['WEIGHTS_0', 'VEC4', pesos],
-    ['COLOR_0', 'VEC4', cores],
+    ['COLOR_0', 'VEC4', cores.map((x) => Math.round(255 * limitar(x))), Uint8Array],
   ])
-    prim.setAttribute(chave, atributos(tipo, valores, t))
+    prim.setAttribute(
+      chave,
+      atributos(tipo, valores, t).setNormalized(chave === 'TEXCOORD_0' || chave === 'COLOR_0'),
+    )
   corpo.addPrimitive(prim)
   console.log(nome, p.length / 3, 'vértices', tri.length / 3, 'triângulos')
 }
 
-await superficie(['corpo', 'cabeca'], 'Tronco', 4, 100, ({ x, y, r, w, c, u }) => {
+await superficie(['corpo', 'cabeca'], 'Tronco', 4, 144, ({ x, y, r, w, c, u }) => {
   const flanco = suave(366, 451, y) * (1 - suave(564, 649, y)) * suave(0.43, 0.97, Math.abs(u))
   return {
     z: r * 0.892 * w + Math.min(1, Math.max(0, w * 3)) * relevo(x, y),
@@ -250,7 +257,7 @@ await superficie(['tufo'], 'Topete', 2, 24, ({ y, r, w }) => ({
   z: 43 + 18 * suave(142, 181, y) + 0.44 * r * w,
   pesos: [[tufo, 1]],
 }))
-for (const { esq, olho, pe, asa, lado } of lados) {
+for (const { esq, olho, pe, lado } of lados) {
   await superficie([esq ? 'pe' : 'pd'], pe.no.getName(), 2, 32, ({ w, r }) => ({
     z: 26 + r * w * 0.65,
     pesos: [[pe, 1]],
@@ -267,11 +274,6 @@ for (const { esq, olho, pe, asa, lado } of lados) {
       pesos: [[olho, 1]],
     }
   })
-  await superficie([esq ? 'esq' : 'dir'], esq ? 'Nadadeira_E' : 'Nadadeira_D', 4, 36, ({ y, w, r }) => ({
-    z: 96 - 34 * ((y - 400) / 221) + w * r * 0.59,
-    alfa: suave(350, 419, y),
-    pesos: pesosAsa(asa, y),
-  }))
 }
 
 // Os eixos das nadadeiras são calculados em espaço do peito. A conversão para
@@ -313,22 +315,11 @@ function aplicar(m) {
     pe.q = rot(0.27 * m.recolher, -0.21 * lado * m.recolher, 0.19 * lado * m.recolher)
     pe.t.x += 0.01 * lado * m.recolher
     pe.t.y += 0.008 * m.recolher
+    const quadros = cadeia(mov)
     let anterior, base
-    for (const { s, osso: o } of asa) {
-      const [x, y, z] = eixo(mov, s, true)
-      const [xx, yy, zz] = eixo(mov, s + 0.001, true)
-      const peso = Math.min(1, mov.cobrir * 2.8 + Math.abs(mov.abrir))
-      const azimute = Math.atan2(xx - x, yy - y) * peso
-      const mergulho = -Math.atan2(zz - z, Math.hypot(xx - x, yy - y)) * peso * 0.58
-      const ori = rot(0, 0, azimute).multiply(rot(mergulho))
-      const ponto = pos(
-        x +
-          lado *
-            ((lado < 0 ? -15 : 2) * mov.cobrir * s -
-              13 * (1 - suave(0, 0.46, s)) * (1 - 0.43 * mov.cobrir)),
-        y,
-        z - 39 * (1 - s) * (1 - 0.73 * mov.cobrir),
-      )
+    for (const [i, { osso: o, inversa }] of asa.entries()) {
+      const { centro: ponto, giro } = quadros[i]
+      const ori = giro.multiply(inversa)
       if (anterior) {
         const inv = anterior.clone().invert()
         o.q = inv.clone().multiply(ori)
@@ -350,7 +341,7 @@ for (const [nome, gesto] of [
 ]) {
   const duracao = projeto.ciclos.find((c) => c.nome === nome).duracao
   const animacao = doc.createAnimation(gesto === 'olhar' ? 'Respirar_e_olhar' : gesto)
-  const total = Math.round(duracao * 30)
+  const total = Math.round(duracao * (gesto === 'vergonha' ? 60 : 30))
   const tempos = Array.from({ length: total + 1 }, (_, i) => (duracao * i) / total)
   const entrada = atributos('SCALAR', tempos)
   const canais = ossos.map(() => ({ translation: [], rotation: [], scale: [] }))
@@ -404,3 +395,27 @@ if (issues.numErrors || issues.numWarnings)
   console.log(issues.messages.filter((m) => m.severity < 2).slice(0, 3))
 if (issues.numErrors) throw Error('Falha na validação glTF')
 await writeFile(new URL('../pinguim.glb', import.meta.url), glb)
+
+// Elimina os pontos que ficaram no interior das duas aberturas.
+function compactar({ p, uv, juntas, pesos, cores, tri }, soldas) {
+  const mapa = new Int32Array(p.length / 3)
+  for (const id of tri) mapa[id] = 1
+  let n = 0
+  const buffers = [
+    [p, 3],
+    [uv, 2],
+    [juntas, 4],
+    [pesos, 4],
+    [cores, 4],
+  ]
+  for (let id = 0; id < mapa.length; id++) {
+    if (!mapa[id]) continue
+    mapa[id] = n
+    for (const [buffer, t] of buffers) buffer.copyWithin(n * t, id * t, id * t + t)
+    n++
+  }
+  for (const [buffer, t] of buffers) buffer.length = n * t
+  for (let i = 0; i < tri.length; i++) tri[i] = mapa[tri[i]]
+  for (const par of soldas) for (let i = 0; i < 2; i++) par[i] = mapa[par[i]]
+  for (let i = 0; i < pesos.length; i++) if (!pesos[i]) juntas[i] = 0
+}

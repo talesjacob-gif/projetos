@@ -96,6 +96,28 @@ async function verificar(browser) {
   await abrir('[data-gesto="olhar"]')
   await mover('#tempo', 0)
   await pagina.touchscreen.tap(1060, 365)
+  // O link enviado para revisão conserva o 3D nas duas orientações.
+  await pagina.goto(new URL('?versao=C', pagina.url()).href)
+  await pagina.locator('#estado').waitFor({ state: 'hidden' })
+  assert.deepEqual(await visiveis(), ['C'])
+  assert.match(await pagina.locator('#estado a').getAttribute('href'), /pinguim-3d\.mp4$/)
+  for (const [width, height] of [
+    [390, 844],
+    [844, 390],
+  ]) {
+    await pagina.setViewportSize({ width, height })
+    await pagina.evaluate(() => new Promise(requestAnimationFrame))
+    assert.deepEqual(await visiveis(), ['C'])
+    await mover('#giro', width > height ? -20 : 20)
+    for (const [gesto, instante] of [
+      ['vergonha', 4100],
+      ['pulo', 4200],
+    ]) {
+      await abrir('[data-gesto="' + gesto + '"]')
+      await mover('#tempo', instante)
+      assert.equal(await verTempo(), String(instante))
+    }
+  }
   assert.deepEqual(erros, [])
   console.log(
     'Comparador OK. Três técnicas, três gestos, toque, pausa, busca, giro e troca de orientação.',

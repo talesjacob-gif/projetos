@@ -12,7 +12,7 @@ import {
 // A cena usa um GLB autônomo com as mesmas animações que o Godot importa.
 // O toque acrescenta o desvio do olhar sem gravá-lo sobre os quadros do clipe.
 export async function carregar3D(canvas) {
-  const { scene, animations } = await new GLTFLoader().loadAsync('./pinguim.glb')
+  const { scene, animations } = await new GLTFLoader().loadAsync('./pinguim.glb?v=ombros2')
   const render = new WebGLRenderer({ canvas, alpha: true, antialias: true })
   render.outputColorSpace = SRGBColorSpace
   const mundo = new Scene()
@@ -32,7 +32,7 @@ export async function carregar3D(canvas) {
       alphaTest: 0.015,
     })
     if (name === 'Tronco') sombras = sombrear(obj.material, scene)
-    obj.renderOrder = name.startsWith('Nadadeira') ? 2 : name === 'Tronco' ? 0 : 1
+    obj.renderOrder = name === 'Tronco' ? 0 : 1
     obj.frustumCulled = false
   })
   const mixer = new AnimationMixer(scene)
@@ -75,14 +75,14 @@ function sombrear(peito, scene) {
   peito.onBeforeCompile = (programa) => {
     programa.uniforms.articulacoes = { value: pontos }
     programa.vertexShader =
-      'varying vec3 mundo;\n' +
+      'varying vec3 mundo; varying vec3 normalPena; varying vec2 arte;\n' +
       programa.vertexShader.replace(
         '#include <project_vertex>',
-        '#include <project_vertex>\nmundo=(modelMatrix*vec4(transformed,1.)).xyz;',
+        '#include <project_vertex>\nnormalPena=normalize(transformedNormal);arte=uv; mundo=(modelMatrix*vec4(transformed,1.)).xyz;',
       )
     programa.fragmentShader =
       `
-      varying vec3 mundo;
+      varying vec3 mundo; varying vec3 normalPena; varying vec2 arte;
       uniform vec3 articulacoes[6];
       float sombraDeAsa(vec3 a,vec3 b){
         vec2 ab=b.xy-a.xy;
@@ -101,7 +101,17 @@ function sombrear(peito, scene) {
           sombra=max(sombra,sombraDeAsa(articulacoes[i],articulacoes[i+1]));
           sombra=max(sombra,sombraDeAsa(articulacoes[i+1],articulacoes[i+2]));
        }
-       outgoingLight*=1.-.53*sombra;
+       vec3 n=normalize(normalPena);
+       float asa = step(.74,arte.x)*smoothstep(.012,.24,fract(arte.y*2.));
+       // Luz suave na plumagem, orientada pela superfície já animada.
+       float key = dot(n,normalize(vec3(.30,.72,.68)));
+       float penugem = 1.-smoothstep(.30,.44,mundo.y);
+       float fator = mix(.04+.12*penugem,.36,asa);
+       float recorte = pow(1.-max(0.,n.z),3.);
+       float reflexo = (.05+.11*max(n.y,0.))*recorte;
+       float luz = 1.+fator*(key-.52)+reflexo;
+       outgoingLight*=luz*(1.-.46*sombra*(1.-.82*asa));
+
        #include <opaque_fragment>
     `,
       )

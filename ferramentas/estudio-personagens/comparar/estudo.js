@@ -1,4 +1,4 @@
-import { carregar3D } from './modelo.js'
+import { carregar3D } from './modelo.js?v=ombros2'
 import { criarMotor, inicial, validar, amostra } from '../motor.js'
 import { preparar, criarModelo } from './superficie.js'
 import { movimento } from './movimento.js'
@@ -10,10 +10,16 @@ const palcos = todos('section')
 const tempo = $('#tempo')
 const dica = $('#dica')
 const camera = $('#giro')
+const foco3D = new URLSearchParams(location.search).get('versao') === 'C'
 const celular = matchMedia('(max-width:700px) and (orientation:portrait)')
 const numero = (valor) => valor.toFixed(2).replace('.', ',')
 
 async function montar() {
+  if (foco3D) {
+    const video = $('#estado a')
+    video.href = '../validacao/pinguim-3d.mp4'
+    video.textContent = 'Assistir à versão 3D'
+  }
   const dados = await fetch('../personagens/pinguim.projeto.json')
   if (!dados.ok) throw Error('Não consegui abrir o projeto do pinguim.')
   const p = validar(await dados.json())
@@ -230,7 +236,7 @@ async function montar() {
     }
   })
   function adaptar() {
-    selecionar(celular.matches ? 'C' : 'todas')
+    selecionar(foco3D || celular.matches ? 'C' : 'todas')
     desenhar()
   }
   celular.addEventListener('change', adaptar)
@@ -253,6 +259,5 @@ async function montar() {
 
 montar().catch((e) => {
   console.error(e)
-  $('#estado span').textContent =
-    'Não foi possível iniciar o 3D. Você ainda pode assistir às três versões.'
+  $('#estado span').textContent = 'Não foi possível iniciar o 3D. Você ainda pode assistir ao vídeo.'
 })
