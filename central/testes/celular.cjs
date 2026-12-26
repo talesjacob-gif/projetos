@@ -14,10 +14,30 @@ async function teste() {
     p.on('console', (m) => {
       if (m.type() === 'error') console.log(m.text().slice(0, 200))
     })
-    await p.route('**/*', (r) =>
-      r.request().url().startsWith('http://127.0.0.1:3402/') ? r.continue() : r.abort(),
-    )
     const base = 'http://127.0.0.1:3402/'
+    const painel = await (await p.request.get(base + 'api/painel')).json()
+    const { previas, ...semCatalogo } = painel
+    const destino = (n) =>
+      'https://talesjacob-gif.github.io/estudio-play/testes/' + previas[n].codigo + '/'
+    const remoto = structuredClone(previas)
+    let online = true,
+      cache = false
+    await p.route('**/*', (r) => {
+      const url = r.request().url()
+      if (url === base + 'api/painel') return r.fulfill({ json: cache ? painel : semCatalogo })
+      if (url === 'https://raw.githubusercontent.com/talesjacob-gif/estudio-play/main/previas.json')
+        return r.fulfill({
+          status: online ? 200 : 503,
+          json: online ? remoto : {},
+          headers: { 'Access-Control-Allow-Origin': '*' },
+        })
+      if (url.startsWith('https://api.github.com/repos/talesjacob-gif/projetos/issues?'))
+        return r.fulfill({
+          json: painel.issues.map((i) => ({ ...i, pull_request: i.pr, comments: 0 })),
+          headers: { 'Access-Control-Allow-Origin': '*' },
+        })
+      return url.startsWith(base) ? r.continue() : r.abort()
+    })
     for (const rota of [
       '.git/config',
       'central.sqlite',
@@ -33,13 +53,35 @@ async function teste() {
     const largura = async () =>
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await p.locator('.hero img').evaluate((img) => img.decode())
+    await p.getByText('Testar agora').waitFor()
+    for (const n of [112, 115]) assert.equal(await p.locator('a[href="' + destino(n) + '"]').count(), 1)
+    await largura()
     if (process.env.CAPTURAS) await p.screenshot({ path: process.env.CAPTURAS + '/home.png' })
     await p.locator('.hero').click()
-    assert(
-      (await p.getByText('Jogar prévia', { exact: false }).getAttribute('href')).startsWith(
-        'https://raw.githack.com/',
-      ),
+    const jogar = p.getByText('Jogar prévia', { exact: false })
+    assert.equal(await jogar.getAttribute('href'), destino(115))
+    await p.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await clicar('Copiar link')
+    await p.getByText('Copiado.').waitFor()
+    assert.equal(await p.evaluate(() => navigator.clipboard.readText()), destino(115))
+    await p.locator('#modal button').click()
+    remoto[115].codigo = 'd'.repeat(24)
+    await p.locator('#refresh').click()
+    await p.getByText(/atualizado nesta sessão/).waitFor()
+    assert.equal(
+      await jogar.getAttribute('href'),
+      destino(115).replace(previas[115].codigo, remoto[115].codigo),
     )
+    remoto[115].codigo = previas[115].codigo
+    online = false
+    await p.reload()
+    assert((await jogar.getAttribute('href')).startsWith('https://raw.githack.com/'))
+    cache = true
+    await p.reload()
+    await p.getByText(/Estúdio Play em cache/).waitFor()
+    assert.equal(await jogar.getAttribute('href'), destino(115))
+    online = true
+    await p.reload()
     await clicar('Artes')
     await p.locator('#operacao').selectOption('2')
     assert.match(await p.locator('#custo').innerText(), /Sem gasto/)
@@ -47,6 +89,7 @@ async function teste() {
     assert.match(await p.locator('#custo').innerText(), /Usa crédito/)
     await clicar('Equipe')
     await clicar('Claude')
+    await p.getByRole('heading', { name: 'Revisão independente' }).waitFor()
     await p.locator('#texto').fill('Ensaio local <svg onload=alert(1)>')
     await clicar('Guardar rascunho')
     await p.getByText(/Ensaio local/).waitFor()
@@ -58,6 +101,8 @@ async function teste() {
     await clicar('Projetos')
     await p.locator('a[href="#projeto/112"]').click()
     await p.locator('a[href$="/pull/114"]').waitFor()
+    assert.equal(await jogar.getAttribute('href'), destino(112))
+    if (process.env.CAPTURAS) await p.screenshot({ path: process.env.CAPTURAS + '/projeto.png' })
     await largura()
     await clicar('Ver em 3D')
     const endereco = await p.locator('video').getAttribute('src')

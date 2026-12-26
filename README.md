@@ -1,7 +1,7 @@
 # projetos
 Pedidos, autorizações e produção dos jogos do Estúdio Tales.
 
-[Central de produção e prévias separadas](central/README.md) · [Vitrine pública](https://talesjacob-gif.github.io/projetos/)
+[Central de produção](central/README.md) · [Estúdio Play](https://github.com/talesjacob-gif/estudio-play/actions/workflows/previas.yml) · [Vitrine pública](https://talesjacob-gif.github.io/projetos/)
 
 O Muse cuida da direção criativa, o Codex desenvolve e o Claude revisa e mantém o repositório. Tales escolhe o executor em cada pedido. Quem produz precisa de revisão independente. Para pedir só um parecer de leitura ao Claude, inicie o comentário na issue com `@claude review`. O caminho automatizado de produção pelo Claude descrito abaixo continua disponível quando Tales o escolher.
 
@@ -52,7 +52,7 @@ Como funciona o caminho de produção pelo Claude:
 2. O Claude faz o jogo numa cópia separada.
 3. O GitHub abre o pull request, passa o jogo pelo Godot e manda na issue o link para jogar. Se o trabalho parar sem jogo, o aviso na issue diz o motivo e o que o Tales precisa decidir. Se o pull request for fechado durante o trabalho, a automação reabre e avisa.
 4. **Rodada do Codex.** Ele procura erros na primeira versão, e o Claude corrige sozinho o que ele achar. Todo jogo passa por pelo menos uma. O pedido é o comentário `@codex review` no pull request, onde chega o aviso com o texto para copiar. Ele só funciona pela conta do Tales e gasta a franquia do Codex e a do Claude. Com a chave `CHAVE_PEDIR_CODEX` nos segredos, a automação faz esse pedido sozinha na primeira versão.
-5. O link da versão corrigida chega na issue, e o Tales joga.
+5. O link da versão corrigida chega na issue. Enquanto projetos estiver público, o Estúdio Play busca a entrega mais recente de cada jogo em teste a cada 20 minutos. Depois da conferência, o Tales pode jogar pela Central em **Hoje → Testar agora**. O link da issue continua disponível.
 6. **Rodada do Tales, só se ele quiser.** Ele comenta na issue começando com a palavra `Feedback`, e o Claude responde com sugestões, sem mexer no jogo. Para aprovar, o Tales comenta o que fazer e marca `@claude`. Chega uma versão nova.
 7. As rodadas do Codex e do Tales podem se repetir até a versão definitiva. Quando gostar, o Tales faz o merge, que publica.
 

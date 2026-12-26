@@ -164,6 +164,16 @@ details {
   font-size: 24px;
   color: var(--green);
 }
+.jogar:after {
+  display: none;
+}
+.jogar > b:last-child {
+  color: var(--night);
+  background: var(--mint);
+  border-radius: 22px;
+  padding: 9px 16px;
+  font-size: 14px;
+}
 .thumb,
 .tile {
   width: 58px;

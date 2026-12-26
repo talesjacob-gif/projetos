@@ -35,3 +35,46 @@ test('Ignora recomendação de fora da equipe e mantém a arte da rodada escolhi
   assert.equal(p.artes.length, 2)
   assert.equal(p.jogo, undefined)
 })
+
+const jogo = {
+  ...trama,
+  comments: [
+    {
+      login: 'github-actions[bot]',
+      body: 'https://raw.githack.com/' + repo + '/' + sha + '/jogos/A/B/index.html',
+      url: 'https://github.com/' + repo + '/issues/112#issuecomment-88',
+    },
+  ],
+}
+const jogoPr = { number: 113, pr: true, body: 'Closes #112\r\n\r\nDescrição' }
+const editor = { number: 114, pr: true, body: 'Refs #109 e #112' }
+const entrega = { codigo: 'c'.repeat(24), versao: sha, aviso: 88, pr: 113 }
+const selecionar = (previas) => agrupar([jogo, jogoPr, editor], previas).projetos[0]
+
+test('Prefere a prévia publicada, mesmo se houver link da equipe no histórico', () => {
+  const p = selecionar({ 112: entrega })
+  assert.equal(p.jogo, 'https://talesjacob-gif.github.io/estudio-play/testes/' + entrega.codigo + '/')
+  assert.equal(p.previa.versao, sha)
+  assert.equal(p.pendente, undefined)
+})
+test('Descarta caminho externo, arquivo malformado e referências ao PR do editor ou de outro jogo', () => {
+  for (const catalogo of [
+    null,
+    {},
+    { 115: entrega },
+    { 112: { ...entrega, codigo: '../' + entrega.codigo } },
+    { 112: { ...entrega, pr: 114 } },
+    { 112: { ...entrega, versao: 'HEAD' } },
+    { 112: { ...entrega, aviso: null } },
+  ]) {
+    assert.equal(selecionar(catalogo).jogo, jogo.comments[0].body)
+    assert.equal(selecionar(catalogo).previa, undefined)
+  }
+})
+test('Mantém a versão do Play e sinaliza exportações novas enquanto aguardam conferência', () => {
+  const anterior = { ...entrega, versao: 'b'.repeat(40), aviso: 80 }
+  const p = selecionar({ 112: anterior })
+  assert.equal(p.previa.versao, anterior.versao)
+  assert.equal(p.pendente, jogo.comments[0].body)
+  assert.equal(selecionar({ 112: { ...anterior, aviso: 90 } }).pendente, undefined)
+})

@@ -1,4 +1,4 @@
-import { agrupar, atualizarPublico, git, repo } from './projetos.mjs'
+import { agrupar, atualizarPublico, consultarPrevias, git, repo } from './projetos.mjs'
 
 const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
@@ -21,8 +21,10 @@ const data = (x) =>
 const dinheiro = (centavos) =>
   (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const fora = ' target="_blank" rel="noopener noreferrer"'
+const seta =
+  '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 14 14 2M3 2h11v11"/></svg>'
 const externo = (url, titulo, classe = 'btn') =>
-  '<a class="' + classe + '" href="' + esc(url) + '"' + fora + '>' + esc(titulo) + ' ↗</a>'
+  '<a class="' + classe + '" href="' + esc(url) + '"' + fora + '>' + esc(titulo) + ' ' + seta + '</a>'
 const foto = (c, classe = '') =>
   '<img class="' + classe + '" src="' + urlMaterial(c) + '" alt="" data-remoto="' + c + '">'
 const linha = (href, titulo, sub, simbolo, imagem) =>
@@ -31,7 +33,9 @@ const linha = (href, titulo, sub, simbolo, imagem) =>
   '"' +
   (href.startsWith('https://') ? fora : '') +
   '>' +
-  (imagem ? foto(imagem, 'thumb') : '<b class="tile">' + esc(simbolo) + '</b>') +
+  (imagem
+    ? foto(imagem, 'thumb')
+    : '<b class="tile">' + (simbolo === '↗' ? seta : esc(simbolo)) + '</b>') +
   '<span><strong>' +
   titulo +
   '</strong><small>' +
@@ -93,27 +97,32 @@ function erro(e) {
   }
   abrir(vazio(e.message))
 }
-function mostrarDados(d) {
-  painel = d
-  ;({ projetos, outros } = agrupar(painel.issues))
+function mostrarDados(d, previas) {
+  painel = { ...d, previas: previas ?? painel?.previas ?? d.previas }
+  ;({ projetos, outros } = agrupar(painel.issues, painel.previas))
   $('status').textContent = painel.hora
     ? 'GitHub · ' + (d.atual ? 'atualizado nesta sessão' : 'cópia de') + ' ' + data(d.hora)
     : 'Toque em ↻ para consultar o GitHub.'
+  if (!previas)
+    $('status').textContent += painel.previas
+      ? ' · Estúdio Play em cache'
+      : ' · Estúdio Play indisponível'
+}
+async function atualizarPainel() {
+  if (!painel.github) return { ...painel, ...(await atualizarPublico()) }
+  await api('sincronizar', {})
+  return api('painel')
 }
 $('refresh').onclick = async () => {
   if ($('texto')?.value && !confirm('Atualizar e descartar o texto ainda não salvo?')) return
   $('refresh').disabled = true
   $('status').textContent = 'Consultando o GitHub…'
   try {
-    if (painel.github) {
-      await api('sincronizar', {})
-      mostrarDados({ ...(await api('painel')), atual: true })
-    } else {
-      mostrarDados({ ...painel, ...(await atualizarPublico()), atual: true })
-    }
+    const [pedidos, catalogo] = await Promise.allSettled([atualizarPainel(), consultarPrevias()])
+    mostrarDados(pedidos.value ? { ...pedidos.value, atual: true } : painel, catalogo.value)
     await render()
+    if (pedidos.status === 'rejected') erro(pedidos.reason)
   } catch (e) {
-    mostrarDados(painel)
     erro(e)
   } finally {
     $('refresh').disabled = false
@@ -133,7 +142,7 @@ document.addEventListener(
 
 function hero(projeto, detalhe = false) {
   const titulo = nome(projeto)
-  const texto = detalhe ? 'Conferir pedido ↗' : 'Abrir projeto ›'
+  const texto = detalhe ? 'Conferir pedido ' + seta : 'Abrir projeto ›'
   const destino = detalhe ? git + '/issues/' + projeto.number : '#projeto/' + projeto.number
   return (
     '<a class="hero" href="' +
@@ -153,16 +162,41 @@ function hero(projeto, detalhe = false) {
     '</em></a>'
   )
 }
+function atalhoJogo(i) {
+  return (
+    '<a class="row jogar" href="' +
+    esc(i.jogo) +
+    '"' +
+    fora +
+    '>' +
+    (i.capa ? foto(i.capa, 'thumb') : '<b class="tile">#' + i.number + '</b>') +
+    '<span><strong>' +
+    nome(i) +
+    '</strong><small>Estúdio Play · ' +
+    esc(i.previa.versao.slice(0, 7)) +
+    '</small></span><b>Jogar</b></a>'
+  )
+}
 function lista(hoje) {
   const abertos = hoje ? projetos.slice(1) : projetos
+  const jogaveis = projetos.filter((i) => i.previa)
   return (
     '<h1>' +
     (hoje ? 'Para você conferir' : 'Projetos') +
     '</h1>' +
     (!projetos.length ? vazio('Nenhum pedido aberto nesta consulta.') : hoje ? hero(projetos[0]) : '') +
+    (hoje && jogaveis.length ? '<h2>Testar agora</h2>' + jogaveis.map(atalhoJogo).join('') : '') +
     (hoje && abertos.length ? '<h2>Em andamento</h2>' : '') +
     abertos
-      .map((i) => linha('#projeto/' + i.number, nome(i), i.estado, '#' + i.number, i.capa))
+      .map((i) =>
+        linha(
+          '#projeto/' + i.number,
+          nome(i),
+          i.estado + (i.previa ? ' · Jogar no Estúdio Play' : ''),
+          '#' + i.number,
+          i.capa,
+        ),
+      )
       .join('') +
     (outros.length ? '<h2>Outras propostas</h2>' : '') +
     outros
@@ -264,24 +298,38 @@ function versoes() {
     )
     .join('')
 }
+function teste() {
+  if (!p.jogo) return ''
+  const versao = p.previa
+    ? 'Estúdio Play · versão ' + p.previa.versao.slice(0, 7)
+    : p.jogo.includes('raw.githack.com/')
+      ? 'RawGitHack · versão ' + p.jogo.split('/')[5].slice(0, 7)
+      : 'Estúdio Play · link do histórico'
+  return (
+    pares(externo(p.jogo, 'Jogar prévia', 'btn primary') + botao('link', 'Copiar link')) +
+    '<small>' +
+    esc(versao) +
+    '</small>' +
+    (p.pendente
+      ? '<small>Há uma nova exportação sem confirmação no Estúdio Play. ' +
+        externo(p.pendente, 'Testar no RawGitHack', 'link') +
+        '</small>'
+      : '')
+  )
+}
 function projeto() {
   return (
     '<a class="link" href="#projetos">‹ Projetos</a>' +
     hero(p, true) +
+    teste() +
     pares(
-      (p.jogo ? externo(p.jogo, 'Jogar prévia', 'btn primary') : '') +
-        (p.video ? botao('video', 'Ver em 3D') : '') +
+      (p.video ? botao('video', 'Ver em 3D') : '') +
         '<a class="btn" href="#arte/' +
         selecao +
         '">Artes</a><a class="btn" href="#oficina/' +
         selecao +
         '">Oficina</a>',
     ) +
-    (p.jogo
-      ? '<small>Último link encontrado no histórico · ' +
-        esc(p.jogo.split('/').filter(Boolean).at(4).slice(0, 7)) +
-        '</small>'
-      : '') +
     '<h2>Equipe</h2>' +
     pares(
       Object.keys(papeis)
@@ -500,6 +548,7 @@ view.onclick = async (e) => {
           externo('https://raw.githubusercontent.com/' + repo + '/' + p.video, 'Abrir vídeo', 'link'),
       )
     if (acao === 'foto') abrir(foto(tipo))
+    if (acao === 'link' && p?.jogo) await copiar(p.jogo)
     if (acao === 'copiar') await copiar(registros.find((r) => r.id === Number(tipo)).texto)
     if (acao === 'contexto') await copiar(ficha())
     if (acao === 'comando' || acao === 'solicitar') {
@@ -582,7 +631,10 @@ window.addEventListener('hashchange', () => {
   render().catch(erro)
 })
 async function iniciar() {
-  mostrarDados(await api('painel'))
+  $('refresh').disabled = true
+  const [dados, catalogo] = await Promise.all([api('painel'), consultarPrevias().catch(() => null)])
+  mostrarDados(dados, catalogo)
+  $('refresh').disabled = false
   if (projetos.length) selecao = projetos[0].number
   await render()
 }

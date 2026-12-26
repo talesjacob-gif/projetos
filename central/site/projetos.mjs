@@ -2,8 +2,48 @@ export const repo = 'talesjacob-gif/projetos'
 export const git = 'https://github.com/' + repo
 const raw = 'https://raw.githubusercontent.com/' + repo + '/'
 const autores = new Set(['talesjacob-gif', 'github-actions[bot]', 'muse-estudio'])
+const catalogo = 'https://raw.githubusercontent.com/talesjacob-gif/estudio-play/main/previas.json'
+const play = 'https://talesjacob-gif.github.io/estudio-play/testes/'
 
-export function agrupar(issues) {
+export async function consultarPrevias() {
+  const controle = new AbortController()
+  const limite = setTimeout(() => controle.abort(), 4000)
+  try {
+    const resposta = await fetch(catalogo, {
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: controle.signal,
+    })
+    if (!resposta.ok) throw Error('Estúdio Play indisponível.')
+    const dados = await resposta.json()
+    if (!dados || typeof dados !== 'object' || Array.isArray(dados)) throw Error('Catálogo inválido.')
+    return dados
+  } finally {
+    clearTimeout(limite)
+  }
+}
+
+// O catálogo fornece identificadores. Nunca aceitar URLs ou caminhos externos dele.
+function previaDoProjeto(item, numero, associados) {
+  if (
+    !item ||
+    typeof item.codigo !== 'string' ||
+    !/^[a-f0-9]{24}$/.test(item.codigo) ||
+    typeof item.versao !== 'string' ||
+    !/^[a-f0-9]{40}$/.test(item.versao) ||
+    !Number.isSafeInteger(item.aviso) ||
+    item.aviso <= 0 ||
+    !associados.some(
+      (pr) =>
+        pr.number === item.pr &&
+        new RegExp('^Closes\\s+#' + numero + '$', 'i').test(pr.body.split('\n')[0].trim()),
+    )
+  )
+    return
+  return { url: play + item.codigo + '/', versao: item.versao, aviso: item.aviso }
+}
+
+export function agrupar(issues, previas = {}) {
   const prs = issues.filter((i) => i.pr)
   const projetos = issues
     .filter((i) => !i.pr)
@@ -16,7 +56,8 @@ export function agrupar(issues) {
       )
       const eventos = i.comments.filter((c) => autores.has(c.login))
       const artes = []
-      let jogo, video, escolha
+      const previa = previaDoProjeto(previas?.[i.number], i.number, associados)
+      let jogo, video, escolha, pendente
       for (const c of eventos) {
         const links = c.body.match(/https:\/\/[^\s)>"'\]]+/g) || []
         for (const link of links) {
@@ -25,8 +66,17 @@ export function agrupar(issues) {
               link,
             ) ||
             /^https:\/\/talesjacob-gif\.github\.io\/estudio-play\/testes\/[a-f0-9]{24}\/$/.test(link)
-          )
+          ) {
             jogo = link
+            if (
+              previa &&
+              c.login === 'github-actions[bot]' &&
+              Number(c.url?.split('#issuecomment-')[1]) > previa.aviso &&
+              link.startsWith('https://raw.githack.com/' + repo + '/') &&
+              !link.includes('/' + previa.versao + '/')
+            )
+              pendente = link
+          }
           if (
             link.startsWith(raw) &&
             /^[a-f0-9]{40}\/ferramentas\/estudio-personagens\/validacao\/[\w-]+\.mp4$/.test(
@@ -44,6 +94,7 @@ export function agrupar(issues) {
         if (n) escolha = artes.at(-1)?.find((x) => x.endsWith('/' + n + '.jpg'))
       }
       const editor = associados.find((pr) => /Estúdio de Personagens/i.test(pr.title))
+      if (previa) jogo = previa.url
       const capa = escolha || artes.at(-1)?.[0]
       const estado = video
         ? 'Movimento em 3D para conferir'
@@ -54,7 +105,7 @@ export function agrupar(issues) {
             : jogo
               ? 'Prévia disponível'
               : 'Pedido aberto'
-      return { ...i, associados, jogo, video, editor, artes, capa, escolha, estado }
+      return { ...i, associados, jogo, previa, pendente, video, editor, artes, capa, escolha, estado }
     })
   return { projetos, outros: prs.filter((pr) => !projetos.some((p) => p.associados.includes(pr))) }
 }
