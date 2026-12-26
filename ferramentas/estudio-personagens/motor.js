@@ -195,6 +195,8 @@ export function transformar(p, b, estado, reacao = amostra(p, estado)) {
   const a = interpolar(idle, b.id, fase, p.elasticidade)
   const k = reacao.partes[b.id] || neutra
   const v = a.map((n, i) => (estatico ? neutra[i] : n + k[i] - neutra[i]))
+  // Na montagem, mantenha ocultos os efeitos que começam com escala zero no repouso.
+  if (estatico && idle.poses[0].ajustes[b.id]?.[3] === 0) v[3] = 0
   let dx = b.dx + v[0],
     dy = b.dy + v[1],
     ang = b.angulo + v[2]

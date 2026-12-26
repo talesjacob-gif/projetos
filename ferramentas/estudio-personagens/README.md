@@ -12,7 +12,7 @@ Antes de trocar de endereço, navegador ou abrir pelo ícone pela primeira vez, 
 
 ## Trabalhar com os arquivos do repositório
 
-[Pasqualin](personagens/pasqualin.projeto.json) e [Pipa](personagens/pipa.projeto.json) são os arquivos editáveis que o menu de projetos abre. Cada um guarda a referência, as imagens, as partes e os movimentos. A [receita dos recortes](arte/preparar.js) permite reproduzir as pinturas originais. O pacote de Pasqualin em `exemplos/` é uma exportação para o Godot, sem a referência.
+[Pasqualin](personagens/pasqualin.projeto.json), [Pipa](personagens/pipa.projeto.json) e [Pinguim](personagens/pinguim.projeto.json) são os arquivos editáveis que o menu de projetos abre. Cada um guarda a referência, as imagens, as partes e os movimentos. A [receita dos recortes](arte/preparar.js) permite reproduzir as pinturas de Pasqualin e Pipa. O pacote de Pasqualin em `exemplos/` é uma exportação para o Godot, sem a referência.
 
 - Para adicionar uma imagem existente, toque em **Camadas → + → Buscar no GitHub**. Digite **cauda** e selecione `cauda.png` para experimentar em um projeto vazio.
 - Para abrir um personagem completo, toque no nome do projeto e em **Buscar no GitHub**. A busca também reconhece arquivos `.projeto.json` e `.personagem.json`. Abrir um projeto substitui a montagem atual. Uma imagem entra como camada.
@@ -24,6 +24,14 @@ Antes de trocar de endereço, navegador ou abrir pelo ícone pela primeira vez, 
 No menu do nome do personagem, escolha **Revisar PR**, informe o número do pull request de `talesjacob-gif/projetos` e toque em **Ver personagens**. Escolha um arquivo `.projeto.json`. O Estúdio mostra a versão de origem no menu do nome. Abra o PR de novo para carregar uma correção mais recente. Um link com `?pr=111` também abre a lista, se não houver um rascunho local à espera de decisão.
 
 A revisão mostra os personagens da versão do PR, inclusive os que não mudaram. O editor só lê dados de projetos do próprio repositório. Para testar mudanças na interface ou no motor do editor, use a prévia daquela versão do aplicativo. A aprovação e a publicação continuam no GitHub.
+
+## Experimentar o pinguim
+
+No menu do nome, toque em **Pinguim · Filhote**. Arraste o dedo para guiar o olhar. Toque em **Testar** para fazer carinho. Na aba **Tempo**, escolha **pulo**, **risada**, **vergonha** ou **presente** e experimente a velocidade de 0,25×. Em **Camadas**, selecione uma nadadeira, a cabeça ou o topete para editar as poses.
+
+O projeto usa a [pose aprovada](https://github.com/talesjacob-gif/projetos/issues/112) e as 15 camadas, cinco regiões e 20 ciclos do [pacote do jogo](https://github.com/talesjacob-gif/projetos/blob/fed454fafad36f138734934643b70159dd3dbd9f/jogos/Casual-e-Simulacao/Pinguim/godot/pinguim.json). As coordenadas foram adaptadas à prancheta de 750 × 800 com escala de 86% em torno dos pés, para mostrar o salto inteiro. Os nomes dos ciclos, os tempos e os vínculos permanecem iguais. O arquivo é independente do jogo. Se for substituir o pacote no jogo, confira as posições de toque e dos objetos em cena.
+
+[Comparar a referência com a montagem](validacao/pinguim-montagem.jpg) · [Ver os 20 ciclos](validacao/pinguim-ciclos.jpg)
 
 ## Comece com Pasqualin
 
