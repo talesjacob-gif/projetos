@@ -1,18 +1,24 @@
 class_name Partida
 extends Node2D
 
-enum Tela { JOGO, CARTAS, PAUSA, QUEBRA, VITORIA, DERROTA }
+enum Tela { JOGO, CARTAS, PAUSA, QUEBRA, VITORIA, DERROTA, MAPA, LOJA, CAPAS }
 enum Acao { NENHUMA, TRACO, MIRA, BOTAO }
 const CENA_ALVO := preload("res://cenas/alvo.tscn")
 const TOTAL := 44
 const POR_NIVEL := 4.0
 const LIMITE_MAGIA := 5
 const LIMITE_AMULETO := 3
-const AMPULHETA := 5
+const POLVORA := 5
+const LENTE := 6
+const IMA := 7
+const AMPULHETA := 8
+const PENA := 9
+const SUPREMA := 10
+const ONDA := 20
 const REDUCAO_POR_NIVEL := 0.10
 const VIDAS := 3
-const INTERVALO_INICIAL := 4.1
-const INTERVALO_FINAL := 2.55
+const INTERVALO_INICIAL := 4.9
+const INTERVALO_FINAL := 3.25
 const TEMPO_INICIAL := 14.0
 const TEMPO_FINAL := 8.5
 const FREQUENCIA_CHEFE := 6.5
@@ -21,7 +27,7 @@ const ANTECIPACAO := 44.0
 const MARGEM_MIRA := 69.0
 const DURACAO_VOO := 0.17
 const DURACAO_QUEBRA := 0.95
-const TOPO_PAGINA := 265.0
+const TOPO_PAGINA := 244.0
 const BOTAO_PAUSA := Rect2(596, 10, 110, 110)
 
 @onready var sons: Sons = $Sons
@@ -36,11 +42,31 @@ var melhor := 0
 var carga := false
 var nivel := 1
 var essencia := 0.0
-var poderes: Array[int] = [0, 0, 0, 0, 0, 0]
+var poderes: Array[int] = []
+var fase := 0
+var torre := false
+var andar := 0
+var vidas_iniciais := VIDAS
+var ganhos := 0
+var estrelas := 0
+var trocas := 0
+var penas := 0
+var joias: Array[int] = []
+var relogio := 0.0
+var fechada := false
+var fumaca := false
+var incendio := false
+var marca := 0
+var comemoracao := 0.0
+var aviso_loja := ""
+var dica_manual := -1
+var ate_dica := 0.0
+var bonus_moeda := 0.0
+var abafar := 0.0
 var cartas: Array[int] = []
 var progresso := Progresso.new()
 var aguardando_toque := false
-var erros: Array[int] = [0, 0, 0]
+var erros: Array[int] = [0, 0, 0, 0, 0]
 var aprendidas := 0
 var criados := 0
 var espera := 0.0
@@ -72,15 +98,85 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_dimensionar)
 	_dimensionar()
 	progresso.carregar()
-	for i in progresso.acertos.size():
-		if progresso.acertos[i] > 0:
-			aprendidas = i + 1
-	pratica = aprendidas > 0
-	aguardando_toque = pratica
+	poderes.resize(18)
+	if progresso.acertos[0] > 0:
+		tela = Tela.MAPA
+	else:
+		iniciar(0)
 	if OS.has_feature("web"):
+		preload("res://scripts/cache_web.gd").preparar()
 		retorno_web = JavaScriptBridge.create_callback(_ocultar)
 		JavaScriptBridge.get_interface("document").addEventListener("visibilitychange", retorno_web)
+
+
+func bonus(indice: int) -> int:
+	return 0 if torre else progresso.compras[indice]
+
+
+func iniciar(destino: int) -> void:
+	_cancelar()
+	for alvo in alvos:
+		alvo.queue_free()
+	alvos.clear()
+	avisos.clear()
+	explosoes.clear()
+	voos.clear()
+	joias.clear()
+	poderes.fill(0)
+	erros.fill(0)
+	torre = destino == 5
+	fase = 0 if torre else destino
+	marca = progresso.recordes[destino]
+	andar = 0
+	vidas_iniciais = VIDAS + bonus(5)
+	vidas = vidas_iniciais
+	trocas = bonus(4)
+	penas = 0
+	ganhos = 0
+	estrelas = 0
+	bonus_moeda = 0
+	tempo = 0
+	ferido = 0
+	abafar = 0
+	piscar = 0
+	ate_dica = 0
+	comemoracao = 0
+	magia = -1
+	pontos = 0
+	sequencia = 0
+	melhor = 0
+	carga = false
+	nivel = 1
+	essencia = 0
+	criados = 0
+	espera = 0
+	quebra = 0
+	chefe = false
+	fumaca = false
+	fechada = false
+	incendio = false
+	aprendidas = 5 if torre else 0
+	for i in progresso.acertos.size():
+		if progresso.acertos[i] > 0:
+			aprendidas = maxi(aprendidas, i + 1)
+	pratica = progresso.acertos[0] > 0
+	aguardando_toque = pratica
+	tela = Tela.JOGO
+	$Fundo.queue_redraw()
 	_proximo()
+
+
+func _guardar() -> void:
+	var indice := 5 if torre else fase
+	progresso.recordes[indice] = maxi(pontos, progresso.recordes[indice])
+	if torre:
+		progresso.atualizar_semana()
+		progresso.semanal = maxi(pontos, progresso.semanal)
+		if pontos > marca and comemoracao == 0:
+			comemoracao = tempo + 1.8
+			sons.tocar("sino")
+			sons.tocar("sino", 1.5)
+	progresso.guardar()
 
 
 func _exit_tree() -> void:
@@ -92,9 +188,9 @@ func _dimensionar() -> void:
 	var tela_util := get_viewport_rect().size
 	altura = clampf(tela_util.y, 1280, 1670)
 	position = ((tela_util - Vector2(720, altura)) * 0.5).round()
-	centro = Vector2(360, altura - 324)
+	centro = Vector2(360, altura - 345)
 	$Coroa.position.y = Alvo.altura_coroa(altura)
-	$Coroa.scale.y = ($Coroa.position.y - 150.0) / 175.0
+	$Coroa.scale.y = 1.0
 	$Fundo.altura = altura
 	$Fundo.queue_redraw()
 	_cancelar()
@@ -114,8 +210,7 @@ func _pausar() -> void:
 	_cancelar()
 	sons.silenciar()
 	if tela == Tela.JOGO:
-		if pontos > progresso.recorde:
-			progresso.guardar(pontos)
+		_guardar()
 		tela = Tela.PAUSA
 
 
@@ -145,18 +240,20 @@ func _apertar(indice: int, p: Vector2) -> void:
 		return
 	# Só o dedo que inicia uma ação pode ocupar o controle.
 	if tela != Tela.JOGO:
-		var quantidade := 3 if tela == Tela.CARTAS else (2 if tela == Tela.PAUSA else 1)
+		var quantidade := _quantidade()
 		for i in quantidade:
 			if area_botao(i).has_point(p):
 				acao = Acao.BOTAO
 				break
-	elif BOTAO_PAUSA.has_point(p):
+	elif BOTAO_PAUSA.has_point(p) or (magia < 0 and _atalho(p) >= 0):
 		acao = Acao.BOTAO
 	elif magia >= 0:
 		if centro.distance_to(p) <= 128:
 			acao = Acao.MIRA
 	elif Gesto.numero_em(p - centro) > 0:
 		aguardando_toque = false
+		ate_dica = 0
+		sons.musica(chefe)
 		acao = Acao.TRACO
 	if acao == Acao.NENHUMA:
 		return
@@ -205,66 +302,170 @@ func _soltar(p: Vector2) -> void:
 	_cancelar()
 
 
+func _atalho(p: Vector2) -> int:
+	for i in aprendidas:
+		if p.distance_to(Vector2(120 + 120 * i, altura - 66)) < 57:
+			return i
+	return -1
+
+
+func _quantidade() -> int:
+	match tela:
+		Tela.CARTAS: return 4 if trocas > 0 else 3
+		Tela.MAPA: return 7 if progresso.loja_aberta() else 6
+		Tela.LOJA: return 8
+		Tela.CAPAS: return 7
+		Tela.PAUSA: return 3
+		Tela.VITORIA: return 3 if not torre and fase < 4 else 2
+	return 2
+
+
 func area_botao(indice: int) -> Rect2:
-	if tela == Tela.CARTAS:
-		return Rect2(66, altura / 2 - 212 + indice * 186, 588, 164)
-	return Rect2(110, altura / 2 + 36 + indice * 140, 500, 114)
+	var meio := altura / 2
+	match tela:
+		Tela.CARTAS:
+			if indice == 3:
+				return Rect2(135, meio + 360, 450, 100)
+			return Rect2(48, meio - 238 + indice * 190, 624, 168)
+		Tela.MAPA:
+			return Rect2(46, meio - 408 + indice * 145, 628, 127)
+		Tela.LOJA, Tela.CAPAS:
+			return Rect2(44, meio - 420 + indice * 126, 632, 112)
+	return Rect2(104, meio + 38 + indice * 132, 512, 108)
 
 
 func _botao(p: Vector2) -> void:
+	if tela == Tela.JOGO:
+		if BOTAO_PAUSA.has_point(p):
+			_pausar()
+		elif _atalho(p) >= 0:
+			dica_manual = _atalho(p)
+			ate_dica = tempo + 4.5
+		return
+	for i in _quantidade():
+		if area_botao(i).has_point(p) and area_botao(i).has_point(inicio):
+			_escolher(i)
+			return
+
+
+func _escolher(i: int) -> void:
 	match tela:
-		Tela.JOGO:
-			if BOTAO_PAUSA.has_point(p):
-				_pausar()
 		Tela.CARTAS:
-			for i in 3:
-				if area_botao(i).has_point(p):
-					poderes[cartas[i]] += 1
-					_continuar()
-					break
+			if i == 3:
+				trocas -= 1
+				_sortear_cartas(true)
+				sons.tocar("coleta")
+				return
+			var carta := cartas[i]
+			if carta < 15:
+				poderes[carta] += 1
+			if carta == PENA:
+				penas = poderes[PENA]
+			if carta == 15:
+				carga = true
+			if carta == 16:
+				_moedas(4)
+				_guardar()
+			if carta == 17:
+				for alvo in alvos:
+					alvo.progresso = 0
+			_continuar()
 		Tela.PAUSA:
-			if area_botao(0).has_point(p):
+			if i == 0:
 				_continuar()
-			elif area_botao(1).has_point(p):
+			elif i == 1:
 				Sons.ligado = not Sons.ligado
 				sons.tocar("mira")
-		_:
-			if area_botao(0).has_point(p):
-				get_tree().reload_current_scene()
+				progresso.guardar()
+			else:
+				_mapa()
+		Tela.MAPA:
+			if i == 6:
+				tela = Tela.LOJA
+				aviso_loja = ""
+			elif progresso.liberada(1 if i == 5 else i):
+				iniciar(i)
+				sons.musica(false)
+		Tela.LOJA, Tela.CAPAS:
+			var limite := 6 if tela == Tela.LOJA else 5
+			aviso_loja = ""
+			if i > limite:
+				_mapa()
+			elif i == limite:
+				tela = Tela.CAPAS if tela == Tela.LOJA else Tela.LOJA
+			else:
+				var item := i if tela == Tela.LOJA else i + 6
+				if progresso.comprar(item):
+					sons.tocar("coleta")
+					aviso_loja = "Capa atualizada" if item >= 6 else "Melhoria adquirida"
+				elif progresso.compras[item] < Progresso.LIMITES[item]:
+					aviso_loja = "Faltam %d moedas" % (progresso.preco(item) - progresso.saldo)
+		Tela.VITORIA, Tela.DERROTA:
+			if i == 1:
+				_mapa()
+			else:
+				iniciar(5 if torre else fase + int(i == 2))
+				sons.musica(false)
 
 
-func _sortear_cartas() -> void:
+func _mapa() -> void:
+	tela = Tela.MAPA
+	progresso.atualizar_semana()
+	sons.musica(false, true)
+
+
+func _sortear_cartas(trocar: bool = false) -> void:
 	var disponiveis: Array[int] = []
+	var supremas: Array[int] = []
 	for i in aprendidas:
 		if poderes[i] < LIMITE_MAGIA:
 			disponiveis.append(i)
-	for i in range(3, 6):
-		# Pólvora só amplia uma explosão que já existe.
-		if i == 3 and poderes[0] == 0:
+		elif poderes[POLVORA + i] > 0 and poderes[SUPREMA + i] == 0:
+			supremas.append(SUPREMA + i)
+	for i in range(POLVORA, PENA + 1):
+		if i == POLVORA and poderes[0] == 0:
 			continue
 		if poderes[i] < LIMITE_AMULETO:
 			disponiveis.append(i)
 	disponiveis.shuffle()
+	supremas.shuffle()
+	disponiveis = supremas + disponiveis
+	# Na Torre é possível esgotar todas as melhorias permanentes da corrida.
+	if trocar:
+		for anterior in cartas:
+			disponiveis.erase(anterior)
+	for extra in range(15, 18):
+		if disponiveis.size() < 3:
+			disponiveis.append(extra)
 	cartas = disponiveis.slice(0, 3)
 
 
 func _continuar() -> void:
+	sons.musica(chefe)
 	tela = Tela.JOGO
 	sons.tocar("ponto")
 	sons.zumbir(magia)
 
 
 func _physics_process(delta: float) -> void:
-	if aguardando_toque or tela not in [Tela.JOGO, Tela.QUEBRA]:
+	if tela not in [Tela.JOGO, Tela.QUEBRA]:
 		return
 	tempo += delta
+	if aguardando_toque:
+		return
 	_limpar(avisos, 0.85)
 	_limpar(explosoes, 0.6)
 	if tela == Tela.QUEBRA:
 		quebra = minf(1, quebra + delta / DURACAO_QUEBRA)
 		if quebra >= 1:
-			_finalizar(Tela.VITORIA)
+			if torre:
+				_subir_andar()
+			else:
+				_finalizar(Tela.VITORIA)
 		return
+	if abafar > 0 and abafar <= tempo:
+		abafar = 0
+		sons.musica(chefe)
 	_avancar_voos()
 	if tela != Tela.JOGO:
 		return
@@ -274,8 +475,13 @@ func _physics_process(delta: float) -> void:
 		_sortear_cartas()
 		tela = Tela.CARTAS
 		sons.zumbir(-1)
+		sons.musica(chefe, true)
 		sons.tocar("nivel")
 		return
+	if chefe:
+		_truques(delta)
+		if vidas <= 0:
+			return
 	var velocidade := 1.0 - REDUCAO_POR_NIVEL * poderes[AMPULHETA]
 	for alvo: Alvo in alvos.duplicate():
 		alvo.atualizar(delta, altura, chefe, velocidade)
@@ -295,40 +501,52 @@ func _limpar(lista: Array[Dictionary], duracao: float) -> void:
 		lista.pop_front()
 
 
+func meta() -> int:
+	return ONDA if torre else TOTAL
+
+
 func _proximo() -> void:
 	if chefe:
-		var livres := _livres()
-		if not livres.is_empty():
-			_criar(0, livres.pick_random(), false, false)
-			espera = FREQUENCIA_CHEFE
+		var vagas := _livres()
+		if not vagas.is_empty():
+			var tipo := 0 if fase == 0 else randi_range(0, mini(fase + 1, 4))
+			_criar(tipo, vagas.pick_random(), false, false)
+			espera = maxf(3.2, FREQUENCIA_CHEFE - andar * 0.3)
 		return
-	if criados == TOTAL:
-		if alvos.is_empty():
+	if criados == meta():
+		if alvos.is_empty() and dedo == -1:
 			_chefe()
 		return
 	if not alvos.is_empty() and alvos[0].estreia:
 		return
-	# Repetir a ordem dos inimigos sem bloquear as magias já aprendidas.
-	var tipos := 1 if criados < 3 else (2 if criados < 7 else 3)
-	var introducao := criados in [0, 3, 7]
-	var estreia := introducao and progresso.acertos[tipos - 1] == 0
-	if estreia and not alvos.is_empty():
-		return
-	aprendidas = maxi(aprendidas, tipos)
+	var quantidade := 5 if torre else mini(5, fase + 2)
+	var tipo := randi_range(0, quantidade - 1)
+	var estreia := false
+	# Cada lição ocupa a cena sozinha e nunca corre contra o relógio.
+	for i in quantidade:
+		if progresso.acertos[i] == 0:
+			if not alvos.is_empty():
+				return
+			tipo = i
+			estreia = true
+			break
+		if progresso.acertos[i] < Progresso.LIMITE_DICA and criados < (i + 1) * 3:
+			tipo = i
+			break
 	var livres := _livres()
 	if livres.is_empty():
 		return
+	aprendidas = maxi(aprendidas, tipo + 1)
 	if livres.size() > 1:
 		livres.erase(ultima_faixa)
 	ultima_faixa = 1 if estreia or criados == 0 else livres.pick_random()
-	var tipo := tipos - 1 if introducao else randi_range(0, tipos - 1)
-	if criados in [4, 5, 8, 9]:
-		tipo = tipos - 1
 	_criar(tipo, ultima_faixa, estreia, false)
 	criados += 1
-	espera = lerpf(INTERVALO_INICIAL, INTERVALO_FINAL, float(criados) / TOTAL)
-	if criados >= 12 and criados % 4 == 0:
-		espera = 0.85
+	espera = lerpf(INTERVALO_INICIAL, INTERVALO_FINAL, float(criados) / meta())
+	if torre:
+		espera = maxf(1.75, espera - 0.8 - andar * 0.25)
+	if criados >= 12 and criados % 5 == 0:
+		espera = 1.25
 
 
 func _livres() -> Array[int]:
@@ -349,12 +567,13 @@ func _criar(tipo: int, faixa: int, estreia: bool, joia: bool) -> Alvo:
 	if not joia and erros[tipo] >= 2:
 		alvo.dica = true
 		erros[tipo] = 0
-	alvo.duracao = lerpf(TEMPO_INICIAL, TEMPO_FINAL, float(criados) / TOTAL)
+	var fracao := float(criados) / meta()
+	alvo.duracao = maxf(6.0, lerpf(TEMPO_INICIAL, TEMPO_FINAL, fracao) - andar * 0.5)
 	if joia:
-		alvo.vida = VIDA_JOIA
+		alvo.vida = VIDA_JOIA + minf(2, andar * 0.35)
 		alvo.position = Vector2(Alvo.FAIXAS[faixa], Alvo.altura_coroa(altura))
-	elif criados >= 24 and not chefe:
-		alvo.vida = 1.5 if criados < 36 else 2.0
+	elif fracao > 0.5 and not chefe and not estreia:
+		alvo.vida = 1.5 if fracao < 0.82 else 2.0
 	alvo.maxima = alvo.vida
 	alvos.append(alvo)
 	$Alvos.add_child(alvo)
@@ -364,10 +583,70 @@ func _criar(tipo: int, faixa: int, estreia: bool, joia: bool) -> Alvo:
 
 func _chefe() -> void:
 	chefe = true
+	relogio = 0
+	fechada = false
+	incendio = false
+	fumaca = false
+	sons.musica(true)
 	sons.tocar("coroa")
-	for tipo in 3:
-		_criar(tipo, tipo, false, true)
+	joias.assign([[0, 1, 0], [2, 0, 2], [3, 2, 0], [4, 3, 1], [3, 4, 2, 0, 1]][fase])
+	for i in 3:
+		_criar(joias.pop_front(), i, false, true)
 	espera = 3.5
+
+
+func _truques(delta: float) -> void:
+	relogio += delta
+	fechada = fase in [1, 4] and fmod(relogio, 8) > 5.8
+	if fase in [2, 4] and relogio >= 12:
+		if incendio:
+			_perder_vida(null)
+			if vidas <= 0:
+				return
+		incendio = false
+		relogio -= 12
+	if fase in [2, 4] and relogio >= 6 and relogio - delta < 6:
+		incendio = true
+	if fase in [3, 4]:
+		if fase == 3 and relogio >= 10:
+			relogio -= 10
+		if relogio >= 2 and relogio - delta < 2:
+			fumaca = true
+	# Avisa e oferece o alvo de interrupção mesmo após destruir a joia.
+	for tipo: int in [3, 4]:
+		if (tipo == 3 and incendio) or (tipo == 4 and fumaca):
+			var existe := false
+			for alvo in alvos:
+				if alvo.tipo == tipo and not bloqueada(alvo):
+					existe = true
+			var vagas := _livres()
+			if existe:
+				continue
+			if not vagas.is_empty():
+				_criar(tipo, vagas[0], false, false)
+			elif tipo == 3:
+				# Com todas as faixas ocupadas, a Fornalha transforma um objeto em brasa.
+				for alvo in alvos:
+					if not alvo.joia and alvo != travado and not _em_voo(alvo) and alvo.tipo != 4:
+						alvo.tipo = tipo
+						alvo.progresso = 0
+						break
+
+
+func bloqueada(alvo: Alvo) -> bool:
+	return alvo.joia and fechada
+
+
+func _subir_andar() -> void:
+	andar += 1
+	fase = andar % 5
+	criados = 0
+	chefe = false
+	quebra = 0
+	tela = Tela.JOGO
+	espera = 1.0
+	$Fundo.queue_redraw()
+	sons.musica(false)
 
 
 func _perder_vida(alvo: Alvo) -> void:
@@ -376,7 +655,10 @@ func _perder_vida(alvo: Alvo) -> void:
 	sequencia = 0
 	carga = false
 	sons.tocar("vidro")
-	_retirar(alvo)
+	sons.musica(chefe, true)
+	abafar = tempo + 1.25
+	if alvo:
+		_retirar(alvo)
 	for outro in alvos:
 		outro.progresso = maxf(0, outro.progresso - 0.24)
 	if vidas == 0:
@@ -389,12 +671,19 @@ func _retirar(alvo: Alvo) -> void:
 	alvos.erase(alvo)
 	alvo.queue_free()
 	if alvos.is_empty():
-		espera = 0.7 if alvo.estreia else minf(espera, 1.65)
+		if alvo.estreia:
+			espera = 0.7
+		elif not torre:
+			espera = minf(espera, 2.75)
 
 
 func _finalizar(resultado: Tela) -> void:
 	tela = resultado
-	progresso.guardar(pontos)
+	if resultado == Tela.VITORIA and not torre:
+		estrelas = maxi(1, 3 - (vidas_iniciais - vidas))
+		progresso.estrelas[fase] = maxi(estrelas, progresso.estrelas[fase])
+	_guardar()
+	sons.musica(false, true)
 	_cancelar()
 	sons.zumbir(-1)
 	sons.tocar("nivel" if resultado == Tela.VITORIA else "coroa")
@@ -411,7 +700,7 @@ func _prioridade() -> Alvo:
 func alvo_magia() -> Alvo:
 	var melhor_alvo: Alvo
 	for alvo in alvos:
-		if alvo.tipo == magia and (not melhor_alvo or alvo.position.y > melhor_alvo.position.y):
+		if alvo.tipo == magia and not bloqueada(alvo) and (not melhor_alvo or alvo.position.y > melhor_alvo.position.y):
 			melhor_alvo = alvo
 	return melhor_alvo
 
@@ -428,11 +717,11 @@ func _mirar() -> void:
 	var novo: Alvo
 	var distancia := INF
 	for alvo in alvos:
-		if alvo.tipo != magia:
+		if alvo.tipo != magia or bloqueada(alvo):
 			continue
-		var d := mira().distance_to(alvo.position)
-		var margem := alvo.raio + MARGEM_MIRA + 12 * poderes[4] + (18 if alvo == travado else 0)
-		if minf(d, toque.distance_to(alvo.position)) <= margem and d < distancia:
+		var d := minf(mira().distance_to(alvo.position), toque.distance_to(alvo.position))
+		var margem := alvo.raio + MARGEM_MIRA + 12 * poderes[LENTE] + 9 * bonus(1) + (18 if alvo == travado else 0)
+		if d <= margem and d < distancia:
 			distancia = d
 			novo = alvo
 	if novo and novo != travado:
@@ -448,7 +737,7 @@ func _em_voo(alvo: Alvo) -> bool:
 
 
 func janela_critico() -> float:
-	return 1.0 + 0.2 * poderes[4]
+	return 1.0 + 0.2 * poderes[LENTE]
 
 
 func _lancar() -> void:
@@ -461,7 +750,8 @@ func _lancar() -> void:
 				destino = alvo
 				perto = d
 	voos.append({"tempo": tempo, "tipo": magia, "fim": mira(), "alvo": destino,
-		"critico": tempo - preparada <= janela_critico(), "todos": carga})
+		"critico": tempo - preparada <= janela_critico(), "todos": carga,
+		"defesa": destino != null and bloqueada(destino)})
 	carga = false
 	magia = -1
 	sons.zumbir(-1)
@@ -474,6 +764,8 @@ func _avancar_voos() -> void:
 		if not is_instance_valid(voo.alvo) or voo.alvo not in alvos:
 			_explodir(voo.fim, Desenho.TINTA)
 			_errar(voo.tipo)
+		elif voo.defesa:
+			_explodir(voo.alvo.position, Desenho.OURO, true)
 		elif voo.alvo.tipo != voo.tipo:
 			var alvo: Alvo = voo.alvo
 			_explodir(alvo.position, Desenho.ROSA, true)
@@ -489,7 +781,7 @@ func _avancar_voos() -> void:
 
 
 func _tipo_tentado() -> int:
-	# Com vários alvos, a ponta inicial distingue as três magias.
+	# Usa o início do traço ou o único tipo presente.
 	var unico := -1
 	for alvo in alvos:
 		var ordem: Array = Gesto.TRACOS[alvo.tipo]
@@ -503,8 +795,12 @@ func _tipo_tentado() -> int:
 
 
 func _errar(tipo: int) -> void:
-	sequencia = 0
-	carga = false
+	if penas > 0:
+		penas -= 1
+		avisos.append({"p": centro - Vector2(0, 280), "texto": "Pena salvou!", "tempo": tempo})
+	else:
+		sequencia = 0
+		carga = false
 	sons.tocar("erro")
 	if tipo < 0:
 		return
@@ -540,9 +836,26 @@ func _acertar(principal: Alvo, critico: bool, todos: bool) -> void:
 	melhor = maxi(melhor, sequencia)
 	if sequencia % 10 == 0:
 		carga = true
-	sons.tocar(Gesto.NOMES[tipo].to_lower())
+	var suprema := poderes[SUPREMA + tipo] > 0
+	var som: String = Gesto.NOMES[tipo].to_lower()
+	sons.tocar(som)
+	if sequencia >= 5:
+		sons.tocar("tambor", 1.0 + 0.1 * multiplicador())
+	if sequencia >= 10:
+		sons.tocar("sino", 0.5 + 0.125 * (sequencia % 3))
+		penas = mini(penas + int(sequencia % 10 == 0), poderes[PENA])
+	if suprema:
+		sons.tocar(som, 0.55)
+		sons.tocar("coroa", 1.0 + tipo * 0.18)
+		explosoes.append({"tempo": tempo, "p": principal.position, "suprema": tipo, "cor": Gesto.CORES[tipo]})
+	if tipo == 3 and incendio:
+		incendio = false
+		avisos.append({"p": Vector2(360,270), "texto": "Fogo apagado!", "tempo": tempo})
+	elif tipo == 4 and fumaca:
+		fumaca = false
+		avisos.append({"p": Vector2(360,270), "texto": "Céu limpo!", "tempo": tempo})
 	var forca := poderes[tipo]
-	var dano := (1.5 if critico else 1.0) + forca * 0.16
+	var dano := ((1.5 if critico else 1.0) + forca * 0.16) * (1 + 0.1 * bonus(0))
 	var saltos := 0
 	for alvo: Alvo in alvos.duplicate():
 		var direto := alvo == principal or (todos and alvo.tipo == tipo)
@@ -550,34 +863,68 @@ func _acertar(principal: Alvo, critico: bool, todos: bool) -> void:
 			if forca == 0 or alvo.joia:
 				continue
 			var distancia := alvo.position - principal.position
-			match tipo:
-				0:
-					if distancia.length() > 190 + 60 * forca + 55 * poderes[3]:
-						continue
-				1:
-					if distancia.y > 0 or absf(distancia.x) > 180 + 70 * forca:
-						continue
-				2:
-					if saltos >= forca:
-						continue
-					saltos += 1
+			if not suprema:
+				match tipo:
+					0:
+						if distancia.length() > 190 + 60 * forca + 55 * poderes[POLVORA]:
+							continue
+					1:
+						if distancia.y > 0 or absf(distancia.x) > 180 + 70 * forca:
+							continue
+					2:
+						if saltos >= forca:
+							continue
+						saltos += 1
+					3, 4:
+						if distancia.length() > 180 + 90 * forca:
+							continue
 			explosoes.append({"tempo": tempo, "p": alvo.position, "cor": Gesto.CORES[tipo], "de": principal.position})
+		if alvo != principal and bloqueada(alvo):
+			continue
+		if not alvo.joia:
+			if tipo == 3:
+				alvo.lentidao = 1.2 * forca
+				if suprema:
+					alvo.progresso = maxf(0, alvo.progresso - 0.5)
+			elif tipo == 4:
+				alvo.progresso = maxf(0, alvo.progresso - 0.09 * forca)
+				if suprema:
+					alvo.redemoinho = 0.9
 		var valor := dano if alvo.tipo == tipo else dano * 0.5
+		if suprema and tipo == 2:
+			valor *= 3
 		_atingir(alvo, valor, critico, tipo)
-	if aprendendo:
-		progresso.guardar(pontos)
 	if chefe:
-		var restantes := 0
-		for alvo in alvos:
-			if alvo.joia:
-				restantes += 1
-				if principal.joia:
-					alvo.faixa = (alvo.faixa + 1) % 3
-		if restantes == 0:
-			_quebrar_coroa()
+		_verificar_joias(principal.joia)
+	_guardar()
+
+
+func _verificar_joias(mover: bool) -> void:
+	var vagas: Array[int] = [0, 1, 2]
+	for alvo in alvos:
+		if alvo.joia:
+			if mover and fase in [0, 4]:
+				alvo.faixa = (alvo.faixa + 1) % 3
+			vagas.erase(alvo.faixa)
+	if not joias.is_empty() and not vagas.is_empty():
+		_criar(joias.pop_front(), vagas[0], false, true)
+	elif vagas.size() == 3:
+		_quebrar_coroa()
+
+
+func _moedas(quantidade: int) -> void:
+	bonus_moeda += quantidade * (0.2 * bonus(3) + 0.15 * poderes[IMA])
+	var extra := floori(bonus_moeda)
+	bonus_moeda -= extra
+	ganhos += quantidade + extra
+	progresso.saldo += quantidade + extra
+	sons.tocar("coleta")
 
 
 func _quebrar_coroa() -> void:
+	_moedas(10)
+	fumaca = false
+	incendio = false
 	tela = Tela.QUEBRA
 	_cancelar()
 	magia = -1
@@ -594,13 +941,24 @@ func _atingir(alvo: Alvo, dano: float, critico: bool, tipo: int) -> void:
 	alvo.impacto = 0.16
 	var valor := (150 if critico else 100) * multiplicador()
 	var mensagem := "Crítico!" if critico else "Acerto!"
+	var moeda := false
 	if alvo.vida <= 0:
 		pontos += valor
 		mensagem = ("Crítico " if critico else "") + "+%d" % valor
 		if not chefe:
-			essencia += 1.0
+			essencia += 1.0 + 0.05 * bonus(2) + 0.04 * poderes[IMA]
+		moeda = alvo.joia or randf() < 0.38
+		if moeda:
+			_moedas(1)
+		elif not chefe:
+			sons.tocar("coleta", 0.72)
 		_retirar(alvo)
 	_explodir(alvo.position, Gesto.CORES[tipo], false, alvo.vida <= 0 and not chefe)
+	if alvo.vida <= 0:
+		explosoes.back().moeda = moeda
+		if not alvo.joia:
+			explosoes.back().fragmentos = alvo.tipo
+			explosoes.back().raio = alvo.raio
 	avisos.append({"p": alvo.position, "texto": mensagem, "tempo": tempo})
 
 

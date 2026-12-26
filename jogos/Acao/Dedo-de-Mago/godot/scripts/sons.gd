@@ -1,6 +1,10 @@
 class_name Sons
 extends Node
 
+const AVENTURA := preload("res://sons/aventura.ogg")
+const BATALHA := preload("res://sons/batalha.ogg")
+var trilha := AudioStreamPlayer.new()
+var destino := -11.0
 const TAXA := 22050
 const VOZES := 8
 var efeitos: Dictionary[String, AudioStreamWAV] = {}
@@ -16,6 +20,12 @@ func _ready() -> void:
 		add_child(canal)
 		canais.append(canal)
 	add_child(energia)
+	add_child(trilha)
+	_criar("água", 1100, 310, 0.43, 0.25)
+	_criar("vento", 90, 600, 0.54, 0.66)
+	_criar("coleta", 1180, 1820, 0.18)
+	_criar("sino", 890, 899, 1.3)
+	_criar("tambor", 133, 54, 0.4, 0.05)
 	_criar("ponto", 520, 790, 0.12)
 	_criar("mira", 900, 1550, 0.06)
 	_criar("lancar", 440, 90, 0.15, 0.38)
@@ -71,6 +81,25 @@ func zumbir(tipo: int) -> void:
 
 
 func silenciar() -> void:
+	trilha.stream_paused = true
 	energia.stop()
 	for canal in canais:
 		canal.stop()
+
+
+func musica(chefe: bool, tocar_baixo: bool = false) -> void:
+	if not ligado:
+		return
+	var faixa: AudioStreamOggVorbis = BATALHA if chefe else AVENTURA
+	if trilha.stream != faixa:
+		faixa.loop = true
+		trilha.stream = faixa
+		trilha.volume_db = -11
+	if not trilha.playing:
+		trilha.play()
+	trilha.stream_paused = false
+	destino = -23.0 if tocar_baixo else -11.0
+
+
+func _process(delta: float) -> void:
+	trilha.volume_db = move_toward(trilha.volume_db, destino, delta * 46)

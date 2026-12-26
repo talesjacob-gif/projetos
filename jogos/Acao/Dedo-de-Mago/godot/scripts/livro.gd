@@ -4,6 +4,7 @@ extends Desenho
 
 
 func _process(_delta: float) -> void:
+	visible = jogo.tela not in [Partida.Tela.MAPA, Partida.Tela.LOJA, Partida.Tela.CAPAS]
 	position = jogo.centro
 	queue_redraw()
 
@@ -16,7 +17,13 @@ func _draw() -> void:
 		if tipo < 0 and not jogo.alvos.is_empty():
 			tipo = jogo._prioridade().tipo
 	var cor: Color = Gesto.CORES[maxi(0, tipo)]
-	var guia := not jogo.alvos.is_empty() and jogo.alvos[0].estreia and jogo.acao == Partida.Acao.NENHUMA
+	var manual := jogo.tempo < jogo.ate_dica and jogo.magia < 0
+	if manual:
+		tipo = jogo.dica_manual
+		cor = Gesto.CORES[tipo]
+	if jogo.progresso.capa >= 0:
+		cor = cor.lerp(Gesto.CORES[jogo.progresso.capa], 0.34)
+	var guia := manual or not jogo.alvos.is_empty() and jogo.alvos[0].estreia and jogo.acao == Partida.Acao.NENHUMA
 	var dedos := PackedVector2Array()
 	if jogo.magia < 0:
 		for numero in jogo.gesto.pontos:
@@ -42,36 +49,34 @@ func _draw() -> void:
 				var t := smoothstep(0.2, 1.6, fmod(jogo.tempo - jogo.preparada, 2.05))
 				_mao((alvo.position - position) * t)
 	elif guia:
-		_mao(dedos[-1])
+		if not dedos.is_empty():
+			_mao(dedos[-1])
 	_orientar()
 
 
 func _paginas() -> void:
+	var t := jogo.tempo
+	var tom := Color.WHITE
+	if jogo.progresso.capa >= 0:
+		tom = tom.lerp(Gesto.CORES[jogo.progresso.capa], 0.38)
 	if jogo.carga:
-		halo(Vector2.ZERO, 413, OURO)
-	var borda := OURO if not jogo.carga else BRANCO
-	for lado: int in [1,-1]:
-		draw_set_transform(Vector2.ZERO, 0, Vector2(lado, 1))
-		var folha := PackedVector2Array([Vector2(0,-242), Vector2(65,-265), Vector2(268,-265),
-			Vector2(319,-248), Vector2(342,238), Vector2(298,250), Vector2(72,250), Vector2(0,268)])
-		var capa := folha.duplicate()
-		for i in capa.size():
-			capa[i].y += 17
-			capa[i].x *= 1.022
-		forma(capa, Color("492169"), borda, 5)
-		forma(folha, Color("302352"), Color("c99664"), 6)
-		draw_polyline([Vector2(12,-229), Vector2(70,-248), Vector2(266,-248), Vector2(302,-236),
-			Vector2(324,225), Vector2(288,232), Vector2(67,232), Vector2(12,247)], Color("856281"), 3, true)
-		draw_line(Vector2(7,-237), Vector2(7,248), Color("1e153b"), 12)
-		for y in [-1,1]:
-			var p := Vector2(268, 194 * y)
-			estrela(p, 20, OURO)
-			draw_line(p + Vector2(0,-40), p + Vector2(0,40), OURO, 2)
-			draw_line(p + Vector2(-35,0), p + Vector2(35,0), OURO, 2)
-	draw_set_transform(Vector2.ZERO)
-	anel(Vector2.ZERO, 211, Color("543966"), 3)
-	for lado in [-1, 1]:
-		estrela(Vector2(0, lado * 238), 16, OURO)
+		halo(Vector2.ZERO, 447, OURO)
+		tom *= 1.16
+	var balanco := 3 * sin(1.75 * t)
+	draw_texture_rect(LIVRO, Rect2(-392, -224 + balanco, 784, 527), false, tom)
+	caixa(Rect2(37 - 360, 237, 646, 84), Color("110c25dc"), 41, Color("a17642"), 2)
+	for i in 5:
+		var p := Vector2(-240 + i*120, 279)
+		var tom_icone := Color.WHITE if i < jogo.aprendidas else Color("69617a")
+		if i == jogo.magia or jogo.poderes[Partida.SUPREMA + i]:
+			halo(p, 78, Gesto.CORES[i])
+			anel(p, 55, OURO, 4)
+		pintura(ICONES, i, p, 108, tom_icone)
+		if jogo.poderes[i] > 0:
+			var nivel := p + Vector2(37, 27)
+			draw_circle(nivel, 20, TINTA)
+			anel(nivel, 19, OURO, 2)
+			texto(str(jogo.poderes[i]), nivel, 23)
 
 
 func _ponto(numero: int) -> Vector2:
@@ -104,30 +109,28 @@ func _bolinha(numero: int, ligado: bool, cor: Color) -> void:
 		if numero not in [2, 5, 8]:
 			anel(p, 26, Color("61517e"), 3)
 		return
-	var tinta := cor if ligado else Color("bca2f7")
+	var tinta := cor if ligado else Color("f8c779")
 	if jogo.tempo < jogo.piscar:
 		tinta = ROSA
 	if ligado:
 		halo(p, 73, tinta)
-	draw_circle(p, 44, TINTA, true, -1, true)
-	anel(p, 42, tinta, 4)
-	draw_circle(p, 33, tinta if ligado else Color("514174"), true, -1, true)
-	texto(str(numero), p, 36, TINTA if ligado else BRANCO)
+	draw_circle(p, 38, TINTA, true, -1, true)
+	anel(p, 35, tinta, 4)
+	draw_circle(p, 29, tinta if ligado else Color("6a3830"), true, -1, true)
+	texto(str(numero), p, 31, TINTA if ligado else BRANCO)
 
 
 func _esfera(cor: Color) -> void:
 	var r := 90 + 4 * sin(6 * jogo.tempo)
 	halo(Vector2.ZERO, r * 1.85, cor)
-	draw_circle(Vector2.ZERO, r, TINTA)
-	anel(Vector2.ZERO, r, cor, 9)
-	simbolo(jogo.magia, Vector2.ZERO, 47, cor, false)
+	pintura(ICONES, jogo.magia, Vector2.ZERO, r * 2.1)
 	var resto := 1.0 - (jogo.tempo - jogo.preparada) / jogo.janela_critico()
 	if resto > 0:
 		draw_arc(Vector2.ZERO, r + 20, -PI/2, TAU * resto - PI/2, 72, BRANCO, 6, true)
 	caixa(Rect2(-88,125,176,63), TINTA, 26)
 	texto(Gesto.NOMES[jogo.magia], Vector2(0, 155), 38, cor)
 	if jogo.alvo_magia() and jogo.tempo - jogo.preparada > 2 and jogo.acao == Partida.Acao.NENHUMA:
-		texto("Toque para desfazer", Vector2(0, 205), 25, BRANCO, false)
+		legenda("Toque para desfazer", Vector2(0, 205), 25)
 
 
 func _mira(cor: Color) -> void:
@@ -170,18 +173,27 @@ func _orientar() -> void:
 			frase = "Arraste até o alvo"
 		else:
 			frase = "Toque para desfazer"
+	elif jogo.tempo < jogo.ate_dica:
+		frase = Gesto.NOMES[jogo.dica_manual] + "   ·   " + " - ".join(Gesto.TRACOS[jogo.dica_manual])
+		cor = Gesto.CORES[jogo.dica_manual]
 	elif jogo.carga:
 		frase = "Próxima magia em grupo!"
 		cor = OURO
-	elif jogo.aguardando_toque or (not jogo.alvos.is_empty() and jogo.alvos[0].estreia):
+	elif not jogo.alvos.is_empty() and (jogo.aguardando_toque or jogo.alvos[0].estreia):
 		frase = "Ligue os pontos"
 		if jogo.gesto.reconhecer(jogo.aprendidas) >= 0 and jogo.gesto.pontos.size() >= Gesto.TRACOS[jogo.alvos[0].tipo].size():
 			frase = "Solte para conjurar"
 	elif jogo.chefe:
-		frase = "Acerte as joias da coroa"
+		frase = "Acerte os selos coloridos"
+		if jogo.incendio:
+			frase = "Use Água em %d s!" % ceili(12 - jogo.relogio)
+		elif jogo.fechada:
+			frase = "Espere a viseira abrir"
+		elif jogo.fumaca:
+			frase = "Vento dispersa a fumaça"
 	elif jogo.sequencia > 0:
 		frase = "%d em sequência   ×%d" % [jogo.sequencia, jogo.multiplicador()]
 		cor = OURO
 	else:
-		frase = "Caminho de Pedra"
-	texto(frase, Vector2(0,-299), 34, cor)
+		frase = Progresso.FASES[jogo.fase]
+	legenda(frase, Vector2(0,-270), 28 if jogo.tempo < jogo.ate_dica else 34, cor)

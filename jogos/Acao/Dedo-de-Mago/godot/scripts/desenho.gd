@@ -59,3 +59,45 @@ func simbolo(tipo: int, centro: Vector2, passo: float, cor: Color, grade: bool =
 	draw_polyline(caminho, cor, passo * 0.25, true)
 	for p in caminho:
 		draw_circle(p, passo * 0.21, cor, true, -1, true)
+
+
+const ALVOS := preload("res://arte/alvos.png")
+const CHEFES := preload("res://arte/chefes.png")
+const ICONES := preload("res://arte/medalhoes.png")
+const LIVRO := preload("res://arte/livro.png")
+const CAMINHO := preload("res://arte/caminho.png")
+const LUGARES := preload("res://arte/cenarios.png")
+
+
+func regiao(indice: int) -> Rect2:
+	return Rect2(512 * (indice % 3), 512 * int(indice >= 3), 512, 512)
+
+
+func pintura(atlas: Texture2D, indice: int, p: Vector2, lado: float, tom: Color = Color.WHITE) -> void:
+	var origem := regiao(indice)
+	if atlas == ICONES:
+		origem = Rect2(origem.position + Vector2(40 - (indice % 3) * 16, 9), Vector2(460, 460))
+	if atlas == CHEFES and indice == 4:
+		origem = origem.grow(-9)
+	draw_texture_rect_region(atlas, Rect2(p - Vector2.ONE * lado / 2, Vector2.ONE * lado), origem, tom)
+
+
+func partir(atlas: Texture2D, indice: int, p: Vector2, lado: float, t: float) -> void:
+	var tiras := 2 if indice == 2 and atlas == ALVOS else 6
+	for i in tiras:
+		var x := (i + 0.5) / tiras - 0.5
+		var origem := regiao(indice)
+		origem.position.x += origem.size.x * i / tiras
+		origem.size.x /= tiras
+		var deslocamento := lado * Vector2(x * (1 + 2.3*t), t * (1.6*t - 0.9 - absf(x)))
+		draw_set_transform(p + deslocamento, x * t * 5)
+		var tamanho := Vector2(lado / tiras, lado) * (1 - 0.55*t)
+		draw_texture_rect_region(atlas, Rect2(-tamanho/2, tamanho), origem, Color(Color.WHITE, 1 - t))
+	draw_set_transform(Vector2.ZERO)
+
+
+func legenda(frase: String, p: Vector2, tamanho: int, cor: Color = BRANCO) -> void:
+	var fonte := ThemeDB.fallback_font
+	var origem := p - Vector2(fonte.get_string_size(frase, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x / 2, -tamanho * 0.34)
+	draw_string_outline(fonte, origem, frase, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, 10, TINTA)
+	texto(frase, p, tamanho, cor)

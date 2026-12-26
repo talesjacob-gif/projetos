@@ -41,7 +41,7 @@ func _jogar(jogo: Partida, ritmo: float, critico: bool) -> void:
 			quit(1)
 			return
 		if jogo.tela == Partida.Tela.CARTAS:
-			jogo._botao(jogo.area_botao(randi_range(0, 2)).get_center())
+			jogo._escolher(randi_range(0, 2))
 		if jogo.tela == Partida.Tela.JOGO and jogo.tempo >= proximo and not jogo.alvos.is_empty():
 			var alvo := jogo._prioridade()
 			jogo.magia = alvo.tipo

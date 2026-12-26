@@ -1,11 +1,11 @@
 class_name Gesto
 extends RefCounted
 
-const TRACOS := [[4, 2, 6], [2, 5, 8], [1, 2, 3, 5, 7, 8, 9]]
-const NOMES := ["Fogo", "Luz", "Raio"]
-const CORES := [Color("ff9047"), Color("ffdc52"), Color("c590ff")]
-const PASSO := 155.0
-const RAIO := 56.0
+const TRACOS := [[4, 2, 6], [2, 5, 8], [1, 2, 3, 5, 7, 8, 9], [1, 4, 7, 8, 9, 6, 3], [1, 2, 3, 6, 9, 8, 7, 4, 5]]
+const NOMES := ["Fogo", "Luz", "Raio", "Água", "Vento"]
+const CORES := [Color("ff9047"), Color("ffdc52"), Color("c590ff"), Color("54cffd"), Color("8bf56e")]
+const PASSO := 129.0
+const RAIO := 51.0
 
 var pontos: Array[int] = []
 

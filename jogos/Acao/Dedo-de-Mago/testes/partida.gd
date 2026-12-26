@@ -97,8 +97,9 @@ func _grupo_e_cartas() -> void:
 	_toque(jogo.centro + Vector2(Gesto.PASSO, 0), false)
 	_avancar(0.1)
 	assert(jogo.tela == Partida.Tela.CARTAS and jogo.magia == 0)
-	_tocar(jogo.area_botao(jogo.cartas.find(0)).get_center())
-	assert(jogo.magia == 0 and jogo.poderes[0] == 1)
+	var opcao := 1 if jogo.cartas[0] == Partida.PENA else 0
+	_tocar(jogo.area_botao(opcao).get_center())
+	assert(jogo.magia == 0 and jogo.poderes[jogo.cartas[opcao]] == 1)
 	_toque(jogo.centro, true)
 	_toque(Vector2(50,160), false)
 	_avancar(0.3)
@@ -116,7 +117,7 @@ func _regressoes() -> void:
 			assert(jogo.cartas.count(carta) == 1)
 			if carta not in vistas:
 				vistas.append(carta)
-	assert(vistas.size() == 6)
+	assert(vistas.size() == 8)
 	jogo.progresso.acertos.fill(3)
 	var cristal := jogo.alvos[0]
 	cristal.dica = false
@@ -166,7 +167,7 @@ func _controles() -> void:
 	var alvo := jogo.alvos[0]
 	alvo.progresso = 0.98
 	alvo.atualizar(0, jogo.altura, false)
-	jogo.poderes[4] = 3
+	jogo.poderes[Partida.LENTE] = 3
 	_conjurar(0)
 	_toque(jogo.centro, true)
 	_arrastar(alvo.position)
@@ -176,7 +177,7 @@ func _controles() -> void:
 	_toque(jogo.toque, false)
 	assert(jogo.magia == 0 and jogo.voos.is_empty())
 	_toque(jogo.centro, true)
-	_arrastar(Vector2(alvo.position.x, jogo.altura - 593))
+	_arrastar(Vector2(alvo.position.x, jogo.altura - 595))
 	assert(jogo.travado == alvo)
 	_toque(jogo.toque, false)
 	assert(jogo.magia == -1 and jogo.voos.size() == 1)
@@ -209,7 +210,7 @@ func _persistencia() -> void:
 	for i in 3:
 		_conjurar(0)
 		_lancar(jogo.alvos[0])
-		_avancar(2)
+		_avancar(3)
 	assert(jogo.alvos[0].estreia and jogo.alvos[0].tipo == 1)
 	_conjurar(1)
 	_lancar(jogo.alvos[0])
@@ -218,9 +219,11 @@ func _persistencia() -> void:
 	jogo._finalizar(Partida.Tela.DERROTA)
 	var recorde := jogo.pontos
 	_nova()
-	assert(jogo.progresso.recorde == recorde and jogo.pontos == 0)
-	assert(jogo.progresso.acertos == [3, 1, 0] and jogo.aprendidas == 2)
-	assert(not jogo.alvos[0].estreia and not jogo.alvos[0].dica)
+	assert(jogo.progresso.recordes[0] == recorde and jogo.pontos == 0)
+	assert(jogo.tela == Partida.Tela.MAPA)
+	_tocar(jogo.area_botao(0).get_center())
+	assert(jogo.progresso.acertos == [3, 1, 0, 0, 0] and jogo.aprendidas == 2)
+	assert(not jogo.alvos[0].estreia and jogo.alvos[0].tipo == 1 and jogo.alvos[0].dica)
 	assert(jogo.poderes.max() == 0 and jogo.vidas == 3)
 	_avancar(30)
 	assert(jogo.alvos[0].progresso == 0)
@@ -230,7 +233,7 @@ func _persistencia() -> void:
 	assert(jogo.alvos[0].progresso > 0)
 	jogo._finalizar(Partida.Tela.DERROTA)
 	_nova()
-	assert(jogo.progresso.recorde == recorde)
+	assert(jogo.progresso.recordes[0] == recorde)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Progresso.arquivo))
 	Progresso.arquivo = ""
 
@@ -299,8 +302,6 @@ func _rodar() -> void:
 	assert(jogo.vidas == 0 and jogo.tela == Partida.Tela.DERROTA)
 	print("OK: gestos, cancelamento, pausa, crítico, erro, derrota")
 	_tocar(jogo.area_botao(0).get_center())
-	await scene_changed
-	jogo = current_scene
 	assert(jogo.vidas == 3 and jogo.pontos == 0 and jogo.criados == 1)
 	print("OK: reinício")
 	_nova()
@@ -318,6 +319,11 @@ func _rodar() -> void:
 	_nova()
 	_percurso()
 	print("OK: fase vencida, %d pontos, %.1f s ativos, nível %d" % [jogo.pontos, jogo.tempo, jogo.nivel])
+	_formas()
+	print("OK: cinco supremas, dano parcial e Pena")
+	_campanha()
+	_chefes()
+	_limites()
 	quit()
 
 
@@ -345,5 +351,222 @@ func _percurso() -> void:
 		if jogo.carga:
 			viu_carga = true
 	assert(jogo.tela == Partida.Tela.VITORIA)
-	assert(jogo.nivel == 12 and jogo.vidas == 3)
-	assert(coroas >= 6 and viu_carga and viu_cristal and jogo.multiplicador() == 5)
+	assert(jogo.nivel in [12, 13] and jogo.vidas == 3)
+	assert(coroas >= 4 and viu_carga and viu_cristal and jogo.multiplicador() == 5)
+
+
+func _campanha() -> void:
+	_nova()
+	for fase in 5:
+		assert(jogo.progresso.liberada(fase))
+		jogo.iniciar(fase)
+		var total := mini(5, fase + 2)
+		assert(jogo.aprendidas == total - int(fase == 0))
+		assert(jogo.progresso.compras.max() == 0)
+		_completar(0)
+		assert(jogo.tela == Partida.Tela.VITORIA)
+		assert(jogo.progresso.estrelas[fase] == jogo.estrelas)
+		assert(jogo.progresso.recordes[fase] == jogo.pontos)
+		assert(jogo.aprendidas == total)
+		print("%s | %.1f s | %d pontos | %d estrelas | %d moedas | nível %d" % [
+			Progresso.FASES[fase], jogo.tempo, jogo.pontos, jogo.estrelas, jogo.ganhos, jogo.nivel])
+	_tocar(jogo.area_botao(1).get_center())
+	assert(jogo.tela == Partida.Tela.MAPA)
+	_tocar(jogo.area_botao(6).get_center())
+	assert(jogo.tela == Partida.Tela.LOJA)
+	var saldo := jogo.progresso.saldo
+	for item in [0, 4, 5]:
+		saldo -= jogo.progresso.preco(item)
+		_tocar(jogo.area_botao(item).get_center())
+	assert(jogo.progresso.saldo == saldo)
+	_tocar(jogo.area_botao(6).get_center())
+	assert(jogo.tela == Partida.Tela.CAPAS)
+	_tocar(jogo.area_botao(2).get_center())
+	assert(jogo.progresso.capa == 2)
+	_tocar(jogo.area_botao(6).get_center())
+	_tocar(jogo.area_botao(4).get_center())
+	assert(jogo.vidas == 4 and jogo.trocas == 1)
+	jogo.essencia = 4
+	jogo.aguardando_toque = false
+	_avancar(0.1)
+	var antigas := jogo.cartas.duplicate()
+	_tocar(jogo.area_botao(3).get_center())
+	for carta in jogo.cartas:
+		assert(carta not in antigas)
+	assert(jogo.trocas == 0)
+	_tocar(jogo.area_botao(0).get_center())
+	_tocar(Partida.BOTAO_PAUSA.get_center())
+	_tocar(jogo.area_botao(2).get_center())
+	_tocar(jogo.area_botao(5).get_center())
+	assert(jogo.torre and jogo.vidas == 3 and jogo.trocas == 0 and jogo.aprendidas == 5)
+	for i in 6:
+		assert(jogo.bonus(i) == 0)
+	_completar(6)
+	assert(jogo.andar == 6 and jogo.fase == 1 and jogo.comemoracao > 0)
+	_avancar(90)
+	assert(jogo.tela == Partida.Tela.DERROTA)
+	assert(jogo.progresso.recordes[5] == jogo.pontos and jogo.progresso.semanal == jogo.pontos)
+	print("Torre | %d andares completos | %d pontos | nível %d" % [jogo.andar, jogo.pontos, jogo.nivel])
+	Progresso.arquivo = "user://teste_campanha_%d.cfg" % Time.get_ticks_usec()
+	jogo.progresso.guardar()
+	var dados := Progresso.new()
+	dados.carregar()
+	assert(dados.estrelas == jogo.progresso.estrelas and dados.recordes == jogo.progresso.recordes)
+	assert(dados.semanal == jogo.pontos and dados.capa == 2 and dados.saldo == jogo.progresso.saldo)
+	assert(dados.compras == jogo.progresso.compras)
+	dados.semana -= 1
+	dados.atualizar_semana()
+	assert(dados.semanal == 0 and dados.recordes[5] > 0)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Progresso.arquivo))
+	Progresso.arquivo = ""
+
+
+func _completar(andares: int) -> void:
+	# Só ataca com o traço e o lançamento. Prioriza ameaças e interrompe fogo.
+	var acoes := 0
+	while jogo.tela not in [Partida.Tela.VITORIA, Partida.Tela.DERROTA]:
+		if andares and jogo.andar == andares:
+			return
+		acoes += 1
+		if acoes > 8000:
+			push_error("Percurso não terminou")
+			quit(1)
+			return
+		if jogo.tela == Partida.Tela.CARTAS:
+			_tocar(jogo.area_botao(0).get_center())
+		if jogo.alvos.is_empty():
+			_avancar(0.15)
+			continue
+		_avancar(1.55)
+		if jogo.tela != Partida.Tela.JOGO:
+			continue
+		var alvo: Alvo
+		for candidato in jogo.alvos:
+			if jogo.bloqueada(candidato):
+				continue
+			if jogo.incendio and candidato.tipo == 3:
+				alvo = candidato
+				break
+			if not alvo or candidato.position.y > alvo.position.y:
+				alvo = candidato
+		if not alvo:
+			continue
+		_conjurar(alvo.tipo)
+		_toque(jogo.centro, true)
+		_arrastar(alvo.position)
+		assert(jogo.travado == alvo)
+		_toque(alvo.position, false)
+		_avancar(0.27)
+
+
+func _formas() -> void:
+	for tipo in 5:
+		_nova()
+		jogo.aprendidas = 5
+		jogo.poderes[tipo] = 5
+		jogo.poderes[Partida.POLVORA + tipo] = 1
+		jogo._sortear_cartas()
+		assert(jogo.cartas[0] == Partida.SUPREMA + tipo)
+		jogo.tela = Partida.Tela.CARTAS
+		_tocar(jogo.area_botao(0).get_center())
+		assert(jogo.poderes[Partida.SUPREMA + tipo] == 1)
+		jogo._retirar(jogo.alvos[0])
+		var alvo := jogo._criar(tipo, 1, false, false)
+		var outro := jogo._criar((tipo + 1) % 5, 0, false, false)
+		alvo.vida = 12
+		outro.vida = 12
+		_conjurar(tipo)
+		_lancar(alvo)
+		assert(alvo.vida < 12 and is_equal_approx(12-alvo.vida, 2*(12-outro.vida)))
+		if tipo == 3:
+			assert(outro.lentidao > 0)
+		if tipo == 4:
+			assert(outro.redemoinho > 0)
+	_nova()
+	jogo.penas = 1
+	jogo.sequencia = 9
+	jogo._errar(0)
+	assert(jogo.sequencia == 9 and jogo.penas == 0)
+	jogo._errar(0)
+	assert(jogo.sequencia == 0)
+
+
+func _chefes() -> void:
+	for fase in range(1,5):
+		_nova()
+		jogo.progresso.acertos.fill(3)
+		jogo.iniciar(fase)
+		jogo.aguardando_toque = false
+		jogo._retirar(jogo.alvos[0])
+		jogo._chefe()
+		jogo.espera = 100
+		if fase in [1,4]:
+			_avancar(6.1)
+			assert(jogo.fechada)
+			var selo := jogo.alvos[0]
+			_conjurar(selo.tipo)
+			_toque(jogo.centro, true)
+			_arrastar(selo.position)
+			assert(not jogo.travado)
+			_toque(selo.position, false)
+			_avancar(0.4)
+			assert(selo.vida == Partida.VIDA_JOIA)
+			_avancar(1.7)
+			assert(not jogo.fechada)
+		if fase == 2:
+			# Sem joia azul e sem faixa livre, ainda deve ser possível apagar o fogo.
+			jogo._retirar(jogo.alvos[0])
+			for i in 3:
+				jogo._criar(i, i, false, false)
+			_avancar(6.3)
+			assert(jogo.incendio)
+			_conjurar(3)
+			assert(jogo.alvo_magia())
+			_lancar(jogo.alvo_magia())
+			assert(not jogo.incendio)
+			_avancar(6)
+			assert(jogo.vidas == 3)
+		if fase == 3:
+			_avancar(2.2)
+			assert(jogo.fumaca)
+			_conjurar(4)
+			_lancar(jogo.alvo_magia())
+			assert(not jogo.fumaca)
+		if fase == 4:
+			assert(jogo.incendio and jogo.fumaca)
+			_avancar(4)
+			assert(jogo.vidas == 2)
+	print("OK: viseira fechada, interrupção com Água, fumaça e Grimório")
+
+
+func _limites() -> void:
+	_nova()
+	assert(not jogo.progresso.loja_aberta())
+	assert(not jogo.progresso.comprar(0))
+	for i in Progresso.LIMITES.size():
+		jogo.progresso.saldo = 5000
+		for nivel in Progresso.LIMITES[i]:
+			var preco := jogo.progresso.preco(i)
+			assert(jogo.progresso.comprar(i))
+			assert(jogo.progresso.preco(i) > preco)
+		if i < 6:
+			assert(not jogo.progresso.comprar(i))
+		else:
+			assert(jogo.progresso.capa == i - 6)
+			var saldo := jogo.progresso.saldo
+			assert(jogo.progresso.comprar(i) and jogo.progresso.capa == -1)
+			assert(jogo.progresso.saldo == saldo)
+	jogo.iniciar(5)
+	for i in 5:
+		jogo.poderes[i] = 5
+		jogo.poderes[Partida.POLVORA + i] = 3
+		jogo.poderes[Partida.SUPREMA + i] = 1
+	jogo._sortear_cartas()
+	assert(jogo.cartas == [15, 16, 17])
+	for i in 4:
+		jogo.iniciar(0)
+		jogo.vidas -= i
+		jogo._finalizar(Partida.Tela.VITORIA)
+		assert(jogo.estrelas == maxi(1, 3 - i))
+		assert(jogo.progresso.estrelas[0] == 3)
+	print("OK: compras, limites, capas, cartas após nível máximo e estrelas")
