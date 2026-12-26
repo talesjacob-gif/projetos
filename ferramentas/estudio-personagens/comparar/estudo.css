@@ -1,0 +1,760 @@
+:root {
+  color-scheme: dark;
+  --menta: #3ee6a8;
+  --ouro: #d9b36c;
+  --linha: rgba(199, 255, 227, 0.145);
+  --sec: #a5bdb6;
+  --fundo: #06231c;
+  font:
+    16px/1.32 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 47% 0%, #0c3128, transparent 74%), #041b17;
+  color: #f4fbf8;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  font-weight: 550;
+  border-radius: 10px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+button:active {
+  opacity: 0.8;
+}
+:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 3px;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+header {
+  background: var(--fundo);
+  border-bottom: 1px solid var(--linha);
+  padding-top: env(safe-area-inset-top);
+}
+.barra,
+main {
+  margin: auto;
+  width: min(1180px, 91%);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.barra,
+.titulo,
+.legenda,
+.reproducao,
+dialog div,
+.marca,
+h2,
+nav,
+.gestos,
+#camera,
+.ajuda {
+  display: flex;
+  align-items: center;
+}
+.barra,
+.titulo,
+.legenda,
+dialog div {
+  justify-content: space-between;
+}
+.barra {
+  height: 74px;
+}
+.marca {
+  gap: 10px;
+  font-size: 18px;
+  letter-spacing: -0.6px;
+  font-weight: 640;
+}
+.marca img {
+  border-radius: 12px;
+}
+#foto {
+  font-size: 14px;
+  border: 1px solid var(--linha);
+  padding: 5px 15px 5px 6px;
+  border-radius: 24px;
+}
+#foto img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  object-position: 50% 19%;
+  border-radius: 50%;
+}
+.titulo {
+  margin: clamp(19px, 3.7vh, 46px) 0 clamp(17px, 2.6vh, 32px);
+  align-items: end;
+}
+h1 {
+  font-size: clamp(34px, 3.4vw, 50px);
+  font-weight: 625;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+}
+.titulo p {
+  color: var(--ouro);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 670;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+nav {
+  background: #031b16;
+  border: 1px solid var(--linha);
+  padding: 4px;
+  border-radius: 14px;
+  gap: 3px;
+}
+nav button {
+  min-width: 44px;
+  font-size: 14px;
+  color: var(--sec);
+  min-height: 38px;
+}
+nav button:first-child {
+  padding: 0 15px;
+}
+nav svg {
+  width: 17px;
+}
+nav [aria-pressed='true'] {
+  color: var(--menta);
+  background: #174938;
+}
+.palcos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.3vw, 18px);
+  position: relative;
+}
+.palcos.foco {
+  grid-template-columns: 1fr;
+}
+section {
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 95% 24% at 50% 110%, #14707194, transparent 89%),
+    radial-gradient(ellipse at 50% 76%, #075251 0%, #003636 56%, #002322);
+  box-shadow: inset 0 0 0 1px #acffdb20;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+  height: clamp(320px, min(35vw, 53svh), 490px);
+}
+section:before {
+  content: '';
+  position: absolute;
+  inset: 87% 1px 1px;
+  background: linear-gradient(0deg, #1076762b, #15303528 66%, transparent);
+  border-radius: 0 0 21px 21px;
+  z-index: -1;
+}
+.legenda {
+  position: absolute;
+  top: 13px;
+  left: 18px;
+  right: 12px;
+  pointer-events: none;
+}
+h2 {
+  font-size: 17px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  font-weight: 590;
+  gap: 10px;
+}
+h2 b {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #64efbd54;
+  color: #78f6ca;
+  background: #004237;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.legenda button,
+#fechar {
+  width: 42px;
+  pointer-events: auto;
+  color: #b2cec6;
+}
+.quadro {
+  position: absolute;
+  bottom: 2.6%;
+  height: 94%;
+  height: min(94%, 118cqw);
+  aspect-ratio: 750/800;
+  max-width: 112%;
+  z-index: -1;
+  pointer-events: none;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: relative;
+  display: block;
+}
+.sombra {
+  width: 68%;
+  height: 7%;
+  position: absolute;
+  bottom: 2.4%;
+  left: 13%;
+  background: radial-gradient(closest-side, #000d 0%, #0009 40%, transparent 95%);
+  transform-origin: 55% 50%;
+}
+.sombra:before {
+  content: '';
+  position: absolute;
+  inset: 28% 12% 26% 18%;
+  background: radial-gradient(closest-side, #000 0%, #000c 40%, transparent 96%);
+}
+#estado a {
+  padding: 13px 0;
+  color: var(--menta);
+  text-underline-offset: 4px;
+}
+#estado {
+  position: absolute;
+  inset: 0;
+  background: var(--fundo);
+  border-radius: 20px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 24px;
+  color: var(--sec);
+}
+#camera {
+  gap: 16px;
+  justify-content: center;
+  font-size: 14px;
+  padding: 10px 0 0;
+  color: var(--sec);
+}
+#centro {
+  min-width: 55px;
+  border: 1px solid var(--linha);
+}
+#giro {
+  width: min(40%, 300px);
+  accent-color: var(--menta);
+}
+.painel {
+  margin-top: 18px;
+  background: #0d3028;
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+  padding: 14px 20px 12px;
+}
+.gestos {
+  justify-content: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--linha);
+  padding-bottom: 13px;
+}
+.gestos button {
+  font-size: 15px;
+  color: #c0d4ce;
+  padding: 0 clamp(12px, 1.5vw, 25px);
+  position: relative;
+  min-height: 44px;
+}
+.gestos button[data-gesto='olhar'] > span:first-letter {
+  text-transform: uppercase;
+}
+.gestos button[aria-pressed='true'] {
+  background: #1b4d3d;
+  color: var(--menta);
+  box-shadow: inset 0 0 0 1px #3ee6a842;
+}
+.gestos button.ativo::after {
+  content: '';
+  position: absolute;
+  bottom: -14px;
+  width: 36%;
+  background: var(--menta);
+  height: 2px;
+}
+.reproducao {
+  gap: 14px;
+  padding-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#play {
+  background: var(--menta);
+  color: #002219;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex: none;
+}
+#play svg {
+  width: 23px;
+  height: 23px;
+}
+#inicio {
+  color: #c8dcd4;
+  width: 40px;
+}
+output {
+  min-width: 100px;
+  text-align: center;
+  color: #d3e4de;
+  font-size: 14px;
+}
+.linha {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+#tempo {
+  margin: 0;
+  vertical-align: middle;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(to right, var(--menta) var(--valor, 0%), #31564e var(--valor, 0%))
+    no-repeat center/100% 5px;
+  display: block;
+  width: 100%;
+  height: 42px;
+  touch-action: none;
+}
+#tempo::-webkit-slider-thumb {
+  background: #f0fff8;
+  box-shadow: 0 0 0 3px #3ee6a840;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+}
+#tempo::-moz-range-thumb {
+  background: #f0fff8;
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 50%;
+}
+#velocidade {
+  border: 1px solid #badcce40;
+  min-width: 70px;
+  font-size: 15px;
+}
+.ajuda {
+  gap: 9px;
+  justify-content: center;
+  color: var(--sec);
+  font-size: 14px;
+  text-align: center;
+  padding: 19px 0 calc(22px + env(safe-area-inset-bottom));
+}
+main:has(#camera:not([hidden])) .ajuda {
+  display: none;
+}
+.ajuda svg {
+  width: 16px;
+  height: 16px;
+}
+dialog {
+  margin: auto;
+  width: min(91vw, 460px);
+  padding: 0;
+  background: var(--fundo);
+  border-radius: 22px;
+  border: 1px solid var(--linha);
+}
+dialog div {
+  padding: 9px 10px 9px 21px;
+}
+dialog img {
+  width: 100%;
+  max-height: 70svh;
+  object-fit: contain;
+  display: block;
+  background: #002324;
+}
+dialog::backdrop {
+  background: #00120fce;
+  backdrop-filter: blur(9px);
+}
+@media (hover: hover) {
+  button:hover {
+    background: #7de8c217;
+    color: white;
+  }
+  #play:hover {
+    background: #6bf3ba;
+  }
+}
+@media (min-width: 701px) and (max-height: 800px) {
+  .barra {
+    height: 59px;
+  }
+  .titulo {
+    margin: 15px 0;
+  }
+  .titulo p {
+    margin-bottom: 4px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+  .ajuda {
+    padding: 11px 0;
+  }
+  .painel {
+    margin-top: 13px;
+    padding-block: 9px;
+  }
+  .gestos {
+    padding-bottom: 8px;
+  }
+  .gestos button.ativo::after {
+    bottom: -9px;
+  }
+  .reproducao {
+    padding-top: 8px;
+  }
+}
+@media (max-width: 960px) {
+  .barra,
+  main {
+    width: 94%;
+  }
+  .palcos {
+    gap: 9px;
+  }
+  section {
+    border-radius: 16px;
+  }
+  .legenda {
+    left: 10px;
+    top: 6px;
+    right: 3px;
+  }
+  h2 {
+    font-size: 15px;
+    gap: 7px;
+  }
+  .reproducao {
+    gap: 8px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .barra,
+  main {
+    width: calc(100% - 28px);
+  }
+  .barra {
+    height: 62px;
+  }
+  .marca {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .marca img {
+    width: 36px;
+    height: 36px;
+  }
+  #foto {
+    padding: 4px 13px 4px 5px;
+    min-height: 39px;
+    font-size: 13px;
+  }
+  .titulo {
+    margin: 19px 0 15px;
+    display: block;
+  }
+  .titulo p {
+    font-size: 10px;
+    margin: 0 0 5px;
+  }
+  h1 {
+    font-size: 33px;
+  }
+  nav {
+    margin-top: 14px;
+    gap: 4px;
+  }
+  nav button {
+    flex: 1;
+    min-height: 37px;
+  }
+  .palcos {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  section {
+    height: clamp(285px, min(113vw, 100svh - 420px), 550px);
+  }
+  .legenda {
+    left: 16px;
+    top: 10px;
+    right: 8px;
+  }
+  h2 {
+    font-size: 17px;
+    gap: 10px;
+  }
+  .painel {
+    margin-top: 12px;
+    border-radius: 16px;
+    padding: 8px;
+  }
+  .gestos {
+    gap: 1px;
+    padding-bottom: 8px;
+  }
+  .gestos button {
+    flex: 1;
+    flex-flow: column;
+    gap: 6px;
+    font-size: 12px;
+    padding: 6px 0;
+    min-height: 57px;
+  }
+  .gestos button.ativo::after {
+    bottom: -9px;
+  }
+  .longo {
+    display: none;
+  }
+  .reproducao {
+    padding: 9px 2px 0;
+    gap: 7px;
+  }
+  #play {
+    height: 42px;
+    width: 42px;
+  }
+  #inicio {
+    width: 29px;
+    min-height: 44px;
+  }
+  #velocidade {
+    font-size: 13px;
+    min-width: 54px;
+  }
+  output {
+    font-size: 12px;
+    min-width: 80px;
+  }
+  .ajuda {
+    font-size: 12px;
+    padding-top: 15px;
+  }
+  .palcos:not(.foco) {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .palcos:not(.foco) section {
+    height: clamp(125px, calc((100svh - 428px) / 3), 234px);
+  }
+  .palcos:not(.foco) .legenda {
+    left: 12px;
+    top: 4px;
+  }
+  .palcos:not(.foco) h2 {
+    align-items: start;
+    flex-direction: column;
+    font-size: 13px;
+  }
+  .palcos:not(.foco) h2 b {
+    width: 23px;
+    height: 23px;
+    font-size: 12px;
+  }
+  .palcos:not(.foco) .quadro {
+    height: 100%;
+    bottom: 1%;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) and (max-height: 748px) {
+  .titulo {
+    margin: 11px 0;
+    display: flex;
+    align-items: center;
+  }
+  .titulo p {
+    display: none;
+  }
+  h1 {
+    font-size: 27px;
+  }
+  nav {
+    margin: 0;
+    padding: 2px;
+    gap: 0;
+  }
+  nav button {
+    min-width: 38px;
+  }
+  nav button:first-child {
+    padding: 0 9px;
+  }
+  nav svg {
+    display: none;
+  }
+  .barra {
+    height: 51px;
+  }
+  section {
+    height: clamp(251px, 100svh - 326px, 400px);
+  }
+
+  .palcos:not(.foco) section {
+    height: clamp(116px, calc((100svh - 340px) / 3), 145px);
+  }
+  .ajuda {
+    padding-top: 10px;
+    font-size: 11px;
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  header,
+  .titulo p,
+  .ajuda {
+    display: none;
+  }
+  .titulo {
+    margin: 4px 0 7px;
+    align-items: center;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  nav {
+    padding: 1px;
+  }
+  nav button {
+    min-height: 30px;
+    font-size: 13px;
+  }
+  .legenda {
+    left: 7px;
+    top: 2px;
+    right: 0;
+  }
+  h2 {
+    font-size: 12px;
+    gap: 4px;
+  }
+  h2 b {
+    width: 19px;
+    height: 19px;
+    font-size: 11px;
+  }
+  section {
+    height: calc(100svh - 113px);
+  }
+  .painel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 7px 0 0;
+    padding: 3px 6px;
+    border-radius: 13px;
+  }
+  .gestos,
+  .reproducao {
+    padding: 0;
+    border: 0;
+    gap: 5px;
+  }
+  .gestos button {
+    padding: 0 8px;
+    font-size: 12px;
+    min-height: 37px;
+  }
+  .gestos button.ativo::after {
+    bottom: -2px;
+  }
+  .reproducao {
+    flex: 1;
+  }
+  .gestos svg,
+  .longo,
+  output {
+    display: none;
+  }
+  #velocidade {
+    min-width: 53px;
+    font-size: 13px;
+    min-height: 37px;
+  }
+  #play {
+    width: 37px;
+    height: 37px;
+    min-height: 37px;
+  }
+  #inicio {
+    width: 31px;
+  }
+  body:has(#camera:not([hidden])) section {
+    height: calc(100svh - 163px);
+  }
+  #camera {
+    padding: 2px 0;
+  }
+  #centro {
+    min-height: 35px;
+  }
+}

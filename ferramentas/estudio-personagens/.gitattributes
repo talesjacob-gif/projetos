@@ -1,2 +1,3 @@
 exemplos/motor/* linguist-vendored -diff
 exemplos/pasqualin.json linguist-generated -diff
+comparar/three.bundle.js linguist-generated -diff
