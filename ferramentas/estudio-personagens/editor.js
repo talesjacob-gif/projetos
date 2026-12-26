@@ -1,3 +1,4 @@
+import { listarArquivos, lerArquivo } from './repositorio.js'
 import { icone } from './icones.js'
 import { projeto, parte, exemplo, tela } from './modelos.js'
 import { criarRascunho } from './rascunho.js'
@@ -821,17 +822,89 @@ document.addEventListener('paste', (e) => {
     importar(img)
   }
 })
+// Só consulta o repositório quando o usuário abre a busca. Cancelar interrompe
+// também um download em andamento, para não alterar outro projeto depois.
+async function buscarNoGitHub(soImagem) {
+  dialogo(
+    'Buscar no GitHub',
+    '<input type="search" id="buscar" placeholder="Nome do jogo ou arquivo" aria-label="Filtrar arquivos">' +
+      '<small id="situacaoBusca" role="status">Consultando projetos · main…</small>' +
+      '<div id="arquivosGitHub"></div>' +
+      '<small>Abrir cria uma cópia. Salvar baixa o projeto neste aparelho.</small>',
+  )
+  const busca = $('buscar'),
+    lista = $('arquivosGitHub'),
+    status = $('situacaoBusca')
+  const controle = new AbortController()
+  const sinal = controle.signal
+  $('janela').addEventListener('close', () => controle.abort(), { once: true })
+  const ativo = () => !sinal.aborted && lista.isConnected && $('janela').open
+  const texto = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  const erro = (e) => {
+    if (ativo())
+      status.textContent =
+        e instanceof TypeError
+          ? 'Sem acesso ao GitHub. Confira a conexão ou importe pelo aparelho.'
+          : e.message
+  }
+  async function escolher(item) {
+    if (!item.projeto && p.partes.length >= 24) {
+      status.textContent = 'Limite de 24 partes por personagem.'
+      return
+    }
+    busca.disabled = lista.inert = true
+    status.textContent = 'Abrindo ' + item.nome + '…'
+    try {
+      const arquivo = await lerArquivo(item, sinal)
+      if (!ativo()) return
+      if (item.projeto) abrirArquivo(arquivo)
+      else await importar(arquivo)
+    } catch (e) {
+      erro(e)
+    } finally {
+      busca.disabled = lista.inert = false
+    }
+  }
+  try {
+    const itens = (await listarArquivos(sinal)).filter((v) => !soImagem || !v.projeto)
+    if (!ativo()) return
+    busca.oninput = () => {
+      const termos = texto(busca.value).trim().split(/\s+/)
+      const encontrados = itens.filter((v) => termos.every((t) => texto(v.caminho).includes(t)))
+      status.textContent = encontrados.length
+        ? encontrados.length + ' em projetos · main'
+        : 'Nenhum arquivo encontrado.'
+      lista.replaceChildren()
+      for (const item of encontrados) {
+        const bot = document.createElement('button')
+        bot.className = 'borda'
+        bot.innerHTML = icone(item.projeto ? 'Box' : 'Image') + '<span><b></b><small></small></span>'
+        bot.querySelector('b').textContent = item.nome
+        bot.querySelector('small').textContent = item.caminho.slice(0, item.caminho.lastIndexOf('/'))
+        bot.onclick = () => escolher(item)
+        lista.append(bot)
+      }
+      lista.scrollTop = 0
+    }
+    busca.oninput()
+  } catch (e) {
+    erro(e)
+  }
+}
+clicar('buscarPrimeira', () => buscarNoGitHub(true))
 clicar('adicionar', () => {
   if (p.partes.length >= 24) return aviso('Limite de 24 partes por personagem.')
   dialogo(
     'Adicionar ao personagem',
     seletor('img', 'arquivo', 'Image', 'Importar imagem', 'image/*') +
+      botao('buscarCamada', 'FolderOpen', 'Buscar no GitHub') +
       botao('colar', 'Copy', 'Colar imagem') +
       '<p id="dicaImportar" role="status">Escolha em Fotos ou Arquivos. Se o seletor não abrir, copie a imagem e toque em Colar imagem.</p>' +
       botao('regiao', 'Bone', 'Criar região na malha') +
       '<p>Move uma área da pintura selecionada. Ajuste o pivô e o alcance em Montagem.</p>',
   )
   $('arquivo').onchange = (e) => receberArquivo(e.target, importar)
+  clicar('buscarCamada', () => buscarNoGitHub(true))
   clicar('colar', colarImagem)
   $('regiao').disabled = !id
   clicar('regiao', () => {
@@ -946,6 +1019,7 @@ clicar('projeto', () => {
     'Projeto',
     botao('novo', 'FilePlus', 'Novo projeto') +
       seletor('ler', 'leitor', 'FolderOpen', 'Abrir projeto salvo', '.json,application/json') +
+      botao('buscarProjeto', 'FolderOpen', 'Buscar no GitHub') +
       botao('batizar', 'Pencil', 'Renomear projeto') +
       seletor(
         'transferir',
@@ -959,6 +1033,7 @@ clicar('projeto', () => {
       botao('pipa', 'Box', 'Pipa · Coruja') +
       botao('manual', 'CircleHelp', 'Guia rápido'),
   )
+  clicar('buscarProjeto', () => buscarNoGitHub(false))
   clicar('batizar', () => nomear(p))
   $('movimentoExterno').onchange = (e) => receberArquivo(e.target, trazer)
   clicar('novo', () => trocar(() => projeto()))
@@ -1012,7 +1087,7 @@ function guia() {
   dialogo(
     'Guia rápido',
     `<p><b>1. Escolha um projeto.</b> Abra o menu no nome do personagem para trocar de exemplo, abrir um arquivo ou começar do zero.</p>
-  <p><b>2. Monte.</b> Use + em Camadas para importar uma imagem ou colar uma cópia de Fotos. A seta interage, a cruz move a parte e o osso revela os pivôs. Arraste um pivô para ajustar a rotação. Use a tela dividida para conferir a referência.</p>
+  <p><b>2. Monte.</b> Use + em Camadas para buscar uma imagem no GitHub, importar do aparelho ou colar uma cópia de Fotos. A seta interage, a cruz move a parte e o osso revela os pivôs. Arraste um pivô para ajustar a rotação. Use a tela dividida para conferir a referência.</p>
   <p><b>3. Anime.</b> Selecione a parte, escolha Repouso ou Toque, arraste a linha do tempo e use + Pose. Toque num losango para editar. Para criar outras reações, escolha Nova reação na lista de movimentos.</p>
   <p><b>4. Teste.</b> Arraste o dedo para guiar os olhos. Toque para disparar a reação. Use a barra de espaço para pausar e as setas para avançar ou voltar um quadro.</p>
   <p><b>5. Guarde.</b> Salvar baixa o arquivo editável. O navegador também tenta guardar um rascunho local das alterações pendentes. Exporte o pacote para usar em outro jogo.</p><a href="./exemplos/index.html" target="_blank">Abrir exemplos</a>`,
@@ -1112,7 +1187,12 @@ try {
   new ResizeObserver(ajustarResolucao).observe(telaAtor)
   $('prancheta').addEventListener('zoom', ajustarResolucao)
   motor = await criarMotor(telaAtor)
-  await abrir(await exemplo('pasqualin'))
+  try {
+    await abrir(await exemplo('pasqualin'))
+  } catch {
+    await abrir(projeto())
+    aviso('O exemplo não carregou. Abra um projeto ou importe uma imagem.')
+  }
   const salvo = await rascunho.ler()
   if (salvo) {
     dialogo(

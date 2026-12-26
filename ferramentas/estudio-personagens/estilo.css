@@ -1130,3 +1130,37 @@ dialog:has(#conteudo .fila img) {
 #conteudo button {
   min-height: 44px;
 }
+
+#buscar {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+}
+#arquivosGitHub {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  max-height: min(43dvh, 355px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#arquivosGitHub button {
+  white-space: normal;
+  text-align: left;
+  height: auto;
+  padding: 9px;
+  gap: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#arquivosGitHub svg {
+  color: var(--verde);
+  flex-shrink: 0;
+}
+#arquivosGitHub small {
+  display: block;
+  margin-top: 2px;
+}
+#arquivosGitHub[inert] {
+  opacity: 0.55;
+}

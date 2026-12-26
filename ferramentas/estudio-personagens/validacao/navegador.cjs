@@ -1,6 +1,7 @@
 // Rode com o servidor da pasta do editor já ativo. Veja README.md.
 const assert = require('node:assert/strict')
 const fs = require('node:fs/promises')
+const { resolve } = require('node:path')
 const { chromium } = require('playwright')
 const base = process.env.ESTUDIO_URL || 'http://127.0.0.1:8731/'
 
@@ -159,6 +160,47 @@ async function testar(browser) {
   await clicar('#colar')
   await pagina.waitForFunction(() => document.querySelectorAll('#camadas .item').length === 2)
   await baixar('#salvar')
+  // O editor é independente da rede e dos jogos. Use uma árvore simulada e arquivos locais.
+  const sha = 'a'.repeat(40)
+  const repo = 'talesjacob-gif/projetos'
+  const pasta = 'jogos/Casual/Meu jogo/arte/'
+  const caminhos = [
+    pasta + 'Cauda #1.png',
+    pasta + 'animação.projeto.json',
+    'fora/cauda.png',
+    pasta + 'teste.js',
+  ]
+  const arq = (nome) => resolve(__dirname, '..', nome)
+  await pagina.route('https://api.github.com/repos/' + repo + '/git/trees/main?recursive=1', (route) =>
+    route.fulfill({ json: { sha, tree: caminhos.map((path) => ({ type: 'blob', path, size: 500 })) } }),
+  )
+  await pagina.route('https://raw.githubusercontent.com/**', async (route) => {
+    const url = route.request().url()
+    assert(url.startsWith('https://raw.githubusercontent.com/' + repo + '/' + sha + '/'))
+    const i = caminhos.findIndex((path) =>
+      url.endsWith('/' + path.split('/').map(encodeURIComponent).join('/')),
+    )
+    assert(i === 0 || i === 1)
+    await route.fulfill({
+      contentType: i ? 'application/json' : 'image/png',
+      body: await fs.readFile(arq(i ? 'personagens/pipa.projeto.json' : 'arte/icone-180.png')),
+    })
+  })
+  await clicar('#adicionar')
+  await clicar('#buscarCamada')
+  await pagina.waitForSelector('#arquivosGitHub button')
+  assert.equal(await pagina.locator('#arquivosGitHub button').count(), 1)
+  await clicar('#arquivosGitHub button')
+  await pagina.waitForFunction(() => document.querySelectorAll('#camadas .item').length === 3)
+  const salvoGitHub = JSON.parse(await fs.readFile(await baixar('#salvar')))
+  assert.equal(salvoGitHub.partes.at(-1).nome, 'Cauda #1')
+  await clicar('#projeto')
+  await clicar('#buscarProjeto')
+  await pagina.fill('#buscar', 'animacao meu jogo')
+  await clicar('#arquivosGitHub button')
+  await pagina.waitForFunction(() => document.querySelector('#nome').textContent === 'Pipa')
+  const pipa = JSON.parse(await fs.readFile(await baixar('#salvar')))
+  assert.deepEqual(pipa, JSON.parse(await fs.readFile(arq('personagens/pipa.projeto.json'))))
   for (const cena of ['Jardim', 'Luar']) {
     const pronto = pagina.waitForEvent('console', {
       predicate: (m) => m.text().includes('Personagem carregado Pasqualin'),

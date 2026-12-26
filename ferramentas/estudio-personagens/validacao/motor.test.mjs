@@ -128,3 +128,14 @@ test('mudanças de tempo em todas as posições inteiras passam ao reabrir', () 
   for (let i = 1; i < 100; i++) assert.deepEqual(intervalo(c, 'a', c.poses[i]), [i, i])
   validar(JSON.parse(JSON.stringify(p)))
 })
+
+test('os dois projetos de trabalho são editáveis e o pacote de Pasqualin conserva a montagem', () => {
+  const arquivo = (nome) =>
+    JSON.parse(
+      readFileSync(new URL('../personagens/' + nome + '.projeto.json', import.meta.url), 'utf8'),
+    )
+  const { referencia, ...pasqualin } = validar(arquivo('pasqualin'))
+  assert(referencia)
+  assert.deepEqual(pasqualin, abrir())
+  assert.equal(validar(arquivo('pipa')).partes.length, 6)
+})

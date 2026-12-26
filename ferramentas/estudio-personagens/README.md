@@ -6,9 +6,18 @@ Ferramenta 2D para navegador com WebGL 2. Todo o trabalho de edição acontece n
 
 ## Usar no iPhone
 
-Abra o endereço do Estúdio diretamente no Safari. Toque em **Compartilhar → Adicionar à Tela de Início**, ative **Abrir como App** se essa opção aparecer e toque em **Adicionar**. O ícone abre o editor em tela cheia. É preciso conexão para carregar os arquivos do aplicativo.
+Após a publicação da versão principal, abra [o Estúdio no GitHub Pages](https://talesjacob-gif.github.io/projetos/ferramentas/estudio-personagens/) diretamente no Safari. Toque em **Compartilhar → Adicionar à Tela de Início**, ative **Abrir como App** se essa opção aparecer e toque em **Adicionar**. O ícone abre o editor em tela cheia. É preciso conexão para carregar os arquivos do aplicativo.
 
 Antes de trocar de endereço, navegador ou abrir pelo ícone pela primeira vez, toque em **Salvar**. Para continuar a edição, toque no nome do personagem e escolha **Abrir projeto salvo**. Selecione o arquivo `.projeto.json` em Arquivos. O rascunho local pode ficar separado entre a aba e o ícone.
+
+## Trabalhar com os arquivos do repositório
+
+[Pasqualin](personagens/pasqualin.projeto.json) e [Pipa](personagens/pipa.projeto.json) são os arquivos editáveis que o menu de projetos abre. Cada um guarda a referência, as imagens, as partes e os movimentos. A [receita dos recortes](arte/preparar.js) permite reproduzir as pinturas originais. O pacote de Pasqualin em `exemplos/` é uma exportação para o Godot, sem a referência.
+
+- Para adicionar uma imagem existente, toque em **Camadas → + → Buscar no GitHub**. Digite **cauda** e selecione `cauda.png` para experimentar em um projeto vazio.
+- Para abrir um personagem completo, toque no nome do projeto e em **Buscar no GitHub**. A busca também reconhece arquivos `.projeto.json` e `.personagem.json`. Abrir um projeto substitui a montagem atual. Uma imagem entra como camada.
+- A busca consulta a versão `main` pública de `talesjacob-gif/projetos` nas pastas `jogos/`, `personagens/` e `ferramentas/estudio-personagens/`. Alterações em um pull request ainda aberto aparecem na prévia correspondente, antes de entrarem em `main`.
+- A busca é opcional e só faz leitura. **Salvar** baixa uma cópia local. Para compartilhar uma nova versão no repositório, inclua o arquivo salvo em um pull request. O repositório é público. Mantenha imagens privadas no aparelho.
 
 ## Comece com Pasqualin
 
