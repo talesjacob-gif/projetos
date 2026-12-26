@@ -1,7 +1,11 @@
 # projetos
 Pedidos, autorizações e produção dos jogos do Estúdio Tales.
 
-![A esteira do Estúdio, da ideia ao jogo instalado no iPhone](.github/esteira/esteira.png)
+[Central de produção e prévias separadas](central/README.md) · [Vitrine pública](https://talesjacob-gif.github.io/projetos/)
+
+O Muse cuida da direção criativa, o Codex desenvolve e o Claude revisa e mantém o repositório. Tales escolhe o executor em cada pedido. Quem produz precisa de revisão independente. Para pedir só um parecer de leitura ao Claude, inicie o comentário na issue com `@claude review`. O caminho automatizado de produção pelo Claude descrito abaixo continua disponível quando Tales o escolher.
+
+**Fluxo de produção** · Aprovar ficha → abrir pedido → testar protótipo se o jogo for grande → autorizar artes → escolher referência → autorizar produção → revisar e testar → publicar com o aceite de Tales.
 
 Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes (que representam a categoria do respectivo jogo) contida dentro da pasta jogos deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
 
@@ -40,9 +44,9 @@ Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-Antes de programar, o Tales escolhe a arte. **Em jogo Curto, abrir o pedido já gera as três imagens sozinho.** Em jogo Grande, elas chegam quando ele aprova o protótipo. Para pedir outras, comentar `/arte` na issue gera três imagens de como o jogo pode parecer, em pé ou deitadas conforme a ficha disser "celular em pé" ou "celular deitado". O Tales toca na caixinha da imagem que quer, e ela fica guardada para o jogo. Escolher não começa a produção: ela só começa quando o Tales mandar. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI. Escolher uma não gasta nada. Como abrir o pedido já gasta, só abra depois que o Tales aprovar a ficha, e não comente `/arte` sem ele pedir.
+Antes de programar, o Tales escolhe a arte. **Abrir um pedido não gera imagens.** Em jogo Grande, o botão de aprovar e gerar imagens continua sendo uma autorização paga. Para pedir as primeiras artes de um jogo curto ou novas alternativas, comentar `/arte` na issue gera três imagens de como o jogo pode parecer, em pé ou deitadas conforme a ficha disser "celular em pé" ou "celular deitado". O Tales toca na caixinha da imagem que quer, e ela fica guardada para o jogo. Escolher não começa a produção: ela só começa quando o Tales mandar. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI. Escolher uma não gasta nada. Só abra o pedido depois que o Tales aprovar a ficha e não comente `/arte` sem ele pedir.
 
-Como a produção acontece:
+Como funciona o caminho de produção pelo Claude:
 
 1. Alguém da equipe marca `@claude` na issue, no pedido ou em um comentário. Marcar vale para o Tales, os colaboradores e as IAs que postam pela conta dele. Só marque quando o Tales pedir para começar.
 2. O Claude faz o jogo numa cópia separada.
@@ -60,7 +64,7 @@ Como a produção acontece:
 
 Jogo curto não tem protótipo. A rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
 
-O Codex só revisa pull requests. Em issue, `@codex` não começa nada.
+A menção ao Codex no fluxo automatizado serve para revisar pull requests. Para desenvolvimento, envie o pedido ao Codex pelo aplicativo. Em issue, `@codex` não começa nada.
 
 Antes de pedir e de produzir, ler o [biblioteca/README.md](biblioteca/README.md) e ler e seguir os arquivos que ele indica para o jogo.
 

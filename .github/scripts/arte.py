@@ -244,7 +244,7 @@ def escolher(issue, principal, qual, commit=None):
     gh("PUT", endereco, corpo)
     # Escolher só guarda a imagem. A produção começa quando o Tales mandar.
     return (f"✅ **Imagem {qual} escolhida e guardada.** Nada começou a ser produzido.\n\n"
-            "Quando quiser o jogo, comente aqui `@claude faça o jogo completo com a imagem escolhida`.\n\n"
+            "Para iniciar, envie o pedido e a referência à IA que você escolheu para produzir.\n\n"
             f"Para quem for produzir: a imagem está em `{caminho}`, no ramo `{ramo}`.")
 
 
@@ -333,12 +333,6 @@ def propor(issue, qual, pedido):
     return "\n".join(linhas)
 
 
-def pedido_curto(issue):
-    """Jogo Grande só ganha arte depois que o Tales aprova o protótipo."""
-    achado = re.search(r"^#+\s*Tamanho do jogo\s*\n+\s*(.+?)\s*$", (issue["body"] or "").replace("\r", ""), re.M)
-    return bool(achado) and achado[1] == "Curto"
-
-
 def main():
     with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as arquivo:
         evento = json.load(arquivo)
@@ -351,8 +345,6 @@ def main():
             return
         if "comment" in evento:
             qual, pedido = ler_comando(evento["comment"]["body"])
-        elif pedido_curto(issue):
-            qual, pedido = None, ""
         else:
             return
         if qual and not pedido:

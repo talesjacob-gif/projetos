@@ -62,6 +62,11 @@ jobs:
           achados=0
           [ -z "$REVISAO" ] || achados=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews/$REVISAO/comments?per_page=100" --jq '.[].id' | wc -l)
           if [ "$achados" -eq 0 ]; then
+            if [ "$(jq -r '.base.repo.private' pr.json)" != false ]; then
+              gh api "repos/$REPO/issues/$issue/comments" --jq .html_url \
+                -f body="$marca"$'\n'"@$DONO O Codex não apontou problemas graves. Confira a exportação antes de autorizar uma prévia pública em Actions."
+              exit 0
+            fi
             sha=$(jq -r .head.sha pr.json)
             # Só há o que testar se a pasta que mudou tiver um jogo que abre no navegador.
             link=

@@ -1,0 +1,72 @@
+name: Prévia Web separada
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: SHA completo do commit com a exportação Godot conferida
+        required: true
+      pasta:
+        description: Pasta do jogo (jogos/Categoria/Nome)
+        required: true
+      publicar:
+        type: boolean
+        description: Autorizo expor o jogo exportado na internet em estudio-play
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: previa-web-separada
+  cancel-in-progress: false
+
+jobs:
+  previa:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSAO: ${{ inputs.versao }}
+      PASTA: ${{ inputs.pasta }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          path: fonte
+      - name: Validar a exportação sem executar o código do jogo
+        working-directory: fonte
+        run: |
+          set -euo pipefail
+          python3 central/publicar.py "$VERSAO" "$PASTA" "$RUNNER_TEMP/conferencia"
+          du -ah "$RUNNER_TEMP/conferencia" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v4
+        if: inputs.publicar
+        with:
+          repository: talesjacob-gif/estudio-play
+          ref: main
+          path: web
+          token: ${{ secrets.ESTUDIO_PLAY_TOKEN }}
+      - name: Enviar apenas a prévia aprovada para o repositório público
+        if: inputs.publicar
+        run: |
+          set -euo pipefail
+          rota=$(cd fonte && python3 central/publicar.py "$VERSAO" "$PASTA" ../web)
+          cd web
+          git config user.name "Estúdio Tales"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- .nojekyll "$rota"
+          if ! git diff --cached --quiet; then
+            git commit -m "Publicar prévia Web"
+            git push origin HEAD:main
+          fi
+          cd ../fonte
+          for tentativa in {1..24}; do
+            if python3 central/publicar.py "$VERSAO" "$PASTA" "$RUNNER_TEMP/conferencia" --conferir; then
+              echo "[Jogar prévia conferida](https://talesjacob-gif.github.io/estudio-play/$rota/)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Cópia enviada, sem confirmação dos arquivos no Pages. Verifique a implantação."
+          exit 1
