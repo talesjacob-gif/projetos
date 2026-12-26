@@ -1,0 +1,16 @@
+{
+  "name":"pinguim-rig",
+  "private":true,
+  "scripts":{
+    "modelo":"node gerar.mjs",
+    "web":"esbuild biblioteca.js --bundle --minify --format=esm --target=safari16 --outfile=../three.bundle.js",
+    "build":"npm run modelo && npm run web"
+  },
+  "devDependencies":{
+    "three":"0.180.0",
+    "@gltf-transform/core":"4.2.1",
+    "esbuild":"0.25.11",
+    "gltf-validator":"2.0.0-dev.3.10",
+    "sharp":"0.34.5"
+  }
+}

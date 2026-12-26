@@ -1,6 +1,6 @@
 # Estúdio de Personagens
 
-[Pedido #109](https://github.com/talesjacob-gif/projetos/issues/109) · [Editor](index.html) · [Exemplos Godot](exemplos/index.html) · [Integração](integracao/README.md)
+[Pedido #109](https://github.com/talesjacob-gif/projetos/issues/109) · [Editor](index.html) · [Exemplos Godot](exemplos/index.html) · [Integração](integracao/README.md) · [Pinguim em 3D](comparar/README.md)
 
 Ferramenta 2D para navegador com WebGL 2. Todo o trabalho de edição acontece no aparelho. O editor e cada exemplo podem rodar sem as pastas dos jogos.
 
