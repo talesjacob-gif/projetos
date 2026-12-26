@@ -824,17 +824,18 @@ document.addEventListener('paste', (e) => {
 })
 // Só consulta o repositório quando o usuário abre a busca. Cancelar interrompe
 // também um download em andamento, para não alterar outro projeto depois.
-async function buscarNoGitHub(soImagem) {
+async function buscarNoGitHub(soImagem, pr = '') {
   dialogo(
-    'Buscar no GitHub',
+    pr ? 'Revisar PR #' + pr : 'Buscar no GitHub',
     '<input type="search" id="buscar" placeholder="Nome do jogo ou arquivo" aria-label="Filtrar arquivos">' +
-      '<small id="situacaoBusca" role="status">Consultando projetos · main…</small>' +
+      '<small id="situacaoBusca" role="status">Consultando o GitHub…</small>' +
       '<div id="arquivosGitHub"></div>' +
       '<small>Abrir cria uma cópia. Salvar baixa o projeto neste aparelho.</small>',
   )
   const busca = $('buscar'),
     lista = $('arquivosGitHub'),
     status = $('situacaoBusca')
+  let versao
   const controle = new AbortController()
   const sinal = controle.signal
   $('janela').addEventListener('close', () => controle.abort(), { once: true })
@@ -857,7 +858,7 @@ async function buscarNoGitHub(soImagem) {
     try {
       const arquivo = await lerArquivo(item, sinal)
       if (!ativo()) return
-      if (item.projeto) abrirArquivo(arquivo)
+      if (item.projeto) abrirArquivo(arquivo, versao)
       else await importar(arquivo)
     } catch (e) {
       erro(e)
@@ -866,14 +867,18 @@ async function buscarNoGitHub(soImagem) {
     }
   }
   try {
-    const itens = (await listarArquivos(sinal)).filter((v) => !soImagem || !v.projeto)
+    const dados = await listarArquivos(sinal, pr)
+    versao = dados.versao
+    const itens = dados.itens.filter((v) => !soImagem || !v.projeto)
     if (!ativo()) return
     busca.oninput = () => {
       const termos = texto(busca.value).trim().split(/\s+/)
       const encontrados = itens.filter((v) => termos.every((t) => texto(v.caminho).includes(t)))
       status.textContent = encontrados.length
-        ? encontrados.length + ' em projetos · main'
-        : 'Nenhum arquivo encontrado.'
+        ? versao + ' · ' + encontrados.length + (encontrados.length === 1 ? ' arquivo' : ' arquivos')
+        : pr && !itens.length
+          ? 'O PR não contém projetos editáveis do Estúdio.'
+          : 'Nenhum arquivo encontrado.'
       lista.replaceChildren()
       for (const item of encontrados) {
         const bot = document.createElement('button')
@@ -1003,10 +1008,30 @@ clicar('exportar', () => {
     fechar()
   })
 })
-async function trocar(fabrica) {
+let origemProjeto = ''
+const pedidoRevisao = new URLSearchParams(location.search).get('pr')
+function pedirRevisao() {
+  dialogo(
+    'Revisar PR',
+    '<p>Digite o número do pedido de alteração no GitHub para experimentar os personagens dessa versão.</p>' +
+      '<input id="numeroPR" aria-label="Número do PR" inputmode="numeric" maxlength="9" placeholder="Número do PR">' +
+      botao('verPR', 'FolderOpen', 'Ver personagens', 'primario'),
+  )
+  const campo = $('numeroPR')
+  campo.value = origemProjeto.match(/#(\d+)/)?.[1] || pedidoRevisao || ''
+  campo.oninput = () => ($('verPR').disabled = !/^[1-9]\d{0,8}$/.test(campo.value.trim()))
+  campo.oninput()
+  campo.onkeydown = (e) => {
+    if (e.key === 'Enter') $('verPR').click()
+  }
+  clicar('verPR', () => buscarNoGitHub(false, campo.value.trim()))
+}
+async function trocar(fabrica, origem = '') {
   if (sujo && !confirm('Abrir outro projeto e descartar as alterações ainda não salvas?')) return
   try {
     await abrir(await fabrica())
+    origemProjeto = origem
+    if (origem) aviso('Projeto aberto · ' + origem)
     rascunho.apagar()
     referencia(false)
     fechar()
@@ -1017,9 +1042,11 @@ async function trocar(fabrica) {
 clicar('projeto', () => {
   dialogo(
     'Projeto',
-    botao('novo', 'FilePlus', 'Novo projeto') +
+    (origemProjeto ? '<small>Origem · ' + esc(origemProjeto) + '</small>' : '') +
+      botao('novo', 'FilePlus', 'Novo projeto') +
       seletor('ler', 'leitor', 'FolderOpen', 'Abrir projeto salvo', '.json,application/json') +
       botao('buscarProjeto', 'FolderOpen', 'Buscar no GitHub') +
+      botao('revisarPR', 'Box', 'Revisar PR') +
       botao('batizar', 'Pencil', 'Renomear projeto') +
       seletor(
         'transferir',
@@ -1034,6 +1061,7 @@ clicar('projeto', () => {
       botao('manual', 'CircleHelp', 'Guia rápido'),
   )
   clicar('buscarProjeto', () => buscarNoGitHub(false))
+  clicar('revisarPR', pedirRevisao)
   clicar('batizar', () => nomear(p))
   $('movimentoExterno').onchange = (e) => receberArquivo(e.target, trazer)
   clicar('novo', () => trocar(() => projeto()))
@@ -1041,14 +1069,14 @@ clicar('projeto', () => {
   for (const tipo of ['pasqualin', 'pipa']) clicar(tipo, () => trocar(() => exemplo(tipo)))
   $('leitor').onchange = (e) => receberArquivo(e.target, abrirArquivo)
 })
-function abrirArquivo(arq) {
+function abrirArquivo(arq, origem = '') {
   fechar()
   trocar(async () => {
     if (arq.size > 100e6) throw Error('Use um projeto com menos de 100 MB.')
     const dados = validar(JSON.parse(await arq.text()))
     dados.referencia ||= Object.values(dados.imagens)[0] || ''
     return dados
-  })
+  }, origem)
 }
 async function trazer(arquivo) {
   fechar()
@@ -1227,6 +1255,8 @@ try {
     })
   }
   main.inert = false
+  // Um link de revisão nunca dispensa a escolha sobre um rascunho local.
+  if (!salvo && /^[1-9]\d{0,8}$/.test(pedidoRevisao)) buscarNoGitHub(false, pedidoRevisao)
   window.addEventListener('resize', trilhas)
   requestAnimationFrame(quadro)
 } catch (e) {

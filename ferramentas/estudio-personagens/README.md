@@ -19,6 +19,12 @@ Antes de trocar de endereço, navegador ou abrir pelo ícone pela primeira vez, 
 - A busca consulta a versão `main` pública de `talesjacob-gif/projetos` nas pastas `jogos/`, `personagens/` e `ferramentas/estudio-personagens/`. Alterações em um pull request ainda aberto aparecem na prévia correspondente, antes de entrarem em `main`.
 - A busca é opcional e só faz leitura. **Salvar** baixa uma cópia local. Para compartilhar uma nova versão no repositório, inclua o arquivo salvo em um pull request. O repositório é público. Mantenha imagens privadas no aparelho.
 
+## Revisar uma alteração antes de aprovar
+
+No menu do nome do personagem, escolha **Revisar PR**, informe o número do pull request de `talesjacob-gif/projetos` e toque em **Ver personagens**. Escolha um arquivo `.projeto.json`. O Estúdio mostra a versão de origem no menu do nome. Abra o PR de novo para carregar uma correção mais recente. Um link com `?pr=111` também abre a lista, se não houver um rascunho local à espera de decisão.
+
+A revisão mostra os personagens da versão do PR, inclusive os que não mudaram. O editor só lê dados de projetos do próprio repositório. Para testar mudanças na interface ou no motor do editor, use a prévia daquela versão do aplicativo. A aprovação e a publicação continuam no GitHub.
+
 ## Comece com Pasqualin
 
 1. Arraste o dedo para guiar o olhar. Toque no palco ou em **Testar** para ver a cauda reagir. A reação se soma à respiração. No celular, alterne entre **Camadas**, **Ajustes** e **Tempo**.

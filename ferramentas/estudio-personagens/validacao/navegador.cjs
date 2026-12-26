@@ -201,6 +201,25 @@ async function testar(browser) {
   await pagina.waitForFunction(() => document.querySelector('#nome').textContent === 'Pipa')
   const pipa = JSON.parse(await fs.readFile(await baixar('#salvar')))
   assert.deepEqual(pipa, JSON.parse(await fs.readFile(arq('personagens/pipa.projeto.json'))))
+  // A revisão só oferece projetos na versão indicada pelo PR do próprio repositório.
+  const api = 'https://api.github.com/repos/' + repo
+  await pagina.route(api + '/pulls/111', (route) =>
+    route.fulfill({ json: { head: { sha, repo: { full_name: repo } } } }),
+  )
+  await pagina.route(api + '/git/trees/' + sha + '?recursive=1', (route) =>
+    route.fulfill({ json: { sha, tree: caminhos.map((path) => ({ type: 'blob', path, size: 500 })) } }),
+  )
+  await clicar('#projeto')
+  await clicar('#revisarPR')
+  await pagina.fill('#numeroPR', '111')
+  await clicar('#verPR')
+  await clicar('#arquivosGitHub button')
+  await pagina.getByText('Projeto aberto · PR #111 · aaaaaaa', { exact: true }).waitFor()
+  await pagina.goto(base + '?pr=111')
+  await pagina.waitForSelector('#arquivosGitHub button')
+  assert.equal(await pagina.locator('#arquivosGitHub button').count(), 1)
+  assert.match(await pagina.locator('#situacaoBusca').innerText(), /PR #111/)
+  await clicar('#fechar')
   for (const cena of ['Jardim', 'Luar']) {
     const pronto = pagina.waitForEvent('console', {
       predicate: (m) => m.text().includes('Personagem carregado Pasqualin'),
