@@ -1,0 +1,54 @@
+name: Atualizar a vitrine
+
+# Quando um jogo entra, muda ou sai da versão principal, refaz jogos.json, a lista que a
+# vitrine mostra. Assim a vitrine não depende da consulta ao GitHub, que tem limite por hora.
+on:
+  push:
+    branches: [main]
+    paths: ["jogos/**", ".github/scripts/*vitrine.py", ".github/workflows/vitrine.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: vitrine
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Sempre a versão principal mais nova, sem baixar o motor e o pacote dos jogos.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /jogos.json
+            /.github/scripts/
+            /jogos/
+            !/jogos/*/*/godot/
+            !*.wasm
+            !*.pck
+      - name: Testar as regras da lista
+        run: python3 -m unittest discover -s .github/scripts
+      - name: Refazer a lista e publicar se mudou
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/vitrine.py
+          git add -- jogos.json
+          if git diff --cached --quiet; then echo "Nada mudou."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Atualizar a lista da vitrine"
+          # Outro merge pode ter entrado enquanto a lista era feita.
+          git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; }
+          # Commit de automação pode não disparar a publicação do site.
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent

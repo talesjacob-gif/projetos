@@ -1,8 +1,7 @@
 # Vitrine do Estúdio
 
 A vitrine é a página da raiz deste repositório (`index.html`), aberta pelo ícone
-na Tela de Início do iPhone. Ela lista os jogos buscando as pastas dentro de
-`jogos/<categoria>/`.
+na Tela de Início do iPhone. Ela lista os jogos que estão em `jogos.json`.
 
 ## Como um jogo novo entra na vitrine
 
@@ -22,8 +21,12 @@ Não precisa editar a vitrine. Na pasta do jogo, coloque dois arquivos:
 2. `capa.svg` — a imagem de capa do jogo (quadrada). O campo `capa` da ficha é
    o nome do arquivo dentro da própria pasta do jogo.
 
-Ao abrir, a vitrine lê a ficha de cada pasta e mostra nome, tag, frase e capa
-de lá. Para mudar nome ou capa de um jogo, edite a ficha/capa na pasta dele.
+A cada merge que muda `jogos/`, a automação
+[Atualizar a vitrine](.github/workflows/vitrine.yml) lê a ficha de cada pasta que
+tem `index.html` e refaz `jogos.json`. O jogo aparece alguns minutos depois. Para
+mudar nome ou capa de um jogo, edite a ficha/capa na pasta dele. **Não edite
+`jogos.json` à mão**, nem o inclua no pull request de um jogo.
 
-Se um jogo não tiver ficha, ou a leitura falhar, a vitrine usa a lista de
-reserva embutida no `index.html` (nome da pasta e logo do Estúdio), sem quebrar.
+Se um jogo não tiver ficha, ou ela tiver erro, ele aparece com o nome da pasta e a
+logo do Estúdio. Se `jogos.json` não abrir, a vitrine usa a lista de reserva
+embutida no `index.html`, sem quebrar.

@@ -1,0 +1,106 @@
+[
+  {
+    "categoria": "Acao",
+    "pasta": "Dedo-de-Mago",
+    "nome": "Dedo-de-Mago",
+    "tag": "Ação • Magia",
+    "frase": "Conjure cinco magias, enfrente o Grimório e suba a Torre sem Fim.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Acao",
+    "pasta": "Fagulha",
+    "nome": "Fagulha",
+    "tag": "Aventura • Ação",
+    "frase": "Uma faísca, uma grande jornada.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Aventura-e-RPG",
+    "pasta": "Balcao-Nove",
+    "nome": "Balcão Nove",
+    "tag": "Aventura • Mistério",
+    "frase": "Achados e perdidos às três da manhã.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Aventura-e-RPG",
+    "pasta": "O-Faroleiro-de-Vela-Alta",
+    "nome": "O Faroleiro de Vela Alta",
+    "tag": "Aventura • Narrativa",
+    "frase": "Histórias à luz do farol.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Casual-e-Simulacao",
+    "pasta": "Teste-de-movimentacao-2",
+    "nome": "Pasqualin",
+    "tag": "Casual • Bichinho virtual",
+    "frase": "Toque, incline e veja ele reagir.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Quebra-cabeca",
+    "pasta": "Molho-de-Chaves",
+    "nome": "Molho de Chaves",
+    "tag": "Quebra-cabeça • Anéis e chave",
+    "frase": "Gire os anéis e liberte a chave.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Testes",
+    "pasta": "Farol-de-Ecos",
+    "nome": "Farol de Ecos",
+    "tag": "Exploração • Mistério",
+    "frase": "Siga o eco até a luz.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Testes",
+    "pasta": "O-Faroleiro-Godot",
+    "nome": "O Faroleiro",
+    "tag": "Aventura • Godot",
+    "frase": "A primeira noite no farol.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Testes",
+    "pasta": "Pastor-de-Nuvens",
+    "nome": "Pastor de Nuvens",
+    "tag": "Casual • Tranquilo",
+    "frase": "Guie as ovelhinhas pelo céu.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Testes",
+    "pasta": "Pipa-no-vento",
+    "nome": "Pipa no Vento",
+    "tag": "Casual • Habilidade",
+    "frase": "Solte a pipa e voe alto.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Testes",
+    "pasta": "Pontes-de-Sombra",
+    "nome": "Pontes de Sombra",
+    "tag": "Estratégia • Mistério",
+    "frase": "Atravesse antes da sombra.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Testes",
+    "pasta": "Trilha-dos-vagalumes",
+    "nome": "Trilha dos Vagalumes",
+    "tag": "Exploração • Tranquilo",
+    "frase": "Siga as luzes pela floresta.",
+    "capa": "capa.svg"
+  },
+  {
+    "categoria": "Testes",
+    "pasta": "damas",
+    "nome": "Damas",
+    "tag": "Tabuleiro • Estratégia",
+    "frase": "O clássico para jogar com amigos.",
+    "capa": "capa.svg"
+  }
+]
