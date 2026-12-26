@@ -6,6 +6,7 @@ var jogo: Partida
 
 
 func _initialize() -> void:
+	Progresso.arquivo = ""
 	_rodar.call_deferred()
 
 
@@ -116,7 +117,7 @@ func _regressoes() -> void:
 			if carta not in vistas:
 				vistas.append(carta)
 	assert(vistas.size() == 6)
-	jogo.acertos.fill(3)
+	jogo.progresso.acertos.fill(3)
 	var cristal := jogo.alvos[0]
 	cristal.dica = false
 	var sombra := jogo._criar(1, 0, false, false)
@@ -135,9 +136,103 @@ func _regressoes() -> void:
 	jogo.carga = true
 	_conjurar(0)
 	_lancar(jogo._criar(0, 2, false, false))
-	assert(jogo.tela == Partida.Tela.VITORIA)
+	assert(jogo.tela == Partida.Tela.QUEBRA)
+	var pontos := jogo.pontos
+	_tocar(jogo.area_botao(0).get_center())
+	_avancar(0.5)
+	assert(jogo.tela == Partida.Tela.QUEBRA and jogo.quebra > 0.5)
+	assert(jogo.pontos == pontos and jogo.voos.is_empty() and jogo.alvos.is_empty())
+	_avancar(0.5)
+	assert(jogo.tela == Partida.Tela.VITORIA and jogo.explosoes.is_empty())
 	_avancar(60)
 	assert(jogo.alvos.is_empty())
+
+
+func _controles() -> void:
+	_toque(Vector2(35, 385), true, 1)
+	_toque(jogo.centro + Vector2(294, 50), true, 2)
+	assert(jogo.dedo == -1)
+	_conjurar(0)
+	_toque(jogo.centro + Vector2(200, 0), true, 3)
+	assert(jogo.dedo == -1)
+	_lancar(jogo.alvos[0])
+	assert(jogo.pontos == 150)
+	_toque(Vector2(35, 385), false, 1)
+	_tocar(Partida.BOTAO_PAUSA.get_center())
+	_toque(Vector2(0, 0), true, 1)
+	_tocar(jogo.area_botao(0).get_center())
+	assert(jogo.tela == Partida.Tela.JOGO)
+	_avancar(1)
+	var alvo := jogo.alvos[0]
+	alvo.progresso = 0.98
+	alvo.atualizar(0, jogo.altura, false)
+	jogo.poderes[4] = 3
+	_conjurar(0)
+	_toque(jogo.centro, true)
+	_arrastar(alvo.position)
+	assert(jogo.travado == alvo)
+	_arrastar(Vector2(alvo.position.x, jogo.altura - 575))
+	assert(not jogo.travado)
+	_toque(jogo.toque, false)
+	assert(jogo.magia == 0 and jogo.voos.is_empty())
+	_toque(jogo.centro, true)
+	_arrastar(Vector2(alvo.position.x, jogo.altura - 593))
+	assert(jogo.travado == alvo)
+	_toque(jogo.toque, false)
+	assert(jogo.magia == -1 and jogo.voos.size() == 1)
+	_avancar(0.25)
+	assert(jogo.pontos == 300 and jogo.vidas == 3)
+
+
+func _percursos_curtos() -> void:
+	var alvo := jogo._criar(0, 0, false, false)
+	for altura: float in [1280.0, 1325.0, 1558.0, 1670.0]:
+		for chefe: bool in [false, true]:
+			alvo.progresso = 0
+			alvo.atualizar(0, altura, chefe)
+			var inicio := alvo.position.y
+			if chefe:
+				assert(inicio > Alvo.altura_coroa(altura) + 100)
+			alvo.atualizar(alvo.duracao, altura, chefe)
+			assert(alvo.position.y - inicio >= (155 if chefe else 220))
+			assert(alvo.position.y + alvo.raio < altura - 640)
+	alvo.progresso = 0
+	jogo.poderes[Partida.AMPULHETA] = 3
+	_avancar(1)
+	assert(is_equal_approx(alvo.progresso * alvo.duracao, 0.7))
+
+
+func _persistencia() -> void:
+	Progresso.arquivo = "user://teste_fase_1_%d.cfg" % Time.get_ticks_usec()
+	_nova()
+	assert(jogo.alvos[0].estreia)
+	for i in 3:
+		_conjurar(0)
+		_lancar(jogo.alvos[0])
+		_avancar(2)
+	assert(jogo.alvos[0].estreia and jogo.alvos[0].tipo == 1)
+	_conjurar(1)
+	_lancar(jogo.alvos[0])
+	_avancar(1)
+	_tocar(jogo.area_botao(0).get_center())
+	jogo._finalizar(Partida.Tela.DERROTA)
+	var recorde := jogo.pontos
+	_nova()
+	assert(jogo.progresso.recorde == recorde and jogo.pontos == 0)
+	assert(jogo.progresso.acertos == [3, 1, 0] and jogo.aprendidas == 2)
+	assert(not jogo.alvos[0].estreia and not jogo.alvos[0].dica)
+	assert(jogo.poderes.max() == 0 and jogo.vidas == 3)
+	_avancar(30)
+	assert(jogo.alvos[0].progresso == 0)
+	_conjurar(1)
+	_tocar(jogo.centro)
+	_avancar(1)
+	assert(jogo.alvos[0].progresso > 0)
+	jogo._finalizar(Partida.Tela.DERROTA)
+	_nova()
+	assert(jogo.progresso.recorde == recorde)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Progresso.arquivo))
+	Progresso.arquivo = ""
 
 
 func _rodar() -> void:
@@ -215,6 +310,12 @@ func _rodar() -> void:
 	_regressoes()
 	print("OK: cartas variadas, dica por magia, última joia por ataque em grupo")
 	_nova()
+	_controles()
+	_nova()
+	_percursos_curtos()
+	_persistencia()
+	print("OK: borda, dedo parado, percursos, Ampulheta, quebra da coroa e progresso local")
+	_nova()
 	_percurso()
 	print("OK: fase vencida, %d pontos, %.1f s ativos, nível %d" % [jogo.pontos, jogo.tempo, jogo.nivel])
 	quit()
@@ -244,5 +345,5 @@ func _percurso() -> void:
 		if jogo.carga:
 			viu_carga = true
 	assert(jogo.tela == Partida.Tela.VITORIA)
-	assert(jogo.nivel in [12, 13] and jogo.vidas == 3)
+	assert(jogo.nivel == 12 and jogo.vidas == 3)
 	assert(coroas >= 6 and viu_carga and viu_cristal and jogo.multiplicador() == 5)

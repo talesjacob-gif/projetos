@@ -25,15 +25,15 @@ func _draw() -> void:
 			var x := i * 63.0
 			var y := -155.0 + i * 46
 			draw_rect(Rect2(x, y, 52, 16 - y), Color("35245e"))
-			forma([Vector2(x-6, y), Vector2(x+26, y-67), Vector2(x+58, y)], Color("35245e"))
+			forma([Vector2(maxf(0, x-6), y), Vector2(x+26, y-67), Vector2(x+58, y)], Color("35245e"))
 			draw_rect(Rect2(x+20, y+18, 9, 21), Color("ffb978"))
 		forma([Vector2(0, -60), Vector2(275, 0), Vector2(0, 140)], Color("211541"))
 	draw_set_transform(Vector2(360, horizonte))
-	forma([Vector2(-64, 0), Vector2(64, 0), Vector2(415, 240), Vector2(-415, 240)], Color("483269"))
-	for y: int in [8, 22, 47, 85, 143, 220]:
+	forma([Vector2(-64, 0), Vector2(64, 0), Vector2(290, 155), Vector2(-290, 155)], Color("483269"))
+	for y: int in [8, 22, 47, 85, 143]:
 		var x := 64 + 1.46 * y
 		draw_line(Vector2(-x, y), Vector2(x, y), Color("2f2053"), 5)
 	for i in range(-2, 3):
-		draw_line(Vector2(32 * i, 0), Vector2(208 * i, 240), Color("35265d"), 4)
+		draw_line(Vector2(32 * i, 0), Vector2(145 * i, 155), Color("35265d"), 4)
 	draw_set_transform(Vector2.ZERO)
 	draw_rect(Rect2(0, horizonte + 155, 720, altura - horizonte - 155), TINTA)

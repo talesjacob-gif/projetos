@@ -1,9 +1,9 @@
 extends Desenho
 
-const TITULOS := ["Fogo", "Luz", "Raio", "Pólvora", "Lente do Mago", "Ímã"]
+const TITULOS := ["Fogo", "Luz", "Raio", "Pólvora", "Lente do Mago", "Ampulheta"]
 const LEGENDAS := [
 	"Explode em uma área maior.", "Atravessa alvos atrás.", "Salta para outros alvos.",
-	"Amplia a explosão de Fogo.", "Mais mira e tempo de crítico.", "Atrai mais essência."
+	"Amplia a explosão de Fogo.", "Mais mira e tempo de crítico.", "Alvos 10% mais lentos."
 ]
 @onready var jogo: Partida = get_parent()
 
@@ -17,7 +17,7 @@ func _draw() -> void:
 	_efeitos()
 	if jogo.ferido > jogo.tempo:
 		draw_rect(Rect2(0,0,720,jogo.altura), Color(ROSA, jogo.ferido - jogo.tempo), false, 32)
-	if jogo.tela != Partida.Tela.JOGO:
+	if jogo.tela not in [Partida.Tela.JOGO, Partida.Tela.QUEBRA]:
 		draw_rect(Rect2(0,0,720,jogo.altura), Color("100c29dc"))
 		if jogo.tela == Partida.Tela.CARTAS:
 			_cartas()
@@ -93,7 +93,13 @@ func _cartas() -> void:
 		caixa(area, Color("2c224b"), 30, cor, 4)
 		if carta >= 3:
 			anel(p + Vector2(80,82), 56, cor, 3)
-		simbolo(tipo, p + Vector2(80,82), 33, cor)
+		if carta == Partida.AMPULHETA:
+			var centro_icone := p + Vector2(80,82)
+			draw_polyline([centro_icone + Vector2(-27,-33), centro_icone + Vector2(27,-33),
+				centro_icone + Vector2(-27,33), centro_icone + Vector2(27,33),
+				centro_icone + Vector2(-27,-33)], cor, 7, true)
+		else:
+			simbolo(tipo, p + Vector2(80,82), 33, cor)
 		texto(TITULOS[carta] + "  +" + str(jogo.poderes[carta] + 1), p + Vector2(354,53), 40, cor)
 		texto(LEGENDAS[carta], p + Vector2(354,111), 26, BRANCO, false)
 
@@ -119,4 +125,4 @@ func _resultado() -> void:
 		caixa(area, TINTA, 32, MENTA)
 		texto("Som ligado" if Sons.ligado else "Som desligado", area.get_center(), 34, MENTA)
 	else:
-		texto("Caminho de Pedra", centro + Vector2(0,224), 32, OURO)
+		texto("Recorde da fase   %d" % jogo.progresso.recorde, centro + Vector2(0,224), 32, OURO)

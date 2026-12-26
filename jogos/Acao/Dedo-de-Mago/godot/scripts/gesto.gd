@@ -14,15 +14,21 @@ static func deslocamento(numero: int) -> Vector2:
 	return Vector2((numero - 1) % 3 - 1, floori((numero - 1) / 3.0) - 1)
 
 
+static func numero_em(posicao: Vector2) -> int:
+	var ponto := (posicao / PASSO).round()
+	if absf(ponto.x) > 1 or absf(ponto.y) > 1 or posicao.distance_squared_to(ponto * PASSO) > RAIO * RAIO:
+		return 0
+	return 5 + int(ponto.y) * 3 + int(ponto.x)
+
+
 # Em um único evento de arraste o dedo pode ter cruzado vários pontos.
 func ligar(de: Vector2, ate: Vector2) -> void:
 	var passos := maxi(1, ceili(de.distance_to(ate) / 12.0))
 	for i in range(1, passos + 1):
 		var posicao := de.lerp(ate, float(i) / passos)
-		for numero in range(1, 10):
-			if numero not in pontos and posicao.distance_squared_to(deslocamento(numero) * PASSO) <= RAIO * RAIO:
-				pontos.append(numero)
-				break
+		var numero := numero_em(posicao)
+		if numero > 0 and numero not in pontos:
+			pontos.append(numero)
 
 
 static func _falta_um(curto: Array, longo: Array) -> bool:

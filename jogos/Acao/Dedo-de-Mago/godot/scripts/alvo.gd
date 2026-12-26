@@ -19,21 +19,29 @@ var impacto := 0.0
 var raio := 60.0
 
 
-func atualizar(delta: float, altura: float, chefe: bool) -> void:
+# Abaixo de 1.325 unidades, reservar espaço para os cristais sob a coroa.
+static func altura_coroa(altura: float) -> float:
+	return clampf(altura - 1000, 280, 325)
+
+
+func atualizar(delta: float, altura: float, chefe: bool, velocidade: float = 1.0) -> void:
 	idade += delta
 	impacto = maxf(0, impacto - delta)
 	if joia:
-		position = position.move_toward(Vector2(FAIXAS[faixa], 325), delta * 700)
+		position = position.move_toward(Vector2(FAIXAS[faixa], altura_coroa(altura)), delta * 700)
 	elif estreia:
 		position = Vector2(360, 390 + (altura - 1280) * 0.55 + sin(idade * 1.8) * 10)
 		raio = 86
 	else:
-		progresso += delta / duracao
+		progresso += velocidade * delta / duracao
 		var passo := progresso
 		if tipo == 2:
 			passo -= sin(progresso * TAU * 8) / (TAU * 8)
 		position.x = FAIXAS[faixa] + sin(idade * 1.8) * 16
-		position.y = lerpf(440 if chefe else 304, altura - 760, passo)
+		var fim := altura - (724 if chefe else 748)
+		var inicio := altura_coroa(altura) + 121 if chefe else 304.0
+		var percurso := maxf(155 if chefe else 220, fim - inicio)
+		position.y = inicio + percurso * clampf(passo, 0, 1)
 		raio = lerpf(42, 74, progresso) * (0.78 if chefe else 1.0)
 	queue_redraw()
 

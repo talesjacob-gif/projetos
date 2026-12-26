@@ -157,6 +157,8 @@ func _mao(p: Vector2) -> void:
 func _orientar() -> void:
 	var frase := ""
 	var cor := BRANCO
+	if jogo.tela == Partida.Tela.QUEBRA:
+		return
 	if jogo.tempo < jogo.piscar:
 		frase = "Tente o traço de novo"
 		cor = ROSA
@@ -171,7 +173,7 @@ func _orientar() -> void:
 	elif jogo.carga:
 		frase = "Próxima magia em grupo!"
 		cor = OURO
-	elif not jogo.alvos.is_empty() and jogo.alvos[0].estreia:
+	elif jogo.aguardando_toque or (not jogo.alvos.is_empty() and jogo.alvos[0].estreia):
 		frase = "Ligue os pontos"
 		if jogo.gesto.reconhecer(jogo.aprendidas) >= 0 and jogo.gesto.pontos.size() >= Gesto.TRACOS[jogo.alvos[0].tipo].size():
 			frase = "Solte para conjurar"
