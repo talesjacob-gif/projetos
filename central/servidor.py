@@ -86,7 +86,22 @@ class Central(BaseHTTPRequestHandler):
     def resposta(self, dados, tipo="application/json", status=200):
         if not isinstance(dados, bytes):
             dados = json.dumps(dados).encode()
+        faixa = None
+        if tipo == "video/mp4" and self.headers.get("Range"):
+            total = len(dados)
+            m = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers["Range"])
+            inicio = int(m[1]) if m else total
+            fim = min(int(m[2]), total - 1) if m and m[2] else total - 1
+            if inicio > fim:
+                status, dados, faixa = 416, b"", f"bytes */{total}"
+            else:
+                status, faixa = 206, f"bytes {inicio}-{fim}/{total}"
+                dados = dados[inicio:fim + 1]
         self.send_response(status)
+        if tipo == "video/mp4":
+            self.send_header("Accept-Ranges", "bytes")
+        if faixa:
+            self.send_header("Content-Range", faixa)
         self.send_header("Content-Type", tipo)
         self.send_header("Content-Length", str(len(dados)))
         self.send_header("Cache-Control", "private, no-store")
