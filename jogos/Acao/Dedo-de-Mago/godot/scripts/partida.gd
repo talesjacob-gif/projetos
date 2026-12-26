@@ -8,6 +8,7 @@ const TOTAL := 44
 const POR_NIVEL := 4.0
 const LIMITE_MAGIA := 5
 const LIMITE_AMULETO := 3
+const BONUS_IMA := 0.06
 const VIDAS := 3
 const INTERVALO_INICIAL := 4.1
 const INTERVALO_FINAL := 2.55
@@ -161,14 +162,14 @@ func _soltar(p: Vector2) -> void:
 			if movimento < 52:
 				_botao(p)
 		Acao.TRACO:
-			if not gesto.pontos.is_empty():
+			if gesto.pontos.size() > 1:
 				magia = gesto.reconhecer(aprendidas)
 				if magia >= 0:
 					preparada = tempo
 					sons.zumbir(magia)
 				else:
 					piscar = tempo + 0.32
-					_errar(_prioridade())
+					_errar(_tipo_tentado())
 		Acao.MIRA:
 			if movimento < 24 and tempo - instante < 0.32:
 				magia = -1
@@ -207,19 +208,18 @@ func _botao(p: Vector2) -> void:
 
 
 func _sortear_cartas() -> void:
-	cartas.clear()
+	var disponiveis: Array[int] = []
 	for i in aprendidas:
 		if poderes[i] < LIMITE_MAGIA:
-			cartas.append(i)
-	var amuletos := [3, 4, 5]
-	amuletos.shuffle()
-	for i: int in amuletos:
-		if cartas.size() == 3:
-			break
+			disponiveis.append(i)
+	for i in range(3, 6):
+		# Pólvora só amplia uma explosão que já existe.
 		if i == 3 and poderes[0] == 0:
 			continue
 		if poderes[i] < LIMITE_AMULETO:
-			cartas.append(i)
+			disponiveis.append(i)
+	disponiveis.shuffle()
+	cartas = disponiveis.slice(0, 3)
 
 
 func _continuar() -> void:
@@ -312,6 +312,9 @@ func _criar(tipo: int, faixa: int, estreia: bool, joia: bool) -> Alvo:
 	alvo.estreia = estreia
 	alvo.joia = joia
 	alvo.dica = not chefe and acertos[tipo] < 3
+	if not joia and erros[tipo] >= 2:
+		alvo.dica = true
+		erros[tipo] = 0
 	alvo.duracao = lerpf(TEMPO_INICIAL, TEMPO_FINAL, float(criados) / TOTAL)
 	if joia:
 		alvo.vida = VIDA_JOIA
@@ -431,7 +434,7 @@ func _avancar_voos() -> void:
 		var voo: Dictionary = voos.pop_front()
 		if not is_instance_valid(voo.alvo) or voo.alvo not in alvos:
 			_explodir(voo.fim, Desenho.TINTA)
-			_errar(_prioridade())
+			_errar(voo.tipo)
 		elif voo.alvo.tipo != voo.tipo:
 			var alvo: Alvo = voo.alvo
 			_explodir(alvo.position, Desenho.ROSA, true)
@@ -439,22 +442,44 @@ func _avancar_voos() -> void:
 				alvo.impacto = 0.25
 			else:
 				alvo.progresso += 0.19
-			_errar(alvo)
+			_errar(alvo.tipo)
 		else:
 			_acertar(voo.alvo, voo.critico, voo.todos)
 		if tela != Tela.JOGO:
 			break
 
 
-func _errar(alvo: Alvo) -> void:
+func _tipo_tentado() -> int:
+	# Com vários alvos, a ponta inicial distingue as três magias.
+	var unico := -1
+	for alvo in alvos:
+		var ordem: Array = Gesto.TRACOS[alvo.tipo]
+		if gesto.pontos[0] == ordem.front() or gesto.pontos[0] == ordem.back():
+			return alvo.tipo
+		if unico == -1:
+			unico = alvo.tipo
+		elif unico != alvo.tipo:
+			unico = -2
+	return maxi(unico, -1)
+
+
+func _errar(tipo: int) -> void:
 	sequencia = 0
 	carga = false
 	sons.tocar("erro")
-	if alvo:
-		erros[alvo.tipo] += 1
-		if erros[alvo.tipo] >= 2:
-			alvo.dica = not alvo.joia
-			erros[alvo.tipo] = 0
+	if tipo < 0:
+		return
+	erros[tipo] += 1
+	if erros[tipo] < 2:
+		return
+	# Se ainda não há alvo desse tipo, a próxima aparição recebe a dica.
+	var proximo: Alvo
+	for alvo in alvos:
+		if alvo.tipo == tipo and not alvo.joia and (not proximo or alvo.position.y > proximo.position.y):
+			proximo = alvo
+	if proximo:
+		proximo.dica = true
+		erros[tipo] = 0
 
 
 func multiplicador() -> int:
@@ -498,12 +523,13 @@ func _acertar(principal: Alvo, critico: bool, todos: bool) -> void:
 			explosoes.append({"tempo": tempo, "p": alvo.position, "cor": Gesto.CORES[tipo], "de": principal.position})
 		var valor := dano if alvo.tipo == tipo else dano * 0.5
 		_atingir(alvo, valor, critico, tipo)
-	if principal.joia:
+	if chefe:
 		var restantes := 0
 		for alvo in alvos:
 			if alvo.joia:
 				restantes += 1
-				alvo.faixa = (alvo.faixa + 1) % 3
+				if principal.joia:
+					alvo.faixa = (alvo.faixa + 1) % 3
 		if restantes == 0:
 			_finalizar(Tela.VITORIA)
 
@@ -517,7 +543,7 @@ func _atingir(alvo: Alvo, dano: float, critico: bool, tipo: int) -> void:
 		pontos += valor
 		mensagem = ("Crítico " if critico else "") + "+%d" % valor
 		if not chefe:
-			essencia += 1.0 + poderes[5] * 0.125
+			essencia += 1.0 + poderes[5] * BONUS_IMA
 		_retirar(alvo)
 	_explodir(alvo.position, Gesto.CORES[tipo], false, alvo.vida <= 0 and not chefe)
 	avisos.append({"p": alvo.position, "texto": mensagem, "tempo": tempo})

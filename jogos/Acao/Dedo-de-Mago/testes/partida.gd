@@ -96,12 +96,48 @@ func _grupo_e_cartas() -> void:
 	_toque(jogo.centro + Vector2(Gesto.PASSO, 0), false)
 	_avancar(0.1)
 	assert(jogo.tela == Partida.Tela.CARTAS and jogo.magia == 0)
-	_tocar(jogo.area_botao(0).get_center())
+	_tocar(jogo.area_botao(jogo.cartas.find(0)).get_center())
 	assert(jogo.magia == 0 and jogo.poderes[0] == 1)
 	_toque(jogo.centro, true)
 	_toque(Vector2(50,160), false)
 	_avancar(0.3)
 	assert(jogo.sequencia == 0 and jogo.magia == -1)
+
+
+func _regressoes() -> void:
+	jogo.aprendidas = 3
+	jogo.poderes[0] = 1
+	var vistas: Array[int] = []
+	for i in 80:
+		jogo._sortear_cartas()
+		assert(jogo.cartas.size() == 3)
+		for carta in jogo.cartas:
+			assert(jogo.cartas.count(carta) == 1)
+			if carta not in vistas:
+				vistas.append(carta)
+	assert(vistas.size() == 6)
+	jogo.acertos.fill(3)
+	var cristal := jogo.alvos[0]
+	cristal.dica = false
+	var sombra := jogo._criar(1, 0, false, false)
+	for i in 2:
+		_conjurar(1)
+		_toque(jogo.centro, true)
+		_toque(Vector2(680,160), false)
+		_avancar(0.3)
+	assert(sombra.dica and not cristal.dica)
+	jogo._retirar(sombra)
+	jogo._retirar(cristal)
+	jogo._chefe()
+	jogo._retirar(jogo.alvos[2])
+	jogo._retirar(jogo.alvos[1])
+	jogo.alvos[0].vida = 1
+	jogo.carga = true
+	_conjurar(0)
+	_lancar(jogo._criar(0, 2, false, false))
+	assert(jogo.tela == Partida.Tela.VITORIA)
+	_avancar(60)
+	assert(jogo.alvos.is_empty())
 
 
 func _rodar() -> void:
@@ -139,7 +175,12 @@ func _rodar() -> void:
 	_avancar(1.1)
 	_lancar(jogo.alvos[0])
 	assert(jogo.pontos == 250)
+	_conjurar(0)
 	_tocar(jogo.centro)
+	_tocar(jogo.centro)
+	assert(jogo.magia == -1 and jogo.sequencia == 2)
+	_toque(jogo.centro, true)
+	_toque(jogo.centro + Vector2(155,0), false)
 	assert(jogo.sequencia == 0 and jogo.piscar > jogo.tempo)
 	_toque(jogo.centro, true)
 	jogo._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
@@ -171,6 +212,9 @@ func _rodar() -> void:
 	_grupo_e_cartas()
 	print("OK: mira, bônus de grupo, cartas aguardam o gesto, lançamento vazio")
 	_nova()
+	_regressoes()
+	print("OK: cartas variadas, dica por magia, última joia por ataque em grupo")
+	_nova()
 	_percurso()
 	print("OK: fase vencida, %d pontos, %.1f s ativos, nível %d" % [jogo.pontos, jogo.tempo, jogo.nivel])
 	quit()
@@ -200,5 +244,5 @@ func _percurso() -> void:
 		if jogo.carga:
 			viu_carga = true
 	assert(jogo.tela == Partida.Tela.VITORIA)
-	assert(jogo.nivel == 12 and jogo.vidas == 3)
+	assert(jogo.nivel in [12, 13] and jogo.vidas == 3)
 	assert(coroas >= 6 and viu_carga and viu_cristal and jogo.multiplicador() == 5)
