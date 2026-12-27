@@ -54,6 +54,42 @@ def verificar(browser, url):
         pagina.mouse.up()
 
     foto("frente")
+    tocar("teste")
+    foto("configuracao")
+    tocar("medir")
+    # Tempos sintéticos para testar a interface, sem inferir uma marcha real.
+    pagina.set_input_files("#arquivo", BASE.parent / "validacao" / "pinguim-3d.mp4")
+    pagina.wait_for_selector("#marcar:enabled")
+    tocar("reproduzir")
+    pagina.wait_for_function("!document.querySelector('video').paused")
+    assert pagina.locator("#marcar").is_disabled()
+    tocar("reproduzir")
+    tocar("mais")
+    tocar("menos")
+    for instante in [0, 0.6, 1, 1.6, 2, 2.6, 3]:
+        pagina.locator("#posicao").evaluate(
+            "(el, t) => { el.value = t; el.dispatchEvent(new Event('input')) }",
+            instante,
+        )
+        pagina.wait_for_selector("#marcar:enabled")
+        tocar("marcar")
+        assert pagina.locator("#marcar").is_disabled()
+    assert "60,0% a 60,0%" in pagina.locator("#ciclos").inner_text()
+    foto("medicao")
+    tocar("desfazer")
+    assert "Simulação" not in pagina.locator("#ciclos").inner_text()
+    tocar("voltar")
+    assert not pagina.locator("video").get_attribute("src")
+    tocar("iniciar")
+    pagina.wait_for_selector("#progresso")
+    tocar("pararTeste")
+    assert pagina.locator("#aviso").is_visible()
+    tocar("iniciar")
+    pagina.set_viewport_size({"width": 844, "height": 390})
+    pagina.wait_for_selector("#aviso")
+    assert "tamanho" in pagina.locator("#aviso").inner_text()
+    pagina.set_viewport_size({"width": 390, "height": 844})
+    tocar("fechar")
     pagina.touchscreen.tap(194, 267)
     arrastar()
     tocar("logo")
@@ -82,6 +118,13 @@ def verificar(browser, url):
     pagina.wait_for_selector("#pulo[aria-pressed=true]")
     pagina.set_viewport_size({"width": 320, "height": 568})
     foto("compacto")
+    assert pagina.locator("#teste").bounding_box()["width"] >= 44
+    tocar("teste")
+    foto("compacto-painel")
+    assert pagina.locator("#laboratorio").evaluate(
+        "el => el.scrollWidth <= el.clientWidth"
+    )
+    tocar("fechar")
     assert pagina.evaluate("document.documentElement.scrollWidth <= innerWidth")
     print("WebGL e controles OK. Capturas em", DESTINO)
 

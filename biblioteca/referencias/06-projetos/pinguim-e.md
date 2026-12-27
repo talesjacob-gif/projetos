@@ -46,10 +46,12 @@ Na raiz do repositório, com Node.js 22 ou mais recente, execute os comandos aba
 ```sh
 cd ferramentas/estudio-personagens/pinguim-e
 node medir.mjs
-node validar.mjs
+npm test
 ```
 
-No [teste isolado no Safari](../../../ferramentas/estudio-personagens/pinguim-e/README.md#abrir-e-comparar), toque na logo para ver a taxa de quadros. Use 1× e repita em cada orientação. O roteiro abaixo dura 30 segundos por passagem.
+## Teste no iPhone
+
+No [ensaio guiado](../../../ferramentas/estudio-personagens/pinguim-e/README.md#teste-de-30-segundos), compare **Completa** e **Leve** sem mudar a orientação. Repita invertendo a ordem para observar possíveis efeitos de aquecimento. Confira se a silhueta e a dobra dos ombros continuam legíveis no tamanho de jogo. Para testar o toque físico, repita o roteiro em modo livre a 1×. Em uma nova orientação, recomece a comparação.
 
 | Tempo | Ação | Observar |
 | --- | --- | --- |
@@ -57,9 +59,14 @@ No [teste isolado no Safari](../../../ferramentas/estudio-personagens/pinguim-e/
 | 10–20 s | Abrir as nadadeiras de frente e repetir de costas | Frestas, sombras e penugem na dobra |
 | 20–30 s | Mover o dedo de um lado para outro, soltar e repetir andando | Ordem do olhar, fluidez e intenção percebida |
 
-| Aparelho e iOS | Safari e orientação | FPS observados | Problema e instante | Decisão |
+| Aparelho, iOS e orientação | Penugem | FPS e P95 | Intervalos acima de 50 ms | Problema e instante |
 | --- | --- | --- | --- | --- |
-| Teste físico pendente | — | — | — | — |
+| Teste físico pendente | Completa | — | — | — |
+| Teste físico pendente | Leve | — | — | — |
+
+A [meta inicial da biblioteca](../../QUALIDADE.md) é 30 FPS. Para escolher o nível de detalhe, leve em conta também os intervalos longos e o que se percebe a 1×. A versão leve ainda desenha a mesma malha de 93.044 triângulos. Se as duas versões engasgarem, o próximo teste é simplificar a malha e repetir a comparação.
+
+Para a marcha real, use o [leitor local](../../../ferramentas/estudio-personagens/pinguim-e/README.md#medir-a-marcha-em-vídeo) e registre os tempos originais. As marcações usadas no teste automatizado do leitor são sintéticas.
 
 ## Histórico
 

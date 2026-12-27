@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node validar.mjs"
+    "test": "node validar.mjs && node ensaio.test.mjs"
   }
 }

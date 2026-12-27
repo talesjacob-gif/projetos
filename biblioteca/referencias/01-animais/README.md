@@ -14,6 +14,8 @@ O [catálogo de Hao Zhai](https://github.com/JackieZhai/awesome-behavior-dataset
 
 ## Como observar uma gravação autorizada
 
+O [leitor do Estúdio](../../../ferramentas/estudio-personagens/pinguim-e/README.md#medir-a-marcha-em-vídeo) calcula a fração de apoio pelas marcações manuais sem enviar o vídeo.
+
 1. Busque dois trechos contínuos de 10 a 30 segundos a 1×, um de perfil e outro de frente. Registre a procedência, as permissões, a taxa de quadros e o piso. Evite cortes, câmera lenta sem a velocidade original e patas ocultas.
 2. De perfil, escolha uma pata. Marque o primeiro quadro de contato **C**, o primeiro fora do chão **S** e o próximo contato **R** da mesma pata. Se o evento estiver encoberto, descarte o ciclo. Para vídeo com taxa variável, use os tempos de apresentação.
 3. Calcule a fração em apoio com `100 × (S − C) / (R − C)`. Registre pelo menos três ciclos por pata e indique a faixa encontrada. Compare com o [estudo do filhote](../06-projetos/pinguim-e.md#marcha) em ritmo semelhante.

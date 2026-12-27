@@ -4,7 +4,8 @@
 
 Este é o filhote isolado que o Estúdio usou para estudar apoio, ombros e olhar. O navegador calcula a pose em tempo real com WebGL 2. A experiência funciona separadamente do jogo e do editor. A versão E conserva a identidade da pintura frontal. O perfil e o dorso são interpretações.
 
-<img src="frente.png" alt="Filhote no teste vertical com comandos de movimento" width="234">
+<img src="frente.png" alt="Filhote no teste vertical com comandos de movimento" width="216">
+<img src="ensaio.png" alt="Painel do teste de 30 segundos, com seleção da densidade de penugem" width="216">
 
 ## Abrir e comparar
 
@@ -20,6 +21,29 @@ python3 -m http.server 8731 --bind 127.0.0.1
 2. Toque em **Andar**. Escolha **Girar** e arraste para ver de perfil. Observe o deslocamento das marcas do piso em relação à pata de apoio. Toque em **Parar** no meio de uma passada.
 3. Use **Nadadeiras** e confira a dobra do ombro de frente e de costas. Use **Pular** para observar o impulso e o pouso. Toque em **Girar** de novo para voltar.
 4. Alterne entre 1×, 0,5× e 0,25×. Em pausa, o botão de avanço simula 1/30 s por toque. Toque na logo para ver a estimativa local de quadros por segundo.
+
+## Teste de 30 segundos
+
+No modo livre em reprodução, toque em **Teste 30 s** (**30 s** em tela pequena). Escolha **Completa** e toque em **Iniciar teste**. O [roteiro automático](web/ensaio.js) começa do repouso e usa a mesma câmera e as mesmas poses nas duas passagens.
+
+| Tempo | O que observar |
+| --- | --- |
+| 0–10 s | Transferência de peso de frente, contato dos dedos de perfil e parada |
+| 10–20 s | Dobra das nadadeiras de frente e de costas |
+| 20–30 s | Resposta a um alvo simulado de um lado para o outro, em repouso e andando |
+
+Ao final, toque em **Comparar outra densidade** e depois em **Iniciar teste**. A primeira passagem desenha 94 mil fios e a leve, 47 mil. A malha, os materiais e a resolução de desenho permanecem iguais. O ajuste automático de qualidade continua disponível no modo livre. O tempo em segundo plano fica fora da amostra. Girar o aparelho durante a passagem muda a resolução e interrompe a comparação.
+
+O relatório mostra a média de quadros por segundo, o percentil 95 do intervalo entre quadros e a contagem de intervalos acima de 50 ms. Cada intervalo pertence à etapa em que começou. Os dados vêm do relógio de `requestAnimationFrame`. Eles ajudam a encontrar engasgos no navegador, sem medir diretamente o tempo de GPU ou a latência física do toque. A simulação avança a 60 Hz mesmo quando há menos desenhos por segundo.
+
+Toque em **Copiar resultado**. Acrescente modelo do aparelho, versão do iOS e onde percebeu uma perda de detalhe ou um tranco. O resumo anterior só aparece quando muda a densidade na mesma resolução. O histórico fica na memória desta página.
+
+## Medir a marcha em vídeo
+
+1. Em **Teste 30 s**, escolha **Medir a marcha em um vídeo** e selecione uma gravação autorizada de perfil. O leitor usa uma URL local e descarta o acesso ao fechar. Nenhum arquivo é enviado.
+2. Acompanhe uma única pata. Veja o trecho a 0,25×, pause e ajuste a posição. Os botões deslocam o tempo em 20 ms. Vídeos com menos de 50 quadros por segundo podem mostrar o mesmo quadro em dois instantes próximos.
+3. Marque o contato, a saída e o próximo contato. Esse retorno começa o ciclo seguinte. Mais duas duplas de saída e contato completam três ciclos. Use **Desfazer última marca** se errar.
+4. Copie as medições antes de voltar. Registre a fonte, a pata, o piso e a velocidade conforme o [protocolo de observação](../../../biblioteca/referencias/01-animais/README.md). A faixa do Pinguim E é uma referência da simulação, sem valor de norma biológica.
 
 ## Registro do estudo
 
@@ -48,7 +72,7 @@ A receita salva o arquivo editável `gerado/Filhote-E.blend`, a malha e a ordem 
 
 ## Verificar mudanças
 
-- Com Node.js 22 ou mais recente, execute `node validar.mjs`. O teste verifica o tamanho da malha, os índices e os pesos, depois simula três sequências de 650 quadros. Mede a folga nas bordas e a altura de uma amostra de vértices, sem os fios.
-- Com Python, Playwright e Chromium, execute `python3 navegador.py`. Se necessário, defina `CHROMIUM` com o caminho do executável. O teste abre um servidor local temporário, verifica os controles e o WebGL e salva capturas em `gerado/capturas/`. O Chromium com toques simulados não mede a fluidez no Safari do iPhone.
+- Com Node.js 22 ou mais recente, execute `npm test`. Os [testes do roteiro](ensaio.test.mjs) conferem as poses, os percentis e o cálculo de apoio. O teste verifica o tamanho da malha, os índices e os pesos, depois simula três sequências de 650 quadros. Mede a folga nas bordas e a altura de uma amostra de vértices, sem os fios.
+- Com Python, Playwright e Chromium, execute `python3 navegador.py`. Se necessário, defina `CHROMIUM` com o caminho do executável. O teste abre um servidor local temporário, verifica o WebGL, o painel, as mudanças de orientação e o leitor com marcações sintéticas sobre um [vídeo do próprio Estúdio](../validacao/pinguim-3d.mp4). Salva capturas em `gerado/capturas/`. O Chromium com toques simulados não mede a fluidez no Safari do iPhone.
 
 Para comparar duas revisões, mantenha a câmera, o gesto e a velocidade iguais e mude uma variável por vez. Registre a decisão e o motivo ao lado da medição.

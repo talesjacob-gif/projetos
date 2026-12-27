@@ -1,10 +1,12 @@
 import { Filhote, clamp } from './movimento.js'
+import { laboratorio } from './laboratorio.js'
 import { renderizador } from './render.js'
 const el = (id) => document.getElementById(id),
   canvas = document.querySelector('canvas')
 const footer = document.querySelector('footer'),
   header = document.querySelector('header')
-let model,
+let lab,
+  model,
   draw,
   paused = false,
   speed = 1,
@@ -23,7 +25,7 @@ function resize() {
   height = canvas.clientHeight
   const density =
     Math.min(devicePixelRatio || 1, 2.35, Math.sqrt(1500000 / width / height)) *
-    (quality < 0.7 ? 0.8 : 1)
+    (quality < 0.7 && !document.body.classList.contains('rodando') ? 0.8 : 1)
   canvas.width = Math.round(width * density)
   canvas.height = Math.round(height * density)
   const horizontal = height <= 560 && width > height
@@ -70,10 +72,10 @@ function pause(v) {
   el('pausa').classList.toggle('on', v)
   dirty = true
 }
-function render() {
-  unit = Math.min((bottomY - topY) / model.altura, width / model.largura)
-  draw(model, [(2 * unit) / width, (2 * unit) / height, 1 - (2 * center) / height], quality)
-  hint()
+function render(alvo = model, nivel = quality) {
+  unit = Math.min((bottomY - topY) / alvo.altura, width / alvo.largura)
+  draw(alvo, [(2 * unit) / width, (2 * unit) / height, 1 - (2 * center) / height], nivel)
+  if (alvo === model) hint()
 }
 let frames = 0,
   elapsed = 0,
@@ -93,9 +95,14 @@ function measure(delta) {
   }
 }
 function loop(now) {
-  const wall = (now - last) / 1000,
+  const wall = Math.max(0, now - last) / 1000,
     d = Math.min(wall, 0.1)
   last = now
+  if (lab.ocupado) {
+    lab.quadro(now)
+    requestAnimationFrame(loop)
+    return
+  }
   if (!el('fps').hidden) measure(wall)
   if (
     !paused ||
@@ -162,7 +169,7 @@ function controls() {
     }
   }
   canvas.onpointerdown = (e) => {
-    if (press || !e.isPrimary) return
+    if (lab.ocupado || press || !e.isPrimary) return
     canvas.setPointerCapture(e.pointerId)
     press = {
       id: e.pointerId,
@@ -224,6 +231,11 @@ async function start() {
   resize()
   model.update(0)
   render()
+  lab = laboratorio(model.names, render, resize, () => {
+    last = performance.now()
+    rendered = real = 0
+    dirty = true
+  })
   controls()
   el('load').hidden = true
   last = performance.now()

@@ -29,6 +29,9 @@
           </div>
         </div>
         <div class="tools">
+          <button id="teste" aria-label="Teste de 30 segundos" aria-haspopup="dialog">
+            <span>Teste&nbsp;</span>30 s
+          </button>
           <button id="vel" aria-label="Mudar velocidade">1×</button>
           <button id="pausa" aria-label="Pausar">
             <svg viewBox="0 0 24 24" class="solid">
@@ -92,7 +95,103 @@
             ><span>Girar</span>
           </button>
         </nav>
+        <section id="progresso" hidden>
+          <div>
+            <strong id="etapa"></strong><span id="relogio"></span
+            ><progress max="30000" value="0" aria-label="Progresso do teste"></progress>
+          </div>
+          <button id="pararTeste">Parar</button>
+        </section>
       </footer>
+      <dialog id="laboratorio" aria-labelledby="titulo">
+        <div class="cabecalho">
+          <small>ESTÚDIO TALES &nbsp; / &nbsp; PINGUIM E</small>
+          <button id="fechar" aria-label="Voltar ao modo livre">×</button>
+        </div>
+        <section id="config">
+          <h2 id="titulo">Teste de 30 segundos</h2>
+          <p>
+            Veja os passos de perfil, a dobra dos ombros e o olhar em movimento. Deixe o celular na
+            mesma posição até o fim.
+          </p>
+          <fieldset>
+            <legend>Penugem</legend>
+            <div class="opcoes">
+              <label
+                ><input type="radio" name="fios" value="1" checked />Completa<span
+                  >94 mil fios</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="fios" value="0.5" />Leve<span>47 mil fios</span></label
+              >
+            </div>
+          </fieldset>
+          <p id="aviso" role="status" hidden></p>
+          <button id="iniciar" class="primario">Iniciar teste</button>
+          <button id="medir">Medir a marcha em um vídeo</button>
+        </section>
+        <section id="resultado" hidden>
+          <h2>Resultado do teste</h2>
+          <p id="ambiente"></p>
+          <table>
+            <thead>
+              <tr>
+                <th>Etapa</th>
+                <th>FPS</th>
+                <th>P95</th>
+                <th>&gt; 50 ms</th>
+              </tr>
+            </thead>
+            <tbody id="dados"></tbody>
+          </table>
+          <p id="anterior"></p>
+          <p class="nota">
+            P95 é o tempo máximo entre quadros em 95% dos intervalos. A última coluna conta os
+            intervalos acima de 50 ms.
+          </p>
+          <button id="copiar" class="primario">Copiar resultado</button>
+          <textarea id="texto" aria-label="Resultado para copiar" hidden readonly></textarea>
+          <button id="repetir">Comparar outra densidade</button>
+        </section>
+        <section id="referencia" hidden>
+          <h2>Marcha em vídeo</h2>
+          <p>
+            Escolha uma gravação autorizada, de perfil. O vídeo fica no aparelho. Marque a mesma
+            pata por três ciclos.
+          </p>
+          <label class="arquivo"
+            >Escolher vídeo<input id="arquivo" type="file" accept="video/*"
+          /></label>
+          <div id="leitor" hidden>
+            <video playsinline muted preload="auto" aria-label="Gravação local"></video>
+            <div class="transporte">
+              <button id="reproduzir">Ver a 0,25×</button>
+              <input
+                id="posicao"
+                type="range"
+                min="0"
+                max="1"
+                value="0"
+                step="0.001"
+                aria-label="Posição no vídeo em segundos"
+              />
+            </div>
+            <div class="busca">
+              <button id="menos" aria-label="Voltar 20 milissegundos">−20 ms</button>
+              <output id="tempo"></output>
+              <button id="mais" aria-label="Avançar 20 milissegundos">+20 ms</button>
+            </div>
+            <button class="primario" id="marcar"></button>
+            <output id="ciclos" aria-live="polite"></output>
+            <button id="desfazer">Desfazer última marca</button>
+            <button id="copiarMarcas" hidden>Copiar medições</button>
+            <textarea id="textoMarcas" aria-label="Medições para copiar" hidden readonly></textarea>
+          </div>
+          <p id="falha" role="alert" hidden></p>
+          <button id="voltar">Voltar ao teste</button>
+        </section>
+      </dialog>
     </main>
     <script type="module" src="main.js"></script>
   </body>
