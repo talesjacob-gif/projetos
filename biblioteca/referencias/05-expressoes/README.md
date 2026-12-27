@@ -17,7 +17,7 @@ Primeiro assista a 1× e descreva a intenção percebida sem sugerir uma emoçã
 
 ## Oito reações do Pinguim E
 
-O [histórico visual](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md) permite alternar a primeira interpretação naturalista e a proposta infantil. A direção do Estúdio pediu uma caricatura mais expressiva e um corpo gordinho proporcional à cabeça. A preferência das crianças ainda precisa ser observada.
+O [histórico visual](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md) permite alternar o primeiro ensaio, a versão redonda e a proposta com atuação do rosto inteiro. A direção do Estúdio pediu uma caricatura mais expressiva e um corpo gordinho proporcional à cabeça. A preferência das crianças ainda precisa ser observada.
 
 | Gesto | Pista para observar no rosto | O que o corpo acrescenta |
 | --- | --- | --- |
@@ -30,11 +30,24 @@ O [histórico visual](../../../ferramentas/estudio-personagens/pinguim-e/histori
 | Apaixonado | O olhar passa da pedra para quem vai recebê-la | As duas pontas se juntam para oferecer o presente |
 | Nojo | Um olho apertado e a língua para fora | A cabeça se afasta e vira de lado |
 
+### O que se move além dos olhos e do bico?
+
+No [comparativo de rosto](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md#o-rosto-acompanha-o-gesto), observe uma área de cada vez. Use o modo `?rosto` em pausa para girar o modelo sem mudar a pose. A máscara branca precisa acompanhar o gesto também de lado.
+
+| Reação | Onde procurar a intenção |
+| --- | --- |
+| Riso e susto | As maçãs sobem em direção às pálpebras no riso. No susto a testa se eleva enquanto o queixo desce. |
+| Braveza e sono | A testa pesa sobre os olhos na braveza. As bochechas enchem antes do bufo. No sono elas cedem depois do bocejo. |
+| Vergonha e nojo | Na vergonha, um lado relaxa para espiar. No nojo, a contração maior de um lado também puxa o canto do bico. |
+| Tontura e oferta | Na tontura a contração alterna entre os lados. Na oferta as duas maçãs se erguem quando ele volta a olhar para a pessoa. |
+
+O [teste da máscara](../../../ferramentas/estudio-personagens/pinguim-e/ensaio.test.mjs) desconta o movimento da cabeça e mede a deformação de pontos da própria malha. Isso verifica a articulação. O reconhecimento da emoção requer observação do público.
+
 ### Teste de leitura
 
 No comparador, toque em **Ocultar nomes** e mostre um gesto por vez, em ordem variada. Pergunte “O que aconteceu com ele?” e depois “O que você viu que te fez pensar nisso?”. Registre a interpretação espontânea, a pista citada e o gesto confundido, sem identificar a criança. Evite corrigir a resposta entre tentativas.
 
-Para distinguir vergonha e sono, observe se a criança percebe a espiada. Para distinguir susto e alegria, verifique se ela cita o recuo ou a risada. Se apenas o símbolo for citado, reveja a pose sem o adereço na próxima comparação. Repita a 1× no tamanho previsto no jogo.
+Para distinguir vergonha e sono, observe se a criança percebe a espiada. Para distinguir susto e alegria, verifique se ela cita o recuo ou a risada. Se apenas o símbolo for citado, use **Com efeitos** no 3D para desligá-lo e rever a mesma pose. Repita a 1× no tamanho previsto no jogo.
 
 | Versão e tamanho de tela | Gesto exibido | Leitura espontânea | Pista citada | Próxima mudança a testar |
 | --- | --- | --- | --- | --- |

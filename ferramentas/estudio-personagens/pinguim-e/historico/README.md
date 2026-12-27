@@ -4,6 +4,16 @@
 
 **Em avaliação pelo Estúdio.** A meta é reconhecer um filhote carinhoso mesmo parado e entender a reação dele numa tela pequena. A filmagem orientou os pés e a penugem. Para o rosto e o corpo, a direção de arte passou a privilegiar a caricatura infantil. O estudo continua separado do jogo.
 
+## O rosto acompanha o gesto
+
+A direção do Estúdio percebeu que olhos e bico pareciam peças coladas. Na versão redonda, o olho inteiro encolhia na piscada e o bico abria sobre uma máscara quase imóvel. Para conferir a diferença, veja o repouso, a risada e a braveza com o mesmo enquadramento e nos mesmos instantes.
+
+<img src="04-comparacao.jpg" width="600" alt="À esquerda, as peças da versão redonda. À direita, órbitas modeladas na face, bochechas altas no sorriso e testa contraída na braveza.">
+
+No [modelo com atuação facial](https://github.com/talesjacob-gif/projetos/tree/6f63252e22cfbbe09e88fd4b208d15576826d365/ferramentas/estudio-personagens/pinguim-e), a órbita, a testa e a bochecha de cada lado movem uma única malha com sua penugem. A cor da íris acompanha a superfície curva. A pálpebra passa sobre a íris. A base do bico fica dentro da ponte de penas, os cantos se movem com as maçãs e o queixo cede quando a mandíbula abre.
+
+Ao conferir a vergonha em três quartos, vimos que o novo volume escondia parte das nadadeiras. O gesto foi ajustado para levar os dois cotovelos à frente antes da espiada. O teste em `?rosto` abre em close sem os símbolos. A pedrinha continua nas nadadeiras para preservar a ação de oferecer.
+
 ## A proporção mudou a leitura
 
 | Primeiro desenho caricato | Nova proporção | Perfil novo |
@@ -14,7 +24,11 @@ As duas vistas frontais usam o mesmo instante de repouso, câmera, escala e luz.
 
 O corpo maior mudou o caminho das nadadeiras. Na vergonha elas precisam alcançar os olhos. Ao oferecer a pedra, precisam contornar a barriga e encostar no presente. Reposicionamos os ombros, aumentamos a curva para dentro e trouxemos a pedra para a frente. Os dedos ficaram mais largos para continuarem visíveis sob o ventre.
 
-## Dois filmes de 30 segundos
+## Três filmes de 30 segundos
+
+**Rosto novo** · [Ver ou baixar o MP4](04-rosto.mp4) · [Código desta versão](https://github.com/talesjacob-gif/projetos/tree/6f63252e22cfbbe09e88fd4b208d15576826d365/ferramentas/estudio-personagens/pinguim-e)
+
+![Oito reações com a testa, os olhos, as bochechas e o queixo em movimento](04-rosto.jpg)
 
 **Filhote redondo** · [Ver ou baixar o MP4](03-redondo.mp4) · [Código desta versão](https://github.com/talesjacob-gif/projetos/tree/b5e96d8f0558c665d19b47c675a73bc8e922cd24/ferramentas/estudio-personagens/pinguim-e)
 
@@ -24,7 +38,7 @@ O corpo maior mudou o caminho das nadadeiras. Na vergonha elas precisam alcança
 
 ![Mesmos oito instantes, com olhos menores, gestos mais contidos e perfil esguio](01-naturalista.jpg)
 
-Cada trecho dura 3,75 segundos. Os painéis usam os quadros 39, 137, 264, 406, 508, 616, 733 e 827 dos filmes a 30 quadros por segundo, contando do zero. O enquadramento de cada filme foi adaptado à silhueta. A comparação mostra o efeito conjunto de desenho, câmera e atuação. Para isolar a mudança de proporção, use as vistas frontais acima.
+Cada trecho dura 3,75 segundos. Os painéis usam os quadros 39, 137, 264, 406, 508, 616, 733 e 827 dos filmes a 30 quadros por segundo, contando do zero. Os filmes **Rosto novo** e **Anterior** têm os mesmos movimentos de câmera. O enquadramento do primeiro ensaio foi adaptado à silhueta daquela versão. A comparação mostra o efeito conjunto de desenho, câmera e atuação. Para isolar a mudança de proporção, use as vistas frontais acima.
 
 Para comparar no navegador, sirva a [pasta do estudo](../README.md#abrir-e-comparar) e abra [o comparador local](http://127.0.0.1:8731/historico/). Toque em uma reação, pause e alterne as versões no mesmo instante. **Ocultar nomes** cobre as legendas e substitui os botões por números. Os arquivos MP4 avulsos mantêm as legendas.
 
@@ -41,6 +55,7 @@ Para comparar no navegador, sirva a [pasta do estudo](../README.md#abrir-e-compa
 | O realismo ajudou a contar o que ele sente? | A direção do Estúdio considerou o primeiro ensaio contido demais para crianças. Preservamos o filme para rever a diferença. | [Rosto naturalista](https://github.com/talesjacob-gif/projetos/commit/f3b7a9311c76dc409a54e051c44c04c40e1388bc) |
 | Bastava ampliar os olhos? | O rosto ganhou expressividade, mas o corpo ainda parecia comprido. Experimentamos íris âmbar, sobrancelhas móveis, bico flexível e poses mais abertas. | [Primeira caricatura](https://github.com/talesjacob-gif/projetos/commit/70bfa57deffdb22d21e529cef219754425e78958) |
 | Como deixá-lo mais gordinho e fofo? | Encaixamos a cabeça no corpo redondo e verificamos pés, nadadeiras e adereços em diferentes ângulos. Falta avaliar essa proposta com o público. | [Nova silhueta](https://github.com/talesjacob-gif/projetos/commit/b5e96d8f0558c665d19b47c675a73bc8e922cd24) |
+| Por que o rosto parecia montado com peças? | A máscara pouco acompanhava as expressões. Passamos a animar os volumes dos dois lados, inclusive sob os olhos e o bico. O teste sem símbolos permite avaliar a leitura do gesto. | [Antes e depois da atuação facial](#o-rosto-acompanha-o-gesto) |
 
 ## O que observar no próximo personagem
 

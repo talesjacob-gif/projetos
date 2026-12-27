@@ -1,6 +1,6 @@
 # Pinguim E · estudo de movimento
 
-[Histórico visual e dois filmes](historico/README.md) · [Arquivos do teste](web/) · [Comparação A, B e C](../comparar/README.md) · [Pose aprovada e histórico](https://github.com/talesjacob-gif/projetos/issues/112) · [Biblioteca de referências](../../../biblioteca/REFERENCIAS.md)
+[Histórico visual e três filmes](historico/README.md) · [Arquivos do teste](web/) · [Comparação A, B e C](../comparar/README.md) · [Pose aprovada e histórico](https://github.com/talesjacob-gif/projetos/issues/112) · [Biblioteca de referências](../../../biblioteca/REFERENCIAS.md)
 
 Este é o filhote isolado que o Estúdio usou para estudar apoio, ombros e olhar. O navegador calcula a pose em tempo real com WebGL 2. A experiência funciona separadamente do jogo e do editor. A versão E conserva a identidade da pintura frontal. O perfil e o dorso são interpretações.
 
@@ -9,6 +9,8 @@ Este é o filhote isolado que o Estúdio usou para estudar apoio, ombros e olhar
 <img src="ensaio.png" alt="Painel do teste de 30 segundos, com seleção da densidade de penugem" width="216">
 
 ## Expressões e silhueta
+
+Para ver de perto, abra [o rosto no servidor local](http://127.0.0.1:8731/web/?rosto) ou use `?rosto` no endereço do estudo. A tela abre sem corações, bolha de sono ou espirais de tontura. Toque em **Sem efeitos** para ativá-los e em **Com efeitos** para escondê-los. A troca funciona inclusive em pausa. Compare [a risada e a braveza antes e depois](historico/README.md#o-rosto-acompanha-o-gesto).
 
 Abra **Expressões** no modo livre ou acrescente `?expressoes` ao endereço. A tela começa com o corpo inteiro. Arraste para girar, toque em **Ver rosto** para aproximar e em **Ver as 8 · 30 s** para acompanhar todas as reações. Cada botão individual repete um gesto, mesmo no meio do anterior. **Voltar** recupera o modo livre.
 
@@ -84,7 +86,7 @@ A [ficha do Pinguim E](../../../biblioteca/referencias/06-projetos/pinguim-e.md)
 | A pata desliza? | Os apoios ficam no chão enquanto a câmera acompanha o corpo. A parada termina o passo em curso. O teste numérico mede o deslocamento longitudinal do ponto de apoio. | Comparar a duração do apoio, o balanço lateral e a distância entre passos com um filhote real. |
 | O ombro abre uma fresta? | A receita une as nadadeiras ao tronco por anéis de vértices e distribui os pesos até a ponta. O gerador verifica se cada aresta do conjunto tem duas faces. | Examinar a dobra e a sombra durante todo o giro. Uma malha fechada ainda pode se atravessar. |
 | O filhote acompanha o dedo? | Olhos, pescoço e tronco respondem em tempos diferentes. O toque também aciona pálpebras e bico. | Conferir a latência e a expressão no aparelho, inclusive durante a caminhada. |
-| Quanto custa o detalhe? | 51.226 vértices, 102.260 triângulos na malha, 25 ossos e até 94.000 triângulos adicionais de penugem. A página reduz a densidade dos fios se a taxa de quadros cair. | Medir no iPhone. A malha sozinha ultrapassa o ponto de partida de 50 mil triângulos por tela do [guia do Blender](../../../biblioteca/BLENDER.md). Comparar uma versão simplificada na mesma câmera antes de integrar. |
+| Quanto custa o detalhe? | 51.522 vértices, 102.896 triângulos na malha, 25 ossos e até 94.000 triângulos adicionais de penugem. A página reduz a densidade dos fios se a taxa de quadros cair. | Medir no iPhone. A malha sozinha ultrapassa o ponto de partida de 50 mil triângulos por tela do [guia do Blender](../../../biblioteca/BLENDER.md). Comparar uma versão simplificada na mesma câmera antes de integrar. |
 
 A [primeira observação de um filhote](../../../biblioteca/referencias/01-animais/README.md#filhote-acompanhando-um-adulto) permite estimar o ritmo. Para a próxima comparação, procure dois trechos de 10 a 30 segundos em velocidade normal, de frente e de perfil, com as patas visíveis. Marque o contato de uma pata, sua saída e o contato seguinte da mesma pata. Divida o tempo de apoio pelo tempo do ciclo. Repita em três ciclos e guarde o intervalo observado, a fonte e a versão do estudo usando a [ficha da biblioteca](../../../biblioteca/REFERENCIAS.md).
 
@@ -98,11 +100,11 @@ cmp gerado/malha.bin web/malha.bin
 cmp gerado/ossos.json web/ossos.json
 ```
 
-A receita salva o arquivo editável `gerado/Filhote-E.blend`, a malha e a ordem dos ossos em uma pasta ignorada pelo Git. A versão de comparação permanece em `web/`. O Blender abre com a cabeça ajustada à proporção infantil. Limpar a pose restaura a geometria de base. O navegador aplica os adereços, as [curvas de movimento](web/movimento.js), o [desenho dos fios](web/render.js) e os [controles](web/main.js). O formato binário é próprio deste teste.
+A receita salva o arquivo editável `gerado/Filhote-E.blend`, a malha e a ordem dos ossos em uma pasta ignorada pelo Git. A versão de comparação permanece em `web/`. O Blender abre com a cabeça ajustada à proporção infantil e uma chave de forma para a prévia das córneas em repouso. Limpar a pose restaura a geometria de base. O navegador aplica os adereços, as [curvas de movimento](web/movimento.js), o [desenho dos fios](web/render.js) e os [controles](web/main.js). O formato binário é próprio deste teste.
 
 ## Verificar mudanças
 
-- Com Node.js 22 ou mais recente, execute `npm test`. Os [testes do roteiro](ensaio.test.mjs) conferem as oito reações, as trocas de pose, os percentis, os dois ritmos e o cálculo de apoio. O teste verifica o tamanho da malha, os índices e os pesos, depois simula quatro sequências de 650 quadros. Mede a folga nas bordas e a altura de uma amostra de vértices, sem os fios.
+- Com Node.js 22 ou mais recente, execute `npm test`. Os [testes do roteiro](ensaio.test.mjs) conferem as oito reações, o deslocamento dos vértices da testa e das bochechas em relação à cabeça, as trocas de pose, os percentis, os dois ritmos e o cálculo de apoio. O teste verifica o tamanho da malha, os índices e os pesos, depois simula quatro sequências de 650 quadros. Mede a folga nas bordas e a altura de uma amostra de vértices, sem os fios.
 - Com Python, Playwright e Chromium, execute `python3 navegador.py`. Se necessário, defina `CHROMIUM` com o caminho do executável. O teste abre um servidor local temporário, verifica o WebGL, o painel, as mudanças de orientação e o leitor com marcações sintéticas sobre um [vídeo do próprio Estúdio](../validacao/pinguim-3d.mp4). Salva capturas em `gerado/capturas/`. O Chromium com toques simulados não mede a fluidez no Safari do iPhone.
 
 Para comparar duas revisões, mantenha a câmera, o gesto e a velocidade iguais e mude uma variável por vez. Registre a decisão e o motivo ao lado da medição.

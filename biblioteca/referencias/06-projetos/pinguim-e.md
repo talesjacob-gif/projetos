@@ -54,7 +54,7 @@ Os tempos descrevem valores internos do controlador. A latência da tela, a posi
 
 ## Ombros e custo visual
 
-A versão C usa a pintura frontal. O perfil e o dorso da versão E são interpretações. O gerador une as nadadeiras ao tronco. A versão anterior às expressões tinha 46.582 vértices e 93.044 triângulos. A [versão redonda](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md) tem 51.226 vértices e 102.260 triângulos, mantendo 25 ossos. A penugem pode acrescentar até 94.000 triângulos. Compare a [dobra do ombro](../04-modelagem/README.md) com a mesma pose e a mesma luz antes de reduzir o detalhe.
+A versão C usa a pintura frontal. O perfil e o dorso da versão E são interpretações. O gerador une as nadadeiras ao tronco. A versão anterior às expressões tinha 46.582 vértices e 93.044 triângulos. A [versão redonda](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md) tinha 51.226 vértices e 102.260 triângulos. A versão com atuação facial tem 51.522 vértices e 102.896 triângulos. Ambas usam 25 ossos. A penugem pode acrescentar até 94.000 triângulos. Compare a [dobra do ombro](../04-modelagem/README.md) com a mesma pose e a mesma luz antes de reduzir o detalhe.
 
 ## Como repetir
 
@@ -104,3 +104,4 @@ Para a marcha real, use o [leitor local](../../../ferramentas/estudio-personagen
 | [E · penugem](../../../ferramentas/estudio-personagens/pinguim-e/README.md#pintura-da-penugem) | A faixa sob o queixo ficou mais suave com a transição para o cinza. Fios muito escuros criavam pontos nas bochechas. | Preservar as duas marchas e concentrar o contraste no corpo. Os 58,7 FPS do ensaio completo são anteriores à nova pintura. |
 | [E · primeiro ensaio de expressão](../../../ferramentas/estudio-personagens/pinguim-e/historico/01-naturalista.mp4) | A direção do Estúdio considerou a atuação discreta demais para o público infantil. | Manter a máscara, o topete e a observação do apoio. Exagerar o olhar, o bico e a pose. |
 | [E · silhueta infantil](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md#a-proporção-mudou-a-leitura) | A cabeça maior exigiu equilibrar o volume da barriga e reposicionar as nadadeiras. | Avaliar a [leitura sem legendas](../05-expressoes/README.md#oito-reações-do-pinguim-e) e repetir o teste de desempenho antes de integrar. |
+| [E · atuação facial](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md#o-rosto-acompanha-o-gesto) | Na versão arredondada os olhos e o bico ainda pareciam separados da face. | Mover a testa, as órbitas e as bochechas na mesma malha. Verificar a leitura sem símbolos e repetir a medição no aparelho. |

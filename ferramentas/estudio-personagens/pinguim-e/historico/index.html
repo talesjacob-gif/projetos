@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#041e1a" />
     <link rel="icon" href="../web/apple-touch-icon.png" />
-    <title>Pinguim E · Dois ensaios de expressão</title>
+    <title>Pinguim E · Três ensaios de expressão</title>
     <style>
       * {
         box-sizing: border-box;
@@ -148,13 +148,14 @@
           value="0"
         />
         <nav aria-label="Versões">
-          <button id="novo" aria-pressed="true">Filhote redondo</button
-          ><button id="antes" aria-pressed="false">Primeiro ensaio</button>
+          <button id="novo" aria-pressed="true">Rosto novo</button
+          ><button id="antes" aria-pressed="false">Anterior</button
+          ><button id="inicial" aria-pressed="false">Primeiro ensaio</button>
         </nav>
         <nav id="gestos" aria-label="Rever um gesto"></nav>
         <footer>
-          <a href="../web/?expressoes">Testar em 3D</a
-          ><a id="salvar" href="03-redondo.mp4" download>Baixar MP4</a
+          <a href="../web/?rosto">Testar em 3D</a
+          ><a id="salvar" href="04-rosto.mp4" download>Baixar MP4</a
           ><a href="../web/?passos">Duas marchas</a>
         </footer>
       </section>
@@ -173,7 +174,11 @@
         'Nojo',
       ]
       const barra = document.querySelector('input')
-      const arquivos = { novo: '03-redondo.mp4', antes: '01-naturalista.mp4' }
+      const arquivos = {
+        novo: '04-rosto.mp4',
+        antes: '03-redondo.mp4',
+        inicial: '01-naturalista.mp4',
+      }
       const urls = {}
       const botoes = nomes.map((nome, i) => {
         const b = document.createElement('button')
@@ -197,7 +202,8 @@
         })
       }
       function carregar(ativo) {
-        for (const b of [el('tocar'), el('novo'), el('antes'), barra, ...botoes]) b.disabled = ativo
+        for (const b of [el('tocar'), ...Object.keys(arquivos).map(el), barra, ...botoes])
+          b.disabled = ativo
         el('estado').hidden = !ativo
       }
       function erro() {

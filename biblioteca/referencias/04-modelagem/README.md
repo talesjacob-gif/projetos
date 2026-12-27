@@ -27,3 +27,9 @@ Compare novamente no tamanho de exibição do celular. Registre o número de tri
 Na [comparação de proporções](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md#a-proporção-mudou-a-leitura), a primeira caricatura já tem olhos grandes, mas ainda se vê uma faixa longa de pescoço. No segundo desenho, a cabeça desce entre os ombros e a barriga ganha largura e profundidade. O volume recua perto do chão para que a ponta das patas continue visível.
 
 Ao mudar o tronco, confira as vistas frontal, lateral e em três quartos na mesma escala. No [teste de expressões](../../../ferramentas/estudio-personagens/pinguim-e/README.md#expressões-e-silhueta), congele a espiada e a oferta da pedra. Gire a câmera. Verifique se as nadadeiras continuam ligadas aos ombros e se a pedrinha toca as duas pontas. Depois confira a sola de perfil nas [duas marchas](../06-projetos/pinguim-e.md#comparação-de-dois-ritmos). A cadência pode continuar igual mesmo quando a barriga cobre os dedos.
+
+## Continuidade do rosto
+
+O [filhote em close](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md#o-rosto-acompanha-o-gesto) usa seis controles, três de cada lado, para distribuir movimento entre testa, órbita e bochecha. A [receita do Blender](../../../ferramentas/estudio-personagens/pinguim-e/filhote.py) concentra vértices na face. O [sombreamento](../../../ferramentas/estudio-personagens/pinguim-e/web/pele.frag) revela a íris entre as pálpebras sobre essa superfície. A mandíbula mantém uma articulação própria e o interior do bico divide os pesos entre ela e a cabeça.
+
+Para repetir o teste, pare no meio de uma piscada e gire para três quartos. Verifique se a íris desaparece sob a pálpebra, se o volume da bochecha sobe até o olho e se a base do bico continua encostada. Ao mudar a curva da bochecha, reverifique qualquer gesto que toque o rosto.
