@@ -1,0 +1,69 @@
+"""Confere o Blender, os controladores faciais e o GLB da V4 com bpy 5.3.1."""
+import json
+import math
+import struct
+from pathlib import Path
+
+import bpy
+
+pasta = Path(__file__).resolve().parents[1] / 'pasqualin' / 'v4'
+bpy.ops.wm.open_mainfile(filepath=str(pasta / 'Pasqualin.blend'))
+objetos = bpy.context.scene.objects
+cabeca = objetos['Cabeça  |  inclinar']
+malhas = [o for o in objetos if o.type == 'MESH' and not o.hide_get()]
+assert len(malhas) == 34
+assert all(not o.data.validate() for o in malhas)
+rosto = next(o for o in malhas if o.name.startswith('CabeçaViva'))
+boca = next(o for o in malhas if o.name.startswith('Boca'))
+assert len(rosto.data.vertices) > 100000
+
+def chaves(obj):
+    return obj.data.shape_keys.key_blocks
+
+def perto(a, b):
+    assert math.isclose(a, b, abs_tol=.0001), (a, b)
+
+for sorriso, curioso in [(0, 0), (1, 0), (0, 1), (.5, .5)]:
+    cabeca['Sorriso'] = float(sorriso)
+    cabeca['Curioso'] = float(curioso)
+    for e, d in [(0, 0), (.38, .71), (0, 1), (1, 0), (1, 1)]:
+        cabeca['Piscar.E'], cabeca['Piscar.D'] = float(e), float(d)
+        cabeca.update_tag()
+        bpy.context.view_layer.update()
+        perto(chaves(rosto)['Sorriso'].value, sorriso)
+        perto(chaves(boca)['Sorriso'].value, sorriso)
+        perto(chaves(rosto)['Curioso'].value, curioso)
+        for lado, fecho in [('E', e), ('D', d)]:
+            for parte in ['superior', 'inferior']:
+                inicio = (1.02 * sorriso if parte == 'inferior' else 0) - 2 * curioso
+                ks = chaves(objetos[f'Pálpebra {parte}.{lado}'])
+                pesos = [k.value for k in list(ks)[1:]]
+                assert len(pesos) == 5 and sum(pesos) <= 1.00001
+                real = sum(i * v for i, v in zip([1, 2, 3, -1, -2], pesos))
+                perto(real, 3 * fecho + (1 - fecho) * inicio)
+
+with (pasta / 'Pasqualin.glb').open('rb') as f:
+    marca, versao, tamanho, n, tipo = struct.unpack('<4sIII4s', f.read(20))
+    assert (marca, versao, tipo) == (b'glTF', 2, b'JSON')
+    assert tamanho == (pasta / 'Pasqualin.glb').stat().st_size
+    dados = json.loads(f.read(n))
+primitivas = [p for m in dados['meshes'] for p in m['primitives']]
+tris = sum(dados['accessors'][p['indices']]['count'] // 3 for p in primitivas)
+assert 35000 <= tris <= 50000
+assert all('COLOR_0' in p['attributes'] for p in primitivas)
+nos = {no['name']: no for no in dados['nodes']}
+def conferir(nome, alvos):
+    malha = dados['meshes'][nos[nome]['mesh']]
+    assert malha['extras']['targetNames'] == alvos
+    for prim in malha['primitives']:
+        assert len(prim['targets']) == len(alvos)
+        for alvo in prim['targets']:
+            for atributo in ('POSITION', 'NORMAL'):
+                assert dados['accessors'][alvo[atributo]]['count'] == dados['accessors'][prim['attributes'][atributo]]['count']
+conferir('Rosto', ['Sorriso', 'Curioso'])
+conferir('Boca', ['Sorriso'])
+for lado in ['E', 'D']:
+    assert 'Olhar_' + lado in nos
+    for parte in ['inferior', 'superior']:
+        conferir(f'Palpebra_{parte}_{lado}', ['Piscar1','Piscar2','Piscar3','Abrir1','Abrir2'])
+print('V4 OK', tris, 'triângulos', tamanho, 'bytes, 23 alvos de expressão')

@@ -26,8 +26,8 @@ with sync_playwright() as p:
         page.wait_for_function("!document.title.includes('External Content Notice')",timeout=30000)
         assert page.url.startswith(base)
     abrir_aviso()
-    page.wait_for_selector('#v3',timeout=20000)
-    assert page.locator('#v3').get_attribute('aria-pressed')=='true'
+    page.wait_for_selector('#v4',timeout=20000)
+    assert page.locator('#v4').get_attribute('aria-pressed')=='true'
     page.wait_for_selector('#carregando',state='hidden',timeout=60000)
     assert page.locator('#tela').is_visible()
     page.locator('#comparacao').tap()
@@ -39,6 +39,6 @@ with sync_playwright() as p:
     page.locator('#grade button').first.tap()
     page.locator('#abrir').tap()
     abrir_aviso()
-    page.wait_for_selector('#v3',timeout=30000)
-    print('V3 e acervo acessíveis por HTTPS',base+'index.html')
+    page.wait_for_selector('#v4',timeout=30000)
+    print('V4 e acervo acessíveis por HTTPS',base+'index.html')
     navegador.close()

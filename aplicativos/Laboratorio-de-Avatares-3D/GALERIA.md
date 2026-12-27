@@ -6,6 +6,22 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V4 · Rosto e expressão
+
+[![Desconfiado](pasqualin/v4/desconfiado.png)](pasqualin/v4/desconfiado.png)
+
+| [Curioso](pasqualin/v4/curioso.png) | [Sorriso](pasqualin/v4/sorriso.png) |
+| --- | --- |
+| ![Olhos abertos e arcos levantados](pasqualin/v4/curioso.png) | ![Sorriso de canto](pasqualin/v4/sorriso.png) |
+
+[Escultura em argila](pasqualin/v4/argila.png) · [Frente](pasqualin/v4/vista0.png) · [Perfil](pasqualin/v4/vista1.png) · [Costas](pasqualin/v4/vista2.png)
+
+| [V3](pasqualin/v3/Pasqualin.png) | [V4](pasqualin/v4/Pasqualin.png) |
+| --- | --- |
+| ![Pasqualin na V3](pasqualin/v3/olhar0.png) | ![Pasqualin na V4](pasqualin/v4/olhar0.png) |
+
+[Arte original](pasqualin/referencia.png) · [Blender V4](pasqualin/v4/Pasqualin.blend) · [GLB V4](pasqualin/v4/Pasqualin.glb) · [Receita](pasqualin/v4/pasqualin.py)
+
 ### Pasqualin · V3 reconstruída
 
 [![Pasqualin na pose de referência](acervo/pasqualin.png)](pasqualin/v3/Pasqualin.png)

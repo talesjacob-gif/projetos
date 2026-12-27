@@ -84,3 +84,14 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
 #baseVersao{font:inherit;min-height:44px;border:1px solid #c6d6cf;color:var(--verde);background:white;border-radius:14px;padding:8px 12px}
 .escolha button{padding:0 12px}
 @media(max-width:360px){.faixa h2{font-size:23px}.faixa{gap:6px}.escolha button{padding:0 7px}}
+
+#poses{display:flex;gap:3px;padding:4px;margin-bottom:10px;border-radius:24px;background:#eff4f2}
+#poses button{flex:1;padding:0 10px;font-size:14px}
+.palco #foco{position:absolute;top:12px;right:12px;gap:5px}
+.palco #foco[aria-pressed=true]{background:var(--verde);color:var(--menta)}
+@media(max-width:360px),(min-width:791px) and (max-width:970px){
+  #poses button{padding:0 5px;font-size:13px}
+  .faixa h2{font-size:21px}
+  .escolha{gap:0;padding:2px}
+}
+@media(max-width:340px){.faixa{flex-wrap:wrap} .faixa h2{font-size:19px}}

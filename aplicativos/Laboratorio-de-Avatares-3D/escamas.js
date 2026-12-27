@@ -1,15 +1,21 @@
 // Escamas em espaço local para manter o relevo preso à pele durante o piscar.
-export function acabamento(objeto) {
+export function acabamento(objeto,versao) {
   objeto.traverse(({material:m})=>{
     if (!m || m.userData.relevo || !m.name.startsWith('Escamas')) return
     m.userData.relevo=true
-    m.roughness=.43
+    const v4=versao==='v4'
+    m.roughness=v4 ? .5 : .43
+    m.customProgramCacheKey=()=>versao
     m.onBeforeCompile = programa => {
-      programa.uniforms.densidade = {value:m.name.includes('pequenas') ? 52 : 37}
+      const fina=m.name.includes('pequenas')
+      programa.uniforms.densidade = {value:v4 ? (fina ? 56 : 42) : (fina ? 52 : 37)}
+      programa.uniforms.relevo = {value:v4 ? .064 : .14}
+      // Atenuar o contraste das células menores que dois pixels na tela.
+      programa.uniforms.limiteEscama = {value:v4 ? .72 : 1.35}
       programa.vertexShader='varying vec3 repouso;\n'+programa.vertexShader.replace(
         '#include <begin_vertex>','#include <begin_vertex>\nrepouso=position;')
       programa.fragmentShader=`
-        uniform float densidade;
+        uniform float densidade, relevo, limiteEscama;
         varying vec3 repouso;
         vec3 pontoCelula(vec3 a) {
           vec3 p=fract(a*vec3(.1031,.1030,.0973));
@@ -34,9 +40,9 @@ export function acabamento(objeto) {
         vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
         vec3 aP=cross(py,normal), bP=cross(normal,px);
         float detP=dot(px,aP);
-        float pesoP=1.-smoothstep(.42,1.35,length(fwidth(grade)));
+        float pesoP=1.-smoothstep(.31*limiteEscama,limiteEscama,length(fwidth(grade)));
         vec3 deslocP=dFdx(pele)*aP+dFdy(pele)*bP;
-        normal=normalize(normal-pesoP*.14/densidade*sign(detP)*deslocP/max(abs(detP),1e-10));
+        normal=normalize(normal-pesoP*relevo/densidade*sign(detP)*deslocP/max(abs(detP),1e-10));
         diffuseColor.rgb*=mix(1.,.86+.22*pele,pesoP);
       `)
     }

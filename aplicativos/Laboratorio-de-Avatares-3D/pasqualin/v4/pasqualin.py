@@ -1,0 +1,680 @@
+"""Pasqualin • V4 • Rosto e expressão • Receita autônoma, Blender 5.3.1.
+python pasqualin.py [retrato|vistas|piscar|expressoes|glb] com bpy ou blender -b -P pasqualin.py -- retrato
+"""
+import bpy, bmesh, sys, os, random
+from math import *
+from mathutils import Vector as V, Matrix
+from pathlib import Path
+from functools import lru_cache
+
+PASTA=Path(__file__).resolve().parent
+MODO=sys.argv[-1]
+ESCALA=1/250
+INCLINACAO=-11.5
+GIRO=18
+VERDE='91ce16'
+LIMA='bdd52c'
+SOMBRA='569824'
+MEL='f4d87a'
+random.seed(12)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.preferences.filepaths.save_version=0
+cena=bpy.context.scene
+def grupo(nome,raiz=None):
+    g=bpy.data.collections.new(nome)
+    (raiz or cena.collection).children.link(g)
+    return g
+bicho=grupo('PASQUALIN   /   personagem')
+rosto=grupo('01    Cabeça e crista',bicho)
+olhos=grupo('02    Olhar e pálpebras',bicho)
+tronco=grupo('03    Corpo e cauda',bicho)
+patas=grupo('04    Patas e garras',bicho)
+estudio=grupo('ESTÚDIO   /   luz e cenário')
+def controle(nome,loc,pai,col,ang=(0,0,0),tam=35):
+    o=bpy.data.objects.new(nome,None); col.objects.link(o);o.parent=pai
+    o.location=V(loc)*ESCALA;o.rotation_euler=[radians(a) for a in ang]
+    o.empty_display_size=tam*ESCALA;o.empty_display_type='CIRCLE'
+    return o
+raiz=controle('Pasqualin',(0,0,0),None,bicho,tam=260)
+cab=controle('Cabeça  |  inclinar',(-91,-180,440),raiz,rosto,(0,INCLINACAO,GIRO),125)
+cor=controle('Tronco',(0,0,0),raiz,tronco,(0,0,-31),155)
+
+def lim(x):return min(1,max(0,x))
+def suave(a,b,x):
+    t=lim((x-a)/(b-a));return t*t*(3-2*t)
+def g(x):return exp(-x*x)
+@lru_cache(None)
+def rgb(s):
+    return V([((int(s[i:i+2],16)/255+.055)/1.055)**2.4 for i in (0,2,4)])
+def tinta(c):return rgb(c) if isinstance(c,str) else c
+def mistura(a,b,t):return tinta(a).lerp(tinta(b),lim(t))
+def material(nome,base=None,rug=.46,grao=0,forca=.25,brilho=0):
+    m=bpy.data.materials.new(nome);m.use_nodes=True
+    nos=m.node_tree.nodes;ligar=m.node_tree.links.new
+    def no(tipo,x,y):
+        n=nos.new('ShaderNode'+tipo);n.location=x,y;return n
+    p=nos.get('Principled BSDF');p.location=(580,300);nos.get('Material Output').location=(910,300)
+    p.inputs['Roughness'].default_value=rug
+    p.inputs['Specular IOR Level'].default_value=.24 if grao else .32
+    if brilho:p.inputs['Coat Weight'].default_value=brilho;p.inputs['Coat Roughness'].default_value=.12
+    m.diffuse_color=(*rgb(base or VERDE),1)
+    if base:p.inputs['Base Color'].default_value=m.diffuse_color
+    else:
+        v=no('VertexColor',-410,490);v.layer_name='Pigmento'
+        ligar(v.outputs[0],p.inputs['Base Color'])
+    if grao:
+        pos=no('TexCoord',-1380,50)
+        ruido=no('TexNoise',-1150,0);ruido.inputs['Scale'].default_value=grao*.72
+        ruido.inputs['Detail'].default_value=2.5
+        ligar(pos.outputs['Object'],ruido.inputs[0])
+        a=no('VectorMath',-930,-50);a.operation='SCALE';a.inputs['Scale'].default_value=.95/grao;ligar(ruido.outputs[1],a.inputs[0])
+        b=no('VectorMath',-720,0);b.operation='ADD';ligar(pos.outputs['Object'],b.inputs[0]);ligar(a.outputs[0],b.inputs[1])
+        cel=no('TexVoronoi',-500,0);cel.feature='DISTANCE_TO_EDGE';cel.inputs['Scale'].default_value=grao
+        ligar(b.outputs[0],cel.inputs[0])
+        r=no('ValToRGB',-255,0);r.color_ramp.interpolation='B_SPLINE'
+        r.color_ramp.elements[1].position=.32
+        r.color_ramp.elements.new(.058).color=(.54,.54,.54,1)
+        ligar(cel.outputs[0],r.inputs[0])
+        bump=no('Bump',245,-65);bump.inputs['Strength'].default_value=forca;bump.inputs['Distance'].default_value=.225/grao
+        ligar(r.outputs[0],bump.inputs['Height']);ligar(bump.outputs[0],p.inputs['Normal'])
+        if not base:
+            mix=no('MixRGB',160,480);mix.blend_type='MULTIPLY';mix.inputs[0].default_value=.155
+            ligar(v.outputs[0],mix.inputs[1]);ligar(r.outputs[0],mix.inputs[2]);ligar(mix.outputs[0],p.inputs['Base Color'])
+    return m
+pele=material('Escamas  •  limão',grao=42,forca=.39)
+fina=material('Escamas  •  pequenas',grao=56,forca=.27)
+labio=material('Sorriso  •  vinco','805228',.55)
+olho=material('Olhos  •  âmbar e marfim',rug=.16,brilho=.48)
+unha=material('Queratina  •  mel',rug=.34)
+ponto=material('Reflexo  •  céu','5796aa',.18)
+p=ponto.node_tree.nodes.get('Principled BSDF');p.inputs['Emission Color'].default_value=(*rgb('85b4be'),1);p.inputs['Emission Strength'].default_value=.25
+def malha(nome,pts,faces,mat,pai,col,sub=0,cores=None):
+    m=bpy.data.meshes.new(nome);m.from_pydata([V(p)*ESCALA for p in pts],[],faces);m.update()
+    bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
+    m.polygons.foreach_set("use_smooth",[True]*len(m.polygons))
+    if cores:
+        at=m.color_attributes.new(name='Pigmento',type='BYTE_COLOR',domain='POINT')
+        for d,c in zip(at.data,cores):d.color=(*tinta(c),1)
+        m.color_attributes.active_color=at
+    o=bpy.data.objects.new(nome,m);col.objects.link(o);o.parent=pai;m.materials.append(mat)
+    if sub and max(map(len,faces))<80:
+        mod=o.modifiers.new('Suavizar','SUBSURF');mod.levels=min(sub,1);mod.render_levels=sub
+    return o
+def faces_aneis(n,h,fechar=True,tampas=True):
+    fs=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(h-1) for i in range(n if fechar else n-1)]
+    if tampas:fs.extend([tuple(range(n-1,-1,-1)),tuple(range(n*(h-1),n*h))])
+    return fs
+def interpolar(l,t):
+    i=max(0,min(len(l)-2,int(t)));u=t-i
+    a,b,c,d=l[max(0,i-1)],l[i],l[i+1],l[min(len(l)-1,i+2)]
+    return tuple(v+u*.5*(w-o+u*(2*o-5*v+4*w-r+u*(3*(v-w)+r-o))) for o,v,w,r in zip(a,b,c,d))
+def amostra(l,k):
+    return [interpolar(l,j/k) for j in range((len(l)-1)*k+1)]
+def tubo(nome,linha,mat,cores,pai=cab,col=rosto,n=12,k=3,sub=1,eixo=(0,1,0),forma=None):
+    l=amostra(linha,k);pts=[];cs=[];u=V(eixo)
+    for j,q in enumerate(l):
+        t=j/(len(l)-1);centro=V(q[:3]);r=q[3]
+        w=(V(l[min(j+1,len(l)-1)][:3])-V(l[max(j-1,0)][:3])).normalized()
+        if abs(w.dot(u))>.999:u=w.orthogonal().normalized()
+        v=w.cross(u).normalized();u=v.cross(w).normalized()
+        for i in range(n):
+            a=tau*i/n
+            d=u*(r*cos(a))+v*((r if len(q)<5 else q[4])*sin(a))
+            pts.append(centro+d*(forma(t,a) if forma else 1))
+            if cores:cs.append(cores(t,a) if callable(cores) else cores)
+    return malha(nome,pts,faces_aneis(n,len(l)),mat,pai,col,sub,cs)
+def oval(nome,cen,raios,mat,c,pai=cab,col=rosto,n=12,sub=1,rot=None):
+    pts=[];h=n//2+1
+    for j in range(h):
+        a=(j/(h-1)-.5)*(pi-.06)
+        for i in range(n):
+            b=tau*i/n;d=V((cos(a)*cos(b)*raios[0],cos(a)*sin(b)*raios[1],sin(a)*raios[2]))
+            pts.append(V(cen)+(rot@d if rot else d))
+    return malha(nome,pts,faces_aneis(n,h),mat,pai,col,sub,[c]*len(pts) if c else None)
+
+# Cabeça: seção na altura da boca com sulco contínuo, lábios e narinas.
+# Altura, meia largura, frente e nuca, em unidades do desenho.
+# O queixo recua sob a boca e se afunila até a garganta.
+PERFIL=[(-231,3,-67,-61),(-227,38,-99,-30),(-205,99,-141,37),(-169,156,-177,98),
+ (-125,197,-201,148),(-90,219,-214,173),(-61,230,-219,185),(-46,233.5,-220,189),
+ (-40,234.5,-220,190),(-32,235,-220,192),(-13,234,-217,196),(16,229,-207,197),
+ (55,224,-193,192),(103,215,-179,179),(144,198,-160,160),(177,168,-131,137),
+ (200,116,-105,101),(215,67,-73,71),(220,25,-34,36),(221,2,-2,2)]
+def face(a,z,rx,fr,nu):
+    ang=abs(a);f=cos(a);x=rx*sin(a)
+    y=(nu+fr-(nu-fr)*f)*.5
+    # Comissuras assimétricas, volume labial e covinha do lado levantado.
+    ponta=1.095 if a<0 else .853
+    canto=g((ang-ponta)/.129)
+    peso=suave(ponta+.12,ponta-.05,ang)
+    h=z+(-19*suave(.04,1.,ang)+(3 if a<0 else 6)*canto-1.5*sin(2*a))*g((z+40)/102)
+    sulco=(2.25*g((z+40)/2.4)-1.6*g((z+48)/6)-3.1*g((z+31)/7))*peso
+    sulco+=(4 if a<0 else 7)*canto*g((z+40)/9)
+    y+=sulco*f;x-=sulco*sin(a)
+    h+=32*g(x/110)*suave(86,220,z)*(.72+.28*g((y-18)/115))
+    if f>0:
+        # Arcos orbitais esculpidos na testa e ponte mais curta entre as narinas.
+        bossa=g((sqrt(x*x+324)-119)/83)*g((z-157)/67)*suave(0,.36,f)
+        y-=56*bossa
+        h+=16*bossa
+        y-=(12*g(x/65)*g((z-30)/80)+7*g(x/89)*g((z-17)/55))*f
+        raio=hypot(abs(x)-137,(z-70)*.94)
+        y-=(12*g((raio-100)/32)-20*g(raio/83))*suave(.08,.5,f)
+        bochecha=g((abs(x)-161)/62)*g((z+31)/49)*suave(.02,.58,f)
+        x+=copysign(7*bochecha,x)
+        y-=12*bochecha
+        d=hypot((abs(x)-34)/6.3,(h-7)/7.1)
+        y+=8*exp(-1.2*d*d)-2.1*g((d-1.16)/.53)
+    return V((x,y,h))
+def pintar_face(a,z,p):
+    x,y,h=p
+    c=mistura(VERDE,'55b430',suave(57,204,h))
+    c=mistura(c,'b1d817',g(x/105)*g((z+3)/104)*max(0,cos(a)))
+    c=mistura(c,'d6da50',suave(-16,-39,z)*suave(1.54,.77,abs(a)))
+    c=mistura(c,'e0dc72',suave(-35,-56,z)*suave(2.18,1.05,abs(a)))
+    c=mistura(c,'bf923e',g((z+40)/2.3)*suave(1.21,1.02,abs(a)))
+    if cos(a)>0:c=mistura(c,'74451a',suave(1.16,.47,hypot((abs(x)-34)/6.4,(h-7)/7.3)))
+    c=mistura(c,'609a20',.39*g((abs(x)-141)/81)*g((z+19)/21)*max(0,cos(a)))
+    return c*(.974+.026*cos(3*a+z*.05)*sin(x*.069))
+# Mais anéis na boca, no nariz e nas bochechas.
+secoes=[]
+for j in range(len(PERFIL)-1):
+    for i in range(6):secoes.append(interpolar(PERFIL,j+i/6))
+secoes.append(PERFIL[-1])
+pts=[];cs=[];n=320
+for q in secoes:
+    for i in range(n):
+        a=tau*(i/n-.5);a=a*.65+.35*a*abs(a)/pi
+        p=face(a,*q);pts.append(p);cs.append(pintar_face(a,q[0],p))
+malha('Cabeça  •  focinho, narinas e papo',pts,faces_aneis(n,len(secoes)),pele,cab,rosto,1,cs)
+linha=[]
+for i in range(93):
+    a=-1.205+i/92*2.16;p=face(a,*PERFIL[8]);p+=V((sin(a),-cos(a),0))*.91
+    linha.append((*p,.47*suave(1.20 if a<0 else .95,.86,abs(a))+.065))
+linha_boca=tubo('Boca  •  linha de expressão',linha,labio,None,n=8,k=1)
+for s in [-1,1]:
+    for a,z,r in [(.218,11.18,2.65),(.25,11.37,1.9),(.198,11.59,3.05),(.303,11.97,1.75)]:
+        p=face(s*a,*interpolar(PERFIL,z))
+        oval('Sarda',p,(r,r*.65,r*1.18),fina,'ac741f',n=8)
+def espinho(nome,base,direcao,h,r,pai,col):
+    d=V(direcao).normalized();p=V(base)
+    return tubo(nome,[(*(p+d*(h*q)+V((0,h*.26*q*q,0))),r*u,r*u*1.12) for q,u in [(-.65,.96),(-.11,1.14),(.28,.96),(.76,.38),(.96,.17),(1,.04)]],pele,lambda t,a:mistura('80b92d','e1db4a',t*t),pai,col,n=10,k=1,eixo=(1,0,0))
+for j in range(1,20):
+    t=14.05+j*.455 if j<11 else 18.94-(j-11)*.64
+    frente=j<11
+    p=face(0 if frente else pi,*interpolar(PERFIL,t))
+    d=V((0,-1 if frente else 1,.67+(1.85 if t>16 else 0)))
+    espinho('Crista  •  %02d'%j,p,d,6+12*sin(pi*j/20)+3*cos(4*j),11+1.8*sin(pi*j/20),cab,rosto)
+
+# Um único par de controles de expressão no Blender. Na exportação,
+# os mesmos deslocamentos são calculados na malha simplificada do GLB.
+for nome in ('Curioso','Sorriso'):
+    cab[nome]=0.
+    cab.id_properties_ui(nome).update(min=0.,max=1.)
+
+def acionar(chave,formula,**fontes):
+    driver=chave.driver_add('value').driver
+    driver.type='SCRIPTED'
+    for nome,prop in fontes.items():
+        var=driver.variables.new();var.type='SINGLE_PROP';var.name=nome
+        var.targets[0].id=cab
+        var.targets[0].data_path='["'+prop+'"]'
+    driver.expression=formula
+
+def expressoes_rosto():
+    # O mesmo campo de deslocamento move a pele e a linha da boca.
+    # O arco sobe na curiosidade, o sorriso ergue mais o canto esquerdo.
+    import numpy as np
+    for o in (cabeca_viva,linha_boca):
+        o.shape_key_add(name='Base')
+        co=np.empty(len(o.data.vertices)*3,dtype=np.float32)
+        o.data.vertices.foreach_get('co',co)
+        pos=co.reshape((-1,3))/ESCALA
+        x,y,z=pos.T
+        def zona(p,centro,largura):
+            return np.exp(-((p-centro)/largura)**2)
+        frente=np.clip((-y-15)/93,0,1)
+        canto=(zona(x,-195,77)+.8*zona(x,178,71))*frente
+        bochecha=canto*zona(z,-51,57)
+        sorriso=pos.copy()
+        sorriso[:,2]+=36*bochecha-6*frente*zona(x,0,90)*zona(z,-42,62)
+        sorriso[:,0]+=np.sign(x)*4*bochecha
+        sorriso[:,1]-=4*canto*zona(z,-37,44)
+        k=o.shape_key_add(name='Sorriso',from_mix=False)
+        k.data.foreach_set('co',(sorriso*ESCALA).ravel())
+        if MODO!='glb':acionar(k,'s',s='Sorriso')
+        if o==linha_boca:continue
+        arco=frente*zona(abs(x),133,92)*zona(z,157,65)
+        curioso=pos.copy()
+        curioso[:,2]+=arco*np.where(x>0,14,11)
+        curioso[:,1]-=5*arco
+        k=o.shape_key_add(name='Curioso',from_mix=False)
+        k.data.foreach_set('co',(curioso*ESCALA).ravel())
+        if MODO!='glb':acionar(k,'c',c='Curioso')
+
+# Olhos. Globo completo e íris radial, duas pálpebras em cada órbita.
+for s,lado in [(-1,'E'),(1,'D')]:
+    chave_piscar='Piscar.'+lado
+    cab[chave_piscar]=0.0
+    cab.id_properties_ui(chave_piscar).update(min=0.,max=1.,description='0 = expressão de referência, 1 = fechado')
+    centro=V((s*137,-126,65))
+    giro=Matrix.Rotation(s*radians(33),3,'Z')
+    def orb(p):return centro+giro@V(p)
+    mira=controle('Olhar.'+lado,centro,cab,olhos,(5,0,7 if s<0 else 24),70)
+    R=87.5
+    # Ângulo polar, cor e efeito das fibras.
+    faixas=[(.005,'100906',0),(.19,'100806',0),(.306,'0c0a08',0),(.357,'100b07',0),(.364,'392918',.2),(.42,'6a5022',.55),(.483,'777b32',.75),
+            (.524,'5f7029',.62),(.55,'484e1a',.25),(.566,'323213',0),
+            (.576,'e2d3aa',0),(.69,'fff2d2',0),(.94,'ffefd3',0),(1.19,'f3e7c9',0),
+            (1.46,'d8c696',0),(1.82,'d8c696',0),(2.2,'d8c696',0),(2.6,'d8c696',0),(3.13,'d8c696',0)]
+    n=160;pts=[];cs=[];fibras=[random.uniform(-.75,1.15) for _ in range(n)]
+    for lat,c,luz in faixas:
+        for i in range(n):
+            a=tau*i/n;pts.append((R*sin(lat)*cos(a),-R*cos(lat),R*sin(lat)*sin(a)))
+            cs.append(rgb(c)*(1+luz*fibras[i]+luz*.16*sin(a*33)))
+    malha('Globo e íris.'+lado,pts,faces_aneis(n,len(faixas)),olho,mira,olhos,1,cs)
+    for dx,dz,r in [(-19,16,5.2),(15,23,2.1)]:
+        oval('Brilho.'+lado,(dx,-sqrt(R**2-dx*dx-dz*dz)+.4,dz),(r,1.8,r),ponto,None,mira,olhos,n=12)
+    for cima in [True,False]:
+        # distância angular da borda, espessura, pigmento
+        perf=[(-.005,86.3,'7b991a'),(-.012,88.4,'739718'),(.008,90.1,'bad337'),(.036,90.6,'afd12c'),(.066,90,'92b51a'),(.09,90.6,'8cb91e'),(.155,91.6,'8bb91e'),(.23,92.5,'94c526'),(.29,92.6,'a1cb23'),(.325,91.8,'799b1c'),(.36,93.5,'9bc522'),(.46,95,'92be20'),(.56,93.1,'7aaf1a'),(.60,96,'8ac025'),(.69,96,'8ac025'),(.73,94.8,'78ab19'),(.81,96,'85bc20'),(.95,97,'87b821'),(1.16,96,'81b420'),(1.4,94,'78af22'),(1.65,92,'78af22'),(1.96,89,'75a421'),(2.35,91,'71a718'),(2.73,89,'71a718'),(3.11,88,'71a718')]
+        n=55;pts=[];cs=[]
+        # Fases negativas abrem o olho, positivas fecham até o contato.
+        etapas={fase:[] for fase in (1,2,3,-1,-2)}
+        for j,(dist,r,c) in enumerate(perf):
+            if cima and .09<dist<1.16:
+                r=90.6+6.2*suave(.04,.91,dist)
+                c='94c526'
+            for i in range(n):
+                a=(i/(n-1)-.5)*(pi-.012)
+                x=sin(a);u=cos(a)
+                b=(.464-.192*x-.094*x*x if s<0 else .265+.126*x-.048*x*x) if cima else (-.67+.02*x if s<0 else -.43+.003*x)
+                def ponto_lid(fase):
+                    if fase<0:
+                        aberto=(.904-.079*x*x if cima else -.837+.03*x*x)
+                        lat=b+(aberto-b)*(-fase/2)
+                    else:
+                        lat=b+(-.12-.16*u-b)*(fase/3)
+                    lat+=(1 if cima else -1)*dist*(1-(lat if cima else -lat)/3.11)
+                    # As dobras inferiores abraçam a maçã do rosto e
+                    # ficam mais rasas perto dos dois cantos do olho.
+                    espessura=0 if cima else 3*u*g((dist-.61)/.38)
+                    return orb((x*r,-(r+espessura)*u*cos(lat), (r+espessura)*u*sin(lat)))
+                pts.append(ponto_lid(0))
+                for fase,alvo in etapas.items():
+                    alvo.append(ponto_lid(fase))
+                cs.append(mistura(c,'92bd18',.65 if cima and j>4 else 0))
+        o=malha(('Pálpebra superior.' if cima else 'Pálpebra inferior.')+lado,pts,faces_aneis(n,len(perf),False,False),fina,cab,olhos,1,cs)
+        o.shape_key_add(name='Base')
+        for fase,alvo in etapas.items():
+            nome=('Piscar' if fase>0 else 'Abrir')+str(abs(fase))
+            k=o.shape_key_add(name=nome,from_mix=False)
+            for d,p in zip(k.data,alvo):d.co=p*ESCALA
+            # As pálpebras percorrem o globo por etapas também durante
+            # a piscada curiosa. O sorriso comprime a borda inferior.
+            inicio='-2*c' if cima else '1.02*s-2*c'
+            passo=f'3*f+(1-f)*({inicio})'
+            acionar(k,f'max(0,1-abs({passo}-({fase})))',f=chave_piscar,c='Curioso',s='Sorriso')
+    # Supercílio em cunha. A base larga se funde à testa, a borda
+    # sobre as pálpebras afina nas pontas e ganha escamas de tamanhos distintos.
+    arco=[];base_arco=[]
+    for i in range(97):
+        t=i/96;a=-.24+t*(pi+.58)
+        u=sin(a);x=s*99*cos(a);z=106*u
+        p=orb((x,-6-23*u+3*cos(a),z))
+        volume=(.18+.82*suave(0,.21,t)*suave(.957,.702,t))
+        escama=cos(tau*(t*15+.18*sin(32*t)+.07*sin(82*t)))
+        raio=volume*(12+8*max(0,u)**.65)*(1+.077*escama+.028*sin(t*49))
+        arco.append((*p,raio*1.39,raio*.89))
+        # Transição larga atrás da borda. A luz atravessa este
+        # trecho até a testa sem formar outra linha sobre os olhos.
+        q=orb((x*1.01,17-16*u,z*1.02))
+        base_arco.append((*q,volume*39,volume*20))
+    tubo('Supercílio.base.'+lado,base_arco,pele,'85bf1a',cab,olhos,16,1,1,eixo=giro@V((0,-1,0)))
+    tubo('Supercílio.'+lado,arco,pele,lambda t,a:mistura('75b61a','b5d41f',.45+.068*sin(87*t)+.18*cos(a)),cab,olhos,16,1,1,eixo=giro@V((0,-1,0)))
+
+# Tronco com garganta clara, dorso mais alto na frente e pintas laterais.
+dorso=[(-253,18,288,321),(-216,110,220,398),(-161,147,154,453),(-88,166,112,489),
+       (-14,174,95,497),(53,172,96,474),(112,159,105,430),(164,132,119,365),
+       (206,98,133,294),(239,64,144,230),(254,24,175,201),(257,3,190,193)]
+pts=[];cs=[];n=136
+linhas=amostra(dorso,12)
+for y,rx,baixo,alto in linhas:
+    for i in range(n):
+        a=tau*i/n;v=cos(a)
+        z=(alto+baixo)/2+v*(alto-baixo)/2
+        x=rx*sin(a)*(1-.11*v)
+        p=(x,y,z);pts.append(p)
+        c=mistura('78b813','a1cd1a',.5+.25*cos(y*.07+a)+.16*sin(y*.19+5*a))
+        c=mistura(c,'69ae22',suave(.54,.99,v))
+        c=mistura(c,'dec972',suave(-.43,-.85,v-.22*suave(0,-190,y)))
+        for cy,cz,ry,rz in [(-56,361,13,22),(-30,332,9,16),(-14,369,13,26),(20,346,15,24),(54,323,12,19),(74,290,7,13),(99,305,10,16),(130,275,6,10)]:
+            d=hypot((y-cy+.32*(z-cz))/ry,(z-cz)/rz)
+            c=mistura(c,'fff2a4',suave(1.14,.78,d))
+        cs.append(c*(.77+.23*suave(-145,15,y)))
+malha('Corpo  •  ventre e manchas',pts,faces_aneis(n,len(linhas)),pele,cor,tronco,1,cs)
+for j in range(19):
+    t=2.8+j*.335;y,rx,b,z=interpolar(dorso,t)
+    espinho('Dorso  •  %02d'%(j+1),(0,y,z),(0,max(0,(t-4)*.21),1),20-9*(j/18),12-j*.26,cor,tronco)
+# Espiral de diâmetro decrescente no plano oblíquo.
+inicio=V((100,165,205))
+cauda=controle('Cauda  |  base',inicio,raiz,tronco,tam=65)
+espiral=[(70,123,220,46),(95,161,205,65),(139,214,174,57),(197,255,158,47),(245,279,180,39),
+ (279,292,220,34),(292,298,274,30),(287,296,325,27),(265,288,361,26),
+ (232,275,369,24),(206,262,349,21),(194,257,314,19),(198,258,277,17),
+ (214,266,254,15),(235,274,251,13),(252,281,268,12),(258,284,297,11),
+ (250,281,320,9.5),(235,275,327,8),(223,270,317,6.9),(220,269,302,5.6),
+ (225,271,291,4.8),(233,274,292,3.9),(237,275,299,2.8),(236,275,302,.8)]
+tubo('Cauda  •  espiral',[(*(V(q[:3])-inicio),q[-1]) for q in espiral],pele,lambda t,a:mistura('7fbd12','aece22',.45+.25*sin(t*36)+.23*cos(a)),cauda,tronco,24,4,1)
+# Patas, dedos abertos em leque e garras.
+for s in [-1,1]:
+    for frente in (True,False):
+        nome=('Dianteira' if frente else 'Traseira')+('.E' if s<0 else '.D')
+        base=V((s*124,-120 if frente else 112,215 if frente else 176))
+        perna=controle(nome,base,cor,patas,tam=47)
+        perfil=[(-31,16,33,23),(-12,0,5,38),(7,-9,-14,42),(25,3,-45,35),(32,14,-70,31),
+                (33,14,-83,32),(32,12,-89,31),(29,7,-96,28),(24,-4,-113,26),(16,-18,-146,26),(12,-24,-171,29),(11,-26,-184,32),(11,-26,-195,21)] if frente else [
+                (-32,-16,45,21),(-3,-22,22,45),(22,-31,-3,49),(35,-24,-25,42),(39,-7,-48,36),
+                (38,4,-58,34),(36,12,-65,33),(33,20,-76,30),(28,23,-94,28),(23,16,-126,27),(21,8,-145,32),(21,7,-156,22)]
+        tubo('Perna  •  '+nome,[(s*x,y,z,r) for x,y,z,r in perfil],pele,lambda t,a:mistura('72af1c','96c322',.5+.17*sin(a)+.2*cos(8*t))*(.84+.16*sin(t*pi)),perna,patas,20,2)
+        mao=V((s*(11 if frente else 21),-26 if frente else 7,20-base.z))
+        oval('Palma  •  '+nome,mao,(41,45,21),pele,'98c824',perna,patas,n=20)
+        for j in range(3):
+            a=radians((j-1)*58+s*(34 if frente else 46))
+            d=V((sin(a),-cos(a),0));comp=87 if j==1 else 78
+            def pata(u,z):return mao+d*(comp*u)+V((0,0,z-20))
+            def dedo(u,z,r,h):return (*pata(u,z),r,h)
+            tubo('Dedo %d  •  '%(j+1)+nome,[dedo(.04,19,13,11),dedo(.21,21,23,18),dedo(.47,18,19,16),dedo(.67,14,16,13),dedo(.84,12,16,12),dedo(.97,10,11,9.5),dedo(1,9,6,6)],fina,lambda t,b:mistura('8fbf1e','b3cc2d',t),perna,patas,14,2,eixo=(cos(a),sin(a),0))
+            tubo('Garra %d  •  '%(j+1)+nome,[dedo(.86,11,3,3),dedo(.945,11,8,8),dedo(1.025,8,7,6),dedo(1.085,5,4,3.5),dedo(1.12,3,.6,.6)],unha,lambda t,b:mistura('bb772b','f8d882',t),perna,patas,12,2,eixo=(cos(a),sin(a),0))
+
+# V4. Cada grupo é esculpido nas coordenadas do seu controle.
+# Os olhos, o vinco, as pintas, as garras e a espiral permanecem editáveis.
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
+def selecionar(o):
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.objects.active=o
+    o.select_set(True)
+
+def esculpir(nome, pai, colecao, prefixos, passo, voltas):
+    bpy.context.view_layer.update()
+    pecas=[o for o in bicho.all_objects if o.type=='MESH' and o.name.startswith(prefixos)]
+    pts=[];cores=[];tris=[]
+    for parte in pecas:
+        m=parte.data;m.calc_loop_triangles()
+        local=pai.matrix_world.inverted() @ parte.matrix_world
+        inicio=len(pts)
+        pts.extend(local @ v.co for v in m.vertices)
+        cores.extend(V(d.color[:3]) for d in m.color_attributes['Pigmento'].data)
+        tris.extend(tuple(inicio+i for i in t.vertices) for t in m.loop_triangles)
+    arvore=BVHTree.FromPolygons(pts,tris,all_triangles=True)
+    m=bpy.data.meshes.new(nome)
+    m.from_pydata(pts,[],tris);m.update()
+    o=bpy.data.objects.new(nome,m);colecao.objects.link(o);o.parent=pai
+    for parte in pecas:
+        antigo=parte.data
+        bpy.data.objects.remove(parte,do_unlink=True)
+        if not antigo.users:bpy.data.meshes.remove(antigo)
+    selecionar(o)
+    m.remesh_voxel_size=passo*ESCALA
+    m.remesh_voxel_adaptivity=0.
+    bpy.ops.object.voxel_remesh()
+    forma=o.modifiers.new('Transições','SMOOTH')
+    forma.factor=.69;forma.iterations=voltas
+    bpy.ops.object.modifier_apply(modifier=forma.name)
+    m=o.data;m.validate();m.update()
+    m.materials.clear();m.materials.append(pele)
+    m.polygons.foreach_set('use_smooth',[True]*len(m.polygons))
+    at=m.color_attributes.new(name='Pigmento',type='BYTE_COLOR',domain='POINT')
+    # Interpolação na superfície mais próxima conserva as manchas entre os anéis.
+    for v,d in zip(m.vertices,at.data):
+        local,_,indice,_=arvore.find_nearest(v.co)
+        a,b,c=tris[indice]
+        cor_local=barycentric_transform(local,pts[a],pts[b],pts[c],cores[a],cores[b],cores[c])
+        if not all(isfinite(x) for x in cor_local):cor_local=cores[a]
+        d.color=(*cor_local,1.)
+    m.color_attributes.active_color=at
+    print(nome,len(m.vertices),'vértices',flush=True)
+    return o
+
+cabeca_viva=esculpir('CabeçaViva • focinho, arcos e crista',cab,rosto,
+    ('Cabeça  •','Supercílio.','Crista  •'),2.20,7)
+if MODO!='glb':expressoes_rosto()
+tronco_vivo=esculpir('TroncoVivo • patas, dedos e dorso',cor,tronco,
+    ('Corpo  •','Dorso  •','Perna  •','Palma  •','Dedo '),2.85,9)
+bpy.context.view_layer.update()
+for o in list(patas.objects):
+    if o.name.startswith('Garra'):
+        local=cor.matrix_world.inverted() @ o.matrix_world
+        o.parent=cor;o.matrix_basis=local
+for o in list(patas.objects):
+    if o.type=='EMPTY':bpy.data.objects.remove(o,do_unlink=True)
+bpy.context.view_layer.update()
+
+def oclusao(pecas):
+    # A sombra de contato vai nas cores do GLB, sem alterar os materiais do .blend.
+    pts=[];tris=[]
+    for o in pecas:
+        inicio=len(pts);m=o.data;m.calc_loop_triangles()
+        pts.extend(o.matrix_world @ v.co for v in m.vertices)
+        tris.extend(tuple(inicio+i for i in t.vertices) for t in m.loop_triangles)
+    arvore=BVHTree.FromPolygons(pts,tris,all_triangles=True)
+    for o in pecas:
+        if o.name.startswith(('Globo','Brilho','Boca')):continue
+        norm=o.matrix_world.to_3x3().inverted().transposed()
+        m=o.data
+        for v,d in zip(m.vertices,m.color_attributes['Pigmento'].data):
+            n=(norm @ v.normal).normalized()
+            if n.length<.8:continue
+            p=o.matrix_world @ v.co+n*.004
+            u=n.orthogonal().normalized();w=n.cross(u)
+            sombra=0.
+            for i in range(12):
+                z=sqrt((i+.5)/12);a=i*2.399963
+                raio=n*z+(u*cos(a)+w*sin(a))*sqrt(1-z*z)
+                dist=arvore.ray_cast(p,raio,.24)[3]
+                if dist is not None:sombra+=1-dist/.24
+            d.color=(*(c*(1-.55*sombra/12) for c in d.color[:3]),1.)
+
+# Estúdio
+cena.world=bpy.data.worlds.new('Luz ambiente')
+cena.world.use_nodes=True
+fundo=cena.world.node_tree.nodes.get('Background');fundo.inputs[0].default_value=(.7,.88,1,1);fundo.inputs[1].default_value=.20
+def orientar(o,destino):
+    o.rotation_euler=(V(destino)-o.location).to_track_quat('-Z','Y').to_euler()
+def luz(nome,loc,potencia,tamanho,c):
+    l=bpy.data.lights.new(nome,'AREA');l.energy=potencia;l.shape='DISK';l.size=tamanho;l.color=rgb(c)
+    o=bpy.data.objects.new(nome,l);estudio.objects.link(o);o.location=loc;orientar(o,(0,0,1.25))
+luz('Sol  •  principal',(4,-1.65,4.3),555,1.39,'fff2c5')
+luz('Recorte  •  nuca',(-3.5,1.8,3.9),420,1.52,'ffe9ae')
+luz('Janela  •  frente',(-3.6,-4,2.9),103,3.6,'edfff8')
+luz('Luz alta  •  dorso',(2,2.5,5),175,2.5,'fff7d1')
+def camera(nome,alvo,giro,altura,largura,distancia=16):
+    m=bpy.data.cameras.new(nome);m.type='ORTHO';m.ortho_scale=largura
+    o=bpy.data.objects.new(nome,m);estudio.objects.link(o)
+    o.location=V(alvo)+Matrix.Rotation(radians(giro),3,'Z')@V((0,-distancia,altura))
+    orientar(o,alvo);return o
+heroi=camera('01  •  Referência',(-.026,0,1.34),0,1.62,3.36)
+vistas=[camera('02  •  Frente',(0,0,1.34),16,1.5,3.85),camera('03  •  Perfil',(0,-.18,1.34),82,1.45,4.00),camera('04  •  Costas',(0,0,1.34),196,2.8,3.85)]
+cena.camera=heroi
+piso=material('Fundo  •  baunilha','e2d59e',.8)
+parede=material('Parede  •  sálvia','a1bf90',.87)
+def painel(nome,vs,mat):
+    return malha(nome,vs,[(0,1,2,3)],mat,None,estudio)
+chao=painel('Piso',[(-6000,-6000,0),(6000,-6000,0),(6000,6000,0),(-6000,6000,0)],piso)
+# Ciclorama curvo para manter a linha do piso longe da expressão.
+curva=[(730+290*sin(a*pi/40),290*(1-cos(a*pi/40))) for a in range(21)]+[(1020,3000)]
+parede_obj=malha('Fundo',[(x,y,z) for y,z in curva for x in (-6000,6000)],
+                 faces_aneis(2,len(curva),False,False),parede,None,estudio)
+parede_obj.visible_shadow=False
+cena.render.engine='CYCLES';cena.cycles.device='CPU';cena.cycles.samples=18;cena.cycles.use_denoising=True
+cena.cycles.max_bounces=5;cena.cycles.diffuse_bounces=2
+cena.view_settings.exposure=-.68;cena.view_settings.view_transform='AgX'
+cena.view_settings.look='AgX - Very High Contrast'
+cena.render.resolution_percentage=100
+cena.render.resolution_x=1600;cena.render.resolution_y=1600
+cena.render.image_settings.file_format='PNG'
+cena.render.filepath='//Pasqualin.png'
+def render(nome,cam,l,h,amostras):
+    if not bpy.app.handlers.render_stats:bpy.app.handlers.render_stats.append(lambda *args:print(args[0]))
+    cena.camera=cam;cena.render.filepath=str(PASTA/(nome+'.png'))
+    cena.render.resolution_x=l;cena.render.resolution_y=h;cena.cycles.samples=amostras
+    bpy.ops.render.render(write_still=True)
+def exportar():
+    # Mantém os pivôs, as cinco fases de cada pálpebra e as chaves do rosto.
+    # A cena editável em disco continua com as subdivisões e as chaves de forma.
+    bpy.context.view_layer.update()
+    visiveis=[o for o in bicho.all_objects if o.type=='MESH']
+    faixas={'Globo':(160,4,1),
+        'Pálpebra':(55,2,2),'Cauda':(24,2,2)}
+    reducao={'Dedo':.37,'Garra':.28,'Palma':.4,'Perna':.36,'Sarda':.38,
+        'Brilho':.34,'Crista':.47,'Dorso':.38,'Boca':.54}
+    for o in visiveis:
+        chave=o.name.split(' ')[0].split('.')[0];m=o.data
+        o.modifiers.clear()
+        if chave in faixas:
+            n,du,dv=faixas[chave];h=len(m.vertices)//n
+            aberto=chave=='Pálpebra'
+            ls=list(range(0,h,dv))
+            if ls[-1]!=h-1:ls.append(h-1)
+            if aberto:ls=sorted(set(ls).union([1,3,5]))
+            isel=[j*n+i for j in ls for i in range(0,n,du)]
+            ps=[m.vertices[i].co[:] for i in isel];cs=[m.color_attributes[0].data[i].color[:] for i in isel]
+            novo=bpy.data.meshes.new(o.name)
+            novo.from_pydata(ps,[],faces_aneis(len(range(0,n,du)),len(ls),not aberto,not aberto));novo.update()
+            bm=bmesh.new();bm.from_mesh(novo);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(novo);bm.free()
+            at=novo.color_attributes.new(name='Pigmento',type='BYTE_COLOR',domain='POINT')
+            for d,c in zip(at.data,cs):d.color=c
+            novo.color_attributes.active_color=at;novo.materials.append(m.materials[0])
+            novo.polygons.foreach_set('use_smooth',[True]*len(novo.polygons))
+            alvos={k.name:[k.data[i].co[:] for i in isel] for k in list(m.shape_keys.key_blocks)[1:]} if aberto else {}
+            o.data=novo
+            if alvos:
+                o.shape_key_add(name='Base')
+                for nome,coords in alvos.items():
+                    k=o.shape_key_add(name=nome,from_mix=False);k.value=0
+                    for v,co in zip(k.data,coords):v.co=co
+        elif chave in ('CabeçaViva','TroncoVivo'):
+            selecionar(o)
+            alvo=22800 if chave=='CabeçaViva' else 15100
+            mod=o.modifiers.new('Modelo para celular','DECIMATE')
+            mod.ratio=min(1,alvo/sum(len(p.vertices)-2 for p in m.polygons))
+            mod.use_collapse_triangulate=True
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        elif chave in reducao:
+            mod=o.modifiers.new('Redução','DECIMATE');mod.ratio=reducao[chave]
+            bpy.context.view_layer.objects.active=o
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+    # Remover faces duplicadas que o colapso das arestas pode gerar
+    # antes de gravar as chaves. Os índices de cada alvo devem coincidir.
+    for o in visiveis:
+        o.data.validate()
+        o.data.update()
+    expressoes_rosto()
+    cabeca_viva.name='Rosto'
+    linha_boca.name='Boca'
+    # As peças rígidas de cada controle compartilham uma malha.
+    # As peças móveis e os alvos de expressão ficam separados.
+    for o in bicho.all_objects:
+        if o.type=='EMPTY' and o.name.startswith('Olhar'):
+            o.name=o.name.replace('Olhar.','Olhar_')
+    for o in visiveis:
+        if o.name.startswith('Pálpebra'):
+            o.name='Palpebra_'+o.name.split()[1].replace('.','_')
+
+    for m in (pele,fina,olho,unha):
+        p=m.node_tree.nodes.get('Principled BSDF')
+        for socket in ('Base Color','Normal'):
+            for link in list(p.inputs[socket].links):m.node_tree.links.remove(link)
+        p.inputs['Base Color'].default_value=(1,1,1,1)
+    for o in visiveis:
+        if not o.data.color_attributes:
+            at=o.data.color_attributes.new(name='Pigmento',type='BYTE_COLOR',domain='POINT')
+            for d in at.data:d.color=(1,1,1,1)
+            o.data.color_attributes.active_color=at
+    bpy.context.view_layer.update()
+    oclusao(visiveis)
+    grupos={}
+    for o in visiveis:
+        if not o.data.shape_keys:grupos.setdefault(o.parent,[]).append(o)
+    for pai,partes in grupos.items():
+        if len(partes)<2:continue
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in partes:o.select_set(True)
+        bpy.context.view_layer.objects.active=partes[0]
+        bpy.ops.object.join()
+        bpy.context.object.name='Malha '+pai.name
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in bicho.all_objects:o.select_set(True)
+    print('Triângulos:',sum(len(p.vertices)-2 for o in bicho.all_objects if o.type=='MESH' for p in o.data.polygons))
+    bpy.ops.export_scene.gltf(filepath=str(PASTA/'Pasqualin.glb'),use_selection=True,export_format='GLB',export_vertex_color='ACTIVE',export_normals=True,export_morph=True,export_morph_normal=True,export_animations=False,export_yup=True)
+def posar(nome):
+    cab['Curioso']=float(nome=='curioso')
+    cab['Sorriso']=float(nome=='sorriso')
+    cab.update_tag()
+    bpy.context.view_layer.update()
+
+detalhe=camera('05  •  Rosto',(-.366,-.72,1.8),0,1.62,2.32)
+if MODO=='glb':exportar()
+elif MODO=='expressoes':
+    tamanho,amostras=850,12
+    for nome in ('desconfiado','curioso','sorriso'):
+        posar(nome)
+        render(nome,detalhe,tamanho,tamanho,amostras)
+    posar('desconfiado')
+    argila=material('Estudo em argila','bdbbb5',.62)
+    for o in bicho.all_objects:
+        if o.name.startswith('Brilho'):o.hide_render=True
+        if o.type=='MESH':o.data.materials[0]=argila
+    render('argila',detalhe,tamanho,tamanho,amostras)
+elif MODO=='piscar':
+    for j in (0,1,2,3):
+        cab['Piscar.E']=cab['Piscar.D']=j/3
+        cab.update_tag();bpy.context.view_layer.update()
+        render('olhar'+str(j),heroi,460,460,4)
+elif MODO.startswith('teste'):render('teste',heroi,740,740,4)
+elif MODO=='vistas':
+    for j,cam in enumerate(vistas):
+        parede_obj.rotation_euler.z=cam.rotation_euler.z
+        render('vista'+str(j),cam,840,840,10)
+else:
+    for o in bicho.all_objects:
+        if o.type=='MESH' and not o.data.color_attributes:
+            at=o.data.color_attributes.new(name='Pigmento',type='BYTE_COLOR',domain='POINT')
+            for d in at.data:d.color=o.data.materials[0].diffuse_color
+            o.data.color_attributes.active_color=at
+    for o in estudio.objects:o.hide_set(True)
+    bpy.context.view_layer.objects.active=cab
+    cab.select_set(True)
+    guia=bpy.data.texts.new('LEIA-ME • Pasqualin')
+    guia.write('''PASQUALIN     /     V4 • ROSTO E EXPRESSÃO
+Blender 5.3.1  •  Todas as malhas e materiais são internos.
+
+F12 renderiza a câmera 01 no Cycles. A vista sólida exibe a pintura
+por vértice. A textura fina das escamas aparece no render.
+O cenário, as luzes e as câmeras estão ocultos na vista de trabalho.
+Para editar o estúdio, mostre a coleção ESTÚDIO pelo Outliner.
+
+Gire Cabeça | inclinar e os controles Olhar.E e Olhar.D no Outliner.
+Para fechar um olho, use as propriedades personalizadas da cabeça.
+Curioso levanta os arcos e abre os olhos. Sorriso ergue as bochechas
+e os cantos da boca. Use cada um de 0 a 1. A câmera 05 mostra o rosto.
+Ajuste Piscar.E ou Piscar.D de 0 a 1. Cada controle move as duas
+pálpebras de um olho. E e D seguem a vista frontal do observador.
+As pálpebras usam três fases de fechamento e duas de abertura. O corpo não tem esqueleto.
+
+Referência principal do Estúdio Tales
+Teste-de-movimentacao-2/arte/referencia.png
+O perfil e o dorso são interpretações da pose e das peças do pacote.
+''')
+    for tela in bpy.data.screens:
+        for area in tela.areas:
+            if area.type=='VIEW_3D':
+                e=area.spaces.active;e.overlay.show_overlays=False
+                e.region_3d.view_location=(0,0,1.34);e.region_3d.view_distance=5.6
+                e.region_3d.view_rotation=heroi.rotation_euler.to_quaternion();e.region_3d.view_perspective='ORTHO'
+                e.shading.color_type='VERTEX';e.shading.light='STUDIO'
+                e.shading.show_cavity=True;e.shading.cavity_type='WORLD'
+    bpy.context.view_layer.update()
+    bpy.ops.wm.save_as_mainfile(filepath=str(PASTA/'Pasqualin.blend'),compress=True)
+    if MODO=='retrato':render('Pasqualin',heroi,1440,1440,16)

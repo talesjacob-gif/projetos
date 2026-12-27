@@ -21,10 +21,30 @@ with sync_playwright() as p:
         page.wait_for_timeout(250)
         if saida:page.screenshot(path=str(saida/(nome+'.png')))
     page=abrir(390,844)
-    assert 'v3/' in page.locator('#blend').get_attribute('href')
+    assert 'v4/' in page.locator('#blend').get_attribute('href')
     capturar('inicio')
+    page.locator('#foco').tap()
+    assert page.locator('#foco').get_attribute('aria-pressed')=='true'
+    vistas=set()
+    for nome in ['desconfiado','curioso','sorriso']:
+        page.locator('#'+nome).tap()
+        assert page.locator('#'+nome).get_attribute('aria-pressed')=='true'
+        capturar(nome)
+        vistas.add(page.locator('#tela').screenshot())
+        page.locator('#piscar').tap()
+        page.wait_for_timeout(420)
+    assert len(vistas)==3
+    page.locator('#seguir').tap()
+    assert page.locator('#sorriso').get_attribute('aria-pressed')=='true'
+    page.locator('#reset').tap()
+    assert page.locator('#desconfiado').get_attribute('aria-pressed')=='true'
+    page.locator('#imagens').tap()
+    page.locator('#anterior').tap()
+    assert 'Argila' in page.locator('#legenda').inner_text()
+    page.locator('#foto').evaluate('img=>img.decode()')
+    page.locator('#proxima').tap()
     page.locator('#comparacao').tap()
-    assert page.locator('#baseVersao').input_value()=='v2'
+    assert page.locator('#baseVersao').input_value()=='v3'
     page.locator('#corte').fill('46')
     page.evaluate('Promise.all(["antes","depois"].map(id=>document.getElementById(id).decode()))')
     capturar('versoes')
@@ -42,6 +62,12 @@ with sync_playwright() as p:
     page.mouse.move(85,275);page.mouse.down();page.mouse.move(236,300,steps=6);page.mouse.up()
     page.locator('#mais').tap()
     capturar('giro')
+    page.locator('#v3').tap()
+    page.wait_for_selector('#carregando',state='hidden')
+    assert page.locator('#poses').is_hidden()
+    assert page.locator('#expressao').is_visible()
+    assert 'v3/' in page.locator('#blend').get_attribute('href')
+    page.locator('#piscar').tap()
     page.locator('#v1').tap()
     page.wait_for_selector('#carregando',state='hidden')
     assert page.locator('#expressao').is_hidden()
@@ -62,6 +88,17 @@ with sync_playwright() as p:
         page=abrir(w,h)
         capturar('largura'+str(w))
         page.close()
+    # Sem WebGL 2, ainda se pode conferir as três expressões.
+    page=navegador.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+    page.add_init_script('HTMLCanvasElement.prototype.getContext=()=>null')
+    page.goto(url)
+    page.wait_for_selector('#galeria')
+    assert page.locator('#modelo').is_disabled() and page.locator('#poses').is_hidden()
+    for nome in ['argila','sorriso','curioso','desconfiado']:
+        page.locator('#anterior').tap()
+        assert nome+'.png' in page.locator('#foto').get_attribute('src')
+        page.locator('#foto').evaluate('img=>img.decode()')
+    page.close()
     navegador.close()
     assert not erros,erros
     print('OK')
