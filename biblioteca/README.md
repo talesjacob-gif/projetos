@@ -25,6 +25,8 @@ A categoria e a história com escolhas são respondidas na ficha de pedido. Se o
 
 No [guia de controles](guias/03-jogabilidade-e-controles.md#repetir-um-gesto), há um roteiro para comparar o mesmo gesto em ritmos diferentes. O [guia de criação](guias/01-criacao-e-diversao.md#estudar-uma-referência-jogável) mostra como transformar uma referência em um teste do nosso jogo. Registre os resultados nos [critérios de qualidade](QUALIDADE.md). Use o mesmo roteiro ao ajustar um jogo já entregue.
 
+O [estudo de Metalepsis](referencias/06-projetos/metalepsis.md) mostra como testar se alguém consegue avançar seguindo só os destaques da tela e como verificar o que entendeu sem dar pistas.
+
 ## Biblioteca aplicada
 
 Na primeira entrega do jogo ou do protótipo, a IA que produziu põe este bloco na resposta da issue ou na descrição do pull request. O título fica sozinho na linha, exatamente assim:
