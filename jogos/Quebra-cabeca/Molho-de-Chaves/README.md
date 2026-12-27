@@ -47,11 +47,11 @@ O quarto repete a trajetória do relatório a 30, 60 e 120 eventos de toque por 
 
 Na exportação Web, o [complemento do editor](godot/addons/partida_offline/plugin.gd) inclui o motor, a partida, a abertura e os ícones na instalação do cache do Godot 4.8. O navegador só troca de versão depois de guardar o conjunto. O complemento depende do modelo Web 4.8 e sinaliza erro se o formato mudar. Não edite os arquivos gerados à mão.
 
-1. Com cache novo, aguarde a instalação online, avance à fase 2 e reabra `index.html` sem rede. Confira a fase salva.
-2. Na mesma origem e pasta, sirva a versão do PR #123 e depois a nova. Com a instalação concluída e sem abrir a nova partida, feche todas as abas do jogo. Reabra sem rede e confira a versão do cache ativo.
+1. Com cache novo, aguarde a instalação online, avance à fase 2 e feche o jogo. Sem rede, abra o link com final `/Molho-de-Chaves/` e o endereço `index.html` do ícone. Confira a fase salva nos dois.
+2. Na mesma origem e pasta, sirva a versão do PR #123 e depois a nova. Use `Cache-Control: max-age=3600` nos recursos e marque as respostas com a versão de origem. Confira a marca nos 14 arquivos instalados, incluindo `index.pck`. Feche as abas e reabra sem rede.
 3. Repita interrompendo o download de `index.pck` durante a atualização. A versão anterior deve continuar jogável.
 
-No Chromium local, a primeira reabertura preservou a fase 2 no PR #123. Na rodada seguinte, a atualização completa abriu offline com a nova versão. A interrupção simulada com HTTP 503 manteve o jogo anterior disponível. Falta testar no Safari do iPhone.
+No Chromium local, o pacote `a3b5546` reabriu a fase 2 por `index.html`, mas o link da pasta falhou sem rede. Na atualização rápida a partir do PR #123, 8 dos 14 arquivos ainda eram da versão anterior. Com a correção, os 14 vieram da versão nova e ambos os endereços abriram offline. A interrupção simulada com HTTP 503 manteve o jogo anterior disponível por `index.html`. Falta testar no Safari do iPhone.
 
 ## Chave em 3D
 
