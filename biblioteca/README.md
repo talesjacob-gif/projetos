@@ -20,6 +20,10 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 
 A categoria e a história com escolhas são respondidas na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Os jogos antigos, feitos em HTML, continuam em HTML quando receberem ajuste. Publicação em loja só vale quando o pedido falar dela.
 
+### Como testar a ação principal
+
+No [guia de controles](guias/03-jogabilidade-e-controles.md#repetir-um-gesto), há um roteiro para comparar o mesmo gesto em ritmos diferentes. O [guia de criação](guias/01-criacao-e-diversao.md#estudar-uma-referência-jogável) mostra como transformar uma referência em um teste do nosso jogo. Registre os resultados nos [critérios de qualidade](QUALIDADE.md). Use o mesmo roteiro ao ajustar um jogo já entregue.
+
 ## Biblioteca aplicada
 
 Na primeira entrega do jogo ou do protótipo, a IA que produziu põe este bloco na resposta da issue ou na descrição do pull request. O título fica sozinho na linha, exatamente assim:

@@ -7,9 +7,13 @@ Preencher cada item como: **passou**, **falhou**, **pendente** ou **não se apli
 | Item | Passa quando | Prova mínima |
 |---|---|---|
 | Primeira partida | Quem nunca viu o jogo entende o objetivo e começa sem explicação externa. | Relato curto de quem jogou e ponto onde entendeu o objetivo. |
+| Leitura da ação | O jogador identifica a peça, o destino e o sinal de conclusão. Consegue retomar depois de uma primeira tentativa sem efeito. | Primeira ação sem instrução, tentativa seguinte e relato do que a pessoa esperava. |
+| Controle por gesto | Com a mesma trajetória e duração, variar a frequência dos eventos preserva o resultado e respeita a tolerância definida para a ação. | [Repetição do gesto](guias/03-jogabilidade-e-controles.md#repetir-um-gesto) com cadências, distância residual e resultado registrados. |
+| Limites e assistência | O jogo distingue aproximação, bloqueio e acerto, inclusive sem som. Uma ajuda respeita todas as condições da jogada e deixa o jogador voltar atrás. | Tentativas logo dentro e fora do limite, uma bloqueada e uma interrompida. Conferir que só a válida conclui a ação. |
 | Resposta de ação | Cada ação importante tem reação visível imediata e, com som ligado, audível no mesmo evento. | Vídeo no aparelho-alvo ou registro de teste equivalente. |
 | Resultado claro | Vitória e derrota ficam claras sem depender de áudio; recompensa não duplica. | Vídeo com os dois resultados. |
 | Dificuldade e progressão | O desafio cresce de forma perceptível e ainda pode ser vencido. | Percurso completo com observações de onde a exigência aumenta. |
+| Decisão e precisão | A dificuldade corresponde aos pilares. Quando o desafio é escolher, uma escolha válida continua executável na tela mais cheia. | Comparar a primeira fase, a introdução de cada regra e uma fase densa. Distinguir escolha errada, toque na peça errada e falha de execução. |
 | Diversão observada | Quem jogou demonstra vontade de repetir e explica por quê. | Relato do teste, sem tratar como prova de mercado. |
 | Controles no iPhone | Áreas de toque principais têm pelo menos 44 x 44 pt, ficam acessíveis e não causam rolagem da página. | Captura + teste no iPhone. |
 | Legibilidade de tela | Conteúdo essencial não fica cortado nem encoberto no menor e no maior iPhone previstos. | Capturas dos extremos previstos. |
@@ -17,8 +21,20 @@ Preencher cada item como: **passou**, **falhou**, **pendente** ou **não se apli
 | Fluidez percebida | Não há engasgo perceptível no percurso principal; meta inicial de 30 fps pode ser ajustada por jogo. | Medição com aparelho identificado + observação do percurso. |
 | Interrupção e retorno | Sair/voltar pausa corretamente e não duplica áudio ou lógica. | Teste no aparelho com alternância de app. |
 | Progresso e integridade | Fechar/reabrir não perde nem duplica progresso/itens/estado. | Antes e depois do teste com registro da versão. |
-| Instalação web app | Abre em tela cheia, com ícone, funciona offline e não interfere no cache/dados de outro jogo. | Teste no iPhone com duas instalações diferentes. |
+| Instalação web app | Abre em tela cheia, com ícone, retoma offline e não interfere no cache ou nos dados de outro jogo. | No iPhone, abrir com cache novo, jogar e fechar. Reabrir sem rede antes de qualquer outra visita online. Conferir a fase salva e uma segunda instalação. |
 | Ajustes sem regressão | Após correção, o percurso principal e defeitos antigos são conferidos de novo. | Reexecução registrada (o que foi retestado e resultado). |
+
+## Como registrar um teste
+
+| Versão e ambiente | Ação e condição | Resultado esperado | Resultado observado e prova | Situação |
+|---|---|---|---|---|
+| Código ou pacote, aparelho ou simulação | Estado inicial, gesto e variação | Limite definido antes de medir | Medida, captura ou relato com o ponto da partida | Passou, falhou, pendente ou não se aplica |
+
+Uma simulação pode aprovar a repetição de um gesto. A compreensão da primeira partida e o conforto no aparelho continuam pendentes até serem observados. Em jogos sem derrota, confira também a recuperação de uma tentativa inválida.
+
+### Exemplo de aplicação
+
+No [estudo de Molho de Chaves](https://github.com/talesjacob-gif/projetos/issues/99#issuecomment-8119445368), a versão `84bb6bb` completava as 12 fases. Mesmo assim, uma jogada próxima ao encaixe mudou de resultado ao variar os eventos de toque. O [teste do gesto](../jogos/Quebra-cabeca/Molho-de-Chaves/godot/teste_gesto.gd) preserva esse caso junto do percurso completo. Os ângulos, tempos e metas de jogadores do estudo são próprios desse jogo.
 
 ## Ajuste por porte, sem reduzir acabamento
 
