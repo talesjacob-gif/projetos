@@ -1,12 +1,12 @@
 # Camaleão interativo · v1
 
-[Issue #86 e links de teste](https://github.com/talesjacob-gif/projetos/issues/86) · [Jogar após a publicação](https://talesjacob-gif.github.io/projetos/jogos/Casual-e-Simulacao/Teste-de-movimentacao-2/) · [Demonstração com áudio](validacao/Camaleao.mp4)
+[Issue #86 e links de teste](https://github.com/talesjacob-gif/projetos/issues/86) · [Jogar](https://talesjacob-gif.github.io/projetos/jogos/Casual-e-Simulacao/Teste-de-movimentacao-2/) · [Demonstração com áudio](validacao/Camaleao.mp4)
 
 O camaleão mantém os pés no chão. Faça carinho na testa, toque três vezes para provocar um resmungo ou faça cócegas na barriga. Toque na espiral da cauda para chamar a atenção dele. Arraste o dedo no cenário para guiar o olhar e aguarde a mosquinha aparecer. O primeiro toque habilita o áudio.
 
 ## Jogar e instalar
 
-Abra o link de teste da issue no Safari. Acrescente `?fps` ao endereço para exibir a taxa de quadros e o maior tempo de quadro do intervalo. Para instalar, use o link definitivo depois da publicação, toque em **Compartilhar**, escolha **Adicionar à Tela de Início** e confirme em **Adicionar**.
+Abra o link **Jogar** no Safari. Acrescente `?fps` ao endereço para exibir a taxa de quadros e o maior tempo de quadro do intervalo. Para instalar, toque em **Compartilhar**, escolha **Adicionar à Tela de Início** e confirme em **Adicionar**.
 
 ## Projeto
 

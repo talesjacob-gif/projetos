@@ -66,11 +66,13 @@ camada.add_child(joystick)  # dentro de um CanvasLayer
 
 ## 6. Como produzir
 
-1. Em jogo Curto, abrir o pedido já gera três imagens. Em jogo Grande, elas chegam com o protótipo aprovado. O Tales escolhe uma das imagens, e `/arte` pede outras. Ela fica em `arte/referencia.jpg`, na pasta do jogo.
+Este é o caminho quando o Claude produz. A diferença para o Codex está no fim desta parte.
+
+1. Abrir o pedido não gera imagens. Em jogo Curto, `/arte` gera três, só com autorização do Tales, porque gasta crédito. Em jogo Grande, elas chegam quando ele aprova o protótipo. O Tales escolhe uma das imagens, e `/arte` pede outras. Ela fica em `arte/referencia.jpg`, na pasta do jogo.
 2. A escolha só guarda a imagem. Para começar a produção ou pedir ajuste, alguém da equipe marca `@claude` na mesma issue, quando o Tales mandar.
 3. O Claude trabalha em uma cópia separada e muda só a pasta do jogo. Se houver imagem escolhida, abre antes de programar e usa a própria arte no jogo, como manda o [guia de arte](ARTE.md). Se não der para usar, para e avisa o Tales.
 4. A automação passa o jogo pelo Godot e abre o pull request com `Closes #número`.
-5. O Codex procura erros na primeira versão, e o Claude corrige os que forem reais, sem mudar mais nada. O link da versão corrigida chega na issue.
+5. O Codex procura erros na primeira versão, e o Claude corrige os que forem reais, sem mudar mais nada. O link da versão corrigida chega na issue, e a prévia aparece depois na Central, em **Hoje → Testar agora**.
 6. O Tales joga. Se quiser mudar algo, comenta na mesma issue começando com `Feedback`. O Claude responde com sugestões e só muda o jogo depois que o Tales aprovar, marcando `@claude`.
 7. As rodadas se repetem até a versão definitiva. A do Tales é opcional. O merge dele publica.
 
@@ -78,7 +80,7 @@ Os pilares aprovados ficam na issue do jogo, e as paradas do jogo grande seguem 
 
 A imagem vale só para aquele jogo. Sem imagem escolhida, seguir o que a issue descreve.
 
-Quem produzir de outro jeito, como o Codex ou uma conversa com o Claude, abre o próprio pull request com `Closes #número`. O Godot roda e o link chega do mesmo jeito. Quando o Tales pedir ajuste marcando `@claude`, o Claude continua nesse mesmo pull request.
+Quem produzir de outro jeito, como o Codex ou uma conversa com o Claude, abre o próprio pull request com `Closes #número`. O Godot roda e o link chega do mesmo jeito. Quem produz não revisa: em jogo do Codex, o parecer é do Claude, pedido com `@claude review` na issue, e o Codex corrige. Quando o Tales pedir ajuste marcando `@claude`, o Claude continua nesse mesmo pull request.
 
 ## 7. Antes de entregar
 

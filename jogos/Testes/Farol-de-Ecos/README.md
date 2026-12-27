@@ -1,12 +1,12 @@
 # Farol de Ecos
 
+**[Jogar](https://talesjacob-gif.github.io/projetos/jogos/Testes/Farol-de-Ecos/)**
+
 Pequeno jogo de precisão e ritmo para iPhone, em português. O jogador guarda um farol durante três vigílias e guia barcos pelo nevoeiro. A decisão é **quando** emitir: é preciso apontar o feixe para um barco **e** esperar o anel de eco se fechar. Sinais fora de hora e barcos que escapam consomem uma das três chances da vigília.
 
 ## Jogar e instalar
 
-Arquivos destinados a `jogos/Testes/Farol-de-Ecos/`. **Link relativo para testar após a publicação:** [Abrir Farol de Ecos](./index.html). A URL pública depende do endereço de publicação do repositório; não foi fornecida nem verificada aqui.
-
-Publicar os quatro arquivos do PWA juntos, em HTTPS. No Safari do iPhone, abrir a URL publicada e escolher **Compartilhar → Adicionar à Tela de Início**. O primeiro acesso precisa de rede; o service worker tenta armazenar os arquivos locais para acessos seguintes. Abrir `index.html` por `file://` não instala o service worker. O ícone é SVG: versões do iOS que não o aceitem para a Tela de Início podem substituí-lo por uma imagem da página.
+No Safari do iPhone, abrir o link **Jogar** e escolher **Compartilhar → Adicionar à Tela de Início**. O primeiro acesso precisa de rede; o service worker tenta armazenar os arquivos locais para acessos seguintes. Abrir `index.html` por `file://` não instala o service worker. O ícone é SVG: versões do iOS que não o aceitem para a Tela de Início podem substituí-lo por uma imagem da página.
 
 ## Controles e regras
 
