@@ -1,7 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { Ensaio, resumo, apoios, duracao } from './web/ensaio.js'
+import {
+  Ensaio,
+  resumo,
+  apoios,
+  cadencia,
+  cadenciaContatos,
+  duracao,
+  periodoB,
+} from './web/ensaio.js'
 
 const ossos = JSON.parse(readFileSync(new URL('./web/ossos.json', import.meta.url), 'utf8'))
 test('tempo da fase de apoio pela mesma pata, inclusive com intervalos variáveis', () => {
@@ -12,12 +20,61 @@ test('tempo da fase de apoio pela mesma pata, inclusive com intervalos variávei
   )
   assert.throws(() => apoios([1, 1, 2]), RangeError)
 })
+test('cadência usa a duração total dos ciclos completos e ignora uma saída pendente', () => {
+  assert.equal(cadencia([]), null)
+  assert.equal(cadencia([2, 2.5]), null)
+  assert.equal(cadencia([2, 2.5, 3, 3.6, 4.5, 5]), 96)
+  assert.equal(cadencia([0, 0.3, 0.5]), 240)
+  assert.throws(() => cadencia([2, 2.5, 2]), RangeError)
+})
 test('p95 e contagem de intervalos acima de 50 ms', () => {
   assert.deepEqual(resumo(Array(40).fill(25)), { fps: 40, p95: 25, lentos: 0 })
   const lento = resumo([...Array(18).fill(16), 50, 70])
   assert.equal(lento.p95, 50)
   assert.equal(lento.lentos, 1)
   assert.equal(resumo([]), null)
+})
+test('a cadência aparente pode ser medida sem inventar saídas da pata', () => {
+  assert.equal(cadenciaContatos([201.56]), null)
+  const ritmo = cadenciaContatos([201.56, 202.24, 202.88, 203.52])
+  assert.equal(ritmo.toFixed(1), '183.7')
+  assert(Math.abs(60 / periodoB - ritmo) < 1e-9)
+  assert.throws(() => cadenciaContatos([1, 1, 3]), RangeError)
+  assert.throws(() => cadenciaContatos([0, 2, 1, 3]), RangeError)
+})
+test('a comparação mantém a câmera, conclui os apoios e só acelera a passada B', () => {
+  const teste = new Ensaio(ossos, true)
+  const outro = new Ensaio(ossos, true)
+  const m = teste.modelo
+  const perfil = []
+  const pousos = [[], []]
+  let noAr = false
+  for (let i = 1; i <= 1800; i++) {
+    const metade = i <= 900 ? 0 : 1
+    const quadro = (i - 1) % 900
+    teste.avancar((1000 * i) / 60 - teste.tempo)
+    assert(m.mats.every(Number.isFinite))
+    if (metade === 0) perfil.push(m.angle)
+    else assert(Math.abs(perfil[quadro] - m.angle) < 0.3)
+    const agora = m.g.s === -1 && m.g.lift > 1e-6
+    if (noAr && !agora && quadro >= 120 && quadro < 720) pousos[metade].push(i / 60)
+    noAr = agora
+    if (quadro === 540) assert(Math.abs(m.angle - 90) < 0.01)
+    if (quadro === 899) {
+      assert.equal(m.gait.step, null)
+      assert.equal(m.gait.left, m.gait.right)
+      assert.equal(teste.etapa, 1)
+    }
+  }
+  for (let i = 0; i < 600; i++) outro.avancar(50)
+  assert.deepEqual(outro.modelo.mats, m.mats)
+  assert.deepEqual(
+    outro.intervalos.map((v) => v.length),
+    [300, 300],
+  )
+  assert(Math.abs(cadenciaContatos(pousos[0]) - 137) < 2)
+  assert(Math.abs(cadenciaContatos(pousos[1]) - 184) < 2)
+  assert.equal(new Ensaio(ossos).modelo.gait.periodo, 0.437)
 })
 test('o roteiro chega às mesmas poses em telas com ritmos diferentes', () => {
   const a = new Ensaio(ossos)

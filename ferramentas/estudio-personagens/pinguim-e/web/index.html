@@ -110,7 +110,7 @@
         </div>
         <section id="config">
           <h2 id="titulo">Teste de 30 segundos</h2>
-          <p>
+          <p id="orientacao">
             Veja os passos de perfil, a dobra dos ombros e o olhar em movimento. Deixe o celular na
             mesma posição até o fim.
           </p>
@@ -129,10 +129,14 @@
           </fieldset>
           <p id="aviso" role="status" hidden></p>
           <button id="iniciar" class="primario">Iniciar teste</button>
+          <button id="comparar">
+            Comparar passos
+            <span>15 s de marcha atual e 15 s de marcha rápida</span>
+          </button>
           <button id="medir">Medir a marcha em um vídeo</button>
         </section>
         <section id="resultado" hidden>
-          <h2>Resultado do teste</h2>
+          <h2 id="tituloResultado">Resultado do teste</h2>
           <p id="ambiente"></p>
           <table>
             <thead>
@@ -146,6 +150,10 @@
             <tbody id="dados"></tbody>
           </table>
           <p id="anterior"></p>
+          <p id="observacao" hidden>
+            Em qual ritmo o filhote parece apoiar melhor o peso? A marcha B testa o ritmo aparente
+            de uma filmagem curta. A velocidade de gravação é incerta.
+          </p>
           <p class="nota">
             P95 é o tempo máximo entre quadros em 95% dos intervalos. A última coluna conta os
             intervalos acima de 50 ms.
@@ -165,6 +173,9 @@
           /></label>
           <div id="leitor" hidden>
             <video playsinline muted preload="auto" aria-label="Gravação local"></video>
+            <label id="tipoMedicao">
+              <input id="soContatos" type="checkbox" />Só pousos · saída da pata oculta
+            </label>
             <div class="transporte">
               <button id="reproduzir">Ver a 0,25×</button>
               <input

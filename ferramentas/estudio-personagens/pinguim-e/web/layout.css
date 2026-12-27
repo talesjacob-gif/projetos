@@ -523,6 +523,33 @@ legend {
   background: var(--mint);
   color: #06231c;
 }
+#comparar {
+  flex-direction: column;
+  border: 1px solid var(--line);
+  padding: 12px 8px;
+}
+#comparar span {
+  display: block;
+  color: #cde3dd;
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 4px;
+}
+#comparar.primario span {
+  color: #093b2c;
+}
+#tipoMedicao {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  accent-color: var(--mint);
+}
+#soContatos {
+  width: 18px;
+  height: 18px;
+}
 .primario:disabled,
 button:disabled {
   opacity: 0.46;

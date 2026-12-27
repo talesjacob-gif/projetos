@@ -75,11 +75,31 @@ def verificar(browser, url):
         tocar("marcar")
         assert pagina.locator("#marcar").is_disabled()
     assert "60,0% a 60,0%" in pagina.locator("#ciclos").inner_text()
+    assert "120,0 passos/min" in pagina.locator("#ciclos").inner_text()
     foto("medicao")
     tocar("desfazer")
     assert "Simulação" not in pagina.locator("#ciclos").inner_text()
+    assert pagina.locator("#soContatos").is_disabled()
+    for _ in range(6):
+        tocar("desfazer")
+    tocar("soContatos")
+    for instante in [0, 0.68, 1.32, 1.96]:
+        pagina.locator("#posicao").evaluate(
+            "(el, t) => { el.value = t; el.dispatchEvent(new Event('input')) }",
+            instante,
+        )
+        pagina.wait_for_selector("#marcar:enabled")
+        tocar("marcar")
+    medicao = pagina.locator("#ciclos").inner_text()
+    assert "183,7 passos/min" in medicao and "%" not in medicao
+    assert "apoio indeterminado" in medicao
+    foto("pousos")
     tocar("voltar")
     assert not pagina.locator("video").get_attribute("src")
+    tocar("comparar")
+    pagina.wait_for_selector("#progresso")
+    assert pagina.locator("#etapa").inner_text() == "A · Atual"
+    tocar("pararTeste")
     tocar("iniciar")
     pagina.wait_for_selector("#progresso")
     tocar("pararTeste")

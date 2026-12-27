@@ -1,4 +1,4 @@
-import { Ensaio, etapas, duracao, resumo, apoios } from './ensaio.js'
+import { Ensaio, duracao, resumo, apoios, cadencia, cadenciaContatos } from './ensaio.js'
 
 const el = (id) => document.getElementById(id)
 const painel = el('laboratorio')
@@ -32,7 +32,8 @@ async function copiar(botao, campo, relatorio) {
 }
 
 export function laboratorio(ossos, desenhar, redimensionar, restaurar) {
-  let teste, ultimoQuadro, nivel, tamanho, ultimo
+  let teste, ultimoQuadro, nivel, tamanho
+  const historico = new Map()
   const canvas = document.querySelector('canvas')
   const tamanhoAtual = () => canvas.width + ' × ' + canvas.height
   const escolha = () => Number(painel.querySelector('input[name=fios]:checked').value)
@@ -52,9 +53,17 @@ export function laboratorio(ossos, desenhar, redimensionar, restaurar) {
     restaurar()
   }
   function relatar() {
+    const { etapas, passos } = teste
+    const ultimo = historico.get(passos)
+    texto('tituloResultado', passos ? 'Comparação dos passos' : 'Resultado do teste')
+    el('observacao').hidden = !passos
     const ambiente = densidade(nivel) + ' · ' + tamanho + ' px · 30 s'
     texto('ambiente', ambiente)
-    const linhas = ['Pinguim E · Ensaio 1', ambiente, 'Aparelho e sistema · preencher']
+    const linhas = [
+      passos ? 'Pinguim E · Marcha A/B' : 'Pinguim E · Ensaio 1',
+      ambiente,
+      'Aparelho e sistema · preencher',
+    ]
     el('dados').replaceChildren()
     const total = resumo(teste.intervalos.flat())
     for (const [i, nome] of [...etapas, 'Total'].entries()) {
@@ -85,7 +94,8 @@ export function laboratorio(ossos, desenhar, redimensionar, restaurar) {
       : 'Repita com a outra densidade na mesma posição para comparar.'
     texto('anterior', nota)
     if (comparar) linhas.push(nota)
-    ultimo = { nivel, tamanho, total }
+    if (passos) linhas.push('Qual ritmo pareceu mais natural e por quê? · preencher')
+    historico.set(passos, { nivel, tamanho, total })
     texto('copiar', 'Copiar resultado')
     el('texto').hidden = true
     el('copiar').onclick = () => copiar('copiar', 'texto', linhas.join('\n'))
@@ -100,10 +110,10 @@ export function laboratorio(ossos, desenhar, redimensionar, restaurar) {
     ultimoQuadro = null
     restaurar()
   }
-  el('iniciar').onclick = () => {
+  function iniciar(passos) {
     nivel = escolha()
     painel.close()
-    teste = new Ensaio(ossos)
+    teste = new Ensaio(ossos, passos)
     ultimoQuadro = null
     document.body.classList.add('rodando')
     el('logo').disabled = true
@@ -111,6 +121,20 @@ export function laboratorio(ossos, desenhar, redimensionar, restaurar) {
     redimensionar()
     tamanho = tamanhoAtual()
     atualizar()
+  }
+  el('iniciar').onclick = () => iniciar(false)
+  el('comparar').onclick = () => iniciar(true)
+  if (new URLSearchParams(location.search).has('passos')) {
+    texto('titulo', 'Dois ritmos em 30 segundos')
+    texto(
+      'orientacao',
+      'Compare o balanço do corpo de frente e o pouso das patas de perfil. A marcha B testa o ritmo visto em um trecho curto de um filhote acompanhando um adulto.',
+    )
+    el('iniciar').before(el('comparar'))
+    el('comparar').classList.add('primario')
+    el('iniciar').classList.remove('primario')
+    texto('iniciar', 'Testar passos, ombros e olhar')
+    abrir()
   }
   el('repetir').onclick = () => {
     const outro = nivel === 1 ? 0.5 : 1
@@ -127,7 +151,7 @@ export function laboratorio(ossos, desenhar, redimensionar, restaurar) {
 
   function atualizar() {
     const ms = teste.tempo
-    texto('etapa', etapas[Math.min(2, Math.floor(ms / 10000))])
+    texto('etapa', teste.etapas[teste.etapa])
     texto('relogio', Math.floor(ms / 1000) + ' / 30 s')
     el('progresso').querySelector('progress').value = ms
   }
@@ -155,6 +179,8 @@ export function laboratorio(ossos, desenhar, redimensionar, restaurar) {
 const video = painel.querySelector('video')
 let recurso = null
 const marcas = []
+const soContatos = el('soContatos')
+soContatos.onchange = mostrarMarcas
 const posicao = el('posicao')
 el('reproduzir').onclick = async () => {
   if (!video.paused) return video.pause()
@@ -185,6 +211,7 @@ function limparVideo() {
   el('copiarMarcas').onclick = null
   texto('ciclos', '')
   marcas.length = 0
+  soContatos.checked = false
   el('leitor').hidden = el('falha').hidden = true
 }
 function atualizarTempo() {
@@ -201,24 +228,35 @@ function atualizarTempo() {
     (marcas.length > 0 && video.currentTime <= marcas.at(-1))
 }
 function mostrarMarcas() {
-  const ciclos = apoios(marcas)
-  const acao = !marcas.length ? 'Contato' : marcas.length % 2 ? 'Saída' : 'Novo contato'
+  const pousos = soContatos.checked
+  soContatos.disabled = marcas.length > 0
+  const ciclos = pousos ? [] : apoios(marcas)
+  const completos = pousos ? Math.max(0, marcas.length - 1) : ciclos.length
+  const acao = !marcas.length ? 'Contato' : !pousos && marcas.length % 2 ? 'Saída' : 'Novo contato'
   texto('marcar', 'Marcar · ' + acao)
   el('desfazer').disabled = !marcas.length
-  el('copiarMarcas').hidden = !ciclos.length
+  el('copiarMarcas').hidden = !completos
   el('textoMarcas').hidden = true
   texto('copiarMarcas', 'Copiar medições')
   const valores = ciclos.map((n) => fmt(n) + '%').join(' · ')
-  const linhas = ['Apoio por ciclo · ' + valores]
-  if (ciclos.length >= 3) {
-    linhas.push('Vídeo · ' + fmt(Math.min(...ciclos)) + '% a ' + fmt(Math.max(...ciclos)) + '%')
-    linhas.push('Simulação E · 61,5% a 64,2%')
+  const linhas = pousos
+    ? [marcas.length + ' pousos · apoio indeterminado']
+    : ['Apoio por ciclo · ' + valores]
+  if (completos >= 3) {
+    if (!pousos)
+      linhas.push('Vídeo · ' + fmt(Math.min(...ciclos)) + '% a ' + fmt(Math.max(...ciclos)) + '%')
+    const ritmo = pousos ? cadenciaContatos(marcas) : cadencia(marcas)
+    linhas.push('Cadência · ' + fmt(ritmo) + ' passos/min')
+    linhas.push('Simulação E · ' + (pousos ? '' : '61,5% a 64,2% · ') + '136,7 passos/min')
+    linhas.push('Compare trechos contínuos gravados em velocidade normal.')
   }
   texto(
     'ciclos',
-    ciclos.length
+    completos
       ? linhas.join('\n')
-      : 'Pause no contato da pata. Marque a saída e o próximo contato da mesma pata.',
+      : pousos
+        ? 'Marque quatro pousos seguidos da mesma pata. Para trocar de modo, desfaça as marcas.'
+        : 'Pause no contato da pata. Marque a saída e o próximo contato da mesma pata.',
   )
   el('copiarMarcas').onclick = () =>
     copiar(
@@ -226,13 +264,17 @@ function mostrarMarcas() {
       'textoMarcas',
       [
         ...linhas,
-        'Tempos em segundos · contato, saída, retorno',
-        ...ciclos.map((_, i) =>
-          marcas
-            .slice(2 * i, 2 * i + 3)
-            .map((t) => t.toFixed(3))
-            .join(' · '),
-        ),
+        pousos
+          ? 'Pousos da mesma pata em segundos'
+          : 'Tempos em segundos · contato, saída, retorno',
+        ...(pousos
+          ? marcas.map((t) => t.toFixed(3))
+          : ciclos.map((_, i) =>
+              marcas
+                .slice(2 * i, 2 * i + 3)
+                .map((t) => t.toFixed(3))
+                .join(' · '),
+            )),
       ].join('\n'),
     )
   atualizarTempo()
