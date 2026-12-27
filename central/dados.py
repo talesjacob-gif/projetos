@@ -7,6 +7,7 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 REPO = "talesjacob-gif/projetos"
+ORIGEM = "repositories/1507707017"
 PAPEIS = {"Muse": "direção criativa", "Codex": "engenharia", "Claude": "revisão independente"}
 CANAIS = [*PAPEIS, "Reunião", "Decisão", "Ideia", "Despesa", "Receita"]
 
@@ -26,13 +27,13 @@ def conectado():
 
 def consultar_cli(caminho, tipo="application/vnd.github+json"):
     return subprocess.check_output(["gh", "api", "--hostname", "github.com", "-H", "Accept: " + tipo,
-                                    f"repos/{REPO}/{caminho}".rstrip("/")], timeout=45, stderr=subprocess.DEVNULL)
+                                    f"{ORIGEM}/{caminho}".rstrip("/")], timeout=45, stderr=subprocess.DEVNULL)
 
 
 def github(caminho):
     if USAR_CLI:
         return json.loads(consultar_cli(caminho))
-    return requisicao(f"https://api.github.com/repos/{REPO}/{caminho}".rstrip("/"),
+    return requisicao(f"https://api.github.com/{ORIGEM}/{caminho}".rstrip("/"),
                       {"Authorization": "Bearer " + os.environ["ESTUDIO_GITHUB"]})
 
 
@@ -53,7 +54,7 @@ def sincronizar():
         n = i["number"]
         pr = "pull_request" in i
         head = github(f"pulls/{n}")["head"] if pr else {}
-        sha = head.get("sha") if (head.get("repo") or {}).get("full_name") == REPO else None
+        sha = head.get("sha") if (head.get("repo") or {}).get("id") == 1507707017 else None
         comentarios = [{"login": c["user"]["login"], "body": c["body"],
                         "url": c["html_url"], "date": c["created_at"]}
                        for c in paginas(f"issues/{n}/comments")] if i["comments"] else []
@@ -78,7 +79,7 @@ def arquivo(sha, caminho):
     if USAR_CLI:
         return consultar_cli(f"contents/{quote(caminho)}?ref={sha}", "application/vnd.github.raw+json")
     if os.getenv("ESTUDIO_GITHUB"):
-        url = f"https://api.github.com/repos/{REPO}/contents/{quote(caminho)}?ref={sha}"
+        url = f"https://api.github.com/{ORIGEM}/contents/{quote(caminho)}?ref={sha}"
         with urlopen(Request(url, headers={"Authorization": "Bearer " + os.environ["ESTUDIO_GITHUB"],
                                            "Accept": "application/vnd.github.raw+json"}), timeout=25) as r:
             return r.read(100_000_000)

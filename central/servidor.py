@@ -214,7 +214,7 @@ class Central(BaseHTTPRequestHandler):
             dados.conferir_comando(numero, item)
             with db:
                 db.execute("insert into envios values (?, 'pendente')", (pedido,))
-            url = f"https://api.github.com/repos/{dados.REPO}/issues/{numero}/comments"
+            url = f"https://api.github.com/{dados.ORIGEM}/issues/{numero}/comments"
             dados.requisicao(url, {"Authorization": "Bearer " + os.environ["ESTUDIO_ARTE"]},
                              {"body": item["comando"]})
             with db:

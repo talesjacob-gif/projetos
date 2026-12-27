@@ -15,6 +15,8 @@ O que cada arquivo desta pasta faz. As regras estão no [README principal](../..
 
 **Leitura da biblioteca:** o `claude.yml` comenta na primeira entrega quais guias o Claude abriu, pelo registro da rodada. O `gerar-jogo-godot.yml` avisa junto com o link quando falta o bloco [Biblioteca aplicada](../../biblioteca/README.md#biblioteca-aplicada), seja qual for a IA. Nenhum dos dois barra a entrega nem gasta IA.
 
+O envio usa os IDs permanentes da origem e da conta. A troca do nome de projetos para estudio-tales preserva a permissão de publicação na mesma origem. A credencial de envio continua limitada ao repositório público.
+
 A [Central](../../central/README.md) usa os links públicos do [Estúdio Play](https://github.com/talesjacob-gif/estudio-play/blob/main/README.md).
 
 O `claude.yml` também deixa pronto o comando `blender`, para modelos 3D. O programa só é baixado se o Claude usar o comando. Quando usar está no [guia do Blender](../../biblioteca/BLENDER.md).

@@ -20,7 +20,8 @@ concurrency:
 jobs:
   publicar:
     if: >-
-      github.repository == 'talesjacob-gif/projetos' && github.ref == 'refs/heads/main' &&
+      github.repository_id == '1507707017' && github.repository_owner_id == '370084813' &&
+      github.ref == 'refs/heads/main' &&
       (github.event.repository.private || github.event_name == 'workflow_dispatch') &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
       (github.event_name != 'workflow_dispatch' || github.actor == github.repository_owner)
@@ -43,7 +44,7 @@ jobs:
           if [ "$CONFIGURADO" = true ]; then
             echo "enviar=sim" >> "$GITHUB_OUTPUT"
           elif [ "$PRIVADO" = true ]; then
-            echo "::error::Configure ESTUDIO_PLAY em projetos antes de publicar."
+            echo "::error::Configure ESTUDIO_PLAY na origem antes de publicar."
             exit 1
           else
             echo "::warning::Simulação sem ESTUDIO_PLAY. Nenhum arquivo será enviado."
