@@ -19,13 +19,15 @@ Guarde cada fonte na área em que ela ajuda a responder uma pergunta. Registre o
 
 | Fonte | Quando consultar | O que conferir antes de usar |
 | --- | --- | --- |
-| [Awesome Behavior Datasets](https://github.com/JackieZhai/awesome-behavior-datasets) · Hao Zhai | Localizar conjuntos de observações de animais por grupo, ambiente, comportamento ou tipo de gravação. Há uma seção de aves. | O [catálogo usa MIT](https://github.com/JackieZhai/awesome-behavior-datasets/blob/HEAD/LICENSE). Cada coleção indicada define as condições das próprias imagens. |
+| [Awesome Behavior Datasets · fork do Estúdio](https://github.com/talesjacob-gif/awesome-behavior-datasets) · [Original de Hao Zhai](https://github.com/JackieZhai/awesome-behavior-datasets) | Localizar conjuntos de observações de animais por grupo, ambiente, comportamento ou tipo de gravação. Há uma seção de aves. | O [catálogo usa MIT](https://github.com/JackieZhai/awesome-behavior-datasets/blob/HEAD/LICENSE). Cada coleção indicada define as condições das próprias imagens. |
 | [Awesome Animation Datasets](https://github.com/Shimingyi/awesome-animation-datasets) · Mingyi Shi | Comparar formatos de captura e exemplos de movimento humano, animal e de objetos. | O projeto informa MIT para o código e CC BY 4.0 para a lista e as páginas. Consulte os termos dos dados na origem, inclusive restrições a pesquisa. |
 | [Animal Kingdom](https://github.com/sutdcv/Animal-Kingdom) · Ng e colaboradores | Investigar comportamentos em vídeo e anotações de pose de diferentes espécies. | O README aponta para um formulário de acesso ao conjunto. Um fork do repositório não inclui essa autorização. |
 
 ### Como manter o catálogo
 
-A [revisão consultada do Awesome Behavior Datasets](https://github.com/JackieZhai/awesome-behavior-datasets/blob/db359f7227caf29e7f393ab3f9af6515aa049924/README.md) tem 199 entradas. A busca por `penguin` levou ao [AnimalTrack](referencias/01-animais/README.md#animaltrack). Mantenha a curadoria do Estúdio aqui. Quando houver uma nova sincronização entre o fork e o catálogo original, confira as mudanças, revise os termos na página dos autores e registre o novo commit junto a cada nova consulta. Preserve os links das medições anteriores.
+O [fork do Estúdio](https://github.com/talesjacob-gif/awesome-behavior-datasets) guarda o catálogo na branch `master`. A [revisão consultada](https://github.com/talesjacob-gif/awesome-behavior-datasets/blob/db359f7227caf29e7f393ab3f9af6515aa049924/README.md) coincide com o [original](https://github.com/JackieZhai/awesome-behavior-datasets/tree/db359f7227caf29e7f393ab3f9af6515aa049924) e tem 199 entradas. A busca por `penguin` levou ao [AnimalTrack](referencias/01-animais/README.md#animaltrack).
+
+Para atualizar o catálogo, confira as diferenças no GitHub antes de usar **Sync fork**. Registre a revisão consultada e os termos da fonte em cada novo estudo. Mantenha as fichas e decisões aqui em `projetos` para preservar o histórico ao atualizar o fork.
 
 A licença de um índice cobre o próprio índice. Confira separadamente os direitos de consulta, adaptação, uso comercial e redistribuição de cada material. Guarde apenas links públicos ou identificadores internos quando o acesso for restrito. Evite publicar dados pessoais, credenciais ou links privados.
 

@@ -8,7 +8,7 @@ O primeiro estudo procura um filhote de pinguim-imperador (*Aptenodytes forsteri
 
 ### AnimalTrack
 
-O [catálogo de Hao Zhai](https://github.com/JackieZhai/awesome-behavior-datasets/blob/db359f7227caf29e7f393ab3f9af6515aa049924/README.md#animaltrack) cita pinguins. A [página de acesso do AnimalTrack](https://hengfan2010.github.io/projects/AnimalTrack/download.html) lista a categoria *Penguin*. O conjunto acompanha indivíduos por caixas e identificadores. Isso permite localizar uma ave no quadro, mas uma caixa em torno do corpo não informa quando os dedos saem do chão. Espécie, idade e visibilidade das patas ainda precisam de confirmação.
+O [catálogo de Hao Zhai no fork do Estúdio](https://github.com/talesjacob-gif/awesome-behavior-datasets/blob/db359f7227caf29e7f393ab3f9af6515aa049924/README.md#animaltrack) cita pinguins. A [página de acesso do AnimalTrack](https://hengfan2010.github.io/projects/AnimalTrack/download.html) lista a categoria *Penguin*. O conjunto acompanha indivíduos por caixas e identificadores. Isso permite localizar uma ave no quadro, mas uma caixa em torno do corpo não informa quando os dedos saem do chão. Espécie, idade e visibilidade das patas ainda precisam de confirmação.
 
 **Uso no Estúdio** · Apenas uma pista de pesquisa. [Zhang e colaboradores](https://hengfan2010.github.io/projects/AnimalTrack/) indicam CC BY 4.0 para as anotações e oferecem o conjunto para pesquisa não comercial. Os direitos das filmagens pertencem a terceiros. Nenhum vídeo ou anotação foi incorporado. Procure uma gravação própria ou com autorização compatível antes de calibrar a marcha para o jogo.
 
