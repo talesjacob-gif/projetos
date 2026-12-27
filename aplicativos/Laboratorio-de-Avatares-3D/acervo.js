@@ -77,7 +77,7 @@ async function abrir(){
   el('jogo').textContent=i.tipo+' · '+i.origem
   el('arte').replaceChildren(imagem(i))
   el('arte').hidden=false
-  el('legenda').textContent=i.legenda
+  el('descricaoFicha').textContent=i.legenda
   el('fonte').href=origem(i.fonte)
   const pasqualin=i.id==='pasqualin', pinguim=i.id==='pinguim'
   const botao=el('abrir')
@@ -100,7 +100,7 @@ async function abrir(){
     iniciar=undefined
     tela.hidden=el('clipes').hidden=true
     el('arte').hidden=false
-    if(location.hash==='#pinguim') el('legenda').textContent='A vista 3D não carregou. A imagem e o arquivo GLB continuam disponíveis.'
+    if(location.hash==='#pinguim') el('descricaoFicha').textContent='A vista 3D não carregou. A imagem e o arquivo GLB continuam disponíveis.'
   }
 }
 function fechar(){
