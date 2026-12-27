@@ -4,6 +4,8 @@ const G = preload("res://geometria.gd")
 const Jogo = preload("res://jogo.gd")
 const DT := 1./120
 var jogo: Jogo
+var vistos := {}
+var giros := 0
 
 func _initialize() -> void:
 	call_deferred("executar")
@@ -15,15 +17,36 @@ func executar() -> void:
 	jogo.set_physics_process(false)
 	jogo.som = false
 	for fase in G.FASES.size():
+		jogo.fase = fase
+		jogo.montar()
+		vistos.clear()
+		if not testar_estados(jogo.vivos):
+			push_error("Falha de apoio na fase %d com os aros %s" % [fase+1,jogo.vivos])
+			quit(1)
+			return
 		for sentido in [-1,1]:
-			jogo.fase = fase
 			jogo.montar()
 			if not conferir_apoio(sentido) or not conferir_saida(sentido):
 				push_error("Falha no apoio ou na soltura da chave na fase %d, sentido %d" % [fase+1,sentido])
 				quit(1)
 				return
-	print("OK apoio e soltura nos dois sentidos em ",G.FASES.size()," fases")
+	print("OK ",giros," giros com apoio e soltura nos dois sentidos em ",G.FASES.size()," fases")
 	quit()
+
+func testar_estados(vivos: String) -> bool:
+	if vivos.length()<=1 or vivos in vistos:
+		return true
+	vistos[vivos] = true
+	jogo.vivos = vivos
+	jogo.dica()
+	for sentido in [-1,1]:
+		if not conferir_apoio(sentido):
+			return false
+		giros += 1
+	for id in vivos:
+		if is_finite(G.solucao(jogo.fase,id,vivos)) and not testar_estados(vivos.replace(id,"")):
+			return false
+	return true
 
 func conferir_apoio(sentido: int) -> bool:
 	var id := jogo.vivos[0]

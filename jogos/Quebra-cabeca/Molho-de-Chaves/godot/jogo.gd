@@ -7,6 +7,13 @@ const SONS := [MUSICA,preload("res://s1.mp3"),preload("res://s2.mp3"),preload("r
 var arquivo := "user://molho.cfg"
 const DICA := 30.
 const FREIO := 10.
+const JANELA := .10
+const VELOCIDADE_MAXIMA := 5.
+const AJUDA_MAXIMA := deg_to_rad(8.)
+const TEMPO_AJUDA := .10
+const REPETIR_MAO := 3.
+const TEMPO_BATIDA := .38
+const GESTO_MINIMO := deg_to_rad(2.)
 const BALANCO_MAXIMO := .085
 const MARGEM_OLHAL := .15
 const TEMPO_ENCAIXE := .10
@@ -32,6 +39,13 @@ var dedo := -1
 var ativo := ""
 var anterior := 0.
 var velocidade := 0.
+var amostras: Array[Vector2] = []
+var passo_quadro := 0.
+var trajeto := 0.
+var ajuste := 0.
+var tempo_ajuste := 0.
+var batida := 0.
+var reflexos: Array[Vector2] = []
 var tempo := 0.
 var parado := 0.
 var balanco := 0.
@@ -124,9 +138,8 @@ func montar() -> void:
 	angulos.clear()
 	chegou.clear()
 	vivos = ""
-	ativo = ""
-	dedo = -1
-	velocidade = 0
+	cancelar_giro()
+	reflexos.clear()
 	balanco = 0
 	parado = 0
 	espera = 0
@@ -192,13 +205,63 @@ func local(id: String,pos: Vector2) -> Vector2:
 	var b := G.base(G.casa(id))
 	return Transform2D(Vector2(b.x.x,b.x.y),Vector2(b.y.x,b.y.y),Vector2.ZERO).affine_inverse()*v
 
+func frear() -> void:
+	amostras.clear()
+	passo_quadro = 0.
+	trajeto = 0.
+	velocidade = 0.
+	ajuste = 0.
+	audio[3].stop()
+
+func cancelar_giro() -> void:
+	ativo = ""
+	dedo = -1
+	batida = 0.
+	frear()
+
+func mostrar_mao() -> bool:
+	return fase==0 and vivos==G.FASES[0][0] and ativo=="" and (ensinando or parado>REPETIR_MAO)
+
+# Somar os movimentos do dedo entre dois passos da física. A mesma janela
+# em segundos vale para eventos agrupados, dedo parado e telas rápidas.
+func medir_velocidade(dt: float) -> void:
+	amostras.append(Vector2(dt,passo_quadro))
+	passo_quadro = 0.
+	var tempo_restante := JANELA
+	var giro := 0.
+	for i in range(amostras.size()-1,-1,-1):
+		var amostra := amostras[i]
+		if tempo_restante<=.000001:
+			amostras = amostras.slice(i+1)
+			break
+		giro += amostra.y*minf(1.,tempo_restante/amostra.x)
+		tempo_restante -= amostra.x
+	velocidade = clampf(giro/JANELA,-VELOCIDADE_MAXIMA,VELOCIDADE_MAXIMA)
+
+func terminar_gesto() -> void:
+	dedo = -1
+	if absf(trajeto)<GESTO_MINIMO:
+		return
+	var sentido := signf(trajeto)
+	var falta := G.falta(fase,ativo,vivos,angulos[ativo],sentido)
+	var outro := par(ativo)
+	if outro!="":
+		falta = minf(falta,G.falta(fase,outro,vivos,angulos[outro],-sentido))
+	if falta<=AJUDA_MAXIMA:
+		frear()
+		ajuste = falta*sentido
+		tempo_ajuste = 0.
+
 func _input(e: InputEvent) -> void:
 	if pausa:
 		return
 	if e is InputEventScreenTouch:
 		if not e.pressed:
 			if dedo==e.index:
-				dedo = -1
+				if e.canceled:
+					cancelar_giro()
+				else:
+					terminar_gesto()
 			return
 		if dedo!=-1:
 			return
@@ -223,8 +286,7 @@ func _input(e: InputEvent) -> void:
 			return
 		if etapa!="jogo":
 			return
-		ativo = ""
-		velocidade = 0.
+		cancelar_giro()
 		var melhor := maxf(31/unidade,.26)
 		for id in vivos:
 			var v := local(id,e.position)
@@ -245,7 +307,10 @@ func _input(e: InputEvent) -> void:
 			return
 		var passo := angle_difference(anterior,v.angle())
 		anterior = v.angle()
-		velocidade = clampf(velocidade*.38+passo*35,-5,5)
+		if passo*trajeto<0.:
+			frear()
+		passo_quadro += passo
+		trajeto += passo
 		girar(passo)
 
 func girar(passo: float) -> void:
@@ -277,7 +342,7 @@ func girar(passo: float) -> void:
 				continue
 			for a in G.alvos(id,vivos):
 				var k: String = id+str(a)
-				var perto := absf(angle_difference(angulos[id],a))<G.largura(fase,id)-.32
+				var perto := absf(angle_difference(angulos[id],a))<G.largura(fase,id)-G.FOLGA
 				if perto and not chegou.get(k,false):
 					tocar(1)
 				chegou[k] = perto
@@ -286,9 +351,12 @@ func girar(passo: float) -> void:
 				return
 
 	if encostou:
-		velocidade = 0.
-		audio[3].stop()
-		if vivos.length()==1:
+		frear()
+		if vivos.length()>1:
+			if absf(passo)>.00001 and batida<=0.:
+				tocar(1,.55)
+				batida = TEMPO_BATIDA
+		else:
 			# Só o último aro pode passar pelo olhal. O movimento termina sozinho.
 			etapa = "encaixe"
 			espera = 0.
@@ -297,23 +365,21 @@ func girar(passo: float) -> void:
 			dedo = -1
 
 func soltar(id: String) -> void:
+	reflexos.clear()
+	for a in G.alvos(id,vivos):
+		reflexos.append(projetar(G.ponto(G.casa(id),a)))
 	etapa = "voo"
 	espera = 0
-	dedo = -1
-	ativo = ""
-	velocidade = 0
-	audio[3].stop()
+	cancelar_giro()
 	saida = aneis[id]
 	origem = saida.position
 	vivos = vivos.replace(id,"")
 	tocar(2,pow(2.,(G.FASES[fase][0].length()-vivos.length()-1)/12.))
 
 func _notification(what: int) -> void:
-	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_FOCUS_IN] and is_inside_tree():
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT,NOTIFICATION_APPLICATION_FOCUS_IN] and is_node_ready():
 		pausa = what==NOTIFICATION_APPLICATION_FOCUS_OUT
-		dedo = -1
-		ativo = ""
-		velocidade = 0
+		cancelar_giro()
 		for a in audio:
 			a.stream_paused = pausa
 
@@ -324,12 +390,23 @@ func _physics_process(dt: float) -> void:
 	espera += dt
 	parado += dt
 	if etapa=="jogo":
-		if ativo!="" and dedo==-1:
+		batida = maxf(0.,batida-dt)
+		if dedo!=-1 or passo_quadro!=0.:
+			medir_velocidade(dt)
+		if ajuste!=0.:
+			var antes := smoothstep(0.,TEMPO_AJUDA,tempo_ajuste)
+			tempo_ajuste += dt
+			var depois := smoothstep(0.,TEMPO_AJUDA,tempo_ajuste)
+			girar(ajuste*(depois-antes))
+			if depois>=1.:
+				ajuste = 0.
+		elif ativo!="" and dedo==-1:
 			if absf(velocidade)>.06:
-				girar(velocidade*dt)
+				var fator := exp(-FREIO*dt)
+				girar(velocidade*(1.-fator)/FREIO)
+				velocidade *= fator
 			else:
 				ativo = ""
-		velocidade *= exp(-FREIO*dt)
 		if ativo!="" and absf(velocidade)>.15:
 			if not audio[3].playing:
 				tocar(3)
@@ -343,7 +420,7 @@ func _physics_process(dt: float) -> void:
 			var brilho := .0
 			if id==ativo or (ativo!="" and par(ativo)==id):
 				brilho = .34
-			if parado>DICA and id==alvo:
+			if (parado>DICA or batida>0.) and id==alvo:
 				brilho = .34+.24*sin(tempo*4)
 			aneis[id].material_override.set_shader_parameter("luz",brilho)
 	elif etapa=="encaixe":

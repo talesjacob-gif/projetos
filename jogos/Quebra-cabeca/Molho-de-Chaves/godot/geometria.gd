@@ -3,6 +3,7 @@ extends RefCounted
 const PASSO := 1.65
 const TUBO := 0.103
 const MEIA := 0.43
+const FOLGA := .32
 const ALVO_CHAVE := -PI/2
 const EIXO := Vector3(0.70710678,0.70710678,0)
 const INCLINACAO := 0.39
@@ -50,9 +51,21 @@ static func cabe(f: int,id: String,vivos: String,a: float) -> bool:
 	if id==vivos[0] and vivos.length()>1:
 		return false
 	for alvo in alvos(id,vivos):
-		if absf(angle_difference(a,alvo))>largura(f,id)-0.32:
+		if absf(angle_difference(a,alvo))>largura(f,id)-FOLGA:
 			return false
 	return true
+
+# A última borda a entrar no corte define a distância até um encaixe completo.
+# Testar o conjunto evita atrair uma peça que ainda tem outro nó fora do vão.
+static func falta(f: int,id: String,vivos: String,a: float,sentido: float) -> float:
+	if id==vivos[0]:
+		return INF
+	var margem := largura(f,id)-FOLGA
+	var restante := 0.
+	for alvo in alvos(id,vivos):
+		restante = maxf(restante,sentido*angle_difference(a,alvo)-margem)
+	restante += .001
+	return restante if cabe(f,id,vivos,a+sentido*restante) else INF
 
 static func solucao(f: int,id: String,vivos: String) -> float:
 	var lista := alvos(id,vivos)
