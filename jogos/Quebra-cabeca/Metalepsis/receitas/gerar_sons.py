@@ -132,6 +132,31 @@ def efeitos():
     gravar("lampiao", ruido(0.5, 30, 12) * 0.5 + bate(320, 0.5, 14) * 0.5, 0.30)
 
 
+def batida(f, d=0.9, forca=1.0):
+    """Nó de dedo num cano de ferro: um toque seco e parciais que não formam acorde."""
+    s = ruido(d, 4, 130) * 0.5
+    for m, c, p in ((1, 9, 1), (2.76, 13, 0.55), (5.4, 19, 0.3), (8.9, 30, 0.14)):
+        s += bate(f * m, d, c) * p
+    return s * forca
+
+
+def cano():
+    gravar("cano", sala(batida(392), 0.8, 0.18), 0.5)
+    # A mesma batida depois de uma parede: mais grave, sem brilho e com mais sala em volta
+    abafada = np.convolve(sala(batida(294, 1.1), 1.8, 0.6), np.ones(14) / 14, "same")
+    gravar("cano_outro", abafada, 0.5)
+
+
+def chuva_de_batidas(base):
+    """No afastamento as batidas se multiplicam até virarem chuva, e a chuva some ao longe."""
+    batidas = [np.convolve(batida(f, 0.5), np.ones(k) / k, "same") for f, k in ((294, 8), (262, 10), (349, 12), (220, 14), (440, 18))]
+    t = 8.5
+    while t < 31.0:
+        perto = max(0.0, 1 - (t - 8.5) / 23)
+        por(base, batidas[acaso.integers(len(batidas))], t, 0.05 + 0.30 * perto ** 1.5)
+        t += acaso.exponential(0.55 * np.exp(-(t - 8.5) / 4.2) + 0.012)
+
+
 def notas():
     for nome, nota in (("luz1", "D4"), ("luz2", "F4"), ("luz3", "A4"), ("luz4a", "C5"), ("luz4b", "C#5")):
         gravar(nome, sala(piano(NOTA[nota], 2.2, 0.85), 1.0, 0.22), 0.46)
@@ -171,12 +196,17 @@ def musica():
         if 2 <= i <= 6:  # cada fileira de salas soma uma camada
             raiz = NOTA[BAIXOS[i]]
             por(fim, coro([raiz * 2, raiz * 3, raiz * 4][: i - 1], passo + 2.2, 1.0), t0, 0.35 + 0.13 * i)
-    por(fim, piano(NOTA["A4"], 4.5, 0.5), 29.2, 0.6)
+    chuva_de_batidas(fim)
+    # Tudo se afasta junto com a imagem; no preto fica só uma nota, e depois o silêncio
+    instante = np.arange(fim.size) / TAXA
+    fim *= np.clip(1 - (instante - 22.0) / 9.5, 0, 1) ** 1.3
+    por(fim, piano(NOTA["A4"], 4.0, 0.5), 30.0, 0.45)
     gravar("zoom", sala(fim, 2.4, 0.34)[: int(36 * TAXA)], 0.62)
 
 
 if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     efeitos()
+    cano()
     notas()
     musica()

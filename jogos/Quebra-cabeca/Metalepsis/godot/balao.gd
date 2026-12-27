@@ -64,15 +64,15 @@ func _draw() -> void:
 		larga = maxf(larga, fonte.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA).x)
 	var caixa := Vector2(larga + 36, linhas.size() * 28.0 + 20)
 	var x := clampf(cabeca.x - caixa.x * 0.5, 34.0, 506.0 - caixa.x)
-	var y := cabeca.y - 24 - caixa.y
+	var y := cabeca.y - 12 - caixa.y  # perto da cabeça, para não tapar o cano
 	# Cantos em degrau, como os pixels da sala
 	draw_rect(Rect2(x + 4, y - 2, caixa.x - 8, caixa.y + 4), TINTA)
 	draw_rect(Rect2(x - 2, y + 4, caixa.x + 4, caixa.y - 8), TINTA)
 	draw_rect(Rect2(x, y + 2, caixa.x, caixa.y - 4), TINTA)
 	draw_rect(Rect2(x + 4, y, caixa.x - 8, caixa.y), FUNDO)
 	draw_rect(Rect2(x, y + 4, caixa.x, caixa.y - 8), FUNDO)
-	draw_rect(Rect2(cabeca.x - 5, cabeca.y - 18, 10, 8), TINTA)
-	draw_rect(Rect2(cabeca.x - 2, cabeca.y - 6, 5, 5), TINTA)
+	draw_rect(Rect2(cabeca.x - 5, cabeca.y - 8, 8, 6), TINTA)
+	draw_rect(Rect2(cabeca.x - 1, cabeca.y - 1, 5, 4), TINTA)
 	var faltam := int(visiveis)
 	for i in linhas.size():
 		var parte := linhas[i].left(maxi(0, faltam))

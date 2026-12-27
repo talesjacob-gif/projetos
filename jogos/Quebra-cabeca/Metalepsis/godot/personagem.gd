@@ -1,42 +1,102 @@
 class_name Personagem
 extends Node2D
 ## O protagonista e, no final, os outros. Formas simples, com poses de costas, de frente e de lado.
+## Ele pega, carrega e bate com a própria mão: o braço procura o ponto pedido e o corpo corre até lá.
 
 enum Lado { COSTAS, FRENTE, ESQUERDA, DIREITA }
 
 const PASSO := 62.0
-const CHAO := 310.0
+const CORRE := 340.0  # quando há algo na mão, ele não atrasa o dedo
+const NA_PAREDE := 314.0  # onde pisa para mexer na máquina e no cano
+const NA_MESA := 328.0  # um passo para trás da mesa
+const DEITADO := Vector2(104, 408)  # onde acorda, à frente da mesa
+const LADO_DA_MESA := 230.0
+const OMBRO := 51.0
+const BRACO := 47.0
 const CASACO := Color(0.42, 0.32, 0.27)
+const CASACO_CLARO := Color(0.50, 0.39, 0.32)
 const CASACO_ESCURO := Color(0.29, 0.22, 0.19)
 const CABELO := Color(0.17, 0.15, 0.17)
+const CABELO_CLARO := Color(0.27, 0.23, 0.25)
 const PELE := Color(0.86, 0.66, 0.52)
 const CALCA := Color(0.20, 0.21, 0.27)
 
-var destino := 135.0
+var destino := Vector2(118, NA_MESA)
 var lado := Lado.FRENTE
 var olhar := Lado.FRENTE  # para onde vira quando para
 var deitado := 0.0  # 1 no chão, 0 em pé
-var braco := 0.0
 var andando := false
 var tempo := 0.0
+var mao := Vector2.ZERO  # ponto da sala que a mão procura
+var mao_forca := 0.0
+var segura := false
+var solta_em := 0.0
 
 
 func _ready() -> void:
-	position = Vector2(135, CHAO)
+	position = DEITADO
 
 
+## Anda sem pressa até perto de x, parando nos vãos da máquina para não tapar os encaixes.
 func ir(x: float) -> void:
-	destino = clampf(x, 82.0, 218.0)
+	var melhor: float = Sala.VAOS[0]
+	for v in Sala.VAOS:
+		if absf(v - x) < absf(melhor - x):
+			melhor = v
+	destino.x = melhor
+
+
+## Leva a mão até o ponto, ficando ao lado dele. Com `tempo_na_mao` 0, segura até soltar().
+func alcancar(p: Vector2, tempo_na_mao: float = 0.0) -> void:
+	mao = p
+	segura = tempo_na_mao <= 0.0
+	solta_em = tempo_na_mao
+	mao_forca = maxf(mao_forca, 0.01)
+	var vem_da_esquerda := position.x < p.x
+	var x := p.x + (-20.0 if vem_da_esquerda else 20.0)
+	if x < Sala.VAOS[0] or x > Sala.VAOS[-1]:
+		x = clampf(p.x, Sala.VAOS[0], Sala.VAOS[-1])
+	destino = Vector2(x, NA_MESA if p.y > 285.0 else NA_PAREDE)
+	olhar = Lado.FRENTE if p.y > 285.0 else Lado.COSTAS
+
+
+func soltar(demora: float = 0.22) -> void:
+	segura = false
+	solta_em = demora
+
+
+func na_frente_da_mesa() -> bool:
+	return position.y > 345.0
+
+
+func ombro() -> Vector2:
+	return position + Vector2(8.0 if mao.x > position.x else -8.0, -OMBRO)
+
+
+## A mão já está no ponto pedido?
+func chegou() -> bool:
+	return mao_forca > 0.6 and ombro().distance_to(mao) <= BRACO + 1.0
 
 
 func atualizar(delta: float) -> void:
 	tempo += delta
-	andando = absf(destino - position.x) > 1.0 and deitado < 0.05
+	var ocupado := mao_forca > 0.0
+	andando = position.distance_to(destino) > 1.0 and deitado < 0.05
 	if andando:
-		lado = Lado.DIREITA if destino > position.x else Lado.ESQUERDA
-		position.x = move_toward(position.x, destino, PASSO * delta)
+		var para := destino
+		if na_frente_da_mesa() and destino.y < 345.0:  # dá a volta, sem atravessar a mesa
+			para = Vector2(LADO_DA_MESA, position.y if position.x < LADO_DA_MESA - 1.0 else NA_MESA)
+		if absf(para.x - position.x) > 3.0:
+			lado = Lado.DIREITA if para.x > position.x else Lado.ESQUERDA
+		position = position.move_toward(para, (CORRE if ocupado else PASSO) * delta)
 	else:
 		lado = olhar
+	if segura or solta_em > 0.0:
+		mao_forca = move_toward(mao_forca, 1.0, delta * 9.0)
+		if not segura and ombro().distance_to(mao) <= BRACO + 1.0:
+			solta_em -= delta
+	else:
+		mao_forca = move_toward(mao_forca, 0.0, delta * 6.0)
 	queue_redraw()
 
 
@@ -45,53 +105,78 @@ func _r(x: float, y: float, w: float, h: float, cor: Color) -> void:
 
 
 func _draw() -> void:
-	var sombra_larga := lerpf(13.0, 26.0, deitado)
+	var sombra_larga := lerpf(14.0, 28.0, deitado)
 	_r(-sombra_larga, -2, sombra_larga * 2, 5, Color(0, 0, 0, 0.35))
 	if deitado > 0.5:  # caído, encolhido de lado
 		var ar := roundf(sin(tempo * 1.6))
-		_r(-22, -12 - ar, 34, 13 + ar, CASACO)
-		_r(-22, -3, 34, 4, CASACO_ESCURO)
-		_r(-30, -8, 12, 8, CALCA)
-		_r(10, -15, 14, 14, CABELO)
-		_r(14, -9, 9, 7, PELE)
-		_r(18, -6, 3, 1, CABELO)
+		_r(-25, -13 - ar, 39, 14 + ar, CASACO)
+		_r(-25, -13 - ar, 39, 2, CASACO_CLARO)
+		_r(-25, -3, 39, 4, CASACO_ESCURO)
+		_r(-34, -9, 13, 9, CALCA)
+		_r(12, -17, 15, 16, CABELO)
+		_r(16, -10, 10, 8, PELE)
+		_r(20, -7, 3, 1, CABELO)
 		return
-	var agacha := roundf(deitado * 26.0)
-	var fase := sin(tempo * 11.0) if andando else 0.0
+	var agacha := roundf(deitado * 30.0)
+	var fase := sin(tempo * (22.0 if mao_forca > 0.0 else 11.0)) if andando else 0.0
 	var pe := roundf(fase * 3.0)
 	var sobe := roundf(absf(fase)) if andando else roundf(sin(tempo * 1.7) * 0.6)
 	var y := agacha - sobe
+	var de_lado := lado == Lado.ESQUERDA or lado == Lado.DIREITA
 	# Pernas
-	_r(-6, -17 + agacha, 5, 15 - agacha * 0.4 - maxf(pe, 0), CALCA)
-	_r(1, -17 + agacha, 5, 15 - agacha * 0.4 + minf(pe, 0), CALCA)
-	_r(-7, -3 - maxf(pe, 0), 6, 3, CABELO)
-	_r(1, -3 + minf(pe, 0), 6, 3, CABELO)
+	_r(-7, -21 + agacha, 6, 19 - agacha * 0.5 - maxf(pe, 0), CALCA)
+	_r(1, -21 + agacha, 6, 19 - agacha * 0.5 + minf(pe, 0), CALCA)
+	_r(-8, -3 - maxf(pe, 0), 7, 3, CABELO)
+	_r(1, -3 + minf(pe, 0), 7, 3, CABELO)
 	# Casaco
-	_r(-9, -45 + y, 18, 30, CASACO)
-	_r(-9, -18 + y, 18, 3, CASACO_ESCURO)
-	var ergue := roundf(braco * 13.0)
-	if lado == Lado.ESQUERDA or lado == Lado.DIREITA:
+	_r(-9, -53 + y, 18, 35, CASACO)
+	_r(-10, -40 + y, 20, 22, CASACO)
+	_r(-9, -53 + y, 18, 2, CASACO_CLARO)
+	_r(-10, -21 + y, 20, 3, CASACO_ESCURO)
+	var direita_ocupada := mao_forca > 0.0 and mao.x > position.x
+	var esquerda_ocupada := mao_forca > 0.0 and not direita_ocupada
+	if de_lado:
 		var s := 1.0 if lado == Lado.DIREITA else -1.0
-		_r(-3 + fase * 3.0, -42 + y, 6, 20, CASACO_ESCURO)
-		_r(-2 + fase * 3.0, -22 + y, 4, 4, PELE)
-		_r(-8, -64 + y, 16, 17, CABELO)
-		_r(0 if s > 0 else -8, -58 + y, 8, 11, PELE)
-		_r(4 if s > 0 else -6, -55 + y, 2, 3, CABELO)
+		if mao_forca <= 0.0:
+			_r(-3 + fase * 3.0, -50 + y, 6, 23, CASACO_ESCURO)
+			_r(-2 + fase * 3.0, -27 + y, 4, 4, PELE)
+		_r(-9, -75 + y, 18, 20, CABELO)
+		_r(-6, -76 + y, 12, 2, CABELO_CLARO)
+		_r(0 if s > 0 else -9, -68 + y, 9, 13, PELE)
+		_r(5 if s > 0 else -7, -64 + y, 2, 3, CABELO)
+		return
+	if not esquerda_ocupada:
+		_r(-14, -51 + y, 5, 24, CASACO_ESCURO)
+		_r(-14, -27 + y, 4, 4, PELE)
+	if not direita_ocupada:
+		_r(9, -51 + y, 5, 24, CASACO_ESCURO)
+		_r(10, -27 + y, 4, 4, PELE)
+	_r(-9, -75 + y, 18, 21, CABELO)
+	_r(-10, -71 + y, 20, 11, CABELO)
+	_r(-6, -76 + y, 12, 2, CABELO_CLARO)
+	if lado == Lado.FRENTE:
+		_r(-7, -68 + y, 14, 14, PELE)
+		_r(-7, -69 + y, 6, 4, CABELO)
+		_r(2, -69 + y, 5, 3, CABELO)
+		if fmod(tempo, 3.7) > 0.13:
+			_r(-4, -63 + y, 2, 3, CABELO)
+			_r(3, -63 + y, 2, 3, CABELO)
+		_r(-3, -53 + y, 6, 5, CALCA)
+		_r(-1, -48 + y, 1, 28, CASACO_ESCURO)
 	else:
-		_r(-13, -43 + y, 4, 20, CASACO_ESCURO)
-		_r(-13, -23 + y, 4, 4, PELE)
-		_r(9, -43 + y - ergue, 4, 20, CASACO_ESCURO)
-		_r(9, (-23 if ergue < 7 else -47) + y - ergue, 4, 4, PELE)
-		_r(-8, -65 + y, 16, 19, CABELO)
-		_r(-9, -61 + y, 18, 10, CABELO)
-		if lado == Lado.FRENTE:
-			_r(-6, -58 + y, 12, 12, PELE)
-			_r(-6, -59 + y, 5, 3, CABELO)
-			_r(2, -59 + y, 4, 2, CABELO)
-			if fmod(tempo, 3.7) > 0.13:
-				_r(-4, -54 + y, 2, 3, CABELO)
-				_r(2, -54 + y, 2, 3, CABELO)
-			_r(-3, -45 + y, 6, 5, CALCA)
-			_r(-1, -40 + y, 1, 24, CASACO_ESCURO)
-		else:
-			_r(-7, -46 + y, 14, 4, CASACO_ESCURO)
+		_r(-8, -55 + y, 16, 4, CASACO_ESCURO)
+		_r(-1, -36 + y, 1, 16, CASACO_ESCURO)
+
+
+## Braço que trabalha. Fica em outra camada, por cima da mesa e da peça.
+func desenhar_braco(tela: CanvasItem) -> void:
+	if mao_forca <= 0.0 or deitado > 0.05:
+		return
+	var o := ombro()
+	var repouso := o + Vector2(3.0 if mao.x > position.x else -3.0, 26.0)
+	var ate := o + (mao - o).limit_length(BRACO)
+	var m := repouso.lerp(ate, smoothstep(0.0, 1.0, mao_forca)).round()
+	tela.draw_line(o, m, CASACO_ESCURO.darkened(0.25), 7.0)
+	tela.draw_line(o, m, CASACO, 5.0)
+	tela.draw_rect(Rect2(m - Vector2(3, 3), Vector2(6, 6)), PELE.darkened(0.25))
+	tela.draw_rect(Rect2(m - Vector2(3, 3), Vector2(6, 4)), PELE)

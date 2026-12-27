@@ -1,6 +1,7 @@
 class_name Papel
 extends Node2D
-## O papel aberto na mão. Cada linha guarda uma tentativa; tocar nela põe as peças daquele jeito.
+## O papel aberto na mão. Cada linha guarda uma tentativa, e tocar nela põe as peças daquele jeito,
+## ou um grupo de batidas do cano.
 
 const FOLHA := Rect2(50, 190, 440, 540)
 const LINHAS := 6
@@ -39,7 +40,7 @@ func _process(delta: float) -> void:
 	if visible:
 		var s := lerpf(0.25, 1.0, ease(aberto, 0.4))
 		scale = Vector2(s, s)
-		position = Vector2(116, 470).lerp(Vector2.ZERO, ease(aberto, 0.4)) * Vector2(1.0, 1.0)
+		position = Vector2(70, 440).lerp(Vector2.ZERO, ease(aberto, 0.4)) * Vector2(1.0, 1.0)
 		modulate.a = aberto
 		queue_redraw()
 
@@ -58,6 +59,9 @@ func _draw() -> void:
 		var r: Dictionary = lista[i]
 		var cor := TINTA_OUTRO if r.get("outro", false) else TINTA
 		var meio := y + ALTURA * 0.5 - 2
+		if r.has("batidas"):
+			_batidas(r.batidas, r.outro, meio, cor)
+			continue
 		for k in 3:
 			var c := Vector2(FOLHA.position.x + 52 + k * 58, meio)
 			draw_rect(Rect2(c - Vector2(24, 24), Vector2(48, 48)), Color(cor, 0.75), false, 2.0)
@@ -72,3 +76,16 @@ func _draw() -> void:
 			draw_arc(c, 18.0, 0, TAU, 24, cor, 2.0)
 			if k > 0:
 				draw_line(c - Vector2(0, 18), c + Vector2(0, 18), cor, 2.0)
+
+
+## Batidas no tempo, da esquerda para a direita. As daqui são cheias; as de fora, vazadas e com um traço de entrada.
+func _batidas(grupo: Array, de_fora: bool, y: float, cor: Color) -> void:
+	var passo := minf(110.0, 330.0 / maxf(0.1, grupo[-1]))
+	draw_line(Vector2(FOLHA.position.x + 36, y + 20), Vector2(FOLHA.end.x - 36, y + 20), Color(cor, 0.5), 2.0)
+	for t: float in grupo:
+		var c := Vector2(FOLHA.position.x + 56 + t * passo, y)
+		draw_line(c, Vector2(c.x, y + 20), Color(cor, 0.8), 2.0)
+		if de_fora:
+			draw_arc(c, 9.0, 0, TAU, 20, cor, 3.0)
+		else:
+			draw_circle(c, 10.0, cor)
