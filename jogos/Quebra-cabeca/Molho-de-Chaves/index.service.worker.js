@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798372750|1993789';
+const CACHE_VERSION = '1798373163|1809562';
 /** @type {string} */
 const CACHE_PREFIX = 'Molho de Chaves-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -21,7 +21,7 @@ const CACHEABLE_FILES = ["index.wasm","index.pck"];
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES, ["index.png","index.manifest.json","index.144x144.png","index.180x180.png","index.512x512.png"]);
 
 self.addEventListener('install', (event) => {
-	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(FULL_CACHE)));
+	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(FULL_CACHE.map((name) => new Request(name, { cache: "reload" })))));
 });
 
 self.addEventListener('activate', (event) => {
@@ -121,7 +121,7 @@ self.addEventListener(
 						}
 					}
 				}
-				let cached = await cache.match(event.request);
+				let cached = await cache.match(isNavigate && url === self.registration.scope ? CACHED_FILES[0] : event.request);
 				if (cached != null) {
 					if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
 						cached = ensureCrossOriginIsolationHeaders(cached);
