@@ -1,13 +1,17 @@
 # Modelo da ficha de pedido
 
-Todo pedido de jogo sai com esta cara. A IA que escrever o pedido copia os títulos daqui para baixo, na mesma ordem, e troca o exemplo pelo jogo novo.
+Todo pedido de jogo ou de aplicativo sai com esta cara. A IA que escrever o pedido copia os títulos daqui para baixo, na mesma ordem, e troca o exemplo pelo jogo novo.
 
 - **Frases curtas.** O Tales lê no celular e precisa entender o jogo só de passar o olho.
-- **Imagens obrigatórias:** uma capa, uma de cada personagem principal e as cenas de começo, meio e fim. Elas mostram a ideia, e não precisam ser a arte final, que é solicitada com `/arte` após autorização do Tales em jogo Curto. Vídeo curto só se um movimento não der para explicar com imagem.
+- **Imagens obrigatórias em jogo:** uma capa, uma de cada personagem principal e as cenas de começo, meio e fim. Em aplicativo, imagens das telas ou do fluxo, quando houver interface; sem interface, escrever "Não tem". Elas mostram a ideia, e não precisam ser a arte final, que é solicitada com `/arte` após autorização do Tales em jogo Curto. Vídeo curto só se um movimento não der para explicar com imagem.
 - **Imagem tem que aparecer.** Anexe no pedido. Se a IA não conseguir anexar, guarde num ramo `ficha/Nome-do-jogo` e use o endereço `raw.githubusercontent.com` dela. Abra o pedido publicado e confira uma por uma.
 - **Nada em branco.** Se não se aplica, escreva "Não tem". Em jogo surpresa, escreva "Surpresa" onde contaria a história.
 - **Diga a posição do celular**, com as palavras "celular em pé" ou "celular deitado". A imagem do `/arte` sai nessa posição.
 - **Não mude os nomes dos títulos e não use linha de três traços:** a automação da arte lê o pedido por eles.
+
+## Aplicativos
+
+Categoria **Aplicativos**: projeto que não é jogo, como teste de aplicativo, automação ou ferramenta. Mesma ficha, mesmos títulos e mesma ordem, com a seção Reprova se. Onde um campo não se aplica (história, personagens, cenários, jogabilidade), escrever "Não tem" em vez de apagar o título. A pasta é `aplicativos/<Nome-do-aplicativo>`, fora de `jogos/`, e o aplicativo não entra na vitrine: sem `vitrine.json` e sem `capa.svg`. Não é obrigatoriamente Godot: a tecnologia, onde roda e como o Tales testa ficam escritos na ficha, em Entrega esperada e Referências e orientações necessárias.
 
 O exemplo abaixo é um jogo inventado, só para mostrar o formato. Não é um pedido.
 
