@@ -137,6 +137,11 @@ jobs:
           issue=$(jq -r '.body // ""' "$RUNNER_TEMP/pr.json" | grep -oiE 'closes #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           destino=${issue:-$NUMERO}
           if [ "$RESULTADO" = success ]; then
+            if [ "$(jq -r '.base.repo.private' "$RUNNER_TEMP/pr.json")" != false ]; then
+              gh api "repos/$REPO/issues/$destino/comments" --jq .html_url \
+                -f body="@$DONO Exportação privada em $COMMIT. Use https://github.com/$REPO/actions/workflows/previa-web.yml para conferir o pacote. O Estúdio Play só recebe versões de origem pública."
+              exit 0
+            fi
             : > "$RUNNER_TEMP/link.md"
             while IFS= read -r pasta; do
               [ -f "$pasta/index.html" ] || continue
