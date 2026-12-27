@@ -259,7 +259,7 @@ export class Filhote {
         0,
         0,
         1.42,
-        Y(0.85 * sway + 2.4 * this.lean),
+        Y(0.85 * sway + 2.4 * this.lean + e.balanco),
         X(1.64 * speed + 7 * dip - 4.1 * spread + 2.3 * hello),
         S(1 - scale * 0.46, 1 - scale * 0.3 + 0.009 * breath, 1 + scale),
       ),
@@ -291,7 +291,11 @@ export class Filhote {
     center[0] += 0.076 * this.neckX
     center[1] += e.recuo - 0.042 * smile - 0.036 * hello
     center[2] += 0.027 * breath + 0.045 * spread - 0.075 * smile
-    const head = M(T(...center), Z(yaw), X(-nod), Y(tilt), T(0, 0.19, -4.18))
+    // Na antecipação, as bochechas se alargam e a testa desce.
+    const alturaRosto = 1.15 + e.esticar
+    center[2] += 0.026
+    const head = M(T(...center), Z(yaw), X(-nod), Y(tilt),
+      S(1.24 - 0.67*e.esticar,1.14 - 0.42*e.esticar,alturaRosto), T(0, 0.19, -4.18))
     m['Cabeça'] = head
     m['Pescoço'] = interp(chest, head, 0.46)
     const open =
@@ -300,8 +304,9 @@ export class Filhote {
       0.59 * pulse(a, 0.49, 0.78, 1.35) +
       0.63 * pulse(j, 0.31, 0.52, 0.798) +
       0.23 * smile
-    m.Bico = M(head, at(0, -1.025, 4.24, X(min(1.28, open + e.boca) * 32)))
+    m.Bico = M(head, at(0, -1.025, 4.24, X(min(1.28, open + e.boca) * 38)))
     this.feicoes = [e.pena, e.franzir, e.bico, e.cor]
+    this.efeitos = [e.lingua,e.sono,e.flutuar,e.abrir]
     this.detalhes = [e.pedra, e.brilho, max(smile, e.arco), e.giro]
     this.tip = chase(this.tip, tilt, dt, 10)
     m.Espiral = M(
@@ -332,16 +337,16 @@ export class Filhote {
         pulse(j, 0.145, 0.242, 0.348),
         pulse(j, 0.838, 0.935, 1.085),
       )
-      const x = s * 0.484,
-        z = 4.49
-      const frame = M(head, T(x, -0.853, z), Z(27 * s), X(-7)),
-        inv = M(X(7), Z(-27 * s), T(-x, 0.853, -z))
+      const x = s * 0.45,
+        z = 4.47
+      const frame = M(head, T(x, -0.893, z), Z(27 * s), X(-7)),
+        inv = M(X(7), Z(-27 * s), T(-x, 0.893, -z))
       const lid = M(
         frame,
-        T(0, 0.052 * blink, -0.01 * blink),
-        Y(-s * 22 * e.franzir),
+        T(0, 0.086 * blink, -0.02 * blink),
+        Y(-s * 27 * e.franzir),
         S(
-          1 - 0.14 * blink + 0.33 * e.abrir,
+          1 - 0.12 * blink + 0.62 * e.abrir,
           1 - 0.83 * blink,
           max(
             0.045,
@@ -361,8 +366,8 @@ export class Filhote {
       m['Íris' + l] = lid
       m['Pálpebra' + l] = M(
         frame,
-        T(0, 0.115 * (1 - blink), 0.089 * (1 - blink)),
-        Y(-s * 22 * e.franzir),
+        T(0, 0.166 * (1 - blink), 0.13 * (1 - blink)),S(1.39,1.1,1.54),
+        Y(-s * 27 * e.franzir),
         inv,
       )
       // A ponta segue o ombro com atraso. O lado livre abre para contrabalançar.
@@ -388,7 +393,7 @@ export class Filhote {
         5 * smile +
         2.25 * sin(2.11 * t + 0.39 * s)
       // Primeiro leva a nadadeira para a frente, depois aproxima a ponta do rosto.
-      const cobrir = e.levantar * (1 + (s === 1 ? 0.11 * min(0, e.defasagem) : 0))
+      const cobrir = e.levantar * (1 + (s === 1 ? 0.17 * min(0, e.defasagem) : 0))
       const arm = M(
         chest,
         at(
@@ -436,7 +441,7 @@ export class Filhote {
       this.feet.push(pt(foot, s * 0.63, -0.39, 0.02))
     }
     this.largura = 4.79 + 1.85 * this.expand + 0.42 * g.speed + 0.38 * this.gesture + 0.035 * e.asas
-    this.altura = 6.48 + 0.82 * this.expand
+    this.altura = 6.91 + 0.92 * this.expand
     this.height = up
     this.g = g
     this.pose = m

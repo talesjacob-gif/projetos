@@ -92,6 +92,9 @@ def make(name, tag):
     bm.free()
     ob = bpy.data.objects.new(name, me)
     sc.collection.objects.link(ob)
+    if tag >= 12:
+        ob.hide_set(True)
+        ob.hide_render=True
     att = me.color_attributes.new(name="Plumagem", type="FLOAT_COLOR", domain="POINT")
     cols = np.array(colors, "f") / 255
     cols = np.column_stack((cols**2.2, np.ones(len(cols), "f"))).astype("f")
@@ -136,8 +139,9 @@ for j, (name, col) in enumerate(
             "Língua",
             "Penas da sobrancelha",
             "Pedrinha",
+            "Estrela", "Coração", "Bolha de sono",
         ],
-        [172, 63, 213, 80, 22, 34, 53, 22, 83, 23, 154, 57, 115],
+        [172, 63, 213, 80, 22, 34, 53, 22, 83, 23, 154, 57, 115, 220, 190, 180],
     )
 ):
     m = bpy.data.materials.new(name)
@@ -162,7 +166,7 @@ for j, (name, col) in enumerate(
         0.46,
         0.43,
         0.79,
-        0.33,
+        0.33, 0.32, 0.34, 0.2,
     ][j]
     if j < 4:
         bs.inputs["Sheen Weight"].default_value = 0.28
@@ -395,15 +399,15 @@ def head(p, u, v):
     x = u * rx
     y = cy - ry * v
     d = abs(x)
-    q = ((d - 0.52) / 0.268) ** 2 + ((z - 4.41) / 0.438) ** 2
-    c = ((d - 0.362) / 0.429) ** 2 + ((z - 4.087) / 0.287) ** 2
+    q = ((d - 0.493) / 0.308) ** 2 + ((z - 4.41) / 0.473) ** 2
+    c = ((d - 0.355) / 0.462) ** 2 + ((z - 4.087) / 0.324) ** 2
     g = (d / 0.715) ** 2 + ((z - 3.937) / 0.248) ** 2
-    e = (d / 0.349) ** 2 + ((z - 4.296) / 0.216) ** 2
+    e = (d / 0.342) ** 2 + ((z - 4.264) / 0.191) ** 2
     f = max(1 - q, 1 - c, 1 - g)
     f = min(f, e - 1, 3.1 * (v - 0.437))
     light = sm(0.5 + f * 4.3)
     # Volume em torno das bochechas e órbitas
-    orbit = math.exp(-(((d - 0.484) / 0.165) ** 2) - ((z - 4.49) / 0.158) ** 2)
+    orbit = math.exp(-(((d - 0.45) / 0.225) ** 2) - ((z - 4.47) / 0.21) ** 2)
     y += v * (0.032 * orbit - 0.046 * sm(f * 2.3))
     base = grad(
         (24, 23, 27), (49, 47, 52), sm((z - 4.37) * 1.15) * 0.77 + 0.16 * (1 - v)
@@ -450,23 +454,23 @@ for i in range(8):
     sweep(
         [
             (
-                1.1 * x + 0.004 * i * cos(j * 0.42 + i * 2.4),
+                1.32 * x + 0.004 * i * cos(j * 0.42 + i * 2.4),
                 y + 0.51 * (z - 5.235) + 0.005 * i * sin(i * 2.4),
-                5.235 + 0.86 * (z - 5.235) + 0.004 * i * sin(j * 0.61 + i),
-                r * (0.84 if not i else 0.40 - i * 0.033),
+                5.235 + 1.17 * (z - 5.235) + 0.004 * i * sin(j * 0.61 + i),
+                r * (1.00 if not i else 0.47 - i * 0.033),
             )
             for j, (x, y, z, r) in enumerate(tuft)
         ],
         10,
         4,
-        (51 + i * 6, 50 + i * 6, 56 + i * 6),
+        (72 + i * 8, 70 + i * 8, 76 + i * 8),
         {"Espiral": 1},
     )
 make("04 • Espiral", 3)
 # Olhos com córnea convexa
 eyes = {}
 for s, l in sides:
-    pos = V((s * 0.484, -0.853, 4.49))
+    pos = V((s * 0.45, -0.893, 4.47))
     ori = Z(27 * s) @ X(-7)
     eyes[l] = pos, ori
 
@@ -486,9 +490,9 @@ for s, l in sides:
             + ori
             @ V(
                 (
-                    0.12 * r * u,
-                    -0.084 * c,
-                    0.100 * r * v * (1 - 0.16 * u * u) + 0.006 * s * u * r,
+                    0.183 * r * u,
+                    -0.114 * c,
+                    0.187 * r * v * (1 - 0.065 * u * u) + 0.006 * s * u * r,
                 )
             ),
             col,
@@ -501,7 +505,7 @@ for s, l in sides:
     def ciliar(p, u, v):
         x = p[0]
         a = x / 0.124
-        r = 0.001 + 0.012 * (1 - a * a)
+        r = 0.002 + 0.016 * (1 - a * a)
         return (
             pos
             + ori
@@ -521,9 +525,9 @@ for s, l in sides:
             + ori
             @ V(
                 (
-                    (0.12 + r * sin(a)) * u,
+                    (0.183 + r * sin(a)) * u,
                     -0.020 + r * cos(a),
-                    (0.100 + r * sin(a)) * v * (1 - 0.16 * u * u) + 0.006 * s * u,
+                    (0.187 + r * sin(a)) * v * (1 - 0.065 * u * u) + 0.006 * s * u,
                 )
             ),
             (29, 24, 27),
@@ -536,11 +540,11 @@ for s, l in sides:
     # Três penas sobrepostas. O shader as levanta junto à órbita na reação.
     def brow(p, u, v):
         (t,) = p
-        r = 0.001 + 0.019 * max(0, sin(pi * t)) ** 0.75 * (1 - 0.22 * j)
-        x = -0.145 + 0.275 * t + 0.021 * j * t
-        z = 0.144 + 0.023 * sin(pi * t) - 0.010 * j * t - 0.018 * t
+        r = 0.002 + 0.029 * max(0, sin(pi * t)) ** 0.75 * (1 - 0.22 * j)
+        x = -0.179 + 0.337 * t + 0.021 * j * t
+        z = 0.232 + 0.047 * sin(pi * t) - 0.010 * j * t - 0.018 * t
         return (
-            pos + ori @ V((s * x, 0.035 + x * x * 0.75 + u * r, z + v * r)),
+            pos + ori @ V((s * x, 0.066 + x * x * 0.75 + u * r, z + v * r)),
             (50 + 10 * j, 48 + 9 * j, 51 + 9 * j),
             {"Cabeça": 1},
         )
@@ -552,9 +556,9 @@ for s, l in sides:
 for top in (True, False):
     B = [
         (0.92, 0.14, 0.039, 4.297),
-        (1.022, 0.284, 0.055, 4.267),
-        (1.093, 0.206, 0.117, 4.252),
-        (1.185, 0.166, 0.125, 4.240),
+        (1.022, 0.311, 0.055, 4.267),
+        (1.093, 0.24, 0.117, 4.252),
+        (1.185, 0.184, 0.125, 4.240),
         (1.29, 0.134, 0.088, 4.234),
         (1.385, 0.086, 0.064, 4.226),
         (1.431, 0.040, 0.032, 4.209),
@@ -571,7 +575,7 @@ for top in (True, False):
         a = 1 if top else -1
         z += a * r * (
             max(0, v) * (1 if top else 0.68) - 0.082 * max(0, -v)
-        ) + 0.031 * u * u * (1 - f)
+        ) + 0.059 * u * u * (1 - f)
         if top and v > 0:
             z += 0.014 * math.exp(-((u / 0.26) ** 2)) * v * (1 - f)
         col = (
@@ -587,14 +591,14 @@ rings(
     [
         (1.025, 0.08, 0.015),
         (1.098, 0.134, 0.025),
-        (1.196, 0.108, 0.024),
-        (1.314, 0.017, 0.006),
+        (1.196, 0.122, 0.032),
+        (1.30, 0.078, 0.022), (1.328, 0.013, 0.005),
     ],
     36,
     4,
     lambda p, u, v: (
-        (p[1] * u, -p[0], 4.219 + v * p[2] - 0.070 * (p[0] - 1.18)),
-        (135, 59, 70),
+        (p[1] * u, -p[0], 4.219 + v * p[2] - 0.045 * (p[0] - 1.18)),
+        (241, 98, 114),
         {"Bico": 1},
     ),
 )
@@ -614,6 +618,22 @@ def pedra(p, u, v):
 
 rings([(i * pi / 10,) for i in range(11)], 20, 1, pedra)
 make("Pedrinha de presente", 12)
+# Adereços de reação. O centro de cada volume identifica a cópia no shader.
+for tag, nome, quantidade in [(13,"Estrelas",3), (14,"Corações",3), (15,"Bolha",1)]:
+    for j in range(quantidade):
+        def adereco(p, u, v):
+            a, = p
+            raio = sin(a)
+            if tag==13:
+                r=0.135*(1+0.36*cos(5*atan2(u,v)))
+                x,z,cor=r*u,r*v,(255,184,46)
+            elif tag==14:
+                x,z,cor=0.15*u**3,0.14*(v-.39*(2*v*v-1)-.15*(4*v**3-3*v)),(255,65,112)
+            else:
+                x,z,cor=0.195*u,0.195*v,(153,219,245)
+            return ((j-1+raio*x,(0.195 if tag==15 else 0.073)*cos(a),raio*z+5.6),cor,{"Cabeça" if tag==15 else "Peito":1})
+        rings([(i*pi/10,) for i in range(11)],40,1,adereco)
+    make(nome,tag)
 # Pés espalmados e dedos curvos
 for s, l in sides:
 

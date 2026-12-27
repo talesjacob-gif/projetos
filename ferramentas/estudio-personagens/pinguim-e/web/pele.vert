@@ -11,7 +11,7 @@ uniform mat3 vista;
 uniform vec4 lente;
 uniform bool fio;
 uniform float espessura;
-uniform vec4 feicoes, detalhes;
+uniform vec4 feicoes, detalhes, efeitos;
 out vec3 local, n, tinta;
 out float altura;
 flat out int parte;
@@ -22,21 +22,43 @@ void main(){
   vec3 q=pos;
   if(parte==5 || parte==10){
     float ponta=smoothstep(1.01,1.4,-pos.y);
-    q.x*=1.-.24*feicoes.z;
-    q.y-=.036*feicoes.z*ponta;
-    q.z-=.18*feicoes.z*abs(pos.x)*(1.-ponta);
+    q.x*=1.-.28*feicoes.z;
+    q.y-=.065*feicoes.z*ponta;
+    q.z-=.27*feicoes.z*abs(pos.x)*(1.-ponta);
+    if(parte==10){
+      float lingua=efeitos.x*smoothstep(1.06,1.30,-pos.y);
+      q.y-=.31*lingua;
+      q.z+=.108*lingua;
+      q.x*=1.+.69*lingua;
+    }
   }else if(parte==11){
-    float x=(abs(pos.x)-.484)/.135;
-    float z=.068*feicoes.y*x-.080*feicoes.y+.026*feicoes.x;
+    float x=(abs(pos.x)-.45)/.162;
+    float z=.081*feicoes.y*x-.138*feicoes.y+.038*feicoes.x;
     q.z+=z;
-    q.y+=.46*z+.088-.134*feicoes.x;
+    q.y+=.49*z+.086-.157*feicoes.x;
   }else if(parte==12){
     vec3 centro=vec3(0,-1.62,2.67);
     q=centro+(pos-centro)*detalhes.x;
     q.z-=.32*(1.-detalhes.x);
+  }else if(parte==13 || parte==14){
+    float j=round(pos.x);
+    vec3 forma=pos-vec3(j,0.,5.6);
+    float t=efeitos.z;
+    if(parte==13){
+      float a=3.77*t+j*2.094395;
+      float b=t*4.+j;
+      forma.xz=mat2(cos(b),sin(b),-sin(b),cos(b))*forma.xz;
+      q=vec3(1.24*cos(a),1.19*sin(a),5.56+.15*sin(2.*a)) + forma*detalhes.w;
+    }else{
+      float u=clamp(t-1.2,0.,1.36);
+      q=vec3(j*1.19+.093*sin(5.*t+j),-.69,4.7+.74*u+.31*j+(1.-abs(j))*.51)
+         + forma*(1.+.21*cos(11.*t+j))*detalhes.y;
+    }
+  }else if(parte==15){
+    q=vec3(.16,-1.37,4.21)+efeitos.y*(pos-vec3(-1,0.,5.6)+vec3(.11,-.067,.12));
   }else if(parte==9 && (i.x==9 || i.x==12)){
-    float x=(abs(pos.x)-.484)/.115;
-    q.z+=.061*detalhes.z*(1.-x*x);
+    float x=(abs(pos.x)-.45)/.115;
+    q.z+=.081*detalhes.z*(1.-x*x);
   }
   vec3 p=(m*vec4(q,1)).xyz;
   vec3 N=normalize(normalTipo.xyz);
@@ -46,7 +68,7 @@ void main(){
   if(fio){
     if(n.y>.34){gl_Position=vec4(2,2,2,1);return;}
     float h=parte==0?.074:parte==1?.032:.017;
-    if(parte==1 && pos.y<-.48)h*=mix(.20,1.,smoothstep(.11,.23,length(vec2(abs(pos.x)-.484,pos.z-4.49))));
+    if(parte==1 && pos.y<-.48)h*=mix(.18,1.,smoothstep(.18,.28,length(vec2(abs(pos.x)-.45,pos.z-4.47))));
     vec3 dir=parte==1?vec3(pos.x,-.14,-.43):vec3(.12*sin(15.*pos.z+6.*pos.x),.17,-.95);
     dir+=1.3*(sorte.xyz-.5);
     dir-=N*dot(N,dir);

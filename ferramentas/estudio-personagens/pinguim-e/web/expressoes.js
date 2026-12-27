@@ -40,6 +40,7 @@ const repouso = Object.freeze({
   brilho: 0,
   topete: 0,
   giro: 0,
+  sono:0, lingua:0, esticar:0, balanco:0, flutuar:0,
 })
 
 // As respostas rápidas dos olhos antecedem a cabeça. A ponta da asa
@@ -51,37 +52,40 @@ export function gesto(nome, t) {
   const espera = acento(0, 0.28, 0.6, 0.4)
   const corpo = acento(0.34, 0.8, 3.2, 2.45)
   const fim = acento(0.5, 1.12, 3.28, 2.52)
-  const r = { ...repouso, foco, olharY: 0.22 * espera, peito: -0.022 * espera, erguer: -4 * espera }
+  const r = { ...repouso, foco, olharY: 0.22 * espera, peito: -0.052 * espera, erguer: -7 * espera, esticar:-0.066*espera }
   switch (nome) {
     case 'Feliz': {
       const riso = acento(0.44, 0.67, 2.65, 2.08)
       const pulso = riso * (0.5 + 0.5 * sin(16 * t - 1.8))
       r.fechar = 0.99 * riso + 0.01 * pulso
       r.arco = riso
-      r.boca = 0.45 * riso + 0.46 * pulso
-      r.bico = -0.72 * riso
-      r.tombar = -10 * corpo + 4 * sin(4.3 * t) * riso
+      r.boca = 0.68 * riso + 0.56 * pulso
+      r.bico = -1.12 * riso
+      r.tombar = -12 * corpo + 9 * sin(4.3 * t) * riso
       r.erguer += 10 * corpo + 5 * pulso
-      r.peito += 0.045 * pulso - 0.02 * riso
-      r.asas = corpo * 18 + pulso * 11
-      r.cor = 0.43 * corpo
-      r.topete = 12 * pulso
+      r.peito += 0.094 * pulso - 0.044 * riso
+      r.asas = corpo * 34 + pulso * 29
+      r.cor = 0.89 * corpo
+      r.balanco=4*riso*sin(4.3*t)
+      r.esticar+=.079*pulso-.04*riso
+      r.topete = 23 * pulso
       break
     }
     case 'Surpreso': {
       const susto = acento(0.38, 0.56, 2.39, 1.57)
       const salto = acento(0.38, 0.59, 1.02)
-      r.abrir = 0.37 * susto
+      r.abrir = 0.30 * susto+0.09*salto
       r.fechar = acento(0.19, 0.29, 0.43) + acento(2.22, 2.31, 2.45)
       r.boca = susto + 0.31 * salto
       r.bico = susto
-      r.erguer += 9 * susto + 10 * salto
-      r.olharY += 0.4 * susto
-      r.peito += 0.047 * susto + 0.046 * salto
+      r.erguer += 4 * susto + 7 * salto
+      r.olharY += 0.20 * susto
+      r.peito += 0.024 * susto + 0.072 * salto
       r.recuo = 0.11 * susto
-      r.asas = 24 * susto + 19 * salto
-      r.topete = -20 * salto
-      r.pena = 0.52 * susto
+      r.asas = 49 * susto + 28 * salto
+      r.topete = -35 * salto
+      r.esticar+=.08*salto-.06*acento(.79,.93,1.22)
+      r.pena = .94 * susto
       break
     }
     case 'Bravo': {
@@ -89,15 +93,18 @@ export function gesto(nome, t) {
       const bufo = acento(0.85, 1.05, 1.35) + acento(1.6, 1.76, 2)
       r.franzir = briga
       r.pena = briga
-      r.fechar = 0.29 * briga
+      r.fechar = 0.39 * briga
       r.olharY += briga * 0.42
       r.tombar = corpo * (-5 * cos(5 * t))
-      r.bico = 0.72 * corpo
-      r.boca = 0.38 * bufo
-      r.erguer += -12 * corpo + 5 * bufo
+      r.bico = 1.23 * corpo
+      r.boca = 0.62 * bufo
+      r.cor=.72*briga
+      r.esticar+=-.10*briga+.09*bufo
+      r.virar=10*sin(t*10)*bufo
+      r.erguer += -8 * corpo + 7 * bufo
       r.recuo = -0.09 * corpo
-      r.peito += -0.032 * corpo + 0.036 * bufo
-      r.asas = 12 * corpo + 9 * bufo
+      r.peito += -0.049 * corpo + 0.076 * bufo
+      r.asas = 16 * corpo + 24 * bufo
       break
     }
     case 'Sono': {
@@ -110,9 +117,11 @@ export function gesto(nome, t) {
       r.bico = bocejo * 0.78
       r.erguer += 14 * bocejo - 16 * cair
       r.olharY = -0.45 * corpo
-      r.tombar = 13 * cair
+      r.tombar = 24 * cair
+      r.sono=acento(1.59,2.01,3.1,2.93)*(.82+.18*sin(8*t))
+      r.esticar+=.10*bocejo-.085*cair
       r.peito += 0.027 * bocejo - 0.05 * cair
-      r.topete = 14 * cair
+      r.topete = 27 * cair
       break
     }
     case 'Vergonha': {
@@ -120,13 +129,14 @@ export function gesto(nome, t) {
       r.olharY = -0.49 * corpo
       r.virar = -12 * corpo + 14 * fim
       r.erguer -= 9 * corpo
-      r.tombar = -8 * corpo
-      r.peito -= 0.033 * corpo
+      r.tombar = -9 * corpo
+      r.esticar-=.063*fim
+      r.peito -= 0.068 * corpo
       r.fechar = acento(0.36, 0.74, 2.58, 2.29)
-      r.defasagem = -0.87 * acento(1.46, 1.88, 2.35, 2.11)
-      r.levantar = acento(0.36, 1.04, 3.14, 2.26)
+      r.defasagem = -1.0 * acento(1.46, 1.88, 2.35, 2.11)
+      r.levantar = 0.975*acento(0.36, 1.04, 3.14, 2.26)
       r.juntar = acento(0.54, 1.09, 2.93, 2.19)
-      r.cor = 0.75 * fim
+      r.cor = fim
       break
     }
     case 'Tonto': {
@@ -136,12 +146,13 @@ export function gesto(nome, t) {
       r.olharX = 0.99 * sin(fase) * giro
       r.olharY = 0.92 * cos(fase) * giro
       r.virar = 12 * sin(fase - 1.1) * corpo
-      r.tombar = 20 * sin(5.45 * t - 1.3) * corpo
+      r.tombar = 26 * sin(5.45 * t - 1.3) * corpo
       r.erguer = 9 * cos(fase - 1.1) * corpo
       r.abrir = 0.15 * giro
       r.fechar = acento(2.58, 2.72, 2.89) + acento(2.9, 2.99, 3.15)
       r.boca = (0.27 + 0.13 * sin(fase)) * corpo
-      r.asas = 19 * corpo
+      r.asas = 34 * corpo
+      r.balanco=7*sin(fase*.65)*corpo
       break
     }
     case 'Apaixonado': {
@@ -150,10 +161,10 @@ export function gesto(nome, t) {
       r.erguer = -12 * acento(0.13, 0.74, 1.7, 1.07) + 10 * acento(1.51, 1.95, 3.07, 2.4)
       r.tombar = -13 * fim
       r.fechar = acento(1.19, 1.32, 1.54)
-      r.abrir = 0.12 * fim
+      r.abrir = 0.22 * fim
       r.boca = 0.44 * acento(1.69, 1.96, 2.43, 2.13)
-      r.bico = -0.65 * fim
-      r.cor = 0.75 * fim
+      r.bico = -0.96 * fim
+      r.cor = fim
       r.brilho = acento(1.29, 1.64, 2.97, 2.43)
       r.levantar = 0.49 * oferta
       r.juntar = 1.11 * acento(0.34, 1.03, 3.07, 2.54)
@@ -172,13 +183,16 @@ export function gesto(nome, t) {
       r.recuo = 0.21 * afastar
       r.erguer += 16 * afastar
       r.virar = -25 * afastar + 6 * careta * sin(13 * t)
-      r.tombar = 13 * careta
-      r.boca = careta * (0.48 + 0.26 * sin(8 * t))
+      r.tombar = 19 * careta
+      r.lingua=acento(.68,.92,2.8,2.13)
+      r.esticar-=.065*careta
+      r.boca = careta * (0.92 + 0.18 * sin(8 * t))
       r.bico = careta
-      r.asas = 18 * afastar
+      r.asas = 30 * afastar
       break
     }
   }
+  r.flutuar=t*corpo
   return r
 }
 

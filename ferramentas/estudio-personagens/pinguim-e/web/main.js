@@ -82,9 +82,9 @@ function render(alvo = model, nivel = quality) {
   const paisagem = galeria && height <= 560 && width > height
   const largura = paisagem ? width - footer.offsetWidth - 116 : width
   unit = galeria
-    ? Math.min((bottomY - topY) / (retrato ? 4.08 : 6.38), largura / (retrato ? 3.05 : 6.25))
+    ? Math.min((bottomY - topY) / (retrato ? 4.68 : 6.93), largura / (retrato ? 3.42 : 6.51))
     : Math.min((bottomY - topY) / alvo.altura, width / alvo.largura)
-  const y = center + (galeria && retrato ? unit * (3.96 - 2.684) : 0)
+  const y = center + (galeria && retrato ? unit * (4.05 - 2.684) : 0)
   draw(
     alvo,
     [

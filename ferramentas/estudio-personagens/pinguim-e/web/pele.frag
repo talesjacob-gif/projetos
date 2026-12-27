@@ -4,7 +4,7 @@ in vec3 local,n,tinta;
 in float altura;
 flat in int parte;
 uniform vec2 olhar;
-uniform vec4 feicoes, detalhes;
+uniform vec4 feicoes, detalhes, efeitos;
 uniform sampler2D ruido;
 out vec4 rgb;
 float sat(float v){return clamp(v,0.,1.);}
@@ -23,8 +23,8 @@ void main(){
    if(parte==1){
      c+=tinta*.122*(1.-.55*k)*smoothstep(.25,.57,tinta.r);
      c*=1.-.32*g2(vec2(local.x/.26,(local.z-4.173)/.123))*sat(-local.y*2.);
-     float face=g2(vec2((abs(local.x)-.565)/.153,(local.z-4.277)/.085))*sat(-local.y*2.);
-     c=mix(c,c*vec3(1.14,.63,.57),face*feicoes.w);
+     float face=g2(vec2((abs(local.x)-.56)/.173,(local.z-4.21)/.102))*sat(-local.y*2.);
+     c=mix(c,vec3(1.,.39,.44),face*(.28+.72*feicoes.w));
    }
    if(parte==0){
      c*=1.-.24*g2(vec2((local.z-3.61)/.21,(local.y+.59)/.69))-.177*g2(vec2((abs(local.x)-1.19)/.27,(local.y+.28)/.41))*g((local.z-2.16)/1.06);
@@ -43,23 +43,26 @@ void main(){
    float a=R.z,b=R.x,d=-R.y;
    if(parte==4){
      float s=sign(local.x);
-     vec3 rel=local-vec3(s*.484,-.853,4.49);
-     vec2 uv=vec2(.891*rel.x+.454*s*rel.y,rel.z+.12*(-.454*s*rel.x+.89*rel.y))/vec2(.12,.10);
-     vec2 pupil=uv-olhar*.65+vec2(s*.13,.045);
+     vec3 rel=local-vec3(s*.45,-.893,4.47);
+     vec2 uv=vec2(.891*rel.x+.454*s*rel.y,rel.z+.12*(-.454*s*rel.x+.89*rel.y))/vec2(.183,.187);
+     vec2 pupil=uv-olhar*.54+vec2(s*.155,.035);
      float radius=length(pupil);
-     vec3 iris=mix(vec3(.023,.019,.037),vec3(.184,.123,.105),smoothstep(.44,.68,radius)*(1.-smoothstep(.76,.98,radius))*(.64-.43*uv.y));
-     c=mix(iris,vec3(.38,.355,.354),smoothstep(.87,1.15,radius));
+     vec3 iris=mix(vec3(.035,.021,.061),vec3(.62,.323,.126),smoothstep(.47,.7,radius)*(1.-smoothstep(.75,.91,radius))*(.61-.56*uv.y));
+     c=mix(iris,vec3(.82,.76,.725),smoothstep(.89,1.01,radius));
      c=mix(c,vec3(.046,.032,.043),smoothstep(.79,1.04,length(uv)));
      c+=vec3(.079,.092,.126)*smoothstep(-.24,.83,a)+vec3(.066,.05,.041)*sat(-a)*sat(d+.55)+vec3(.095,.107,.133)*rim;
      c+=vec3(.082,.11,.135)*g2(vec2((b+.33)/.62,(a-.39-.22*b)/.125))*sat(d*1.6);
      c+=vec3(.67,.74,.79)*g2(vec2((b+.43)/.13,(a-.56)/.14))*sat(2.*d);
-     c+=vec3(.87,.91,.96)*(1.-smoothstep(.052,.128,length(uv-vec2(-.16,.32))));
+     c+=vec3(1.,1.,.98)*(1.-smoothstep(.166,.21,length(uv-vec2(-.23,.34))));
+     c+=vec3(.92,.98,1.)*(1.-smoothstep(.07,.103,length(uv-vec2(.24,.15))));
      // Na oferta, um reflexo em forma de coração segue a pupila.
-     vec2 h=pupil*2.9; h.y-=.62*sqrt(abs(h.x));
-     c+=detalhes.y*vec3(1.,.25,.29)*(1.-smoothstep(.78,1.,length(h)));
+     vec2 h=(uv-olhar*.2)*1.42; h.y-=.70*sqrt(abs(h.x));
+     c=mix(c,vec3(1.,.27+.17*uv.y,.42+.18*uv.y),detalhes.y*(1.-smoothstep(.87,.99,length(h))));
+     c+=detalhes.y*.82*g2((uv-vec2(-.35,.33))/.14);
      if(detalhes.w>0.){
-       float curva=sin(atan(pupil.y,pupil.x)+19.*radius);
-       c+=detalhes.w*vec3(.47,.44,.38)*smoothstep(.22,.86,curva)*(1.-smoothstep(.55,.7,radius));
+       vec2 espiral=uv-.11*olhar;
+       float curva=sin(atan(espiral.y,espiral.x)+17.*length(espiral)-5.*efeitos.z);
+       c+=detalhes.w*vec3(.94,.80,.51)*smoothstep(-.25,.58,curva)*(1.-smoothstep(.76,.88,length(espiral)));
      }
    }else if(parte==5){
      float x=abs(local.x),y=-local.y;
@@ -73,6 +76,9 @@ void main(){
    }else if(parte==10){
      c*=.54+.46*smoothstep(1.10,1.25,-local.y);
      c+=vec3(.11,.06,.05)*g2(vec2((b+.31)/.39,(a-.65)/.34));
+   }else if(parte>=13){
+     c=mix(c,tinta,.68)+vec3(.42,.37,.32)*g2(vec2((b+.31)/.43,(a-.63)/.26))+.17*rim;
+     if(parte==15)c=mix(vec3(.39,.62,.83),vec3(.97,.99,1.),sat(1.3*rim+.93*g2(vec2((b+.43)/.28,(a-.55)/.24))));
    }else if(parte==12){
      c+=vec3(.17,.26,.31)*g2(vec2((b+.35)/.55,(a-.52)/.35))+.12*rim;
      c*=.82+.28*texture(ruido,local.xz*.44).r;
