@@ -4,6 +4,9 @@ in vec3 local,n,tinta;
 in float altura;
 flat in int parte;
 uniform vec2 olhar;
+// Pupila, inclinação da sobrancelha, desorientação e brilho do olhar.
+// Esses sinais continuam ativos quando os símbolos estão desligados.
+uniform vec4 expressao;
 uniform vec4 feicoes, detalhes, efeitos, rosto, palpebras;
 in vec2 olho;
 uniform sampler2D ruido;
@@ -19,7 +22,7 @@ vec3 olhos(vec3 pele){
  float piscar=acao.x;
  float x=olho.x, y=olho.y, r=length(olho);
  float curva=1.-x*x;
- float arco=mix(-.23+.31*x*x,.30-.46*x*x,detalhes.z);
+ float arco=mix(-.23+.37*x*x,.36-.66*x*x,detalhes.z);
  float inclina=.41*feicoes.y*x;
  float linha=arco*piscar+inclina*(.12+.88*piscar);
  float cima=mix(1.14-.78*feicoes.y+.69*feicoes.y*x,linha,piscar);
@@ -39,16 +42,18 @@ vec3 olhos(vec3 pele){
  pele+=vec3(.064,.044,.027)*piscar*g2(vec2(x/.78,(y-linha+.25)/.14));
  pele+=vec3(.083,.067,.065)*g((d-.22)/.12)*sat(-y+.04);
  // Sobrancelha em penugem, solidária à testa e à contração da órbita.
- float arcoPena=1.18+.22*curva+feicoes.y*(.49*x-.58)+.065*rosto.z*s;
+ float arcoPena=1.18+.22*curva+feicoes.y*(.53*x-.58)-.19*rosto.z*s
+                - .33*x*expressao.y+.16*detalhes.z*curva;
  float ponta=1.-smoothstep(.52,1.04,abs(x+.04));
- float pena=g((y-arcoPena)/(.059+.084*ponta))*ponta;
- pele=mix(pele,vec3(.129,.089,.094),pena*(.33+.64*feicoes.x));
+ float pena=g((y-arcoPena)/(.057+.087*ponta+.041*feicoes.x))*ponta;
+ pele=mix(pele,vec3(.129,.089,.094),pena*(.33+.66*feicoes.x));
  float borda=(1.-smoothstep(traco-.042,traco+.026,d))*(1.-smoothstep(.87,1.08,r)*piscar);
  pele=mix(pele,vec3(.108,.066,.074),borda);
  if(luz<=0.||piscar>=.985)return pele;
  vec2 uv=vec2(s*x,y*(1.+.38*max(0.,acao.y)));
  vec2 pupil=uv-olhar*.56+vec2(s*.112,.024+.19*feicoes.y);
- float raio=length(pupil)*(.964+.071*efeitos.w);
+ pupil+=expressao.z*vec2(.39*s,.29*s);
+ float raio=length(pupil)*(.964+.071*efeitos.w-.75*expressao.x);
  vec3 iris=mix(vec3(.039,.027,.065),vec3(.515,.294,.149),smoothstep(.49,.64,raio)*(1.-smoothstep(.74,.90,raio))*(.64-.55*uv.y));
  vec3 c=mix(iris,vec3(.94,.889,.83),smoothstep(.871,.924,raio));
  c=mix(c,vec3(.081,.047,.051),smoothstep(.91,1.065,r));
@@ -57,7 +62,12 @@ vec3 olhos(vec3 pele){
  c+=vec3(.135,.088,.049)*g((raio-.68)/.079)*sat(-uv.y);
  c+=.16*g2((uv-vec2(-.21,.33))/vec2(.29,.24));
  c*=1.-.44*sat(y+.44)*smoothstep(-.37,.0,d);
- c+=vec3(.95,.98,1.)*(1.-smoothstep(.145,.199,length(uv-vec2(-.23,.32))));
+ // Os reflexos acompanham parte da excursão da íris.
+ vec2 luzOlho=uv-.21*(uv-pupil);
+ float raioLuz=.169+.081*expressao.w-.036*expressao.z;
+ c+=vec3(.95,.98,1.)*(1.-smoothstep(raioLuz-.024,raioLuz+.03,length(luzOlho-vec2(-.23,.32))));
+ c+=expressao.w*(vec3(.99,.66,.44)*g2((uv-vec2(.38,-.4))/.121)
+   +vec3(.44,.22,.09)*g((raio-.54)/.18)*sat(-uv.y));
  c+=vec3(.85,.87,.96)*(1.-smoothstep(.066,.091,length(uv-vec2(.19,.125))));
  c+=vec3(.121,.089,.058)*g2((uv-vec2(.10,-.65))/vec2(.34,.1));
  // Os adereços acompanham a pupila e somem atrás das pálpebras.
@@ -90,11 +100,11 @@ void main(){
      float vinco=g2(vec2((d-.268)/.057,(local.z-4.208-.20*(d-.25))/.074));
      c*=1.-.41*sombra-.20*max(canto,0.)*vinco;
      c+=.088*rosto.w*g2(vec2((d-.475)/.26,(local.z-4.119)/.17));
-     float face=g2(vec2((abs(local.x)-.512)/.208,(local.z-4.153)/.104))*sat(-local.y*2.);
+     float face=g2(vec2((abs(local.x)-.512)/(.208+.046*feicoes.w),(local.z-4.153)/(.104+.025*feicoes.w)))*sat(-local.y*2.);
      c=mix(c,vec3(1.,.415,.453),face*(.18+.46*feicoes.w));
    }
    if(parte==0){
-     c*=1.-.24*g2(vec2((local.z-3.27)/.23,(local.y+.76)/.76))-.177*g2(vec2((abs(local.x)-1.51)/.265,(local.y+.38)/.50))*g((local.z-2.16)/1.06);
+     c*=1.-.24*g2(vec2((local.z-3.27)/.23,(local.y+.76)/.76))-.14*g2(vec2((abs(local.x)-1.565)/.244,(local.y+.38)/.50))*g((local.z-1.98)/.83);
    }
    vec2 uv=vec2(local.x+.91*local.y,local.z+.38*local.y);
    float grain=texture(ruido,uv*vec2(.78,.33)).r-.5;
@@ -119,10 +129,10 @@ void main(){
      c+=vec3(.154,.164,.176)*(reflexo+.28*rim+.33*crista)+.017*veio;
      c*=1.-.53*narina;
    }else if(parte==7){
-     c=tinta*(.51+.32*smoothstep(1.09,1.28,-local.y));
+     c=tinta*(.49+.26*smoothstep(1.09,1.28,-local.y))*(1.-.39*smoothstep(.135,.248,abs(local.x)));
    }else if(parte==10){
      c*=.54+.46*smoothstep(1.10,1.25,-local.y);
-     c+=vec3(.085,.06,.05)*g2(vec2((b+.31)/.39,(a-.65)/.34));
+     c+=vec3(.126,.092,.07)*g2(vec2((b+.31)/.39,(a-.65)/.34));
    }else if(parte>=13){
      c=mix(c,tinta,.68)+vec3(.42,.37,.32)*g2(vec2((b+.31)/.43,(a-.63)/.26))+.17*rim;
      if(parte==15)c=mix(vec3(.39,.62,.83),vec3(.97,.99,1.),sat(1.3*rim+.93*g2(vec2((b+.43)/.28,(a-.55)/.24))));

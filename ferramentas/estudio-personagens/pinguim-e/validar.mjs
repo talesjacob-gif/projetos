@@ -8,6 +8,7 @@ const raw = fs.readFileSync('web/malha.bin'),
   nv = raw.readUInt32LE(0)
 const ni = raw.readUInt32LE(4)
 assert.equal(names.length, 25)
+assert.equal(names[5], 'Bico', 'O forro da boca em pele.vert usa o peso da mandíbula')
 assert.equal(new Set(names).size, names.length)
 assert.equal(raw.length, 8 + 28 * nv + 2 * ni)
 assert(nv > 0 && ni > 0 && ni % 3 === 0)

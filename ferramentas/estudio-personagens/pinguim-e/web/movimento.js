@@ -319,6 +319,7 @@ export class Filhote {
     m.Bico = M(head, at(0, -1.096, 4.192, X(abertura * 36)))
     // Também usados na pele junto à comissura e no volume sob a mandíbula.
     this.rosto = [macas, abertura, e.torcer, inflar]
+    this.expressaoOlhos = [e.pupila, e.inclinarPena, e.giro, e.brilho]
     this.palpebras = []
 
     this.feicoes = [e.pena, e.franzir, e.bico - 0.65 * smile, e.cor + 0.52 * smile]
@@ -404,6 +405,7 @@ export class Filhote {
         4.02 * s * this.bend +
         spreadAngle +
         e.asas +
+        s * e.assimetriaAsas +
         4.1 * smile +
         hello * 11 +
         0.97 * sin(2.73 * t + 0.52 * s)
@@ -418,10 +420,14 @@ export class Filhote {
       // Primeiro leva a nadadeira para a frente, depois aproxima a ponta do rosto.
       // Avança o cotovelo ao cobrir os olhos. A pedrinha usa uma altura menor.
       const proteger = rise(e.levantar, 0.54, 0.94)
+      const espiar = s === -1 ? proteger * max(0, -e.defasagem) : 0
       const cobrir = e.levantar * (1 + (s === 1 ? 0.17 * min(0, e.defasagem) : 0))
+      // A articulação desliza sobre o tórax arredondado. Compensar a
+      // elevação na abertura evita um segundo pico no meio da nadadeira.
+      const descer = 0.24 * rise(ab, 1, 64)
       const arm = M(
         chest,
-        T(0, -0.327 * proteger, 0),
+        T(0, -0.437 * proteger - 0.23 * espiar, -descer),
         at(
           s * 1.31,
           -0.105,
@@ -435,7 +441,7 @@ export class Filhote {
       const late = win(wa - 0.104, 0.11, 0.72, 1.33, 2.06)
       m['Asa' + l] = arm
       m['Ponta' + l] = M(
-        T(0, -0.158 * proteger, -0.057 * proteger),
+        T(0, -0.108 * proteger + 0.12 * espiar, 0.032 * proteger),
         arm,
         at(
           s * 1.77,

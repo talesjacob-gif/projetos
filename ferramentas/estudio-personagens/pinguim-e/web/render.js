@@ -194,6 +194,7 @@ export function renderizador(canvas, malha, vs, fs, fundo) {
     gl.uniform4fv(U('detalhes'), model.detalhes)
     gl.uniform4fv(U('efeitos'), model.efeitos)
     gl.uniform4fv(U('rosto'), model.rosto)
+    gl.uniform4fv(U('expressao'), model.expressaoOlhos)
     gl.uniform4fv(U('palpebras'), model.palpebras)
     gl.uniform1i(U('fio'), 0)
     gl.bindVertexArray(mesh)

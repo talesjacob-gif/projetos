@@ -252,6 +252,9 @@ def torso(p, u, v):
     y = cy - v * ry
     a = sigmoid(z, 1.26, 3)
     b = sigmoid(z, 2.99, 3.86)
+    # A cabeça é maior na pose infantil. Na lateral, o peito sustenta a
+    # raiz do ombro para que o giro do pescoço não empurre a curva para fora.
+    b *= 1 - 0.67 * sigmoid(abs(u), 0.61, 0.98) * sigmoid(z, 3.88, 3.41)
     c = sigmoid(z, 3.57, 4.22)
     h = sm((0.83 - z) / 0.7) * sm(abs(x) / 0.52)
     z += 0.082 * sm((0.94 - z) / 0.61) - 0.111 * h
@@ -272,24 +275,29 @@ def torso(p, u, v):
 
 
 rings(P, 120, 5, torso)
-# Cada nadadeira sai de uma abertura no próprio tórax. Anéis com pesos
-# progressivos no manguito evitam uma quina ou uma esfera de articulação.
+# Cada nadadeira sai de uma abertura no próprio tórax. A abertura
+# desce até a barriga. A borda superior continua a curva que vem da nuca,
+# enquanto a parte de baixo dobra perto do peito ao abrir a nadadeira.
+centro_ombro = 44
+raio_ombro = 6
 for s, lado in sides:
     mid = 30 if s > 0 else 90
 
     def coord(d, k):
-        return (45 + k) * 120 + mid + d * s
+        return (centro_ombro + k) * 120 + mid + d * s
 
     def within(idx):
-        return abs(idx // 120 - 45) <= 5 and abs(idx % 120 - mid) <= 10
+        return (
+            abs(idx // 120 - centro_ombro) <= raio_ombro and abs(idx % 120 - mid) <= 10
+        )
 
     faces[:] = [f for f in faces if not all(within(i) for i in f)]
     hole = []
     for d in range(-10, 11):
-        for k in range(-5, 6):
-            if abs(k) < 5 and abs(d) < 10:
+        for k in range(-raio_ombro, raio_ombro + 1):
+            if abs(k) < raio_ombro and abs(d) < 10:
                 continue
-            th = atan2(k / 5, -d / 10) % (2 * pi)
+            th = atan2(k / raio_ombro, -d / 10) % (2 * pi)
             hole.append((th, coord(d, k)))
     hole.sort()
     prev = [j for th, j in hole]
@@ -297,15 +305,14 @@ for s, lado in sides:
     for th, idx in hole:
         angle = s * (pi / 2 - 0.526 * cos(th))
         pts[idx], colors[idx], weights[idx] = torso(
-            curve(P, 9 + sin(th)), sin(angle), cos(angle)
+            curve(P, (centro_ombro + raio_ombro * sin(th)) / 5), sin(angle), cos(angle)
         )
     # altura, centro lateral, semieixos transversal e sagital, centro sagital, desnível
     F = [
-        (2.88, 1.239, 0.139, 0.293, -0.026, 0.157),
-        (2.716, 1.299, 0.153, 0.318, -0.05, 0.105),
-        (2.44, 1.391, 0.166, 0.318, -0.086, 0.074),
-        (2.14, 1.492, 0.193, 0.31, -0.13, 0.059),
-        (1.84, 1.589, 0.196, 0.278, -0.16, 0.044),
+        (2.465, 1.403, 0.115, 0.317, -0.085, 0.115),
+        (2.244, 1.469, 0.158, 0.317, -0.116, 0.084),
+        (2.028, 1.535, 0.183, 0.301, -0.145, 0.060),
+        (1.805, 1.593, 0.194, 0.268, -0.16, 0.044),
         (1.53, 1.647, 0.167, 0.201, -0.142, 0.035),
         (1.294, 1.706, 0.109, 0.122, -0.096, 0.03),
         (1.214, 1.749, 0.005, 0.008, -0.08, 0.003),
@@ -329,15 +336,25 @@ for s, lado in sides:
             faces.append((prev[j - 1], prev[j], row[j], row[j - 1]))
         prev = row
 
-    for k in range(1, 6):
-        q = k / 5
+    # Os anéis acompanham a curva até a axila. A borda externa gira
+    # primeiro e a interna preserva o volume do peito até a dobra.
+    segmentos = 12
+    for k in range(1, segmentos + 1):
+        q = k / segmentos
         row = []
         for th, idx in hole:
             A = V(pts[idx])
             B = wingsection(F[0], th)
             u, v = sin(th), cos(th)
-            C = A + V((s * (0.069 * u + 0.031), 0.128 * v, -0.151 * u))
-            E = B + (B - wingsection(F[1], th)) * 0.71
+            alto = sigmoid(u, -0.7, 0.85)
+            C = A + V(
+                (
+                    s * mix(-0.017, 0.324, alto),
+                    0.105 * v,
+                    mix(0.087, -0.268, alto),
+                )
+            )
+            E = B + (B - wingsection(F[1], th)) * mix(0.32, 1.42, alto)
             row.append(len(pts))
             pts.append(
                 (1 - q) ** 3 * A
@@ -348,7 +365,7 @@ for s, lado in sides:
             colors.append(
                 grad(colors[idx], (193 + 23 * v, 190 + 23 * v, 186 + 23 * v), sm(q))
             )
-            w = 0.79 * sm(q)
+            w = sm(q * mix(1.0, 1.08, alto))
             weights.append(
                 {**{a: r * (1 - w) for a, r in weights[idx].items()}, "Asa" + lado: w}
             )
@@ -360,8 +377,7 @@ for s, lado in sides:
             z = p[0]
             row.append(len(pts))
             pts.append(wingsection(p, th))
-            w = 0.21 * sigmoid(z, 2.57, 2.88)
-            e = sigmoid(z, 2.64, 1.81)
+            e = sigmoid(z, F[0][0], 1.81)
             colors.append(
                 grad(
                     (193 + 23 * cos(th), 190 + 23 * cos(th), 186 + 23 * cos(th)),
@@ -370,10 +386,10 @@ for s, lado in sides:
                         (228, 222, 211),
                         0.53 + 0.31 * cos(th) + 0.12 * sin(th),
                     ),
-                    sigmoid(z, 2.88, 2.52),
+                    sigmoid(z, F[0][0], 2.11),
                 )
             )
-            weights.append({"Peito": w, "Asa" + lado: 1 - e - w, "Ponta" + lado: e})
+            weights.append({"Asa" + lado: 1 - e, "Ponta" + lado: e})
         sew(row)
     faces.append(tuple(prev))
 # Remover apenas os vértices soltos dos dois recortes.
@@ -519,17 +535,17 @@ for i in range(8):
 make("04 • Espiral", 3)
 # Bico curto de base larga. A primeira seção fica dentro da máscara.
 # O interior tem pesos compartilhados para não abrir uma fenda de perfil.
+B = [
+    (0.972, 0.147, 0.048, 4.218),
+    (1.057, 0.227, 0.087, 4.216),
+    (1.112, 0.248, 0.106, 4.214),
+    (1.178, 0.223, 0.115, 4.204),
+    (1.256, 0.178, 0.100, 4.192),
+    (1.338, 0.119, 0.069, 4.179),
+    (1.393, 0.068, 0.036, 4.161),
+    (1.409, 0.003, 0.004, 4.154),
+]
 for top in (True, False):
-    B = [
-        (0.972, 0.147, 0.048, 4.218),
-        (1.057, 0.227, 0.087, 4.216),
-        (1.112, 0.248, 0.106, 4.214),
-        (1.178, 0.223, 0.115, 4.204),
-        (1.256, 0.178, 0.100, 4.192),
-        (1.338, 0.119, 0.069, 4.179),
-        (1.393, 0.068, 0.036, 4.161),
-        (1.409, 0.003, 0.004, 4.154),
-    ]
 
     def beak(p, u, v):
         y, x, r, z = p
@@ -553,28 +569,25 @@ for top in (True, False):
     make("07 • Bico " + ("superior" if top else "inferior"), 5)
 
 
+# Repetir as seções das duas bordas mantém os cantos da boca fechados
+# quando a mandíbula gira. O forro termina atrás da ponta da língua.
 def boca(p, u, v):
-    y, x, z = p
+    y, x, r, z = p
+    f = sm((y - 1.11) / 0.295)
+    # Alargar as laterais mantém a bochecha fora da abertura do bico.
     baixo = (1 - v) * 0.5
+    bordo = math.copysign(abs(u) ** 0.31, u)
+    largura = x * bordo * (1 - 0.032 * baixo)
+    altura = z + 0.021 * bordo * bordo * (1 - f)
+    altura += 0.013 * v - (0.015 - 0.012 * f) * baixo
     return (
-        (x * u, -y, z + 0.024 * v + 0.019 * u * u),
-        grad((98, 32, 48), (45, 12, 25), 0.5 + 0.45 * v),
+        (largura, -y + 0.026 * f * baixo, altura),
+        grad((105, 32, 46), (43, 11, 24), 0.5 + 0.45 * v),
         {"Cabeça": 1 - baixo, "Bico": baixo},
     )
 
 
-rings(
-    [
-        (1.023, 0.13, 4.208),
-        (1.116, 0.217, 4.204),
-        (1.2, 0.198, 4.193),
-        (1.26, 0.125, 4.175),
-        (1.28, 0.008, 4.173),
-    ],
-    40,
-    4,
-    boca,
-)
+rings(B[:5], 40, 5, boca)
 make("07 • Interior do bico", 7)
 rings(
     [

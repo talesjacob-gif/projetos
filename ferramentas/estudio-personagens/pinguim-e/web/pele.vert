@@ -33,22 +33,24 @@ void main(){
     float zona=sino(vec2((x-.222)/.17,(pos.z-4.21)/.143));
     float ponta=smoothstep(1.10,1.40,-pos.y);
     float base=parte==1 ? zona : smoothstep(.03,.26,x)*(1.-ponta);
-    q.z+=base*(.041*canto+.018*sorrir-.028*max(0.,feicoes.z));
+    q.z+=base*(.049*canto+.032*sorrir-.045*max(0.,feicoes.z));
     q.x+=pos.x*base*(.148*sorrir-.139*feicoes.z);
     if(parte==1){
       float mandibula=sino(vec2(x/.355,(pos.z-3.988)/.19));
-      q.z-=.11*rosto.y*mandibula;
+      q.z-=.13*rosto.y*mandibula;
       q.y-=.057*rosto.y*mandibula;
+      // A máscara cede atrás das comissuras durante a gargalhada.
+      q.y+=.041*rosto.y*sorrir*sino(vec2((x-.209)/.202,(pos.z-4.145)/.18));
       q.x-=x*.034*rosto.z*mandibula;
       // Córnea curva, dobra da pálpebra e volume das maçãs na mesma superfície.
       vec2 acao=lado<0.?palpebras.xy:palpebras.zw;
-      olho=vec2(x-.432,pos.z-4.46)/(vec2(.171,.179)*vec2(1.+.46*acao.y,1.+.14*acao.y));
+      olho=vec2(x-.432,pos.z-4.46)/(vec2(.171,.179)*vec2(1.+.49*acao.y,1.+.34*acao.y));
       float r=length(olho);
       float centro=1.-smoothstep(.04,1.06,r);
       float borda=exp(-32.*(r-1.04)*(r-1.04));
       float cornea=.087-.045*acao.x;
       // A prega cede quando as duas pálpebras se encontram.
-      float arco=mix(-.23+.31*olho.x*olho.x,.30-.46*olho.x*olho.x,detalhes.z);
+      float arco=mix(-.23+.37*olho.x*olho.x,.36-.66*olho.x*olho.x,detalhes.z);
       float distancia=olho.y-arco-.41*feicoes.y*olho.x;
       float dobra=acao.x*sino(vec2(olho.x/.84,distancia/.23));
       q.y+=.034*dobra;
@@ -64,12 +66,19 @@ void main(){
     }else{
       q.x*=1.-.11*feicoes.z;
       q.y-=.041*feicoes.z*ponta;
-      q.z+=.016*sorrir*ponta;
+      // A mandíbula já gira com o osso Bico. A parte de cima se
+      // ergue, a de baixo desce e o forro estica entre eles.
+      float baixo=dot(peso,vec4(equal(i,ivec4(5))));
+      float abrir=rosto.y*smoothstep(1.065,1.32,-pos.y);
+      q.z+=.009*sorrir*ponta+abrir*mix(.061,-.033,baixo);
+      q.y-=.060*abrir*baixo+.022*sorrir*rosto.y;
+      q.x*=1.+.18*abrir;
+      if(parte==7)q.x*=.958;
       if(parte==10){
         float lingua=efeitos.x*smoothstep(1.11,1.31,-pos.y);
-        q.y-=.27*lingua;
-        q.z+=.112*lingua;
-        q.x*=1.+.52*lingua;
+        q.y-=.31*lingua;
+        q.z+=.13*lingua;
+        q.x*=1.+.38*lingua;
       }
     }
   }else if(parte==12){

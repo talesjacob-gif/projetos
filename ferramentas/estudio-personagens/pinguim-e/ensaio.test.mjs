@@ -124,7 +124,16 @@ test('oito reações distintas em 30 s com as patas apoiadas e sem adereços res
     for (let i = 0; i < intervalo * 60; i++) {
       m.update(1 / 60)
       assert.deepEqual(m.feet, pes)
-      for (const v of [m.mats, m.look, m.detalhes, m.feicoes, m.efeitos, m.rosto, m.palpebras])
+      for (const v of [
+        m.mats,
+        m.look,
+        m.detalhes,
+        m.feicoes,
+        m.efeitos,
+        m.rosto,
+        m.palpebras,
+        m.expressaoOlhos,
+      ])
         assert(v.every(Number.isFinite), nome)
       pico = Math.max(pico, Math.abs(m.atuacao.atual[sinal[nome]]))
     }
@@ -146,12 +155,14 @@ test('trocar a reação no meio da pose começa exatamente onde o gesto anterior
     const efeitos = m.efeitos
     const rosto = m.rosto
     const palpebras = m.palpebras
+    const expressao = m.expressaoOlhos
     m.expressao(nome)
     m.update(0)
     assert.deepEqual(m.mats, antes)
     assert.deepEqual(m.efeitos, efeitos)
     assert.deepEqual(m.rosto, rosto)
     assert.deepEqual(m.palpebras, palpebras)
+    assert.deepEqual(m.expressaoOlhos, expressao)
   }
 })
 
@@ -215,7 +226,8 @@ test('desligar símbolos em pausa preserva a atuação e a pedrinha', () => {
     const antes = m.mats.slice(),
       pedra = m.detalhes[0],
       rosto = m.rosto,
-      olhos = m.palpebras
+      olhos = m.palpebras,
+      expressao = m.expressaoOlhos
     assert(m.efeitos[1] + m.detalhes[1] + m.detalhes[3] > 0.4)
     m.aderecos = false
     m.update(0)
@@ -223,6 +235,59 @@ test('desligar símbolos em pausa preserva a atuação e a pedrinha', () => {
     assert.equal(m.detalhes[0], pedra)
     assert.deepEqual(m.mats, antes)
     assert.deepEqual(m.rosto, rosto)
+    assert.deepEqual(m.expressaoOlhos, expressao)
     assert.deepEqual(m.palpebras, olhos)
+  }
+})
+
+// Em vista frontal, estimar o contorno externo do tronco sem contar os fios.
+// No ombro anterior, em 0,2 de altura o contorno avançava até 0,43 e no
+// trecho logo abaixo avançava só 0,08. O teste detecta a volta desse degrau.
+test('o contorno dos dois ombros se alarga aos poucos até a nadadeira', () => {
+  const m = new Filhote(ossos)
+  m.update(0)
+  const bin = readFileSync(new URL('./web/malha.bin', import.meta.url))
+  const alturas = [3.2, 3, 2.8, 2.6]
+  const lados = [alturas.map(() => 0), alturas.map(() => 0)]
+  for (let i = 0; i < bin.readUInt32LE(0); i++) {
+    const o = 8 + 28 * i
+    if (bin[o + 15] !== 0) continue
+    const p = [0, 1, 2].map((j) => bin.readFloatLE(o + 4 * j)).concat(1)
+    let x = 0,
+      z = 0
+    for (let k = 0; k < 4; k++) {
+      const osso = m.pose[ossos[bin[o + 20 + k]]]
+      const peso = bin[o + 24 + k] / 255
+      for (let j = 0; j < 4; j++) {
+        x += peso * osso[4 * j] * p[j]
+        z += peso * osso[4 * j + 2] * p[j]
+      }
+    }
+    const perfil = lados[x < 0 ? 0 : 1]
+    for (let j = 0; j < alturas.length; j++)
+      if (z >= alturas[j]) perfil[j] = Math.max(perfil[j], Math.abs(x))
+  }
+  for (const perfil of lados) {
+    for (let i = 1; i < perfil.length; i++) {
+      const avanco = perfil[i] - perfil[i - 1]
+      assert(avanco > 0.07 && avanco < 0.29, 'Contorno do ombro ' + perfil)
+    }
+  }
+})
+
+test('a risada, o susto, o carinho e os dois bufos atingem poses distintas', () => {
+  const risada = pose('Feliz', 1.22)
+  assert(risada.rosto[0] > 1.25 && risada.rosto[1] > 1.2)
+  const susto = pose('Surpreso', 0.6)
+  const carinho = pose('Apaixonado', 1.96)
+  assert(susto.palpebras[1] > 0.4 && carinho.palpebras[1] > 0.4)
+  assert(susto.expressaoOlhos[0] < -0.15 && carinho.expressaoOlhos[0] > 0.3)
+  for (const [encher, bufar] of [
+    [0.8, 1.05],
+    [1.49, 1.76],
+  ]) {
+    const antes = pose('Bravo', encher).rosto
+    const depois = pose('Bravo', bufar).rosto
+    assert(antes[3] - depois[3] > 1 && depois[1] - antes[1] > 0.85)
   }
 })
