@@ -11,19 +11,34 @@ with sync_playwright() as p:
     resp=page.goto(base+'index.html',timeout=60000)
     print('Verificação HTTPS',resp.status,resp.url,resp.headers.get('content-type'),page.title())
     assert resp.ok,resp.status
-    if not page.locator('#v3').count():
-        print('Resposta sem seletor',page.locator('body').inner_text()[:180])
-        raise AssertionError('O endereço de revisão não apresentou o Laboratório')
+    import re
+    def abrir_aviso():
+        page.wait_for_load_state('domcontentloaded')
+        if 'External Content Notice' not in page.title():return
+        aviso=page.locator('body').inner_text()
+        assert 'raw.githubusercontent.com' in aviso and 'One more step' in aviso
+        print('Página de aviso',aviso[:1000])
+        opcoes=page.locator('button,a,[role=button],input[type=submit]').filter(has_text=re.compile(
+            r'continue|proceed|open (the )?(file|page|content|website)|view (the )?(file|page|content|website)|go to (the )?(file|page|website)|show (me )?(the )?(page|content)|visit (the )?(site|page)',re.I))
+        print('Avançar',opcoes.all_inner_texts())
+        assert opcoes.count()==1
+        opcoes.first.tap(timeout=15000)
+        page.wait_for_function("!document.title.includes('External Content Notice')",timeout=30000)
+        assert page.url.startswith(base)
+    abrir_aviso()
+    page.wait_for_selector('#v3',timeout=20000)
     assert page.locator('#v3').get_attribute('aria-pressed')=='true'
     page.wait_for_selector('#carregando',state='hidden',timeout=60000)
     assert page.locator('#tela').is_visible()
     page.locator('#comparacao').tap()
     page.evaluate('Promise.all(["antes","depois"].map(id=>document.getElementById(id).decode()))')
     page.locator('a.acervo').tap()
+    abrir_aviso()
     page.wait_for_selector('#grade button',timeout=40000)
     print('Acervo',page.locator('#grade button').count())
     page.locator('#grade button').first.tap()
     page.locator('#abrir').tap()
+    abrir_aviso()
     page.wait_for_selector('#v3',timeout=30000)
     print('V3 e acervo acessíveis por HTTPS',base+'index.html')
     navegador.close()
