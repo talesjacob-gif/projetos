@@ -22,6 +22,7 @@ Preencher cada item como: **passou**, **falhou**, **pendente** ou **não se apli
 | Interrupção e retorno | Sair/voltar pausa corretamente e não duplica áudio ou lógica. | Teste no aparelho com alternância de app. |
 | Progresso e integridade | Fechar/reabrir não perde nem duplica progresso/itens/estado. | Antes e depois do teste com registro da versão. |
 | Instalação web app | Abre em tela cheia, com ícone, retoma offline e não interfere no cache ou nos dados de outro jogo. | No iPhone, abrir com cache novo, jogar e fechar. Reabrir sem rede antes de qualquer outra visita online. Conferir a fase salva e uma segunda instalação. |
+| Atualização offline | A versão nova substitui a antiga com todos os arquivos necessários. Uma instalação interrompida preserva a anterior. | Atualizar uma instalação existente, fechar e abrir sem rede. Identificar a versão e a fase. Repetir interrompendo a transferência de um arquivo essencial. |
 | Ajustes sem regressão | Após correção, o percurso principal e defeitos antigos são conferidos de novo. | Reexecução registrada (o que foi retestado e resultado). |
 
 ## Como registrar um teste

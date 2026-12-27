@@ -2,6 +2,10 @@
 
 [Seis áreas](../../REFERENCIAS.md) · [Registrar uma experiência](../06-projetos/README.md)
 
+## Quanto o aro desliza depois de soltar?
+
+Na [ficha de Molho de Chaves](../06-projetos/molho-de-chaves.md) há uma comparação de giro a 30, 60 e 120 eventos de toque por segundo. Meça o ângulo durante o arraste e o avanço adicional depois da soltura. Repita com o dedo parado no fim. Use os resultados para separar o peso escolhido para a peça de uma variação causada pela quantidade de eventos.
+
 ## Quanto uma bola quica?
 
 **Experimento proposto** · Com a câmera parada de lado e uma régua no plano da bola, solte a mesma bola sem impulso em dois pisos. Mantenha a altura inicial e a taxa de gravação. Registre o material, a escala e três quedas por piso.

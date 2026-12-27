@@ -35,7 +35,7 @@ O segundo teste envia eventos de toque e arraste ao controlador, avança o reló
 
 O terceiro teste verifica os dois sentidos em 98 configurações com mais de um aro nas 12 fases. Força um giro completo, inverte o movimento e testa a parada por inércia. Depois isola a última jogada e confere se a chave começa a cair no primeiro passo do encaixe. Em 42 instantes por saída, testa se arestas do aro perto do olhal atravessam a malha da chave. É uma verificação por amostragem.
 
-O quarto repete a trajetória do relatório a 30, 60 e 120 eventos de toque por segundo com a física a 60 Hz. A velocidade usa o ângulo percorrido nos últimos 100 ms, incluindo o tempo parado. A tolerância de diferença no deslize deste teste é de 0,1°. Também cobre cancelamento, sentido contrário, toque simples, perda de foco e encaixe duplo.
+O quarto repete a trajetória do relatório a 30, 60 e 120 eventos de toque por segundo com a física a 60 Hz. A velocidade usa o ângulo percorrido nos últimos 100 ms, incluindo o tempo parado. A tolerância de diferença no deslize deste teste é de 0,1°. Também cobre cancelamento, sentido contrário, toque simples, perda de foco e encaixe duplo por toque no próprio aro ou no parceiro. Um recuo de 0,25° preserva a intenção do gesto. Cinco recuos de 0,2° ultrapassam o limite de 0,65° e invertem a intenção. A peça acompanha o dedo em ambos os casos.
 
 | Gesto simulado na fase 1 | Antes em 30 / 60 / 120 eventos por segundo | Agora nas três cadências |
 | --- | --- | --- |
@@ -43,7 +43,15 @@ O quarto repete a trajetória do relatório a 30, 60 e 120 eventos de toque por 
 | Mesmo movimento, segurar parado por 250 ms | Mais 1,13° / 0,44° / 0,06° | 0,00° |
 | Parar a 14° do centro do alvo e soltar | Soltou / soltou / ficou preso | Soltou |
 
-A configuração de exportação Web completa o cache do Godot 4.8 na primeira visita. Com cache novo, aguarde o carregamento, avance à fase 2 e reabra `index.html` sem rede. No ensaio local, a primeira reabertura offline mostrou a mesma fase e a mesma posição das peças.
+### Primeira visita e atualização sem rede
+
+Na exportação Web, o [complemento do editor](godot/addons/partida_offline/plugin.gd) inclui o motor, a partida, a abertura e os ícones na instalação do cache do Godot 4.8. O navegador só troca de versão depois de guardar o conjunto. O complemento depende do modelo Web 4.8 e sinaliza erro se o formato mudar. Não edite os arquivos gerados à mão.
+
+1. Com cache novo, aguarde a instalação online, avance à fase 2 e reabra `index.html` sem rede. Confira a fase salva.
+2. Na mesma origem e pasta, sirva a versão do PR #123 e depois a nova. Com a instalação concluída e sem abrir a nova partida, feche todas as abas do jogo. Reabra sem rede e confira a versão do cache ativo.
+3. Repita interrompendo o download de `index.pck` durante a atualização. A versão anterior deve continuar jogável.
+
+No Chromium local, a primeira reabertura preservou a fase 2 no PR #123. Na rodada seguinte, a atualização completa abriu offline com a nova versão. A interrupção simulada com HTTP 503 manteve o jogo anterior disponível. Falta testar no Safari do iPhone.
 
 ## Chave em 3D
 

@@ -26,6 +26,7 @@ Quando há inércia, estime a velocidade pela distância ou pelo ângulo percorr
 | Soltar logo antes do alvo | Se houver assistência, definir seu alcance na escala da tela. Testar dos dois lados e fora do alcance. |
 | Alinhar só parte da peça | Conferir cada obstáculo. O encaixe exige que todas as condições estejam satisfeitas ao mesmo tempo. |
 | Encostar em um limite e inverter | O movimento de volta começa no mesmo gesto, sem salto nem impulso antigo. |
+| Recuar um pouco ao levantar o dedo | Comparar gesto limpo, pequeno tremor e inversão deliberada feita em vários passos curtos. A peça acompanha o dedo e só uma inversão clara muda a intenção. |
 | Tocar sem arrastar, cancelar ou sair do aplicativo | Conferir que nenhum comando antigo, assistência ou prêmio dispara ao voltar. |
 
 Repita no meio da partida depois que peças ou regras mudarem. Em ações de precisão, registre a margem real e se basta atravessá-la ou se o dedo precisa terminar nela. Defina a tolerância pelo objetivo do jogo antes da comparação.

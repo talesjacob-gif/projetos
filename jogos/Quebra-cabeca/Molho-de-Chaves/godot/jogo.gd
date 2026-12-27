@@ -14,6 +14,7 @@ const TEMPO_AJUDA := .10
 const REPETIR_MAO := 3.
 const TEMPO_BATIDA := .38
 const GESTO_MINIMO := deg_to_rad(2.)
+const TOLERANCIA_RECUO := deg_to_rad(.65)
 const BALANCO_MAXIMO := .085
 const MARGEM_OLHAL := .15
 const TEMPO_ENCAIXE := .10
@@ -42,6 +43,7 @@ var velocidade := 0.
 var amostras: Array[Vector2] = []
 var passo_quadro := 0.
 var trajeto := 0.
+var recuo := 0.
 var ajuste := 0.
 var tempo_ajuste := 0.
 var batida := 0.
@@ -209,6 +211,7 @@ func frear() -> void:
 	amostras.clear()
 	passo_quadro = 0.
 	trajeto = 0.
+	recuo = 0.
 	velocidade = 0.
 	ajuste = 0.
 	audio[3].stop()
@@ -307,10 +310,17 @@ func _input(e: InputEvent) -> void:
 			return
 		var passo := angle_difference(anterior,v.angle())
 		anterior = v.angle()
-		if passo*trajeto<0.:
+		# A peça segue até o menor recuo. Só inverter a intenção quando o
+		# recuo acumulado ultrapassar a oscilação esperada ao tirar o dedo.
+		recuo = maxf(0.,recuo-passo*signf(trajeto))
+		if recuo>=TOLERANCIA_RECUO:
+			var volta := -signf(trajeto)*recuo
 			frear()
-		passo_quadro += passo
-		trajeto += passo
+			trajeto = volta
+			passo_quadro = volta
+		else:
+			passo_quadro += passo
+			trajeto += passo
 		girar(passo)
 
 func girar(passo: float) -> void:

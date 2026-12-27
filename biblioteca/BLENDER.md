@@ -88,9 +88,11 @@ O Blender é gratuito, e o que se cria nele pode ser vendido. Modelo, textura ou
 
 ## 6. O que o primeiro teste ensinou
 
-Em 27/12/2026, a chave do Molho de Chaves foi refeita no Blender e comparada com a atual, feita por código:
+Em 27/12/2026, o primeiro estudo da chave do Molho de Chaves no Blender foi comparado com a versão feita por código.
 
-- De perto, a diferença é clara. No tamanho do jogo, quase some. **A chave do jogo não foi trocada.**
+- De perto, a diferença era clara. No tamanho do jogo, quase sumia. Esse primeiro estudo ficou fora do jogo.
 - O peso ficou parecido, perto de 8 mil triângulos, com um arquivo de 184 KB.
 - Foram três versões até o desenho ficar bom: a primeira tinha o miolo embolado, e a segunda, pontas que pareciam quebradas. Olhar a imagem a cada versão foi o que resolveu.
-- A comparação foi feita numa página de teste com o mesmo cálculo de metal do jogo. **Falta testar** no Godot e no iPhone.
+- A comparação inicial usou uma página de teste com o mesmo cálculo de metal do jogo.
+
+Depois, o [PR #122](https://github.com/talesjacob-gif/projetos/pull/122) incorporou ao jogo uma nova chave com 6.268 triângulos. A [comparação nas fases 1 e 12](../jogos/Quebra-cabeca/Molho-de-Chaves/provas/chaves.jpg) mostra os vãos do trevo e os dentes. O encaixe foi testado no Godot e a imagem conferida no Chromium. Ainda falta avaliar o resultado no iPhone físico. Veja a [ficha de Molho de Chaves](referencias/06-projetos/molho-de-chaves.md).

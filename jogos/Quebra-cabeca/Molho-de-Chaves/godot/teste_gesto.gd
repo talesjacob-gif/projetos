@@ -32,30 +32,30 @@ func executar() -> void:
 				quit(1)
 				return
 			print(hz," eventos/s, pausa ",pausa," quadros, deslize %.2f graus, soltou" % sobra)
-	if not limites() or not duplo():
+	if not limites() or not tremor() or not duplo():
 		push_error("A assistência interferiu no controle ou ignorou um nó.")
 		quit(1)
 		return
-	print("OK gesto, inércia, cancelamento, limites e encaixe duplo")
+	print("OK gesto, inércia, tremor, cancelamento, limites, dois nós e par inverso")
 	jogo.queue_free()
 	await process_frame
 	quit()
 
-func pos(a: float) -> Vector2:
-	return jogo.projetar(G.ponto(G.casa("4"),a))
+func pos(a: float,id:="4") -> Vector2:
+	return jogo.projetar(G.ponto(G.casa(id),a))
 
-func tocar(a: float,pressionado: bool,cancelado:=false) -> void:
+func tocar(a: float,pressionado: bool,cancelado:=false,id:="4") -> void:
 	var e := InputEventScreenTouch.new()
-	e.position = pos(a)
+	e.position = pos(a,id)
 	e.index = 0
 	e.pressed = pressionado
 	e.canceled = cancelado
 	jogo._input(e)
 
-func mover(a: float) -> void:
+func mover(a: float,id:="4") -> void:
 	var e := InputEventScreenDrag.new()
 	e.index = 0
-	e.position = pos(a)
+	e.position = pos(a,id)
 	jogo._input(e)
 
 func passar(quadros: int) -> void:
@@ -104,7 +104,8 @@ func limites() -> bool:
 		arrastar(60,giro,60)
 		if caso=="voltar":
 			giro -= deg_to_rad(1.)
-			mover(giro)
+			for i in range(4,-1,-1):
+				mover(giro+deg_to_rad(.2*i))
 		passar(15)
 		tocar(giro,false,caso in ["cancelar","toque"])
 		if caso=="interromper":
@@ -117,6 +118,27 @@ func limites() -> bool:
 		var antes: float = jogo.angulos["4"]
 		passar(30)
 		if jogo.vivos!="14" or not is_equal_approx(antes,jogo.angulos["4"]):
+			return false
+	return true
+
+func tremor() -> bool:
+	for hz in [30,60,120]:
+		jogo.montar()
+		var giro := ate_alvo()-deg_to_rad(12.)
+		arrastar(hz,giro,60)
+		mover(giro-deg_to_rad(.25))
+		passar(15)
+		tocar(giro-deg_to_rad(.25),false)
+		passar(8)
+		if jogo.vivos!="1":
+			return false
+		jogo.montar()
+		arrastar(hz,deg_to_rad(-60.),30)
+		mover(deg_to_rad(-59.75))
+		tocar(deg_to_rad(-59.75),false)
+		var fim: float = jogo.angulos["4"]
+		passar(90)
+		if rad_to_deg(angle_difference(jogo.angulos["4"],fim))<7.:
 			return false
 	return true
 
@@ -136,4 +158,27 @@ func duplo() -> bool:
 			return false
 		if is_finite(G.falta(1,"4","147",0.,sentido)) or is_finite(G.falta(0,"1","14",0.,sentido)):
 			return false
-	return true
+	return soltar_duplo(6,"7","7") and soltar_duplo(11,"8","5")
+
+func soltar_duplo(fase: int,alvo: String,controle: String) -> bool:
+	jogo.fase = fase
+	jogo.montar()
+	var centro := G.solucao(fase,alvo,jogo.vivos)
+	jogo.orientar(alvo,centro-deg_to_rad(12.))
+	var a: float = jogo.angulos[controle]+PI
+	for i in 24:
+		tocar(a,true,false,controle)
+		if jogo.ativo==controle:
+			break
+		tocar(a,false,true,controle)
+		a += TAU/24.
+	if jogo.ativo!=controle:
+		return false
+	a += deg_to_rad(3. if controle==alvo else -3.)
+	mover(a,controle)
+	passar(15)
+	if absf(rad_to_deg(angle_difference(jogo.angulos[alvo],centro))-9.)>.01:
+		return false
+	tocar(a,false,false,controle)
+	passar(8)
+	return jogo.etapa=="voo" and alvo not in jogo.vivos and jogo.reflexos.size()==2
