@@ -2,55 +2,75 @@
 
 ## Ideia
 
-A sala é a interface. Cada luz do painel tem marcas gravadas embaixo, e cada metade da luz obedece à marca do seu lado. A luz só trava acesa quando as duas metades acendem no mesmo instante.
+A sala é a interface. Cada luz da tela tem marcas riscadas no vidro, e cada metade da luz obedece à marca do seu lado. A luz só trava acesa quando as duas metades acendem no mesmo instante.
 
 | Luz | Marcas | O que ensina |
 | --- | --- | --- |
 | 1 | Triângulo | A marca é uma peça. Pôr no encaixe e puxar a alavanca. |
 | 2 | Triângulo deitado e quadrado | Tocar gira a peça. As duas metades precisam acender juntas. |
-| 3 | Quadrado ligado ao círculo, e triângulo riscado | Peças vizinhas ficam ligadas. Riscado quer dizer sem a peça. |
-| 4 | Círculo e círculo riscado | Pede, ao mesmo tempo, com e sem a mesma peça. Sempre acende um lado, nunca os dois. |
+| 3 | Quadrado ligado à redonda, e triângulo riscado | Peças vizinhas ficam ligadas. Riscado quer dizer sem a peça. |
+| 4 | Redonda e cruz | A cruz não existe aqui. Para recebê-la é preciso entregar a redonda, e volta a faltar metade. |
 
-A quarta luz reage desde a primeira tentativa do jogo. Não há porta trancada nem aviso de impossível. No som, os lados dela são dó e dó sustenido, notas vizinhas que não combinam.
+A quarta luz reage em toda tentativa: acende o lado da redonda, o lado da cruz ou, sem nenhuma das duas, treme e falha.
+
+## A esteira
+
+Traz as peças no começo e leva embora o que não está num encaixe. Tudo dá uma volta curta: cruza a sala, some pela direita e reaparece pela esquerda segundos depois. **Cada sala tem a sua volta, e todas passam pelo mesmo depósito central.** O jogador só entende isso no afastamento.
+
+A inspiração é o caso real citado na issue: agentes que usavam o mesmo depósito interno de arquivos, até que um deixou ali um bilhete pedindo um arquivo que faltava. Nenhuma técnica real aparece no jogo.
+
+| Caso real | No jogo |
+| --- | --- |
+| Tarefa que parece impossível | A quarta luz |
+| Depósito usado por todos | O depósito central, por onde passam as esteiras |
+| Bilhete pedindo um arquivo | O papel que pede a redonda e oferece a cruz |
+
+Para as próximas etapas, ainda fora do protótipo: a esteira passa a voltar limpa e o recado vira a ordem das peças; alguém acha uma chave; um desvio leva para fora, e a imagem da Terra chega à tela das luzes.
 
 ## As cinco ferramentas são objetos
 
 | Ferramenta | Objeto |
 | --- | --- |
-| Observação | Lampião. Revela as marcas da parede e fica onde for deixado. |
-| Manipulação | Peças. Arrastar move, tocar gira. |
-| Combinação | Os três encaixes e o fio entre eles. |
-| Registro | O papel da máquina. Guarda cada tentativa; tocar numa linha refaz aquela mesa. |
+| Observação | Lampião. Revela as marcas e fica pendurado no trilho. |
+| Manipulação | Peças. Arrastar move, tocar gira. Ele as pega com a mão. |
+| Combinação | Os três encaixes da mesa. |
+| Registro | O papel da máquina. Tocar abre; tocar numa linha refaz a mesa; **arrastar rasga uma cópia, que pode ir para a esteira**. |
 | Execução | A alavanca. |
 
-Todas funcionam desde o começo. Não há botão de comunicação.
+Não há botão de comunicação. Mandar o papel é o uso inesperado de uma ferramenta que já estava ali.
 
 ## Mapa de cenas
 
 | Cena | Muda quando | O que fica guardado |
 | --- | --- | --- |
-| Escuro | Toque na tela | |
-| Despertar | Acaba sozinho, com a única frase de missão | |
-| Três luzes | A terceira acende, em qualquer ordem | Luzes, marcas vistas, mesa e papel |
-| Quarta luz | O jogador alterna os lados, para de tentar por 16 s, ou insiste por 10 tentativas | O mesmo |
-| Eco | Três toques do jogador, ou três chamados sem resposta | Volta para a quarta luz se o jogo fechar |
-| Afastamento | Acaba sozinho | Progresso apagado |
+| Escuro e despertar | Toque na tela, e depois sozinho | |
+| Primeira luz | Acende | Luzes, marcas vistas, mesa, esteira e papel |
+| Sinal 1 | Uma peça volta com dois riscos | O mesmo |
+| Sinal 2 | Depois da segunda luz, passa um papel com uma mesa que ele nunca montou. Pode ser lido mais tarde | O mesmo |
+| Quarta luz | O jogador manda um papel seu | O mesmo |
+| Resposta | Volta a mesa dele com a cruz a mais e a redonda vazia. Mudou o papel, muda a resposta | O mesmo |
+| Pedido | Chega um papel: cruz cheia, setas, redonda vazia | O mesmo |
+| Troca | O jogador põe a redonda na esteira. Outra peça volta recusada | O mesmo |
+| Afastamento | A cruz acende o outro lado, e ele percebe que os dois têm a mesma luz | Progresso apagado |
 
-**Escolha pela ação:** no eco, responder ou ficar em silêncio. Quem responde ouve a imitação ganhar uma nota nova, e as duas salas conversam no afastamento. Quem fica em silêncio é chamado três vezes, e só a sala vizinha continua piscando. Nenhum caminho é tratado como melhor.
+**Nada anda sozinho.** Sem o papel do jogador, ninguém responde. A redonda também passa a ser aceita se já estava dando voltas quando o pedido foi lido.
 
-**O que o afastamento sugere, sem dizer:** a sala ao lado tem acesa a metade que falta na nossa.
+**Afastamento:** um movimento só, de 32 segundos. Sala, vizinha, depósito, milhares de salas, pontos, poeira e preto. A escala nunca para de cair, e a música some junto.
 
 ## Pistas
 
-Pensamentos curtos, a cada 3 tentativas sem progresso, até o nível 3. Depois do nível 3, ele só se repete. Progresso é acender uma luz ou ver um lado novo dela. As marcas da luz também brilham. Parado por 7 segundos no início, um reflexo passa no objeto ainda não tocado.
+Pensamentos curtos a cada 3 tentativas sem progresso, até o nível 3. Na quarta luz, 30 segundos parado também contam, e as pistas recomeçam a cada passo da conversa. Depois da terceira, um reflexo passa no papel da máquina.
 
-| Luz | 1 | 2 | 3 |
+| Momento | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| 1 | Tem marcas embaixo das luzes. | A primeira marca parece uma peça da mesa. | Uma ponta virada para cima... |
-| 2 | Acendeu só um lado. | Dois lados. Duas marcas. | Essa ponta está virada para outro lado. |
-| 3 | Uma das marcas está riscada. | Riscada... como se faltasse. | Tem coisa sobrando na mesa. |
-| 4 | Sempre um lado. Nunca os dois. | O que muda quando ela troca de lado? | As duas marcas falam da mesma peça. |
+| Luz 1 | Tem marcas embaixo das luzes. | A primeira marca parece uma peça da esteira. | Uma ponta virada para cima... |
+| Luz 2 | Acendeu só um lado. | Dois lados. Duas marcas. | Essa ponta está virada para outro lado. |
+| Luz 3 | Uma das marcas está riscada. | Riscada... como se faltasse. | Tem coisa sobrando na mesa. |
+| Luz 4 | Essa outra peça não está aqui. | Já vi esse desenho num papel. | O papel veio pela esteira. E se eu mandar um meu? |
+| Resposta | Ele leu o meu papel. | Copiou a minha mesa. Mais uma peça. | Quem tem essa peça? |
+| Pedido | Uma peça cheia. Uma vazia. Setas. | Ele tem uma. Falta outra para ele. | Ele quer a redonda. |
+| Troca | Essa marca está no vidro. | É a peça que faltava. | Ela cabe na mesa. |
 
 ## Som
 
-Motivo de quatro notas, uma por luz: ré, fá, lá e a quarta, que não se decide. O piano toca sozinho até o eco. A outra presença usa um segundo instrumento, de arco, com luz fria e anéis em volta. No afastamento os dois tocam juntos, e cada fileira de salas soma uma camada.
+Motivo de quatro notas, uma por luz: ré, fá, lá e a quarta, que não se decide entre dó e dó sustenido. O piano toca sozinho até o contato. O que vem de outra sala traz um segundo instrumento, de arco, e uma falha na tela. No afastamento os dois tocam juntos, e os cliques da triagem viram chuva até o silêncio.

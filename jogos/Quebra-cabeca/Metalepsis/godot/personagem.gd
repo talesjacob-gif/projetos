@@ -1,16 +1,16 @@
 class_name Personagem
 extends Node2D
 ## O protagonista e, no final, os outros. Formas simples, com poses de costas, de frente e de lado.
-## Ele pega, carrega e bate com a própria mão: o braço procura o ponto pedido e o corpo corre até lá.
+## Ele pega, carrega e encaixa com a própria mão: o braço procura o ponto pedido e o corpo corre até lá.
 
 enum Lado { COSTAS, FRENTE, ESQUERDA, DIREITA }
 
 const PASSO := 62.0
 const CORRE := 340.0  # quando há algo na mão, ele não atrasa o dedo
-const NA_PAREDE := 314.0  # onde pisa para mexer na máquina e no cano
+const NA_PAREDE := 314.0  # onde pisa para mexer na esteira e no lampião
 const NA_MESA := 328.0  # um passo para trás da mesa
 const DEITADO := Vector2(104, 408)  # onde acorda, à frente da mesa
-const LADO_DA_MESA := 230.0
+const LADO_DA_MESA := 243.0
 const OMBRO := 51.0
 const BRACO := 47.0
 const CASACO := Color(0.42, 0.32, 0.27)
@@ -37,7 +37,7 @@ func _ready() -> void:
 	position = DEITADO
 
 
-## Anda sem pressa até perto de x, parando nos vãos da máquina para não tapar os encaixes.
+## Anda sem pressa até perto de x, parando sempre num dos mesmos quatro lugares.
 func ir(x: float) -> void:
 	var melhor: float = Sala.VAOS[0]
 	for v in Sala.VAOS:
@@ -57,6 +57,8 @@ func alcancar(p: Vector2, tempo_na_mao: float = 0.0) -> void:
 	if x < Sala.VAOS[0] or x > Sala.VAOS[-1]:
 		x = clampf(p.x, Sala.VAOS[0], Sala.VAOS[-1])
 	destino = Vector2(x, NA_MESA if p.y > 285.0 else NA_PAREDE)
+	if p.y > 345.0:
+		destino = Vector2(x, 408.0)
 	olhar = Lado.FRENTE if p.y > 285.0 else Lado.COSTAS
 
 

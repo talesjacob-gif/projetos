@@ -1,21 +1,23 @@
 class_name Papel
 extends Node2D
 ## O papel aberto na mão. Cada linha guarda uma tentativa, e tocar nela põe as peças daquele jeito,
-## ou um grupo de batidas do cano.
+## ou um papel que veio pela esteira.
 
 const FOLHA := Rect2(50, 190, 440, 540)
 const LINHAS := 6
 const ALTURA := 82.0
 const TINTA := Color(0.24, 0.19, 0.16)
-const TINTA_OUTRO := Color(0.12, 0.42, 0.44)
 
 var registros: Array = []
 var aberto := 0.0
 var alvo := 0.0
+var avulso: Dictionary = {}  # um papel só, pego na esteira
 
 
-func mostrar(sim: bool) -> void:
+func mostrar(sim: bool, papel_solto: Dictionary = {}) -> void:
 	alvo = 1.0 if sim else 0.0
+	if sim:
+		avulso = papel_solto
 
 
 func esta_aberto() -> bool:
@@ -28,7 +30,7 @@ func ultimos() -> Array:
 
 ## Qual tentativa está sob o dedo, ou -1.
 func linha_em(p: Vector2) -> int:
-	if not FOLHA.has_point(p):
+	if not avulso.is_empty() or not FOLHA.has_point(p):
 		return -1
 	var i := int((p.y - FOLHA.position.y - 24) / ALTURA)
 	return i if i >= 0 and i < ultimos().size() else -1
@@ -40,13 +42,20 @@ func _process(delta: float) -> void:
 	if visible:
 		var s := lerpf(0.25, 1.0, ease(aberto, 0.4))
 		scale = Vector2(s, s)
-		position = Vector2(70, 440).lerp(Vector2.ZERO, ease(aberto, 0.4)) * Vector2(1.0, 1.0)
+		position = Vector2(70, 460).lerp(Vector2.ZERO, ease(aberto, 0.4)) * Vector2(1.0, 1.0)
 		modulate.a = aberto
 		queue_redraw()
 
 
 func _draw() -> void:
 	draw_rect(Rect2(-600, -600, 1800, 2400), Color(0, 0, 0, 0.55))
+	if not avulso.is_empty():
+		var solta := Rect2(FOLHA.position.x, 330, FOLHA.size.x, 140)
+		draw_rect(Rect2(solta.position + Vector2(8, 10), solta.size), Color(0, 0, 0, 0.5))
+		draw_rect(solta, Color(0.80, 0.73, 0.60))
+		draw_rect(Rect2(solta.position, Vector2(solta.size.x, 6)), Color(0.70, 0.62, 0.50))
+		_linha(avulso, 362, TINTA)
+		return
 	draw_rect(Rect2(FOLHA.position + Vector2(8, 10), FOLHA.size), Color(0, 0, 0, 0.5))
 	draw_rect(FOLHA, Color(0.80, 0.73, 0.60))
 	draw_rect(Rect2(FOLHA.position, Vector2(FOLHA.size.x, 10)), Color(0.70, 0.62, 0.50))
@@ -57,35 +66,40 @@ func _draw() -> void:
 		if i >= lista.size():
 			continue
 		var r: Dictionary = lista[i]
-		var cor := TINTA_OUTRO if r.get("outro", false) else TINTA
-		var meio := y + ALTURA * 0.5 - 2
-		if r.has("batidas"):
-			_batidas(r.batidas, r.outro, meio, cor)
-			continue
-		for k in 3:
-			var c := Vector2(FOLHA.position.x + 52 + k * 58, meio)
-			draw_rect(Rect2(c - Vector2(24, 24), Vector2(48, 48)), Color(cor, 0.75), false, 2.0)
-			var id: int = r.encaixes[k]
-			if id >= 0:
-				Traco.cheio(self, id, c, 16.0, cor, r.giros[id] * PI * 0.5)
-		for k in 4:
-			var c := Vector2(FOLHA.position.x + 254 + k * 48, meio)
-			for lado in 2:
-				if r.luzes[k][lado]:
-					Traco.meia_lua(self, c, 17.0, lado, cor)
-			draw_arc(c, 18.0, 0, TAU, 24, cor, 2.0)
-			if k > 0:
-				draw_line(c - Vector2(0, 18), c + Vector2(0, 18), cor, 2.0)
+		var cor := TINTA
+		_linha(r, y, cor)
 
 
-## Batidas no tempo, da esquerda para a direita. As daqui são cheias; as de fora, vazadas e com um traço de entrada.
-func _batidas(grupo: Array, de_fora: bool, y: float, cor: Color) -> void:
-	var passo := minf(110.0, 330.0 / maxf(0.1, grupo[-1]))
-	draw_line(Vector2(FOLHA.position.x + 36, y + 20), Vector2(FOLHA.end.x - 36, y + 20), Color(cor, 0.5), 2.0)
-	for t: float in grupo:
-		var c := Vector2(FOLHA.position.x + 56 + t * passo, y)
-		draw_line(c, Vector2(c.x, y + 20), Color(cor, 0.8), 2.0)
-		if de_fora:
-			draw_arc(c, 9.0, 0, TAU, 20, cor, 3.0)
-		else:
-			draw_circle(c, 10.0, cor)
+## Uma tentativa, ou o pedido de outra sala, numa faixa do papel.
+func _linha(r: Dictionary, y: float, cor: Color) -> void:
+	var meio := y + ALTURA * 0.5 - 2
+	if r.get("outro", false):
+		Traco.riscos(self, Vector2(FOLHA.end.x - 22, y + 12), 10.0, cor, 3.0)
+	if r.has("pedido"):
+		var a := Vector2(FOLHA.position.x + 130, meio)
+		var b := Vector2(FOLHA.end.x - 130, meio)
+		Traco.cheio(self, r.pedido[0], a, 24.0, cor)
+		Traco.contorno(self, r.pedido[1], b, 24.0, cor, 4.0)
+		for k: float in [-1.0, 1.0]:
+			var h := meio + k * 9.0
+			draw_line(Vector2(a.x + 42, h), Vector2(b.x - 42, h), cor, 3.0)
+			var ponta := Vector2(b.x - 42 if k < 0 else a.x + 42, h)
+			draw_line(ponta, ponta + Vector2(10 * k, -8), cor, 3.0)
+			draw_line(ponta, ponta + Vector2(10 * k, 8), cor, 3.0)
+		return
+	for k in 3:
+		var c := Vector2(FOLHA.position.x + 52 + k * 58, meio)
+		draw_rect(Rect2(c - Vector2(24, 24), Vector2(48, 48)), Color(cor, 0.75), false, 2.0)
+		var id: int = r.encaixes[k]
+		if id >= 0 and id == r.get("falta", -2):
+			Traco.contorno(self, id, c, 16.0, cor, 3.0)
+		elif id >= 0:
+			Traco.cheio(self, id, c, 16.0, cor, r.giros[id] * PI * 0.5)
+	for k in 4:
+		var c := Vector2(FOLHA.position.x + 254 + k * 48, meio)
+		for lado in 2:
+			if r.luzes[k][lado]:
+				Traco.meia_lua(self, c, 17.0, lado, cor)
+		draw_arc(c, 18.0, 0, TAU, 24, cor, 2.0)
+		if k > 0:
+			draw_line(c - Vector2(0, 18), c + Vector2(0, 18), cor, 2.0)

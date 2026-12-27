@@ -1,6 +1,6 @@
 class_name Afastamento
 extends RefCounted
-## A curva da câmera no final: um movimento só, que nunca para. Sala, vizinha, milhares, pontos, poeira, preto.
+## A curva da câmera no final: um movimento só, que nunca para. Sala, vizinha, depósito, milhares, pontos, poeira, preto.
 
 const DURACAO := 32.0
 const VER_A_VIZINHA := 6.0
@@ -8,7 +8,7 @@ const DEVAGAR_ATE := 9.6
 const ESCALA_VIZINHA := 0.46
 const ESCALA_DEVAGAR := 0.38
 const FIM := 0.0003
-const APAGA_EM := 21.0
+const APAGA_EM := 22.5
 
 
 static func escala(t: float) -> float:
@@ -27,9 +27,14 @@ static func entre_as_duas(t: float) -> float:
 	return _macio(clampf(t / VER_A_VIZINHA, 0.0, 1.0)) * (1.0 - _macio(clampf((t - DEVAGAR_ATE) / 8.0, 0.0, 1.0)))
 
 
+## Depois de ver a vizinha, a câmera procura o depósito, para onde tudo converge.
+static func para_o_centro(t: float) -> float:
+	return _macio(clampf((t - DEVAGAR_ATE) / 7.0, 0.0, 1.0))
+
+
 ## A luz se perde com a distância, até não sobrar nada.
 static func claridade(t: float) -> float:
-	return pow(1.0 - clampf((t - APAGA_EM) / (DURACAO - APAGA_EM), 0.0, 1.0), 1.6)
+	return pow(1.0 - clampf((t - APAGA_EM) / (DURACAO - APAGA_EM), 0.0, 1.0), 1.15)
 
 
 static func _macio(x: float) -> float:

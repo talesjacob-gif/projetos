@@ -132,28 +132,41 @@ def efeitos():
     gravar("lampiao", ruido(0.5, 30, 12) * 0.5 + bate(320, 0.5, 14) * 0.5, 0.30)
 
 
-def batida(f, d=0.9, forca=1.0):
-    """Nó de dedo num cano de ferro: um toque seco e parciais que não formam acorde."""
-    s = ruido(d, 4, 130) * 0.5
-    for m, c, p in ((1, 9, 1), (2.76, 13, 0.55), (5.4, 19, 0.3), (8.9, 30, 0.14)):
+def clique(f, d=0.5):
+    """Caixa pequena batendo em outra."""
+    s = ruido(d, 6, 110) * 0.5
+    for m, c, p in ((1, 16, 1), (2.3, 26, 0.45), (4.1, 40, 0.2)):
         s += bate(f * m, d, c) * p
-    return s * forca
+    return s
 
 
-def cano():
-    gravar("cano", sala(batida(392), 0.8, 0.18), 0.5)
-    # A mesma batida depois de uma parede: mais grave, sem brilho e com mais sala em volta
-    abafada = np.convolve(sala(batida(294, 1.1), 1.8, 0.6), np.ones(14) / 14, "same")
-    gravar("cano_outro", abafada, 0.5)
+def esteira():
+    # O motor repete sem emenda: todas as ondas fecham um número inteiro de voltas em 2 s
+    d = 2.0
+    t = tempo(d)
+    s = sum(np.sin(2 * np.pi * f * t + acaso.uniform(0, 6.28)) * p for f, p in ((48, 1), (96, 0.5), (144, 0.3), (193, 0.12)))
+    s *= 1 + 0.18 * np.sin(2 * np.pi * 3 * t)
+    for k in range(6):
+        por(s, clique(170, 0.25), k * d / 6, 0.35, True)
+    gravar("esteira", s, 0.3)
+    tiras = np.zeros(int(0.5 * TAXA))
+    for i in (0.0, 0.07, 0.13):
+        por(tiras, ruido(0.3, 26, 22), i, 1.0)
+    gravar("tiras", tiras, 0.35)
+    risco = np.zeros(int(0.5 * TAXA))
+    for i in (0.0, 0.19):
+        g = ruido(0.16, 3, 2)
+        por(risco, g * np.sin(np.pi * np.arange(g.size) / g.size) ** 1.5, i, 1)
+    gravar("risco", risco, 0.3)
 
 
-def chuva_de_batidas(base):
-    """No afastamento as batidas se multiplicam até virarem chuva, e a chuva some ao longe."""
-    batidas = [np.convolve(batida(f, 0.5), np.ones(k) / k, "same") for f, k in ((294, 8), (262, 10), (349, 12), (220, 14), (440, 18))]
+def triagem_ao_longe(base):
+    """No afastamento os cliques das esteiras se multiplicam até virarem chuva, e a chuva some ao longe."""
+    cliques = [np.convolve(clique(f), np.ones(k) / k, "same") for f, k in ((294, 8), (262, 10), (349, 12), (220, 14), (440, 18))]
     t = 8.5
     while t < 31.0:
         perto = max(0.0, 1 - (t - 8.5) / 23)
-        por(base, batidas[acaso.integers(len(batidas))], t, 0.05 + 0.30 * perto ** 1.5)
+        por(base, cliques[acaso.integers(len(cliques))], t, 0.05 + 0.30 * perto ** 1.5)
         t += acaso.exponential(0.55 * np.exp(-(t - 8.5) / 4.2) + 0.012)
 
 
@@ -196,7 +209,7 @@ def musica():
         if 2 <= i <= 6:  # cada fileira de salas soma uma camada
             raiz = NOTA[BAIXOS[i]]
             por(fim, coro([raiz * 2, raiz * 3, raiz * 4][: i - 1], passo + 2.2, 1.0), t0, 0.35 + 0.13 * i)
-    chuva_de_batidas(fim)
+    triagem_ao_longe(fim)
     # Tudo se afasta junto com a imagem; no preto fica só uma nota, e depois o silêncio
     instante = np.arange(fim.size) / TAXA
     fim *= np.clip(1 - (instante - 22.0) / 9.5, 0, 1) ** 1.3
@@ -207,6 +220,6 @@ def musica():
 if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     efeitos()
-    cano()
+    esteira()
     notas()
     musica()

@@ -7,13 +7,13 @@ const VAZIO := -1
 const TRIANGULO := 0
 const QUADRADO := 1
 const CIRCULO := 2
+const CRUZ := 3  # não existe nesta sala
 
 
 ## Diz quais metades da luz acendem com as peças que estão nos três encaixes.
 ## `giros` guarda os quartos de volta de cada peça: 0 aponta para cima, 1 para a direita.
 static func metades(luz: int, encaixes: Array[int], giros: Array[int]) -> Array[bool]:
 	var tem_triangulo := encaixes.has(TRIANGULO)
-	var tem_circulo := encaixes.has(CIRCULO)
 	match luz:
 		0:
 			var certo := tem_triangulo and giros[TRIANGULO] == 0
@@ -23,7 +23,7 @@ static func metades(luz: int, encaixes: Array[int], giros: Array[int]) -> Array[
 		2:
 			return [vizinhos(encaixes, QUADRADO, CIRCULO), not tem_triangulo]
 		_:
-			return [tem_circulo, not tem_circulo]
+			return [encaixes.has(CIRCULO), encaixes.has(CRUZ)]
 
 
 static func vizinhos(encaixes: Array[int], a: int, b: int) -> bool:

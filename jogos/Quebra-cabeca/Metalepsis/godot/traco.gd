@@ -12,6 +12,10 @@ static func pontos(tipo: int, centro: Vector2, raio: float, giro: float = 0.0) -
 		Regras.QUADRADO:
 			for v: Vector2 in [Vector2(-0.82, -0.82), Vector2(0.82, -0.82), Vector2(0.82, 0.82), Vector2(-0.82, 0.82)]:
 				p.append(centro + v.rotated(giro) * raio)
+		Regras.CRUZ:
+			for v: Vector2 in [Vector2(-0.34, -1), Vector2(0.34, -1), Vector2(0.34, -0.34), Vector2(1, -0.34), Vector2(1, 0.34), Vector2(0.34, 0.34),
+				Vector2(0.34, 1), Vector2(-0.34, 1), Vector2(-0.34, 0.34), Vector2(-1, 0.34), Vector2(-1, -0.34), Vector2(-0.34, -0.34)]:
+				p.append(centro + v.rotated(giro) * raio)
 		_:
 			for i in 20:
 				p.append(centro + Vector2.from_angle(TAU * i / 20.0) * raio * 0.95)
@@ -37,3 +41,15 @@ static func meia_lua(tela: CanvasItem, centro: Vector2, raio: float, lado: int, 
 	for i in 13:
 		p.append(centro + Vector2.from_angle(inicio + PI * i / 12.0) * raio)
 	tela.draw_colored_polygon(p, cor)
+
+
+static func contorno(tela: CanvasItem, tipo: int, centro: Vector2, raio: float, cor: Color, grossura: float = 1.0) -> void:
+	var p := pontos(tipo, centro, raio)
+	p.append(p[0])
+	tela.draw_polyline(p, cor, grossura)
+
+
+## Dois riscos inclinados: a assinatura de quem mexeu no que era daqui.
+static func riscos(tela: CanvasItem, centro: Vector2, tamanho: float, cor: Color, grossura: float = 1.0) -> void:
+	for k: float in [-0.5, 0.5]:
+		tela.draw_line(centro + Vector2(k - 0.45, 0.8) * tamanho, centro + Vector2(k + 0.45, -0.8) * tamanho, cor, grossura)
