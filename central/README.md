@@ -1,6 +1,6 @@
 # Central do Estúdio Tales
 
-A vitrine continua no Pages. A Central é outro serviço, de uso individual, com a mesma marca e um atalho para a vitrine. Nunca configure o Pages como servidor da Central. Este PR mantém a visibilidade e os endereços atuais. O Estúdio Play hospeda as versões públicas de teste.
+A vitrine continua no Pages. A Central é outro serviço, de uso individual, com a mesma marca e um atalho para a vitrine. Nunca configure o Pages como servidor da Central. O repositório continua público, e os endereços da vitrine e dos jogos não mudaram. O Estúdio Play hospeda as versões públicas de teste.
 
 ## Usar
 

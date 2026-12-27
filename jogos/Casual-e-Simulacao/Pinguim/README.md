@@ -1,6 +1,6 @@
 # Pinguim
 
-[Pedido e link de teste](https://github.com/talesjacob-gif/projetos/issues/112) · [Jogar após publicação](https://talesjacob-gif.github.io/projetos/jogos/Casual-e-Simulacao/Pinguim/index.html) · [Testes e capturas](testes/README.md)
+[Pedido](https://github.com/talesjacob-gif/projetos/issues/112) · [Jogar](https://talesjacob-gif.github.io/projetos/jogos/Casual-e-Simulacao/Pinguim/index.html) · [Testes e capturas](testes/README.md)
 
 <img src="testes/casa.jpg" alt="Filhote de pinguim na casa de gelo com a aurora na janela" width="310">
 
@@ -17,7 +17,7 @@ As quatro barras mostram alimentação, banho, descanso e diversão. Três cuida
 
 ## Instalação e dados
 
-Quando o jogo estiver publicado, abra o endereço definitivo no Safari, toque em **Compartilhar**, **Adicionar à Tela de Início** e **Adicionar**. Aguarde o primeiro carregamento online. O endereço temporário na issue serve para testar antes da publicação.
+Abra o link **Jogar** no Safari, toque em **Compartilhar**, **Adicionar à Tela de Início** e **Adicionar**. Aguarde o primeiro carregamento online.
 
 As frases comuns passam pela memória do aparelho e são descartadas. Só a gravação de nome é guardada, por escolha do jogador. O jogo não envia gravações a um servidor. O navegador guarda o progresso e as preferências neste aparelho. Limpar os dados do site apaga esses registros. A versão temporária e a definitiva ficam em sites diferentes.
 
