@@ -1,4 +1,4 @@
-import { Ensaio, etapas, duracao, resumo, apoios } from './ensaio.js'
+import { Ensaio, etapas, duracao, resumo, apoios, cadencia } from './ensaio.js'
 
 const el = (id) => document.getElementById(id)
 const painel = el('laboratorio')
@@ -212,7 +212,9 @@ function mostrarMarcas() {
   const linhas = ['Apoio por ciclo · ' + valores]
   if (ciclos.length >= 3) {
     linhas.push('Vídeo · ' + fmt(Math.min(...ciclos)) + '% a ' + fmt(Math.max(...ciclos)) + '%')
-    linhas.push('Simulação E · 61,5% a 64,2%')
+    linhas.push('Cadência · ' + fmt(cadencia(marcas)) + ' passos/min')
+    linhas.push('Simulação E · 61,5% a 64,2% · 136,7 passos/min')
+    linhas.push('Compare trechos contínuos gravados em velocidade normal.')
   }
   texto(
     'ciclos',

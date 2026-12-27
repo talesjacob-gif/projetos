@@ -4,7 +4,7 @@
 
 | Estudo | O que já podemos repetir | Decisão em aberto |
 | --- | --- | --- |
-| [Pinguim E](pinguim-e.md) | Medir os ciclos das patas e o tempo de resposta do olhar. Verificar o ombro em várias poses. | A marcha combina com um filhote real? Quanto detalhe o iPhone sustenta? |
+| [Pinguim E](pinguim-e.md) | Medir os ciclos das patas e o tempo de resposta do olhar. Conferir o [primeiro ensaio no iPhone](pinguim-e.md#resultado-enviado-pelo-estúdio). | A marcha combina com um filhote real? A penugem completa mantém a fluidez dentro do jogo? |
 
 ## Como guardar o próximo aprendizado
 

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { Ensaio, resumo, apoios, duracao } from './web/ensaio.js'
+import { Ensaio, resumo, apoios, cadencia, duracao } from './web/ensaio.js'
 
 const ossos = JSON.parse(readFileSync(new URL('./web/ossos.json', import.meta.url), 'utf8'))
 test('tempo da fase de apoio pela mesma pata, inclusive com intervalos variáveis', () => {
@@ -11,6 +11,13 @@ test('tempo da fase de apoio pela mesma pata, inclusive com intervalos variávei
     ['63.0'],
   )
   assert.throws(() => apoios([1, 1, 2]), RangeError)
+})
+test('cadência usa a duração total dos ciclos completos e ignora uma saída pendente', () => {
+  assert.equal(cadencia([]), null)
+  assert.equal(cadencia([2, 2.5]), null)
+  assert.equal(cadencia([2, 2.5, 3, 3.6, 4.5, 5]), 96)
+  assert.equal(cadencia([0, 0.3, 0.5]), 240)
+  assert.throws(() => cadencia([2, 2.5, 2]), RangeError)
 })
 test('p95 e contagem de intervalos acima de 50 ms', () => {
   assert.deepEqual(resumo(Array(40).fill(25)), { fps: 40, p95: 25, lentos: 0 })

@@ -4,7 +4,7 @@
 
 <img src="../../../ferramentas/estudio-personagens/pinguim-e/frente.png" width="205" alt="Pinguim E na tela vertical do teste de movimento">
 
-**Conclusão desta revisão** · Na caminhada simulada, cada pata permanece em apoio por cerca de 63% do ciclo. Em repouso, o olhar acompanha o alvo antes do pescoço e do tronco. Vamos preservar esta versão para comparação até medir uma filmagem autorizada e testar no iPhone físico. O personagem continua separado do jogo.
+**Conclusão desta revisão** · Na caminhada simulada, cada pata permanece em apoio por cerca de 63% do ciclo. Em repouso, o olhar acompanha o alvo antes do pescoço e do tronco. O primeiro ensaio no iPhone registrou 58,7 FPS com penugem completa. Vamos preservar o movimento até a comparação com uma filmagem adequada. O personagem continua separado do jogo.
 
 ## Marcha
 
@@ -21,7 +21,9 @@ O [controlador da versão E](https://github.com/talesjacob-gif/projetos/blob/702
 
 No primeiro exemplo, foram 34 quadros em apoio num ciclo de 54. O menor intervalo de amostragem é 1/60 s. Uma diferença de um quadro já representa quase dois pontos percentuais do ciclo. Evite ajustar uma pata por diferenças pequenas nesta amostra.
 
-A medida descreve a fase programada de apoio. O contato visível dos dedos ainda exige inspeção de perfil. Siga o [protocolo de filmagem e observação](../01-animais/README.md) para comparar com um filhote de pinguim-imperador. O AnimalTrack foi identificado na busca por fontes. Nenhuma filmagem externa entrou nesta medição.
+Os seis ciclos duram de 51 a 54 quadros (0,85 a 0,90 s). Em marcha alternada, cada retorno da mesma pata cobre dois passos. A cadência dos seis ciclos é de 136,7 passos por minuto (12 passos em 316/60 segundos ao somar as duas séries). Compare duração e fração de apoio separadamente. Uma passada rápida e uma lenta podem ter a mesma fração de apoio.
+
+A medida descreve a fase programada de apoio. O contato visível dos dedos ainda exige inspeção de perfil. Siga o [protocolo de filmagem e observação](../01-animais/README.md) para comparar com um filhote de pinguim-imperador. A [busca por filmagens](../01-animais/README.md#busca-por-filmagens-do-filhote) reúne um vídeo indicado como primeiros passos, uma colônia e um acervo científico. Nenhuma filmagem externa entrou nesta medição.
 
 ## Olhar
 
@@ -59,12 +61,21 @@ No [ensaio guiado](../../../ferramentas/estudio-personagens/pinguim-e/README.md#
 | 10–20 s | Abrir as nadadeiras de frente e repetir de costas | Frestas, sombras e penugem na dobra |
 | 20–30 s | Mover o dedo de um lado para outro, soltar e repetir andando | Ordem do olhar, fluidez e intenção percebida |
 
-| Aparelho, iOS e orientação | Penugem | FPS e P95 | Intervalos acima de 50 ms | Problema e instante |
-| --- | --- | --- | --- | --- |
-| Teste físico pendente | Completa | — | — | — |
-| Teste físico pendente | Leve | — | — | — |
+### Resultado enviado pelo Estúdio
 
-A [meta inicial da biblioteca](../../QUALIDADE.md) é 30 FPS. Para escolher o nível de detalhe, leve em conta também os intervalos longos e o que se percebe a 1×. A versão leve ainda desenha a mesma malha de 93.044 triângulos. Se as duas versões engasgarem, o próximo teste é simplificar a malha e repetir a comparação.
+**Ensaio 1 · iPhone · 942 × 1592 px de desenho · 30 s por passagem.** A versão leve foi executada primeiro. O modelo do aparelho e a versão do sistema não foram informados. A resolução de desenho não identifica o modelo.
+
+| Etapa | Penugem | FPS | P95 do intervalo | Intervalos acima de 50 ms |
+| --- | --- | ---: | ---: | ---: |
+| Passos | Completa | 60,0 | 17 ms | 0 |
+| Ombros | Completa | 58,5 | 21 ms | 0 |
+| Olhar | Completa | 57,5 | 23 ms | 0 |
+| **Total** | **Completa** | **58,7** | **20 ms** | **0** |
+| Total anterior | Leve | 60,0 | 18 ms | Sem registro |
+
+O resumo anterior termina em “P95 18”. A unidade em milissegundos vem do [formato do relatório](../../../ferramentas/estudio-personagens/pinguim-e/web/laboratorio.js). Faltam os dados por etapa da versão leve.
+
+**Decisão provisória** · Usar a penugem completa como referência visual no teste isolado. A média ficou 1,3 FPS abaixo da leve, acima da [meta inicial de 30 FPS](../../QUALIDADE.md). O maior P95 ocorreu no olhar. Um único par de passagens não permite separar o efeito dos fios de aquecimento ou variação entre execuções. A fluidez no jogo e a fidelidade da passada ainda exigem medições próprias.
 
 Para a marcha real, use o [leitor local](../../../ferramentas/estudio-personagens/pinguim-e/README.md#medir-a-marcha-em-vídeo) e registre os tempos originais. As marcações usadas no teste automatizado do leitor são sintéticas.
 

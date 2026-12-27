@@ -43,7 +43,8 @@ Toque em **Copiar resultado**. Acrescente modelo do aparelho, versão do iOS e o
 1. Em **Teste 30 s**, escolha **Medir a marcha em um vídeo** e selecione uma gravação autorizada de perfil. O leitor usa uma URL local e descarta o acesso ao fechar. Nenhum arquivo é enviado.
 2. Acompanhe uma única pata. Veja o trecho a 0,25×, pause e ajuste a posição. Os botões deslocam o tempo em 20 ms. Vídeos com menos de 50 quadros por segundo podem mostrar o mesmo quadro em dois instantes próximos.
 3. Marque o contato, a saída e o próximo contato. Esse retorno começa o ciclo seguinte. Mais duas duplas de saída e contato completam três ciclos. Use **Desfazer última marca** se errar.
-4. Copie as medições antes de voltar. Registre a fonte, a pata, o piso e a velocidade conforme o [protocolo de observação](../../../biblioteca/referencias/01-animais/README.md). A faixa do Pinguim E é uma referência da simulação, sem valor de norma biológica.
+4. Após três ciclos, o leitor mostra o apoio e a cadência. Use um trecho contínuo em velocidade original, sem cortes nem ciclos omitidos. A reprodução a 0,25× no painel preserva os tempos usados no cálculo. Se a gravação já estiver em câmera lenta, a cadência pode ficar incorreta.
+5. Copie as medições antes de voltar. Registre a fonte, a pata, o piso e a velocidade conforme o [protocolo de observação](../../../biblioteca/referencias/01-animais/README.md). A faixa do Pinguim E é uma referência da simulação, sem valor de norma biológica.
 
 ## Registro do estudo
 

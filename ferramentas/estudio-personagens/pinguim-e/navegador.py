@@ -75,6 +75,7 @@ def verificar(browser, url):
         tocar("marcar")
         assert pagina.locator("#marcar").is_disabled()
     assert "60,0% a 60,0%" in pagina.locator("#ciclos").inner_text()
+    assert "120,0 passos/min" in pagina.locator("#ciclos").inner_text()
     foto("medicao")
     tocar("desfazer")
     assert "Simulação" not in pagina.locator("#ciclos").inner_text()

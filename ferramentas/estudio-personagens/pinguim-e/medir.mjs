@@ -40,6 +40,11 @@ for (const pata of patas) {
   console.table(pata.ciclos.slice(1, 4))
 }
 
+const ciclos = patas.flatMap((pata) => pata.ciclos.slice(1, 4))
+const quadros = ciclos.reduce((soma, ciclo) => soma + ciclo.retorno - ciclo.contato, 0)
+const passosPorMinuto = (120 * hz * ciclos.length) / quadros
+console.log('Cadência simulada ·', passosPorMinuto.toFixed(1), 'passos/min')
+
 const resposta = new Filhote(ossos)
 resposta.touch = { x: 1, y: 0 }
 const sinais = ['gazeX', 'neckX', 'lean']

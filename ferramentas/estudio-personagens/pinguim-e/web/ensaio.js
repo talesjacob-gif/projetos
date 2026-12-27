@@ -71,3 +71,13 @@ export function apoios(marcas) {
   }
   return ciclos
 }
+
+// Tempos na escala original do vídeo. Dois passos por ciclo da mesma pata.
+// Uma saída ainda sem retorno fica de fora da duração e da contagem.
+export function cadencia(marcas) {
+  const ciclos = Math.floor((marcas.length - 1) / 2)
+  if (ciclos < 1) return null
+  const segundos = marcas[2 * ciclos] - marcas[0]
+  if (!(segundos > 0)) throw new RangeError('O ciclo precisa ter duração positiva.')
+  return (120 * ciclos) / segundos
+}
