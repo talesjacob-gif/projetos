@@ -1084,6 +1084,7 @@ clicar('projeto', () => {
       '<small>Exemplos editáveis</small>' +
       botao('pasqualin', 'Box', 'Pasqualin · Camaleão') +
       botao('pipa', 'Box', 'Pipa · Coruja') +
+      botao('pinguim', 'Box', 'Pinguim · Filhote') +
       botao('manual', 'CircleHelp', 'Guia rápido'),
   )
   if (naCentral) clicar('guardarVersao', guardarVersao)
@@ -1093,7 +1094,7 @@ clicar('projeto', () => {
   $('movimentoExterno').onchange = (e) => receberArquivo(e.target, trazer)
   clicar('novo', () => trocar(() => projeto()))
   clicar('manual', guia)
-  for (const tipo of ['pasqualin', 'pipa']) clicar(tipo, () => trocar(() => exemplo(tipo)))
+  for (const tipo of ['pasqualin', 'pipa', 'pinguim']) clicar(tipo, () => trocar(() => exemplo(tipo)))
   $('leitor').onchange = (e) => receberArquivo(e.target, abrirArquivo)
 })
 function abrirArquivo(arq, origem = '') {
