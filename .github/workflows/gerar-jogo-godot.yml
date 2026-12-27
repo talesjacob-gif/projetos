@@ -138,16 +138,17 @@ jobs:
           issue=$(jq -r '.body // ""' "$RUNNER_TEMP/pr.json" | grep -oiE 'closes #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           destino=${issue:-$NUMERO}
           if [ "$RESULTADO" = success ]; then
-            if [ "$(jq -r '.base.repo.private' "$RUNNER_TEMP/pr.json")" != false ]; then
-              gh api "repos/$REPO/issues/$destino/comments" --jq .html_url \
-                -f body="@$DONO Exportação privada em $COMMIT. Use https://github.com/$REPO/actions/workflows/previa-web.yml para conferir o pacote. O Estúdio Play só recebe versões de origem pública."
-              exit 0
-            fi
+            privada=$(jq -r '.base.repo.private' "$RUNNER_TEMP/pr.json")
             : > "$RUNNER_TEMP/link.md"
             while IFS= read -r pasta; do
               [ -f "$pasta/index.html" ] || continue
               caminho=$(jq -rn --arg c "$pasta" '$c|split("/")|map(@uri)|join("/")')
-              echo "https://raw.githack.com/$REPO/$COMMIT/$caminho/index.html" >> "$RUNNER_TEMP/link.md"
+              if [ "$privada" = false ]; then
+                echo "https://raw.githack.com/$REPO/$COMMIT/$caminho/index.html" >> "$RUNNER_TEMP/link.md"
+              else
+                echo "aguarde o link do Estúdio Play nesta issue." >> "$RUNNER_TEMP/link.md"
+                echo "<!-- estudio-play pr=$NUMERO versao=$COMMIT pasta=$caminho -->" >> "$RUNNER_TEMP/link.md"
+              fi
             done < "$RUNNER_TEMP/jogos.txt"
             # A primeira versão de um jogo passa pelo Codex antes de chegar ao Tales.
             # Protótipo não vai para o Codex: o Tales joga antes, para não gastar revisão com rascunho.
@@ -200,7 +201,7 @@ jobs:
                 [ -z "$issue" ] || { echo; echo "Quer outra rodada do Codex? Abra o pull request, no link acima, e comente lá \`@codex review\`. Na issue ele não atende."; }
               fi
               echo
-              echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
+              echo "Esta prévia é pública. Para instalar, aguarde o link da versão final."
             } > "$RUNNER_TEMP/aviso.md"
             # O Codex não atende em issue: o texto para copiar vai no pull request, e o link, na issue.
             if [ "$primeira" = sim ] && [ "$chamado" = nao ]; then
@@ -214,7 +215,7 @@ jobs:
                 echo
                 echo "Espere a versão corrigida, que chega aqui, antes de fazer o merge."
                 echo
-                echo "Se aparecer uma tela de aviso em inglês, toque em **Open the page**. Esse link é só para testar, não instale por ele."
+                echo "Esta prévia é pública. Para instalar, aguarde o link da versão final."
               } > "$RUNNER_TEMP/aviso.md"
             fi
           else

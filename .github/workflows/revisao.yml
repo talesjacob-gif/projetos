@@ -64,7 +64,7 @@ jobs:
           if [ "$achados" -eq 0 ]; then
             if [ "$(jq -r '.base.repo.private' pr.json)" != false ]; then
               gh api "repos/$REPO/issues/$issue/comments" --jq .html_url \
-                -f body="$marca"$'\n'"@$DONO O Codex não apontou problemas graves. Confira a exportação em Actions. A origem privada impede o envio automático ao Estúdio Play."
+                -f body="$marca"$'\n'"@$DONO O Codex não apontou problemas graves. Confira a versão no link do Estúdio Play desta issue. Se ainda não chegou, aguarde a validação da prévia."
               exit 0
             fi
             sha=$(jq -r .head.sha pr.json)

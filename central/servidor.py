@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 import dados
 
 BASE = Path(__file__).resolve().parent
@@ -148,8 +148,8 @@ class Central(BaseHTTPRequestHandler):
     def get(self, db, caminho):
         if caminho == "/api/painel":
             return self.resposta({**painel(), "modelos": dados.modelos(),
-                                  "github": bool(os.getenv("ESTUDIO_GITHUB")),
-                                  "escrita": bool(os.getenv("ESTUDIO_GITHUB") and os.getenv("ESTUDIO_ARTE")),
+                                  "github": dados.conectado(),
+                                  "escrita": bool(dados.conectado() and os.getenv("ESTUDIO_ARTE")),
                                   "ferramentas": json.loads((BASE / "ferramentas.json").read_text())})
         if m := re.fullmatch(r"/api/projeto/(\d{1,9})", caminho):
             return self.resposta(contexto(db, int(m[1])))
@@ -158,20 +158,30 @@ class Central(BaseHTTPRequestHandler):
             if r:
                 return self.resposta(r[0].encode())
         if m := re.fullmatch(r"/api/material/([0-9a-f]{40})/(.+)", caminho):
-            return self.resposta(dados.arquivo(m[1], m[2]), mimetypes.guess_type(caminho)[0])
-        if m := re.fullmatch(r"/api/editor/(\d{1,9})", caminho):
-            pr = next((i for i in painel()["issues"] if i["pr"] and i["number"] == int(m[1])), {})
-            sha = pr.get("sha")
+            return self.resposta(dados.arquivo(m[1], unquote(m[2])), mimetypes.guess_type(caminho)[0])
+        if m := re.fullmatch(r"/api/editor/(main|\d{1,9})", caminho):
+            if m[1] == "main":
+                if dados.conectado():
+                    sha = dados.github("commits/main")["sha"]
+                else:
+                    import subprocess
+                    sha = subprocess.check_output(["git", "rev-parse", "HEAD"]).decode().strip()
+            else:
+                pr = next((i for i in painel()["issues"] if i["pr"] and i["number"] == int(m[1])), {})
+                sha = pr.get("sha")
             if not sha:
                 return self.resposta({}, status=404)
-            if os.getenv("ESTUDIO_GITHUB"):
+            if dados.conectado():
                 tree = dados.github(f"git/trees/{sha}?recursive=1")
                 if tree.get("truncated"):
                     raise ValueError()
-                arquivos = [i["path"] for i in tree["tree"] if i["type"] == "blob" and i["mode"] != "120000"]
+                arquivos = [i["path"] for i in tree["tree"] if i["type"] == "blob" and i["mode"] != "120000"
+                            and 0 < i["size"] <= 100_000_000]
             else:
                 import subprocess
-                arquivos = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", sha]).decode().splitlines()
+                arquivos = subprocess.check_output(["git", "ls-tree", "-rz", "--name-only", sha]).decode().split("\0")
+            if m[1] == "main":
+                return self.resposta({"sha": sha, "itens": [x for x in arquivos if dados.arquivo_editor(x)]})
             return self.resposta({"sha":sha, "itens":[x for x in arquivos if re.fullmatch(
                 r"ferramentas/estudio-personagens/personagens/[\w-]+\.projeto\.json", x)]})
         if caminho == "/api/ideias":
@@ -195,7 +205,7 @@ class Central(BaseHTTPRequestHandler):
 
     def post(self, db, caminho, item):
         if m := re.fullmatch(r"/api/arte/([1-9]\d{0,8})", caminho):
-            if not (os.getenv("ESTUDIO_GITHUB") and os.getenv("ESTUDIO_ARTE")):
+            if not (dados.conectado() and os.getenv("ESTUDIO_ARTE")):
                 return self.resposta({}, status=403)
             pedido = item["pedido"]
             if not re.fullmatch("[a-f0-9-]{36}", pedido):
@@ -210,7 +220,7 @@ class Central(BaseHTTPRequestHandler):
             with db:
                 db.execute("update envios set estado='concluido' where pedido=?", (pedido,))
             return self.resposta({"ok": True})
-        if caminho == "/api/sincronizar" and os.getenv("ESTUDIO_GITHUB"):
+        if caminho == "/api/sincronizar" and dados.conectado():
             novo = dados.sincronizar()
             import tempfile
             with tempfile.NamedTemporaryFile("w", dir=DIRETORIO, delete=False) as temp:
@@ -236,7 +246,9 @@ if __name__ == "__main__":
     parser.add_argument("--dados", type=Path, required=True)
     parser.add_argument("--porta", type=int, default=3000)
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--github-cli", action="store_true", help="Ler projetos pela sessão local do gh")
     args = parser.parse_args()
+    dados.USAR_CLI = args.github_cli
     DIRETORIO = args.dados.resolve()
     if DIRETORIO.is_relative_to(RAIZ):
         parser.error("Use um diretório privado fora do repositório.")

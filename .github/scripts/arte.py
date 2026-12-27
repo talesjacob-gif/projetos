@@ -319,7 +319,7 @@ def propor(issue, qual, pedido):
     commit = guardar_propostas(numero, imagens)
     linhas = ["🎨 **Como o jogo pode parecer**", "", f"<!-- arte commit={commit} -->", ""]
     for i in range(1, len(imagens) + 1):
-        endereco = f"https://raw.githubusercontent.com/{REPO}/{commit}/{i}.jpg"
+        endereco = f"https://github.com/{REPO}/blob/{commit}/{i}.jpg"
         # Imagem em pé vai menor, para caber inteira na tela do celular.
         imagem = f'<img src="{endereco}" width="280" alt="Imagem {i}">' if medida == EM_PE else f"![Imagem {i}]({endereco})"
         linhas += [f"**Imagem {i}**", "", imagem, "",

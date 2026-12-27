@@ -3,6 +3,7 @@ import json
 import os
 import re
 import subprocess
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 REPO = "talesjacob-gif/projetos"
@@ -16,8 +17,22 @@ def requisicao(url, headers, corpo=None):
         return json.load(r)
 
 
+USAR_CLI = False
+
+
+def conectado():
+    return USAR_CLI or bool(os.getenv("ESTUDIO_GITHUB"))
+
+
+def consultar_cli(caminho, tipo="application/vnd.github+json"):
+    return subprocess.check_output(["gh", "api", "--hostname", "github.com", "-H", "Accept: " + tipo,
+                                    f"repos/{REPO}/{caminho}".rstrip("/")], timeout=45, stderr=subprocess.DEVNULL)
+
+
 def github(caminho):
-    return requisicao(f"https://api.github.com/repos/{REPO}/{caminho}",
+    if USAR_CLI:
+        return json.loads(consultar_cli(caminho))
+    return requisicao(f"https://api.github.com/repos/{REPO}/{caminho}".rstrip("/"),
                       {"Authorization": "Bearer " + os.environ["ESTUDIO_GITHUB"]})
 
 
@@ -32,6 +47,7 @@ def paginas(caminho):
 
 
 def sincronizar():
+    privado = github("")["private"]
     itens = []
     for i in paginas("issues?state=open&sort=updated"):
         n = i["number"]
@@ -43,18 +59,26 @@ def sincronizar():
                        for c in paginas(f"issues/{n}/comments")] if i["comments"] else []
         itens.append({"number": n, "title": i["title"], "body": i["body"] or "",
                       "updated_at": i["updated_at"], "pr": pr, "sha": sha, "comments": comentarios})
-    return {"issues": itens}
+    return {"issues": itens, "privado": privado}
+
+
+def arquivo_editor(caminho):
+    return (".." not in caminho and re.fullmatch(
+        r"(?:jogos|personagens|ferramentas/estudio-personagens)/(?:[\w-][\w .-]*/)*"
+        r"[\w-][\w .-]*\.(?:png|jpe?g|webp|gif|avif|svg|(?:projeto|personagem)\.json)",
+        caminho, re.I))
 
 
 def arquivo(sha, caminho):
     # Apenas dados usados pela interface. Nunca servir a árvore do repositório.
-    if not re.fullmatch("[0-9a-f]{40}", sha) or not re.fullmatch(
-        r"[123]\.jpg|ferramentas/estudio-personagens/(personagens/[\w-]+\.projeto\.json|validacao/[\w-]+\.mp4)",
-        caminho
-    ):
+    if not re.fullmatch("[0-9a-f]{40}", sha) or not (arquivo_editor(caminho) or re.fullmatch(
+        r"[123]\.jpg|ferramentas/estudio-personagens/validacao/[\w-]+\.mp4", caminho
+    )):
         raise ValueError("Material inválido.")
+    if USAR_CLI:
+        return consultar_cli(f"contents/{quote(caminho)}?ref={sha}", "application/vnd.github.raw+json")
     if os.getenv("ESTUDIO_GITHUB"):
-        url = f"https://api.github.com/repos/{REPO}/contents/{caminho}?ref={sha}"
+        url = f"https://api.github.com/repos/{REPO}/contents/{quote(caminho)}?ref={sha}"
         with urlopen(Request(url, headers={"Authorization": "Bearer " + os.environ["ESTUDIO_GITHUB"],
                                            "Accept": "application/vnd.github.raw+json"}), timeout=25) as r:
             return r.read(100_000_000)
