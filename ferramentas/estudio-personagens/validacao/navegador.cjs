@@ -220,6 +220,12 @@ async function testar(browser) {
   assert.equal(await pagina.locator('#arquivosGitHub button').count(), 1)
   assert.match(await pagina.locator('#situacaoBusca').innerText(), /PR #111/)
   await clicar('#fechar')
+  await clicar('#projeto')
+  await clicar('#pinguim')
+  await pagina.waitForFunction(() => document.querySelector('#nome').textContent === 'Pinguim')
+  assert.equal(await pagina.locator('#camadas .item').count(), 20)
+  const pinguim = JSON.parse(await fs.readFile(await baixar('#salvar')))
+  assert.deepEqual(pinguim, JSON.parse(await fs.readFile(arq('personagens/pinguim.projeto.json'))))
   for (const cena of ['Jardim', 'Luar']) {
     const pronto = pagina.waitForEvent('console', {
       predicate: (m) => m.text().includes('Personagem carregado Pasqualin'),

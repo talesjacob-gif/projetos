@@ -139,3 +139,35 @@ test('os dois projetos de trabalho são editáveis e o pacote de Pasqualin conse
   assert.deepEqual(pasqualin, abrir())
   assert.equal(validar(arquivo('pipa')).partes.length, 6)
 })
+
+test('a montagem do pinguim esconde os efeitos dos olhos até a reação correspondente', () => {
+  const p = validar(
+    JSON.parse(readFileSync(new URL('../personagens/pinguim.projeto.json', import.meta.url), 'utf8')),
+  )
+  assert.ok(p.referencia.startsWith('data:image/png;base64,'))
+  assert.equal(Object.keys(p.imagens).length, 15)
+  assert.equal(p.partes.filter((b) => b.area).length, 5)
+  assert.equal(p.ciclos.length, 20)
+  const escala = (id, estado) =>
+    transformar(
+      p,
+      p.partes.find((b) => b.id === id),
+      { ...inicial(), ...estado },
+    )[1][2]
+  assert.equal(escala('olhoe', { estatico: true }), 1)
+  for (const [prefixo, nome] of [
+    ['amor', 'presente'],
+    ['giro', 'brincar'],
+    ['pena', 'bravo'],
+  ]) {
+    const indice = p.ciclos.findIndex((c) => c.nome === nome)
+    const ciclo = p.ciclos[indice]
+    for (const lado of ['e', 'd']) {
+      const id = prefixo + lado
+      assert.equal(escala(id, { estatico: true }), 0)
+      assert.equal(escala(id, { tempo: 2 }), 0)
+      assert.ok(ciclo.poses.some(({ t }) => escala(id, { indice, toque: t * ciclo.duracao }) > 0.5))
+      assert.equal(escala(id, { indice, toque: ciclo.duracao }), 0)
+    }
+  }
+})
