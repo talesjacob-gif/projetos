@@ -18,7 +18,7 @@ Jogo que já existia antes deste guia não precisa ser refeito. Num ajuste, mude
 
 - **A arte aprovada entra no jogo.** Personagem e cenário usam a própria pintura. É proibido refazê-los com formas básicas, como esferas, cápsulas e retângulos.
 - Botões, textos e números podem ser feitos no Godot, no mesmo estilo.
-- Jogo em 3D precisa de modelo 3D pronto e fiel à imagem aprovada. Não montar o personagem com formas básicas.
+- Jogo em 3D precisa de modelo 3D pronto e fiel à imagem aprovada. Não montar o personagem com formas básicas. O [guia do Blender](BLENDER.md) diz quando criar o modelo nele e quando parar e avisar.
 - **Se não der para usar a arte, parar.** Não entregar uma versão parecida no lugar. Dizer na issue o que falta, como peças separadas, fundo transparente ou outra pose, e esperar o Tales.
 
 ## 3. Fluidez
