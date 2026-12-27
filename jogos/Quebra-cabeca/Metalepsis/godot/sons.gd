@@ -10,6 +10,7 @@ const EFEITOS: Array[String] = ["pegar", "encaixar", "girar", "soltar", "alavanc
 var tocadores: Dictionary[String, AudioStreamPlayer] = {}
 var tema := AudioStreamPlayer.new()
 var zoom := AudioStreamPlayer.new()
+var terra := AudioStreamPlayer.new()
 var volume_tema: Tween
 
 
@@ -31,7 +32,8 @@ func _ready() -> void:
 	musica.loop = true
 	tema.stream = musica
 	zoom.stream = load("res://sons/zoom.ogg")
-	for a: AudioStreamPlayer in [tema, zoom]:
+	terra.stream = load("res://sons/terra.ogg")
+	for a: AudioStreamPlayer in [tema, zoom, terra]:
 		a.bus = "Musica"
 		add_child(a)
 

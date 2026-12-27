@@ -13,7 +13,6 @@ const MAQUINA := Vector2(50, 308)
 const TETO := Vector2(135, 57)
 const LUMINARIA := Vector2(60, 219)  # presa na parede
 const ESTANTE: Array[Vector2] = [Vector2(55, 250), Vector2(95, 250), Vector2(135, 250), Vector2(175, 250), Vector2(215, 250)]  # onde cada peça mora
-const ESTANTE_CHEIA: Array[Vector2] = [Vector2(42, 250), Vector2(79.2, 250), Vector2(116.4, 250), Vector2(153.6, 250), Vector2(190.8, 250), Vector2(228, 250)]
 const RAIO_LUZ := 14.0
 ## Caminho da corrente: sai da alavanca, passa pelos três encaixes e sobe até a tela.
 const FIO: Array[Vector2] = [Vector2(207, 317), Vector2(176, 317), Vector2(134, 317), Vector2(92, 317), Vector2(31, 317), Vector2(31, 190)]
@@ -22,7 +21,7 @@ const FORA := Vector2(-60, 250)  # peça que não está à vista
 const AMBAR := Color(1.0, 0.78, 0.42)
 const FRIO := Color(0.70, 0.96, 0.92)
 const CORES_PECA: Array[Color] = [Color(0.83, 0.52, 0.17), Color(0.66, 0.33, 0.27), Color(0.66, 0.60, 0.38), Color(0.30, 0.47, 0.58),
-	Color(0.47, 0.55, 0.24), Color(0.56, 0.36, 0.50)]
+	Color(0.47, 0.55, 0.24), Color(0.22, 0.55, 0.50)]
 
 # O que o jogo muda
 var ambiente := 0.0
@@ -31,7 +30,6 @@ var lampiao_forca := 0.0
 var apagado := 0.0  # 1 com a luminária desligada
 var na_mao := -1  # peça que saiu do encaixe e ficou com ele
 var elo := [0.0, 0.0]  # ligação entre encaixes vizinhos, acesa quando uma peça gira a outra
-var estante: Array[Vector2] = ESTANTE  # com a cruz, as seis peças se apertam
 var encaixes: Array[int] = [-1, -1, -1]
 var giros: Array[int] = [0, 0, 0, 0, 0, 0]
 var giro_visto: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
@@ -96,9 +94,8 @@ func _ready() -> void:
 		add_child(no)
 
 
-## Põe tudo no lugar para outra tentativa. `cheia`: a cruz também está na estante.
-func arrumar(cheia: bool) -> void:
-	estante = ESTANTE_CHEIA if cheia else ESTANTE
+## Põe tudo no lugar para outra tentativa.
+func arrumar() -> void:
 	encaixes.fill(Regras.VAZIO)
 	giros.fill(0)
 	acesas.fill(false)
@@ -110,8 +107,7 @@ func arrumar(cheia: bool) -> void:
 	alavanca = 0.0
 	corrente = -1.0
 	for id in Regras.TIPOS:
-		pecas[id] = estante[id] if id < estante.size() else FORA
-	fundo.queue_redraw()
+		pecas[id] = ESTANTE[id] if id < ESTANTE.size() else FORA
 
 
 func atualizar(delta: float) -> void:
@@ -183,7 +179,7 @@ func _desenhar_fundo() -> void:
 	t.draw_rect(Rect2(30, 261, 210, 1), Color(0.62, 0.50, 0.40))
 	for x: float in [44.0, 135.0, 226.0]:
 		t.draw_rect(Rect2(x - 2, 267, 4, 9), Color(0.22, 0.17, 0.14))
-	for c in estante:  # a marca de poeira de cada peça, para saber onde ela mora
+	for c in ESTANTE:  # a marca de poeira de cada peça, para saber onde ela mora
 		t.draw_rect(Rect2(c + Vector2(-10, 10), Vector2(20, 1)), Color(0.24, 0.18, 0.14))
 
 

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Joga por toques simulados, do despertar ao fim, com o relógio acelerado e um arquivo de progresso separado.
 ## Uso: godot --headless -s teste_percurso.gd -- resposta | rapido | repetir | chute | calado | reabrir | pausa | maos |
-## tentativas | tentativas_erros | tentativas_reabrir
+## senha | dias | dias_ate_o_fim | dias_parado | dias_reabrir
 
 const VELOZ := 6.0
 var jogo: Node2D
@@ -132,7 +132,7 @@ func duas_luzes() -> void:
 	await fazer(Regras.PRIMEIRA)
 	confere(jogo.sala.acesas[0], "luz 1 acende")
 	var alheio := await ouvir()
-	confere(alheio.any(func(p: Vector2i) -> bool: return p.x == Regras.CRUZ), "surge um rastro com uma peça que não existe aqui")
+	confere(Conversa.ALHEIOS.has(alheio), "surge um rastro que ninguém fez aqui")
 	confere(jogo.papel.registros.size() == 2, "e ele não está no papel")
 	# A de fora certa, mas sem compensar o giro: um lado só
 	await por(Regras.GOTA, 2)
@@ -157,8 +157,6 @@ func ate_a_quarta() -> void:
 	confere(r[-1].meu and not r[-2].meu and r[-2].f == Conversa.INTRUSO and r[-3].meu, "a tela mostra o intruso entre as duas")
 	confere(jogo.papel.registros[-2].figura == Regras.TERCEIRA_ANTES and jogo.papel.registros[-1].figura == Regras.TERCEIRA_AGORA, "e no papel uma veio logo depois da outra")
 	await fazer(Regras.TERCEIRA_ANTES)
-	if roteiro != "rapido":
-		confere(await ouvir() == Regras.TERCEIRA_ANTES, "agora o outro repete o que o jogador fez")
 	await fazer(Regras.TERCEIRA_AGORA)
 	confere(jogo.sala.acesas[2] and jogo.fase == 3, "luz 3 acende e começa a quarta")
 
@@ -180,12 +178,16 @@ func _jogar() -> void:
 			await reabrir()
 		"maos":
 			await conferir_maos()
-		"tentativas":
-			await tentativas_ate_a_saida()
-		"tentativas_erros":
-			await tentativas_erros()
-		"tentativas_reabrir":
-			await tentativas_reabrir()
+		"senha":
+			await senha_na_primeira()
+		"dias":
+			await conferir_dias()
+		"dias_ate_o_fim":
+			await dias_ate_o_fim()
+		"dias_parado":
+			await dias_parado()
+		"dias_reabrir":
+			await dias_reabrir()
 		"pausa":
 			await duas_luzes()
 			await conferir_pausa()
@@ -194,31 +196,43 @@ func _jogar() -> void:
 	quit(1 if falhas else 0)
 
 
+func com_buraco(f: Array) -> Array[Vector2i]:
+	return [f[0], Vector2i(Regras.BURACO, 0), f[2]]
+
+
+## Deixa o meio vazio e espera alguém preencher.
+func pedir(f: Array) -> void:
+	await fazer(com_buraco(f))
+	confere(await ate(func() -> bool: return jogo.memoria.ultima() == f, 12.0), "alguém preenche o buraco com a estrela")
+	await ate(func() -> bool: return not jogo.bloqueado or jogo.sala.acesas[3], 10.0)
+
+
 func conversar() -> void:
 	await espera(4.0)
-	await fazer(Regras.QUARTA_DAQUI)
-	confere(await ouvir() == Regras.QUARTA_DAQUI, "antes do contato ele só imita, até a parte certa")
-	confere(not jogo.sala.acesas[3], "e a quarta luz não acende")
-	confere(await ate(func() -> bool: return jogo.conversa.etapa == Conversa.Etapa.PERGUNTA, 15.0), "depois de imitar ele escreve uma figura dele")
-	await fazer([Vector2i(Regras.CIRCULO, 0)] as Array[Vector2i])
-	confere(await ouvir() == Conversa.PERGUNTA and jogo.conversa.etapa == Conversa.Etapa.PERGUNTA, "qualquer outra coisa recebe a mesma figura")
-	await fazer(Conversa.PERGUNTA)
-	confere(jogo.conversa.etapa == Conversa.Etapa.CONTATO, "imitar a figura dele abre o contato")
-	confere(await ate(func() -> bool: return jogo.memoria.ultima() == Regras.QUARTA_DE_LA, 20.0), "ele mostra a parte que só ele vê")
-	confere(jogo.sala.brilho[3].y > 0.5 and not jogo.sala.acesas[3], "e um lado da quarta luz acende sem o jogador")
-	await puxar()
-	await ouvir()
-	confere(not jogo.sala.acesas[3], "repetir a alavanca não completa a quarta luz")
-	await fazer(Regras.QUARTA_DAQUI)
-	confere(not jogo.sala.acesas[3], "a parte do jogador, sozinha, não basta")
-	confere(await ate(func() -> bool: return jogo.sala.acesas[3], 6.0), "o outro completa e a quarta luz acende sem ninguém puxar aqui")
+	await fazer([Vector2i(Regras.CIRCULO, 0), Vector2i(Regras.GOTA, 0)] as Array[Vector2i])
+	await espera(5.0)
+	confere(jogo.conversa.etapa == Conversa.Etapa.SOZINHO and jogo.memoria.ultimo_e_meu(), "sem buraco, ninguém responde")
+	await pedir(Regras.QUARTA_ANTES)
+	confere(jogo.sala.acesas.count(true) == 3 and jogo.papel.registros[-1].figura == com_buraco(Regras.QUARTA_ANTES), "a quarta luz só pisca, e no papel o buraco continua vazio")
+	confere(jogo.memoria.rastros[-1].posta == 0 and jogo.conversa.etapa == Conversa.Etapa.COMPLETOU, "a peça tem a cor de quem a colocou")
+	if roteiro == "resposta":  # a ordem importa: outra figura no meio desfaz
+		await fazer([Vector2i(Regras.CIRCULO, 0)] as Array[Vector2i])
+		await pedir(Regras.QUARTA_AGORA)
+		confere(not jogo.sala.acesas[3], "a segunda sozinha não basta")
+		await pedir(Regras.QUARTA_ANTES)
+	await pedir(Regras.QUARTA_AGORA)
+	confere(jogo.sala.acesas[3], "a quarta luz acende sem ninguém puxar aqui")
+	confere(await ate(func() -> bool: return jogo.memoria.ultima() == ([Vector2i(Regras.CIRCULO, 0)] as Array[Vector2i]) and not jogo.memoria.ultimo_e_meu(), 12.0), "e alguém se apresenta")
 	confere(await ate(func() -> bool: return jogo.fase == 5, 12.0), "a câmera começa a se afastar")
+	confere(jogo.vizinha.na_mao == Regras.ESTRELA, "a pessoa ao lado tem na mão a peça que falta aqui")
+	confere(await ate(func() -> bool: return jogo.vizinha.encaixes[1] == Regras.ESTRELA, 12.0) and not jogo.multidao.parada, "e a coloca na mesa dela, à vista do jogador")
+	confere(await ate(func() -> bool: return jogo.memoria.rastros[-1].posta == 0, 6.0) and not jogo.multidao.parada, "a figura se completa em todas as telas")
 	confere(await ate(func() -> bool: return jogo.fase == 6, 50.0), "chega ao preto e ao fim")
 	confere(not jogo.mundo.visible and jogo.capitulo == 1, "nada fica na tela")
 	jogo.queue_free()
 	await process_frame
 	await abrir()
-	confere(jogo.capitulo == 2 and jogo.papel.registros.size() > 5 and jogo.memoria.rastros.is_empty() and not jogo.sala.acesas.has(true), "o capítulo 2 começa do zero, só com o papel")
+	confere(jogo.capitulo == 2 and jogo.dias.execucao == 2 and jogo.papel.registros.size() > 5 and jogo.memoria.rastros.is_empty() and not jogo.sala.acesas.has(true), "a tentativa nº 2 começa do zero, só com o papel")
 
 
 ## Quem só repete um gesto não pode chegar ao contato por acaso.
@@ -236,7 +250,13 @@ func repetir_gesto() -> void:
 	for i in 14:
 		await puxar()
 		await espera(2.6)
-	confere(jogo.conversa.etapa <= Conversa.Etapa.PERGUNTA and not jogo.sala.acesas[3], "na quarta, repetir a alavanca não vira conversa")
+	confere(jogo.conversa.etapa == Conversa.Etapa.SOZINHO and not jogo.sala.acesas[3], "na quarta, repetir a alavanca não vira conversa")
+	confere(jogo.pista_nivel == 3, "e as pistas chegam a 3 também ali")
+	await montar(com_buraco(Regras.QUARTA_ANTES))
+	for i in 6:
+		await puxar()
+		await espera(6.0)
+	confere(not jogo.sala.acesas[3], "repetir o mesmo buraco não acende a quarta luz")
 
 
 ## Mesas ao acaso: quantas tentativas até a primeira luz? Só mede as regras, com o mesmo sorteio sempre.
@@ -269,14 +289,10 @@ func ficar_calado() -> void:
 	await ate_a_quarta()
 	await espera(100.0)
 	confere(jogo.pista_nivel >= 2, "parado, as pistas continuam")
-	confere(not jogo.sala.acesas[3] and jogo.conversa.etapa <= Conversa.Etapa.PERGUNTA, "ninguém resolve por ele")
-	await fazer([Vector2i(Regras.QUADRADO, 0)] as Array[Vector2i])
-	confere(await ate(func() -> bool: return jogo.conversa.etapa == Conversa.Etapa.PERGUNTA, 15.0), "o outro pergunta")
-	await fazer(Conversa.PERGUNTA)
+	confere(not jogo.sala.acesas[3] and jogo.conversa.etapa == Conversa.Etapa.SOZINHO, "ninguém resolve por ele")
+	await pedir(Regras.QUARTA_ANTES)
 	await espera(70.0)
-	confere(jogo.conversa.etapa == Conversa.Etapa.CONTATO and not jogo.sala.acesas[3], "nem depois do contato")
-	var fim: Array = jogo.memoria.rastros.slice(-3)
-	confere(not fim.all(func(r: Dictionary) -> bool: return r.f == Regras.QUARTA_DE_LA), "o outro não enche a fila")
+	confere(jogo.pista_nivel >= 2 and not jogo.sala.acesas[3], "nem depois do contato")
 
 
 ## Fechar e reabrir em cada etapa: a partida continua igual.
@@ -294,12 +310,12 @@ func reabrir() -> void:
 	DirAccess.remove_absolute("user://teste_reabrir.cfg")
 	await abrir()
 	await ate_a_quarta()
-	await fazer([Vector2i(3, 0)] as Array[Vector2i])
-	await ouvir()
-	await ate(func() -> bool: return jogo.conversa.etapa == Conversa.Etapa.PERGUNTA, 15.0)
-	await fechar_e_abrir("na pergunta")
+	await fazer(com_buraco(Regras.QUARTA_ANTES))
+	await fechar_e_abrir("com um buraco à espera")
 	await tocar(Vector2(135, 300))
-	confere(jogo.fase == 3 and jogo.conversa.etapa == Conversa.Etapa.PERGUNTA, "volta na quarta luz, no mesmo ponto da conversa")
+	confere(jogo.fase == 3, "volta na quarta luz")
+	confere(await ate(func() -> bool: return jogo.memoria.ultima() == Regras.QUARTA_ANTES, 8.0), "e alguém ainda o preenche")
+	await ate(func() -> bool: return not jogo.bloqueado, 10.0)
 	await espera(1.0)
 	await tocar(Sala.MAQUINA)
 	await espera(0.5)
@@ -307,12 +323,10 @@ func reabrir() -> void:
 	await tocar(Vector2(135, (Papel.FOLHA.position.y + 24 + Papel.ALTURA * 1.5) * 0.5))
 	await espera(0.5)
 	confere(jogo.sala.encaixes == linhas[1].encaixes and not jogo.papel.esta_aberto(), "tocar numa linha do papel refaz aquela mesa")
-	await fazer(Conversa.PERGUNTA)
-	await ate(func() -> bool: return jogo.memoria.ultima() == Regras.QUARTA_DE_LA, 20.0)
-	await fechar_e_abrir("no contato")
+	await fechar_e_abrir("depois da primeira peça")
 	await tocar(Vector2(135, 300))
 	await espera(1.0)
-	await fazer(Regras.QUARTA_DAQUI)
+	await fazer(com_buraco(Regras.QUARTA_AGORA))
 	confere(await ate(func() -> bool: return jogo.sala.acesas[3], 6.0), "e a conversa termina normalmente")
 
 
@@ -384,6 +398,35 @@ func conferir_maos() -> void:
 	jogo.sala.pessoa.soltar()
 
 
+## A senha vale desde a primeira tentativa, mesmo com outras figuras antes.
+func senha_na_primeira() -> void:
+	await acordar()
+	await fazer(Regras.PRIMEIRA)
+	await escrever(Lingua.SENHA[1])
+	await escrever(Lingua.SENHA[0])
+	await escrever(Lingua.SENHA[1])
+	confere(jogo.fase == 2, "duas palavras certas ainda não abrem")
+	confere(await ate(func() -> bool: return jogo.memoria.abre > 0.02, 3.0), "mas a tela mostra uma fresta")
+	await montar(Conversa.figura_de(Lingua.SIMBOLOS[Lingua.SENHA[2]]))
+	await tocar(Sala.ALAVANCA)
+	await ver_a_terra()
+
+
+func ver_a_terra() -> void:
+	confere(await ate(func() -> bool: return jogo.memoria.abre >= 1.0, 20.0), "a tela se abre")
+	confere(await ate(func() -> bool: return jogo.lugar_da_terra.visible and jogo.terra.tempo > 1.0, 15.0), "a Terra aparece")
+	var falas := {}
+	await ate(func() -> bool:
+		falas[jogo.terra.fala()] = true
+		return jogo.fase == 6, 60.0)
+	confere(jogo.fase == 6 and falas.size() == Terra.FALAS.size() + 1, "o filme passa inteiro e chega ao fim")
+	confere(not FileAccess.file_exists(jogo.arquivo) and not jogo.mundo.visible, "a partida guardada some: ele volta à tentativa nº 1")
+
+
+func escrever(palavra: int) -> void:
+	await fazer(Conversa.figura_de(Lingua.SIMBOLOS[palavra]))
+
+
 func abrir_capitulo_2() -> void:
 	jogo.papel.registros = jogo._papel_do_capitulo_1()
 	jogo._guardar_capitulo_2()
@@ -391,141 +434,164 @@ func abrir_capitulo_2() -> void:
 	await process_frame
 	await abrir()
 	confere(jogo.capitulo == 2 and jogo.fase == 0, "abre no capítulo 2")
-	jogo.de_novo.acaso.seed = 11
-	jogo.de_novo.comecar()
+	jogo.dias.acaso.seed = 11
+	jogo.dias.comecar()
+	jogo.memoria.marcas = jogo.dias.marcas
 	await acordar()
 
 
-## Espera o vizinho terminar de falar.
-func calar(limite := 20.0) -> void:
-	await ate(func() -> bool: return jogo.de_novo.falas.is_empty() and not jogo.executando, limite)
+## Espera a pessoa do outro lado terminar de falar.
+func calar(limite := 30.0) -> void:
+	await ate(func() -> bool: return jogo.dias.fila.is_empty() and not jogo.executando, limite)
 
 
-func outra_tentativa(numero: int) -> void:
-	confere(await ate(func() -> bool: return jogo.de_novo.execucao == numero and jogo.fase == 2, 60.0), "acorda na tentativa %d" % numero)
-	confere(jogo.memoria.rastros.is_empty() and jogo.de_novo.papel == Capitulo2.PAPEL and not jogo.sala.acesas.has(true), "com a tela vazia e papel novo")
+func disse(frase: Array) -> bool:
+	return jogo.memoria.rastros.slice(-frase.size()).map(func(r: Dictionary) -> int: return Lingua.qual(r.f)) == frase
 
 
-func so(id: int) -> Array[Vector2i]:
-	return [Vector2i(id, 0)]
+func acender_tudo() -> void:
+	var m: Array = jogo.memoria.marcas
+	await fazer(Conversa.figura_de(m[0][0]))
+	await calar()
+	await fazer(Conversa.figura_de(m[1][0]))
+	await calar()
+	await fazer(Conversa.figura_de(m[2][0]))
+	await fazer(Conversa.figura_de(m[2][1]))
+	await calar()
+	confere(jogo.sala.acesas == ([true, true, true, false] as Array[bool]), "três luzes acesas")
+	await pedir(m[3][0])
+	await pedir(m[3][1])
+	confere(jogo.sala.acesas[3], "a quarta precisa de outra pessoa, e acende")
 
 
-func tentativas_ate_a_saida() -> void:
+func outro_dia(numero: int) -> void:
+	confere(await ate(func() -> bool: return jogo.dias.execucao == numero and jogo.fase == 2, 60.0), "acorda na tentativa nº %d" % numero)
+	confere(jogo.memoria.rastros.is_empty() and not jogo.sala.acesas.has(true) and jogo.memoria.apagados.size() == 3, "com a tela vazia, e o que foi apagado no vidro")
+
+
+## Toca numa parte do papel, em unidades da tela.
+func no_papel(r: Rect2) -> void:
+	await tocar(r.get_center() * 0.5)
+	await espera(0.2)
+
+
+func palpite(simbolo: int, palavra: int) -> void:
+	var papel: Papel = jogo.papel
+	if not papel.esta_aberto():
+		await tocar(Sala.MAQUINA)
+		await espera(0.5)
+	await no_papel(papel.celula(jogo.lingua.ordem.find(simbolo)))
+	confere(papel.olhando == simbolo, "o símbolo abre")
+	await no_papel(papel.ficha(jogo.lingua.opcoes().find(palavra)))
+
+
+## Um dia inteiro, a leitura no papel e as respostas de quem está do outro lado.
+func conferir_dias() -> void:
 	await abrir_capitulo_2()
-	var c: Capitulo2 = jogo.de_novo
-	confere(await ate(func() -> bool: return jogo.memoria.ultima() == c.chamado, 25.0), "alguém escreve uma figura")
-	confere(jogo.memoria.rastros[-1].quem == c.quem, "na cor dele")
-	await fazer(Conversa.figura_de(c.marcas[0]))
-	confere(jogo.sala.acesas[0] and c.papel == Capitulo2.PAPEL + 2, "acender uma luz devolve papel")
-	await fazer(c.chamado)
+	var antes: Array = jogo.dias.marcas.duplicate(true)
+	confere(await ate(func() -> bool: return disse([0]), 12.0), "ao acordar, alguém escreve")
+	await fazer(Conversa.figura_de(antes[2][0]))
+	await acender_tudo()
+	await outro_dia(3)
+	confere(jogo.dias.marcas != antes and jogo.memoria.marcas == jogo.dias.marcas, "as formas mudaram")
+	confere(jogo.dias.quem() == 1, "e quem está do outro lado também")
 	await calar()
-	confere(c.palavras.sim and c.sabe[0], "copiar ensina o sim e mostra a primeira peça")
-	await outra_tentativa(3)
-	confere(c.palavras.sim and c.sabe[0] and c.vazias == 0, "o que ele aprendeu continua")
-	await fazer(c.chamado)
+	confere(jogo.lingua.ordem == ([0, 3, 2, 1] as Array[int]), "os símbolos vistos estão no papel")
+	await palpite(0, 2)
+	confere(jogo.lingua.palpites == {0: 2}, "o jogador escolhe uma palavra")
+	await no_papel(jogo.papel.botao_voltar())
+	await palpite(2, 2)
+	confere(jogo.lingua.palpites == {2: 2}, "a mesma palavra não serve a dois símbolos")
+	await no_papel(jogo.papel.botao_voltar())
+	await palpite(0, 0)
+	confere(jogo.lingua.certas.is_empty(), "com dois certos, nada se confirma")
+	await no_papel(jogo.papel.botao_voltar())
+	await palpite(1, 1)
+	confere(jogo.lingua.certas.size() == 3 and jogo.papel.olhando < 0, "com três certos, os três ficam escritos")
+	await no_papel(jogo.papel.celula(0))
+	await no_papel(jogo.papel.botao_mesa())
+	confere(not jogo.papel.esta_aberto() and Regras.figura(jogo.sala.encaixes, jogo.sala.giros) == Conversa.figura_de(Lingua.SIMBOLOS[0]), "pôr na mesa monta o símbolo")
+	await puxar()
 	await calar()
-	var tentou := 0
-	for id in Regras.PECAS:
-		if id == c.saida[0].x or c.sabe[2]:
-			continue
-		await fazer(so(id))
-		tentou += 1
-		if tentou == 1:
-			await calar()
-			confere(c.palavras.nao and jogo.memoria.rastros[-1].diz == "nao", "a primeira peça errada ensina o não")
-	confere(c.sabe[2], "a peça certa mostra a de dentro da saída")
-	await outra_tentativa(4)
-	confere(jogo.sala.pecas[Regras.CRUZ] == Sala.ESTANTE_CHEIA[5], "a cruz agora está na estante")
-	await fazer(c.chamado)
+	confere(disse([0]), "escrever uma palavra recebe resposta")
+	await fazer([Vector2i(Regras.MEIA, 0)] as Array[Vector2i])
 	await calar()
-	confere(jogo.memoria.ultima() == c.dele, "ele pergunta com um buraco")
-	await fazer(so(Regras.CIRCULO))
+	confere(disse([2]) and not jogo.memoria.ultimo_e_meu(), "palavra virada: alguém a escreve direito")
+	await espera(1.5)
+	confere(jogo.balao.ultimo == "Luz.", "e ele lê em voz alta o que já entende")
+	await escrever(5)
 	await calar()
-	confere(not c.palavras.pergunta and jogo.memoria.ultima() == c.dele, "resposta errada: um não, e pergunta de novo")
-	await fazer(c.respondida)
-	await calar()
-	confere(c.palavras.pergunta, "completar o buraco responde a pergunta")
-	await fazer(Capitulo2.com_buraco(c.saida))
-	await ate(func() -> bool: return not jogo.memoria.ultimo_e_meu(), 8.0)
-	confere(jogo.memoria.ultima() == c.saida and c.sabe[1], "ele completa o buraco daqui")
-	await outra_tentativa(5)
-	confere(c.licao() == 3, "falta contar aos outros")
-	for k in 3:
-		confere(await ate(func() -> bool: return c.falas.is_empty() and jogo.memoria.rastros.any(func(r: Dictionary) -> bool: return r.f == c.propostas[k][0]), 25.0), "vizinho %d mostra a marca dele" % (k + 1))
-		await fazer(c.saida if c.propostas[k][1] else so(Regras.CRUZ))
-	confere(c.passo == Capitulo2.Passo.JUNTOS, "os três sabem")
-	await fazer(c.saida)
-	confere(await ate(func() -> bool: return jogo.memoria.abre >= 1.0, 25.0), "a tela se abre para fora")
-	confere(await ate(func() -> bool: return jogo.fase == 6, 30.0), "e chega ao fim")
-	confere(not FileAccess.file_exists(jogo.arquivo) and not jogo.mundo.visible, "a partida guardada some")
+	confere(disse([5, 7, 8]), "perguntar pela saída já funciona")
+	# Quem está do outro lado espera o fim de uma dupla
+	var m: Array = jogo.memoria.marcas
+	await fazer(Conversa.figura_de(m[0][0]))
+	await fazer(Conversa.figura_de(m[2][0]))
+	await espera(8.0)
+	confere(jogo.memoria.ultima() == m[2][0], "ninguém se mete entre as duas figuras de uma luz")
+	await fazer(Conversa.figura_de(m[2][1]))
+	confere(jogo.sala.acesas[2], "e a terceira acende")
 
 
-## Papel no fim, missão cumprida, ficar parado e responder errado.
-func tentativas_erros() -> void:
+## Dias seguidos, só acendendo as luzes: todas as palavras aparecem, e no sétimo dia dá para juntar a senha.
+func dias_ate_o_fim() -> void:
 	await abrir_capitulo_2()
-	var c: Capitulo2 = jogo.de_novo
-	await montar(so(Regras.QUADRADO))
+	for d in range(2, 8):
+		await acender_tudo()
+		await outro_dia(d + 1)
+	confere(jogo.lingua.ordem.size() == 9, "as nove palavras apareceram")
+	var frases: Array = jogo.lingua.vistas[Lingua.SAIDA].map(func(v: Dictionary) -> Array: return v.frase)
+	confere(frases.has([5, 6, 7]) and frases.has([5, 7, 8]), "e os dois pedaços da senha estão no papel")
+	await escrever(6)
+	await escrever(7)
+	await montar(Conversa.figura_de(Lingua.SIMBOLOS[8]))
+	await tocar(Sala.ALAVANCA)
+	await ver_a_terra()
+
+
+func dias_parado() -> void:
+	await abrir_capitulo_2()
+	await espera(120.0)
+	confere(jogo.dias.execucao == 2 and jogo.pista_nivel == 3 and not jogo.sala.acesas.has(true), "parado, só chegam pistas")
 	for k in 12:
 		await puxar()
-	confere(c.papel == 0 and jogo.pista_nivel == 3, "doze puxadas gastam o papel, e as pistas chegam a 3")
-	await outra_tentativa(3)
-	confere(c.fim == "papel" and c.vazias == 1 and not c.palavras.sim, "nada foi descoberto")
-	var de_tras := c.marcas.duplicate()
-	de_tras.reverse()  # a quarta primeiro: no capítulo 2 a ordem não importa
-	for m: Array in de_tras:
-		await fazer(Conversa.figura_de(m))
-	await outra_tentativa(4)
-	confere(c.fim == "luzes" and c.vazias == 2, "acender as quatro também recomeça")
-	await espera(110.0)
-	confere(c.execucao == 4 and c.insistiu <= 3 and c.papel == 12 and jogo.pista_nivel == 3, "parado, só chegam pistas")
-	c.sabe.assign([true, true, true])
-	c.palavras = {"sim": true, "nao": true, "pergunta": true}
-	jogo._acabou("pedaco")
-	await outra_tentativa(5)
-	await ate(func() -> bool: return not jogo.memoria.rastros.is_empty(), 25.0)
-	await fazer(so(Regras.CRUZ) if c.propostas[0][1] else Conversa.figura_de(c.propostas[0][0]))
-	await calar()
-	confere(c.atual == 0 and jogo.memoria.ultima() == c.propostas[0][0], "resposta trocada: ele repete a mesma marca")
-	for k in 10:
-		await puxar()
-	confere(c.atual <= 1, "repetir não convence os três")
+	confere(jogo._quantas_acesas() == 0 and jogo.dias.execucao == 2, "repetir a alavanca não acende nada")
+	var de_tras: Array = jogo.memoria.marcas.duplicate()
+	await pedir(de_tras[3][0])
+	await pedir(de_tras[3][1])
+	confere(jogo.sala.acesas[3], "a quarta pode ser a primeira a acender")
+	await fazer(Conversa.figura_de(de_tras[2][0]))
+	await fazer(Conversa.figura_de(de_tras[2][1]))
+	await fazer(Conversa.figura_de(de_tras[1][0]))
+	await fazer(Conversa.figura_de(de_tras[0][0]))
+	await outro_dia(3)
+	confere(jogo.lingua.vistas[2].any(func(v: Dictionary) -> bool: return v.quando == Capitulo2.QUANDO[4]), "com pressa, nenhuma frase se perde")
 
 
-func tentativas_reabrir() -> void:
+func dias_reabrir() -> void:
 	await abrir_capitulo_2()
-	await fechar_e_abrir("antes de tentar")
-	confere(jogo.capitulo == 2 and jogo.de_novo.execucao == 2, "continua na tentativa 2")
-	jogo.de_novo.acaso.seed = 5
-	jogo.de_novo.comecar()
-	await acordar()
-	await fazer(Conversa.figura_de(jogo.de_novo.marcas[2]))
 	await calar()
-	var antes: Dictionary = jogo.de_novo.guardar().duplicate(true)
-	await fechar_e_abrir("no meio da tentativa")
-	confere(jogo.de_novo.guardar() == antes and jogo.sala.acesas[2], "sorteio, papel, conversa e luz voltam iguais")
+	await fazer(Conversa.figura_de(jogo.memoria.marcas[0][0]))
+	var antes: Dictionary = jogo.dias.guardar().duplicate(true)
+	await fechar_e_abrir("no meio do dia")
+	confere(jogo.dias.guardar() == antes and jogo.sala.acesas[0] and jogo.memoria.marcas == jogo.dias.marcas, "marcas, conversa e luz voltam iguais")
 	await tocar(Vector2(135, 300))
-	await espera(2.0)
-	await fazer(jogo.de_novo.chamado)
-	await fechar_e_abrir("no meio da resposta")
-	await tocar(Vector2(135, 300))
-	confere(await ate(func() -> bool: return jogo.de_novo.execucao == 3, 30.0), "a resposta termina de chegar e a tentativa acaba")
+	confere(await ate(func() -> bool: return disse([2]), 12.0), "a frase que faltava ainda chega")
+	await acender_tudo_o_que_falta()
+	confere(await ate(func() -> bool: return jogo.dias.execucao == 3, 40.0), "o dia acaba")
 	await espera(0.4)
-	await fechar_so("no escuro entre as tentativas")
-	confere(jogo.de_novo.execucao == 3 and jogo.de_novo.sabe[0] and jogo.fase == 0, "acorda na próxima, com o que aprendeu")
-	await acordar()
-	await fazer(jogo.de_novo.chamado)
-	await calar()
-	for id in Regras.PECAS:
-		if id != jogo.de_novo.saida[0].x and not jogo.de_novo.sabe[2]:
-			await fazer(so(id))
-	await outra_tentativa(4)
-	await por(Regras.CRUZ, 1)
-	await puxar()
-	await fechar_e_abrir("com a cruz na mesa")
-	confere(jogo.sala.encaixes[1] == Regras.CRUZ and jogo.sala.estante.size() == 6, "a cruz continua lá")
-
-
-func fechar_so(_quando: String) -> void:
 	jogo.queue_free()
 	await process_frame
 	await abrir()
+	confere(jogo.dias.execucao == 3 and jogo.fase == 0 and jogo.lingua.ordem.size() >= 4, "fechar no escuro entre os dias não perde nada")
+	await acordar()
+	await calar()
+	confere(disse([0, 1]), "e o dia começa com a frase dele")
+
+
+func acender_tudo_o_que_falta() -> void:
+	var m: Array = jogo.memoria.marcas
+	await fazer(Conversa.figura_de(m[1][0]))
+	await fazer(Conversa.figura_de(m[2][0]))
+	await fazer(Conversa.figura_de(m[2][1]))
+	await pedir(m[3][0])
+	await pedir(m[3][1])

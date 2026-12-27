@@ -20,10 +20,9 @@ static func pontos(tipo: int, centro: Vector2, raio: float, giro: float = 0.0) -
 		Regras.QUADRADO:
 			for v: Vector2 in [Vector2(-0.82, -0.82), Vector2(0.82, -0.82), Vector2(0.82, 0.82), Vector2(-0.82, 0.82)]:
 				p.append(centro + v.rotated(giro) * raio)
-		Regras.CRUZ:
-			for v: Vector2 in [Vector2(-0.34, -1), Vector2(0.34, -1), Vector2(0.34, -0.34), Vector2(1, -0.34), Vector2(1, 0.34), Vector2(0.34, 0.34),
-				Vector2(0.34, 1), Vector2(-0.34, 1), Vector2(-0.34, 0.34), Vector2(-1, 0.34), Vector2(-1, -0.34), Vector2(-0.34, -0.34)]:
-				p.append(centro + v.rotated(giro) * raio)
+		Regras.ESTRELA:
+			for i in 10:
+				p.append(centro + Vector2.from_angle(-PI * 0.5 + TAU * i / 10.0 + giro) * raio * (1.0 if i % 2 == 0 else 0.60))
 		_:
 			for i in 20:
 				p.append(centro + Vector2.from_angle(TAU * i / 20.0) * raio * 0.95)
@@ -47,7 +46,7 @@ static func cabe(fora: int, dentro: int) -> Vector2:
 	if not _cabe.has(chave):
 		var melhor := Vector2.ZERO
 		for passo in 41:
-			var y := passo * 0.02 - 0.2 if fora != Regras.QUADRADO and fora != Regras.CIRCULO else 0.0
+			var y := passo * 0.02 - 0.2 if fora <= Regras.MEIA else 0.0
 			var escala := _maior_escala(fora, dentro, Vector2(0, y))
 			if escala > melhor.y + 0.001:
 				melhor = Vector2(y, escala)
@@ -56,8 +55,11 @@ static func cabe(fora: int, dentro: int) -> Vector2:
 
 
 static func _maior_escala(fora: int, dentro: int, onde: Vector2) -> float:
-	if fora == Regras.CRUZ:
-		return 0.22
+	if fora == Regras.ESTRELA:  # cabe no miolo, sem entrar nas pontas
+		var longe := 0.0
+		for v in pontos(dentro, Vector2.ZERO, 1.0):
+			longe = maxf(longe, v.length())
+		return 0.46 / longe
 	if fora == Regras.BURACO:  # longe da borda, para o buraco continuar parecendo vazio
 		return 0.52
 	var borda := pontos(fora, Vector2.ZERO, 1.0)
@@ -77,8 +79,8 @@ static func _maior_escala(fora: int, dentro: int, onde: Vector2) -> float:
 
 
 ## A figura de uma tentativa: uma peça dentro da outra, claro e escuro se alternando.
-## `clara_dentro` permite que o miolo acenda separado da forma de fora.
-static func figura(tela: CanvasItem, f: Array[Vector2i], centro: Vector2, raio: float, clara: Color, escura: Color, clara_dentro := Color.TRANSPARENT) -> void:
+## `clara_dentro` permite que o miolo acenda separado da forma de fora. `posta` é a cor da peça que outra pessoa colocou.
+static func figura(tela: CanvasItem, f: Array[Vector2i], centro: Vector2, raio: float, clara: Color, escura: Color, clara_dentro := Color.TRANSPARENT, posta := Color.TRANSPARENT) -> void:
 	if f.is_empty():
 		tela.draw_circle(centro, raio * 0.12, clara)
 		return
@@ -87,6 +89,8 @@ static func figura(tela: CanvasItem, f: Array[Vector2i], centro: Vector2, raio: 
 	for k in f.size():
 		var giro := f[k].y * PI * 0.5
 		var cor := escura if k % 2 == 1 else (clara if k == 0 or clara_dentro.a == 0.0 else clara_dentro)
+		if f[k].x == Regras.ESTRELA and posta.a > 0.0:
+			cor = posta
 		if f[k].x == Regras.BURACO:
 			_buraco(tela, c, r, escura, clara)
 		else:
@@ -102,13 +106,6 @@ static func _buraco(tela: CanvasItem, c: Vector2, r: float, escura: Color, clara
 	tela.draw_circle(c, r * 0.95, escura)
 	for k in 6:
 		tela.draw_arc(c, r * 0.86, TAU * k / 6.0, TAU * (k + 0.55) / 6.0, 4, clara, maxf(1.5, r * 0.12))
-
-
-## O "não": uma cruz por cima da figura recusada.
-static func recusa(tela: CanvasItem, c: Vector2, r: float, a: float) -> void:
-	for passada: Array in [[Color(0.06, 0.08, 0.09, a), 10.0, 0.86], [Color(0.98, 0.42, 0.30, a), 5.0, 0.76]]:
-		for lado: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
-			tela.draw_line(c - lado * r * passada[2], c + lado * r * passada[2], passada[0], passada[1])
 
 
 ## Meio disco: lado 0 é a metade esquerda, lado 1 a direita.

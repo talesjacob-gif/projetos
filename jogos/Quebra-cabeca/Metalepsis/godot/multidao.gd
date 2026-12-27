@@ -48,12 +48,10 @@ func preparar(fotos: Array[Texture2D], ao_lado: Sala, original: Memoria) -> void
 	copia.add_child(na_copia)
 	na_copia.sala = original.sala
 	na_vizinha.sala = ao_lado
-	na_vizinha.de_la = true
 	na_vizinha.position = VAO * Vector2(1, 0) - SALA * 0.5
 	for m: Memoria in [na_copia, na_vizinha]:
 		m.rastros = original.rastros  # a mesma lista, não uma cópia
 		m.forca = 1.0
-	na_vizinha.limpa = 1.0
 	salas.draw.connect(_desenhar_salas)
 	telas.draw.connect(_desenhar_telas)
 	brilhos.draw.connect(_piscar)
@@ -115,6 +113,7 @@ func _process(delta: float) -> void:
 	if telas.visible:
 		for m: Memoria in [na_copia, na_vizinha]:
 			m.entrando = memoria.entrando
+			m.completando = memoria.completando
 			m.queue_redraw()
 	if brilhos.visible:
 		brilhos.queue_redraw()

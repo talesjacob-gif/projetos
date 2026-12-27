@@ -14,7 +14,11 @@ func _init() -> void:
 	var mesas := 0
 	var todas: Array = []
 	var nada: Array[Vector2i] = []
-	var servem := {"1": 0, "2": 0, "3 antes": 0, "3 agora": 0, "4 daqui": 0, "4 de lá": 0, "pergunta": 0}
+	var servem := {"1": 0, "2": 0, "3 antes": 0, "3 agora": 0, "4 antes": 0, "4 agora": 0, "4 antes com buraco": 0, "4 agora com buraco": 0}
+	for p in Lingua.PALAVRAS:
+		servem["palavra " + p] = 0
+	var marcas := Regras.DA_PRIMEIRA_TENTATIVA
+	var com_buraco := [[marcas[3][0][0], Vector2i(Regras.BURACO, 0), marcas[3][0][2]], [marcas[3][1][0], Vector2i(Regras.BURACO, 0), marcas[3][1][2]]]
 	var um_lado := [0, 0]
 	for a in range(-1, Regras.PECAS):
 		for b in range(-1, Regras.PECAS):
@@ -31,31 +35,36 @@ func _init() -> void:
 					var f := Regras.figura(e, g)
 					todas.append(f)
 					for luz in 2:
-						var m := Regras.metades(luz, nada, f)
+						var m := Regras.metades(marcas, luz, nada, f)
 						um_lado[luz] += 1 if m[0] != m[1] else 0
-					servem["1"] += int(Regras.completa(0, nada, f))
-					servem["2"] += int(Regras.completa(1, nada, f))
-					servem["3 antes"] += int(Regras.metades(2, f, nada)[0])
-					servem["3 agora"] += int(Regras.metades(2, nada, f)[1])
-					servem["4 daqui"] += int(Regras.metades(3, f, nada)[0])
-					servem["4 de lá"] += int(Regras.metades(3, nada, f)[1])
-					servem["pergunta"] += int(f == Conversa.PERGUNTA)
+					servem["1"] += int(Regras.completa(marcas, 0, nada, f))
+					servem["2"] += int(Regras.completa(marcas, 1, nada, f))
+					servem["3 antes"] += int(Regras.metades(marcas, 2, f, nada)[0])
+					servem["3 agora"] += int(Regras.metades(marcas, 2, nada, f)[1])
+					servem["4 antes"] += int(f == marcas[3][0])
+					servem["4 agora"] += int(f == marcas[3][1])
+					servem["4 antes com buraco"] += int(f == com_buraco[0])
+					servem["4 agora com buraco"] += int(f == com_buraco[1])
+					if Lingua.qual(f) >= 0:
+						servem["palavra " + Lingua.PALAVRAS[Lingua.qual(f)]] += 1
 	print("%d mesas; servem %s; acendem só um lado das luzes 1 e 2: %s" % [mesas, servem, um_lado])
 	confere(mesas == 1513, "1513 mesas diferentes")
 	for q: String in servem:
-		if q == "4 de lá":
-			confere(servem[q] == 0, "a outra metade da quarta luz não existe para quem está sozinho")
+		if q in ["4 antes", "4 agora"]:
+			confere(servem[q] == 0, "%s: ninguém monta sem a peça que não existe aqui" % q)
 		else:
 			confere(servem[q] >= 1 and servem[q] <= 3, "%s: entre 1 e 3 mesas" % q)
-	for lista: Array in Conversa.ALHEIOS + [Conversa.INTRUSO, Conversa.PERGUNTA]:
+	for lista: Array in Conversa.ALHEIOS + [Conversa.INTRUSO]:
 		var f := Conversa.figura_de(lista)
-		for luz in 3:
-			confere(Regras.metades(luz, nada, f) == ([false, false] as Array[bool]), "rastro alheio não acende a luz %d daqui: %s" % [luz + 1, f])
-	confere(not Regras.completa(2, Regras.TERCEIRA_ANTES, Conversa.figura_de(Conversa.INTRUSO)), "o intruso atrapalha a terceira luz")
+		confere(Lingua.qual(f) >= 0, "rastro alheio já é uma palavra: %s" % [f])
+		for luz in [1, 2]:
+			confere(Regras.metades(marcas, luz, nada, f) == ([false, false] as Array[bool]), "e não acende a luz %d daqui" % [luz + 1])
+	confere(not Regras.completa(marcas, 2, Regras.TERCEIRA_ANTES, Conversa.figura_de(Conversa.INTRUSO)), "o intruso atrapalha a terceira luz")
+	conferir_a_lingua()
 	_sortear_muitas(todas)
 	# Nenhuma forma encosta na borda da que a envolve
 	var menor_folga := 1.0
-	for fora in Regras.CRUZ:
+	for fora in Regras.TIPOS:
 		for dentro in Regras.TIPOS:
 			if fora == dentro:
 				continue
@@ -73,80 +82,68 @@ func _init() -> void:
 	quit(1 if falhas else 0)
 
 
-## Sorteia muitos jogos do capítulo 2 e joga cada um até a saída, só pelas regras: nenhum sorteio pode ser impossível.
+## Toda palavra aparece em mais de uma frase, e a senha só existe em dois pedaços, cada um com uma pessoa.
+func conferir_a_lingua() -> void:
+	var l := Lingua.new()
+	var pedacos := {}
+	for d in Capitulo2.DIAS.size():
+		var dia: Array = Capitulo2.DIAS[d]
+		for h in dia[1].size():
+			var frase: Array = dia[1][h]
+			l.anotar(frase, Capitulo2.QUANDO[h], d + 2)
+			_ver_pedacos(frase, dia[0], pedacos)
+	for q in Capitulo2.RESPOSTAS.size():
+		for frase: Array in Capitulo2.RESPOSTAS[q]:
+			_ver_pedacos(frase, q, pedacos)
+	confere(l.ordem.size() == 9, "as nove palavras aparecem nos seis dias: %s" % [l.ordem])
+	for s in l.ordem:
+		confere(l.vistas[s].size() >= 2, "%s aparece em %d frases" % [Lingua.PALAVRAS[s], l.vistas[s].size()])
+	confere(pedacos.get("começo", {}).keys() == [0] and pedacos.get("fim", {}).keys() == [1], "uma pessoa sabe o começo da senha, outra sabe o fim: %s" % [pedacos])
+	confere(not pedacos.has("inteira"), "ninguém diz a senha inteira")
+	var ordenadas := Lingua.OPCOES.map(func(p: int) -> String: return Lingua.PALAVRAS[p])
+	print("opções na folha: %s" % [ordenadas])
+	confere(Lingua.OPCOES.size() == 9 and range(9).all(func(p: int) -> bool: return Lingua.OPCOES.has(p)), "todas as palavras podem ser escolhidas")
+	for s in 3:  # três palpites certos de uma vez
+		l.palpitar(s, s)
+	confere(l.certas.size() == 3 and l.palpites.is_empty() and l.ler([0, 3]) == "Alguém, ...", "a leitura mostra só o que ele entende: %s" % l.ler([0, 3]))
+
+
+func _ver_pedacos(frase: Array, quem: int, pedacos: Dictionary) -> void:
+	for k in frase.size():
+		if frase.slice(k, k + 3) == Lingua.SENHA:
+			pedacos["inteira"] = true
+	if frase == [5, 6, 7]:
+		pedacos.get_or_add("começo", {})[quem] = true
+	elif frase == [5, 7, 8]:
+		pedacos.get_or_add("fim", {})[quem] = true
+
+
+## Sorteia muitos dias: toda marca pode ser montada aqui, menos a peça que só os outros têm.
 func _sortear_muitas(todas: Array) -> void:
 	var existe := {}
 	for f: Array in todas:
 		existe[f] = true
-	var pior := 0
-	var tentativas := {}
 	var erros: Array[String] = []
-	for semente in 600:
+	var dias := 0
+	for semente in 300:
 		var c := Capitulo2.new()
 		c.acaso.seed = semente
 		c.comecar()
-		var n := 0
-		while n < 9:
-			n += 1
-			var figuras: Array = [c.saida, c.chamado] + c.marcas
-			for p: Array in c.propostas:
-				if not p[1]:
-					figuras.append(p[0])
+		for n in 8:
+			dias += 1
+			var figuras: Array = c.marcas[0] + c.marcas[1] + c.marcas[2] + c.marcas[3]
 			for k in figuras.size():
-				if not existe.has(figuras[k]) or figuras.find(figuras[k]) != k:
-					erros.append("semente %d: figura impossível ou repetida" % semente)
-			if c.licao() == 3 and c.propostas.filter(func(p: Array) -> bool: return p[1]).size() != 1:
-				erros.append("semente %d: propostas" % semente)
-			if c.tem_cruz != c.palavras.nao:
-				erros.append("semente %d: cruz" % semente)
-			var puxadas := _jogar(c, semente)
-			pior = maxi(pior, puxadas)
-			c.falas.clear()
-			var motivo := c.terminou(0)
-			if motivo == "saida":
-				break
-			if motivo != "pedaco":
-				erros.append("semente %d: parou na lição %d" % [semente, c.licao()])
-				break
-			if c.sabe[2] and not c.palavras.nao:
-				erros.append("semente %d: passou sem ver um não" % semente)
+				var f: Array = figuras[k].duplicate()
+				if k >= 4:
+					if f[1].x != Regras.ESTRELA:
+						erros.append("semente %d: a quarta luz não pede ajuda" % semente)
+					f[1] = Vector2i(Regras.BURACO, 0)
+				if not existe.has(f) or figuras.find(figuras[k]) != k or Lingua.qual(f) >= 0:
+					erros.append("semente %d: figura impossível, repetida ou igual a uma palavra" % semente)
 			var copia := Capitulo2.new()
 			copia.restaurar(str_to_var(var_to_str(c.guardar())))
 			c = copia
-			c.nova_tentativa(motivo)
-		tentativas[n] = tentativas.get(n, 0) + 1
-	print("capítulo 2: 600 sorteios; tentativas até a saída %s; no máximo %d puxadas numa tentativa" % [tentativas, pior])
-	confere(erros.is_empty(), "todo sorteio tem solução e nenhuma figura se repete %s" % [erros.slice(0, 4)])
-	confere(pior <= Capitulo2.PAPEL, "quem entende termina com o papel que tem")
-	# Quem puxa sempre a mesma mesa não descobre nada
-	var parado := Capitulo2.new()
-	parado.acaso.seed = 3
-	parado.comecar()
-	for k in 12:
-		parado.reagir(parado.marcas[0])
-	confere(parado.licao() == 0 and not parado.palavras.sim, "repetir uma mesa não ensina nenhuma palavra")
-
-
-## Joga uma tentativa como quem já entendeu. Na procura, testa as peças em ordem.
-func _jogar(c: Capitulo2, semente: int) -> int:
-	var puxadas := 0
-	var peca := semente % Regras.PECAS
-	while c.passo != Capitulo2.Passo.FEITO and puxadas < 20:
-		puxadas += 1
-		var cruz: Array[Vector2i] = [Vector2i(Regras.CRUZ, 0)]
-		match c.passo:
-			Capitulo2.Passo.CHAMA:
-				c.reagir(c.chamado)
-			Capitulo2.Passo.PROCURA:
-				while c.testadas.has(peca) or peca == c.saida[0].x:
-					peca = (peca + 1) % Regras.PECAS
-				c.reagir([Vector2i(peca, 0)] as Array[Vector2i])
-			Capitulo2.Passo.RESPONDE:
-				c.reagir(c.respondida)
-			Capitulo2.Passo.PERGUNTA:
-				c.reagir(Capitulo2.com_buraco(c.saida))
-			Capitulo2.Passo.CONFERE:
-				c.reagir(c.saida if c.propostas[c.atual][1] else cruz)
-			Capitulo2.Passo.JUNTOS:
-				c.reagir(c.saida)
-	return puxadas
+			c.nova_tentativa()
+	print("%d dias sorteados" % dias)
+	confere(erros.is_empty(), "todo dia tem solução e nenhuma figura se repete %s" % [erros.slice(0, 4)])
+	confere(pow(todas.size(), 3) > 1e9, "chutar a senha: 1 em %d" % int(pow(todas.size(), 3)))

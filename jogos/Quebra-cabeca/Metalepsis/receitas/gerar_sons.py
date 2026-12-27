@@ -97,7 +97,9 @@ def bate(f, d, cai):
 def gravar(nome, s, pico, q=0.45):
     s = s - s.mean()
     s = s / np.max(np.abs(s)) * pico
-    sf.write(SAIDA / f"{nome}.ogg", s.astype(np.float32), TAXA, format="OGG", subtype="VORBIS", compression_level=1 - q)
+    with sf.SoundFile(SAIDA / f"{nome}.ogg", "w", TAXA, 1, format="OGG", subtype="VORBIS", compression_level=1 - q) as arquivo:
+        for i in range(0, s.size, TAXA):  # aos poucos: um som longo de uma vez só derruba a biblioteca
+            arquivo.write(s[i:i + TAXA].astype(np.float32))
     print(f"{nome:12s} {s.size / TAXA:6.2f} s  pico {pico:.2f}")
 
 
@@ -217,6 +219,27 @@ def musica():
     gravar("zoom", sala(fim, 2.4, 0.34)[: int(36 * TAXA)], 0.62)
 
 
+def terra():
+    """O lado de fora: o mesmo motivo, agora em fá maior e com todos os instrumentos juntos."""
+    d = 50.0
+    base = np.zeros(int(d * TAXA))
+    acordes = [("F3", ["F4", "A4", "C5"]), ("C3", ["E4", "G4", "C5"]), ("D3", ["F4", "A4", "D5"]), ("Bb2", ["F4", "Bb4", "D5"]),
+               ("F3", ["A4", "C5", "F5"]), ("C3", ["G4", "C5", "E4"]), ("Bb2", ["D5", "Bb4", "F5"]), ("F3", ["C5", "A4", "F4"])]
+    passo = 5.4
+    for i, (baixo, notas_do_acorde) in enumerate(acordes):
+        t0 = i * passo
+        cresce = min(1.0, 0.35 + i * 0.14)
+        por(base, piano(NOTA[baixo], 6.0, 0.6), t0, 0.8)
+        por(base, coro([NOTA[baixo], NOTA[baixo] * 2] + [NOTA[n] / 2 for n in notas_do_acorde], passo + 3.0, 1.0), t0, 0.9 * cresce)
+        for k, n in enumerate(notas_do_acorde + notas_do_acorde[1::-1]):
+            por(base, piano(NOTA[n], 4.5, 0.6), t0 + k * passo / 5, 0.55)
+        if i >= 1:
+            por(base, arco(NOTA[notas_do_acorde[-1]] / 2, passo, 1.0, 0.9), t0, 0.55 * cresce)
+    instante = np.arange(base.size) / TAXA
+    base *= np.clip((d - 0.5 - instante) / 6.0, 0, 1)
+    gravar("terra", sala(base, 2.6, 0.36)[: int(d * TAXA)], 0.55)
+
+
 if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     efeitos()
@@ -224,3 +247,4 @@ if __name__ == "__main__":
     varrer()
     notas()
     musica()
+    terra()

@@ -10,7 +10,7 @@ const GOTA := 1
 const MEIA := 2
 const QUADRADO := 3
 const CIRCULO := 4
-const CRUZ := 5  # não existe nesta sala
+const ESTRELA := 5  # não existe nesta sala: só outra pessoa pode colocá-la
 const PECAS := 5  # as que existem aqui
 const TIPOS := 6
 const BURACO := 6  # encaixe vazio entre duas peças: na figura, um lugar por preencher
@@ -20,8 +20,10 @@ const PRIMEIRA: Array[Vector2i] = [Vector2i(QUADRADO, 0), Vector2i(TRIANGULO, 1)
 const SEGUNDA: Array[Vector2i] = [Vector2i(GOTA, 1), Vector2i(QUADRADO, 0), Vector2i(TRIANGULO, 2)]
 const TERCEIRA_ANTES: Array[Vector2i] = [Vector2i(CIRCULO, 0), Vector2i(GOTA, 2), Vector2i(QUADRADO, 0)]
 const TERCEIRA_AGORA: Array[Vector2i] = [Vector2i(QUADRADO, 0), Vector2i(GOTA, 3), Vector2i(CIRCULO, 0)]
-const QUARTA_DAQUI: Array[Vector2i] = [Vector2i(CIRCULO, 0), Vector2i(QUADRADO, 0), Vector2i(MEIA, 1)]
-const QUARTA_DE_LA: Array[Vector2i] = [Vector2i(GOTA, 0), Vector2i(CRUZ, 0)]
+const QUARTA_ANTES: Array[Vector2i] = [Vector2i(CIRCULO, 0), Vector2i(ESTRELA, 0), Vector2i(GOTA, 0)]
+const QUARTA_AGORA: Array[Vector2i] = [Vector2i(QUADRADO, 0), Vector2i(ESTRELA, 0), Vector2i(TRIANGULO, 2)]
+## As marcas de cada luz na primeira tentativa. As duas últimas luzes pedem duas figuras em sequência.
+const DA_PRIMEIRA_TENTATIVA: Array = [[PRIMEIRA], [SEGUNDA], [TERCEIRA_ANTES, TERCEIRA_AGORA], [QUARTA_ANTES, QUARTA_AGORA]]
 
 
 static func gira(id: int) -> bool:
@@ -50,35 +52,36 @@ static func giram_juntas(id: int, encaixes: Array[int]) -> Array[int]:
 
 
 ## Quais metades da luz acendem quando `agora` é escrita logo depois de `antes`.
-static func metades(luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> Array[bool]:
-	match luz:
-		0:
-			return fora_e_dentro(agora, PRIMEIRA)
-		1:
-			return fora_e_dentro(agora, SEGUNDA)
-		2:
-			return [antes == TERCEIRA_ANTES, agora == TERCEIRA_AGORA]
-		_:
-			return [antes == QUARTA_DAQUI, agora == QUARTA_DE_LA]
+static func metades(marcas: Array, luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> Array[bool]:
+	var m: Array = marcas[luz]
+	if luz < 2:
+		return fora_e_dentro(agora, m[0])
+	if luz == 2:
+		return [antes == m[0], agora == m[1]]
+	return [antes == m[0] or agora == m[0], agora == m[1]]  # aqui a primeira já responde sozinha
 
 
-static func fora_e_dentro(f: Array[Vector2i], certa: Array[Vector2i]) -> Array[bool]:
+static func fora_e_dentro(f: Array[Vector2i], certa: Array) -> Array[bool]:
 	if f.is_empty():
 		return [false, false]
 	return [f[0] == certa[0], f.slice(1) == certa.slice(1)]
 
 
-static func completa(luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> bool:
-	var m := metades(luz, antes, agora)
+static func completa(marcas: Array, luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> bool:
+	var m := metades(marcas, luz, antes, agora)
 	return m[0] and m[1]
 
 
+static func tem_buraco(f: Array[Vector2i]) -> bool:
+	return f.any(func(p: Vector2i) -> bool: return p.x == BURACO)
+
+
 ## Como montar uma figura: {encaixes, giros}. A de fora vai no encaixe mais perto da alavanca.
-static func mesa_de(f: Array[Vector2i]) -> Dictionary:
+static func mesa_de(f: Array) -> Dictionary:
 	var encaixes: Array[int] = [VAZIO, VAZIO, VAZIO]
 	var giros: Array[int] = [0, 0, 0, 0, 0, 0]
 	for k in f.size():
-		if f[k].x == BURACO:
+		if f[k].x in [BURACO, ESTRELA]:
 			continue
 		encaixes[2 - k] = f[k].x
 		giros[f[k].x] = f[k].y
