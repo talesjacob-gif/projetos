@@ -23,6 +23,8 @@ python3 -m http.server 8731 --bind 127.0.0.1
 
 ## Registro do estudo
 
+A [ficha do Pinguim E](../../../biblioteca/referencias/06-projetos/pinguim-e.md) guarda os resultados por pata e os tempos do olhar. Para repetir as medições, execute `node medir.mjs` nesta pasta com Node.js 22 ou mais recente.
+
 | Questão | O que está implementado | O que falta validar |
 | --- | --- | --- |
 | A pata desliza? | Os apoios ficam no chão enquanto a câmera acompanha o corpo. A parada termina o passo em curso. O teste numérico mede o deslocamento longitudinal do ponto de apoio. | Comparar a duração do apoio, o balanço lateral e a distância entre passos com um filhote real. |

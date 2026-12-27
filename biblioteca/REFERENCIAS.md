@@ -1,6 +1,19 @@
-# Referências de movimento
+# Biblioteca de referências do Estúdio
 
-Este índice liga uma fonte ao que o Estúdio quer observar e testar. Comece por uma pergunta que dê para responder olhando o movimento quadro a quadro. Registre o resultado junto com a versão do personagem.
+**[Comece pelo Pinguim E](referencias/06-projetos/pinguim-e.md)** · Compare os apoios das duas patas, veja como o olhar acompanha o dedo e consulte o roteiro de teste no iPhone.
+
+## Seis áreas
+
+| Área | Pergunta de partida |
+| --- | --- |
+| [01 · Anatomia e comportamento animal](referencias/01-animais/README.md) | Como reconhecer a troca de apoio de um filhote? |
+| [02 · Movimentação humana](referencias/02-pessoas/README.md) | Como uma pessoa freia antes de mudar de direção? |
+| [03 · Física e movimentação de objetos](referencias/03-objetos/README.md) | Como medir o peso aparente, o impacto e o rebote de uma bola? |
+| [04 · Modelagem, materiais e iluminação](referencias/04-modelagem/README.md) | A dobra do ombro vem da malha, do material ou da luz? |
+| [05 · Expressões e personalidade](referencias/05-expressoes/README.md) | O olhar chega antes da cabeça? O gesto parece curioso ou assustado? |
+| [06 · Projetos próprios, erros e aprendizados](referencias/06-projetos/README.md) | Qual foi o problema, o que mudamos e como repetir a comparação? |
+
+Guarde cada fonte na área em que ela ajuda a responder uma pergunta. Registre os resultados de cada projeto em uma única ficha na área 06. Ligue as áreas à ficha com links para que uma correção valha para todos os leitores.
 
 ## Onde procurar
 
@@ -10,11 +23,15 @@ Este índice liga uma fonte ao que o Estúdio quer observar e testar. Comece por
 | [Awesome Animation Datasets](https://github.com/Shimingyi/awesome-animation-datasets) · Mingyi Shi | Comparar formatos de captura e exemplos de movimento humano, animal e de objetos. | O projeto informa MIT para o código e CC BY 4.0 para a lista e as páginas. Consulte os termos dos dados na origem, inclusive restrições a pesquisa. |
 | [Animal Kingdom](https://github.com/sutdcv/Animal-Kingdom) · Ng e colaboradores | Investigar comportamentos em vídeo e anotações de pose de diferentes espécies. | O README aponta para um formulário de acesso ao conjunto. Um fork do repositório não inclui essa autorização. |
 
-Um fork vale a pena se precisarmos manter filtros, correções ou ferramentas próprias sobre um catálogo. Para consultar os originais, guarde os links acima e evite manter duas listas desatualizadas. Antes de copiar conteúdo, verifique a licença do item específico, a atribuição e a permissão de redistribuição. Em caso de acesso restrito, mantenha o arquivo na fonte autorizada. Não publique links privados, dados pessoais ou credenciais.
+### Como manter o catálogo
+
+A [revisão consultada do Awesome Behavior Datasets](https://github.com/JackieZhai/awesome-behavior-datasets/blob/db359f7227caf29e7f393ab3f9af6515aa049924/README.md) tem 199 entradas. A busca por `penguin` levou ao [AnimalTrack](referencias/01-animais/README.md#animaltrack). Mantenha a curadoria do Estúdio aqui. Quando houver uma nova sincronização entre o fork e o catálogo original, confira as mudanças, revise os termos na página dos autores e registre o novo commit junto a cada nova consulta. Preserve os links das medições anteriores.
+
+A licença de um índice cobre o próprio índice. Confira separadamente os direitos de consulta, adaptação, uso comercial e redistribuição de cada material. Guarde apenas links públicos ou identificadores internos quando o acesso for restrito. Evite publicar dados pessoais, credenciais ou links privados.
 
 ## Ficha para repetir um estudo
 
-Copie esta tabela para a pasta do estudo. Separe o que foi observado no vídeo do que foi escolhido para dar personalidade ao personagem.
+Copie a tabela para um arquivo em [06 · Projetos](referencias/06-projetos/README.md). Para cada revisão, acrescente o resultado ao histórico com a versão usada. Separe o que a câmera registrou, o que a simulação calculou e as decisões artísticas.
 
 | Campo | O que registrar |
 | --- | --- |
@@ -24,7 +41,4 @@ Copie esta tabela para a pasta do estudo. Separe o que foi observado no vídeo d
 | Observação | Marque os quadros dos eventos e meça pelo menos três repetições. Use os tempos originais quando a taxa de quadros variar. |
 | Comparação | Commit, controle e câmera usados, resultado antes e depois, justificativa para manter ou reverter a mudança. |
 | Aparelho | Modelo, versão do sistema, navegador, FPS, falhas visíveis e pendências. |
-
-## Primeiro estudo
-
-[Pinguim E · apoio das patas, ombros e olhar](../ferramentas/estudio-personagens/pinguim-e/README.md#registro-do-estudo). Ainda buscamos filmagens de um filhote de pinguim-imperador andando. Nenhuma das fontes acima foi confirmada como referência para essa marcha específica.
+| Decisão | O que manter, corrigir ou testar em seguida, com um critério para decidir. |
