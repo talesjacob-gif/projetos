@@ -1,5 +1,5 @@
 # projetos
-Pedidos, autorizações e produção dos jogos do Estúdio Tales.
+Pedidos, autorizações e produção dos jogos e aplicativos do Estúdio Tales.
 
 [Central de produção](central/README.md) · [Estúdio Play](https://github.com/talesjacob-gif/estudio-play/actions/workflows/previas.yml) · [Vitrine pública](https://talesjacob-gif.github.io/projetos/)
 
@@ -10,6 +10,8 @@ O Muse cuida da direção criativa, o Codex desenvolve e o Claude revisa e mant�
 ![A esteira do Estúdio, da ficha aprovada ao jogo na vitrine](.github/esteira/esteira.png)
 
 Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes (que representam a categoria do respectivo jogo) contida dentro da pasta jogos deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
+
+**Aplicativos** é a categoria dos projetos que não são jogos: testes de aplicativo, automações e ferramentas. Cada aplicativo fica em pasta própria em `aplicativos/<Nome-do-aplicativo>`, fora da pasta `jogos/`. Por isso ele não entra na vitrine, que continua só de jogos: não criar `vitrine.json` nem `capa.svg` para aplicativo. O pedido usa a mesma ficha dos jogos, com a categoria Aplicativos e a seção Reprova se; onde um campo não se aplica, escrever "Não tem". Aplicativo não é obrigatoriamente feito no Godot: a tecnologia e a forma de testar são definidas na ficha.
 
 A pasta [planos-para-o-futuro-so-consulta](planos-para-o-futuro-so-consulta) guarda planos para o futuro e serve só para consulta do Tales. Nada nela é pedido nem regra: não ler nem aplicar ao produzir um jogo, a não ser que o Tales peça.
 
@@ -31,8 +33,8 @@ Se a mudança afetar mais de um item, consulte os envolvidos. Se houver dúvida 
 O desenho da esteira é uma representação visual das regras, não uma fonte de regras. Se a mudança alterar o fluxo que ele representa, informe ao Tales que o desenho precisará ser atualizado. Esta orientação sobre mudanças de regras não dispensa a leitura dos guias exigidos para produzir um jogo.
 
 Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [modelo da ficha](.github/modelo-da-ficha/README.md), contendo:
-- Título: o nome do jogo, que também é o nome da pasta dele.
-- Categoria do jogo, e se ele tem história com escolhas.
+- Título: o nome do jogo ou do aplicativo, que também é o nome da pasta dele.
+- Categoria do projeto, e se ele tem história com escolhas. Aplicativo usa a categoria Aplicativos.
 - Tamanho: Curto, até uns 15 minutos e com uma ideia só, ou Grande, mais longo ou com vários sistemas.
 - Pilares: o que o jogo é e o que não é. O Tales aprova antes de o pedido ser aberto.
 - Objetivo do pedido.
@@ -45,7 +47,7 @@ Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [
 - Referências e orientações necessárias.
 - Revisão do Tales: a lista que ele marca depois de ler. Marcar não chama ninguém.
 
-**Todo jogo novo é feito no Godot, com o Blender de apoio só quando o [guia dele](biblioteca/BLENDER.md) permitir. Quem produz é a IA que o Tales escolher: Codex, Claude, Muse ou outra.** Ela segue a própria issue, que traz as instruções na parte "Referências e orientações necessárias", e só termina quando o link para jogar estiver nos comentários.
+**Todo jogo novo é feito no Godot (aplicativo segue a tecnologia definida na ficha dele), com o Blender de apoio só quando o [guia dele](biblioteca/BLENDER.md) permitir. Quem produz é a IA que o Tales escolher: Codex, Claude, Muse ou outra.** Ela segue a própria issue, que traz as instruções na parte "Referências e orientações necessárias", e só termina quando o link para jogar estiver nos comentários.
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 

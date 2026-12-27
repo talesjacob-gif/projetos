@@ -39,3 +39,7 @@ Para distinguir vergonha e sono, observe se a criança percebe a espiada. Para d
 | Versão e tamanho de tela | Gesto exibido | Leitura espontânea | Pista citada | Próxima mudança a testar |
 | --- | --- | --- | --- | --- |
 | A preencher | | | | |
+
+## Para onde o personagem olha depois do toque?
+
+No [estudo de Metalepsis](../06-projetos/metalepsis.md#personagem-e-som), o personagem se desloca entre a alavanca e a impressora. Compare o instante da ação com o momento em que o resultado aparece. Antes de explicar a cena, observe se quem joga acompanha o movimento e encontra o registro da tentativa.

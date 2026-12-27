@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | [Pinguim E](pinguim-e.md) | Medir os ciclos das patas e o tempo de resposta do olhar. Conferir o [primeiro ensaio no iPhone](pinguim-e.md#resultado-enviado-pelo-estúdio) e [comparar os ritmos A e B](pinguim-e.md#comparação-de-dois-ritmos). | O ritmo rápido combina com um filhote seguindo um adulto? Quanto tempo os dedos ficam na neve? |
 | [Pinguim E · silhueta e emoções](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md) | Comparar as proporções de frente e alternar duas atuações no mesmo instante. Rever os gestos [sem exibir os nomes](../05-expressoes/README.md#teste-de-leitura). | Quais reações as crianças reconhecem? O corpo arredondado deixa os passos visíveis no celular? |
+| [Metalepsis](metalepsis.md) | [Testar a quarta luz](metalepsis.md#como-repetir-o-teste-da-quarta-luz) e observar como o jogador explica o resultado. | Manter o histórico das tentativas ajuda a prever o que vai acontecer? |
 
 ## Como guardar o próximo aprendizado
 

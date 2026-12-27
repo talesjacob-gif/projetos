@@ -11,6 +11,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | Estratégia e Tabuleiro | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Esporte e Corrida | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Casual e Simulação | [Criação e diversão](guias/01-criacao-e-diversao.md), [Narrativa e arte](guias/02-narrativa-e-arte.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
+| Aplicativos | [Manual](MANUAL.md), [Qualidade](QUALIDADE.md), [Identidade visual](IDENTIDADE.md); guias de controles, áudio ou programação só quando o aplicativo tiver interface, som ou desempenho em jogo. Godot só se a ficha disser |
 | Testes | [Criação e diversão](guias/01-criacao-e-diversao.md), [Narrativa e arte](guias/02-narrativa-e-arte.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | História com escolhas | [Narrativa e arte](guias/02-narrativa-e-arte.md), [Guia do ink](guias/fontes/ink/WritingWithInk.md) |
 | Feito no Godot (todo jogo novo) | [Guia do Godot](GODOT.md), [Cenas](guias/fontes/godot/scene_organization.rst), [Entradas](guias/fontes/godot/input_examples.rst), [Áudio](guias/fontes/godot/audio_buses.rst), [Desempenho](guias/fontes/godot/general_optimization.rst); no [índice de exemplos](exemplos/README.md), só o que o jogo precisar |
@@ -19,11 +20,13 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | Com objeto, cenário ou personagem em 3D | [Guia do Blender](BLENDER.md), antes de criar qualquer modelo; no protótipo de jogo grande, não |
 | Publicar em loja | [Publicação](guias/06-publicacao-e-comercializacao.md) |
 
-A categoria e a história com escolhas são respondidas na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Os jogos antigos, feitos em HTML, continuam em HTML quando receberem ajuste. Publicação em loja só vale quando o pedido falar dela.
+A categoria e a história com escolhas são respondidas na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Na categoria Aplicativos, os guias de jogo só valem no que a ficha pedir. Os jogos antigos, feitos em HTML, continuam em HTML quando receberem ajuste. Publicação em loja só vale quando o pedido falar dela.
 
 ### Como testar a ação principal
 
 No [guia de controles](guias/03-jogabilidade-e-controles.md#repetir-um-gesto), há um roteiro para comparar o mesmo gesto em ritmos diferentes. O [guia de criação](guias/01-criacao-e-diversao.md#estudar-uma-referência-jogável) mostra como transformar uma referência em um teste do nosso jogo. Registre os resultados nos [critérios de qualidade](QUALIDADE.md). Use o mesmo roteiro ao ajustar um jogo já entregue.
+
+O [estudo de Metalepsis](referencias/06-projetos/metalepsis.md) mostra como testar se alguém consegue avançar seguindo só os destaques da tela e como verificar o que entendeu sem dar pistas.
 
 ## Biblioteca aplicada
 
