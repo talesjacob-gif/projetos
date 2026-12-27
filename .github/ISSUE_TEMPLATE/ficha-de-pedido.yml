@@ -143,7 +143,7 @@ body:
         **Para a IA que for produzir, seja o Codex, o Claude, o Muse ou outra:**
 
         1. Comece por esta issue. O pedido inteiro está aqui: a ficha e todos os comentários. Não dependa de conversa de fora nem peça ao Tales para repetir.
-        2. Leia as regras em [AGENTS.md](https://github.com/talesjacob-gif/projetos/blob/main/AGENTS.md) e, no [índice da biblioteca](https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/README.md), os guias indicados para este jogo.
+        2. Leia as regras em [AGENTS.md](https://github.com/talesjacob-gif/projetos/blob/main/AGENTS.md) e, no [índice da biblioteca](https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/README.md), os guias indicados para este jogo. Na entrega, mostre o que leu no bloco Biblioteca aplicada, como o índice explica.
         3. Se o Tales escolheu uma imagem, o comentário da escolha diz em que pasta e ramo ela está. Use essa arte.
         4. Jogo Curto: entregue o jogo completo. Jogo Grande: entregue primeiro só o protótipo e pare.
         5. Entregue num pull request, com o projeto Godot na pasta do jogo. A primeira linha da descrição é Closes # com o número desta issue. Se foi a automação do GitHub que chamou você, só salve o trabalho: ela abre o pull request.
