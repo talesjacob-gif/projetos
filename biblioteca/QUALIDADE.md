@@ -4,6 +4,8 @@ Este guia complementa o [MANUAL](MANUAL.md), o [APPLE-DEVELOPER](APPLE-DEVELOPER
 
 Preencher cada item como: **passou**, **falhou**, **pendente** ou **não se aplica** (com motivo). Sem prova, o item fica pendente.
 
+Falha crítica (perda de dados, cobrança errada, exposição indevida) ou alta (impede o uso ou viola um pilar) bloqueia a entrega. Falha média só avança com impacto, responsável e data de reavaliação registrados.
+
 | Item | Passa quando | Prova mínima |
 |---|---|---|
 | Primeira partida | Quem nunca viu o jogo entende o objetivo e começa sem explicação externa. | Relato curto de quem jogou e ponto onde entendeu o objetivo. |
@@ -20,7 +22,7 @@ Preencher cada item como: **passou**, **falhou**, **pendente** ou **não se apli
 | Movimento e colisão | Personagens/objetos não deslizam sem intenção, não atravessam barreiras nem ficam presos. | Vídeo de situações críticas. |
 | Fluidez percebida | Não há engasgo perceptível no percurso principal; meta inicial de 30 fps pode ser ajustada por jogo. | Medição com aparelho identificado + observação do percurso. |
 | Interrupção e retorno | Sair/voltar pausa corretamente e não duplica áudio ou lógica. | Teste no aparelho com alternância de app. |
-| Progresso e integridade | Fechar/reabrir não perde nem duplica progresso/itens/estado. | Antes e depois do teste com registro da versão. |
+| Progresso e integridade | Fechar/reabrir não perde nem duplica progresso/itens/estado, inclusive interrompendo durante o salvamento. | Antes e depois do teste com registro da versão. |
 | Instalação web app | Abre em tela cheia, com ícone, retoma offline e não interfere no cache ou nos dados de outro jogo. | No iPhone, abrir com cache novo, jogar e fechar. Reabrir sem rede antes de qualquer outra visita online. Conferir a fase salva e uma segunda instalação. |
 | Ajustes sem regressão | Após correção, o percurso principal e defeitos antigos são conferidos de novo. | Reexecução registrada (o que foi retestado e resultado). |
 
