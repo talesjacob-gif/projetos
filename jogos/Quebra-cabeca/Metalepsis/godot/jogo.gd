@@ -1,13 +1,13 @@
 extends Node2D
-## Metalepsis B: do despertar à primeira resposta. Aqui ficam os toques, a ordem dos acontecimentos e o
-## progresso. As regras das luzes estão em regras.gd e o desenho em sala.gd.
+## Metalepsis B: capítulos 1 e 2. Aqui ficam os toques, a ordem dos acontecimentos e o
+## progresso. As regras das luzes estão em regras.gd e capitulo2.gd, e o desenho em sala.gd.
 
 enum Fase { DORMINDO, DESPERTAR, SALA, QUARTA, ECO, AFASTAR, FIM }
 
 const TELA := Vector2(540, 960)
 const MISSAO := "Acenda as quatro luzes."
 const ARQUIVO := "user://metalepsis_b.cfg"
-const VERSAO := 4
+const VERSAO := 5
 
 const TOQUE_MAXIMO := 14.0  # até aqui, em unidades da tela, é toque; acima disso, arraste
 const IMA := 30.0  # distância, em pixels da sala, para a peça pular para o encaixe
@@ -20,7 +20,7 @@ const SEGURAR_TETO := 2.5
 
 const PISTAS: Array = [
 	["O que eu monto aparece lá em cima.", "Uma peça dentro da outra. E uma marca igual.", "A peça mais perto da alavanca fica por fora."],
-	["Arrumei um lado e o outro mudou.", "Na mesa ela aponta para um lado. Na tela, para outro.", "Se a de fora vira, as de dentro viram junto."],
+	["Arrumei um lado e o outro mudou.", "Girei a de fora e as de dentro giraram junto.", "Primeiro acerto a de fora. Depois, as de dentro."],
 	["São duas marcas, na mesma linha.", "Um lado só acende depois.", "Uma. E logo em seguida, a outra."]]
 ## Depois que alguém se mete no meio, a dúvida da terceira luz é outra.
 const PISTAS_INTRUSO: Array[String] = ["No meu papel, uma veio logo depois da outra.", "Na tela tem uma no meio das duas.", "Aquela eu não fiz. E se eu tentar de novo?"]
@@ -29,9 +29,12 @@ const PISTAS_QUARTA: Dictionary = {
 	Conversa.Etapa.ECO: ["Falta um pedaço dessa marca.", "Eu faço uma, aparecem duas.", "Tem alguém repetindo o que eu faço."],
 	Conversa.Etapa.PERGUNTA: ["Agora ele insiste sempre na mesma.", "Ele me imitou. E eu?", "Vou fazer uma igual à dele."],
 	Conversa.Etapa.CONTATO: ["Um lado acende quando ele escreve.", "O outro lado é a marca que eu enxergo.", "Se eu escrever a minha, ele escreve a dele."]}
+const LEU_O_PAPEL := "É a minha letra. Mas eu não fiz isso."
 const CONQUISTAS: Array[String] = ["Uma.", "Duas. Para quem?", "Três. Falta uma.", ""]
 
 var fase := Fase.DORMINDO
+var capitulo := 1
+var de_novo := Capitulo2.new()
 var arquivo := ARQUIVO
 var raiz := Node2D.new()
 var mundo := Node2D.new()
@@ -75,8 +78,8 @@ var pisca_em := 14.0
 var segura_luz: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var falhou_quarta := 0.0
 var estranhou: Dictionary[String, bool] = {}  # pensamentos que só aparecem uma vez
-var mexeu_lampiao := false
 var mexeu_peca := false
+var luminaria := true
 var placa_forca := 0.0
 var placa_letras := 0
 var letreiro_forca := 0.0
@@ -136,10 +139,10 @@ func _process(delta: float) -> void:
 		sala.lampiao_forca = 0.13 + 0.10 * sin(relogio * 1.6)
 	for i in 4:
 		var alvo_vista := 0.0
-		if sala.lampiao_forca > 0.5:
-			alvo_vista = 1.0 - clampf((absf(sala.lampiao.x - Sala.LUZES[i].x) - 18.0) / 22.0, 0.0, 1.0) if sala.lampiao.y < 240.0 else 0.0
+		if fase in [Fase.SALA, Fase.QUARTA] and placa_forca < 0.6 and i <= _quantas_acesas():  # uma marca de cada vez
+			alvo_vista = 1.0
 		if alvo_vista > sala.vista[i]:
-			sala.vista[i] = move_toward(sala.vista[i], alvo_vista, delta * 1.8)
+			sala.vista[i] = move_toward(sala.vista[i], alvo_vista, delta * 0.9)
 		sala.aviso_marca[i] = move_toward(sala.aviso_marca[i], 0.0, delta * 0.35)
 		segura_luz[i] = maxf(0.0, segura_luz[i] - delta)
 		if segura_luz[i] <= 0.0:
@@ -155,7 +158,8 @@ func _process(delta: float) -> void:
 	_vigiar_silencio()
 	_segurar_teto(delta)
 	sala.atualizar(delta)
-	memoria.forca = clampf((sala.ambiente - 0.3) * 3.2, 0.0, 1.0) * (1.0 - placa_forca)
+	var tela_ligada := fase in [Fase.SALA, Fase.QUARTA, Fase.AFASTAR] or (capitulo == 2 and fase == Fase.ECO)
+	memoria.forca = move_toward(memoria.forca, (1.0 - placa_forca) if tela_ligada else 0.0, delta * 1.4)
 	memoria.atualizar(delta)
 	if vizinha:
 		vizinha.atualizar(delta)
@@ -169,8 +173,8 @@ func _process(delta: float) -> void:
 func _convidar(delta: float) -> void:
 	var onde := Vector2.ZERO
 	if fase == Fase.SALA and not executando and dedo < 0 and parado > 7.0:
-		if not mexeu_lampiao:
-			onde = sala.lampiao + Vector2(0, -4)
+		if capitulo == 2 and tentativas == 0 and not estranhou.has(LEU_O_PAPEL):
+			onde = Sala.MAQUINA + Vector2(0, 12)
 		elif not mexeu_peca:
 			onde = sala.pecas[Regras.TRIANGULO]
 		elif tentativas == 0:
@@ -215,10 +219,14 @@ func _input(evento: InputEvent) -> void:
 ## Zonas de toque, em pixels da sala (cada pixel vale 2 unidades). As peças ficaram do tamanho da mão, mas
 ## a área que aceita o dedo continua grande: a menor tem 42 x 42.
 func _zona_em(s: Vector2) -> Array:
-	var zonas: Array = [["lampiao", -1, sala.lampiao + Vector2(0, -3), Vector2(22, 22)], ["alavanca", -1, Sala.ALAVANCA + Vector2(4, 2), Vector2(24, 32)],
+	var zonas: Array = [["lampiao", -1, Sala.LUMINARIA + Vector2(0, -4), Vector2(22, 22)], ["alavanca", -1, Sala.ALAVANCA + Vector2(4, 2), Vector2(24, 32)],
 		["papel", -1, Sala.MAQUINA + Vector2(-3, 6), Vector2(24, 26)], ["teto", -1, Sala.TETO, Vector2(34, 21)]]
 	for i in Regras.PECAS:
 		zonas.append(["peca", i, sala.pecas[i], Vector2(21, 21)])
+	if sala.na_mao >= 0:  # com uma peça na mão, tocar num encaixe vazio a coloca ali
+		for k in 3:
+			if sala.encaixes[k] == Regras.VAZIO:
+				zonas.append(["encaixe", k, Sala.ENCAIXES[k], Vector2(21, 21)])
 	for i in 4:
 		zonas.append(["luz", i, Sala.LUZES[i] + Vector2(0, 14), Vector2(27, 36)])
 	var melhor: Array = ["chao", -1]
@@ -255,7 +263,7 @@ func _apertar(p: Vector2) -> void:
 		alvo = "folha"
 		return
 	var z := _zona_em(p * 0.5)
-	if fase == Fase.DESPERTAR and z[0] != "lampiao":
+	if fase == Fase.DESPERTAR:
 		return
 	alvo = z[0]
 	alvo_peca = z[1]
@@ -268,8 +276,7 @@ func _apertar(p: Vector2) -> void:
 			sons.tocar("pegar")
 			sala.pessoa.alcancar(sala.pecas[alvo_peca])
 		"lampiao":
-			sons.tocar("lampiao", -4.0)
-			sala.pessoa.alcancar(sala.lampiao + Vector2(0, 8))
+			sala.pessoa.alcancar(Sala.LUMINARIA + Vector2(0, 8))
 		"alavanca":
 			sala.pessoa.alcancar(sala.pega_da_alavanca())
 		"teto":
@@ -297,14 +304,11 @@ func _mover(p: Vector2) -> void:
 	var s := p * 0.5
 	match alvo:
 		"peca":
+			_largar_a_outra()
 			sala.pecas[alvo_peca] = (s + Vector2(0, -12)).clamp(Vector2(40, 238), Vector2(230, 326))
 			sala.pessoa.alcancar(sala.pecas[alvo_peca])
 			if sala.encaixes.has(alvo_peca):  # sair do encaixe vale na hora, até no meio da corrente
 				sala.encaixes[sala.encaixes.find(alvo_peca)] = Regras.VAZIO
-		"lampiao":
-			mexeu_lampiao = true
-			sala.lampiao = (s + Vector2(0, -16)).clamp(Vector2(40, Sala.TRILHO_Y + Sala.PENDURADO), Vector2(230, 400))
-			sala.pessoa.alcancar(sala.lampiao + Vector2(0, 8))
 		"alavanca":
 			if not executando:
 				sala.alavanca = clampf((p.y - inicio_toque.y) / 60.0, 0.0, 1.0)
@@ -322,7 +326,13 @@ func _soltar(p: Vector2) -> void:
 		"peca":
 			_soltar_peca()
 		"lampiao":
-			_soltar_lampiao()
+			if arrastou:
+				sala.pessoa.soltar()
+			else:
+				_tocar_na_luminaria()
+		"encaixe":
+			if not arrastou and not bloqueado:
+				_pousar_a_da_mao(alvo_peca)
 		"alavanca":
 			_puxar()
 		"papel":
@@ -346,8 +356,6 @@ func _cancelar() -> void:
 		_soltar_peca()
 	elif alvo == "alavanca":
 		_suave(sala, "alavanca", 0.0, 0.2)
-	elif alvo == "lampiao":
-		_pendurar_lampiao()
 	elif alvo == "teto":
 		sala.teto = teto_antes
 	sala.pessoa.soltar()
@@ -355,17 +363,23 @@ func _cancelar() -> void:
 	segurando_teto = 0.0
 
 
-## O lampião só fica no trilho da parede, acima da estante.
-func _soltar_lampiao() -> void:
-	if arrastou:
-		_pendurar_lampiao()
-		sons.tocar("encaixar", -6.0)
-	sala.pessoa.soltar()
+## Um toque liga e desliga. No escuro, o vidro da tela mostra o que já foi apagado dele.
+func _tocar_na_luminaria() -> void:
+	sala.pessoa.alcancar(Sala.LUMINARIA + Vector2(0, 8), 0.2)
+	sons.tocar("lampiao", -4.0)
+	_acender_a_luminaria(not luminaria)
+	if not luminaria:
+		if capitulo == 1 and memoria.rastros.size() < Memoria.CABEM:
+			_estranhar("Já tinha coisa escrita aqui.")
+		elif capitulo == 2 and _quantas_acesas() == 0:
+			_estranhar("Apagaram. Mas ainda está aqui.")
+		elif memoria.na_hora and memoria.tem_figura_dele():
+			_estranhar("Ele está escrevendo no escuro.")
 
 
-func _pendurar_lampiao() -> void:
-	if mexeu_lampiao:
-		_suave(sala, "lampiao", Vector2(sala.lampiao.x, Sala.TRILHO_Y + Sala.PENDURADO), 0.14).set_ease(Tween.EASE_OUT)
+func _acender_a_luminaria(sim: bool) -> void:
+	luminaria = sim
+	_suave(sala, "apagado", 0.0 if sim else 1.0, 0.28)
 
 
 func _soltar_peca() -> void:
@@ -377,9 +391,13 @@ func _soltar_peca() -> void:
 		if not Regras.gira(id):  # quadrado e redonda ficam iguais de qualquer lado
 			sons.tocar("soltar")
 			return
-		sala.giros[id] = (sala.giros[id] + 1) % 4
-		if sala.giros[id] == 0:
-			sala.giro_visto[id] -= TAU
+		for junto in Regras.giram_juntas(id, sala.encaixes):
+			sala.giros[junto] = (sala.giros[junto] + 1) % 4
+			if sala.giros[junto] == 0:
+				sala.giro_visto[junto] -= TAU
+			if junto != id:  # o eixo entre os encaixes acende: foi a de fora que girou esta
+				for k in range(sala.encaixes.find(junto), sala.encaixes.find(id)):
+					sala.elo[k] = 1.0
 		sons.tocar("girar")
 		return
 	mexeu_peca = true
@@ -391,17 +409,38 @@ func _soltar_peca() -> void:
 			menor = d
 			perto = i
 	if perto >= 0:
+		var estava := sala.encaixes[perto]
 		_por(id, perto)
+		if estava >= 0 and estava != id:
+			sala.na_mao = estava  # a que sobrou fica com ele
 		sala.pessoa.alcancar(Sala.ENCAIXES[perto], 0.2)
 		sons.tocar("encaixar")
 	else:
 		sons.tocar("soltar")
 
 
-## Peça que não está num encaixe nem na mão volta sozinha para o lugar dela na estante.
+## A peça que sobrou está na mão dele até ser posta em algum lugar. Pegar outra devolve esta à estante.
+func _largar_a_outra() -> void:
+	if sala.na_mao >= 0:
+		sala.na_mao = -1
+
+
+func _pousar_a_da_mao(encaixe: int) -> void:
+	var id := sala.na_mao
+	if id < 0:
+		return
+	sala.na_mao = -1
+	_por(id, encaixe)
+	sala.pessoa.alcancar(Sala.ENCAIXES[encaixe], 0.2)
+	sons.tocar("encaixar")
+
+
+## Peça que não está num encaixe nem com ele volta sozinha para o lugar dela na estante.
 func _guardar_pecas(delta: float) -> void:
 	for id in Regras.PECAS:
-		if id != sala.segurada and not sala.encaixes.has(id):
+		if id == sala.na_mao and id != sala.segurada:
+			sala.pecas[id] = sala.pecas[id].lerp(sala.pessoa.mao_livre(), minf(1.0, delta * 22.0))
+		elif id != sala.segurada and not sala.encaixes.has(id):
 			sala.pecas[id] = sala.pecas[id].move_toward(Sala.ESTANTE[id], delta * 620.0)
 
 
@@ -420,12 +459,15 @@ func _tocar_folha(p: Vector2) -> void:
 		return
 	papel.mostrar(false)
 	sons.tocar("papel", 4.0)
+	if capitulo == 2:
+		_estranhar(LEU_O_PAPEL)
 	if i >= 0 and not bloqueado:
 		_refazer_mesa(papel.ultimos()[i])
 
 
 ## Refaz a mesa de uma linha do papel.
 func _refazer_mesa(r: Dictionary) -> void:
+	_largar_a_outra()
 	sala.encaixes.fill(Regras.VAZIO)
 	for k in 3:
 		var id: int = r.encaixes[k]
@@ -469,6 +511,7 @@ func _despertar() -> void:
 		fase = Fase.QUARTA if _quantas_acesas() == 3 else Fase.SALA
 		return
 	fase = Fase.DESPERTAR
+	placa_letras = 0
 	_suave(sala, "ambiente", 0.24, 2.5)
 	await _espera(1.4)
 	balao.pensar("Onde estou?")
@@ -491,8 +534,11 @@ func _despertar() -> void:
 	_suave(sala, "teto", _teto_da_fase(), 2.0)
 	parado = 0.0
 	fase = Fase.SALA
-	await _espera(5.0)
+	await _espera(5.0 if capitulo == 1 else 2.5)
 	_suave(self, "placa_forca", 0.0, 2.5)
+	if capitulo == 2:
+		await _espera(1.5)
+		_estranhar("Tem um papel na máquina.")
 
 
 func _teto_da_fase() -> float:
@@ -531,18 +577,22 @@ func _puxar() -> void:
 	var figura := Regras.figura(sala.encaixes, sala.giros)
 	var mesa := {"encaixes": sala.encaixes.duplicate(), "giros": sala.giros.duplicate()}
 	resposta = []  # quem puxa de novo não espera o outro
-	var roubado := conversa.vai_intrometer(memoria.ultima(), figura)
+	var roubado := capitulo == 1 and conversa.vai_intrometer(memoria.ultima(), figura)
 	if roubado:
 		conversa.intrometeu = true
 		_escrever_de_fora(Conversa.INTRUSO)
 		await _espera(1.1)
-	var antes := memoria.ultima()
+	var antes := memoria.topo()
+	var no_escuro := sala.apagado > 0.5
+	var por_baixo := no_escuro and memoria.tem_figura_dele()
 	_escrever(figura, true)
+	if memoria.na_hora:  # escrever com a luz acesa desbota o que estava por baixo
+		memoria.sobra = [Array(figura)] + (memoria.sobra.slice(-1) if por_baixo else [])
 	var resultado: Array = []
 	var progresso := false
 	var nova := -1
 	for i in 4:
-		var m := Regras.metades(i, antes, figura)
+		var m := _metades(i, antes, memoria.topo(), por_baixo)
 		if sala.acesas[i]:
 			sala.brilho[i] = Vector2(1.25, 1.25)
 			sons.tocar("luz%d" % (i + 1), -9.0)
@@ -564,6 +614,8 @@ func _puxar() -> void:
 		await _espera(TEMPO_LUZ)
 	sala.corrente = -1.0
 	await _espera(0.9)
+	if capitulo == 1 or nova != 3:
+		_limpar_se_encheu()
 	_anotar(mesa, figura, resultado)
 	executando = false
 	parado = 0.0
@@ -577,9 +629,27 @@ func _puxar() -> void:
 	else:
 		_contar(progresso)
 	if fase in [Fase.SALA, Fase.QUARTA] and not executando:
-		resposta = conversa.reagir(figura, fase == Fase.QUARTA).duplicate()
+		resposta = (de_novo.reagir(figura) if capitulo == 2 else conversa.reagir(figura, fase == Fase.QUARTA)).duplicate()
 		resposta_em = 1.9
 	_salvar()
+
+
+func _metades(i: int, antes: Dictionary, agora: Dictionary, por_baixo := false) -> Array[bool]:
+	if capitulo == 2:
+		return Capitulo2.metades(i, antes, agora, por_baixo)
+	var f: Array[Vector2i] = []
+	if not antes.is_empty():
+		f = antes.f
+	return Regras.metades(i, f, agora.f)
+
+
+## No capítulo 2 a tela se apaga quando enche. Na quarta luz, apaga tudo assim que é escrito.
+func _limpar_se_encheu() -> void:
+	if capitulo != 2 or fase == Fase.ECO or (memoria.rastros.size() < Capitulo2.LUGARES and not memoria.na_hora):
+		return
+	memoria.limpar()
+	sons.tocar("varrer", -4.0)
+	_estranhar("Apagou tudo.")
 
 
 ## Todo rastro entra na mesma fila, seja de quem for.
@@ -621,11 +691,23 @@ func _depois_de_acender(i: int) -> void:
 	sem_progresso = 0
 	pista_nivel = 0
 	sala.pessoa.olhar = Personagem.Lado.FRENTE
-	balao.pensar(CONQUISTAS[_quantas_acesas() - 1])
+	if capitulo == 2 and i == 3:
+		await _fim_do_capitulo_2()
+		return
+	balao.pensar((CONQUISTAS if capitulo == 1 else Capitulo2.CONQUISTAS)[_quantas_acesas() - 1])
 	alheio_em = 5.0
+	if capitulo == 2 and _quantas_acesas() == 2:
+		de_novo.etapa = Capitulo2.Etapa.PEDE
 	if _quantas_acesas() < 3:
 		return
 	fase = Fase.QUARTA
+	if capitulo == 2:
+		de_novo.etapa = Capitulo2.Etapa.ESCURO
+		de_novo.insistiu = 0
+		if not memoria.rastros.is_empty():
+			memoria.limpar()
+			sons.tocar("varrer", -4.0)
+		memoria.na_hora = true
 	await _espera(1.6)
 	_revelar(3)
 
@@ -656,7 +738,15 @@ func _contar(progresso: bool) -> void:
 
 func _dar_pista() -> void:
 	sala.pessoa.olhar = Personagem.Lado.FRENTE
-	if fase == Fase.QUARTA:
+	if capitulo == 2 and _luz_da_vez() >= 2:
+		if pista_etapa != de_novo.etapa:
+			pista_etapa = de_novo.etapa
+			pista_nivel = 0
+		pista_nivel = mini(PISTAS_MAXIMAS, maxi(1, pista_nivel + int(fase == Fase.QUARTA)))
+		balao.pensar(Capitulo2.PISTAS_CONVERSA[pista_etapa][pista_nivel - 1])
+	elif capitulo == 2:
+		balao.pensar(Capitulo2.PISTAS[pista_de][pista_nivel - 1])
+	elif fase == Fase.QUARTA:
 		if pista_etapa != _etapa_da_pista():
 			pista_etapa = _etapa_da_pista()
 			pista_nivel = 0
@@ -691,6 +781,9 @@ func _o_outro(delta: float) -> void:
 			resposta = []
 			_escrever_de_fora(f)
 		return
+	if capitulo == 2:
+		_o_outro_de_novo()
+		return
 	if fase == Fase.QUARTA:
 		_puxar_conversa()
 		return
@@ -707,6 +800,34 @@ func _o_outro(delta: float) -> void:
 			_escrever_de_fora(Conversa.figura_de(Conversa.ALHEIOS[conversa.alheios % Conversa.ALHEIOS.size()]))
 			conversa.alheios += 1
 			_estranhar("Eu não fiz isso.")
+
+
+## No capítulo 2 o vizinho também acordou sem lembrar. Insiste, aprende a imitar e, no fim, escreve onde não apaga.
+func _o_outro_de_novo() -> void:
+	match de_novo.etapa:
+		Capitulo2.Etapa.PEDE:
+			if calado > (5.0 if de_novo.insistiu == 0 else 20.0) and de_novo.insistiu < 3:
+				de_novo.insistiu += 1
+				_escrever_de_fora(Capitulo2.PEDIDO)
+				_estranhar("Não fui eu que escrevi isso.")
+		Capitulo2.Etapa.ESCURO:
+			if calado > (18.0 if memoria.tem_figura_dele() and memoria.sobra.size() == 1 else 4.5) and de_novo.insistiu < 5:
+				de_novo.insistiu += 1
+				_escrever_escondido()
+
+
+## A figura se apaga antes de ser vista. Fica só a meia luz, e o que o vidro guarda no escuro.
+func _escrever_escondido() -> void:
+	calado = 0.0
+	memoria.sobra = [Array(Capitulo2.QUARTA_DELE)]
+	memoria.varre = 1.0
+	memoria.varridos.clear()
+	sala.falha = 0.8
+	sons.tocar("outro_b", -8.0)
+	sons.tocar("varrer", -10.0)
+	_meia_luz(3, [false, true] as Array[bool])
+	_estranhar("Meia luz acendeu. E a tela está vazia." if luminaria else "Ele está escrevendo no escuro.")
+	_salvar()
 
 
 ## Na quarta luz ele também toma a iniciativa, sem encher a fila.
@@ -730,15 +851,26 @@ func _ja_insistiu(f: Array[Vector2i]) -> bool:
 
 ## As luzes daqui respondem à memória, e não a quem escreveu nela.
 func _escrever_de_fora(f: Array[Vector2i]) -> void:
+	var topo := memoria.topo()
 	var antes := memoria.ultima()
 	var era_minha := memoria.ultimo_e_meu()
 	_escrever(f, false)
 	sala.falha = 1.0
 	sons.tocar("outro_b", -4.0 if conversa.etapa >= Conversa.Etapa.PERGUNTA else -13.0)
 	for i in 4:
-		var m := Regras.metades(i, antes, f)
+		var m := _metades(i, topo, memoria.topo())
 		if not sala.acesas[i] and (m[0] or m[1]):
 			_meia_luz(i, m)
+	if capitulo == 2:
+		if de_novo.etapa == Capitulo2.Etapa.ECO and era_minha and f == antes:
+			sem_progresso = 0
+			sons.tema_para(-13.0, 3.0)
+			_estranhar("Ele me copiou." if f == Capitulo2.PEDIDO else "O que eu escrevo, ele escreve.")
+		await _espera(1.0)
+		if not executando:
+			_limpar_se_encheu()
+		_salvar()
+		return
 	if fase == Fase.QUARTA and Regras.completa(3, antes, f):
 		_acendeu_sozinha()
 		return
@@ -810,8 +942,9 @@ func _afastar() -> void:
 	multidao.visible = true
 	sons.tema_para(Sons.MUDO, 1.2)
 	sons.zoom.play()
-	_apagar_progresso()
+	_guardar_capitulo_2()
 	_conversar_de_longe()
+	_acender_a_luminaria(true)
 	_suave(sala, "ambiente", 0.6, 3.0)
 	_suave(sala, "teto", 0.3, 3.0)
 	_suave(sala, "lampiao_forca", 0.5, 3.0)
@@ -865,7 +998,6 @@ func _nova_sala(mesa: Array[int], x: float, quarta: Vector2) -> Sala:
 	raiz.add_child(s)
 	s.ambiente = 0.6
 	s.teto = 0.32
-	s.lampiao = Vector2(215, Sala.TRILHO_Y + Sala.PENDURADO)
 	s.lampiao_forca = 0.5
 	s.encaixes = mesa
 	s.giros = [1, 0, 2, 0, 0, 0]
@@ -911,7 +1043,88 @@ func _conversar_de_longe() -> void:
 		n += 1
 
 
+# ------------------------------------------------------------------ fim do capítulo 2
+
+## A quarta acende com quatro peças. A limpeza passa e, desta vez, não adianta: eram muitos escrevendo no escuro.
+func _fim_do_capitulo_2() -> void:
+	bloqueado = true
+	fase = Fase.ECO
+	de_novo.etapa = Capitulo2.Etapa.FIM
+	papel.mostrar(false)
+	_apagar_progresso()
+	sala.pessoa.olhar = Personagem.Lado.COSTAS
+	sala.pessoa.ir(Sala.LUZES[3].x)
+	balao.pensar("Quatro peças. Uma não era minha.", 3.4)
+	await _espera(4.2)
+	memoria.limpar()
+	sons.tocar("varrer")
+	_suave(sala, "apagado", 1.0, 0.8)
+	_suave(sala, "ambiente", 0.30, 2.0)
+	_suave(sala, "teto", 0.0, 2.0)
+	await _espera(1.8)
+	balao.pensar("Dessa vez não apagou.", 2.6)
+	await _espera(2.4)
+	var ritmo := 0.75
+	for n in 64:
+		memoria.muitos = n + 1
+		ritmo = maxf(0.07, ritmo * 0.88)
+		if n < 12 or n % 4 == 0:
+			sons.tocar("risco", -8.0 - minf(n, 12) * 0.6)
+		if n == 10:
+			sons.tocar("outro_a", -4.0)
+		if n == 30:
+			balao.pensar("Quantos?", 3.0)
+		await _espera(ritmo)
+	await _espera(1.8)
+	sons.tema_para(Sons.MUDO, 4.0)
+	_suave(sala, "ambiente", 0.0, 1.6)
+	_suave(sala, "lampiao_forca", 0.0, 1.6)
+	for i in 4:
+		sala.acesas[i] = false
+	await _espera(2.6)
+	_suave(memoria, "modulate:a", 0.0, 2.2)
+	_suave(quadro, "modulate:a", 0.0, 2.2)
+	await _espera(3.0)
+	mundo.visible = false
+	letreiro_modo = "fim"
+	fase = Fase.FIM
+	_suave(self, "letreiro_forca", 1.0, 2.0)
+
+
 # ------------------------------------------------------------------ papel, progresso e pausa
+
+## O capítulo 1 acabou. Do que houve nele, só o papel passa para o próximo.
+func _guardar_capitulo_2() -> void:
+	var c := ConfigFile.new()
+	c.set_value("jogo", "versao", VERSAO)
+	c.set_value("jogo", "capitulo", 2)
+	c.set_value("jogo", "comecou", false)
+	c.set_value("jogo", "registros", papel.registros)
+	c.save(arquivo)
+
+
+func _comecar_capitulo_2(registros: Array) -> void:
+	capitulo = 2
+	memoria.capitulo = 2
+	memoria.apagados = []
+	papel.registros = registros
+	sala.linhas = registros.size()
+
+
+## Atalho de teste: o endereço terminado em #capitulo2 abre direto no segundo capítulo.
+func _pediu_capitulo_2() -> bool:
+	return OS.has_feature("web") and str(JavaScriptBridge.eval("location.hash", true)) == "#capitulo2"
+
+
+## O papel de quem terminou o capítulo 1, para o atalho.
+func _papel_do_capitulo_1() -> Array:
+	var linhas: Array = []
+	for f: Array[Vector2i] in [Regras.TERCEIRA_ANTES, Regras.TERCEIRA_AGORA, Conversa.PERGUNTA, Regras.QUARTA_DAQUI]:
+		var r := Regras.mesa_de(f)
+		r["figura"] = f
+		r["luzes"] = [[true, true], [true, true], [f != Regras.TERCEIRA_ANTES, f != Regras.TERCEIRA_ANTES], [false, false]]
+		linhas.append(r)
+	return linhas
 
 func _anotar(mesa: Dictionary, figura: Array[Vector2i], resultado: Array) -> void:
 	mesa["figura"] = figura
@@ -929,7 +1142,7 @@ func _papel_riscou() -> void:
 
 
 func _salvar() -> void:
-	if fase in [Fase.DORMINDO, Fase.DESPERTAR, Fase.AFASTAR, Fase.FIM] or conversa.etapa == Conversa.Etapa.FIM:
+	if fase in [Fase.DORMINDO, Fase.DESPERTAR, Fase.AFASTAR, Fase.FIM] or conversa.etapa == Conversa.Etapa.FIM or de_novo.etapa == Capitulo2.Etapa.FIM:
 		return
 	var c := ConfigFile.new()
 	c.set_value("jogo", "versao", VERSAO)
@@ -937,7 +1150,11 @@ func _salvar() -> void:
 	c.set_value("jogo", "vista", sala.vista)
 	c.set_value("jogo", "encaixes", sala.encaixes)
 	c.set_value("jogo", "giros", sala.giros)
-	c.set_value("jogo", "lampiao", sala.lampiao)
+	c.set_value("jogo", "capitulo", capitulo)
+	c.set_value("jogo", "comecou", true)
+	c.set_value("jogo", "luminaria", luminaria)
+	c.set_value("jogo", "etapa_2", de_novo.etapa)
+	c.set_value("jogo", "apagados", memoria.apagados)
 	c.set_value("jogo", "registros", papel.registros)
 	c.set_value("jogo", "tentativas", tentativas)
 	c.set_value("jogo", "etapa", conversa.etapa)
@@ -951,13 +1168,26 @@ func _salvar() -> void:
 
 func _carregar() -> void:
 	var c := ConfigFile.new()
-	if c.load(arquivo) != OK or c.get_value("jogo", "versao", 0) != VERSAO:
+	memoria.apagados = Capitulo2.DE_ANTES
+	var tem: bool = c.load(arquivo) == OK and c.get_value("jogo", "versao", 0) == VERSAO
+	if _pediu_capitulo_2() and not (tem and c.get_value("jogo", "capitulo") == 2):
+		_comecar_capitulo_2(_papel_do_capitulo_1())
+		return
+	if not tem:
+		return
+	if c.get_value("jogo", "capitulo") == 2:
+		_comecar_capitulo_2(c.get_value("jogo", "registros"))
+	if not c.get_value("jogo", "comecou"):
 		return
 	sala.acesas.assign(c.get_value("jogo", "acesas"))
 	sala.vista.assign(c.get_value("jogo", "vista"))
 	sala.encaixes.assign(c.get_value("jogo", "encaixes"))
 	sala.giros.assign(c.get_value("jogo", "giros"))
-	sala.lampiao = c.get_value("jogo", "lampiao")
+	luminaria = c.get_value("jogo", "luminaria")
+	sala.apagado = 0.0 if luminaria else 1.0
+	de_novo.etapa = c.get_value("jogo", "etapa_2")
+	memoria.apagados = c.get_value("jogo", "apagados")
+	memoria.na_hora = de_novo.etapa == Capitulo2.Etapa.ESCURO
 	papel.registros = c.get_value("jogo", "registros")
 	tentativas = c.get_value("jogo", "tentativas")
 	conversa.etapa = c.get_value("jogo", "etapa")
@@ -968,9 +1198,7 @@ func _carregar() -> void:
 	alheio_em = 12.0
 	for q: String in c.get_value("jogo", "estranhou"):
 		estranhou[q] = true
-	sala.lampiao = Vector2(clampf(sala.lampiao.x, 40.0, 230.0), Sala.TRILHO_Y + Sala.PENDURADO)
 	sala.linhas = papel.registros.size()
-	mexeu_lampiao = true
 	mexeu_peca = true
 	for id in Regras.PECAS:
 		if sala.encaixes.has(id):
@@ -1020,8 +1248,8 @@ func _desenhar_letreiro() -> void:
 		_centralizar("Tem alguém aí.", 800, 36, Balao.TINTA)
 	else:
 		_centralizar("M E T A L E P S I S", 440, 48, Sala.AMBAR)
-		_centralizar("Fim do protótipo", 500, 28, Color(Balao.TINTA, 0.7))
-		_centralizar("Toque para despertar de novo", 640, 28, Color(Balao.TINTA, 0.5 + 0.3 * sin(relogio * 2.0)))
+		_centralizar("Fim do protótipo" if capitulo == 2 else "Capítulo 2", 500, 28, Color(Balao.TINTA, 0.7))
+		_centralizar("Toque para despertar de novo" if capitulo == 2 else "Toque para despertar", 640, 28, Color(Balao.TINTA, 0.5 + 0.3 * sin(relogio * 2.0)))
 
 
 func _centralizar(texto: String, y: float, tamanho: int, cor: Color) -> void:

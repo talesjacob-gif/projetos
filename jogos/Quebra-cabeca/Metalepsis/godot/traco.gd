@@ -34,9 +34,44 @@ static func cheio(tela: CanvasItem, tipo: int, centro: Vector2, raio: float, cor
 	tela.draw_colored_polygon(pontos(tipo, centro, raio, giro), cor)
 
 
-## Quanto cabe dentro de cada forma, e onde fica o meio dela.
-const DENTRO: Array[float] = [0.55, 0.52, 0.44, 0.74, 0.70, 0.3]
-const MEIO: Array[float] = [0.22, 0.27, 0.08, 0.0, 0.0, 0.0]
+const BORDA := 0.12  # o que sempre sobra da forma de fora, em volta da de dentro
+const MAIOR := 0.72
+
+static var _cabe: Dictionary[int, Vector2] = {}
+
+
+## Onde fica e de que tamanho sai uma forma dentro de outra: (distância do meio, escala), com a de fora de raio 1.
+## Vale para qualquer giro da de dentro, por isso ela não muda de tamanho quando gira.
+static func cabe(fora: int, dentro: int) -> Vector2:
+	var chave := fora * 10 + dentro
+	if not _cabe.has(chave):
+		var melhor := Vector2.ZERO
+		for passo in 41:
+			var y := passo * 0.02 - 0.2 if fora != Regras.QUADRADO and fora != Regras.CIRCULO else 0.0
+			var escala := _maior_escala(fora, dentro, Vector2(0, y))
+			if escala > melhor.y + 0.001:
+				melhor = Vector2(y, escala)
+		_cabe[chave] = melhor
+	return _cabe[chave]
+
+
+static func _maior_escala(fora: int, dentro: int, onde: Vector2) -> float:
+	if fora == Regras.CRUZ:
+		return 0.22
+	var borda := pontos(fora, Vector2.ZERO, 1.0)
+	var escala := MAIOR
+	for i in borda.size():
+		var a := borda[i]
+		var b := borda[(i + 1) % borda.size()]
+		var normal := (b - a).normalized().orthogonal()
+		if normal.dot(a) < 0.0:
+			normal = -normal
+		var folga := normal.dot(a) - BORDA - normal.dot(onde)
+		for quarto in 4:
+			for v in pontos(dentro, Vector2.ZERO, 1.0, quarto * PI * 0.5):
+				if normal.dot(v) > 0.0001:
+					escala = minf(escala, folga / normal.dot(v))
+	return maxf(0.0, escala)
 
 
 ## A figura de uma tentativa: uma peça dentro da outra, claro e escuro se alternando.
@@ -51,8 +86,10 @@ static func figura(tela: CanvasItem, f: Array[Vector2i], centro: Vector2, raio: 
 		var giro := f[k].y * PI * 0.5
 		var cor := escura if k % 2 == 1 else (clara if k == 0 or clara_dentro.a == 0.0 else clara_dentro)
 		cheio(tela, f[k].x, c, r, cor, giro)
-		c += Vector2(0, MEIO[f[k].x]).rotated(giro) * r
-		r *= DENTRO[f[k].x]
+		if k + 1 < f.size():
+			var lugar := cabe(f[k].x, f[k + 1].x)
+			c += Vector2(0, lugar.x).rotated(giro) * r
+			r *= lugar.y
 
 
 ## Meio disco: lado 0 é a metade esquerda, lado 1 a direita.

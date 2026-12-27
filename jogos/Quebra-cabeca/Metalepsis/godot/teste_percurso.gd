@@ -1,6 +1,7 @@
 extends SceneTree
 ## Joga por toques simulados, do despertar ao fim, com o relógio acelerado e um arquivo de progresso separado.
-## Uso: godot --headless -s teste_percurso.gd -- resposta | rapido | repetir | chute | calado | reabrir | pausa
+## Uso: godot --headless -s teste_percurso.gd -- resposta | rapido | repetir | chute | calado | reabrir | pausa | maos |
+## de_novo | de_novo_erros | de_novo_reabrir
 
 const VELOZ := 6.0
 var jogo: Node2D
@@ -74,15 +75,12 @@ func montar(f: Array[Vector2i]) -> void:
 		if jogo.sala.encaixes[k] >= 0:
 			await arrastar(Sala.ENCAIXES[k], Vector2(Sala.ENCAIXES[k].x, 262))
 	await espera(0.5)
-	var volta := 0
 	for k in f.size():
 		var id := f[k].x
 		await por(id, 2 - k)
 		if Regras.gira(id):
-			var quer := posmod(f[k].y - volta, 4)
-			while jogo.sala.giros[id] != quer:
+			while jogo.sala.giros[id] != f[k].y:
 				await tocar(Sala.ENCAIXES[2 - k])
-			volta += quer
 	confere(Regras.figura(jogo.sala.encaixes, jogo.sala.giros) == f, "a mesa vira a figura pedida")
 
 
@@ -117,10 +115,14 @@ func acordar() -> void:
 
 func duas_luzes() -> void:
 	await acordar()
-	await arrastar(jogo.sala.lampiao, Vector2(60, 234))
-	await espera(1.5)
-	confere(is_equal_approx(jogo.sala.lampiao.y, Sala.TRILHO_Y + Sala.PENDURADO), "o lampião fica pendurado no trilho")
-	confere(jogo.sala.vista[0] > 0.8, "o lampião revela a primeira marca")
+	await espera(8.0)
+	confere(jogo.sala.vista[0] > 0.8 and jogo.sala.vista[1] < 0.2, "a primeira marca aparece sozinha, e a segunda ainda não")
+	await tocar(Sala.LUMINARIA)
+	await espera(0.6)
+	confere(jogo.sala.apagado > 0.9 and jogo.memoria.apagados.size() == 3, "a luminária fica no lugar, apaga com um toque, e o vidro guarda figuras de antes")
+	await tocar(Sala.LUMINARIA)
+	await espera(0.6)
+	confere(jogo.sala.apagado < 0.1, "outro toque acende")
 	jogo.sala.pessoa.position.x = jogo.sala.pecas[1].x + 14.0
 	confere(jogo._zona_em(jogo.sala.pecas[1] + Vector2(12, 0))[0] == "peca", "quem está na frente da estante não rouba o toque")
 	await fazer([Vector2i(1, 0)] as Array[Vector2i])
@@ -174,6 +176,14 @@ func _jogar() -> void:
 			await ficar_calado()
 		"reabrir":
 			await reabrir()
+		"maos":
+			await conferir_maos()
+		"de_novo":
+			await de_novo()
+		"de_novo_erros":
+			await de_novo_erros()
+		"de_novo_reabrir":
+			await de_novo_reabrir()
 		"pausa":
 			await duas_luzes()
 			await conferir_pausa()
@@ -202,7 +212,11 @@ func conversar() -> void:
 	confere(await ate(func() -> bool: return jogo.sala.acesas[3], 6.0), "o outro completa e a quarta luz acende sem ninguém puxar aqui")
 	confere(await ate(func() -> bool: return jogo.fase == 5, 12.0), "a câmera começa a se afastar")
 	confere(await ate(func() -> bool: return jogo.fase == 6, 50.0), "chega ao preto e ao fim")
-	confere(not jogo.mundo.visible and not FileAccess.file_exists(jogo.arquivo), "nada fica na tela e a partida guardada some")
+	confere(not jogo.mundo.visible and jogo.capitulo == 1, "nada fica na tela")
+	jogo.queue_free()
+	await process_frame
+	await abrir()
+	confere(jogo.capitulo == 2 and jogo.papel.registros.size() > 5 and jogo.memoria.rastros.is_empty() and not jogo.sala.acesas.has(true), "o capítulo 2 começa do zero, só com o papel")
 
 
 ## Quem só repete um gesto não pode chegar ao contato por acaso.
@@ -331,3 +345,171 @@ func conferir_pausa() -> void:
 	toque(Sala.TETO, false)
 	await espera(0.5)
 	confere(FileAccess.file_exists(jogo.arquivo) and jogo.sala.teto > 0.15, "segurar pouco a lâmpada do teto não apaga nada")
+
+
+## A peça que sobra fica com ele, a de fora gira as de dentro, e o braço chega em tudo sem crescer.
+func conferir_maos() -> void:
+	await acordar()
+	await por(3, 2)
+	await por(0, 1)
+	await por(4, 1)
+	confere(jogo.sala.na_mao == 0 and jogo.sala.encaixes == ([-1, 4, 3] as Array[int]), "a peça que sobrou fica na mão")
+	await espera(1.0)
+	confere(jogo.sala.pecas[0].distance_to(jogo.sala.pessoa.mao_livre()) < 3.0, "e acompanha a mão dele")
+	await puxar()
+	confere(jogo.sala.na_mao == 0, "puxar a alavanca não derruba a peça")
+	await tocar(Sala.ENCAIXES[0])
+	confere(jogo.sala.na_mao == -1 and jogo.sala.encaixes[0] == 0, "tocar num encaixe vazio coloca a que está na mão")
+	await por(1, 1)
+	confere(jogo.sala.na_mao == 4, "de novo, a redonda sobra")
+	await arrastar(jogo.sala.pecas[4], Sala.ENCAIXES[2])
+	confere(jogo.sala.na_mao == 3 and jogo.sala.encaixes[2] == 4, "arrastar da mão para um encaixe ocupado troca as duas")
+	await arrastar(jogo.sala.pecas[2], Vector2(135, 275))
+	await espera(0.8)
+	confere(jogo.sala.na_mao == -1 and jogo.sala.pecas[3] == Sala.ESTANTE[3], "pegar outra devolve a da mão à estante")
+	var antes: Array = jogo.sala.giros.duplicate()
+	await tocar(Sala.ENCAIXES[1])
+	confere(jogo.sala.giros[1] == (antes[1] + 1) % 4 and jogo.sala.giros[0] == (antes[0] + 1) % 4, "girar a de fora gira a de dentro na mesa")
+	await tocar(Sala.ENCAIXES[0])
+	confere(jogo.sala.giros[1] == (antes[1] + 1) % 4, "girar a de dentro não mexe na de fora")
+	confere(Regras.figura(jogo.sala.encaixes, jogo.sala.giros)[1] == Vector2i(1, jogo.sala.giros[1]), "a figura é o que se vê na mesa")
+	var alcance: Array = Sala.ENCAIXES + Sala.ESTANTE + [Sala.LUMINARIA + Vector2(0, 8), Sala.ALAVANCA + Vector2(0, Sala.CURSO), Sala.ALAVANCA - Vector2(0, Sala.CURSO)]
+	for p: Vector2 in alcance:
+		jogo.sala.pessoa.alcancar(p)
+		await espera(1.6)
+		var eu: Personagem = jogo.sala.pessoa
+		confere(Personagem.mao_do_braco(eu.ombro(), eu.mao).distance_to(p) < 1.0, "a mão alcança %s sem o braço crescer" % p)
+	jogo.sala.pessoa.soltar()
+
+
+func abrir_capitulo_2() -> void:
+	jogo.papel.registros = jogo._papel_do_capitulo_1()
+	jogo._guardar_capitulo_2()
+	jogo.queue_free()
+	await process_frame
+	await abrir()
+	confere(jogo.capitulo == 2 and jogo.fase == 0, "abre no capítulo 2")
+	await acordar()
+	await espera(7.0)
+
+
+func de_novo() -> void:
+	await abrir_capitulo_2()
+	await fazer(Capitulo2.PRIMEIRA)
+	confere(jogo.sala.acesas[0], "luz 1 acende")
+	await fazer(Capitulo2.SEGUNDA)
+	confere(jogo.papel.registros[-1].luzes[1] == [false, true], "com a tela suja, a segunda acende só um lado")
+	await puxar()
+	confere(jogo.memoria.rastros.size() == 3, "três na tela")
+	await puxar()
+	confere(jogo.memoria.rastros.is_empty() and jogo.memoria.apagados.size() == 4, "no quarto, a tela se apaga")
+	await puxar()
+	confere(jogo.sala.acesas[1], "a primeira depois de apagar acende a luz 2")
+	confere(await ate(func() -> bool: return jogo.memoria.ultima() == Capitulo2.PEDIDO, 12.0), "alguém insiste numa figura")
+	await fazer(Capitulo2.TERCEIRA_DELE)
+	confere(await ouvir() == Capitulo2.PEDIDO, "ele ainda não imita")
+	await fazer(Capitulo2.PEDIDO)
+	confere(jogo.de_novo.etapa == Capitulo2.Etapa.ECO, "imitar o vizinho faz ele imitar também")
+	await espera(4.0)
+	if jogo.memoria.rastros.size() >= 2:
+		while not jogo.memoria.rastros.is_empty():
+			await puxar()
+			await espera(4.0)
+	await fazer(Capitulo2.TERCEIRA_DELE)
+	confere(not jogo.papel.registros[-1].luzes[2][0], "escrever as duas sozinho não serve")
+	confere(await ouvir() == Capitulo2.TERCEIRA_DELE, "ele escreve a primeira")
+	await fazer(Capitulo2.TERCEIRA_DAQUI)
+	confere(jogo.sala.acesas[2] and jogo.fase == 3, "luz 3 acende")
+	await quarta_de_novo()
+
+
+func quarta_de_novo() -> void:
+	confere(await ate(func() -> bool: return jogo.memoria.tem_figura_dele(), 14.0), "alguém escreve sem aparecer")
+	confere(jogo.sala.brilho[3].y > 0.3 and jogo.memoria.rastros.is_empty(), "meia luz pisca com a tela vazia")
+	await fazer(Capitulo2.QUARTA_DAQUI)
+	confere(jogo.papel.registros[-1].luzes[3] == [true, false], "com a luz acesa, só o lado daqui")
+	await ate(func() -> bool: return jogo.memoria.tem_figura_dele(), 14.0)
+	await tocar(Sala.LUMINARIA)
+	await espera(0.8)
+	await fazer(Capitulo2.TERCEIRA_DELE)
+	confere(jogo.papel.registros[-1].luzes[3] == [false, true], "no escuro, com a figura errada, só o lado dele")
+	await ate(func() -> bool: return jogo.memoria.sobra.size() == 1 and jogo.memoria.tem_figura_dele(), 14.0)
+	await montar(Capitulo2.QUARTA_DAQUI)
+	await tocar(Sala.ALAVANCA)
+	confere(await ate(func() -> bool: return jogo.sala.acesas[3], 8.0), "no escuro, por cima da dele, a quarta luz acende")
+	confere(await ate(func() -> bool: return jogo.fase == 6, 50.0), "a tela se enche de gente e o capítulo termina")
+	confere(jogo.memoria.muitos == 64 and not FileAccess.file_exists(jogo.arquivo), "e a partida guardada some")
+
+
+## Repetir, chutar e ficar parado não resolvem o capítulo 2.
+func de_novo_erros() -> void:
+	await abrir_capitulo_2()
+	for i in 13:
+		await puxar()
+	confere(jogo._quantas_acesas() == 0 and jogo.pista_nivel == 3, "repetir a mesa vazia não acende nada e as pistas chegam a 3")
+	await fazer(Capitulo2.PRIMEIRA)
+	while not jogo.memoria.rastros.is_empty():
+		await puxar()
+	await fazer(Capitulo2.SEGUNDA)
+	confere(jogo._quantas_acesas() == 2, "duas acesas")
+	for i in 10:
+		await puxar()
+		await espera(3.0)
+	confere(jogo.de_novo.etapa == Capitulo2.Etapa.PEDE and jogo._quantas_acesas() == 2, "repetir a alavanca não ensina ninguém")
+	await espera(70.0)
+	confere(jogo._quantas_acesas() == 2 and jogo.de_novo.insistiu <= 3, "parado, ele insiste no máximo três vezes")
+	jogo.de_novo.etapa = Capitulo2.Etapa.ECO
+	jogo.sala.acesas[2] = true
+	await jogo._depois_de_acender(2)
+	confere(jogo.fase == 3 and jogo.memoria.na_hora, "começa a quarta")
+	for i in 8:
+		await puxar()
+		await espera(5.0)
+	confere(not jogo.sala.acesas[3], "repetir na quarta não acende")
+	await tocar(Sala.LUMINARIA)
+	for i in 6:
+		await puxar()
+		await espera(5.0)
+	confere(not jogo.sala.acesas[3], "nem no escuro, com a mesa errada")
+	await espera(110.0)
+	confere(not jogo.sala.acesas[3] and jogo.pista_nivel == 3, "parado, só chegam pistas")
+
+
+func de_novo_reabrir() -> void:
+	await abrir_capitulo_2()
+	await fechar_e_abrir("antes de tentar")
+	confere(jogo.capitulo == 2, "continua no capítulo 2")
+	await acordar()
+	await espera(6.0)
+	await fazer(Capitulo2.PRIMEIRA)
+	await puxar()
+	await fechar_e_abrir("com dois na tela")
+	confere(jogo.memoria.rastros.size() == 2 and jogo.sala.acesas[0], "luz e tela voltam")
+	await tocar(Vector2(135, 300))
+	await espera(2.0)
+	await puxar()
+	await puxar()
+	await fazer(Capitulo2.SEGUNDA)
+	await fazer(Capitulo2.PEDIDO)
+	await espera(4.0)
+	await fechar_e_abrir("depois de ensinar")
+	confere(jogo.de_novo.etapa == Capitulo2.Etapa.ECO, "ele continua imitando")
+	await tocar(Vector2(135, 300))
+	await espera(2.0)
+	while not jogo.memoria.rastros.is_empty():
+		await puxar()
+		await espera(4.0)
+	await fazer(Capitulo2.TERCEIRA_DELE)
+	await ouvir()
+	await fazer(Capitulo2.TERCEIRA_DAQUI)
+	await espera(6.0)
+	await tocar(Sala.LUMINARIA)
+	await espera(1.0)
+	await fechar_e_abrir("na quarta, no escuro")
+	confere(jogo.sala.apagado == 1.0 and jogo.memoria.na_hora, "volta no escuro")
+	await tocar(Vector2(135, 300))
+	await espera(1.0)
+	confere(await ate(func() -> bool: return jogo.memoria.tem_figura_dele(), 14.0), "e ele volta a escrever")
+	await montar(Capitulo2.QUARTA_DAQUI)
+	await tocar(Sala.ALAVANCA)
+	confere(await ate(func() -> bool: return jogo.sala.acesas[3], 8.0), "termina normalmente")

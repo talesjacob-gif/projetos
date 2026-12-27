@@ -5,7 +5,7 @@ extends Node
 const VOZES := 4
 const MUDO := -60.0
 const EFEITOS: Array[String] = ["pegar", "encaixar", "girar", "soltar", "alavanca", "trava", "corrente", "acendeu",
-	"papel", "vidro", "letra", "lampiao", "luz1", "luz2", "luz3", "luz4a", "luz4b", "outro_a", "outro_b", "risco"]
+	"papel", "vidro", "letra", "lampiao", "luz1", "luz2", "luz3", "luz4a", "luz4b", "outro_a", "outro_b", "risco", "varrer"]
 
 var tocadores: Dictionary[String, AudioStreamPlayer] = {}
 var tema := AudioStreamPlayer.new()

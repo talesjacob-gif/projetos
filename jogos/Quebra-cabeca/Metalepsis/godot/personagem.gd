@@ -1,18 +1,21 @@
 class_name Personagem
 extends Node2D
 ## O protagonista e, no final, os outros. Formas simples, com poses de costas, de frente e de lado.
-## Ele pega, carrega e encaixa com a própria mão: o braço procura o ponto pedido e o corpo corre até lá.
+## Ele pega, carrega e encaixa com a própria mão: o corpo corre e se inclina até o braço alcançar.
 
 enum Lado { COSTAS, FRENTE, ESQUERDA, DIREITA }
 
 const PASSO := 62.0
-const CORRE := 340.0  # quando há algo na mão, ele não atrasa o dedo
-const NA_PAREDE := 314.0  # onde pisa para mexer na estante e no lampião
+const CORRE := 620.0  # quando há algo na mão, ele não atrasa o dedo
+const NA_PAREDE := 314.0  # onde pisa para mexer na estante
+const NA_LUMINARIA := 302.0  # encostado na parede
 const NA_MESA := 328.0  # um passo para trás da mesa
 const DEITADO := Vector2(104, 408)  # onde acorda, à frente da mesa
 const LADO_DA_MESA := 243.0
 const OMBRO := 51.0
-const BRACO := 47.0
+const OSSO := 16.0  # do ombro ao cotovelo, e do cotovelo à mão: nunca muda
+const BRACO := OSSO * 2.0
+const DOBRA := 20.0  # o quanto o corpo se abaixa para alcançar a mesa
 const CASACO := Color(0.42, 0.32, 0.27)
 const CASACO_CLARO := Color(0.50, 0.39, 0.32)
 const CASACO_ESCURO := Color(0.29, 0.22, 0.19)
@@ -31,6 +34,9 @@ var mao := Vector2.ZERO  # ponto da sala que a mão procura
 var mao_forca := 0.0
 var segura := false
 var solta_em := 0.0
+var corpo := Vector2.ZERO  # inclinação do tronco: quem se estica é ele, não o braço
+var carrega := false  # tem uma peça na outra mão
+var lado_carga := -1.0
 
 
 func _ready() -> void:
@@ -56,9 +62,7 @@ func alcancar(p: Vector2, tempo_na_mao: float = 0.0) -> void:
 	var x := p.x + (-20.0 if vem_da_esquerda else 20.0)
 	if x < Sala.VAOS[0] or x > Sala.VAOS[-1]:
 		x = clampf(p.x, Sala.VAOS[0], Sala.VAOS[-1])
-	destino = Vector2(x, NA_MESA if p.y > 285.0 else NA_PAREDE)
-	if p.y > 345.0:
-		destino = Vector2(x, 408.0)
+	destino = Vector2(x, NA_MESA if p.y > 285.0 else (NA_PAREDE if p.y > 236.0 else NA_LUMINARIA))
 	olhar = Lado.FRENTE if p.y > 285.0 else Lado.COSTAS
 
 
@@ -72,7 +76,12 @@ func na_frente_da_mesa() -> bool:
 
 
 func ombro() -> Vector2:
-	return position + Vector2(8.0 if mao.x > position.x else -8.0, -OMBRO)
+	return position + corpo + Vector2(8.0 if mao.x > position.x else -8.0, -OMBRO)
+
+
+## Onde fica a peça que sobrou, na mão que não está trabalhando.
+func mao_livre() -> Vector2:
+	return position + corpo + Vector2(lado_carga * 22.0, -45.0)
 
 
 ## A mão já está no ponto pedido?
@@ -99,6 +108,12 @@ func atualizar(delta: float) -> void:
 			solta_em -= delta
 	else:
 		mao_forca = move_toward(mao_forca, 0.0, delta * 6.0)
+	var quer := Vector2.ZERO
+	if mao_forca > 0.0:
+		var falta := mao - position - Vector2(8.0 if mao.x > position.x else -8.0, -OMBRO)
+		quer = Vector2(clampf(falta.x * 0.2, -4.0, 4.0), clampf(falta.y - 22.0, 0.0, DOBRA) if falta.y > 0.0 else clampf(falta.y + 22.0, -4.0, 0.0))
+		lado_carga = -1.0 if mao.x > position.x else 1.0
+	corpo = corpo.move_toward(quer, delta * 190.0)
 	queue_redraw()
 
 
@@ -130,13 +145,14 @@ func _draw() -> void:
 	_r(1, -21 + agacha, 6, 19 - agacha * 0.5 + minf(pe, 0), CALCA)
 	_r(-8, -3 - maxf(pe, 0), 7, 3, CABELO)
 	_r(1, -3 + minf(pe, 0), 7, 3, CABELO)
+	draw_set_transform(corpo.round())
 	# Casaco
 	_r(-9, -53 + y, 18, 35, CASACO)
 	_r(-10, -40 + y, 20, 22, CASACO)
 	_r(-9, -53 + y, 18, 2, CASACO_CLARO)
 	_r(-10, -21 + y, 20, 3, CASACO_ESCURO)
-	var direita_ocupada := mao_forca > 0.0 and mao.x > position.x
-	var esquerda_ocupada := mao_forca > 0.0 and not direita_ocupada
+	var direita_ocupada := (mao_forca > 0.0 and mao.x > position.x) or (carrega and lado_carga > 0.0)
+	var esquerda_ocupada := (mao_forca > 0.0 and mao.x <= position.x) or (carrega and lado_carga < 0.0)
 	if de_lado:
 		var s := 1.0 if lado == Lado.DIREITA else -1.0
 		if mao_forca <= 0.0:
@@ -170,15 +186,39 @@ func _draw() -> void:
 		_r(-1, -36 + y, 1, 16, CASACO_ESCURO)
 
 
-## Braço que trabalha. Fica em outra camada, por cima da mesa e da peça.
+## O braço que segura a peça que sobrou, por trás dela.
+func desenhar_braco_livre(tela: CanvasItem) -> void:
+	if carrega and deitado < 0.05:
+		_braco(tela, position + corpo + Vector2(lado_carga * 8.0, -OMBRO), mao_livre() + Vector2(0, 9), lado_carga)
+
+
+## O braço que trabalha. Fica em outra camada, por cima da mesa e da peça. Tem sempre o mesmo comprimento.
 func desenhar_braco(tela: CanvasItem) -> void:
-	if mao_forca <= 0.0 or deitado > 0.05:
+	if deitado > 0.05:
 		return
-	var o := ombro()
-	var repouso := o + Vector2(3.0 if mao.x > position.x else -3.0, 26.0)
-	var ate := o + (mao - o).limit_length(BRACO)
-	var m := repouso.lerp(ate, smoothstep(0.0, 1.0, mao_forca)).round()
-	tela.draw_line(o, m, CASACO_ESCURO.darkened(0.25), 7.0)
-	tela.draw_line(o, m, CASACO, 5.0)
+	if mao_forca > 0.0:
+		var o := ombro()
+		var fora := 1.0 if mao.x > position.x else -1.0
+		_braco(tela, o, (o + Vector2(fora * 4.0, 29.0)).lerp(mao, smoothstep(0.0, 1.0, mao_forca)), fora)
+
+
+## Dois ossos de tamanho fixo. Se o ponto está longe, a mão para onde o braço acaba.
+func _braco(tela: CanvasItem, o: Vector2, ponto: Vector2, fora: float) -> void:
+	var m := mao_do_braco(o, ponto)
+	var reto := m - o
+	var dobra := sqrt(maxf(0.0, OSSO * OSSO - reto.length_squared() * 0.25))
+	var de_lado := reto.normalized().orthogonal()
+	if de_lado.x * fora < 0.0:
+		de_lado = -de_lado
+	var cotovelo := (o + reto * 0.5 + de_lado * dobra).round()
+	m = m.round()
+	for passada: Array in [[CASACO_ESCURO.darkened(0.25), 7.0], [CASACO, 5.0]]:
+		tela.draw_line(o, cotovelo, passada[0], passada[1])
+		tela.draw_line(cotovelo, m, passada[0], passada[1])
+		tela.draw_circle(cotovelo, passada[1] * 0.5, passada[0])
 	tela.draw_rect(Rect2(m - Vector2(3, 3), Vector2(6, 6)), PELE.darkened(0.25))
 	tela.draw_rect(Rect2(m - Vector2(3, 3), Vector2(6, 4)), PELE)
+
+
+static func mao_do_braco(o: Vector2, ponto: Vector2) -> Vector2:
+	return o + (ponto - o).limit_length(BRACO)

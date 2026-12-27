@@ -1,19 +1,18 @@
 # Protótipo Metalepsis B
 
-**Contém a solução.** Vai do despertar à primeira resposta da outra presença e termina em um zoom simples. Ficam fora a Terra, a cooperação e os finais. O funcionamento está em [docs/design-do-jogo.md](docs/design-do-jogo.md).
+**Contém a solução.** Tem os capítulos 1 e 2, em formas simples. Ficam fora os capítulos 3 a 5, a Terra e os finais. O funcionamento está em [docs/design-do-jogo.md](docs/design-do-jogo.md).
 
 ## O que mudou
 
-Tales jogou a versão com a esteira: entendeu o papel, mas achou a esteira difícil de levar a uma conversa entre todos os agentes, quis mais mistério e achou as três primeiras luzes fáceis demais.
+Tales jogou a versão com a tela que lembra, gostou, apontou quatro defeitos e pediu para continuar a história: o que existia virou o capítulo 1.
 
 | Pedido | O que foi feito |
 | --- | --- |
-| Comunicação que cresça para todos | Saiu a esteira. **A tela lembra:** toda tentativa deixa um rastro, e todas as salas escrevem na mesma tela sem saber |
-| Mais mistério | A tela falha sozinha, aparecem rastros que ele não fez, e a quarta luz acende sem ele puxar a alavanca |
-| Dificuldade crescente até a quarta | Três peças, uma dentro da outra, e a de fora gira as de dentro. Cada luz acrescenta uma dúvida nova |
-| Zoom até escurecer por completo | Continua. Agora um rastro novo aparece em todas as telas no mesmo instante |
-
-Continuam a sala, a mão que pega as peças, a impressora, a música e a tela de vidro que mais adiante poderá mostrar a Terra. Os gráficos perto da imagem de referência ficam para depois da aprovação.
+| Formas saindo erradas no painel | Eram dois problemas. Algumas peças encostavam na borda da de fora e a cortavam: agora sempre sobra borda. E a peça de dentro aparecia virada diferente da mesa: agora, ao girar a de fora, as de dentro giram junto na própria mesa, e a tela mostra exatamente o que está nela |
+| Luminária fixa na parede | Não sai mais do lugar. Um toque acende e apaga, e as marcas aparecem uma de cada vez |
+| Braço que estica | Braço com cotovelo e tamanho fixo. Quem se aproxima e se inclina é o corpo |
+| Peça que sobra | Fica na mão dele. Tocar num encaixe vazio a coloca ali; pegar outra devolve esta à estante |
+| Continuar a história | Capítulo 2, "De novo": mesma sala, outra execução. Ele não lembra de nada, e só o papel sobrou |
 
 ## Conferência
 
@@ -22,24 +21,28 @@ Em `godot/`, com o Godot 4.8:
 ```sh
 godot --headless --import
 godot --headless -s teste_regras.gd
-godot --headless -s teste_percurso.gd -- resposta     # ou rapido, repetir, chute, calado, reabrir, pausa
+godot --headless -s teste_percurso.gd -- resposta     # ou rapido, repetir, chute, calado, reabrir, pausa, maos, de_novo, de_novo_erros, de_novo_reabrir
 ```
 
 | Conferência | Resultado |
 | --- | --- |
-| Regras: 1.513 mesas possíveis | Luz 1 tem 3 soluções; luz 2 tem 1; cada passo da luz 3 tem 1; a quarta não tem nenhuma sem a outra sala. 0 falhas |
-| Sete partidas simuladas, do despertar em diante: resposta, com pressa, repetir a alavanca, mesas ao acaso, parado, reabrir e pausa | 0 falhas |
-| Avançar sem entender | Repetir a alavanca não acende a terceira nem abre a conversa. 60 mesas sorteadas acenderam só a primeira luz |
-| Partida completa por toque no Chromium, 390 × 844 | Chegou ao preto total e à tela de fim, sem erro no console |
-| Tamanhos 320 × 568 e 430 × 932 | A sala cabe inteira. Menor área de toque: 49,7 pontos |
+| Regras: 1.513 mesas possíveis | Nos dois capítulos, cada passo de luz tem de 1 a 3 soluções. As duas quartas luzes não têm nenhuma sem a outra sala. 0 falhas |
+| Formas: todas as combinações, em todos os giros | Nenhuma encosta na borda da que a envolve |
+| Onze partidas simuladas: seis no capítulo 1, três no 2, uma dos controles e uma da pausa | 0 falhas |
+| Avançar sem entender | Repetir a alavanca, ficar parado ou, no capítulo 1, sortear 60 mesas não leva ao fim |
+| Alcance do braço | A mão chega a todas as peças, encaixes, alavanca e luminária sem o braço mudar de tamanho |
+| Os dois capítulos por toque no Chromium, 390 × 844 | Chegaram à tela de fim, sem erro no console |
+| Tamanhos 320 × 568 e 430 × 932 | A sala cabe inteira. Menor área de toque das peças: 49,7 pontos |
 | Reabrir com e sem internet | A partida continua |
-| Fluidez, em computador sem placa de vídeo | 60 quadros por segundo na sala; entre 24 e 33 enquanto as salas se afastam |
+| Fluidez, em computador sem placa de vídeo e com duas partidas ao mesmo tempo | 48 quadros por segundo na sala; entre 20 e 30 enquanto as salas se afastam |
 | Volume dos sons | Nenhum arquivo estoura |
 | **Não testado** | iPhone de verdade, Safari, a mistura dos sons ouvida por alguém, e se o jogo diverte e se faz entender. A duração também precisa de uma pessoa jogando |
 
 Sem derrota: o jogo não tem relógio nem punição. Não há controle de volume na tela; use os botões do aparelho.
 
-![Primeira luz, alguém escreve no meio, a quarta luz acende sozinha e as outras salas](provas/percurso.png)
+Para testar só o segundo capítulo no navegador, termine o endereço com `#capitulo2`.
+
+![Alguém escreve no meio; no escuro, o vidro mostra o que foi apagado; a parte do outro; a tela cheia no fim do capítulo 2](provas/percurso.png)
 
 ## Biblioteca aplicada
 
@@ -52,7 +55,7 @@ Sem derrota: o jogo não tem relógio nem punição. Não há controle de volume
 - `biblioteca/guias/02-narrativa-e-arte.md`: mapa de cenas com o que fica guardado, e a história contada pelo que o jogador faz.
 - `biblioteca/guias/03-jogabilidade-e-controles.md`: peça acima do dedo, ímã no encaixe, peça solta que volta sozinha para o lugar, toque diferente de arraste e cancelamento sem ação perdida.
 - `biblioteca/guias/04-audio-animacao-e-efeitos.md`: cada som toca no instante da luz ou da peça, com música e efeitos em canais separados.
-- `biblioteca/guias/05-programacao-e-desempenho.md`: regras separadas da tela, estados definidos e arquivo de progresso próprio.
+- `biblioteca/guias/05-programacao-e-desempenho.md`: regras de cada capítulo separadas da tela, estados definidos e arquivo de progresso próprio.
 - `biblioteca/guias/fontes/ink/WritingWithInk.md`: lida a parte 1, até textos variáveis. Trouxe o cuidado de nunca deixar o jogador sem caminho: as pistas acompanham cada passo. O ink não foi instalado, porque a escolha é por ação.
 - `biblioteca/GODOT.md`: projeto a partir da base, Godot 4.8, Compatibilidade, app instalável e nomes em português.
 - `biblioteca/guias/fontes/godot/scene_organization.rst`: a sala não conhece o jogo, por isso a mesma cena serve às vizinhas.

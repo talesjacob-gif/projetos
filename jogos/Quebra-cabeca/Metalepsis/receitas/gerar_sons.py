@@ -149,6 +149,17 @@ def risco():
     gravar("risco", s, 0.3)
 
 
+def varrer():
+    """A tela se apagando: um sopro que corre da esquerda para a direita. Tem o seu próprio sorteio."""
+    d = 0.85
+    t = tempo(d)
+    s = np.random.default_rng(128).normal(size=t.size)
+    grave = np.convolve(s, np.ones(60) / 60, "same") * 3
+    fio = np.sin(2 * np.pi * np.cumsum(300 + 900 * (t / d) ** 2) / TAXA) * 0.18
+    env = np.minimum(t / 0.08, 1) * (1 - t / d) ** 1.4
+    gravar("varrer", (s * 0.12 + grave + fio) * env, 0.32)
+
+
 def muitos_ao_longe(base):
     """No afastamento os rastros de todos se multiplicam até virarem chuva, e a chuva some ao longe."""
     cliques = [np.convolve(clique(f), np.ones(k) / k, "same") for f, k in ((294, 8), (262, 10), (349, 12), (220, 14), (440, 18))]
@@ -210,5 +221,6 @@ if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     efeitos()
     risco()
+    varrer()
     notas()
     musica()

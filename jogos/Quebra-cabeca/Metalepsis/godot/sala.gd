@@ -11,9 +11,7 @@ const ALAVANCA := Vector2(218, 308)
 const CURSO := 11.0
 const MAQUINA := Vector2(50, 308)
 const TETO := Vector2(135, 57)
-const LAMPIAO_NO_CHAO := Vector2(62, 398)
-const TRILHO_Y := 203.0
-const PENDURADO := 16.0  # distância do trilho ao meio do lampião
+const LUMINARIA := Vector2(60, 219)  # presa na parede
 const ESTANTE: Array[Vector2] = [Vector2(55, 250), Vector2(95, 250), Vector2(135, 250), Vector2(175, 250), Vector2(215, 250)]  # onde cada peça mora
 const RAIO_LUZ := 14.0
 ## Caminho da corrente: sai da alavanca, passa pelos três encaixes e sobe até a tela.
@@ -28,8 +26,10 @@ const CORES_PECA: Array[Color] = [Color(0.83, 0.52, 0.17), Color(0.66, 0.33, 0.2
 # O que o jogo muda
 var ambiente := 0.0
 var teto := 0.0
-var lampiao := LAMPIAO_NO_CHAO
 var lampiao_forca := 0.0
+var apagado := 0.0  # 1 com a luminária desligada
+var na_mao := -1  # peça que saiu do encaixe e ficou com ele
+var elo := [0.0, 0.0]  # ligação entre encaixes vizinhos, acesa quando uma peça gira a outra
 var encaixes: Array[int] = [-1, -1, -1]
 var giros: Array[int] = [0, 0, 0, 0, 0, 0]
 var giro_visto: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
@@ -102,10 +102,13 @@ func atualizar(delta: float) -> void:
 	for i in 4:
 		forca.append(maxf(brilho[i].x, brilho[i].y) * 0.75)
 	var tremor := 1.0 + 0.03 * sin(relogio * 7.0) + 0.02 * sin(relogio * 17.3)
-	material_sombra.set_shader_parameter("ambiente", ambiente)
-	material_sombra.set_shader_parameter("teto", teto)
-	material_sombra.set_shader_parameter("lampiao", Vector3(lampiao.x, lampiao.y, lampiao_forca * tremor))
+	material_sombra.set_shader_parameter("ambiente", ambiente * lerpf(1.0, 0.70, apagado))
+	material_sombra.set_shader_parameter("teto", teto * lerpf(1.0, 0.15, apagado))
+	material_sombra.set_shader_parameter("lampiao", Vector3(LUMINARIA.x, LUMINARIA.y, lampiao_forca * tremor * (1.0 - apagado)))
 	material_sombra.set_shader_parameter("luz_forca", forca)
+	for i in 2:
+		elo[i] = move_toward(elo[i], 0.0, delta * 2.2)
+	pessoa.carrega = na_mao >= 0
 	pessoa.atualizar(delta)
 	pessoa.z_index = 1 if pessoa.na_frente_da_mesa() else 0
 	sombra.z_index = 2
@@ -149,12 +152,11 @@ func _desenhar_fundo() -> void:
 		t.draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), Color(0.22, 0.2, 0.18))
 	# Lâmpada do teto
 	t.draw_rect(Rect2(112, 49, 46, 15), Color(0.24, 0.19, 0.15))
-	# Fio da parede e trilho do lampião
+	# Fio da parede e suporte da luminária
 	t.draw_polyline(PackedVector2Array([Vector2(31, 290), Vector2(31, 192)]), Color(0.12, 0.12, 0.12), 3.0)
-	t.draw_rect(Rect2(36, TRILHO_Y - 1, 198, 3), Color(0.20, 0.18, 0.17))
-	t.draw_rect(Rect2(36, TRILHO_Y - 1, 198, 1), Color(0.55, 0.50, 0.44))
-	for x: float in [38.0, 134.0, 230.0]:
-		t.draw_rect(Rect2(x - 1, TRILHO_Y - 6, 3, 7), Color(0.20, 0.18, 0.17))
+	t.draw_rect(Rect2(LUMINARIA + Vector2(-6, -20), Vector2(12, 4)), Color(0.20, 0.18, 0.17))
+	t.draw_rect(Rect2(LUMINARIA + Vector2(-6, -20), Vector2(12, 1)), Color(0.55, 0.50, 0.44))
+	t.draw_rect(Rect2(LUMINARIA + Vector2(-2, -17), Vector2(4, 6)), Color(0.30, 0.26, 0.23))
 	# Estante das peças, presa na parede
 	t.draw_rect(Rect2(30, 266, 210, 5), Color(0.17, 0.24, 0.25))
 	t.draw_rect(Rect2(30, 261, 210, 6), Color(0.36, 0.28, 0.22))
@@ -167,7 +169,7 @@ func _desenhar_fundo() -> void:
 
 func _desenhar_moveis() -> void:
 	for i in Regras.TIPOS:
-		if i != segurada and pecas[i].y < 285.0:
+		if i != segurada and i != na_mao and pecas[i].y < 285.0:
 			_peca(moveis, i, pecas[i], 0.0)
 
 
@@ -186,6 +188,9 @@ func _desenhar_frente() -> void:
 	t.draw_rect(Rect2(34, 335, 198, 8), Color(0.33, 0.25, 0.20))
 	t.draw_rect(Rect2(34, 335, 198, 1), Color(0.60, 0.48, 0.39))
 	t.draw_polyline(PackedVector2Array(FIO.slice(0, 5)), Color(0.16, 0.13, 0.11), 3.0)
+	for i in 2:  # eixo que liga cada encaixe ao de dentro
+		if elo[i] > 0.0:
+			t.draw_line(ENCAIXES[i], ENCAIXES[i + 1], Color(AMBAR, elo[i]), 5.0)
 	for c in ENCAIXES:
 		t.draw_rect(Rect2(c - Vector2(13, 13), Vector2(26, 26)), Color(0.22, 0.18, 0.16))
 		t.draw_rect(Rect2(c - Vector2(11, 11), Vector2(22, 22)), Color(0.10, 0.09, 0.08))
@@ -208,8 +213,11 @@ func _desenhar_frente() -> void:
 	t.draw_rect(Rect2(pega - Vector2(7, 3), Vector2(14, 7)), Color(0.35, 0.12, 0.10))
 	t.draw_rect(Rect2(pega - Vector2(7, 3), Vector2(14, 3)), Color(0.72, 0.30, 0.22))
 	for i in Regras.TIPOS:
-		if i != segurada and pecas[i].y >= 285.0:
+		if i != segurada and i != na_mao and pecas[i].y >= 285.0:
 			_peca(t, i, pecas[i], 0.0)
+	pessoa.desenhar_braco_livre(t)
+	if na_mao >= 0 and na_mao != segurada:
+		_peca(t, na_mao, pecas[na_mao], 0.0)
 	if segurada >= 0:
 		_peca(t, segurada, pecas[segurada], 2.0)
 	pessoa.desenhar_braco(t)
@@ -229,22 +237,23 @@ func _peca(t: Node2D, i: int, p: Vector2, altura: float) -> void:
 
 func _desenhar_luz() -> void:
 	var t := luz
-	# Lâmpada do teto e lampião brilham por cima da escuridão
-	var cor_teto := Color(0.12, 0.10, 0.08).lerp(Color(1.0, 0.86, 0.58), clampf(teto * 1.6, 0, 1))
+	# Lâmpada do teto e luminária brilham por cima da escuridão
+	var cor_teto := Color(0.12, 0.10, 0.08).lerp(Color(1.0, 0.86, 0.58), clampf(teto * 1.6 * lerpf(1.0, 0.2, apagado), 0, 1))
 	t.draw_rect(Rect2(116, 55, 38, 6), Color(cor_teto, clampf(teto * 4.0 + ambiente, 0, 1)))
 	for i in 4:
 		_lampada(i)
 	_fio_aceso()
 	_falha_na_tela()
-	if lampiao_forca > 0.01:
-		var c := lampiao
-		var f := lampiao_forca
-		t.draw_rect(Rect2(c + Vector2(-8, 8), Vector2(16, 4)), Color(0.30, 0.22, 0.15, f))
-		t.draw_rect(Rect2(c + Vector2(-7, -9), Vector2(14, 17)), Color(0.55, 0.36, 0.16, f))
-		t.draw_rect(Rect2(c + Vector2(-5, -7), Vector2(10, 14)), Color(1.0, 0.80, 0.45, f))
+	var f := lampiao_forca * (1.0 - apagado)
+	var corpo := maxf(lampiao_forca, 0.0)
+	if corpo > 0.01:  # desligada, ela continua ali, sem brilho
+		var c := LUMINARIA
+		var metal := Color(0.30, 0.22, 0.15).lerp(Color(0.13, 0.13, 0.13), apagado)
+		t.draw_rect(Rect2(c + Vector2(-8, 8), Vector2(16, 4)), Color(metal, corpo))
+		t.draw_rect(Rect2(c + Vector2(-7, -9), Vector2(14, 17)), Color(Color(0.55, 0.36, 0.16).lerp(Color(0.16, 0.16, 0.15), apagado), corpo))
+		t.draw_rect(Rect2(c + Vector2(-5, -7), Vector2(10, 14)), Color(Color(1.0, 0.80, 0.45).lerp(Color(0.24, 0.27, 0.27), apagado), corpo))
 		t.draw_rect(Rect2(c + Vector2(-2, -3 + roundf(sin(relogio * 9.0))), Vector2(4, 8)), Color(1.0, 0.97, 0.85, f))
-		t.draw_rect(Rect2(c + Vector2(-8, -12), Vector2(16, 3)), Color(0.30, 0.22, 0.15, f))
-		t.draw_arc(c + Vector2(0, -12), 6.0, PI, TAU, 8, Color(0.42, 0.32, 0.22, f), 1.0)
+		t.draw_rect(Rect2(c + Vector2(-8, -12), Vector2(16, 3)), Color(metal, corpo))
 	if convite_forca > 0.01:
 		var r := 5.0 + 5.0 * convite_forca
 		var cor := Color(1, 0.95, 0.8, convite_forca)
@@ -305,10 +314,10 @@ func _falha_na_tela() -> void:
 
 
 func _desenhar_halo() -> void:
-	if lampiao_forca > 0.01:
-		_mancha(lampiao, 46.0, Color(1.0, 0.68, 0.32), 0.42 * lampiao_forca)
+	if lampiao_forca * (1.0 - apagado) > 0.01:
+		_mancha(LUMINARIA, 46.0, Color(1.0, 0.68, 0.32), 0.42 * lampiao_forca * (1.0 - apagado))
 	if teto > 0.01:
-		_mancha(TETO + Vector2(0, 6), 60.0, Color(1.0, 0.74, 0.40), 0.55 * teto)
+		_mancha(TETO + Vector2(0, 6), 60.0, Color(1.0, 0.74, 0.40), 0.55 * teto * lerpf(1.0, 0.15, apagado))
 	for i in 4:
 		for lado in 2:
 			var c := LUZES[i] + Vector2(-6 if lado == 0 else 6, 0)
