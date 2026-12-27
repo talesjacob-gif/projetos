@@ -7,6 +7,7 @@ const SONS := [MUSICA,preload("res://s1.mp3"),preload("res://s2.mp3"),preload("r
 var arquivo := "user://molho.cfg"
 const DICA := 30.
 const FREIO := 10.
+const BALANCO_MAXIMO := .085
 const PONTOS_METAL := 4000000.
 var fase := 0
 var vivos := ""
@@ -246,7 +247,7 @@ func _input(e: InputEvent) -> void:
 func girar(passo: float) -> void:
 	ensinando = false
 	parado = 0
-	balanco = clampf(balanco+passo*.14,-.085,.085)
+	balanco = clampf(balanco+passo*.14,-BALANCO_MAXIMO,BALANCO_MAXIMO)
 	var n := maxi(1,ceili(absf(passo)/.055))
 	var outro := par(ativo)
 	for i in n:

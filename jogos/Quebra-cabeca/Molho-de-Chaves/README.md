@@ -20,11 +20,24 @@ O primeiro teste percorre os estados de remoção. Para cada par, mede a distân
 
 O segundo teste envia eventos de toque e arraste ao controlador, avança o relógio da simulação até o jardim, lê a gravação, reinicia e alterna o som. Usa um arquivo de teste separado.
 
+## Chave em 3D
+
+Em uma tela de 390 × 844, a chave ocupa cerca de 86 × 210 pontos na fase 1 e 52 × 129 na fase 12. O diâmetro dos aros varia de aproximadamente 140 a 230 pontos. As aberturas variam com a fase e continuam calculadas no Godot.
+
+![Fase 1 antes e depois, seguida da fase 12 antes e depois](provas/chaves.jpg)
+
+A imagem compara recortes sem ampliação, primeiro da fase 1 e depois da 12. Em cada par, a chave anterior está à esquerda. À direita, o trevo tem três vãos separados, a haste reflete a luz e os dois dentes têm um recorte largo, como na [referência de estilo da issue](https://raw.githubusercontent.com/talesjacob-gif/projetos/cd5b74caa9b7fcc5d89bc053ab1cfc82a9c63dcd/1.jpg).
+
+A [receita](modelos-3d/chave.py) adapta técnicas do [exemplo do Estúdio](../../../biblioteca/exemplos/modelo_blender). Com Python 3.13 e `bpy==5.3.1`, rode `python modelos-3d/chave.py` na pasta do jogo e reimporte o projeto. A receita gera `godot/modelos/chave.glb` em coordenadas do Godot, com o pivô original, sem texturas nem compressão. A sombra está nos vértices. O shader aplica o ouro e o reflexo.
+
+- Chave com uma malha, um material e 6.268 triângulos em 143.044 bytes. Com oito aros, as peças 3D somam 36.988 triângulos.
+- O teste geométrico confere o interior do olhal em oito direções. Mede a folga da malha contra o tubo circular completo em 65 posições de balanço, com margem para o deslocamento entre elas. Isso não simula gravidade nem garante sustentação quando o vão passa pelo olhal.
+
 ## Evidência e limites
 
-- Passou em Godot 4.8 sem tela — importação, geometria dos aros, soluções, progressão por 12 fases, reinício e gravação. As vistas em provas/ foram rasterizadas a partir das malhas e transformações da cena, sem interface ou sombras de tela.
-- O Tales relatou anéis parecendo sombra. Causa provável, não confirmada em navegador: a mistura de fundo 2D, 3D e MSAA na mesma tela. Agora anéis e chave são desenhados num SubViewport transparente, sem MSAA, colado entre o fundo e os botões.
-- Pendente no iPhone — cor e brilho dos anéis e da chave na tela, instalação offline, áreas seguras, suspensão, som, tempo de resposta com oito aros, legibilidade e percepção de dificuldade. Duração e diversão dependem de sessão com jogador.
-- Derrota não se aplica. A chave usa pivô animado e olhal modelado. O teste geométrico dos aros não certifica a sustentação da chave durante todo gesto.
+- Godot 4.8 passou na importação, exportação Web e nos dois testes. O percurso chegou ao jardim com 58 arrastes simulados.
+- [Fases 1 e 12 de cima e de lado](provas/vistas.jpg) no Chromium com WebGL 2 e renderizador Compatibilidade. As capturas usam uma cópia de teste com a animação parada e a câmera girada nas laterais. Os arquivos `fase*-*.jpg` registram a versão anterior.
+- Aros e chave apareceram com cor e brilho na primeira fase da exportação normal. O metal continua em um SubViewport transparente entre a mesa e os botões.
+- Pendente no iPhone físico — brilho, toque, fluidez com oito aros, áreas seguras, som, suspensão e instalação offline. Duração, diversão e dificuldade percebida dependem de uma sessão com jogador. Não há derrota.
 
 Mesa escolhida na issue, preservada em arte/referencia.jpg e usada em godot/mesa.jpg. Porta e jardim criados para o jogo. Música e efeitos originais gerados com Sound.
