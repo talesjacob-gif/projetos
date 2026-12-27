@@ -22,7 +22,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Preparar Blender
-        run: python -m pip install --only-binary=:all: bpy==5.3.1
+        run: |
+          python -m pip install --only-binary=:all: bpy==5.3.1
       - name: Gerar o modelo e as imagens no Blender
         working-directory: aplicativos/Laboratorio-de-Avatares-3D
         run: |
