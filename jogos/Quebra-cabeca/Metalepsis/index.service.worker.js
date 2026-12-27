@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798385989|1835215';
+const CACHE_VERSION = '1798392088|2339444';
 /** @type {string} */
 const CACHE_PREFIX = 'Metalepsis B-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
