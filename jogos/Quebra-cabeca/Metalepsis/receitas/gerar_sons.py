@@ -133,35 +133,24 @@ def efeitos():
 
 
 def clique(f, d=0.5):
-    """Caixa pequena batendo em outra."""
+    """Toque seco, de coisa pequena."""
     s = ruido(d, 6, 110) * 0.5
     for m, c, p in ((1, 16, 1), (2.3, 26, 0.45), (4.1, 40, 0.2)):
         s += bate(f * m, d, c) * p
     return s
 
 
-def esteira():
-    # O motor repete sem emenda: todas as ondas fecham um número inteiro de voltas em 2 s
-    d = 2.0
-    t = tempo(d)
-    s = sum(np.sin(2 * np.pi * f * t + acaso.uniform(0, 6.28)) * p for f, p in ((48, 1), (96, 0.5), (144, 0.3), (193, 0.12)))
-    s *= 1 + 0.18 * np.sin(2 * np.pi * 3 * t)
-    for k in range(6):
-        por(s, clique(170, 0.25), k * d / 6, 0.35, True)
-    gravar("esteira", s, 0.3)
-    tiras = np.zeros(int(0.5 * TAXA))
-    for i in (0.0, 0.07, 0.13):
-        por(tiras, ruido(0.3, 26, 22), i, 1.0)
-    gravar("tiras", tiras, 0.35)
-    risco = np.zeros(int(0.5 * TAXA))
+def risco():
+    """Um rastro entrando na tela."""
+    s = np.zeros(int(0.5 * TAXA))
     for i in (0.0, 0.19):
         g = ruido(0.16, 3, 2)
-        por(risco, g * np.sin(np.pi * np.arange(g.size) / g.size) ** 1.5, i, 1)
-    gravar("risco", risco, 0.3)
+        por(s, g * np.sin(np.pi * np.arange(g.size) / g.size) ** 1.5, i, 1)
+    gravar("risco", s, 0.3)
 
 
-def triagem_ao_longe(base):
-    """No afastamento os cliques das esteiras se multiplicam até virarem chuva, e a chuva some ao longe."""
+def muitos_ao_longe(base):
+    """No afastamento os rastros de todos se multiplicam até virarem chuva, e a chuva some ao longe."""
     cliques = [np.convolve(clique(f), np.ones(k) / k, "same") for f, k in ((294, 8), (262, 10), (349, 12), (220, 14), (440, 18))]
     t = 8.5
     while t < 31.0:
@@ -209,7 +198,7 @@ def musica():
         if 2 <= i <= 6:  # cada fileira de salas soma uma camada
             raiz = NOTA[BAIXOS[i]]
             por(fim, coro([raiz * 2, raiz * 3, raiz * 4][: i - 1], passo + 2.2, 1.0), t0, 0.35 + 0.13 * i)
-    triagem_ao_longe(fim)
+    muitos_ao_longe(fim)
     # Tudo se afasta junto com a imagem; no preto fica só uma nota, e depois o silêncio
     instante = np.arange(fim.size) / TAXA
     fim *= np.clip(1 - (instante - 22.0) / 9.5, 0, 1) ** 1.3
@@ -220,6 +209,6 @@ def musica():
 if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     efeitos()
-    esteira()
+    risco()
     notas()
     musica()

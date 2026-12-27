@@ -5,12 +5,11 @@ extends Node
 const VOZES := 4
 const MUDO := -60.0
 const EFEITOS: Array[String] = ["pegar", "encaixar", "girar", "soltar", "alavanca", "trava", "corrente", "acendeu",
-	"papel", "vidro", "letra", "lampiao", "luz1", "luz2", "luz3", "luz4a", "luz4b", "outro_a", "outro_b", "tiras", "risco"]
+	"papel", "vidro", "letra", "lampiao", "luz1", "luz2", "luz3", "luz4a", "luz4b", "outro_a", "outro_b", "risco"]
 
 var tocadores: Dictionary[String, AudioStreamPlayer] = {}
 var tema := AudioStreamPlayer.new()
 var zoom := AudioStreamPlayer.new()
-var motor := AudioStreamPlayer.new()
 var volume_tema: Tween
 
 
@@ -32,11 +31,6 @@ func _ready() -> void:
 	musica.loop = true
 	tema.stream = musica
 	zoom.stream = load("res://sons/zoom.ogg")
-	var ronco: AudioStreamOggVorbis = load("res://sons/esteira.ogg")
-	ronco.loop = true
-	motor.stream = ronco
-	motor.bus = "Efeitos"
-	add_child(motor)
 	for a: AudioStreamPlayer in [tema, zoom]:
 		a.bus = "Musica"
 		add_child(a)
@@ -60,15 +54,3 @@ func tema_para(volume: float, duracao: float) -> void:
 	volume_tema.tween_property(tema, "volume_db", volume, duracao)
 	if volume <= MUDO:
 		volume_tema.tween_callback(tema.stop)
-
-
-## O motor da esteira só se ouve quando ela anda.
-func esteira(anda: bool, delta: float) -> void:
-	if not motor.playing:
-		if not anda:
-			return
-		motor.volume_db = MUDO
-		motor.play()
-	motor.volume_db = move_toward(motor.volume_db, -14.0 if anda else MUDO, delta * 160.0)
-	if motor.volume_db <= MUDO:
-		motor.stop()

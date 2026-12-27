@@ -1,35 +1,54 @@
 extends SceneTree
-## Passa por todas as mesas possíveis. As três primeiras luzes têm saída com as peças daqui; a quarta só teria com a
-## redonda e a cruz juntas, e a troca nunca deixa as duas na mesma sala.
+## Passa por todas as mesas possíveis com as peças daqui e conta quantas servem a cada luz.
 ## Uso: godot --headless -s teste_regras.gd
 
+var falhas := 0
+
+
+func confere(certo: bool, o_que: String) -> void:
+	print(("ok     " if certo else "FALHOU ") + o_que)
+	falhas += 0 if certo else 1
+
+
 func _init() -> void:
-	var falhas := 0
-	var saidas := [0, 0, 0, 0]
 	var mesas := 0
-	for a in range(-1, 3):
-		for b in range(-1, 3):
-			for c in range(-1, 3):
+	var nada: Array[Vector2i] = []
+	var servem := {"1": 0, "2": 0, "3 antes": 0, "3 agora": 0, "4 daqui": 0, "4 de lá": 0, "pergunta": 0}
+	var um_lado := [0, 0]
+	for a in range(-1, Regras.PECAS):
+		for b in range(-1, Regras.PECAS):
+			for c in range(-1, Regras.PECAS):
 				var e: Array[int] = [a, b, c]
-				if [0, 1, 2].any(func(id: int) -> bool: return e.count(id) > 1):
+				if range(Regras.PECAS).any(func(id: int) -> bool: return e.count(id) > 1):
 					continue
-				for giro in 4:
+				var giram := e.filter(func(id: int) -> bool: return id >= 0 and Regras.gira(id))
+				for n in int(pow(4, giram.size())):
+					var g: Array[int] = [0, 0, 0, 0, 0, 0]
+					for k in giram.size():
+						g[giram[k]] = (n >> (2 * k)) & 3
 					mesas += 1
-					var g: Array[int] = [giro, 0, 0, 0]
-					for luz in 4:
-						if Regras.completa(luz, e, g):
-							saidas[luz] += 1
-					# Depois da troca: a cruz no lugar da redonda
-					var depois: Array[int] = []
-					depois.assign(e.map(func(id: int) -> int: return Regras.CRUZ if id == Regras.CIRCULO else id))
-					if Regras.completa(3, depois, g):
-						falhas += 1
-					if Regras.metades(3, e, g) == Regras.metades(3, depois, g) and e.has(Regras.CIRCULO):
-						falhas += 1
-	for luz in 3:
-		if saidas[luz] == 0:
-			falhas += 1
-	if saidas[3] != 0:
-		falhas += 1
-	print("%d mesas; saídas por luz %s; falhas %d" % [mesas, saidas, falhas])
+					var f := Regras.figura(e, g)
+					for luz in 2:
+						var m := Regras.metades(luz, nada, f)
+						um_lado[luz] += 1 if m[0] != m[1] else 0
+					servem["1"] += int(Regras.completa(0, nada, f))
+					servem["2"] += int(Regras.completa(1, nada, f))
+					servem["3 antes"] += int(Regras.metades(2, f, nada)[0])
+					servem["3 agora"] += int(Regras.metades(2, nada, f)[1])
+					servem["4 daqui"] += int(Regras.metades(3, f, nada)[0])
+					servem["4 de lá"] += int(Regras.metades(3, nada, f)[1])
+					servem["pergunta"] += int(f == Conversa.PERGUNTA)
+	print("%d mesas; servem %s; acendem só um lado das luzes 1 e 2: %s" % [mesas, servem, um_lado])
+	confere(mesas == 1513, "1513 mesas diferentes")
+	for q: String in servem:
+		if q == "4 de lá":
+			confere(servem[q] == 0, "a outra metade da quarta luz não existe para quem está sozinho")
+		else:
+			confere(servem[q] >= 1 and servem[q] <= 3, "%s: entre 1 e 3 mesas" % q)
+	for lista: Array in Conversa.ALHEIOS + [Conversa.INTRUSO, Conversa.PERGUNTA]:
+		var f := Conversa.figura_de(lista)
+		for luz in 3:
+			confere(Regras.metades(luz, nada, f) == ([false, false] as Array[bool]), "rastro alheio não acende a luz %d daqui: %s" % [luz + 1, f])
+	confere(not Regras.completa(2, Regras.TERCEIRA_ANTES, Conversa.figura_de(Conversa.INTRUSO)), "o intruso atrapalha a terceira luz")
+	print("falhas %d" % falhas)
 	quit(1 if falhas else 0)

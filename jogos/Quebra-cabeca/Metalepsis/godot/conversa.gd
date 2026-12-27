@@ -1,39 +1,58 @@
 class_name Conversa
 extends RefCounted
-## O que o depósito devolve, sem nada de tela. Cada sala tem a sua volta de esteira, e todas passam pelo
-## mesmo depósito: o que uma deixa, outra pode pegar.
+## Quem mais escreve na memória. Todas as salas usam a mesma, e nenhuma sabe disso.
+## Aqui só se decide o que o outro escreve; quando e como isso aparece está em jogo.gd.
 
-enum Etapa { NADA, RISCO, PAPEL, ECO, PEDIDO, TROCA, FIM }
+enum Etapa { SOZINHO, ECO, PERGUNTA, CONTATO, FIM }
 
-const RETOS: Array[int] = [0, 0, 0, 0]
+## Rastros de quem está ocupado com os próprios problemas. Nenhum serve às luzes daqui.
+const ALHEIOS: Array = [
+	[Vector2i(Regras.GOTA, 0), Vector2i(Regras.CRUZ, 0)],
+	[Vector2i(Regras.TRIANGULO, 2), Vector2i(Regras.CRUZ, 0)],
+	[Vector2i(Regras.CIRCULO, 0), Vector2i(Regras.MEIA, 0), Vector2i(Regras.CRUZ, 0)],
+	[Vector2i(Regras.MEIA, 2), Vector2i(Regras.CIRCULO, 0)]]
+const INTRUSO: Array[Vector2i] = [Vector2i(Regras.TRIANGULO, 0), Vector2i(Regras.CRUZ, 0)]
+const PERGUNTA: Array[Vector2i] = [Vector2i(Regras.MEIA, 0), Vector2i(Regras.CIRCULO, 0)]
+const COPIAS_ANTES_DE_PERGUNTAR := 2
 
-var etapa := Etapa.NADA
-
-
-## Um papel da máquina de outra sala: as três primeiras luzes acesas e, na quarta, só o lado da cruz.
-static func papel_de_fora(encaixes: Array[int], giros: Array[int] = RETOS) -> Dictionary:
-	var m := Regras.metades(3, encaixes, giros)
-	return {"encaixes": encaixes.duplicate(), "giros": giros.duplicate(), "outro": true,
-		"luzes": [[true, true], [true, true], [true, true], [m[0], m[1]]]}
-
-
-## A resposta copia a mesa que o jogador mandou e põe nela a peça que falta aqui. Mudou o papel, muda a resposta.
-static func copiar(linha: Dictionary) -> Dictionary:
-	var mesa: Array[int] = []
-	mesa.assign(linha.encaixes)
-	var giros: Array[int] = []
-	giros.assign(linha.giros)
-	var onde := mesa.find(Regras.VAZIO)
-	mesa[onde if onde >= 0 else 2] = Regras.CRUZ
-	# Quem respondeu não tem a redonda: ela vai desenhada vazia e não acende nada
-	var de_verdade: Array[int] = []
-	de_verdade.assign(mesa.map(func(id: int) -> int: return Regras.VAZIO if id == Regras.CIRCULO else id))
-	var papel := papel_de_fora(de_verdade, giros)
-	papel.encaixes = mesa
-	papel["falta"] = Regras.CIRCULO
-	return papel
+var etapa := Etapa.SOZINHO
+var intrometeu := false  # já escreveu entre duas tentativas do jogador
+var copias := 0
+var alheios := 0
 
 
-## O pedido: tenho esta, quero aquela.
-static func pedido() -> Dictionary:
-	return {"pedido": [Regras.CRUZ, Regras.CIRCULO], "outro": true}
+static func figura_de(lista: Array) -> Array[Vector2i]:
+	var f: Array[Vector2i] = []
+	f.assign(lista)
+	return f
+
+
+## Na primeira vez que o jogador faz as duas da terceira luz em ordem, outra pessoa escreve no mesmo instante.
+func vai_intrometer(antes: Array[Vector2i], agora: Array[Vector2i]) -> bool:
+	return not intrometeu and Regras.completa(2, antes, agora)
+
+
+## O que o outro escreve depois de uma tentativa do jogador, ou vazio se ele não reage.
+func reagir(figura: Array[Vector2i], na_quarta: bool) -> Array[Vector2i]:
+	var nada: Array[Vector2i] = []
+	if etapa == Etapa.SOZINHO and intrometeu:
+		etapa = Etapa.ECO
+	match etapa:
+		Etapa.ECO:
+			if figura.is_empty():
+				return nada
+			if na_quarta:
+				copias += 1
+			return figura
+		Etapa.PERGUNTA:
+			if figura == PERGUNTA:
+				etapa = Etapa.CONTATO
+			return PERGUNTA
+		Etapa.CONTATO:
+			return Regras.QUARTA_DE_LA
+	return nada
+
+
+## Depois de imitar algumas vezes, ele escreve uma figura dele e espera ser imitado.
+func quer_perguntar() -> bool:
+	return etapa == Etapa.ECO and copias >= COPIAS_ANTES_DE_PERGUNTAR

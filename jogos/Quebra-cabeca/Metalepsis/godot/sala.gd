@@ -4,7 +4,7 @@ extends SubViewport
 ## as salas vizinhas do final usam esta mesma cena, com outros valores.
 
 const TAMANHO := Vector2i(270, 480)
-const LUZES: Array[Vector2] = [Vector2(53, 126), Vector2(107, 126), Vector2(161, 126), Vector2(215, 126)]
+const LUZES: Array[Vector2] = [Vector2(53, 130), Vector2(107, 130), Vector2(161, 130), Vector2(215, 130)]
 const ENCAIXES: Array[Vector2] = [Vector2(92, 317), Vector2(134, 317), Vector2(176, 317)]
 const VAOS: Array[float] = [71.0, 113.0, 155.0, 197.0]
 const ALAVANCA := Vector2(218, 308)
@@ -12,20 +12,18 @@ const CURSO := 11.0
 const MAQUINA := Vector2(50, 308)
 const TETO := Vector2(135, 57)
 const LAMPIAO_NO_CHAO := Vector2(62, 398)
-const TRILHO_Y := 199.0
+const TRILHO_Y := 203.0
 const PENDURADO := 16.0  # distância do trilho ao meio do lampião
-const ESTEIRA_Y := 247.0  # altura do que viaja na esteira
-const ENTRADA := 4.0
-const SAIDA := 266.0
+const ESTANTE: Array[Vector2] = [Vector2(55, 250), Vector2(95, 250), Vector2(135, 250), Vector2(175, 250), Vector2(215, 250)]  # onde cada peça mora
 const RAIO_LUZ := 14.0
-const MARCAS_Y := 163.0
 ## Caminho da corrente: sai da alavanca, passa pelos três encaixes e sobe até a tela.
-const FIO: Array[Vector2] = [Vector2(207, 317), Vector2(176, 317), Vector2(134, 317), Vector2(92, 317), Vector2(31, 317), Vector2(31, 182)]
+const FIO: Array[Vector2] = [Vector2(207, 317), Vector2(176, 317), Vector2(134, 317), Vector2(92, 317), Vector2(31, 317), Vector2(31, 190)]
 
-const FORA := Vector2(-60, 247)  # peça que não está à vista
+const FORA := Vector2(-60, 250)  # peça que não está à vista
 const AMBAR := Color(1.0, 0.78, 0.42)
 const FRIO := Color(0.70, 0.96, 0.92)
-const CORES_PECA: Array[Color] = [Color(0.83, 0.52, 0.17), Color(0.30, 0.47, 0.58), Color(0.47, 0.55, 0.24), Color(0.56, 0.36, 0.50)]
+const CORES_PECA: Array[Color] = [Color(0.83, 0.52, 0.17), Color(0.66, 0.33, 0.27), Color(0.66, 0.60, 0.38), Color(0.30, 0.47, 0.58),
+	Color(0.47, 0.55, 0.24), Color(0.56, 0.36, 0.50)]
 
 # O que o jogo muda
 var ambiente := 0.0
@@ -33,20 +31,15 @@ var teto := 0.0
 var lampiao := LAMPIAO_NO_CHAO
 var lampiao_forca := 0.0
 var encaixes: Array[int] = [-1, -1, -1]
-var giros: Array[int] = [0, 0, 0, 0]
-var giro_visto: Array[float] = [0.0, 0.0, 0.0, 0.0]
-var pecas: Array[Vector2] = [FORA, FORA, FORA, FORA]
-var riscada: Array[bool] = [false, false, false, true]
-var bilhetes: Array[Vector2] = []  # papéis à vista: na esteira ou na mão
-var bilhete_na_mao := false
-var rolou := 0.0  # quanto a esteira já andou
-var falha := 0.0  # a tela treme quando chega algo de outra sala
+var giros: Array[int] = [0, 0, 0, 0, 0, 0]
+var giro_visto: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var pecas: Array[Vector2] = [ESTANTE[0], ESTANTE[1], ESTANTE[2], ESTANTE[3], ESTANTE[4], FORA]
+var falha := 0.0  # a tela treme quando alguém de fora escreve
 var segurada := -1
 var alavanca := 0.0
 var corrente := -1.0
 var acesas: Array[bool] = [false, false, false, false]
 var brilho: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
-var outro := Vector2.ZERO
 var vista: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var aviso_marca: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var linhas := 0
@@ -103,14 +96,11 @@ func _ready() -> void:
 
 func atualizar(delta: float) -> void:
 	relogio += delta
-	for i in 4:
+	for i in Regras.TIPOS:
 		giro_visto[i] = lerpf(giro_visto[i], giros[i] * PI * 0.5, minf(1.0, delta * 18.0))
 	var forca := PackedFloat32Array()
 	for i in 4:
-		var f := maxf(brilho[i].x, brilho[i].y) * 0.75
-		if i == 3:
-			f = maxf(f, maxf(outro.x, outro.y) * 0.7)
-		forca.append(f)
+		forca.append(maxf(brilho[i].x, brilho[i].y) * 0.75)
 	var tremor := 1.0 + 0.03 * sin(relogio * 7.0) + 0.02 * sin(relogio * 17.3)
 	material_sombra.set_shader_parameter("ambiente", ambiente)
 	material_sombra.set_shader_parameter("teto", teto)
@@ -149,73 +139,40 @@ func _desenhar_fundo() -> void:
 	t.draw_rect(Rect2(4, 444, 262, 10), Color(0.24, 0.29, 0.33))
 	t.draw_rect(Rect2(4, 444, 262, 2), Color(0.42, 0.48, 0.50))
 	# A tela. Por enquanto parece só um vidro escuro com quatro luzes atrás
-	t.draw_rect(Rect2(26, 70, 218, 114), Color(0.13, 0.12, 0.12))
-	t.draw_rect(Rect2(28, 72, 214, 110), Color(0.42, 0.39, 0.35))
+	t.draw_rect(Rect2(26, 70, 218, 122), Color(0.13, 0.12, 0.12))
+	t.draw_rect(Rect2(28, 72, 214, 118), Color(0.42, 0.39, 0.35))
 	t.draw_rect(Rect2(28, 72, 214, 1), Color(0.60, 0.55, 0.48))
-	t.draw_rect(Rect2(33, 77, 204, 100), Color(0.07, 0.09, 0.10))
-	t.draw_rect(Rect2(34, 78, 202, 98), Color(0.17, 0.21, 0.22))
-	t.draw_colored_polygon(PackedVector2Array([Vector2(150, 78), Vector2(178, 78), Vector2(130, 176), Vector2(102, 176)]), Color(0.21, 0.25, 0.26))
-	for p: Vector2 in [Vector2(30, 74), Vector2(240, 74), Vector2(30, 180), Vector2(240, 180)]:
+	t.draw_rect(Rect2(33, 77, 204, 108), Color(0.07, 0.09, 0.10))
+	t.draw_rect(Rect2(34, 78, 202, 106), Color(0.17, 0.21, 0.22))
+	t.draw_colored_polygon(PackedVector2Array([Vector2(150, 78), Vector2(178, 78), Vector2(126, 184), Vector2(98, 184)]), Color(0.21, 0.25, 0.26))
+	for p: Vector2 in [Vector2(30, 74), Vector2(240, 74), Vector2(30, 188), Vector2(240, 188)]:
 		t.draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), Color(0.22, 0.2, 0.18))
 	# Lâmpada do teto
 	t.draw_rect(Rect2(112, 49, 46, 15), Color(0.24, 0.19, 0.15))
 	# Fio da parede e trilho do lampião
-	t.draw_polyline(PackedVector2Array([Vector2(31, 290), Vector2(31, 184)]), Color(0.12, 0.12, 0.12), 3.0)
+	t.draw_polyline(PackedVector2Array([Vector2(31, 290), Vector2(31, 192)]), Color(0.12, 0.12, 0.12), 3.0)
 	t.draw_rect(Rect2(36, TRILHO_Y - 1, 198, 3), Color(0.20, 0.18, 0.17))
 	t.draw_rect(Rect2(36, TRILHO_Y - 1, 198, 1), Color(0.55, 0.50, 0.44))
 	for x: float in [38.0, 134.0, 230.0]:
 		t.draw_rect(Rect2(x - 1, TRILHO_Y - 6, 3, 7), Color(0.20, 0.18, 0.17))
-	# Pés da esteira
-	for x: float in [48.0, 134.0, 220.0]:
-		t.draw_rect(Rect2(x - 3, 266, 6, 22), Color(0.17, 0.17, 0.18))
-		t.draw_rect(Rect2(x - 2, 266, 2, 22), Color(0.34, 0.34, 0.34))
+	# Estante das peças, presa na parede
+	t.draw_rect(Rect2(30, 266, 210, 5), Color(0.17, 0.24, 0.25))
+	t.draw_rect(Rect2(30, 261, 210, 6), Color(0.36, 0.28, 0.22))
+	t.draw_rect(Rect2(30, 261, 210, 1), Color(0.62, 0.50, 0.40))
+	for x: float in [44.0, 135.0, 226.0]:
+		t.draw_rect(Rect2(x - 2, 267, 4, 9), Color(0.22, 0.17, 0.14))
+	for c in ESTANTE:  # a marca de poeira de cada peça, para saber onde ela mora
+		t.draw_rect(Rect2(c + Vector2(-10, 10), Vector2(20, 1)), Color(0.24, 0.18, 0.14))
 
 
 func _desenhar_moveis() -> void:
-	var t := moveis
-	# Esteira: entra por uma parede e sai pela outra
-	t.draw_rect(Rect2(10, 253, 250, 14), Color(0.10, 0.10, 0.11))
-	t.draw_rect(Rect2(10, 254, 250, 5), Color(0.30, 0.29, 0.28))
-	t.draw_rect(Rect2(10, 254, 250, 1), Color(0.44, 0.43, 0.41))
-	var x := fposmod(rolou, 12.0) - 2.0
-	while x < 258.0:
-		if x > 10.0:
-			t.draw_rect(Rect2(x, 254, 1, 5), Color(0.16, 0.16, 0.16))
-		x += 12.0
-	for k in 11:
-		var c := Vector2(20 + k * 23, 263)
-		t.draw_circle(c, 3.0, Color(0.38, 0.37, 0.35))
-		t.draw_line(c, c + Vector2.from_angle(rolou * 0.33) * 2.5, Color(0.14, 0.14, 0.14), 1.0)
-	for i in 4:
+	for i in Regras.TIPOS:
 		if i != segurada and pecas[i].y < 285.0:
-			_peca(t, i, pecas[i], 0.0)
-	for k in bilhetes.size():
-		if not (bilhete_na_mao and k == bilhetes.size() - 1):
-			_bilhete(t, bilhetes[k])
-	# As duas bocas, baixas, com tiras de borracha
-	for lado: float in [-1.0, 1.0]:
-		var c := 135.0 + lado * 122.0
-		t.draw_rect(Rect2(135.0 + lado * 135.0 - (0.0 if lado < 0 else 14.0), 232, 14, 38), Color.BLACK)
-		t.draw_rect(Rect2(c - 7, 230, 14, 5), Color(0.16, 0.17, 0.18))
-		for k in 3:
-			var perto := 0.0
-			for p: Vector2 in pecas + bilhetes:
-				perto = maxf(perto, 1.0 - absf(p.x - c) / 16.0)
-			var abre := perto * 5.0
-			t.draw_line(Vector2(c - 4 + k * 4, 235), Vector2(c - 4 + k * 4 + abre, 254 - perto * 3.0), Color(0.09, 0.09, 0.10), 3.0)
+			_peca(moveis, i, pecas[i], 0.0)
 
 
 func pega_da_alavanca() -> Vector2:
 	return ALAVANCA + Vector2(0, lerpf(-CURSO, CURSO, alavanca))
-
-
-func _bilhete(t: Node2D, p: Vector2) -> void:
-	var c := p.round()
-	t.draw_rect(Rect2(c - Vector2(10, 4), Vector2(20, 13)), Color(0.45, 0.40, 0.33))
-	t.draw_rect(Rect2(c - Vector2(10, 5), Vector2(20, 12)), Color(0.86, 0.80, 0.67))
-	for k in 3:
-		t.draw_rect(Rect2(c + Vector2(-8 + k * 5, -2), Vector2(4, 4)), Color(0.35, 0.30, 0.26), false, 1.0)
-	t.draw_line(c + Vector2(-7, 5), c + Vector2(6, 5), Color(0.35, 0.30, 0.26), 1.0)
 
 
 ## O que fica na frente do personagem: a mesa com a máquina, as peças nela e o que está na mão.
@@ -250,13 +207,11 @@ func _desenhar_frente() -> void:
 	t.draw_line(ALAVANCA, pega, Color(0.55, 0.55, 0.55), 3.0)
 	t.draw_rect(Rect2(pega - Vector2(7, 3), Vector2(14, 7)), Color(0.35, 0.12, 0.10))
 	t.draw_rect(Rect2(pega - Vector2(7, 3), Vector2(14, 3)), Color(0.72, 0.30, 0.22))
-	for i in 4:
+	for i in Regras.TIPOS:
 		if i != segurada and pecas[i].y >= 285.0:
 			_peca(t, i, pecas[i], 0.0)
 	if segurada >= 0:
 		_peca(t, segurada, pecas[segurada], 2.0)
-	if bilhete_na_mao:
-		_bilhete(t, bilhetes[-1])
 	pessoa.desenhar_braco(t)
 
 
@@ -270,8 +225,6 @@ func _peca(t: Node2D, i: int, p: Vector2, altura: float) -> void:
 	t.draw_rect(Rect2(c - Vector2(9, 9), Vector2(18, 1)), cor.lightened(0.3))
 	Traco.cheio(t, i, c + Vector2(0, 0), 6.5, cor.darkened(0.5), giro_visto[i])
 	Traco.cheio(t, i, c + Vector2(0, -1), 6.5, cor.lightened(0.6), giro_visto[i])
-	if riscada[i]:
-		Traco.riscos(t, c + Vector2(4, 3), 6.0, cor.darkened(0.8), 1.0)
 
 
 func _desenhar_luz() -> void:
@@ -281,7 +234,6 @@ func _desenhar_luz() -> void:
 	t.draw_rect(Rect2(116, 55, 38, 6), Color(cor_teto, clampf(teto * 4.0 + ambiente, 0, 1)))
 	for i in 4:
 		_lampada(i)
-		_marcas(i)
 	_fio_aceso()
 	_falha_na_tela()
 	if lampiao_forca > 0.01:
@@ -309,53 +261,15 @@ func _lampada(i: int) -> void:
 	for lado in 2:
 		var b := brilho[i][lado]
 		var cor := Color(0.17, 0.21, 0.21, ver).lerp(AMBAR, clampf(b, 0, 1))
-		if i == 3 and outro[lado] > b:
-			cor = Color(0.17, 0.21, 0.21, ver).lerp(FRIO, clampf(outro[lado], 0, 1))
 		Traco.meia_lua(t, c, RAIO_LUZ, lado, cor)
 		if b > 0.3:
 			Traco.meia_lua(t, c, RAIO_LUZ * 0.62, lado, Color(1, 0.94, 0.76, (b - 0.3) * 1.2))
-	if i > 0:
-		t.draw_line(c - Vector2(0, RAIO_LUZ), c + Vector2(0, RAIO_LUZ), Color(0.09, 0.09, 0.09, ver), 2.0)
+	t.draw_line(c - Vector2(0, RAIO_LUZ), c + Vector2(0, RAIO_LUZ), Color(0.09, 0.09, 0.09, ver), 2.0)
 	t.draw_arc(c, RAIO_LUZ - 5, PI * 1.1, PI * 1.4, 6, Color(1, 1, 1, 0.16 * ver), 1.0)
 	if acesas[i]:  # luz completa: além do brilho, ganha raios em volta
 		for k in 12:
 			var d := Vector2.from_angle(TAU * k / 12.0 + PI / 12.0)
 			t.draw_line(c + d * (RAIO_LUZ + 4), c + d * (RAIO_LUZ + 7), AMBAR, 1.0)
-
-
-## As marcas riscadas no vidro, sob cada luz. Ficam quase invisíveis até o lampião passar perto.
-func _marcas(i: int) -> void:
-	var t := luz
-	var c := Vector2(LUZES[i].x, MARCAS_Y)
-	var base := clampf(0.10 * ambiente + vista[i] * 0.85 + aviso_marca[i], 0.0, 1.0)
-	var cor: Array[Color] = []
-	for lado in 2:
-		var b := maxf(clampf(brilho[i][lado], 0, 1), aviso_marca[i])
-		cor.append(Color(0.80, 0.72, 0.58, base).lerp(Color(1.0, 0.93, 0.72, 1.0), b * 0.9))
-	var topo := LUZES[i].y + RAIO_LUZ + 4
-	match i:
-		0:
-			Traco.cheio(t, 0, c, 9.0, cor[0])
-			t.draw_line(Vector2(c.x, topo), Vector2(c.x, c.y - 11), cor[0], 1.0)
-		1:
-			Traco.cheio(t, 0, c + Vector2(-13, 0), 8.5, cor[0], PI * 0.5)
-			Traco.cheio(t, 1, c + Vector2(13, 0), 8.5, cor[1])
-			_ligacoes(c, topo, 13, 13, cor)
-		2:
-			t.draw_line(c + Vector2(-18, 0), c + Vector2(-2, 0), cor[0], 2.0)
-			Traco.cheio(t, 1, c + Vector2(-18, 0), 7.0, cor[0])
-			Traco.cheio(t, 2, c + Vector2(-1, 0), 7.0, cor[0])
-			Traco.riscado(t, 0, c + Vector2(18, 0), 7.0, cor[1])
-			_ligacoes(c, topo, 11, 18, cor)
-		3:
-			Traco.cheio(t, 2, c + Vector2(-13, 0), 8.5, cor[0])
-			Traco.cheio(t, 3, c + Vector2(13, 0), 8.5, cor[1])
-			_ligacoes(c, topo, 13, 13, cor)
-
-
-func _ligacoes(c: Vector2, topo: float, esquerda: float, direita: float, cor: Array[Color]) -> void:
-	luz.draw_polyline(PackedVector2Array([Vector2(c.x - 7, topo - 2), Vector2(c.x - esquerda, topo + 3), Vector2(c.x - esquerda, c.y - 11)]), cor[0], 1.0)
-	luz.draw_polyline(PackedVector2Array([Vector2(c.x + 7, topo - 2), Vector2(c.x + direita, topo + 3), Vector2(c.x + direita, c.y - 11)]), cor[1], 1.0)
 
 
 func _fio_aceso() -> void:
@@ -385,7 +299,7 @@ func _falha_na_tela() -> void:
 	if falha <= 0.0:
 		return
 	for k in 7:
-		var y := 80.0 + fposmod(k * 37.0 + floorf(relogio * 14.0) * 23.0, 94.0)
+		var y := 80.0 + fposmod(k * 37.0 + floorf(relogio * 14.0) * 23.0, 102.0)
 		var de := fposmod(k * 53.0 + floorf(relogio * 11.0) * 31.0, 120.0)
 		luz.draw_rect(Rect2(36 + de, y, 40 + k * 5, 1), Color(FRIO, falha * 0.6))
 
@@ -400,8 +314,6 @@ func _desenhar_halo() -> void:
 			var c := LUZES[i] + Vector2(-6 if lado == 0 else 6, 0)
 			if brilho[i][lado] > 0.02:
 				_mancha(c, 40.0, AMBAR, 0.42 * brilho[i][lado])
-			if i == 3 and outro[lado] > 0.02:
-				_mancha(c, 44.0, FRIO, 0.45 * outro[lado])
 
 
 func _mancha(c: Vector2, raio: float, cor: Color, forca: float) -> void:

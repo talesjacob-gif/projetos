@@ -7,7 +7,7 @@ enum Lado { COSTAS, FRENTE, ESQUERDA, DIREITA }
 
 const PASSO := 62.0
 const CORRE := 340.0  # quando há algo na mão, ele não atrasa o dedo
-const NA_PAREDE := 314.0  # onde pisa para mexer na esteira e no lampião
+const NA_PAREDE := 314.0  # onde pisa para mexer na estante e no lampião
 const NA_MESA := 328.0  # um passo para trás da mesa
 const DEITADO := Vector2(104, 408)  # onde acorda, à frente da mesa
 const LADO_DA_MESA := 243.0

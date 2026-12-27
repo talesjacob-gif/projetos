@@ -5,7 +5,7 @@ extends Node2D
 const LETRA := 30
 const LARGURA := 460.0
 const POR_LETRA := 0.032
-const ACIMA_DA_ESTEIRA := 468.0
+const ACIMA_DA_ESTANTE := 474.0
 const FUNDO := Color(0.05, 0.06, 0.07, 0.94)
 const TINTA := Color(0.95, 0.87, 0.74)
 
@@ -66,8 +66,8 @@ func _draw() -> void:
 	var caixa := Vector2(larga + 36, linhas.size() * 28.0 + 20)
 	var x := clampf(cabeca.x - caixa.x * 0.5, 34.0, 506.0 - caixa.x)
 	var base := cabeca.y - 12
-	if base > ACIMA_DA_ESTEIRA and cabeca.y < 640.0:  # em pé, não pode tapar o que passa na esteira
-		base = ACIMA_DA_ESTEIRA
+	if base > ACIMA_DA_ESTANTE and cabeca.y < 640.0:  # em pé, não pode tapar as peças da estante
+		base = ACIMA_DA_ESTANTE
 	var y := base - caixa.y
 	# Cantos em degrau, como os pixels da sala
 	draw_rect(Rect2(x + 4, y - 2, caixa.x - 8, caixa.y + 4), TINTA)
