@@ -1,17 +1,17 @@
-"""Valida controles e as malhas dos dois arquivos Blender e GLB com bpy 5.3.1."""
+"""Valida controles e as malhas dos arquivos Blender e GLB com bpy 5.3.1."""
 from pathlib import Path
 from math import isclose
 import struct
 import json
 import bpy
 raiz=Path(__file__).resolve().parents[1]/'pasqualin'
-for versao in ('v1','v2'):
+for versao in ('v1','v2','v3'):
     pasta=raiz/versao
     bpy.ops.wm.open_mainfile(filepath=str(pasta/'Pasqualin.blend'))
     obj=bpy.context.scene.objects
     cab=obj['Cabeça  |  inclinar']
     meshes=[o for o in obj if o.type=='MESH' and not o.hide_get()]
-    assert len(meshes)==94 and all(not o.data.validate() for o in meshes)
+    assert len(meshes)==(34 if versao=="v3" else 94) and all(not o.data.validate() for o in meshes)
     for e,d in ((0,0),(.33,.75),(.5,.5),(1,0),(0,1),(1,1)):
         cab['Piscar.E']=e;cab['Piscar.D']=d;cab.update_tag()
         bpy.context.view_layer.update()
@@ -27,9 +27,13 @@ for versao in ('v1','v2'):
         dados=json.loads(f.read(n))
     prim=[p for m in dados['meshes'] for p in m['primitives']]
     tris=sum(dados['accessors'][p['indices']]['count']//3 for p in prim)
-    assert tris=={'v1':36174,'v2':39678}[versao]
+    if versao=='v3':
+        assert 35000<=tris<=50000, tris
+        assert all(any(o.name.startswith(nome) for o in meshes) for nome in ['CabeçaViva','TroncoVivo'])
+    else:
+        assert tris=={'v1':36174,'v2':39678}[versao]
     assert all('COLOR_0' in p['attributes'] for p in prim)
-    if versao=='v2':
+    if versao!='v1':
         assert sum(len(p.get('targets',[]))==3 for p in prim)==4
         assert {'Olhar_E','Olhar_D'}<={n['name'] for n in dados['nodes']}
     print(versao,'OK',tris,'triângulos',tam,'bytes')
