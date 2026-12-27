@@ -4,6 +4,16 @@
 
 **Em avaliação pelo Estúdio.** A meta é reconhecer um filhote carinhoso mesmo parado e entender a reação dele numa tela pequena. A filmagem orientou os pés e a penugem. Para o rosto e o corpo, a direção de arte passou a privilegiar a caricatura infantil. O estudo continua separado do jogo.
 
+## Ombros e intensidade das expressões
+
+O Estúdio apontou dois problemas na versão anterior. Havia uma quina onde a nadadeira encontrava o peito e as reações ainda eram discretas. Na primeira faixa, olhe a saída do ombro sob a cabeça. Nas seguintes, observe a gargalhada, o susto e a tontura sem adereços. Cada par usa a mesma pose inicial, câmera, luz e tempo de atuação.
+
+<img src="05-comparacao.jpg" width="600" alt="Antes e agora. A curva dos dois ombros desce sem degrau. O sorriso se abre, as pupilas diminuem no susto e os olhos perdem o foco na tontura.">
+
+Alongamos a união das nadadeiras ao tórax. Na primeira tentativa, o contorno em repouso melhorou, mas a abertura criou um segundo pico acima da asa. Distribuir a rotação pela dobra e deixar a base descer enquanto a ponta sobe suavizou o gesto. O [teste de contorno](../ensaio.test.mjs) mede a largura em quatro alturas da malha sem fios. A inspeção de perfil continua importante quando a ponta cobre o olho ou toca a pedra.
+
+A risada tem três pulsos e a braveza tem dois bufos. A boca mais aberta revelou a bochecha entre as duas partes do bico. O forro passou a seguir as mesmas seções da borda. As pupilas se contraem no susto e aumentam na oferta da pedra. No modo 3D sem símbolos, observe o desencontro das pálpebras e das nadadeiras na tontura.
+
 ## O rosto acompanha o gesto
 
 A direção do Estúdio percebeu que olhos e bico pareciam peças coladas. Na versão redonda, o olho inteiro encolhia na piscada e o bico abria sobre uma máscara quase imóvel. Para conferir a diferença, veja o repouso, a risada e a braveza com o mesmo enquadramento e nos mesmos instantes.
@@ -24,9 +34,13 @@ As duas vistas frontais usam o mesmo instante de repouso, câmera, escala e luz.
 
 O corpo maior mudou o caminho das nadadeiras. Na vergonha elas precisam alcançar os olhos. Ao oferecer a pedra, precisam contornar a barriga e encostar no presente. Reposicionamos os ombros, aumentamos a curva para dentro e trouxemos a pedra para a frente. Os dedos ficaram mais largos para continuarem visíveis sob o ventre.
 
-## Três filmes de 30 segundos
+## Quatro filmes de 30 segundos
 
-**Rosto novo** · [Ver ou baixar o MP4](04-rosto.mp4) · [Código desta versão](https://github.com/talesjacob-gif/projetos/tree/6f63252e22cfbbe09e88fd4b208d15576826d365/ferramentas/estudio-personagens/pinguim-e)
+**Atual · ombros arredondados e atuação acentuada** · [Ver ou baixar o MP4](05-ombros.mp4) · [Código desta versão](https://github.com/talesjacob-gif/projetos/tree/f622c56c3db177b30b1094b1ac8362f9ca7ad405/ferramentas/estudio-personagens/pinguim-e)
+
+![Oito gestos da nova versão, da gargalhada até a careta de nojo](05-ombros.jpg)
+
+**Anterior · rosto inteiro em movimento** · [Ver ou baixar o MP4](04-rosto.mp4) · [Código desta versão](https://github.com/talesjacob-gif/projetos/tree/6f63252e22cfbbe09e88fd4b208d15576826d365/ferramentas/estudio-personagens/pinguim-e)
 
 ![Oito reações com a testa, os olhos, as bochechas e o queixo em movimento](04-rosto.jpg)
 
@@ -38,7 +52,7 @@ O corpo maior mudou o caminho das nadadeiras. Na vergonha elas precisam alcança
 
 ![Mesmos oito instantes, com olhos menores, gestos mais contidos e perfil esguio](01-naturalista.jpg)
 
-Cada trecho dura 3,75 segundos. Os painéis usam os quadros 39, 137, 264, 406, 508, 616, 733 e 827 dos filmes a 30 quadros por segundo, contando do zero. Os filmes **Rosto novo** e **Anterior** têm os mesmos movimentos de câmera. O enquadramento do primeiro ensaio foi adaptado à silhueta daquela versão. A comparação mostra o efeito conjunto de desenho, câmera e atuação. Para isolar a mudança de proporção, use as vistas frontais acima.
+Cada trecho dura 3,75 segundos. Os painéis usam os quadros 39, 137, 264, 406, 508, 616, 733 e 827 dos filmes a 30 quadros por segundo, contando do zero. Os filmes **Atual**, **Anterior** e **Redondo** têm os mesmos movimentos de câmera. O enquadramento do primeiro ensaio foi adaptado à silhueta daquela versão. A comparação mostra o efeito conjunto de desenho, câmera e atuação. Para isolar a mudança de proporção, use as vistas frontais acima.
 
 Para comparar no navegador, sirva a [pasta do estudo](../README.md#abrir-e-comparar) e abra [o comparador local](http://127.0.0.1:8731/historico/). Toque em uma reação, pause e alterne as versões no mesmo instante. **Ocultar nomes** cobre as legendas e substitui os botões por números. Os arquivos MP4 avulsos mantêm as legendas.
 
@@ -56,6 +70,7 @@ Para comparar no navegador, sirva a [pasta do estudo](../README.md#abrir-e-compa
 | Bastava ampliar os olhos? | O rosto ganhou expressividade, mas o corpo ainda parecia comprido. Experimentamos íris âmbar, sobrancelhas móveis, bico flexível e poses mais abertas. | [Primeira caricatura](https://github.com/talesjacob-gif/projetos/commit/70bfa57deffdb22d21e529cef219754425e78958) |
 | Como deixá-lo mais gordinho e fofo? | Encaixamos a cabeça no corpo redondo e verificamos pés, nadadeiras e adereços em diferentes ângulos. Falta avaliar essa proposta com o público. | [Nova silhueta](https://github.com/talesjacob-gif/projetos/commit/b5e96d8f0558c665d19b47c675a73bc8e922cd24) |
 | Por que o rosto parecia montado com peças? | A máscara pouco acompanhava as expressões. Passamos a animar os volumes dos dois lados, inclusive sob os olhos e o bico. O teste sem símbolos permite avaliar a leitura do gesto. | [Antes e depois da atuação facial](#o-rosto-acompanha-o-gesto) |
+| Como exagerar o gesto sem endurecer os ombros? | Distribuímos a dobra pelo tórax e variamos os tempos do olhar, da cabeça e das duas nadadeiras. É preciso conferir se o público reconhece a intenção mesmo sem símbolos. | [Comparação das reações](#ombros-e-intensidade-das-expressões) |
 
 ## O que observar no próximo personagem
 

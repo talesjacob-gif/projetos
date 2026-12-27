@@ -17,17 +17,17 @@ Primeiro assista a 1× e descreva a intenção percebida sem sugerir uma emoçã
 
 ## Oito reações do Pinguim E
 
-O [histórico visual](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md) permite alternar o primeiro ensaio, a versão redonda e a proposta com atuação do rosto inteiro. A direção do Estúdio pediu uma caricatura mais expressiva e um corpo gordinho proporcional à cabeça. A preferência das crianças ainda precisa ser observada.
+O [histórico visual](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md) permite alternar o primeiro ensaio, a versão redonda, o primeiro rosto articulado e a atuação acentuada. A direção do Estúdio pediu uma caricatura mais expressiva e um corpo gordinho proporcional à cabeça. A preferência das crianças ainda precisa ser observada.
 
 | Gesto | Pista para observar no rosto | O que o corpo acrescenta |
 | --- | --- | --- |
-| Feliz | Olhos em arco, bico aberto em pulsos | As nadadeiras se abrem e a cabeça acompanha a risada |
-| Surpreso | Uma piscada rápida precede os olhos bem abertos | Peito e topete sobem juntos e o corpo recua |
+| Feliz | Olhos em arco e três gargalhadas com pausas desiguais | As nadadeiras se abrem e a cabeça acompanha a risada |
+| Surpreso | Uma piscada rápida precede os olhos bem abertos e as pupilas menores | Peito e topete sobem juntos e o corpo recua |
 | Bravo | Sobrancelhas inclinadas, bico apertado | O filhote se encolhe e bufa duas vezes |
 | Sono | Pálpebras pesam em tempos diferentes durante o bocejo | A cabeça tomba e uma bolha cresce e diminui |
 | Vergonha | Bochechas coradas e um olho espiando | As nadadeiras cobrem o rosto e uma delas baixa primeiro |
-| Tonto | Pupilas em espiral e duas piscadas ao se recompor | O tronco vacila e os braços buscam equilíbrio |
-| Apaixonado | O olhar passa da pedra para quem vai recebê-la | As duas pontas se juntam para oferecer o presente |
+| Tonto | O olhar perde o foco e uma pálpebra desce antes da outra | O tronco vacila e os braços buscam equilíbrio |
+| Apaixonado | As pupilas crescem quando ele olha para quem vai receber a pedra | As duas pontas se juntam para oferecer o presente |
 | Nojo | Um olho apertado e a língua para fora | A cabeça se afasta e vira de lado |
 
 ### O que se move além dos olhos e do bico?

@@ -30,6 +30,11 @@ def verificar(browser, url):
         "response",
         lambda r: erros.append(f"{r.status} {r.url}") if r.status >= 400 else None,
     )
+    # O tempo de renderização em software pode superar um gesto inteiro.
+    # Avançar o relógio do navegador mantém a pose estável entre os toques.
+    pagina.clock.install(time="2026-01-01T00:00:00Z")
+    pagina.clock.pause_at("2026-01-01T00:00:01Z")
+    avancar = pagina.clock.fast_forward
     pagina.goto(url)
     pagina.wait_for_selector("#load", state="hidden", timeout=60000)
 
@@ -46,18 +51,30 @@ def verificar(browser, url):
 
     def tocar(nome):
         pagina.locator("#" + nome).tap()
+        avancar(50)
 
     def arrastar():
         pagina.mouse.move(70, 338)
         pagina.mouse.down()
         pagina.mouse.move(278, 270)
         pagina.mouse.up()
+        avancar(100)
 
     foto("frente")
     tocar("expressoes")
     assert pagina.locator("#emocoes button").count() == 8
     foto("expressoes")
     tocar("sequencia")
+    # Mesmo ponto relativo do roteiro, com a câmera de corpo inteiro.
+    avancar(1170)
+    for i in range(8):
+        if i:
+            avancar(3750)
+        assert pagina.locator(f"#gesto{i}").get_attribute("aria-pressed") == "true"
+        foto(f"reacao-{i}")
+    avancar(2600)
+    assert pagina.locator("#sequencia").inner_text() == "Ver as 8 · 30 s"
+    tocar("gesto0")
     pagina.wait_for_selector("#gesto0[aria-pressed=true]")
     tocar("pausa")
     tocar("frame")
@@ -128,6 +145,7 @@ def verificar(browser, url):
     assert "interrompido" in pagina.locator("#aviso").inner_text()
     tocar("iniciar")
     pagina.set_viewport_size({"width": 844, "height": 390})
+    avancar(100)
     pagina.wait_for_selector("#aviso")
     assert "tamanho" in pagina.locator("#aviso").inner_text()
     pagina.set_viewport_size({"width": 390, "height": 844})
@@ -155,10 +173,12 @@ def verificar(browser, url):
     tocar("asas")
     pagina.wait_for_selector("#asas[aria-pressed=true]")
     pagina.set_viewport_size({"width": 844, "height": 390})
+    avancar(100)
     foto("paisagem")
     tocar("pulo")
     pagina.wait_for_selector("#pulo[aria-pressed=true]")
     pagina.set_viewport_size({"width": 320, "height": 568})
+    avancar(100)
     foto("compacto")
     assert pagina.locator("#teste").bounding_box()["width"] >= 44
     tocar("teste")

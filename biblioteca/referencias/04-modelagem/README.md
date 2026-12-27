@@ -22,6 +22,12 @@ No [estudo do filhote](../../../ferramentas/estudio-personagens/pinguim-e/README
 
 Compare novamente no tamanho de exibição do celular. Registre o número de triângulos, a taxa de quadros e qual detalhe ainda se percebe. A [chave do Estúdio](../../exemplos/modelo_blender/README.md) mostra o valor de comparar o detalhe ampliado com o tamanho do jogo. A [referência de luz e sombra em 2D](../../exemplos/luz_e_sombra_2d/) ajuda a estudar legibilidade em outra técnica.
 
+### Curva do ombro no Pinguim E
+
+Na [comparação sem adereços](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md#ombros-e-intensidade-das-expressões), a quina vinha da passagem curta entre a raiz e a parte livre da nadadeira. A [receita](../../../ferramentas/estudio-personagens/pinguim-e/filhote.py) estende essa passagem até a barriga e aumenta o número de anéis de cinco para 12. O peito sustenta mais a base quando a cabeça vira. Na abertura, a articulação desce um pouco para que a curva continue até a ponta.
+
+Confira a mesma região em repouso, com as nadadeiras abertas e ao cobrir o rosto. No ensaio em repouso, a cada 0,2 unidade de queda entre as alturas 3,2 e 2,6, a largura de cada lado avançou entre 0,11 e 0,21. Antes, variava de 0,03 a 0,43. O [teste](../../../ferramentas/estudio-personagens/pinguim-e/ensaio.test.mjs) usa vértices projetados de frente, sem os fios. As medidas servem para comparar este modelo.
+
 ## Barriga e cabeça de um filhote
 
 Na [comparação de proporções](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md#a-proporção-mudou-a-leitura), a primeira caricatura já tem olhos grandes, mas ainda se vê uma faixa longa de pescoço. No segundo desenho, a cabeça desce entre os ombros e a barriga ganha largura e profundidade. O volume recua perto do chão para que a ponta das patas continue visível.
