@@ -24,7 +24,17 @@ with sync_playwright() as p:
     page.wait_for_selector('.acervo a')
     assert page.locator('.acervo a').count()==len(catalogo)
     assert page.locator('.acervo a').first.get_attribute('href')=='/laboratorio/'
+    atalho=page.locator('a.row').filter(has_text='Laboratório de Avatares 3D')
+    assert atalho.count()==1
+    assert atalho.get_attribute('href')=='/laboratorio/'
     foto('oficina')
+    atalho.tap()
+    page.wait_for_selector('#carregando',state='hidden',timeout=25000)
+    assert page.locator('#v3').get_attribute('aria-pressed')=='true'
+    assert page.locator('#tela').is_visible()
+    page.go_back()
+    page.wait_for_selector('.acervo a')
+    print('Oficina → Laboratório de Avatares 3D → V3 → Oficina OK')
     page.locator('.acervo a[href$="#pinguim"]').tap()
     page.wait_for_selector('#animacao',timeout=25000)
     foto('pinguim')
@@ -52,6 +62,23 @@ with sync_playwright() as p:
     page.wait_for_selector('#carregando',state='hidden',timeout=25000)
     assert page.locator('#v3').get_attribute('aria-pressed')=='true'
     assert page.locator('#tela').is_visible()
+    # Uma Central sem o aplicativo local ainda pode abrir a revisão pública do catálogo.
+    def sem_catalogo(route):
+        resposta=route.fetch()
+        dados=resposta.json()
+        dados.pop('personagens',None)
+        route.fulfill(response=resposta,json=dados)
+    page.route('**/api/painel',sem_catalogo)
+    page.goto(url+'/#oficina')
+    atalho.wait_for()
+    ferramenta=next(f for f in json.loads(
+        (Path(__file__).resolve().parents[3]/'central/ferramentas.json').read_text()
+    ) if f.get('id')=='laboratorio-avatares')
+    assert atalho.get_attribute('href')==ferramenta['url']
+    assert ferramenta['url'].startswith('https://rawcdn.githack.com/talesjacob-gif/projetos/')
+    assert ferramenta['url'].endswith('/aplicativos/Laboratorio-de-Avatares-3D/index.html')
+    assert page.locator('.acervo a').count()==0
+    print('Atalho de revisão sem instalação local OK')
     assert not erros,erros
     print(len(catalogo),'fichas e visualizadores do Pinguim e do Pasqualin OK')
     navegador.close()

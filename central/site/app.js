@@ -462,7 +462,8 @@ function oficina() {
     painel.ferramentas
       .map((f) => {
         let url = f.url
-        if (url === editor) url += '?central=' + selecao
+        if (f.id === 'laboratorio-avatares' && painel.personagens?.length) url = '/laboratorio/'
+        else if (url === editor) url += '?central=' + selecao
         else if (url.startsWith('#')) url += '/' + selecao
         else if (!url.startsWith('https://')) return ''
         return linha(url, esc(f.nome), f.descricao, f.nome[0])
