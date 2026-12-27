@@ -139,6 +139,7 @@ export class Filhote {
     this.time = 0
     this.gait = new Passos()
     this.atuacao = new Atuacao()
+    this.aderecos = true
     this.touch = null
     this.events = { asas: -10, pulo: -10, carinho: -10, oi: -10 }
     this.angle = 0
@@ -311,10 +312,23 @@ export class Filhote {
       0.59 * pulse(a, 0.49, 0.78, 1.35) +
       0.63 * pulse(j, 0.31, 0.52, 0.798) +
       0.23 * smile
-    m.Bico = M(head, at(0, -1.025, 4.24, X(min(1.28, open + e.boca) * 38)))
-    this.feicoes = [e.pena, e.franzir, e.bico, e.cor]
-    this.efeitos = [e.lingua, e.sono, e.flutuar, e.abrir]
-    this.detalhes = [e.pedra, e.brilho, max(smile, e.arco), e.giro]
+    const abertura = min(1.28, open + e.boca)
+    const macas = e.macas + 0.78 * smile + 0.12 * hello
+    const inflar = e.inflar + 0.38 * smile
+    const testa = e.testa + 0.34 * hello + 0.16 * this.alert
+    m.Bico = M(head, at(0, -1.096, 4.192, X(abertura * 36)))
+    // Também usados na pele junto à comissura e no volume sob a mandíbula.
+    this.rosto = [macas, abertura, e.torcer, inflar]
+    this.palpebras = []
+
+    this.feicoes = [e.pena, e.franzir, e.bico - 0.65 * smile, e.cor + 0.52 * smile]
+    this.efeitos = [e.lingua, this.aderecos ? e.sono : 0, e.flutuar, e.abrir]
+    this.detalhes = [
+      e.pedra,
+      this.aderecos ? e.brilho : 0,
+      max(smile, e.arco),
+      this.aderecos ? e.giro : 0,
+    ]
     this.tip = chase(this.tip, tilt, dt, 10)
     m.Espiral = M(
       head,
@@ -344,39 +358,40 @@ export class Filhote {
         pulse(j, 0.145, 0.242, 0.348),
         pulse(j, 0.838, 0.935, 1.085),
       )
-      const x = s * 0.45,
-        z = 4.47
-      const frame = M(head, T(x, -0.893, z), Z(27 * s), X(-7)),
-        inv = M(X(7), Z(-27 * s), T(-x, 0.893, -z))
-      const lid = M(
-        frame,
-        T(0, 0.086 * blink, -0.02 * blink),
-        Y(-s * 27 * e.franzir),
-        S(
-          1 - 0.12 * blink + 0.62 * e.abrir,
-          1 - 0.83 * blink,
-          max(
-            0.045,
-            (1 - blink) *
-              (1 +
-                e.abrir +
-                0.135 * hello +
-                0.042 * jump +
-                0.077 * this.alert +
-                0.042 * s * this.lean -
-                0.057 * max(0, -this.neckY)),
-          ),
+      // A abertura recorta a córnea sem esmagar a pupila durante o piscar.
+      const abrir =
+        e.abrir +
+        0.135 * hello +
+        0.042 * jump +
+        0.077 * this.alert +
+        0.042 * s * this.lean -
+        0.057 * max(0, -this.neckY)
+      this.palpebras.push(blink, abrir)
+      const lado = s * e.torcer
+      const subir = macas + 0.56 * lado
+      const volume = inflar + 0.27 * lado
+      const arco = testa - 0.55 * lado
+      // As três regiões se sobrepõem na mesma malha, com a máscara e os fios.
+      m['Bochecha' + l] = M(
+        head,
+        T(
+          s * (0.093 * volume + 0.036 * subir),
+          -0.096 * volume - 0.027 * subir,
+          0.113 * subir - 0.028 * abertura,
         ),
-        inv,
       )
-      m['Olho' + l] = lid
-      m['Íris' + l] = lid
-      m['Pálpebra' + l] = M(
-        frame,
-        T(0, 0.166 * (1 - blink), 0.13 * (1 - blink)),
-        S(1.39, 1.1, 1.54),
-        Y(-s * 27 * e.franzir),
-        inv,
+      m['Testa' + l] = M(
+        head,
+        T(s * (0.043 * arco - 0.038 * e.franzir), -0.061 * e.franzir + 0.024 * arco, 0.103 * arco),
+        at(s * 0.44, -0.82, 4.73, Y(-s * 14 * e.franzir)),
+      )
+      m['Órbita' + l] = M(
+        head,
+        T(
+          s * (0.023 * subir - 0.029 * e.franzir),
+          -0.033 * abrir - 0.01 * volume,
+          0.044 * subir + 0.055 * arco - 0.018 * blink,
+        ),
       )
       // A ponta segue o ombro com atraso. O lado livre abre para contrabalançar.
       const wa = a - 0.056 * s,
@@ -401,9 +416,12 @@ export class Filhote {
         5 * smile +
         2.25 * sin(2.11 * t + 0.39 * s)
       // Primeiro leva a nadadeira para a frente, depois aproxima a ponta do rosto.
+      // Avança o cotovelo ao cobrir os olhos. A pedrinha usa uma altura menor.
+      const proteger = rise(e.levantar, 0.54, 0.94)
       const cobrir = e.levantar * (1 + (s === 1 ? 0.17 * min(0, e.defasagem) : 0))
       const arm = M(
         chest,
+        T(0, -0.327 * proteger, 0),
         at(
           s * 1.31,
           -0.105,
@@ -417,6 +435,7 @@ export class Filhote {
       const late = win(wa - 0.104, 0.11, 0.72, 1.33, 2.06)
       m['Asa' + l] = arm
       m['Ponta' + l] = M(
+        T(0, -0.158 * proteger, -0.057 * proteger),
         arm,
         at(
           s * 1.77,

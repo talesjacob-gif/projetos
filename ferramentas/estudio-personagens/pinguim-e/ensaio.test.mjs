@@ -124,7 +124,7 @@ test('oito reações distintas em 30 s com as patas apoiadas e sem adereços res
     for (let i = 0; i < intervalo * 60; i++) {
       m.update(1 / 60)
       assert.deepEqual(m.feet, pes)
-      for (const v of [m.mats, m.look, m.detalhes, m.feicoes, m.efeitos])
+      for (const v of [m.mats, m.look, m.detalhes, m.feicoes, m.efeitos, m.rosto, m.palpebras])
         assert(v.every(Number.isFinite), nome)
       pico = Math.max(pico, Math.abs(m.atuacao.atual[sinal[nome]]))
     }
@@ -144,9 +144,85 @@ test('trocar a reação no meio da pose começa exatamente onde o gesto anterior
     for (let i = 0; i < 116; i++) m.update(1 / 60)
     const antes = m.mats.slice()
     const efeitos = m.efeitos
+    const rosto = m.rosto
+    const palpebras = m.palpebras
     m.expressao(nome)
     m.update(0)
     assert.deepEqual(m.mats, antes)
     assert.deepEqual(m.efeitos, efeitos)
+    assert.deepEqual(m.rosto, rosto)
+    assert.deepEqual(m.palpebras, palpebras)
+  }
+})
+
+// Medir os pontos da malha em relação à cabeça elimina a inclinação da pose.
+function deslocamento(m, alvo) {
+  const bin = readFileSync(new URL('./web/malha.bin', import.meta.url))
+  const cabeca = m.pose['Cabeça']
+  let melhor = Infinity,
+    vertice
+  for (let i = 0; i < bin.readUInt32LE(0); i++) {
+    const o = 8 + 28 * i
+    if (bin[o + 15] !== 1) continue
+    const d = Math.hypot(...alvo.map((x, j) => bin.readFloatLE(o + 4 * j) - x))
+    if (d < melhor) {
+      melhor = d
+      vertice = o
+    }
+  }
+  assert(melhor < 0.1)
+  const p = [0, 1, 2].map((j) => bin.readFloatLE(vertice + 4 * j)).concat(1)
+  const delta = [0, 0, 0]
+  for (let k = 0; k < 4; k++) {
+    const peso = bin[vertice + 24 + k] / 255
+    const osso = m.pose[ossos[bin[vertice + 20 + k]]]
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 4; j++) delta[i] += peso * (osso[4 * j + i] - cabeca[4 * j + i]) * p[j]
+  }
+  return [0, 4, 8].map((j) => {
+    const eixo = cabeca.slice(j, j + 3)
+    return eixo.reduce((s, x, i) => s + x * delta[i], 0) / Math.hypot(...eixo) ** 2
+  })
+}
+
+function pose(nome, t) {
+  const m = new Filhote(ossos)
+  m.expressao(nome)
+  for (let i = 0; i < Math.round(t * 60); i++) m.update(1 / 60)
+  return m
+}
+
+test('a própria máscara contrai e relaxa nos dois lados', () => {
+  for (const s of [-1, 1]) {
+    const maca = [s * 0.49, -1, 4.12]
+    const testa = [s * 0.38, -0.82, 4.73]
+    assert(deslocamento(pose('Feliz', 1.1), maca)[2] > 0.046)
+    assert(deslocamento(pose('Surpreso', 0.62), testa)[2] > 0.05)
+    assert(deslocamento(pose('Bravo', 1.4), testa)[2] < -0.04)
+    assert(deslocamento(pose('Bravo', 1.4), maca)[1] < -0.055)
+    assert(deslocamento(pose('Sono', 2.1), maca)[2] < -0.04)
+    assert(Math.hypot(...deslocamento(pose('Bravo', intervalo), maca)) < 1e-7)
+  }
+  const nojo = pose('Nojo', 1.14)
+  const esquerda = deslocamento(nojo, [0.49, -1, 4.12])
+  const direita = deslocamento(nojo, [-0.49, -1, 4.12])
+  assert(esquerda[2] - direita[2] > 0.05)
+})
+
+test('desligar símbolos em pausa preserva a atuação e a pedrinha', () => {
+  for (const nome of ['Tonto', 'Apaixonado', 'Sono']) {
+    const m = pose(nome, 2.05)
+    const antes = m.mats.slice(),
+      pedra = m.detalhes[0],
+      rosto = m.rosto,
+      olhos = m.palpebras
+    assert(m.efeitos[1] + m.detalhes[1] + m.detalhes[3] > 0.4)
+    m.aderecos = false
+    m.update(0)
+    assert.equal(m.efeitos[1] + m.detalhes[1] + m.detalhes[3], 0)
+    assert.equal(m.detalhes[0], pedra)
+    assert.deepEqual(m.mats, antes)
+    assert.deepEqual(m.rosto, rosto)
+    assert.deepEqual(m.palpebras, olhos)
   }
 })

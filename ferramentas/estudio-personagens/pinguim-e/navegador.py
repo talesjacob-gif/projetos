@@ -63,6 +63,10 @@ def verificar(browser, url):
     tocar("frame")
     tocar("enquadrar")
     assert pagina.locator("#enquadrar").inner_text() == "Corpo inteiro"
+    assert pagina.locator("#aderecos").get_attribute("aria-pressed") == "true"
+    tocar("aderecos")
+    assert pagina.locator("#aderecos").inner_text() == "Sem efeitos"
+    assert pagina.locator("#frame").is_visible()
     tocar("gesto4")
     assert pagina.locator("#frame").is_hidden()
     pagina.wait_for_selector("#gesto4[aria-pressed=true]")

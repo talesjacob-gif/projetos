@@ -201,7 +201,7 @@ pel = (0, 0, 1.28)
 neck = (0, -0.055, 3.49)
 hc = (0, -0.19, 4.18)
 curl = (0.04, -0.16, 5.225)
-jaw = (0, -1.025, 4.24)
+jaw = (0, -1.096, 4.192)
 bone("Raiz", (0, 0, 0), (0, 0, 0.48))
 bone("Bacia", pel, (0, 0, 2.2), "Raiz")
 bone("Peito", (0, 0, 2.2), neck, "Bacia")
@@ -217,11 +217,13 @@ for s, lado in sides:
     bone("Tornozelo" + lado, (s * 0.61, 0, 0.5), (s * 0.61, 0, 0.12), "Coxa" + lado)
     bone("Pé" + lado, (s * 0.61, 0, 0.12), (s * 0.7, -0.61, 0.08), "Raiz")
     bone("Dedos" + lado, (s * 0.7, -0.61, 0.08), (s * 0.73, -0.9, 0.055), "Pé" + lado)
-    bone("Olho" + lado, (s * 0.49, -0.915, 4.51), (s * 0.49, -1.1, 4.51), "Cabeça")
-    bone(
-        "Pálpebra" + lado, (s * 0.49, -0.945, 4.51), (s * 0.49, -1.075, 4.51), "Cabeça"
-    )
-    bone("Íris" + lado, (s * 0.49, -0.99, 4.51), (s * 0.49, -1.15, 4.51), "Olho" + lado)
+    # Cada região influencia a pele e a penugem do mesmo lado.
+    for regiao, x, y, z in [
+        ("Órbita", 0.432, -0.92, 4.46),
+        ("Testa", 0.404, -0.814, 4.73),
+        ("Bochecha", 0.474, -0.99, 4.137),
+    ]:
+        bone(regiao + lado, (s * x, y, z), (s * x, y - 0.146, z), "Cabeça")
 bpy.ops.object.mode_set(mode="OBJECT")
 data.display_type = "OCTAHEDRAL"
 # Barriga arredondada e cheia de perfil, com recuo sobre a ponta dos pés.
@@ -419,24 +421,52 @@ def head(p, u, v):
     x = u * rx
     y = cy - ry * v
     d = abs(x)
-    q = ((d - 0.493) / 0.308) ** 2 + ((z - 4.41) / 0.473) ** 2
-    c = ((d - 0.355) / 0.462) ** 2 + ((z - 4.087) / 0.324) ** 2
-    g = (d / 0.715) ** 2 + ((z - 3.937) / 0.248) ** 2
-    e = (d / 0.342) ** 2 + ((z - 4.264) / 0.191) ** 2
-    f = max(1 - q, 1 - c, 1 - g)
-    f = min(f, e - 1, 3.1 * (v - 0.437))
-    light = sm(0.5 + f * 4.3)
-    # Volume em torno das bochechas e órbitas
-    orbit = math.exp(-(((d - 0.45) / 0.225) ** 2) - ((z - 4.47) / 0.21) ** 2)
-    y += v * (0.032 * orbit - 0.046 * sm(f * 2.3))
+    q = ((d - 0.441) / 0.352) ** 2 + ((z - 4.423) / 0.497) ** 2
+    c = ((d - 0.376) / 0.463) ** 2 + ((z - 4.094) / 0.340) ** 2
+    g = (d / 0.712) ** 2 + ((z - 3.974) / 0.272) ** 2
+    e = (d / 0.258) ** 2 + ((z - 4.247) / 0.144) ** 2
+    f = min(max(1 - q, 1 - c, 1 - g), e - 1, 3.1 * (v - 0.389))
+    light = sm(0.5 + f * 3.5)
+    frente = sigmoid(v, 0.02, 0.74)
+
+    def zona(cx, cz, rx, rz):
+        return math.exp(-(((d - cx) / rx) ** 2 + ((z - cz) / rz) ** 2))
+
+    # A córnea nasce na própria máscara. A maçã arredondada sobe até a
+    # pálpebra inferior e a ponte escura continua até a raiz do bico.
+    orbita = zona(0.432, 4.46, 0.234, 0.223)
+    maca = zona(0.46, 4.14, 0.31, 0.189)
+    ponte = zona(0, 4.24, 0.22, 0.19)
+    queixo = zona(0, 3.98, 0.33, 0.16)
+    y -= frente * (
+        0.074 * maca + 0.098 * ponte + 0.053 * queixo + 0.037 * light - 0.029 * orbita
+    )
     base = grad(
         (24, 23, 27), (49, 47, 52), sm((z - 4.37) * 1.15) * 0.77 + 0.16 * (1 - v)
     )
-    white = grad((245, 239, 227), (187, 170, 157), orbit * 0.8)
-    return (x, y, z), grad(base, white, light), {"Cabeça": 1}
+    white = grad((249, 244, 235), (182, 151, 133), orbita * 0.68)
+    lado = ".E" if x > 0 else ".D"
+    lateral = sigmoid(d, 0.05, 0.285) * sigmoid(v, -0.33, 0.52)
+    a = lateral * 0.88 * zona(0.432, 4.46, 0.29, 0.184)
+    b = lateral * 0.94 * zona(0.399, 4.738, 0.33, 0.194)
+    c = lateral * 0.98 * zona(0.529, 4.12, 0.422, 0.263)
+    k = max(1.0, a + b + c)
+    pesos = {
+        "Cabeça": max(0, 1 - a - b - c),
+        "Órbita" + lado: a / k,
+        "Testa" + lado: b / k,
+        "Bochecha" + lado: c / k,
+    }
+    return (x, y, z), grad(base, white, light), pesos
 
 
-rings(H, 152, 8, head)
+# Mais resolução na frente, com transição contínua até a nuca.
+def mascara(p, u, v):
+    angulo = atan2(u, v) - 0.42 * u
+    return head(p, sin(angulo), cos(angulo))
+
+
+rings(H, 192, 10, mascara)
 make("02 • Capuz e bochechas", 1)
 
 
@@ -487,139 +517,78 @@ for i in range(8):
         {"Espiral": 1},
     )
 make("04 • Espiral", 3)
-# Olhos com córnea convexa
-eyes = {}
-for s, lado in sides:
-    pos = V((s * 0.45, -0.893, 4.47))
-    ori = Z(27 * s) @ X(-7)
-    eyes[lado] = pos, ori
-
-    def iris(p, u, v):
-        a = p[0]
-        r = sin(a)
-        c = cos(a)
-        col = grad(
-            (12, 9, 14),
-            (78, 48, 34),
-            sigmoid(r, 0.58, 0.81) * (1 - sigmoid(r, 0.86, 0.99)) * (0.62 - 0.38 * v),
-        )
-        if c < 0:
-            col = (22, 16, 21)
-        return (
-            pos
-            + ori
-            @ V(
-                (
-                    0.183 * r * u,
-                    -0.114 * c,
-                    0.187 * r * v * (1 - 0.065 * u * u) + 0.006 * s * u * r,
-                )
-            ),
-            col,
-            {"Íris" + lado: 1},
-        )
-
-    rings([(i * pi / 32,) for i in range(33)], 56, 1, iris)
-    make("05 • Olho" + lado, 4)
-
-    def ciliar(p, u, v):
-        x = p[0]
-        a = x / 0.124
-        r = 0.002 + 0.016 * (1 - a * a)
-        return (
-            pos
-            + ori
-            @ V((x, -0.048 + 0.020 * a * a + r * u, -0.022 + 0.035 * a * a + r * v)),
-            (30, 21, 25),
-            {"Pálpebra" + lado: 1},
-        )
-
-    rings([(-0.124 + i * 0.031,) for i in range(9)], 16, 3, ciliar)
-    make("05 • Pálpebra" + lado, 9)
-
-    def lid(p, u, v):
-        a = p[0]
-        r = 0.005 + 0.007 * sm(v)
-        return (
-            pos
-            + ori
-            @ V(
-                (
-                    (0.183 + r * sin(a)) * u,
-                    -0.020 + r * cos(a),
-                    (0.187 + r * sin(a)) * v * (1 - 0.065 * u * u) + 0.006 * s * u,
-                )
-            ),
-            (29, 24, 27),
-            {"Olho" + lado: 1},
-        )
-
-    rings([(i * pi / 8,) for i in range(17)], 52, 1, lid)
-    make("06 • Contorno" + lado, 9)
-
-    # Três penas sobrepostas. O shader as levanta junto à órbita na reação.
-    def brow(p, u, v):
-        (t,) = p
-        r = 0.002 + 0.029 * max(0, sin(pi * t)) ** 0.75 * (1 - 0.22 * j)
-        x = -0.179 + 0.337 * t + 0.021 * j * t
-        z = 0.232 + 0.047 * sin(pi * t) - 0.010 * j * t - 0.018 * t
-        return (
-            pos + ori @ V((s * x, 0.066 + x * x * 0.75 + u * r, z + v * r)),
-            (50 + 10 * j, 48 + 9 * j, 51 + 9 * j),
-            {"Cabeça": 1},
-        )
-
-    for j in range(3):
-        rings([(i / 12,) for i in range(13)], 8, 1, brow)
-    make("06 • Sobrancelha" + lado, 11)
-# Mandíbulas com ponta curva, linha de sorriso, mucosa interna e língua
+# Bico curto de base larga. A primeira seção fica dentro da máscara.
+# O interior tem pesos compartilhados para não abrir uma fenda de perfil.
 for top in (True, False):
     B = [
-        (0.92, 0.14, 0.039, 4.297),
-        (1.022, 0.311, 0.055, 4.267),
-        (1.093, 0.24, 0.117, 4.252),
-        (1.185, 0.184, 0.125, 4.240),
-        (1.29, 0.134, 0.088, 4.234),
-        (1.385, 0.086, 0.064, 4.226),
-        (1.431, 0.040, 0.032, 4.209),
-        (1.443, 0.004, 0.004, 4.192),
+        (0.972, 0.147, 0.048, 4.218),
+        (1.057, 0.227, 0.087, 4.216),
+        (1.112, 0.248, 0.106, 4.214),
+        (1.178, 0.223, 0.115, 4.204),
+        (1.256, 0.178, 0.100, 4.192),
+        (1.338, 0.119, 0.069, 4.179),
+        (1.393, 0.068, 0.036, 4.161),
+        (1.409, 0.003, 0.004, 4.154),
     ]
 
     def beak(p, u, v):
         y, x, r, z = p
-        f = sm((y - 1.08) / 0.35)
+        f = sm((y - 1.11) / 0.295)
         if not top:
-            z -= 0.018 - 0.009 * f
-            y -= 0.027 * f
-            x *= 0.94
+            z -= 0.015 - 0.012 * f
+            y -= 0.026 * f
+            x *= 0.968
         a = 1 if top else -1
         z += a * r * (
-            max(0, v) * (1 if top else 0.68) - 0.082 * max(0, -v)
-        ) + 0.059 * u * u * (1 - f)
-        if top and v > 0:
-            z += 0.014 * math.exp(-((u / 0.26) ** 2)) * v * (1 - f)
+            max(0, v) * (1 if top else 0.77) - 0.068 * max(0, -v)
+        ) + 0.021 * u * u * (1 - f)
         col = (
-            grad((15, 16, 23), (48, 48, 54), (0.30 + 0.27 * v + 0.14 * f))
+            grad((22, 21, 31), (62, 59, 68), 0.14 + 0.27 * v + 0.17 * f)
             if v > 0
-            else (32, 14, 23)
+            else (55, 19, 29)
         )
         return (x * u, -y, z), col, {"Cabeça" if top else "Bico": 1}
 
-    rings(B, 56, 5, beak)
+    rings(B, 48, 5, beak)
     make("07 • Bico " + ("superior" if top else "inferior"), 5)
+
+
+def boca(p, u, v):
+    y, x, z = p
+    baixo = (1 - v) * 0.5
+    return (
+        (x * u, -y, z + 0.024 * v + 0.019 * u * u),
+        grad((98, 32, 48), (45, 12, 25), 0.5 + 0.45 * v),
+        {"Cabeça": 1 - baixo, "Bico": baixo},
+    )
+
+
 rings(
     [
-        (1.025, 0.08, 0.015),
-        (1.098, 0.134, 0.025),
-        (1.196, 0.122, 0.032),
-        (1.30, 0.078, 0.022),
-        (1.328, 0.013, 0.005),
+        (1.023, 0.13, 4.208),
+        (1.116, 0.217, 4.204),
+        (1.2, 0.198, 4.193),
+        (1.26, 0.125, 4.175),
+        (1.28, 0.008, 4.173),
+    ],
+    40,
+    4,
+    boca,
+)
+make("07 • Interior do bico", 7)
+rings(
+    [
+        (1.084, 0.068, 0.012),
+        (1.163, 0.115, 0.029),
+        (1.239, 0.129, 0.036),
+        (1.307, 0.079, 0.029),
+        (1.335, 0.012, 0.006),
     ],
     36,
     4,
     lambda p, u, v: (
-        (p[1] * u, -p[0], 4.219 + v * p[2] - 0.045 * (p[0] - 1.18)),
-        (241, 98, 114),
+        (p[1] * u, -p[0], 4.193 + v * p[2] - 0.136 * (p[0] - 1.18)),
+        (240, 108, 123),
         {"Bico": 1},
     ),
 )
@@ -740,11 +709,11 @@ nv = 0
 for ob, tag, cols in objs:
     me = ob.data
     me.calc_loop_triangles()
-    if tag == 0:
+    if tag in (0, 1):
         bm = bmesh.new()
         bm.from_mesh(me)
         assert all(e.is_manifold for e in bm.edges)
-        print("Tronco fechado com as duas nadadeiras", len(bm.faces))
+        print("Superfície fechada", ob.name, len(bm.faces))
         bm.free()
     gi = [names.index(g.name) for g in ob.vertex_groups]
     for v, c in zip(me.vertices, cols):
@@ -787,6 +756,38 @@ cabeca.matrix = (
 )
 bpy.context.view_layer.update()
 assert abs(cabeca.head.z - (hc[2] - 0.193)) < 1e-5
+
+
+def previa_dos_olhos(ob):
+    # No Blender, uma chave de forma mostra a córnea em repouso. No app,
+    # a curvatura e a cor variam por quadro conforme a ação das pálpebras.
+    ob.shape_key_add(name="Base")
+    volume = ob.shape_key_add(name="Córnea em repouso")
+    volume.value = 1
+    tinta = ob.data.color_attributes["Plumagem"].data
+    for i, v in enumerate(ob.data.vertices):
+        x, y, z = v.co
+        if y > -0.35:
+            continue
+        u, w = (abs(x) - 0.432) / 0.171, (z - 4.46) / 0.179
+        r = math.hypot(u, w)
+        if r > 1.55:
+            continue
+        volume.data[i].co.y -= 0.087 * (1 - sigmoid(r, 0.04, 1.06)) + 0.019 * math.exp(
+            -32 * (r - 1.04) ** 2
+        )
+        borda = max(r - 1, -0.89 + 0.15 * u * u - w)
+        iris = math.hypot(u + 0.112, w + 0.024)
+        cor = grad((0.008, 0.004, 0.012), (0.26, 0.09, 0.02), sigmoid(iris, 0.45, 0.72))
+        cor = grad(cor, (0.74, 0.65, 0.53), sigmoid(iris, 0.84, 0.94))
+        reflexo = math.hypot((u if x > 0 else -u) + 0.23, w - 0.32)
+        cor = grad(cor, (1, 1, 1), 1 - sigmoid(reflexo, 0.12, 0.25))
+        cor = grad(cor, (0.014, 0.006, 0.009), sigmoid(borda, -0.12, 0.01))
+        cor = grad(cor, tinta[i].color, sigmoid(borda, 0.04, 0.18))
+        tinta[i].color = (*cor, 1)
+
+
+previa_dos_olhos(next(ob for ob, tag, _ in objs if tag == 1))
 bpy.ops.object.select_all(action="DESELECT")
 bpy.context.view_layer.objects.active = arm
 arm.select_set(True)

@@ -45,6 +45,11 @@ const repouso = Object.freeze({
   esticar: 0,
   balanco: 0,
   flutuar: 0,
+  // Sinais independentes para a região malar, testa e gesto assimétrico.
+  macas: 0,
+  inflar: 0,
+  testa: 0,
+  torcer: 0,
 })
 
 // As respostas rápidas dos olhos antecedem a cabeça. A ponta da asa
@@ -80,6 +85,9 @@ export function gesto(nome, t) {
       r.balanco = 4 * riso * sin(4.3 * t)
       r.esticar += 0.079 * pulso - 0.04 * riso
       r.topete = 23 * pulso
+      r.macas = 0.83 * riso + 0.21 * pulso
+      r.inflar = 0.62 * riso + 0.19 * pulso
+      r.testa = 0.37 * riso + 0.31 * pulso
       break
     }
     case 'Surpreso': {
@@ -97,6 +105,9 @@ export function gesto(nome, t) {
       r.topete = -35 * salto
       r.esticar += 0.08 * salto - 0.06 * acento(0.79, 0.93, 1.22)
       r.pena = 0.94 * susto
+      r.macas = -0.58 * susto
+      r.inflar = -0.51 * susto
+      r.testa = 0.88 * susto + 0.29 * salto
       break
     }
     case 'Bravo': {
@@ -116,6 +127,10 @@ export function gesto(nome, t) {
       r.recuo = -0.09 * corpo
       r.peito += -0.049 * corpo + 0.076 * bufo
       r.asas = 16 * corpo + 24 * bufo
+      r.macas = 0.34 * briga
+      r.inflar = 1.12 * briga - 0.72 * bufo
+      r.testa = -0.94 * briga
+      r.torcer = 0.22 * sin(8 * t) * bufo
       break
     }
     case 'Sono': {
@@ -133,6 +148,10 @@ export function gesto(nome, t) {
       r.esticar += 0.1 * bocejo - 0.085 * cair
       r.peito += 0.027 * bocejo - 0.05 * cair
       r.topete = 27 * cair
+      r.macas = -0.64 * cair - 0.24 * bocejo
+      r.inflar = 0.14 * cair - 0.56 * bocejo
+      r.testa = -0.6 * cair + 0.45 * bocejo
+      r.torcer = -0.27 * cair
       break
     }
     case 'Vergonha': {
@@ -148,6 +167,11 @@ export function gesto(nome, t) {
       r.levantar = 0.975 * acento(0.36, 1.04, 3.14, 2.26)
       r.juntar = acento(0.54, 1.09, 2.93, 2.19)
       r.cor = fim
+      r.macas = 0.68 * fim
+      r.inflar = 0.91 * fim
+      r.testa = -0.45 * fim
+      r.torcer = 0.53 * r.defasagem
+      r.bico = -0.48 * fim
       break
     }
     case 'Tonto': {
@@ -164,6 +188,10 @@ export function gesto(nome, t) {
       r.boca = (0.27 + 0.13 * sin(fase)) * corpo
       r.asas = 34 * corpo
       r.balanco = 7 * sin(fase * 0.65) * corpo
+      r.macas = -0.29 * giro
+      r.inflar = 0.28 * sin(fase) * giro
+      r.testa = 0.37 * giro
+      r.torcer = 0.79 * sin(fase - 0.65) * giro
       break
     }
     case 'Apaixonado': {
@@ -180,6 +208,10 @@ export function gesto(nome, t) {
       r.levantar = 0.49 * oferta
       r.juntar = 1.11 * acento(0.34, 1.03, 3.07, 2.54)
       r.pedra = acento(0.69, 1.06, 2.89, 2.57)
+      r.macas = 0.64 * fim
+      r.inflar = 0.57 * fim
+      r.testa = 0.41 * oferta
+      r.torcer = 0.21 * fim
       break
     }
     case 'Nojo': {
@@ -200,6 +232,10 @@ export function gesto(nome, t) {
       r.boca = careta * (0.92 + 0.18 * sin(8 * t))
       r.bico = careta
       r.asas = 30 * afastar
+      r.macas = 0.46 * careta
+      r.inflar = 0.47 * careta
+      r.testa = -0.14 * careta
+      r.torcer = careta * (0.91 + 0.09 * sin(13 * t))
       break
     }
   }

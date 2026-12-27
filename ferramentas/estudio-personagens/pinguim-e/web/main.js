@@ -18,6 +18,7 @@ let width, height, topY, bottomY, center, unit
 let livre,
   galeria = false,
   retrato = false,
+  aderecos = true,
   inicioSerie = null,
   selecionada = null
 const status = (id, v) => {
@@ -111,6 +112,7 @@ function entrarGaleria(entrar) {
     livre = model
     livre.touch = null
     model = new Filhote(livre.names)
+    model.aderecos = aderecos
     model.orbit = true
     model.update(0)
   } else model = livre
@@ -162,11 +164,20 @@ function prepararGaleria() {
   })
   el('expressoes').onclick = () => entrarGaleria(true)
   el('voltarLivre').onclick = () => entrarGaleria(false)
-  el('enquadrar').onclick = () => {
-    retrato = !retrato
+  function enquadrar(rosto) {
+    retrato = rosto
     el('enquadrar').textContent = retrato ? 'Corpo inteiro' : 'Ver rosto'
     dirty = true
   }
+  function mostrarAderecos(ativar) {
+    aderecos = ativar
+    status('aderecos', aderecos)
+    el('aderecos').textContent = aderecos ? 'Com efeitos' : 'Sem efeitos'
+    if (galeria) model.aderecos = aderecos
+    dirty = true
+  }
+  el('enquadrar').onclick = () => enquadrar(!retrato)
+  el('aderecos').onclick = () => mostrarAderecos(!aderecos)
   el('sequencia').onclick = () => {
     if (inicioSerie !== null) {
       inicioSerie = null
@@ -182,7 +193,12 @@ function prepararGaleria() {
     dirty = true
   }
   const params = new URLSearchParams(location.search)
-  if (params.has('expressoes') && !params.has('passos')) entrarGaleria(true)
+  if (params.has('rosto')) {
+    enquadrar(true)
+    mostrarAderecos(false)
+  }
+  if ((params.has('expressoes') || params.has('rosto')) && !params.has('passos'))
+    entrarGaleria(true)
 }
 let frames = 0,
   elapsed = 0,

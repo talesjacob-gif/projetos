@@ -706,8 +706,13 @@ textarea {
   color: #79eebe;
   border-color: #42856c;
 }
-#galeria #frente {
-  width: 100%;
+.vista {
+  display: grid;
+  grid-template-columns: 1.16fr 1fr;
+  gap: 4px;
+}
+#galeria #frente,
+#galeria #aderecos {
   font-size: 13px;
   font-weight: 500;
   background: transparent;
@@ -718,6 +723,9 @@ textarea {
   color: #b8d7cf;
   cursor: default;
   opacity: 1;
+}
+#galeria #aderecos[aria-pressed='false'] {
+  color: #c6d9d6;
 }
 #voltarLivre {
   color: #7df6c7;
@@ -783,7 +791,8 @@ textarea {
   .opcoes {
     margin-bottom: 5px;
   }
-  #galeria #frente {
+  #galeria #frente,
+  #galeria #aderecos {
     font-size: 12px;
   }
 }
