@@ -4,7 +4,7 @@
 
 <img src="../../../ferramentas/estudio-personagens/pinguim-e/frente.png" width="205" alt="Pinguim E na tela vertical do teste de movimento">
 
-**Decisão do Estúdio** · Manter os [dois ritmos](#comparação-de-dois-ritmos) no teste isolado. A marcha A continua no modo livre e a rápida B aparece na segunda metade da comparação. As duas usam a [nova pintura da penugem](../04-modelagem/README.md#penugem-do-filhote). Ainda falta medir o tempo de apoio na neve e repetir o teste no iPhone com esse acabamento.
+**Decisão do Estúdio** · Manter os [dois ritmos](#comparação-de-dois-ritmos) no teste isolado. A marcha A continua no modo livre e a rápida B aparece na segunda metade da comparação. As duas usam a [nova pintura da penugem](../04-modelagem/README.md#penugem-do-filhote). Ainda falta medir o tempo de apoio na neve e repetir o teste no iPhone com a nova pintura e o corpo arredondado. O [histórico visual](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md) compara as proporções e as oito expressões.
 
 ## Marcha
 
@@ -54,7 +54,7 @@ Os tempos descrevem valores internos do controlador. A latência da tela, a posi
 
 ## Ombros e custo visual
 
-A versão C usa a pintura frontal. O perfil e o dorso da versão E são interpretações. O gerador une as nadadeiras ao tronco. A malha tem 46.582 vértices, 93.044 triângulos e 25 ossos. A penugem pode acrescentar até 94.000 triângulos. Compare a [dobra do ombro](../04-modelagem/README.md) com a mesma pose e a mesma luz antes de reduzir o detalhe.
+A versão C usa a pintura frontal. O perfil e o dorso da versão E são interpretações. O gerador une as nadadeiras ao tronco. A versão anterior às expressões tinha 46.582 vértices e 93.044 triângulos. A [versão redonda](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md) tem 51.226 vértices e 102.260 triângulos, mantendo 25 ossos. A penugem pode acrescentar até 94.000 triângulos. Compare a [dobra do ombro](../04-modelagem/README.md) com a mesma pose e a mesma luz antes de reduzir o detalhe.
 
 ## Como repetir
 
@@ -102,3 +102,5 @@ Para a marcha real, use o [leitor local](../../../ferramentas/estudio-personagen
 | [E · 7027c0f](../../../ferramentas/estudio-personagens/pinguim-e/README.md#registro-do-estudo) | O teste mede a estabilidade do apoio no piso. A proporção do ciclo em apoio e a sequência do olhar agora podem ser reproduzidas. | Comparar a marcha com filmagem e o custo visual no aparelho antes de decidir sobre a integração. |
 | [E · comparação A/B](#comparação-de-dois-ritmos) | Um filhote acompanhando um adulto apresentou cerca de 184 passos/min na reprodução. | Testar esse ritmo separadamente. A marcha livre e o jogo seguem como estavam. |
 | [E · penugem](../../../ferramentas/estudio-personagens/pinguim-e/README.md#pintura-da-penugem) | A faixa sob o queixo ficou mais suave com a transição para o cinza. Fios muito escuros criavam pontos nas bochechas. | Preservar as duas marchas e concentrar o contraste no corpo. Os 58,7 FPS do ensaio completo são anteriores à nova pintura. |
+| [E · primeiro ensaio de expressão](../../../ferramentas/estudio-personagens/pinguim-e/historico/01-naturalista.mp4) | A direção do Estúdio considerou a atuação discreta demais para o público infantil. | Manter a máscara, o topete e a observação do apoio. Exagerar o olhar, o bico e a pose. |
+| [E · silhueta infantil](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md#a-proporção-mudou-a-leitura) | A cabeça maior exigiu equilibrar o volume da barriga e reposicionar as nadadeiras. | Avaliar a [leitura sem legendas](../05-expressoes/README.md#oito-reações-do-pinguim-e) e repetir o teste de desempenho antes de integrar. |

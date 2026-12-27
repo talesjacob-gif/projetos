@@ -21,3 +21,9 @@ No [estudo do filhote](../../../ferramentas/estudio-personagens/pinguim-e/README
 | Iluminação | Com o modelo parado, desloque apenas a luz na cena de trabalho. | Se a linha acompanhar a sombra, examine a iluminação e as normais antes de remodelar. |
 
 Compare novamente no tamanho de exibição do celular. Registre o número de triângulos, a taxa de quadros e qual detalhe ainda se percebe. A [chave do Estúdio](../../exemplos/modelo_blender/README.md) mostra o valor de comparar o detalhe ampliado com o tamanho do jogo. A [referência de luz e sombra em 2D](../../exemplos/luz_e_sombra_2d/) ajuda a estudar legibilidade em outra técnica.
+
+## Barriga e cabeça de um filhote
+
+Na [comparação de proporções](../../../ferramentas/estudio-personagens/pinguim-e/historico/README.md#a-proporção-mudou-a-leitura), a primeira caricatura já tem olhos grandes, mas ainda se vê uma faixa longa de pescoço. No segundo desenho, a cabeça desce entre os ombros e a barriga ganha largura e profundidade. O volume recua perto do chão para que a ponta das patas continue visível.
+
+Ao mudar o tronco, confira as vistas frontal, lateral e em três quartos na mesma escala. No [teste de expressões](../../../ferramentas/estudio-personagens/pinguim-e/README.md#expressões-e-silhueta), congele a espiada e a oferta da pedra. Gire a câmera. Verifique se as nadadeiras continuam ligadas aos ombros e se a pedrinha toca as duas pontas. Depois confira a sola de perfil nas [duas marchas](../06-projetos/pinguim-e.md#comparação-de-dois-ritmos). A cadência pode continuar igual mesmo quando a barriga cobre os dedos.

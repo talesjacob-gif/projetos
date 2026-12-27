@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#041e1a" />
+    <link rel="icon" href="../web/apple-touch-icon.png" />
+    <title>Pinguim E · Dois ensaios de expressão</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #ecfff8;
+        background: #031916;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      }
+      main {
+        max-width: 490px;
+        margin: auto;
+        padding: max(env(safe-area-inset-top), 12px) 12px max(env(safe-area-inset-bottom), 14px);
+      }
+      figure {
+        position: relative;
+        width: min(100%, 32vh);
+        width: min(100%, 32dvh);
+        margin: 0 auto 12px;
+        background: #041e1a;
+        border-radius: 20px;
+        overflow: hidden;
+      }
+      video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 9/16;
+        cursor: pointer;
+      }
+      .oculto video {
+        clip-path: inset(0 0 17.2% 0);
+      }
+      .oculto figure:after {
+        content: 'O que ele está sentindo?';
+        position: absolute;
+        inset: 83% 0 0;
+        display: grid;
+        place-items: center;
+        font-size: clamp(12px, 1.9vh, 16px);
+        color: #c6e6dc;
+        pointer-events: none;
+      }
+      section {
+        display: grid;
+        gap: 9px;
+      }
+      nav,
+      footer {
+        display: flex;
+        gap: 6px;
+      }
+      button,
+      a {
+        color: #b7ebda;
+        font:
+          600 14px system-ui,
+          sans-serif;
+        background: #103831;
+        min-height: 44px;
+        border: 1px solid #325c52;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+        border-radius: 13px;
+        text-decoration: none;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button[aria-pressed='true'],
+      #tocar {
+        color: #06231c;
+        background: #3ee6a8;
+      }
+      button:disabled {
+        opacity: 0.45;
+      }
+      footer a {
+        font-size: 13px;
+        background: none;
+      }
+      #gestos {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.45fr 0.85fr;
+      }
+      #gestos button {
+        padding: 0 2px;
+        font-size: clamp(11px, 3.3vw, 14px);
+      }
+      #estado {
+        color: #c8e3db;
+        line-height: 1.5;
+        margin: 0;
+        text-align: center;
+        font-size: 14px;
+      }
+      input {
+        display: block;
+        width: 100%;
+        accent-color: #3ee6a8;
+        height: 25px;
+        margin: 0;
+        cursor: pointer;
+      }
+      @media (min-width: 550px) and (orientation: landscape) {
+        main {
+          display: flex;
+          align-items: center;
+          max-width: 850px;
+          gap: 22px;
+        }
+        figure {
+          margin: 0;
+          width: min(43%, 51dvh);
+        }
+        section {
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <figure>
+        <video aria-label="Pinguim E em oito reações" muted playsinline preload="auto"></video>
+      </figure>
+      <section>
+        <p id="estado" role="status">Carregando os 30 segundos…</p>
+        <nav aria-label="Reprodução">
+          <button id="tocar">Assistir</button
+          ><button id="nomes" aria-pressed="false">Ocultar nomes</button>
+        </nav>
+        <input
+          aria-label="Posição no vídeo em segundos"
+          type="range"
+          min="0"
+          max="30"
+          step="0.01"
+          value="0"
+        />
+        <nav aria-label="Versões">
+          <button id="novo" aria-pressed="true">Filhote redondo</button
+          ><button id="antes" aria-pressed="false">Primeiro ensaio</button>
+        </nav>
+        <nav id="gestos" aria-label="Rever um gesto"></nav>
+        <footer>
+          <a href="../web/?expressoes">Testar em 3D</a
+          ><a id="salvar" href="03-redondo.mp4" download>Baixar MP4</a
+          ><a href="../web/?passos">Duas marchas</a>
+        </footer>
+      </section>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id)
+      const v = document.querySelector('video')
+      const nomes = [
+        'Feliz',
+        'Surpreso',
+        'Bravo',
+        'Sono',
+        'Vergonha',
+        'Tonto',
+        'Apaixonado',
+        'Nojo',
+      ]
+      const barra = document.querySelector('input')
+      const arquivos = { novo: '03-redondo.mp4', antes: '01-naturalista.mp4' }
+      const urls = {}
+      const botoes = nomes.map((nome, i) => {
+        const b = document.createElement('button')
+        b.onclick = () => {
+          v.currentTime = i * 3.75 + 0.04
+          reproduzir()
+        }
+        el('gestos').append(b)
+        return b
+      })
+      function mostrar() {
+        const oculto = document.body.classList.contains('oculto')
+        el('nomes').textContent = oculto ? 'Mostrar nomes' : 'Ocultar nomes'
+        el('nomes').setAttribute('aria-pressed', String(oculto))
+        el('tocar').textContent = v.ended ? 'Rever' : v.paused ? 'Assistir' : 'Pausar'
+        barra.value = v.currentTime
+        const atual = Math.min(7, Math.floor(v.currentTime / 3.75))
+        botoes.forEach((b, i) => {
+          b.textContent = oculto ? String(i + 1) : nomes[i]
+          b.setAttribute('aria-pressed', String(i === atual))
+        })
+      }
+      function carregar(ativo) {
+        for (const b of [el('tocar'), el('novo'), el('antes'), barra, ...botoes]) b.disabled = ativo
+        el('estado').hidden = !ativo
+      }
+      function erro() {
+        carregar(false)
+        el('estado').hidden = false
+        el('estado').textContent = 'O vídeo não abriu. Tente outra versão ou use Baixar MP4.'
+      }
+      function reproduzir() {
+        v.play().catch(() => mostrar())
+      }
+      function alternar() {
+        if (v.paused) reproduzir()
+        else v.pause()
+      }
+      async function trocar(id) {
+        carregar(true)
+        const tempo = v.ended ? 0 : v.currentTime,
+          tocando = !v.paused
+        v.pause()
+        for (const nome of Object.keys(arquivos))
+          el(nome).setAttribute('aria-pressed', String(id === nome))
+        el('estado').textContent = 'Carregando os 30 segundos…'
+        const link = el('salvar')
+        link.download = arquivos[id]
+        link.href = arquivos[id]
+        try {
+          if (!urls[id]) {
+            const res = await fetch(arquivos[id])
+            if (!res.ok) throw Error(res.status)
+            urls[id] = URL.createObjectURL(await res.blob())
+          }
+          v.onloadedmetadata = () => {
+            v.currentTime = tempo
+            mostrar()
+            carregar(false)
+            if (tocando) reproduzir()
+          }
+          link.href = urls[id]
+          v.src = urls[id]
+        } catch {
+          erro()
+        }
+      }
+      for (const id of Object.keys(arquivos)) el(id).onclick = () => trocar(id)
+      for (const evento of ['play', 'pause', 'timeupdate', 'ended'])
+        v.addEventListener(evento, mostrar)
+      v.addEventListener('error', erro)
+      el('nomes').onclick = () => {
+        document.body.classList.toggle('oculto')
+        mostrar()
+      }
+      barra.oninput = () => {
+        v.currentTime = Number(barra.value)
+      }
+      v.onclick = el('tocar').onclick = alternar
+      mostrar()
+      trocar('novo')
+    </script>
+  </body>
+</html>

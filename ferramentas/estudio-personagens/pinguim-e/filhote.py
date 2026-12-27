@@ -776,6 +776,17 @@ with open(D / "malha.bin", "wb") as f:
     f.write(verts)
     np.array(indices, "<u2").tofile(f)
 (D / "ossos.json").write_text(json.dumps(names, ensure_ascii=False), encoding="utf-8")
+# Mostrar a proporção infantil também ao abrir o arquivo no Blender.
+# A malha exportada continua em repouso. O navegador aplica sua própria pose.
+cabeca = arm.pose.bones["Cabeça"]
+cabeca.matrix = (
+    M.Translation(V(hc) + V((0, 0, -0.193)))
+    @ M.Diagonal((1.57, 1.36, 1.427, 1))
+    @ M.Translation(-V(hc))
+    @ cabeca.bone.matrix_local
+)
+bpy.context.view_layer.update()
+assert abs(cabeca.head.z - (hc[2] - 0.193)) < 1e-5
 bpy.ops.object.select_all(action="DESELECT")
 bpy.context.view_layer.objects.active = arm
 arm.select_set(True)
