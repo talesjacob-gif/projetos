@@ -122,7 +122,7 @@ body:
     id: visual
     attributes:
       label: Como o jogo deve parecer
-      description: Modelo (2D ou 3D, câmera), celular em pé ou celular deitado, estilo, lugar, cores e clima. A IA de imagem usa este texto para criar as três propostas.
+      description: Modelo (2D ou 3D, câmera), celular em pé ou celular deitado, estilo, lugar, cores e clima. Em 3D, diga quais personagens e objetos aparecem de perto. A IA de imagem usa este texto para criar as três propostas.
       placeholder: "Ex.: 2D pintado, celular deitado, vila de pescadores à noite, chuva, cores frias com luzes quentes, clima de mistério."
     validations:
       required: true

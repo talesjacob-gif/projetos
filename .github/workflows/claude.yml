@@ -38,6 +38,7 @@ permissions:
 
 env:
   GODOT: "4.8"
+  BLENDER: "5.3.1"
 
 jobs:
   produzir:
@@ -215,6 +216,49 @@ jobs:
           cp -r ~/godot/modelos ~/.local/share/godot/export_templates/"$(cat ~/godot/modelos/version.txt)"
           echo "$HOME/godot" >> "$GITHUB_PATH"
 
+      # O Blender só é baixado se o Claude usar o comando: jogo em 2D não espera por ele.
+      # Quando usar está no biblioteca/BLENDER.md. Mudou a versão aqui? Mude lá também.
+      - name: Python para o Blender
+        id: python_blender
+        if: inputs.feedback != 'sim'
+        continue-on-error: true
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          update-environment: false
+
+      - name: Deixar o comando do Blender pronto
+        if: steps.python_blender.outcome == 'success'
+        env:
+          PYTHON: ${{ steps.python_blender.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/blender
+          {
+            echo '#!/usr/bin/env bash'
+            printf 'PYTHON=%q\nVERSAO=%q\n' "$PYTHON" "$BLENDER"
+            cat <<'COMANDO'
+          set -euo pipefail
+          casa="$HOME/blender/$VERSAO"
+          if [ ! -f "$casa/pronto" ]; then
+            echo "Baixando o Blender $VERSAO. Só acontece na primeira vez." >&2
+            rm -rf "$casa"
+            "$PYTHON" -m venv "$casa"
+            "$casa/bin/pip" install --quiet --disable-pip-version-check --only-binary :all: "bpy==$VERSAO" >&2
+            if ! "$casa/bin/python" -c 'import bpy' >&2; then
+              sudo apt-get update -qq >&2
+              sudo apt-get install -y -qq libx11-6 libxrender1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 >&2
+              "$casa/bin/python" -c 'import bpy' >&2
+            fi
+            touch "$casa/pronto"
+          fi
+          if [ $# -eq 0 ] || [ "$1" = --version ]; then echo "Blender $VERSAO. Uso: blender receita.py"; exit 0; fi
+          exec "$casa/bin/python" "$@"
+          COMANDO
+          } > ~/blender/blender
+          chmod +x ~/blender/blender
+          echo "$HOME/blender" >> "$GITHUB_PATH"
+
       # Remova esta etapa e a opção path_to_claude_code_executable quando a Action
       # já instalar uma versão compatível com o Opus 5.6 por padrão.
       - name: Preparar Claude Code para o Opus 5.6
@@ -255,6 +299,7 @@ jobs:
           allowed_bots: ${{ github.event_name == 'workflow_dispatch' && 'github-actions[bot]' || '' }}
           claude_args: |
             --model opus
+            --allowedTools "Bash(blender:*)"
             --allowedTools "Bash(godot:*)"
             ${{ (inputs.feedback == 'sim' || steps.escopo.outputs.parecer == 'sim') && '--allowedTools "Read,Glob,Grep,LS" --disallowedTools "Edit,Write,NotebookEdit,Bash"' || '' }}
             ${{ github.event_name == 'workflow_dispatch' && inputs.feedback != 'sim' && '--permission-mode auto --allowedTools "Read,Glob,Grep,LS,Bash(git add:*),Bash(git rm:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git push origin HEAD)"' || '' }}

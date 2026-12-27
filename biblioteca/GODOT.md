@@ -23,6 +23,8 @@ jogos/Categoria/Nome-do-Jogo/
 
 Em jogo pequeno, os arquivos ficam direto em `godot/`. Quando crescer, separar em `cenas/`, `scripts/`, `arte/` e `sons/`.
 
+Modelo 3D entra como `.glb`, em `godot/modelos/`. A receita que gera o modelo fica em `modelos-3d/`, ao lado de `godot/`, e nenhum arquivo `.blend` fica dentro de `godot/`. Ver o [guia do Blender](BLENDER.md).
+
 ## 3. Configuração obrigatória
 
 - Renderizador **Compatibilidade** (`gl_compatibility`), também no celular. É o que abre no Safari.

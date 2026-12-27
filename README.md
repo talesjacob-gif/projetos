@@ -45,7 +45,7 @@ Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [
 - Referências e orientações necessárias.
 - Revisão do Tales: a lista que ele marca depois de ler. Marcar não chama ninguém.
 
-**Todo jogo novo é feito no Godot. Quem produz é a IA que o Tales escolher: Codex, Claude, Muse ou outra.** Ela segue a própria issue, que traz as instruções na parte "Referências e orientações necessárias", e só termina quando o link para jogar estiver nos comentários.
+**Todo jogo novo é feito no Godot, com o Blender de apoio só quando o [guia dele](biblioteca/BLENDER.md) permitir. Quem produz é a IA que o Tales escolher: Codex, Claude, Muse ou outra.** Ela segue a própria issue, que traz as instruções na parte "Referências e orientações necessárias", e só termina quando o link para jogar estiver nos comentários.
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
