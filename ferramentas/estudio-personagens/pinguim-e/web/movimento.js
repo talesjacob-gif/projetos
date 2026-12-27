@@ -53,6 +53,7 @@ export class Passos {
     this.on = false
     this.drive = 0
     this.weight = 0
+    this.periodo = 0.437
   }
   start() {
     const n = this.count++,
@@ -67,7 +68,9 @@ export class Passos {
       to,
       elapsed: 0,
       duration:
-        (abs(from - lead) < 0.02 ? 0.562 : 0.437) + 0.023 * cos(n * 1.713) + (!this.on ? 0.068 : 0),
+        (abs(from - lead) < 0.02 ? 0.562 : this.periodo) +
+        0.023 * cos(n * 1.713) +
+        (!this.on ? 0.068 : 0),
     }
   }
   tick(dt) {

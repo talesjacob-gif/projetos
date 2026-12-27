@@ -38,12 +38,22 @@ O relatório mostra a média de quadros por segundo, o percentil 95 do intervalo
 
 Toque em **Copiar resultado**. Acrescente modelo do aparelho, versão do iOS e onde percebeu uma perda de detalhe ou um tranco. O resumo anterior só aparece quando muda a densidade na mesma resolução. O histórico fica na memória desta página.
 
+## Comparar passos
+
+Em **Teste 30 s**, escolha uma densidade de penugem e toque em **Comparar passos**. Para abrir o painel com essa opção em destaque, acrescente `?passos` ao endereço do estudo.
+
+1. **A · 0–15 s**. Observe a marcha atual. De frente, veja como o peito passa de uma pata à outra. De perfil, acompanhe os dedos em relação às marcas do piso.
+2. **B · 15–30 s**. A câmera repete o percurso com uma passada mais rápida. Observe se o corpo ainda parece ter peso quando a pata toca o chão.
+3. Copie o resultado e inclua qual ritmo pareceu mais natural. O histórico compara somente passagens do mesmo roteiro. Ao fechar o painel, o modo livre continua com a marcha original.
+
+A [ficha da comparação](../../../biblioteca/referencias/06-projetos/pinguim-e.md#comparação-de-dois-ritmos) distingue a cadência aparente de um filhote seguindo um adulto dos passos simulados. A variante B altera o período de marcha, sem acelerar respiração ou piscadas. O teste funciona sem carregar a filmagem.
+
 ## Medir a marcha em vídeo
 
 1. Em **Teste 30 s**, escolha **Medir a marcha em um vídeo** e selecione uma gravação autorizada de perfil. O leitor usa uma URL local e descarta o acesso ao fechar. Nenhum arquivo é enviado.
 2. Acompanhe uma única pata. Veja o trecho a 0,25×, pause e ajuste a posição. Os botões deslocam o tempo em 20 ms. Vídeos com menos de 50 quadros por segundo podem mostrar o mesmo quadro em dois instantes próximos.
-3. Marque o contato, a saída e o próximo contato. Esse retorno começa o ciclo seguinte. Mais duas duplas de saída e contato completam três ciclos. Use **Desfazer última marca** se errar.
-4. Após três ciclos, o leitor mostra o apoio e a cadência. Use um trecho contínuo em velocidade original, sem cortes nem ciclos omitidos. A reprodução a 0,25× no painel preserva os tempos usados no cálculo. Se a gravação já estiver em câmera lenta, a cadência pode ficar incorreta.
+3. Marque o contato, a saída e o próximo contato. Esse retorno começa o ciclo seguinte. Mais duas duplas de saída e contato completam três ciclos. Quando a saída estiver oculta, selecione **Só pousos** antes de marcar e registre quatro contatos consecutivos da mesma pata. Para trocar de modo, use **Desfazer última marca** até zerar a contagem.
+4. Após três ciclos, o leitor mostra a cadência. Só calcula o apoio quando há marcações de saída. Use um trecho contínuo em velocidade original, sem cortes nem ciclos omitidos. A reprodução a 0,25× no painel preserva os tempos usados no cálculo. Se a gravação já estiver em câmera lenta, a cadência pode ficar incorreta.
 5. Copie as medições antes de voltar. Registre a fonte, a pata, o piso e a velocidade conforme o [protocolo de observação](../../../biblioteca/referencias/01-animais/README.md). A faixa do Pinguim E é uma referência da simulação, sem valor de norma biológica.
 
 ## Registro do estudo
@@ -57,7 +67,7 @@ A [ficha do Pinguim E](../../../biblioteca/referencias/06-projetos/pinguim-e.md)
 | O filhote acompanha o dedo? | Olhos, pescoço e tronco respondem em tempos diferentes. O toque também aciona pálpebras e bico. | Conferir a latência e a expressão no aparelho, inclusive durante a caminhada. |
 | Quanto custa o detalhe? | 46.582 vértices, 93.044 triângulos na malha, 25 ossos e até 94.000 triângulos adicionais de penugem. A página reduz a densidade dos fios se a taxa de quadros cair. | Medir no iPhone. A malha sozinha ultrapassa o ponto de partida de 50 mil triângulos por tela do [guia do Blender](../../../biblioteca/BLENDER.md). Comparar uma versão simplificada na mesma câmera antes de integrar. |
 
-A marcha é uma hipótese de animação. Para a próxima comparação, procure dois trechos de 10 a 30 segundos em velocidade normal, de frente e de perfil, com as patas visíveis. Marque o contato de uma pata, sua saída e o contato seguinte da mesma pata. Divida o tempo de apoio pelo tempo do ciclo. Repita em três ciclos e guarde o intervalo observado, a fonte e a versão do estudo usando a [ficha da biblioteca](../../../biblioteca/REFERENCIAS.md).
+A [primeira observação de um filhote](../../../biblioteca/referencias/01-animais/README.md#filhote-acompanhando-um-adulto) permite estimar o ritmo. Para a próxima comparação, procure dois trechos de 10 a 30 segundos em velocidade normal, de frente e de perfil, com as patas visíveis. Marque o contato de uma pata, sua saída e o contato seguinte da mesma pata. Divida o tempo de apoio pelo tempo do ciclo. Repita em três ciclos e guarde o intervalo observado, a fonte e a versão do estudo usando a [ficha da biblioteca](../../../biblioteca/REFERENCIAS.md).
 
 ## Reproduzir o modelo
 
@@ -73,7 +83,7 @@ A receita salva o arquivo editável `gerado/Filhote-E.blend`, a malha e a ordem 
 
 ## Verificar mudanças
 
-- Com Node.js 22 ou mais recente, execute `npm test`. Os [testes do roteiro](ensaio.test.mjs) conferem as poses, os percentis e o cálculo de apoio. O teste verifica o tamanho da malha, os índices e os pesos, depois simula três sequências de 650 quadros. Mede a folga nas bordas e a altura de uma amostra de vértices, sem os fios.
+- Com Node.js 22 ou mais recente, execute `npm test`. Os [testes do roteiro](ensaio.test.mjs) conferem as poses, os percentis, os dois ritmos e o cálculo de apoio. O teste verifica o tamanho da malha, os índices e os pesos, depois simula quatro sequências de 650 quadros. Mede a folga nas bordas e a altura de uma amostra de vértices, sem os fios.
 - Com Python, Playwright e Chromium, execute `python3 navegador.py`. Se necessário, defina `CHROMIUM` com o caminho do executável. O teste abre um servidor local temporário, verifica o WebGL, o painel, as mudanças de orientação e o leitor com marcações sintéticas sobre um [vídeo do próprio Estúdio](../validacao/pinguim-3d.mp4). Salva capturas em `gerado/capturas/`. O Chromium com toques simulados não mede a fluidez no Safari do iPhone.
 
 Para comparar duas revisões, mantenha a câmera, o gesto e a velocidade iguais e mude uma variável por vez. Registre a decisão e o motivo ao lado da medição.

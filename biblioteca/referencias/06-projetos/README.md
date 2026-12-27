@@ -4,7 +4,7 @@
 
 | Estudo | O que já podemos repetir | Decisão em aberto |
 | --- | --- | --- |
-| [Pinguim E](pinguim-e.md) | Medir os ciclos das patas e o tempo de resposta do olhar. Conferir o [primeiro ensaio no iPhone](pinguim-e.md#resultado-enviado-pelo-estúdio). | A marcha combina com um filhote real? A penugem completa mantém a fluidez dentro do jogo? |
+| [Pinguim E](pinguim-e.md) | Medir os ciclos das patas e o tempo de resposta do olhar. Conferir o [primeiro ensaio no iPhone](pinguim-e.md#resultado-enviado-pelo-estúdio) e [comparar os ritmos A e B](pinguim-e.md#comparação-de-dois-ritmos). | O ritmo rápido combina com um filhote seguindo um adulto? Quanto tempo os dedos ficam na neve? |
 
 ## Como guardar o próximo aprendizado
 

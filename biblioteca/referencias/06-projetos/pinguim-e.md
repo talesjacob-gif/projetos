@@ -4,7 +4,7 @@
 
 <img src="../../../ferramentas/estudio-personagens/pinguim-e/frente.png" width="205" alt="Pinguim E na tela vertical do teste de movimento">
 
-**Conclusão desta revisão** · Na caminhada simulada, cada pata permanece em apoio por cerca de 63% do ciclo. Em repouso, o olhar acompanha o alvo antes do pescoço e do tronco. O primeiro ensaio no iPhone registrou 58,7 FPS com penugem completa. Vamos preservar o movimento até a comparação com uma filmagem adequada. O personagem continua separado do jogo.
+**Conclusão desta revisão** · O filhote filmado acompanha um adulto com passos mais frequentes que os da marcha livre do Pinguim E. A [comparação de dois ritmos](#comparação-de-dois-ritmos) testa essa diferença no personagem isolado. A marcha livre permanece igual. Ainda falta medir por quanto tempo os dedos do filhote real ficam na neve.
 
 ## Marcha
 
@@ -23,7 +23,22 @@ No primeiro exemplo, foram 34 quadros em apoio num ciclo de 54. O menor interval
 
 Os seis ciclos duram de 51 a 54 quadros (0,85 a 0,90 s). Em marcha alternada, cada retorno da mesma pata cobre dois passos. A cadência dos seis ciclos é de 136,7 passos por minuto (12 passos em 316/60 segundos ao somar as duas séries). Compare duração e fração de apoio separadamente. Uma passada rápida e uma lenta podem ter a mesma fração de apoio.
 
-A medida descreve a fase programada de apoio. O contato visível dos dedos ainda exige inspeção de perfil. Siga o [protocolo de filmagem e observação](../01-animais/README.md) para comparar com um filhote de pinguim-imperador. A [busca por filmagens](../01-animais/README.md#busca-por-filmagens-do-filhote) reúne um vídeo indicado como primeiros passos, uma colônia e um acervo científico. Nenhuma filmagem externa entrou nesta medição.
+A medida descreve a fase programada de apoio. O contato visível dos dedos ainda exige inspeção de perfil. Siga o [protocolo de observação](../01-animais/README.md#como-observar-uma-gravação-autorizada) para repetir a medição com filmagens de outros filhotes.
+
+### Comparação de dois ritmos
+
+Na [tomada na neve](../01-animais/README.md#filhote-acompanhando-um-adulto), três ciclos da mesma pata duraram 1,96 s. A estimativa de 183,7 passos/min fica cerca de 34% acima dos 136,7 passos/min da amostra inicial do Pinguim E. O animal segue um adulto. Essa situação pode exigir pressa. A velocidade original de gravação também é incerta.
+
+Em **Teste 30 s → Comparar passos**, os dois trechos têm a mesma sequência de câmera. A variante B reduz o tempo de referência de um passo em marcha de 437 para cerca de 327 ms. Conserva a duração do primeiro passo, a variação temporal entre passos, o comprimento programado, as fases de elevação e a resposta do olhar. Com o mesmo comprimento, o filhote também avança mais depressa. Não estimamos distância ou velocidade em metros na filmagem.
+
+| Trecho | Ritmo | Pousos simulados da pata direita | Cadência simulada |
+| --- | --- | ---: | ---: |
+| 0–15 s | A · marcha atual | 11 | 137,7 passos/min |
+| 15–30 s | B · marcha rápida | 15 | 183,9 passos/min |
+
+O [medidor](../../../ferramentas/estudio-personagens/pinguim-e/medir.mjs) conta do primeiro ao último pouso entre 2 e 12 segundos de cada passagem. O intervalo de A tem 10 ciclos em 523 quadros a 60 Hz e o de B tem 14 em 548. A diferença entre 137,7 e 136,7 decorre da janela de amostragem e da variação entre passos. O [primeiro ensaio no iPhone](#resultado-enviado-pelo-estúdio) avaliou somente a versão anterior.
+
+**Critério de decisão** · De frente, confira se a cabeça acompanha a transferência de peso sem oscilar em excesso. De perfil, confira se cada pouso parece sustentar o corpo e se a pata permanece no lugar em relação aos pontos do piso. Se B transmitir pressa e A parecer mais relaxada, reserve B para acompanhar um alvo. Antes de alterar o apoio, procure um plano mais longo com as duas patas visíveis. A comparação ainda precisa de avaliação no iPhone.
 
 ## Olhar
 
@@ -85,3 +100,4 @@ Para a marcha real, use o [leitor local](../../../ferramentas/estudio-personagen
 | --- | --- | --- |
 | [C](../../../ferramentas/estudio-personagens/comparar/README.md) | O giro limitado preserva a vista frontal. Em ângulos maiores, a textura lateral pode esticar. | Guardar a comparação com a pintura aprovada. |
 | [E · 7027c0f](../../../ferramentas/estudio-personagens/pinguim-e/README.md#registro-do-estudo) | O teste mede a estabilidade do apoio no piso. A proporção do ciclo em apoio e a sequência do olhar agora podem ser reproduzidas. | Comparar a marcha com filmagem e o custo visual no aparelho antes de decidir sobre a integração. |
+| [E · comparação A/B](#comparação-de-dois-ritmos) | Um filhote acompanhando um adulto apresentou cerca de 184 passos/min na reprodução. | Testar esse ritmo separadamente. A marcha livre e o jogo seguem como estavam. |

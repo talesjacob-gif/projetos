@@ -1,4 +1,5 @@
 import { Filhote } from './web/movimento.js'
+import { periodoB } from './web/ensaio.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const names = JSON.parse(fs.readFileSync('web/ossos.json'))
@@ -34,7 +35,7 @@ for (let i = 0; i < nv; i++) {
     }
   probe.push({ x, y, z, id, w, tag })
 }
-function run(name, events) {
+function run(name, events, periodo) {
   let px = 100,
     pz = 100,
     hp = 100,
@@ -43,6 +44,7 @@ function run(name, events) {
     slip = 0
   const bird = new Filhote(names),
     last = [null, null]
+  if (periodo) bird.gait.periodo = periodo
   for (let i = 0; i < 650; i++) {
     const action = events[i]
     if (action === 'toque') bird.touch = { x: 1, y: -1 }
@@ -53,7 +55,7 @@ function run(name, events) {
     assert(m.every(Number.isFinite))
     for (let j = 0; j < 2; j++) {
       const s = j * 2 - 1
-      if (g.s !== s && bird.jump === 0) {
+      if ((g.s !== s || g.lift === 0) && bird.jump === 0) {
         const ground = bird.feet[j][1] - g.dist
         if (last[j] !== null) slip = Math.max(slip, Math.abs(ground - last[j]))
         last[j] = ground
@@ -100,6 +102,7 @@ function run(name, events) {
   assert(px > 0.11 && pz > 0.075 && low >= 0)
 }
 run('andar', { 0: 'andar', 487: 'andar' })
+run('marcha B', { 0: 'andar', 487: 'andar' }, periodoB)
 run('asas e salto', { 2: 'asas', 151: 'pulo', 239: 'carinho', 363: 'oi' })
 run('toques durante a marcha', {
   0: 'andar',

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { Filhote } from './web/movimento.js'
+import { Ensaio, cadenciaContatos } from './web/ensaio.js'
 
 const ossos = JSON.parse(readFileSync(new URL('./web/ossos.json', import.meta.url), 'utf8'))
 const hz = 60
@@ -44,6 +45,26 @@ const ciclos = patas.flatMap((pata) => pata.ciclos.slice(1, 4))
 const quadros = ciclos.reduce((soma, ciclo) => soma + ciclo.retorno - ciclo.contato, 0)
 const passosPorMinuto = (120 * hz * ciclos.length) / quadros
 console.log('Cadência simulada ·', passosPorMinuto.toFixed(1), 'passos/min')
+
+// Janela comum de marcha sustentada, sem partida ou parada, em cada metade do A/B.
+const comparacao = new Ensaio(ossos, true)
+const pousos = [[], []]
+let anteriorNoAr = false
+for (let i = 1; i <= 30 * hz; i++) {
+  comparacao.avancar((1000 * i) / hz - comparacao.tempo)
+  const metade = i <= 15 * hz ? 0 : 1
+  const local = i - metade * 15 * hz
+  const { s, lift } = comparacao.modelo.g
+  const noAr = s === -1 && lift > 1e-6
+  if (anteriorNoAr && !noAr && local > 2 * hz && local <= 12 * hz)
+    pousos[metade].push(local)
+  anteriorNoAr = noAr
+}
+for (const [i, quadros] of pousos.entries()) {
+  const ritmo = cadenciaContatos(quadros.map((q) => q / hz))
+  console.log(i ? 'B' : 'A', '· Pousos à direita entre 2 e 12 s ·', quadros.join(', '))
+  console.log('Cadência no comparativo ·', ritmo.toFixed(1), 'passos/min')
+}
 
 const resposta = new Filhote(ossos)
 resposta.touch = { x: 1, y: 0 }

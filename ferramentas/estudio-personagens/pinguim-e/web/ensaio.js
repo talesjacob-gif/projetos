@@ -1,8 +1,26 @@
-// O mesmo roteiro para os dois níveis de penugem, com um relógio de simulação fixo.
+// Dois roteiros a 60 Hz, cada um disponível nos dois níveis de penugem.
 import { Filhote, clamp } from './movimento.js'
 
 export const etapas = ['Passos', 'Ombros', 'Olhar']
 export const duracao = 30_000
+// Hipótese para a passagem B. Quatro pousos aparentes da mesma pata, a 25 fps.
+// Sem evidência suficiente para alterar a fração de apoio ou a marcha livre.
+const pousos = [5039, 5056, 5072, 5088]
+export const periodoB = 60 / cadenciaContatos(pousos.map((q) => q / 25))
+
+function compararPassos(m, quadro) {
+  const local = quadro % 900
+  const t = local / 60
+  if (local === 24) {
+    // Reiniciar a sequência de variações só depois de reunir as duas patas.
+    m.gait.count = 0
+    if (quadro >= 900) m.gait.periodo = periodoB
+    m.action('andar')
+  }
+  if (local === 750) m.action('andar')
+  m.baseAngle = 90 * (transicao(t, 4.9, 6.5) - transicao(t, 13.5, 14.7))
+}
+
 const comandos = new Map([
   [0, 'andar'],
   [8 * 60, 'andar'],
@@ -19,32 +37,42 @@ function transicao(t, inicio, fim) {
 }
 
 export class Ensaio {
-  constructor(ossos) {
+  constructor(ossos, passos = false) {
+    this.passos = passos
+    this.etapas = passos ? ['A · Atual', 'B · Rápida'] : etapas
     this.modelo = new Filhote(ossos)
     this.modelo.orbit = true
     this.modelo.update(0)
     this.quadro = 0
     this.tempo = 0
-    this.intervalos = etapas.map(() => [])
+    this.intervalos = this.etapas.map(() => [])
+  }
+
+  get etapa() {
+    const n = this.etapas.length
+    return Math.min(n - 1, Math.floor((this.tempo * n) / duracao))
   }
 
   avancar(ms) {
     if (ms <= 0 || this.tempo >= duracao) return
     // Cada intervalo entra inteiro na etapa em que começou, inclusive um engasgo.
-    this.intervalos[Math.floor(this.tempo / 10_000)].push(ms)
+    this.intervalos[this.etapa].push(ms)
     this.tempo = Math.min(duracao, this.tempo + ms)
     const alvo = Math.floor((this.tempo * 60) / 1000)
     const m = this.modelo
     while (this.quadro < alvo) {
-      const t = this.quadro / 60
-      if (comandos.has(this.quadro)) m.action(comandos.get(this.quadro))
-      m.baseAngle =
-        90 * (transicao(t, 2.6, 4.1) - transicao(t, 8.2, 9.8)) +
-        180 * (transicao(t, 12.2, 13.8) - transicao(t, 16.2, 17.8))
-      if (t >= 20 && t < 28) {
-        const x = 0.83 * Math.sin(((t - 20) * Math.PI) / 2)
-        m.touch = { x, y: 0.32 * Math.sin((t - 20) * Math.PI) }
-      } else m.touch = null
+      if (this.passos) compararPassos(m, this.quadro)
+      else {
+        const t = this.quadro / 60
+        if (comandos.has(this.quadro)) m.action(comandos.get(this.quadro))
+        m.baseAngle =
+          90 * (transicao(t, 2.6, 4.1) - transicao(t, 8.2, 9.8)) +
+          180 * (transicao(t, 12.2, 13.8) - transicao(t, 16.2, 17.8))
+        if (t >= 20 && t < 28) {
+          const x = 0.83 * Math.sin(((t - 20) * Math.PI) / 2)
+          m.touch = { x, y: 0.32 * Math.sin((t - 20) * Math.PI) }
+        } else m.touch = null
+      }
       m.update(1 / 60)
       this.quadro++
     }
@@ -75,9 +103,14 @@ export function apoios(marcas) {
 // Tempos na escala original do vídeo. Dois passos por ciclo da mesma pata.
 // Uma saída ainda sem retorno fica de fora da duração e da contagem.
 export function cadencia(marcas) {
-  const ciclos = Math.floor((marcas.length - 1) / 2)
-  if (ciclos < 1) return null
-  const segundos = marcas[2 * ciclos] - marcas[0]
-  if (!(segundos > 0)) throw new RangeError('O ciclo precisa ter duração positiva.')
-  return (120 * ciclos) / segundos
+  return cadenciaContatos(marcas.filter((_, i) => i % 2 === 0))
+}
+
+export function cadenciaContatos(contatos) {
+  if (contatos.length < 2) return null
+  for (let i = 1; i < contatos.length; i++) {
+    if (!(contatos[i] > contatos[i - 1]))
+      throw new RangeError('Marque os pousos em ordem crescente.')
+  }
+  return (120 * (contatos.length - 1)) / (contatos.at(-1) - contatos[0])
 }
