@@ -19,8 +19,8 @@ func _ready() -> void:
 		if AudioServer.get_bus_index(canal) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, canal)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Musica"), -3.0)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Efeitos"), -2.0)  # folga para não estourar quando os sons se somam
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Musica"), -2.0)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Efeitos"), -3.0)  # a soma dos sons é contida pelo limitador da página (export_presets.cfg)
 	for nome in EFEITOS:
 		var a := AudioStreamPlayer.new()
 		a.stream = load("res://sons/%s.ogg" % nome)
@@ -44,10 +44,11 @@ func tocar(nome: String, volume: float = 0.0, tom: float = 1.0) -> void:
 	tocadores[nome].play()
 
 
+## Entra já audível: no alto-falante do celular, um começo fraco parece mudo.
 func comecar_tema() -> void:
-	tema.volume_db = -26.0
+	tema.volume_db = -9.0
 	tema.play()
-	tema_para(-6.0, 5.0)
+	tema_para(-2.0, 3.0)
 
 
 func tema_para(volume: float, duracao: float) -> void:

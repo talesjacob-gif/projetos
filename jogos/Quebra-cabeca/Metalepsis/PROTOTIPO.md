@@ -39,7 +39,8 @@ godot --headless -s teste_percurso.gd -- resposta     # ou rapido, repetir, chut
 | Tamanho 320 × 568 | A sala e o papel cabem inteiros. Menor área de toque: 46 pontos |
 | Reabrir com e sem internet | A partida continua |
 | Fluidez, em computador sem placa de vídeo | 48 quadros por segundo na sala, entre 32 e 60 na Terra e cerca de 20 enquanto as salas se afastam |
-| Volume dos sons | Nenhum arquivo estoura |
+| Volume, medido na saída do jogo | O começo ficou cerca de 16 dB mais alto. Somados, os sons não distorcem no capítulo 1, em um dia do capítulo 2 nem na Terra |
+| Modo silencioso do iPhone | O jogo pede ao aparelho para tocar mesmo assim, onde o Safari aceita esse pedido. Simulado aqui, falta confirmar num iPhone |
 | **Não testado** | iPhone de verdade, Safari, a mistura dos sons ouvida por alguém, e se o jogo diverte e se faz entender. A duração também precisa de uma pessoa jogando |
 
 Sem derrota: não há relógio nem limite de puxadas. Não há controle de volume na tela; use os botões do aparelho.

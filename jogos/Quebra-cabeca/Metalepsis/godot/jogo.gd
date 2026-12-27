@@ -989,7 +989,7 @@ func _alguem_completa() -> void:
 	balao.pensar("Eu não tenho essa peça.")
 	await _espera(3.2)
 	balao.pensar("Quem colocou?")
-	sons.tema_para(-9.0, 4.0)
+	sons.tema_para(-4.0, 4.0)
 	conversa.etapa = Conversa.Etapa.COMPLETOU
 	sem_progresso = 0
 	bloqueado = false
