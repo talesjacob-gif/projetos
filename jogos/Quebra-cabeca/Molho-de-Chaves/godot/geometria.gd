@@ -3,6 +3,7 @@ extends RefCounted
 const PASSO := 1.65
 const TUBO := 0.103
 const MEIA := 0.43
+const ALVO_CHAVE := -PI/2
 const EIXO := Vector3(0.70710678,0.70710678,0)
 const INCLINACAO := 0.39
 
@@ -39,7 +40,7 @@ static func alvos(id: String, vivos: String) -> Array[float]:
 		if (casa(id)-casa(outro)).length_squared()==1:
 			lista.append(no(casa(id),casa(outro)))
 	if id==vivos[0]:
-		lista.append(-PI/2)
+		lista.append(ALVO_CHAVE)
 	return lista
 
 static func largura(f: int,id: String) -> float:

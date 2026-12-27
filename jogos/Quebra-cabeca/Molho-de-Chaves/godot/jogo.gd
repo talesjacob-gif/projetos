@@ -8,6 +8,10 @@ var arquivo := "user://molho.cfg"
 const DICA := 30.
 const FREIO := 10.
 const BALANCO_MAXIMO := .085
+const MARGEM_OLHAL := .15
+const TEMPO_ENCAIXE := .10
+const TEMPO_QUEDA := .33
+const QUEDA_CHAVE := .24
 const PONTOS_METAL := 4000000.
 var fase := 0
 var vivos := ""
@@ -142,7 +146,7 @@ func montar() -> void:
 		aneis[id] = obj
 		orientar(id,G.inicio(fase,id,vivos))
 	chave = P.chave(mesa)
-	chave.position = G.ponto(G.casa(vivos[0]),-PI/2)
+	chave.position = G.ponto(G.casa(vivos[0]),G.ALVO_CHAVE)
 	chave.basis = G.base(G.casa(vivos[0]))
 	enquadrar()
 	dica()
@@ -247,9 +251,23 @@ func _input(e: InputEvent) -> void:
 func girar(passo: float) -> void:
 	ensinando = false
 	parado = 0
+	var outro := par(ativo)
+	var suporte := vivos[0]
+	var encostou := false
+	if suporte==ativo or suporte==outro:
+		# O ângulo começa no olhal. Limitar o gesto inteiro antes de dar a volta
+		# impede que um arraste rápido ou a inércia pulem de uma ponta à outra.
+		var sentido := 1 if suporte==ativo else -1
+		var inicio := fposmod(angulos[suporte]-G.ALVO_CHAVE,TAU)
+		var destino := inicio+sentido*passo
+		var limite := G.largura(fase,suporte)
+		if vivos.length()>1:
+			limite += MARGEM_OLHAL
+		if destino<=limite or destino>=TAU-limite:
+			passo = (clampf(destino,limite,TAU-limite)-inicio)*sentido
+			encostou = true
 	balanco = clampf(balanco+passo*.14,-BALANCO_MAXIMO,BALANCO_MAXIMO)
 	var n := maxi(1,ceili(absf(passo)/.055))
-	var outro := par(ativo)
 	for i in n:
 		orientar(ativo,angulos[ativo]+passo/n)
 		if outro!="":
@@ -266,6 +284,17 @@ func girar(passo: float) -> void:
 			if G.cabe(fase,id,vivos,angulos[id]):
 				soltar(id)
 				return
+
+	if encostou:
+		velocidade = 0.
+		audio[3].stop()
+		if vivos.length()==1:
+			# Só o último aro pode passar pelo olhal. O movimento termina sozinho.
+			etapa = "encaixe"
+			espera = 0.
+			queda = chave.position
+			ativo = ""
+			dedo = -1
 
 func soltar(id: String) -> void:
 	etapa = "voo"
@@ -317,16 +346,28 @@ func _physics_process(dt: float) -> void:
 			if parado>DICA and id==alvo:
 				brilho = .34+.24*sin(tempo*4)
 			aneis[id].material_override.set_shader_parameter("luz",brilho)
+	elif etapa=="encaixe":
+		var id := vivos[0]
+		var lado := signf(angle_difference(G.ALVO_CHAVE,angulos[id]))
+		var restante := 1.-minf(1.,espera/TEMPO_ENCAIXE)
+		orientar(id,G.ALVO_CHAVE+lado*G.largura(fase,id)*restante)
+		cair(minf(espera,TEMPO_ENCAIXE))
+		if restante==0.:
+			tocar(1)
+			soltar(id)
 	elif etapa=="voo":
+		if vivos.is_empty():
+			var tempo_queda := espera+TEMPO_ENCAIXE
+			cair(tempo_queda)
+			if tempo_queda>=TEMPO_QUEDA and tempo_queda-dt<TEMPO_QUEDA:
+				tocar(4)
 		# Primeiro levanta além do volume dos elos, depois desliza para fora.
 		saida.position = origem+Vector3(0,pow(maxf(0.,espera-.17)*3,2)*camera.size*2,minf(1.4,espera*9))
 		if espera>.56:
 			saida.visible = false
 			if vivos=="":
-				etapa = "queda"
+				etapa = "repouso"
 				espera = 0
-				queda = chave.position
-				tocar(4)
 			else:
 				etapa = "jogo"
 				dica()
@@ -334,9 +375,8 @@ func _physics_process(dt: float) -> void:
 					if G.cabe(fase,id,vivos,angulos[id]):
 						soltar(id)
 						break
-	elif etapa=="queda":
-		chave.position = queda+Vector3.DOWN*.24*minf(1.,pow(espera*3,2))
-		if espera>.68:
+	elif etapa=="repouso":
+		if espera>.68-TEMPO_ENCAIXE:
 			if fase%4==3:
 				etapa = "porta"
 				espera = 0
@@ -354,6 +394,10 @@ func _physics_process(dt: float) -> void:
 			avancar()
 	fundo.queue_redraw()
 	tela.queue_redraw()
+
+func cair(tempo_queda: float) -> void:
+	var t := minf(1.,tempo_queda/TEMPO_QUEDA)
+	chave.position = queda + Vector3.DOWN*QUEDA_CHAVE*t*t
 
 func avancar() -> void:
 	fase += 1
