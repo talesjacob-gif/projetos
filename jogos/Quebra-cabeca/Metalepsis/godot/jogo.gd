@@ -212,8 +212,7 @@ func _input(evento: InputEvent) -> void:
 ## a área que aceita o dedo continua grande: a menor tem 42 x 42.
 func _zona_em(s: Vector2) -> Array:
 	var zonas: Array = [["lampiao", -1, sala.lampiao + Vector2(0, -3), Vector2(22, 22)], ["alavanca", -1, Sala.ALAVANCA + Vector2(4, 2), Vector2(24, 32)],
-		["papel", -1, Sala.MAQUINA + Vector2(-3, 6), Vector2(24, 26)], ["teto", -1, Sala.TETO, Vector2(34, 21)],
-		["pessoa", -1, sala.pessoa.position + Vector2(0, -44), Vector2(21, 21)]]
+		["papel", -1, Sala.MAQUINA + Vector2(-3, 6), Vector2(24, 26)], ["teto", -1, Sala.TETO, Vector2(34, 21)]]
 	for i in 4:
 		zonas.append(["peca", i, sala.pecas[i], Vector2(21, 21)])
 	for k in esteira.itens.size():
@@ -228,6 +227,10 @@ func _zona_em(s: Vector2) -> Array:
 		if maxf(d.x, d.y) <= menor:
 			menor = maxf(d.x, d.y)
 			melhor = [z[0], z[1]]
+	# Ele fica na frente da esteira: só recebe o toque quando não há nenhum objeto ali
+	var nele: Vector2 = (s - sala.pessoa.position - Vector2(0, -44)).abs()
+	if melhor[0] == "chao" and maxf(nele.x, nele.y) <= 21.0:
+		melhor = ["pessoa", -1]
 	return melhor
 
 

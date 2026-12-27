@@ -120,6 +120,9 @@ func ate_a_quarta() -> void:
 	await arrastar(jogo.sala.lampiao, Vector2(60, 230))
 	await espera(1.5)
 	confere(is_equal_approx(jogo.sala.lampiao.y, Sala.TRILHO_Y + Sala.PENDURADO), "o lampião fica pendurado no trilho")
+	await achar(1)
+	jogo.sala.pessoa.position.x = jogo.sala.pecas[1].x + 14.0
+	confere(jogo._zona_em(jogo.sala.pecas[1] + Vector2(12, 0))[0] == "peca", "quem está na frente da esteira não rouba o toque")
 	confere(jogo.sala.vista[0] > 0.8, "o lampião revela a primeira marca")
 	await puxar()
 	confere(not jogo.sala.acesas.has(true) and jogo.papel.registros.size() == 1, "mesa vazia não acende nenhuma, mas fica anotada")
