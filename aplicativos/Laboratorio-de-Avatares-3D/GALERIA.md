@@ -6,13 +6,17 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
-### Pasqualin
+### Pasqualin · V3 reconstruída
 
-[![Pasqualin na pose de referência](acervo/pasqualin.png)](pasqualin/v2/Pasqualin.png)
+[![Pasqualin na pose de referência](acervo/pasqualin.png)](pasqualin/v3/Pasqualin.png)
 
-[Arte original](pasqualin/referencia.png) · [Frente](pasqualin/v2/vista0.png) · [Perfil](pasqualin/v2/vista1.png) · [Costas](pasqualin/v2/vista2.png)
+[Arte original](pasqualin/referencia.png) · [Frente](pasqualin/v3/vista0.png) · [Perfil](pasqualin/v3/vista1.png) · [Costas](pasqualin/v3/vista2.png)
 
-[Projeto 2D](../../ferramentas/estudio-personagens/personagens/pasqualin.projeto.json) · [Blender V2](pasqualin/v2/Pasqualin.blend) · [GLB V2](pasqualin/v2/Pasqualin.glb)
+[Projeto 2D](../../ferramentas/estudio-personagens/personagens/pasqualin.projeto.json) · [Blender V3](pasqualin/v3/Pasqualin.blend) · [GLB V3](pasqualin/v3/Pasqualin.glb)
+
+| [V2](pasqualin/v2/Pasqualin.png) | [V3](pasqualin/v3/Pasqualin.png) |
+| --- | --- |
+| ![Olhar V2](pasqualin/v2/olhar0.png) | ![Olhar V3](pasqualin/v3/olhar0.png) |
 
 ### Pinguim
 

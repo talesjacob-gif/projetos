@@ -79,3 +79,8 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
   .topo #github{display:none}
   h1{font-size:clamp(13px,4.1vw,18px)}
 }
+
+#baseComparacao{display:flex;gap:10px;align-items:center;justify-content:center;margin:10px auto;font-weight:600}
+#baseVersao{font:inherit;min-height:44px;border:1px solid #c6d6cf;color:var(--verde);background:white;border-radius:14px;padding:8px 12px}
+.escolha button{padding:0 12px}
+@media(max-width:360px){.faixa h2{font-size:23px}.faixa{gap:6px}.escolha button{padding:0 7px}}

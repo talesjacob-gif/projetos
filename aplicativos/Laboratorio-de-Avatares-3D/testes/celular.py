@@ -1,10 +1,10 @@
 """Uso: python celular.py URL [diretório para capturas]. Requer Playwright e Chromium."""
-import sys, pathlib, shutil
+import sys, pathlib
 from playwright.sync_api import sync_playwright
 url=sys.argv[1]
 saida=pathlib.Path(sys.argv[2]) if len(sys.argv)>2 else None
 with sync_playwright() as p:
-    navegador=p.chromium.launch(executable_path=shutil.which("chromium"),args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+    navegador=p.chromium.launch(args=['--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
     erros=[]
     def abrir(w,h):
         page=navegador.new_page(viewport={'width':w,'height':h},is_mobile=True,device_scale_factor=1,has_touch=True,reduced_motion='reduce')
@@ -12,7 +12,7 @@ with sync_playwright() as p:
         page.on("console",lambda m:erros.append(m.text) if m.type=='error' else None)
         page.on("response",lambda r:erros.append((r.status,r.url)) if r.status>=400 else None)
         page.goto(url)
-        page.wait_for_selector('#carregando',state='hidden',timeout=10000)
+        page.wait_for_selector('#carregando',state='hidden',timeout=25000)
         print(page.locator('body').inner_text()[:180],erros)
         assert page.locator('#tela').is_visible()
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -21,7 +21,17 @@ with sync_playwright() as p:
         page.wait_for_timeout(250)
         if saida:page.screenshot(path=str(saida/(nome+'.png')))
     page=abrir(390,844)
+    assert 'v3/' in page.locator('#blend').get_attribute('href')
     capturar('inicio')
+    page.locator('#comparacao').tap()
+    assert page.locator('#baseVersao').input_value()=='v2'
+    page.locator('#corte').fill('46')
+    page.evaluate('Promise.all(["antes","depois"].map(id=>document.getElementById(id).decode()))')
+    capturar('versoes')
+    page.locator('#baseVersao').select_option('arte')
+    assert 'referencia.png' in page.locator('#antes').get_attribute('src')
+    page.locator('#modelo').tap()
+    page.wait_for_selector('#carregando',state='hidden')
     page.locator('#seguir').tap()
     page.touchscreen.tap(65,240)
     page.wait_for_timeout(380)

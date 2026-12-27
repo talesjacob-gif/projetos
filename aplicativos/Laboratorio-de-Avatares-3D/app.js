@@ -1,3 +1,4 @@
+import { acabamento } from './escamas.js'
 import { projeto, registro } from './projeto.js'
 const el = id => document.getElementById(id)
 const canvas = el('tela')
@@ -17,7 +18,7 @@ else el('registro').hidden=true
 function pasta() { return './pasqualin/'+versao+'/' }
 function pressao(id, ativo) { el(id).setAttribute('aria-pressed',String(ativo)) }
 function dica() {
-  el('dica').textContent = modo==='comparacao' ? 'Arraste a divisória entre a arte original e o render.' :
+  el('dica').textContent = modo==='comparacao' ? 'Deslize a divisória para comparar os detalhes.' :
     modo==='imagens' ? (falhou ? '3D indisponível aqui. Navegue pelas imagens.' : 'Use as setas para ver os outros ângulos.') :
     seguir ? 'Mova o dedo para guiar o olhar.' : 'Arraste para girar. Use dois dedos para ampliar.'
 }
@@ -65,7 +66,7 @@ function desenhar(){
   render.render(cena,camera)
 }
 function expressao(fecho) {
-  if(!modelo || versao!=='v2') return
+  if(!modelo || versao==='v1') return
   for(const lado of ['E','D']){
     const olho=modelo.getObjectByName('Olhar_'+lado)
     olho.quaternion.copy(olho.userData.inicial)
@@ -78,7 +79,7 @@ function expressao(fecho) {
 }
 function mover(t) {
   quadro=0
-  if(!modelo || modo!=='modelo' || versao!=='v2') return
+  if(!modelo || modo!=='modelo' || versao==='v1') return
   const dt=limite(t-ultimo,0,60);ultimo=t
   const k=1-Math.exp(-dt/65)
   olhoX+=(alvoX-olhoX)*k;olhoY+=(alvoY-olhoY)*k
@@ -89,12 +90,12 @@ function mover(t) {
 }
 function animar(){if(!quadro) quadro=requestAnimationFrame(mover)}
 function piscar(){
-  if(!modelo || versao!=='v2' || modo!=='modelo')return
+  if(!modelo || versao==='v1' || modo!=='modelo')return
   pisca=performance.now();animar()
 }
 function agendar(){
   clearTimeout(temporizador)
-  if(modo==='modelo' && versao==='v2' && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(modo==='modelo' && versao!=='v1' && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     temporizador=setTimeout(()=>{piscar();agendar()},3900+Math.random()*2700)
   }
 }
@@ -116,7 +117,8 @@ async function abrir(){
     const arquivo=await cache.get(chave)
     if(atual!==carga)return
     modelo=arquivo.scene;modelo.position.y=-1.38
-    if(chave==='v2'){
+    if(chave==='v3') acabamento(modelo)
+    if(chave!=='v1'){
       for(const lado of ['E','D']){
         const o=modelo.getObjectByName('Olhar_'+lado)
         o.userData.inicial??=o.quaternion.clone()
@@ -140,15 +142,29 @@ function selecionar(m){
   if(modelo){motor.cena.remove(modelo);modelo=null}
   seguir=false
   modos.forEach((id,i)=>{pressao(id,id===modo);el(paineis[i]).hidden=id!==modo})
-  el('expressao').hidden=modo!=='modelo'||versao!=='v2'
+  el('expressao').hidden=modo!=='modelo'||versao==='v1'
   if(m==='modelo') abrir()
   if(m==='imagens') galeria(foto)
-  if(m==='comparacao') el('depois').src=pasta()+'Pasqualin.png'
+  el('baseComparacao').hidden=m!=='comparacao'
+  if(m==='comparacao'){
+    el('depois').src=pasta()+'Pasqualin.png'
+    comparar()
+  }
   dica()
 }
+function comparar(){
+  const base=el('baseVersao')
+  if(base.value===versao)base.value='arte'
+  for(const opt of base.options)opt.disabled=opt.value===versao
+  const arte=base.value==='arte'
+  el('antes').src=arte?'pasqualin/referencia.png':'pasqualin/'+base.value+'/Pasqualin.png'
+  el('rotuloBase').textContent=arte?'Original':base.value.toUpperCase()
+  el('antes').alt=el('rotuloBase').textContent
+}
+el('baseVersao').onchange=comparar
 function mudar(v){
   versao=v
-  for(const id of ['v1','v2']){
+  for(const id of ['v1','v2','v3']){
     pressao(id,id===v)
     el('etapa'+id[1]).classList.toggle('ativa',id===v)
   }
@@ -158,7 +174,7 @@ function mudar(v){
   el('receita').href=pasta()+'pasqualin.py'
   selecionar(modo||'modelo')
 }
-for(const id of ['v1','v2'])el(id).onclick=()=>mudar(id)
+for(const id of ['v1','v2','v3'])el(id).onclick=()=>mudar(id)
 for(const id of modos)el(id).onclick=()=>selecionar(id)
 el('corte').oninput=e=>el('comparar').style.setProperty('--meio',e.target.value+'%')
 el('anterior').onclick=()=>galeria(foto-1)
@@ -215,4 +231,4 @@ canvas.onkeydown=e=>{
 }
 canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
-mudar('v2')
+mudar('v3')
