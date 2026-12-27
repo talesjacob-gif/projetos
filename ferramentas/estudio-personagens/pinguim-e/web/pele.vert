@@ -12,7 +12,7 @@ uniform vec4 lente;
 uniform bool fio;
 uniform float espessura;
 out vec3 local, n, tinta;
-out float altura, fibra;
+out float altura;
 flat out int parte;
 void main(){
   ivec4 i=ivec4(id);
@@ -20,7 +20,7 @@ void main(){
   vec3 p=(m*vec4(pos,1)).xyz;
   parte=int(normalTipo.w);
   vec3 N=normalize(normalTipo.xyz);
-  local=pos;tinta=cor.rgb;fibra=0.;
+  local=pos;tinta=cor.rgb;
   n=normalize(vista*(mat3(m)*N));altura=p.z;
   vec3 v=vista*p;
   if(fio){
@@ -33,10 +33,8 @@ void main(){
     vec3 hair=vista*mat3(m)*(.67*N+.7*dir)*h*(.49+1.06*sorte.w);
     vec2 perp=vec2(-hair.z,hair.x)/(length(hair.xz)+.00001);
     int k=gl_VertexID%3;
-    if(k==2)v+=hair;
+    if(k==2){v+=hair;tinta*=1.+cor.a;}
     else v.xz+=perp*espessura*(k==0?1.:-1.);
-    fibra=k==2?1.:.003;
-    tinta*=.947+.198*(sorte.x+sorte.y-1.)+.149*fibra;
   }
   gl_Position=vec4(v.xz*lente.xy+lente.zw,v.y*.1,1.);
 }

@@ -1,5 +1,6 @@
 import { Filhote } from './web/movimento.js'
 import { periodoB } from './web/ensaio.js'
+import { prepararPlumagem } from './web/render.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const names = JSON.parse(fs.readFileSync('web/ossos.json'))
@@ -12,6 +13,43 @@ assert.equal(raw.length, 8 + 28 * nv + 2 * ni)
 assert(nv > 0 && ni > 0 && ni % 3 === 0)
 for (let i = 0; i < ni; i++) assert(raw.readUInt16LE(8 + 28 * nv + 2 * i) < nv)
 console.log(nv, 'vértices,', ni / 3, 'triângulos,', names.length, 'ossos')
+
+function verificarPlumagem() {
+  const origem = raw.subarray(8, 8 + nv * 28)
+  const indices = new Uint16Array(raw.buffer, raw.byteOffset + 8 + nv * 28, ni)
+  const copia = () => Uint8Array.from(origem).buffer
+  const vet = copia()
+  const completa = prepararPlumagem(vet, indices, 94000)
+  const leve = prepararPlumagem(copia(), indices, 47000)
+  const fios = Buffer.from(completa.fios)
+  assert.equal(fios.length, 94000 * 32)
+  assert.equal(leve.fios.byteLength, 47000 * 32)
+  assert(fios.subarray(0, leve.fios.byteLength).equals(Buffer.from(leve.fios)))
+  // Só o RGB da superfície com penugem pode mudar.
+  const pele = Buffer.from(vet)
+  for (let i = 0; i < pele.length; i += 28) {
+    if (origem[i + 15] < 4) origem.copy(pele, i + 16, i + 16, i + 19)
+  }
+  assert(pele.equals(origem))
+  const peito = [],
+    dorso = [],
+    pontas = new Set()
+  for (let i = 0; i < fios.length; i += 32) {
+    if (fios[i + 15] !== 0) continue
+    const y = fios.readFloatLE(i + 4),
+      z = fios.readFloatLE(i + 8)
+    if (z < 1 || z > 2.5) continue
+    pontas.add(fios[i + 19])
+    if (y < -0.8) peito.push(fios[i + 17])
+    if (y > 0.8) dorso.push(fios[i + 17])
+  }
+  const media = (a) => a.reduce((s, n) => s + n, 0) / a.length
+  assert(peito.length && dorso.length && media(peito) > media(dorso))
+  assert(pontas.size > 1 && !pontas.has(0))
+  console.log('Penugem estável nas duas densidades, peito mais claro e pontas variadas')
+}
+verificarPlumagem()
+
 const probe = []
 for (let i = 0; i < nv; i++) {
   const o = i * 28 + 8,

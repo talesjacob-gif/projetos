@@ -1,7 +1,7 @@
 #version 300 es
 precision highp float;
 in vec3 local,n,tinta;
-in float altura,fibra;
+in float altura;
 flat in int parte;
 uniform vec2 olhar;
 uniform sampler2D ruido;
@@ -18,7 +18,7 @@ void main(){
  vec3 c=tinta*(vec3(.66,.692,.74)*(.56+.44*sky)+vec3(.12,.106,.102)+vec3(.48,.446,.397)*k);
  if(parte<4){
    float glow=side*side*(.32+.68*rim)*(.30+.7*sat(tinta.r*1.28));
-   c+=vec3(.569,.553,.545)*glow+vec3(.212,.204,.204)*(rim*(.5+k)*(.35+sky*.65));
+   c+=vec3(.414,.435,.476)*glow+vec3(.143,.162,.189)*(rim*(.5+k)*(.35+sky*.65));
    if(parte==1){
      c+=tinta*.122*(1.-.55*k)*smoothstep(.25,.57,tinta.r);
      c*=1.-.32*g2(vec2(local.x/.26,(local.z-4.173)/.123))*sat(-local.y*2.);
@@ -29,8 +29,11 @@ void main(){
    vec2 uv=vec2(local.x+.91*local.y,local.z+.38*local.y);
    float grain=texture(ruido,uv*vec2(.78,.33)).r-.5;
    float var=texture(ruido,uv*vec2(.19,.083)).r-.5;
-   c*=1.+.219*grain+.096*var;
-   c+=.036*grain;
+   c*=1.+.115*grain+.08*var;
+   c+=.018*grain;
+   // Comprimir o brilho preserva as pontas brancas contra a luz do ombro.
+   vec3 altas=max(c-.82,0.);
+   c-=altas*altas/(altas+.18);
    c*=1.-.37*g(altura/.36);
  }else{
    vec3 R=reflect(-camera,N);

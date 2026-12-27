@@ -7,6 +7,16 @@ Este é o filhote isolado que o Estúdio usou para estudar apoio, ombros e olhar
 <img src="frente.png" alt="Filhote no teste vertical com comandos de movimento" width="216">
 <img src="ensaio.png" alt="Painel do teste de 30 segundos, com seleção da densidade de penugem" width="216">
 
+## Pintura da penugem
+
+| Antes | Agora |
+| --- | --- |
+| <img src="penugem-antes.png" width="300" alt="Faixa preta sob o queixo e peito quase uniforme"> | <img src="penugem-agora.png" width="300" alt="Nuca sombreada, peito com tufos prateados e pontas claras na nadadeira"> |
+
+As duas capturas usam a mesma pose, a mesma câmera a 65° e a mesma luz. Amplie a nuca para ver como o preto da cabeça passa ao cinza. Compare também o brilho das bochechas e a variação dos fios no peito. A [nota de modelagem](../../../biblioteca/referencias/04-modelagem/README.md#penugem-do-filhote) explica o que veio da observação e o que é escolha de pintura.
+
+O navegador [colore a superfície e os fios](web/plumagem.js) ao carregar a malha. A [ponta de cada fio](web/pele.vert) clareia em relação à raiz conforme o tom escolhido. A malha do Blender, as poses e os dois ritmos permanecem os mesmos. As capturas desta página ficam fora do carregamento do 3D.
+
 ## Abrir e comparar
 
 Depois da publicação em GitHub Pages, abra [o estudo no Safari](https://talesjacob-gif.github.io/projetos/ferramentas/estudio-personagens/pinguim-e/web/). Para criar um atalho, use **Compartilhar → Adicionar à Tela de Início → Adicionar**. A página precisa de conexão para carregar os arquivos.

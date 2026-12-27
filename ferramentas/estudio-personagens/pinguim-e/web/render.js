@@ -1,4 +1,5 @@
 // Renderização local WebGL 2. A pele e os fios recebem os mesmos pesos.
+import { pintar } from './plumagem.js'
 const quad = `#version 300 es
 out vec2 uv;
 void main(){
@@ -22,13 +23,8 @@ function programa(gl, vs, fs) {
   const loc = {}
   return [pr, (k) => loc[k] ?? (loc[k] = gl.getUniformLocation(pr, k))]
 }
-let seed = 22351
-function rand() {
-  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-  return seed / 4294967296
-}
 // Amostragem baricêntrica estável. Cada raiz usa as influências interpoladas do triângulo.
-function penugem(data, idx, count) {
+function penugem(data, idx, count, rand) {
   const a = new Uint8Array(data),
     p = new Float32Array(data),
     n = new Int8Array(data)
@@ -101,6 +97,18 @@ function penugem(data, idx, count) {
   }
   return hair
 }
+export function prepararPlumagem(vet, tri, maxFios) {
+  let seed = 22351
+  function rand() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  const fios = penugem(vet, tri, maxFios, rand)
+  pintar(vet, false)
+  pintar(fios, true)
+  const ruido = Uint8Array.from({ length: 65536 }, () => 256 * rand())
+  return { fios, ruido }
+}
 export function renderizador(canvas, malha, vs, fs, fundo) {
   const gl = canvas.getContext('webgl2', {
     alpha: false,
@@ -142,24 +150,15 @@ export function renderizador(canvas, malha, vs, fs, fundo) {
     })
     return obj
   }
+  const maxFios = 94000
+  const { fios, ruido } = prepararPlumagem(vet, tri, maxFios)
   const mesh = vao(vet, 0)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, tri, gl.STATIC_DRAW)
-  const maxFios = 94000,
-    fur = vao(penugem(vet, tri, maxFios), 1)
+  const fur = vao(fios, 1)
   gl.bindVertexArray(null)
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-  gl.texImage2D(
-    gl.TEXTURE_2D,
-    0,
-    gl.R8,
-    256,
-    256,
-    0,
-    gl.RED,
-    gl.UNSIGNED_BYTE,
-    Uint8Array.from({ length: 65536 }, () => 256 * rand()),
-  )
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, ruido)
   gl.generateMipmap(gl.TEXTURE_2D)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
   return (model, area, quality) => {

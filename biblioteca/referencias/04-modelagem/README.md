@@ -2,6 +2,14 @@
 
 [Seis áreas](../../REFERENCIAS.md) · [Ficha do Pinguim E](../06-projetos/pinguim-e.md) · [Guia do Blender](../../BLENDER.md)
 
+## Penugem do filhote
+
+Na [gravação de referência](../01-animais/README.md#filhote-acompanhando-um-adulto), compare a nadadeira contra o corpo em 01:02,1, o contorno da bochecha em 02:12,5 e a nuca durante a caminhada em 03:22,8. A luz muda entre as tomadas. A face continua clara, a cabeça escura e os tons de cinza se misturam no pescoço. As cores exatas dependem da luz e da câmera.
+
+Na [comparação do Pinguim E](../../../ferramentas/estudio-personagens/pinguim-e/README.md#pintura-da-penugem), a faixa preta sob o queixo chamava atenção mesmo de longe. Para suavizá-la, misturamos o cinza do tronco ao preto da cabeça. No peito e nas costas, pequenos grupos de fios compartilham um tom de base. Dentro de cada grupo, alguns fios têm raiz mais escura e ponta prateada. Nas bochechas, diminuímos o contraste para evitar pontinhos escuros no branco.
+
+Para conferir em movimento, pause de perfil e gire devagar. As manchas devem acompanhar os ombros e a nuca. No teste de 30 segundos, compare **Completa** e **Leve** na mesma tela. Se o peito parecer cintilar, confira primeiro o contraste das pontas. Se aparecer uma faixa na dobra, investigue o ombro.
+
 ## Por que aparece uma linha no ombro?
 
 No [estudo do filhote](../../../ferramentas/estudio-personagens/pinguim-e/README.md), abra **Nadadeiras**, pause durante a abertura e use **Girar**. Guarde a câmera e o instante. Para investigar uma marca, compare o mesmo quadro em uma cópia de trabalho.

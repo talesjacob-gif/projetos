@@ -4,7 +4,7 @@
 
 <img src="../../../ferramentas/estudio-personagens/pinguim-e/frente.png" width="205" alt="Pinguim E na tela vertical do teste de movimento">
 
-**Conclusão desta revisão** · O filhote filmado acompanha um adulto com passos mais frequentes que os da marcha livre do Pinguim E. A [comparação de dois ritmos](#comparação-de-dois-ritmos) testa essa diferença no personagem isolado. A marcha livre permanece igual. Ainda falta medir por quanto tempo os dedos do filhote real ficam na neve.
+**Decisão do Estúdio** · Manter os [dois ritmos](#comparação-de-dois-ritmos) no teste isolado. A marcha A continua no modo livre e a rápida B aparece na segunda metade da comparação. As duas usam a [nova pintura da penugem](../04-modelagem/README.md#penugem-do-filhote). Ainda falta medir o tempo de apoio na neve e repetir o teste no iPhone com esse acabamento.
 
 ## Marcha
 
@@ -101,3 +101,4 @@ Para a marcha real, use o [leitor local](../../../ferramentas/estudio-personagen
 | [C](../../../ferramentas/estudio-personagens/comparar/README.md) | O giro limitado preserva a vista frontal. Em ângulos maiores, a textura lateral pode esticar. | Guardar a comparação com a pintura aprovada. |
 | [E · 7027c0f](../../../ferramentas/estudio-personagens/pinguim-e/README.md#registro-do-estudo) | O teste mede a estabilidade do apoio no piso. A proporção do ciclo em apoio e a sequência do olhar agora podem ser reproduzidas. | Comparar a marcha com filmagem e o custo visual no aparelho antes de decidir sobre a integração. |
 | [E · comparação A/B](#comparação-de-dois-ritmos) | Um filhote acompanhando um adulto apresentou cerca de 184 passos/min na reprodução. | Testar esse ritmo separadamente. A marcha livre e o jogo seguem como estavam. |
+| [E · penugem](../../../ferramentas/estudio-personagens/pinguim-e/README.md#pintura-da-penugem) | A faixa sob o queixo ficou mais suave com a transição para o cinza. Fios muito escuros criavam pontos nas bochechas. | Preservar as duas marchas e concentrar o contraste no corpo. Os 58,7 FPS do ensaio completo são anteriores à nova pintura. |
