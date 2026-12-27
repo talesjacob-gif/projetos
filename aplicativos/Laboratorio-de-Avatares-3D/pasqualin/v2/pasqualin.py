@@ -402,7 +402,7 @@ def exportar():
     for o in visiveis:
         if o.name.startswith('Pálpebra'):
             o.name='Palpebra_'+o.name.split()[1].replace('.','_')
-    
+
     for m in (pele,fina,olho,unha):
         p=m.node_tree.nodes.get('Principled BSDF')
         for socket in ('Base Color','Normal'):
