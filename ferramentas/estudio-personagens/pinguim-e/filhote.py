@@ -1,0 +1,677 @@
+# Pinguim • estudo de movimento do Estúdio Tales
+# Blender 4.3 | frente -Y, Z para cima, medidas em decímetros artísticos
+import math, struct, json
+import bpy, bmesh, numpy as np
+from math import sin, cos, pi, atan2, radians as rad
+from mathutils import Vector as V, Matrix as M, Quaternion
+from pathlib import Path
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+sc.render.fps = 30
+sc.frame_start = 1
+sc.frame_end = 900
+# Reproduzir a receita nunca substitui a versão de comparação que está no site.
+D = Path(__file__).resolve().parent / "gerado"
+D.mkdir(exist_ok=True)
+
+
+def clamp(x):
+    return max(0.0, min(1.0, x))
+
+
+def sm(x):
+    x = clamp(x)
+    return x * x * (3 - 2 * x)
+
+
+def mix(a, b, x):
+    return a + (b - a) * x
+
+
+def grad(a, b, x):
+    return tuple(mix(p, q, x) for p, q in zip(a, b))
+
+
+def X(a):
+    return M.Rotation(rad(a), 4, "X")
+
+
+def Z(a):
+    return M.Rotation(rad(a), 4, "Z")
+
+
+def curve(P, u):
+    a = min(len(P) - 2, max(0, int(u)))
+    t = u - a
+    A, B, C, E = P[max(0, a - 1)], P[a], P[a + 1], P[min(a + 2, len(P) - 1)]
+    return tuple(
+        b
+        + 0.5
+        * t
+        * (c - d + t * (2 * d - 5 * b + 4 * c - e + t * (3 * (b - c) + e - d)))
+        for d, b, c, e in zip(A, B, C, E)
+    )
+
+
+def sigmoid(v, lo, hi):
+    return sm((v - lo) / (hi - lo))
+
+
+def rings(P, n, step, fn):
+    base = len(pts)
+    m = (len(P) - 1) * step
+    for j in range(m + 1):
+        p = curve(P, j / step)
+        for i in range(n):
+            angle = i * 2 * pi / n
+            pos, c, w = fn(p, sin(angle), cos(angle))
+            pts.append(pos)
+            colors.append(c)
+            weights.append(w)
+            if j > 0:
+                a = base + (j - 1) * n + i
+                b = base + (j - 1) * n + (i + 1) % n
+                faces.append((a, b, b + n, a + n))
+    for j in (0, m):
+        faces.append(tuple(base + j * n + i for i in range(n)))
+
+
+objs = []
+
+
+def make(name, tag):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(pts, [], faces)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if bm.calc_volume(signed=True) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(name, me)
+    sc.collection.objects.link(ob)
+    att = me.color_attributes.new(name="Plumagem", type="FLOAT_COLOR", domain="POINT")
+    cols = np.array(colors, "f") / 255
+    cols = np.column_stack((cols**2.2, np.ones(len(cols), "f"))).astype("f")
+    att.data.foreach_set("color", cols.ravel())
+    me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), "?"))
+    me.materials.append(mats[tag])
+    groups = {}
+    for i, w in enumerate(weights):
+        for k, r in w.items():
+            if r <= 1e-6:
+                continue
+            if k not in groups:
+                groups[k] = ob.vertex_groups.new(name=k)
+            groups[k].add([i], r, "REPLACE")
+    mod = ob.modifiers.new("Movimento", "ARMATURE")
+    mod.object = arm
+    objs.append((ob, tag, np.array(colors, "f")))
+    pts.clear()
+    colors.clear()
+    weights.clear()
+    faces.clear()
+
+
+pts = []
+faces = []
+weights = []
+colors = []
+mats = []
+for j, (name, col) in enumerate(
+    zip(
+        [
+            "Penugem • cinza",
+            "Capuz • máscara",
+            "Nadadeiras • marfim",
+            "Mechinha",
+            "Olhos • córnea",
+            "Bico • queratina",
+            "Pés",
+            "Boca",
+            "Garras",
+            "Pálpebras",
+            "Língua",
+        ],
+        [172, 63, 213, 80, 22, 34, 53, 22, 83, 23, 154],
+    )
+):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    m.diffuse_color = ((col / 255) ** 2.2,) * 3 + (1,)
+    nt = m.node_tree
+    node = nt.nodes.new("ShaderNodeVertexColor")
+    node.layer_name = "Plumagem"
+    bs = nt.nodes.get("Principled BSDF")
+    nt.links.new(node.outputs[0], bs.inputs[0])
+    node.location = (-490, 300)
+    bs.inputs["Roughness"].default_value = [
+        0.88,
+        0.79,
+        0.87,
+        0.77,
+        0.13,
+        0.34,
+        0.62,
+        0.45,
+        0.37,
+        0.46,
+        0.43,
+    ][j]
+    if j < 4:
+        bs.inputs["Sheen Weight"].default_value = 0.28
+    mats.append(m)
+# Hierarquia • apoios independentes do balanço do corpo
+data = bpy.data.armatures.new("Esqueleto do filhote")
+arm = bpy.data.objects.new("Filhote • movimentos", data)
+sc.collection.objects.link(arm)
+bpy.context.view_layer.objects.active = arm
+arm.select_set(True)
+bpy.ops.object.mode_set(mode="EDIT")
+
+
+def bone(name, p, q, parent=None):
+    b = data.edit_bones.new(name)
+    b.head = p
+    b.tail = q
+    if parent:
+        b.parent = data.edit_bones[parent]
+
+
+pel = (0, 0, 1.28)
+neck = (0, -0.055, 3.49)
+hc = (0, -0.19, 4.18)
+curl = (0.04, -0.16, 5.225)
+jaw = (0, -1.025, 4.24)
+bone("Raiz", (0, 0, 0), (0, 0, 0.48))
+bone("Bacia", pel, (0, 0, 2.2), "Raiz")
+bone("Peito", (0, 0, 2.2), neck, "Bacia")
+bone("Pescoço", neck, hc, "Peito")
+bone("Cabeça", hc, (0, -0.19, 5.2), "Pescoço")
+bone("Bico", jaw, (0, -1.38, 4.20), "Cabeça")
+bone("Espiral", curl, (0.1, -0.14, 5.53), "Cabeça")
+sides = [(-1, ".D"), (1, ".E")]
+for s, l in sides:
+    bone("Asa" + l, (s * 1.03, 0.02, 3.06), (s * 1.415, -0.055, 2.15), "Peito")
+    bone("Ponta" + l, (s * 1.415, -0.055, 2.15), (s * 1.785, -0.17, 1.24), "Asa" + l)
+    bone("Coxa" + l, (s * 0.55, 0, 1.35), (s * 0.61, 0, 0.5), "Bacia")
+    bone("Tornozelo" + l, (s * 0.61, 0, 0.5), (s * 0.61, 0, 0.12), "Coxa" + l)
+    bone("Pé" + l, (s * 0.61, 0, 0.12), (s * 0.7, -0.61, 0.08), "Raiz")
+    bone("Dedos" + l, (s * 0.7, -0.61, 0.08), (s * 0.73, -0.9, 0.055), "Pé" + l)
+    bone("Olho" + l, (s * 0.49, -0.915, 4.51), (s * 0.49, -1.1, 4.51), "Cabeça")
+    bone("Pálpebra" + l, (s * 0.49, -0.945, 4.51), (s * 0.49, -1.075, 4.51), "Cabeça")
+    bone("Íris" + l, (s * 0.49, -0.99, 4.51), (s * 0.49, -1.15, 4.51), "Olho" + l)
+bpy.ops.object.mode_set(mode="OBJECT")
+data.display_type = "OCTAHEDRAL"
+# Tronco em forma de pêra, nuca prolongada e pequeno leque caudal
+P = [
+    (0.175, 0.01, 0.01, 0.065),
+    (0.178, 0.43, 0.44, 0.065),
+    (0.215, 0.82, 0.68, 0.06),
+    (0.32, 1.02, 0.84, 0.045),
+    (0.55, 1.216, 0.985, 0.03),
+    (0.92, 1.372, 1.084, 0.0),
+    (1.35, 1.407, 1.116, 0),
+    (1.89, 1.337, 1.065, 0.012),
+    (2.52, 1.164, 0.946, 0.025),
+    (3.03, 1.015, 0.866, 0.04),
+    (3.46, 0.922, 0.773, 0.059),
+    (3.87, 0.872, 0.716, 0.06),
+    (4.23, 0.812, 0.68, -0.05),
+    (4.48, 0.54, 0.47, -0.11),
+    (4.58, 0.01, 0.01, -0.12),
+]
+
+
+def torso(p, u, v):
+    z, rx, ry, cy = p
+    x = u * rx
+    y = cy - v * ry
+    a = sigmoid(z, 1.26, 3)
+    b = sigmoid(z, 2.99, 3.86)
+    c = sigmoid(z, 3.57, 4.22)
+    h = sm((0.83 - z) / 0.7) * sm(abs(x) / 0.52)
+    z += 0.082 * sm((0.94 - z) / 0.61) - 0.111 * h
+    w = {
+        "Bacia": (1 - a) * (1 - 0.45 * h),
+        "Peito": a * (1 - b),
+        "Pescoço": b * (1 - c),
+        "Cabeça": c,
+        "Coxa" + (".E" if x >= 0 else ".D"): 0.45 * h,
+    }
+    color = grad(
+        (119, 123, 130), (185, 181, 180), sm(0.38 + 0.57 * v + 0.08 * cos(z * 3))
+    )
+    color = grad(color, (213, 207, 201), 0.65 * sigmoid(z, 2.35, 3.6))
+    return (x, y, z), color, w
+
+
+rings(P, 120, 5, torso)
+# Cada nadadeira sai de uma abertura no próprio tórax. Anéis com pesos
+# progressivos no manguito evitam uma quina ou uma esfera de articulação.
+for s, l in sides:
+    mid = 30 if s > 0 else 90
+
+    def coord(d, k):
+        return (45 + k) * 120 + mid + d * s
+
+    def within(idx):
+        return abs(idx // 120 - 45) <= 5 and abs(idx % 120 - mid) <= 10
+
+    faces[:] = [f for f in faces if not all(within(i) for i in f)]
+    hole = []
+    for d in range(-10, 11):
+        for k in range(-5, 6):
+            if abs(k) < 5 and abs(d) < 10:
+                continue
+            th = atan2(k / 5, -d / 10) % (2 * pi)
+            hole.append((th, coord(d, k)))
+    hole.sort()
+    prev = [j for th, j in hole]
+    n = len(prev)
+    for th, idx in hole:
+        angle = s * (pi / 2 - 0.526 * cos(th))
+        pts[idx], colors[idx], weights[idx] = torso(
+            curve(P, 9 + sin(th)), sin(angle), cos(angle)
+        )
+    # altura, centro lateral, semieixos transversal e sagital, centro sagital, desnível
+    F = [
+        (2.88, 1.239, 0.139, 0.293, -0.026, 0.157),
+        (2.716, 1.299, 0.153, 0.318, -0.05, 0.105),
+        (2.44, 1.391, 0.166, 0.318, -0.086, 0.074),
+        (2.14, 1.492, 0.193, 0.31, -0.13, 0.059),
+        (1.84, 1.589, 0.196, 0.278, -0.16, 0.044),
+        (1.53, 1.647, 0.167, 0.201, -0.142, 0.035),
+        (1.294, 1.706, 0.109, 0.122, -0.096, 0.03),
+        (1.214, 1.749, 0.005, 0.008, -0.08, 0.003),
+    ]
+
+    def wingsection(p, th):
+        u, v = sin(th), cos(th)
+        z, x, a, b, y, offset = p
+        return V((s * (x + u * a + 0.034 * v), y - b * v, z + offset * u))
+
+    def sew(row):
+        global prev
+        for j in range(n):
+            faces.append((prev[j - 1], prev[j], row[j], row[j - 1]))
+        prev = row
+
+    for k in range(1, 6):
+        q = k / 5
+        row = []
+        for th, idx in hole:
+            A = V(pts[idx])
+            B = wingsection(F[0], th)
+            u, v = sin(th), cos(th)
+            C = A + V((s * (0.069 * u + 0.031), 0.128 * v, -0.151 * u))
+            E = B + (B - wingsection(F[1], th)) * 0.71
+            row.append(len(pts))
+            pts.append(
+                (1 - q) ** 3 * A
+                + 3 * q * (1 - q) ** 2 * C
+                + 3 * q * q * (1 - q) * E
+                + q**3 * B
+            )
+            colors.append(
+                grad(colors[idx], (193 + 23 * v, 190 + 23 * v, 186 + 23 * v), sm(q))
+            )
+            w = 0.79 * sm(q)
+            weights.append(
+                {**{a: r * (1 - w) for a, r in weights[idx].items()}, "Asa" + l: w}
+            )
+        sew(row)
+    for j in range(1, (len(F) - 1) * 5 + 1):
+        p = curve(F, j / 5)
+        row = []
+        for th, _ in hole:
+            z = p[0]
+            row.append(len(pts))
+            pts.append(wingsection(p, th))
+            w = 0.21 * sigmoid(z, 2.57, 2.88)
+            e = sigmoid(z, 2.64, 1.81)
+            colors.append(
+                grad(
+                    (193 + 23 * cos(th), 190 + 23 * cos(th), 186 + 23 * cos(th)),
+                    grad(
+                        (144, 146, 151),
+                        (228, 222, 211),
+                        0.53 + 0.31 * cos(th) + 0.12 * sin(th),
+                    ),
+                    sigmoid(z, 2.88, 2.52),
+                )
+            )
+            weights.append({"Peito": w, "Asa" + l: 1 - e - w, "Ponta" + l: e})
+        sew(row)
+    faces.append(tuple(prev))
+# Remover apenas os vértices soltos dos dois recortes.
+used = sorted(set(i for f in faces for i in f))
+idxmap = {k: i for i, k in enumerate(used)}
+pts = [pts[i] for i in used]
+colors = [colors[i] for i in used]
+weights = [weights[i] for i in used]
+faces = [tuple(idxmap[i] for i in f) for f in faces]
+
+rings(
+    [
+        (0.6, 0.01, 0.01, 0.84),
+        (0.65, 0.39, 0.25, 0.89),
+        (0.9, 0.41, 0.23, 0.81),
+        (1.17, 0.01, 0.01, 0.69),
+    ],
+    48,
+    4,
+    lambda p, u, v: (
+        (p[1] * u, p[3] - p[2] * v, p[0] - 0.55 * (p[3] - p[2] * v - 0.73)),
+        (101, 105, 114),
+        {"Bacia": 1},
+    ),
+)
+make("01 • Peito, ventre e cauda", 0)
+# Máscara branca com arco que acompanha o olho e recorte escuro sob o bico
+H = [
+    (3.565, 0.01, 0.01, -0.256),
+    (3.605, 0.394, 0.387, -0.247),
+    (3.725, 0.693, 0.645, -0.228),
+    (3.916, 0.865, 0.791, -0.205),
+    (4.19, 0.912, 0.875, -0.181),
+    (4.46, 0.88, 0.855, -0.154),
+    (4.72, 0.806, 0.769, -0.123),
+    (4.956, 0.654, 0.627, -0.106),
+    (5.14, 0.424, 0.396, -0.105),
+    (5.23, 0.194, 0.186, -0.117),
+    (5.252, 0.01, 0.01, -0.125),
+]
+
+
+def head(p, u, v):
+    z, rx, ry, cy = p
+    x = u * rx
+    y = cy - ry * v
+    d = abs(x)
+    q = ((d - 0.52) / 0.268) ** 2 + ((z - 4.41) / 0.438) ** 2
+    c = ((d - 0.362) / 0.429) ** 2 + ((z - 4.087) / 0.287) ** 2
+    g = (d / 0.715) ** 2 + ((z - 3.937) / 0.248) ** 2
+    e = (d / 0.349) ** 2 + ((z - 4.296) / 0.216) ** 2
+    f = max(1 - q, 1 - c, 1 - g)
+    f = min(f, e - 1, 3.1 * (v - 0.437))
+    light = sm(0.5 + f * 4.3)
+    # Volume em torno das bochechas e órbitas
+    orbit = math.exp(-(((d - 0.484) / 0.165) ** 2) - ((z - 4.49) / 0.158) ** 2)
+    y += v * (0.032 * orbit - 0.046 * sm(f * 2.3))
+    base = grad(
+        (24, 23, 27), (49, 47, 52), sm((z - 4.37) * 1.15) * 0.77 + 0.16 * (1 - v)
+    )
+    white = grad((245, 239, 227), (187, 170, 157), orbit * 0.8)
+    return (x, y, z), grad(base, white, light), {"Cabeça": 1}
+
+
+rings(H, 152, 8, head)
+make("02 • Capuz e bochechas", 1)
+
+
+# Mecha esculpida em espiral, uma fita central e fiapos que se separam nas pontas
+def sweep(P, n, k, col, w):
+    data = []
+    for i, p in enumerate(P):
+        a, b = P[max(0, i - 1)], P[min(i + 1, len(P) - 1)]
+        angle = atan2(b[2] - a[2], b[0] - a[0])
+        if data:
+            angle = data[-1][-1] + (angle - data[-1][-1] + pi) % (2 * pi) - pi
+        data.append((*p, angle))
+
+    def sec(p, u, v):
+        x, y, z, r, a = p
+        return (x - sin(a) * r * u, y - v * r, z + cos(a) * r * u), col, w
+
+    rings(data, n, k, sec)
+
+
+tuft = [
+    (0.118, -0.2, 5.168, 0.062),
+    (0.004, -0.2, 5.239, 0.072),
+    (-0.055, -0.187, 5.334, 0.064),
+    (-0.031, -0.172, 5.432, 0.055),
+    (0.066, -0.174, 5.48, 0.047),
+    (0.166, -0.184, 5.452, 0.037),
+    (0.197, -0.193, 5.38, 0.029),
+    (0.16, -0.206, 5.331, 0.019),
+    (0.114, -0.212, 5.341, 0.014),
+    (0.107, -0.216, 5.38, 0.006),
+    (0.134, -0.216, 5.383, 0.001),
+]
+for i in range(4):
+    sweep(
+        [
+            (
+                1.18 * x + i * 0.019 * sin(j * 0.85),
+                y + 0.006 * i,
+                z + i * 0.013 * sin(j * 0.8 - 0.85),
+                r * (0.73 if not i else 0.31),
+            )
+            for j, (x, y, z, r) in enumerate(tuft)
+        ],
+        16,
+        5,
+        (76 + i * 10, 73 + i * 10, 81 + i * 10),
+        {"Espiral": 1},
+    )
+make("04 • Espiral", 3)
+# Olhos com córnea convexa
+eyes = {}
+for s, l in sides:
+    pos = V((s * 0.484, -0.853, 4.49))
+    ori = Z(27 * s) @ X(-7)
+    eyes[l] = pos, ori
+
+    def iris(p, u, v):
+        a = p[0]
+        r = sin(a)
+        c = cos(a)
+        col = grad(
+            (12, 9, 14),
+            (78, 48, 34),
+            sigmoid(r, 0.58, 0.81) * (1 - sigmoid(r, 0.86, 0.99)) * (0.62 - 0.38 * v),
+        )
+        if c < 0:
+            col = (22, 16, 21)
+        return (
+            pos + ori @ V((0.116 * r * u, -0.099 * c, 0.119 * r * v)),
+            col,
+            {"Íris" + l: 1},
+        )
+
+    rings([(i * pi / 32,) for i in range(33)], 56, 1, iris)
+    make("05 • Olho" + l, 4)
+
+    def ciliar(p, u, v):
+        x = p[0]
+        a = x / 0.124
+        r = 0.003 + 0.011 * (1 - a * a)
+        return (
+            pos
+            + ori
+            @ V((x, -0.057 + 0.035 * a * a + r * u, -0.024 + 0.033 * a * a + r * v)),
+            (30, 21, 25),
+            {"Pálpebra" + l: 1},
+        )
+
+    rings([(-0.124 + i * 0.031,) for i in range(9)], 16, 3, ciliar)
+    make("05 • Pálpebra" + l, 9)
+
+    def lid(p, u, v):
+        a = p[0]
+        r = 0.007 + 0.009 * sm(v)
+        return (
+            pos
+            + ori
+            @ V(
+                ((0.12 + r * sin(a)) * u, -0.022 + r * cos(a), (0.12 + r * sin(a)) * v)
+            ),
+            (29, 24, 27),
+            {"Olho" + l: 1},
+        )
+
+    rings([(i * pi / 8,) for i in range(17)], 52, 1, lid)
+    make("06 • Contorno" + l, 9)
+# Mandíbulas com ponta curva, linha de sorriso, mucosa interna e língua
+for top in (True, False):
+    B = [
+        (0.92, 0.14, 0.039, 4.297),
+        (1.022, 0.328, 0.051, 4.271),
+        (1.093, 0.222, 0.138, 4.247),
+        (1.185, 0.15, 0.151, 4.233),
+        (1.29, 0.102, 0.109, 4.219),
+        (1.372, 0.053, 0.059, 4.196),
+        (1.417, 0.005, 0.004, 4.181),
+    ]
+
+    def beak(p, u, v):
+        y, x, r, z = p
+        f = sm((y - 1.08) / 0.35)
+        if not top:
+            z -= 0.021 - 0.012 * f
+            y -= 0.027 * f
+            x *= 0.94
+        a = 1 if top else -1
+        z += a * r * (
+            max(0, v) * (1 if top else 0.68) - 0.082 * max(0, -v)
+        ) + 0.041 * u * u * (1 - f)
+        col = (
+            grad((26, 22, 29), (65, 60, 67), (0.35 + 0.33 * v + 0.19 * f))
+            if v > 0
+            else (33, 20, 25)
+        )
+        return (x * u, -y, z), col, {"Cabeça" if top else "Bico": 1}
+
+    rings(B, 56, 5, beak)
+    make("07 • Bico " + ("superior" if top else "inferior"), 5)
+rings(
+    [
+        (1.025, 0.08, 0.015),
+        (1.098, 0.144, 0.031),
+        (1.196, 0.107, 0.021),
+        (1.28, 0.017, 0.006),
+    ],
+    36,
+    4,
+    lambda p, u, v: ((p[1] * u, -p[0], 4.204 + v * p[2]), (183, 87, 86), {"Bico": 1}),
+)
+make("08 • Língua", 10)
+# Pés espalmados e dedos curvos
+for s, l in sides:
+
+    def foot(p, u, v):
+        y, x, z, a, b = p
+        f = sm((y - 0.49) / 0.23)
+        h = sm((z - 0.13) / 0.34)
+        return (
+            (0.61 * s + s * (x + u * a), -y, z + v * b),
+            grad((40, 36, 43), (88, 83, 83), 0.45 + 0.37 * v),
+            {"Tornozelo" + l: h, "Pé" + l: 1 - h - f, "Dedos" + l: f},
+        )
+
+    rings(
+        [
+            (-0.27, 0, 0.093, 0.012, 0.01),
+            (-0.17, 0, 0.136, 0.184, 0.11),
+            (-0.05, 0, 0.24, 0.204, 0.229),
+            (0.12, 0, 0.245, 0.202, 0.238),
+            (0.27, 0.01, 0.139, 0.173, 0.131),
+            (0.44, 0.04, 0.091, 0.213, 0.083),
+            (0.66, 0.085, 0.068, 0.239, 0.051),
+            (0.78, 0.1, 0.049, 0.09, 0.027),
+        ],
+        48,
+        4,
+        foot,
+    )
+    for j in (-1, 0, 1):
+        e = 0.891 - 0.092 * abs(j)
+        x = 0.086 + j * 0.249
+        rings(
+            [
+                (0.233, 0.016 + j * 0.073, 0.104, 0.051, 0.036),
+                (0.459, 0.051 + 0.146 * j, 0.09, 0.089, 0.079),
+                (e - 0.139, x - 0.037 * j, 0.089, 0.087, 0.083),
+                (e - 0.043, x - 0.012 * j, 0.068, 0.069, 0.065),
+                (e, x, 0.058, 0.044, 0.043),
+            ],
+            28,
+            4,
+            foot,
+        )
+    make("09 • Pata" + l, 6)
+    for j in (-1, 0, 1):
+        e = 0.891 - 0.092 * abs(j)
+        x = 0.086 + j * 0.249
+        rings(
+            [
+                (e - 0.05, x - 0.009 * j, 0.083, 0.038, 0.028),
+                (e - 0.009, x, 0.075, 0.049, 0.047),
+                (e + 0.051, x + 0.014 * j, 0.051, 0.026, 0.032),
+                (e + 0.074, x + 0.02 * j, 0.014, 0.003, 0.004),
+            ],
+            20,
+            4,
+            lambda p, u, v: (foot(p, u, v)[0], (106, 99, 99), {"Dedos" + l: 1}),
+        )
+    make("10 • Unhas" + l, 8)
+# Exportação para o estudo interativo. Coordenadas locais e quatro pesos por vértice.
+names = [b.name for b in data.bones]
+verts = bytearray()
+indices = []
+nv = 0
+for ob, tag, cols in objs:
+    me = ob.data
+    me.calc_loop_triangles()
+    if tag == 0:
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        assert all(e.is_manifold for e in bm.edges)
+        print("Tronco fechado com as duas nadadeiras", len(bm.faces))
+        bm.free()
+    gi = [names.index(g.name) for g in ob.vertex_groups]
+    for v, c in zip(me.vertices, cols):
+        ws = sorted([(g.weight, gi[g.group]) for g in v.groups], reverse=True)
+        assert len(ws) <= 4
+        ws = ws + [(0, 0)] * (4 - len(ws))
+        ww = [round(255 * x[0]) for x in ws]
+        ww[0] += 255 - sum(ww)
+        verts.extend(
+            struct.pack(
+                "<3f4b4B4B4B",
+                *v.co,
+                *[round(i * 127) for i in v.normal],
+                tag,
+                *map(round, c),
+                255,
+                *[x[1] for x in ws],
+                *ww,
+            )
+        )
+    for f in me.loop_triangles:
+        indices.extend([i + nv for i in f.vertices])
+    nv += len(me.vertices)
+assert nv <= 65536, "O visualizador lê índices de 16 bits"
+assert len(names) == 25, "Atualize a declaração ossos no shader de vértices"
+print(nv, len(indices) // 3)
+with open(D / "malha.bin", "wb") as f:
+    f.write(struct.pack("<II", nv, len(indices)))
+    f.write(verts)
+    np.array(indices, "<u2").tofile(f)
+(D / "ossos.json").write_text(json.dumps(names, ensure_ascii=False), encoding="utf-8")
+bpy.ops.object.select_all(action="DESELECT")
+bpy.context.view_layer.objects.active = arm
+arm.select_set(True)
+for a in bpy.context.screen.areas:
+    if a.type == "VIEW_3D":
+        sp = a.spaces.active
+        sp.region_3d.view_rotation = Quaternion((1, 0, 0), rad(84))
+        sp.region_3d.view_location = (0, 0, 2.7)
+        sp.region_3d.view_distance = 9
+        sp.shading.color_type = "VERTEX"
+        sp.overlay.show_overlays = False
+bpy.ops.wm.save_as_mainfile(filepath=str(D / "Filhote-E.blend"), compress=True)

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#06231c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Pinguim" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <title>Pinguim · Estúdio Tales</title>
+    <link href="layout.css" rel="stylesheet" />
+  </head>
+  <body>
+    <main>
+      <canvas
+        aria-label="Filhote de pinguim-imperador em 3D. Deslize para guiar o olhar e toque para interagir."
+      ></canvas>
+      <header>
+        <div class="brand">
+          <button id="logo" aria-label="Mostrar desempenho" aria-pressed="false">
+            <img src="apple-touch-icon.png" alt="" width="44" height="44" />
+          </button>
+          <div>
+            <small>ESTÚDIO TALES</small>
+            <h1>Pinguim</h1>
+          </div>
+        </div>
+        <div class="tools">
+          <button id="teste" aria-label="Teste de 30 segundos" aria-haspopup="dialog">
+            <span>Teste&nbsp;</span>30 s
+          </button>
+          <button id="vel" aria-label="Mudar velocidade">1×</button>
+          <button id="pausa" aria-label="Pausar">
+            <svg viewBox="0 0 24 24" class="solid">
+              <path
+                d="M5.5 5a1.5 1.5 0 0 1 1.5-1.5h1.4A1.5 1.5 0 0 1 9.9 5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19zm8.6 0a1.5 1.5 0 0 1 1.5-1.5H17A1.5 1.5 0 0 1 18.5 5v14a1.5 1.5 0 0 1-1.5 1.5h-1.4a1.5 1.5 0 0 1-1.5-1.5z"
+              />
+            </svg>
+          </button>
+          <button id="frame" aria-label="Avançar um quadro" hidden>
+            <svg viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14" /></svg>
+          </button>
+        </div>
+        <output hidden id="fps">Medindo…</output>
+      </header>
+      <section id="load" role="status">
+        <div class="spin"></div>
+        Preparando o filhote…
+      </section>
+      <div id="erro" hidden>
+        <p>Não foi possível iniciar o 3D.</p>
+        <p>Abra no Safari e confira a conexão.</p>
+        <button id="retry">Tentar de novo</button>
+      </div>
+      <footer>
+        <p id="hint" aria-live="polite">Arraste o dedo para guiar o olhar</p>
+        <nav aria-label="Testar movimentos">
+          <button id="andar" aria-pressed="false">
+            <svg viewBox="0 0 28 28">
+              <g transform="rotate(-14 8 10)">
+                <path
+                  d="M5 12c-1-1.7-1.3-4.6-.25-7C6.6.8 11 3 11 7c0 2.8-.8 3.4-.7 5zM5.6 15h4.8c.8 4.7-4.1 5-4.8 0Z"
+                />
+              </g>
+              <g transform="translate(28 6) scale(-1 1) rotate(-14 8 10)">
+                <path
+                  d="M5 12c-1-1.7-1.3-4.6-.25-7C6.6.8 11 3 11 7c0 2.8-.8 3.4-.7 5zM5.6 15h4.8c.8 4.7-4.1 5-4.8 0Z"
+                />
+              </g></svg
+            ><span>Andar</span>
+          </button>
+          <button id="asas" aria-pressed="false">
+            <svg viewBox="0 0 28 28">
+              <path
+                d="M11.1 10.8c-1-2-4.4-3.7-8.5-4.3-.4 5.7 1.8 11.7 7.3 13.6M16.9 10.8c1-2 4.4-3.7 8.5-4.3.4 5.7-1.8 11.7-7.3 13.6M6.4 12.2l3.6 3.5m11.6-3.5L18 15.7M14 7V4.3"
+              /></svg
+            ><span>Nadadeiras</span>
+          </button>
+          <button id="pulo" aria-pressed="false">
+            <svg viewBox="0 0 28 28">
+              <path
+                d="M14 17V3.5m-5.7 6L14 3.6l5.7 5.9M8 19.7c-6 1.6-3.7 5.2 6 5.2s12-3.6 6-5.2M5 15l-1.6-2m19.6 2 1.6-2"
+              /></svg
+            ><span>Pular</span>
+          </button>
+          <i></i>
+          <button id="girar" aria-pressed="false">
+            <svg viewBox="0 0 28 28">
+              <path
+                d="M9 17.9C4.7 17 2 15.2 2 12.7 2 9.4 7.4 7 14 7s12 2.4 12 5.7-5.4 6-12 6m3.3-3.6-3.9 3.6 3.9 3.5"
+              /></svg
+            ><span>Girar</span>
+          </button>
+        </nav>
+        <section id="progresso" hidden>
+          <div>
+            <strong id="etapa"></strong><span id="relogio"></span
+            ><progress max="30000" value="0" aria-label="Progresso do teste"></progress>
+          </div>
+          <button id="pararTeste">Parar</button>
+        </section>
+      </footer>
+      <dialog id="laboratorio" aria-labelledby="titulo">
+        <div class="cabecalho">
+          <small>ESTÚDIO TALES &nbsp; / &nbsp; PINGUIM E</small>
+          <button id="fechar" aria-label="Voltar ao modo livre">×</button>
+        </div>
+        <section id="config">
+          <h2 id="titulo">Teste de 30 segundos</h2>
+          <p>
+            Veja os passos de perfil, a dobra dos ombros e o olhar em movimento. Deixe o celular na
+            mesma posição até o fim.
+          </p>
+          <fieldset>
+            <legend>Penugem</legend>
+            <div class="opcoes">
+              <label
+                ><input type="radio" name="fios" value="1" checked />Completa<span
+                  >94 mil fios</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="fios" value="0.5" />Leve<span>47 mil fios</span></label
+              >
+            </div>
+          </fieldset>
+          <p id="aviso" role="status" hidden></p>
+          <button id="iniciar" class="primario">Iniciar teste</button>
+          <button id="medir">Medir a marcha em um vídeo</button>
+        </section>
+        <section id="resultado" hidden>
+          <h2>Resultado do teste</h2>
+          <p id="ambiente"></p>
+          <table>
+            <thead>
+              <tr>
+                <th>Etapa</th>
+                <th>FPS</th>
+                <th>P95</th>
+                <th>&gt; 50 ms</th>
+              </tr>
+            </thead>
+            <tbody id="dados"></tbody>
+          </table>
+          <p id="anterior"></p>
+          <p class="nota">
+            P95 é o tempo máximo entre quadros em 95% dos intervalos. A última coluna conta os
+            intervalos acima de 50 ms.
+          </p>
+          <button id="copiar" class="primario">Copiar resultado</button>
+          <textarea id="texto" aria-label="Resultado para copiar" hidden readonly></textarea>
+          <button id="repetir">Comparar outra densidade</button>
+        </section>
+        <section id="referencia" hidden>
+          <h2>Marcha em vídeo</h2>
+          <p>
+            Escolha uma gravação autorizada, de perfil. O vídeo fica no aparelho. Marque a mesma
+            pata por três ciclos.
+          </p>
+          <label class="arquivo"
+            >Escolher vídeo<input id="arquivo" type="file" accept="video/*"
+          /></label>
+          <div id="leitor" hidden>
+            <video playsinline muted preload="auto" aria-label="Gravação local"></video>
+            <div class="transporte">
+              <button id="reproduzir">Ver a 0,25×</button>
+              <input
+                id="posicao"
+                type="range"
+                min="0"
+                max="1"
+                value="0"
+                step="0.001"
+                aria-label="Posição no vídeo em segundos"
+              />
+            </div>
+            <div class="busca">
+              <button id="menos" aria-label="Voltar 20 milissegundos">−20 ms</button>
+              <output id="tempo"></output>
+              <button id="mais" aria-label="Avançar 20 milissegundos">+20 ms</button>
+            </div>
+            <button class="primario" id="marcar"></button>
+            <output id="ciclos" aria-live="polite"></output>
+            <button id="desfazer">Desfazer última marca</button>
+            <button id="copiarMarcas" hidden>Copiar medições</button>
+            <textarea id="textoMarcas" aria-label="Medições para copiar" hidden readonly></textarea>
+          </div>
+          <p id="falha" role="alert" hidden></p>
+          <button id="voltar">Voltar ao teste</button>
+        </section>
+      </dialog>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
