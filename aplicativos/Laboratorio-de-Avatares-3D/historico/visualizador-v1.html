@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06231c">
+<title>Pasqualin · Estúdio Tales</title>
+<link rel="icon" href="../icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#06231c;color:#fff;font:16px system-ui,sans-serif}
+header,footer,nav{display:flex;align-items:center;justify-content:center}
+header{padding:calc(env(safe-area-inset-top) + 13px) 16px 14px;gap:10px;justify-content:space-between}
+header img{width:46px;border-radius:13px}
+h1{font-size:22px;line-height:1;margin:2px 0 5px;letter-spacing:-.6px}
+small{font-size:11px;letter-spacing:.8px;color:#d9b36c;font-weight:650}
+.title{flex:1}
+button,a{display:inline-flex;align-items:center;justify-content:center;background:transparent;color:inherit;font:600 14px system-ui;border:0;padding:0 14px;height:44px;border-radius:30px;text-decoration:none;cursor:pointer;white-space:nowrap}
+nav{background:#ffffff14;border-radius:28px;padding:3px}
+nav button{height:38px}
+[aria-pressed=true]{background:#3ee6a8;color:#06231c}
+main{position:relative;flex:auto;display:flex;background:radial-gradient(ellipse at 46% 42%,#fcf9dc 0,#c9d6a9 64%,#aec293)}
+main img,canvas{width:100%;height:100%;position:absolute;object-fit:contain;top:0;left:0}
+canvas{touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#base{width:61%;height:7%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#42521959,transparent);pointer-events:none}
+[hidden]{display:none!important}
+footer{padding:13px 12px calc(env(safe-area-inset-bottom) + 16px);gap:8px;flex-direction:column}
+#acoes{display:flex;gap:6px;align-items:center}
+footer button,footer a{border:1px solid #ffffff42;min-width:44px;padding:0 13px}
+p{font-size:13px;color:#d8e9e2;margin:0;text-align:center;line-height:1.45}
+header,footer{max-width:850px;margin:auto;width:100%}
+@media(max-width:365px){header{padding-inline:9px;gap:6px}nav button{padding:0 10px}footer a,footer button{padding:0 9px}small{font-size:10px}}
+@media(max-height:500px){body{display:grid;height:100dvh;grid-template-columns:1fr 200px;grid-template-rows:1fr 2fr}main{grid-column:1;grid-row:1/3}header{flex-wrap:wrap}footer,header{grid-column:2}#acoes{flex-wrap:wrap}}
+</style>
+<header><img src="../icon.png" alt=""><div class="title"><h1>Pasqualin</h1><small>ESTÚDIO TALES</small></div><nav><button id="ver" aria-pressed="false">3D</button><button id="foto" aria-pressed="true">Imagens</button></nav></header>
+<main><div id="base" hidden></div><canvas id="c" hidden aria-label="Pasqualin em 3D"></canvas><img id="imagem" alt="Pasqualin renderizado no Blender" src="../pasqualin/v1/Pasqualin.png"></main>
+<footer><p id="dica">Toque nas setas para mudar o ângulo.</p>
+<div id="acoes"><button id="menos" aria-label="Anterior">‹</button><button id="mais" aria-label="Próxima">›</button><button id="voltar">Início</button><a href="../pasqualin/v1/Comparacao.jpg">Comparar</a></div></footer>
+<script>
+const el=id=>document.getElementById(id), c=el('c'), img=el('imagem'), ver=el('ver'),foto=el('foto'),dica=el('dica'),base=el('base')
+let modo=false,idx=0,automatico=true,mostrar3D,alterar,reset
+const fotos=['Pasqualin.png','vista0.png','vista1.png','vista2.png'], nomes=['Pose original','Frente','Perfil','Costas']
+function exibir(n){
+  idx=(n+4)%4;img.src='../pasqualin/v1/'+fotos[idx];img.alt='Pasqualin • '+nomes[idx];dica.textContent=nomes[idx]+'  ·  '+(idx+1)+' de 4'
+}
+function modo3D(v){
+  modo=v;ver.setAttribute('aria-pressed',v);foto.setAttribute('aria-pressed',!v);c.hidden=base.hidden=!v;img.hidden=v
+  el('menos').textContent=v?'−':'‹';el('mais').textContent=v?'+':'›'
+  el('menos').setAttribute('aria-label',v?'Afastar':'Anterior');el('mais').setAttribute('aria-label',v?'Aproximar':'Próxima')
+  if(v){dica.textContent='Arraste para girar. Use dois dedos para ampliar.';mostrar3D()}else exibir(idx)
+}
+ver.onclick=()=>{automatico=true;if(mostrar3D)modo3D(true);else dica.textContent='Carregando o modelo 3D…'}
+foto.onclick=()=>{automatico=false;modo3D(false)}
+el('menos').onclick=()=>modo?alterar(.8):exibir(idx-1)
+el('mais').onclick=()=>modo?alterar(1.25):exibir(idx+1)
+el('voltar').onclick=()=>modo?reset():exibir(0)
+function falha(){modo3D(false);ver.disabled=true;ver.style.opacity=.5;dica.textContent='3D indisponível neste navegador. Veja os quatro ângulos.'}
+c.addEventListener('webglcontextlost',falha)
+import('../vendor/three.bundle.js').then(async T=>{
+ const r=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,powerPreference:'low-power'})
+ const scene=new T.Scene(),cam=new T.OrthographicCamera(-2,2,2,-2,.01,60)
+ const obj=(await new T.GLTFLoader().loadAsync('../pasqualin/v1/Pasqualin.glb')).scene
+ obj.position.y=-1.38;scene.add(obj)
+ const amb=new T.Light(0xfff9eb,1.07);amb.isAmbientLight=true;scene.add(amb)
+ function sol(x,y,z,k,col){let l=new T.DirectionalLight(col,k);l.position.set(x,y,z);scene.add(l)}
+ sol(4,4,2,2.35,0xfff4cb);sol(-3,3,-3,2.05,0xfff1bf);sol(-3,1,3,.7,0xf2fcff)
+ const limite=(n,min,max)=>Math.max(min,Math.min(n,max))
+ let yaw=0,pitch=.10,zoom=1,w=0,h=0
+ function desenhar(){
+   if(!modo)return
+   const lado=Math.min(w,h)/3.46
+   cam.left=-w/2/lado;cam.right=-cam.left;cam.top=h/2/lado;cam.bottom=-cam.top;cam.zoom=zoom
+   cam.position.set(10*Math.sin(yaw)*Math.cos(pitch),10*Math.sin(pitch),10*Math.cos(yaw)*Math.cos(pitch));cam.lookAt(0,0,0);cam.updateProjectionMatrix()
+   base.style.top=(h/2+lado*zoom*1.37*Math.cos(pitch))+'px';base.style.width=lado*zoom*2.6+'px';base.style.height=lado*zoom*.36+'px';base.style.opacity=limite(1-Math.abs(pitch-.1)*3,0,1)
+   r.render(scene,cam)
+ }
+ mostrar3D=()=>{w=c.clientWidth;h=c.clientHeight;if(!w||!h)return;r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);desenhar()}
+ new ResizeObserver(()=>{if(modo)mostrar3D()}).observe(c.parentNode)
+ alterar=f=>{zoom=limite(zoom*f,.65,3.6);desenhar()}
+ reset=()=>{zoom=1;pitch=.10;yaw=0;desenhar()}
+ const dedos=new Map(),dist=()=>{const [a,b]=[...dedos.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);dedos.set(e.pointerId,e)}
+ c.onpointermove=e=>{const a=dedos.get(e.pointerId);if(!a)return
+ if(dedos.size===2){const d=dist();dedos.set(e.pointerId,e);if(d>0)alterar(dist()/d);return}
+ yaw-=(e.x-a.x)*5/w;pitch=limite(pitch+(e.y-a.y)*4/Math.min(w,h),-1.49,1.49);dedos.set(e.pointerId,e);desenhar()}
+ c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>dedos.delete(e.pointerId)
+ c.addEventListener('wheel',e=>{e.preventDefault();alterar(Math.exp(-e.deltaY*.001))},{passive:false})
+ c.ondblclick=reset
+ if(automatico)modo3D(true)
+}).catch(err=>{console.error(err);falha()})
+</script>
+</html>
