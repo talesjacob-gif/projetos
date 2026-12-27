@@ -11,14 +11,34 @@ uniform mat3 vista;
 uniform vec4 lente;
 uniform bool fio;
 uniform float espessura;
+uniform vec4 feicoes, detalhes;
 out vec3 local, n, tinta;
 out float altura;
 flat out int parte;
 void main(){
   ivec4 i=ivec4(id);
   mat4 m=ossos[i.x]*peso.x+ossos[i.y]*peso.y+ossos[i.z]*peso.z+ossos[i.w]*peso.w;
-  vec3 p=(m*vec4(pos,1)).xyz;
   parte=int(normalTipo.w);
+  vec3 q=pos;
+  if(parte==5 || parte==10){
+    float ponta=smoothstep(1.01,1.4,-pos.y);
+    q.x*=1.-.24*feicoes.z;
+    q.y-=.036*feicoes.z*ponta;
+    q.z-=.18*feicoes.z*abs(pos.x)*(1.-ponta);
+  }else if(parte==11){
+    float x=(abs(pos.x)-.484)/.135;
+    float z=.068*feicoes.y*x-.080*feicoes.y+.026*feicoes.x;
+    q.z+=z;
+    q.y+=.46*z+.088-.134*feicoes.x;
+  }else if(parte==12){
+    vec3 centro=vec3(0,-1.62,2.67);
+    q=centro+(pos-centro)*detalhes.x;
+    q.z-=.32*(1.-detalhes.x);
+  }else if(parte==9 && (i.x==9 || i.x==12)){
+    float x=(abs(pos.x)-.484)/.115;
+    q.z+=.061*detalhes.z*(1.-x*x);
+  }
+  vec3 p=(m*vec4(q,1)).xyz;
   vec3 N=normalize(normalTipo.xyz);
   local=pos;tinta=cor.rgb;
   n=normalize(vista*(mat3(m)*N));altura=p.z;

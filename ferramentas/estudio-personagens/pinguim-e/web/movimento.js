@@ -1,3 +1,4 @@
+import { Atuacao } from './expressoes.js'
 // Matrizes em ordem de colunas, em coordenadas do Blender. Frente em -Y.
 const { sin, cos, PI, exp, abs, max, min } = Math,
   rad = PI / 180
@@ -107,7 +108,8 @@ export class Passos {
         (s === 1 ? this.left : this.right) * 0.5 +
         (u - 0.5) * (a.to - a.from) * 0.5
       const ramp = s === 1 ? this.left : this.right
-      if (abs(a.from - ramp) < 0.02) this.distance = blend(a.from, (a.to + ramp) * 0.5, u * u * (2 - u))
+      if (abs(a.from - ramp) < 0.02)
+        this.distance = blend(a.from, (a.to + ramp) * 0.5, u * u * (2 - u))
       if (abs(a.to - ramp) < 0.02)
         this.distance = blend((a.from + ramp) * 0.5, a.to, u + u * u * (1 - u))
       lift = sin(PI * h) ** 1.45
@@ -136,6 +138,7 @@ export class Filhote {
     this.names = names
     this.time = 0
     this.gait = new Passos()
+    this.atuacao = new Atuacao()
     this.touch = null
     this.events = { asas: -10, pulo: -10, carinho: -10, oi: -10 }
     this.angle = 0
@@ -154,6 +157,9 @@ export class Filhote {
     this.baseAngle = 0
     this.expand = 0
   }
+  expressao(nome) {
+    this.atuacao.tocar(nome, this.time)
+  }
   action(key) {
     if (key === 'andar') {
       if (this.wait === 'andar') {
@@ -168,7 +174,11 @@ export class Filhote {
       this.wait = null
     } else if (key === 'asas' || key === 'pulo') {
       this.gait.on = false
-      if (this.gait.step || this.time - this.events.pulo < 1.18 || this.time - this.events.asas < 2.1)
+      if (
+        this.gait.step ||
+        this.time - this.events.pulo < 1.18 ||
+        this.time - this.events.asas < 2.1
+      )
         this.wait = key
       else {
         this.wait = null
@@ -181,11 +191,17 @@ export class Filhote {
     const t = (this.time += dt),
       m = {},
       g = this.gait.tick(dt)
-    if (this.wait && !this.gait.step && t - this.events.pulo >= 1.18 && t - this.events.asas >= 2.1) {
+    if (
+      this.wait &&
+      !this.gait.step &&
+      t - this.events.pulo >= 1.18 &&
+      t - this.events.asas >= 2.1
+    ) {
       const key = this.wait
       this.wait = null
       this.action(key)
     }
+    const e = this.atuacao.quadro(t)
     const a = t - this.events.asas,
       j = t - this.events.pulo,
       h = t - this.events.carinho,
@@ -211,8 +227,10 @@ export class Filhote {
       0.39 * win(r, 4.47, 4.6, 5.25, 5.61) +
       0.4 * win(r, 6.6, 6.74, 7.15, 7.27)
     const target = this.touch
-    const sx = target ? clamp(target.x - 0.83 * speed, -1.21, 1) : dx * (1 - speed * 0.72)
-    const sy = target ? target.y : dy * (1 - speed * 0.68)
+    const sx = target
+      ? clamp(target.x - 0.83 * speed, -1.21, 1)
+      : dx * (1 - speed * 0.72) * (1 - e.foco)
+    const sy = target ? target.y : dy * (1 - speed * 0.68) * (1 - e.foco)
     this.alert = chase(this.alert, target ? 1 : 0, dt, target ? 13 : 3.1)
     this.gesture = smile * 0.3 + hello * 0.72
     this.gazeX = chase(this.gazeX, sx, dt, 35)
@@ -233,7 +251,8 @@ export class Filhote {
     const side = 0.236 * sway + 0.044 * this.lean + 0.015 * sin(t * 2.41)
     const up = 0.53 * jump + bob - 0.143 * dip + 0.018 * breath + 0.027 * spread + 0.035 * hello
     const pelvis = M(T(side, -0.038 * speed, up), at(0, 0, 1.28, Z(turn), Y(roll), X(1.53 * speed)))
-    const scale = 0.008 * breath - 0.066 * dip + 0.029 * jump + 0.023 * spread - 0.03 * smile
+    const scale =
+      0.008 * breath - 0.066 * dip + 0.029 * jump + 0.023 * spread - 0.03 * smile + e.peito
     const chest = M(
       pelvis,
       at(
@@ -248,9 +267,10 @@ export class Filhote {
     m.Raiz = T()
     m.Bacia = pelvis
     m.Peito = chest
-    const yaw = 37 * this.neckX + 1.83 * sin(1.72 * t) + 1.31 * sway + 3 * smile
+    const yaw = 37 * this.neckX + 1.83 * sin(1.72 * t) + 1.31 * sway + 3 * smile + e.virar
     const nod =
       3.5 +
+      e.erguer +
       (24 - 8 * spread - 7 * jump) * this.neckY +
       1.14 * breath +
       0.76 * sin(t * 3.51) +
@@ -261,10 +281,15 @@ export class Filhote {
       9 * hello -
       1.61 * lift
     const tilt =
-      5.1 * cos(t * 1.19) * (1 - 0.81 * speed) + 1.15 * sway + 7.41 * this.lean - 9 * smile - 4 * hello
+      5.1 * cos(t * 1.19) * (1 - 0.81 * speed) +
+      1.15 * sway +
+      7.41 * this.lean -
+      9 * smile -
+      4 * hello +
+      e.tombar
     const center = pt(chest, 0, -0.19, 4.18)
     center[0] += 0.076 * this.neckX
-    center[1] -= 0.042 * smile + 0.036 * hello
+    center[1] += e.recuo - 0.042 * smile - 0.036 * hello
     center[2] += 0.027 * breath + 0.045 * spread - 0.075 * smile
     const head = M(T(...center), Z(yaw), X(-nod), Y(tilt), T(0, 0.19, -4.18))
     m['Cabeça'] = head
@@ -275,7 +300,9 @@ export class Filhote {
       0.59 * pulse(a, 0.49, 0.78, 1.35) +
       0.63 * pulse(j, 0.31, 0.52, 0.798) +
       0.23 * smile
-    m.Bico = M(head, at(0, -1.025, 4.24, X(open * 31)))
+    m.Bico = M(head, at(0, -1.025, 4.24, X(min(1.28, open + e.boca) * 32)))
+    this.feicoes = [e.pena, e.franzir, e.bico, e.cor]
+    this.detalhes = [e.pedra, e.brilho, max(smile, e.arco), e.giro]
     this.tip = chase(this.tip, tilt, dt, 10)
     m.Espiral = M(
       head,
@@ -284,20 +311,23 @@ export class Filhote {
         -0.16,
         5.225,
         Y(1.16 * (this.tip - tilt) + 2.24 * sway),
-        X(3 * breath - 12 * jump + 6 * dip),
+        X(3 * breath - 12 * jump + 6 * dip + e.topete),
       ),
     )
     const bl = t % 10.53
     this.look = [
-      0.48 * this.gazeX + 0.26 * (this.gazeX - this.neckX),
-      0.49 * this.gazeY + 0.2 * (this.gazeY - this.neckY),
+      0.48 * this.gazeX + 0.26 * (this.gazeX - this.neckX) + 0.61 * e.olharX,
+      0.49 * this.gazeY + 0.2 * (this.gazeY - this.neckY) + 0.56 * e.olharY,
     ]
     this.bend = chase(this.bend, sway, dt, 11)
     this.feet = []
     for (const [s, l] of sides) {
       const bt = bl + 0.009 * s
       const blink = max(
-        ...[1.28, 3.62, 3.96, 6.32, 9.67].map((x) => pulse(bt, x - 0.074, x, x + 0.116)),
+        ...[1.28, 3.62, 3.96, 6.32, 9.67].map(
+          (x) => (1 - e.foco) * pulse(bt, x - 0.074, x, x + 0.116),
+        ),
+        clamp(e.fechar + s * e.defasagem),
         smile,
         pulse(j, 0.145, 0.242, 0.348),
         pulse(j, 0.838, 0.935, 1.085),
@@ -308,14 +338,16 @@ export class Filhote {
         inv = M(X(7), Z(-27 * s), T(-x, 0.853, -z))
       const lid = M(
         frame,
-        T(0, 0.028 * blink, -0.014 * blink),
+        T(0, 0.052 * blink, -0.01 * blink),
+        Y(-s * 22 * e.franzir),
         S(
-          1,
+          1 - 0.14 * blink + 0.33 * e.abrir,
           1 - 0.83 * blink,
           max(
             0.045,
             (1 - blink) *
               (1 +
+                e.abrir +
                 0.135 * hello +
                 0.042 * jump +
                 0.077 * this.alert +
@@ -327,7 +359,12 @@ export class Filhote {
       )
       m['Olho' + l] = lid
       m['Íris' + l] = lid
-      m['Pálpebra' + l] = M(frame, T(0, 0.14 * (1 - blink), 0.085 * (1 - blink)), inv)
+      m['Pálpebra' + l] = M(
+        frame,
+        T(0, 0.115 * (1 - blink), 0.089 * (1 - blink)),
+        Y(-s * 22 * e.franzir),
+        inv,
+      )
       // A ponta segue o ombro com atraso. O lado livre abre para contrabalançar.
       const wa = a - 0.056 * s,
         wj = j - 0.022 * s
@@ -338,6 +375,7 @@ export class Filhote {
         speed * 8.43 -
         4.02 * s * this.bend +
         spreadAngle +
+        e.asas +
         4.1 * smile +
         hello * 11 +
         0.97 * sin(2.73 * t + 0.52 * s)
@@ -349,9 +387,19 @@ export class Filhote {
         8 * flap +
         5 * smile +
         2.25 * sin(2.11 * t + 0.39 * s)
+      // Primeiro leva a nadadeira para a frente, depois aproxima a ponta do rosto.
+      const cobrir = e.levantar * (1 + (s === 1 ? 0.11 * min(0, e.defasagem) : 0))
       const arm = M(
         chest,
-        at(s * 1.03, 0.012, 3.06, Y(-s * ab), X(fore), Z(-s * (12 * stretch + 4 * speed + 6 * flap))),
+        at(
+          s * 1.03,
+          0.012,
+          3.06,
+          X(-129 * cobrir),
+          Y(s * (40 * e.juntar - ab)),
+          X(fore),
+          Z(-s * (12 * stretch + 4 * speed + 6 * flap + 19 * cobrir)),
+        ),
       )
       const late = win(wa - 0.104, 0.11, 0.72, 1.33, 2.06)
       m['Asa' + l] = arm
@@ -363,7 +411,11 @@ export class Filhote {
           2.17,
           Y(
             s *
-              (1 + 4 * speed + 19 * (stretch - late) - 8 * late + 14 * win(wj, 0.28, 0.48, 0.64, 0.92)),
+              (1 +
+                4 * speed +
+                19 * (stretch - late) -
+                8 * late +
+                14 * win(wj, 0.28, 0.48, 0.64, 0.92)),
           ),
           X(-3 * speed + 3 * s * sway),
           Z(-9 * s * late),
@@ -383,7 +435,7 @@ export class Filhote {
       m['Tornozelo' + l] = interp(pelvis, foot, 0.86)
       this.feet.push(pt(foot, s * 0.63, -0.39, 0.02))
     }
-    this.largura = 4.79 + 1.85 * this.expand + 0.42 * g.speed + 0.38 * this.gesture
+    this.largura = 4.79 + 1.85 * this.expand + 0.42 * g.speed + 0.38 * this.gesture + 0.035 * e.asas
     this.altura = 6.48 + 0.82 * this.expand
     this.height = up
     this.g = g

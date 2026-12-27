@@ -1,4 +1,5 @@
 import { Filhote, clamp } from './movimento.js'
+import { nomes, intervalo } from './expressoes.js'
 import { laboratorio } from './laboratorio.js'
 import { renderizador } from './render.js'
 const el = (id) => document.getElementById(id),
@@ -14,6 +15,11 @@ let lab,
   dirty = true,
   quality = 1
 let width, height, topY, bottomY, center, unit
+let livre,
+  galeria = false,
+  retrato = true,
+  inicioSerie = null,
+  selecionada = null
 const status = (id, v) => {
   if (el(id).getAttribute('aria-pressed') !== String(v)) el(id).setAttribute('aria-pressed', v)
 }
@@ -73,9 +79,110 @@ function pause(v) {
   dirty = true
 }
 function render(alvo = model, nivel = quality) {
-  unit = Math.min((bottomY - topY) / alvo.altura, width / alvo.largura)
-  draw(alvo, [(2 * unit) / width, (2 * unit) / height, 1 - (2 * center) / height], nivel)
-  if (alvo === model) hint()
+  const paisagem = galeria && height <= 560 && width > height
+  const largura = paisagem ? width - footer.offsetWidth - 116 : width
+  unit = galeria
+    ? Math.min((bottomY - topY) / (retrato ? 4.08 : 6.38), largura / (retrato ? 3.05 : 6.25))
+    : Math.min((bottomY - topY) / alvo.altura, width / alvo.largura)
+  const y = center + (galeria && retrato ? unit * (3.96 - 2.684) : 0)
+  draw(
+    alvo,
+    [
+      (2 * unit) / width,
+      (2 * unit) / height,
+      1 - (2 * y) / height,
+      paisagem ? (88 - footer.offsetWidth) / width : 0,
+    ],
+    nivel,
+  )
+  if (galeria) atualizarGaleria()
+  else if (alvo === model) hint()
+}
+
+function entrarGaleria(entrar) {
+  galeria = entrar
+  document.body.classList.toggle('atuando', entrar)
+  for (const id of ['hint', 'teste']) el(id).hidden = entrar
+  for (const id of ['galeria', 'voltarLivre']) el(id).hidden = !entrar
+  document.querySelector('nav').hidden = entrar
+  document.querySelector('h1').textContent = entrar ? 'Expressões' : 'Pinguim'
+  inicioSerie = selecionada = null
+  if (entrar) {
+    livre = model
+    livre.touch = null
+    model = new Filhote(livre.names)
+    model.orbit = true
+    model.update(0)
+  } else model = livre
+  pause(false)
+  resize()
+}
+function escolher(nome) {
+  selecionada = nome
+  model.expressao(nome)
+  if (paused) pause(false)
+  dirty = true
+}
+function avancar(dt, tempoVista = dt) {
+  model.update(dt, tempoVista)
+  if (inicioSerie !== null) {
+    const i = Math.floor((model.time - inicioSerie + 1e-8) / intervalo)
+    if (i >= nomes.length) inicioSerie = null
+    else if (nomes[i] !== selecionada) {
+      selecionada = nomes[i]
+      model.expressao(selecionada)
+    }
+  }
+}
+function atualizarGaleria() {
+  if (model.time - model.atuacao.inicio >= intervalo - 1e-8 && inicioSerie === null)
+    selecionada = null
+  for (const botao of el('emocoes').children) status(botao.id, botao.textContent === selecionada)
+  const restante = inicioSerie === null ? null : Math.ceil(30 - (model.time - inicioSerie))
+  const titulo = restante === null ? 'Ver as 8 · 30 s' : 'Parar · ' + restante + ' s'
+  if (el('sequencia').textContent !== titulo) el('sequencia').textContent = titulo
+  const angulo = Math.abs(model.baseAngle % 360)
+  const girado = angulo > 1 && angulo < 359
+  const legenda = girado ? 'Voltar de frente' : 'Arraste para girar'
+  if (el('frente').textContent !== legenda) {
+    el('frente').textContent = legenda
+    el('frente').disabled = !girado
+  }
+}
+function prepararGaleria() {
+  nomes.forEach((nome, i) => {
+    const botao = document.createElement('button')
+    botao.id = 'gesto' + i
+    botao.textContent = nome
+    botao.onclick = () => {
+      inicioSerie = null
+      escolher(nome)
+    }
+    el('emocoes').append(botao)
+  })
+  el('expressoes').onclick = () => entrarGaleria(true)
+  el('voltarLivre').onclick = () => entrarGaleria(false)
+  el('enquadrar').onclick = () => {
+    retrato = !retrato
+    el('enquadrar').textContent = retrato ? 'Corpo inteiro' : 'Ver rosto'
+    dirty = true
+  }
+  el('sequencia').onclick = () => {
+    if (inicioSerie !== null) {
+      inicioSerie = null
+      escolher(null)
+    } else {
+      inicioSerie = model.time
+      escolher(nomes[0])
+    }
+  }
+  el('frente').onclick = () => {
+    model.angle = ((((model.angle + 180) % 360) + 360) % 360) - 180
+    model.baseAngle = 0
+    dirty = true
+  }
+  const params = new URLSearchParams(location.search)
+  if (params.has('expressoes') && !params.has('passos')) entrarGaleria(true)
 }
 let frames = 0,
   elapsed = 0,
@@ -109,9 +216,9 @@ function loop(now) {
     dirty ||
     Math.abs(model.angle - (model.orbit ? model.baseAngle : 34 * model.g.speed)) > 0.04
   ) {
-    const dt = paused ? 0 : d * speed
+    const dt = paused ? 0 : (inicioSerie !== null ? Math.min(30, wall) : d) * speed
     const parts = Math.max(1, Math.ceil(dt * 60))
-    for (let i = 0; i < parts; i++) model.update(dt / parts, d / parts)
+    for (let i = 0; i < parts; i++) avancar(dt / parts, d / parts)
     render()
     dirty = false
     if (!paused && quality > 0.5 && model.time > 1) {
@@ -137,8 +244,8 @@ function controls() {
   }
   el('pausa').onclick = () => pause(!paused)
   el('frame').onclick = () => {
-    model.update(1 / 60)
-    model.update(1 / 60)
+    avancar(1 / 60)
+    avancar(1 / 60)
     dirty = true
   }
   el('vel').onclick = () => {
@@ -237,6 +344,7 @@ async function start() {
     dirty = true
   })
   controls()
+  prepararGaleria()
   el('load').hidden = true
   last = performance.now()
   requestAnimationFrame(loop)

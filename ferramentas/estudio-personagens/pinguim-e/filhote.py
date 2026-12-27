@@ -134,8 +134,10 @@ for j, (name, col) in enumerate(
             "Garras",
             "Pálpebras",
             "Língua",
+            "Penas da sobrancelha",
+            "Pedrinha",
         ],
-        [172, 63, 213, 80, 22, 34, 53, 22, 83, 23, 154],
+        [172, 63, 213, 80, 22, 34, 53, 22, 83, 23, 154, 57, 115],
     )
 ):
     m = bpy.data.materials.new(name)
@@ -153,12 +155,14 @@ for j, (name, col) in enumerate(
         0.87,
         0.77,
         0.13,
-        0.34,
+        0.53,
         0.62,
         0.45,
         0.37,
         0.46,
         0.43,
+        0.79,
+        0.33,
     ][j]
     if j < 4:
         bs.inputs["Sheen Weight"].default_value = 0.28
@@ -442,20 +446,20 @@ tuft = [
     (0.107, -0.216, 5.38, 0.006),
     (0.134, -0.216, 5.383, 0.001),
 ]
-for i in range(4):
+for i in range(8):
     sweep(
         [
             (
-                1.18 * x + i * 0.019 * sin(j * 0.85),
-                y + 0.006 * i,
-                z + i * 0.013 * sin(j * 0.8 - 0.85),
-                r * (0.73 if not i else 0.31),
+                1.1 * x + 0.004 * i * cos(j * 0.42 + i * 2.4),
+                y + 0.51 * (z - 5.235) + 0.005 * i * sin(i * 2.4),
+                5.235 + 0.86 * (z - 5.235) + 0.004 * i * sin(j * 0.61 + i),
+                r * (0.84 if not i else 0.40 - i * 0.033),
             )
             for j, (x, y, z, r) in enumerate(tuft)
         ],
-        16,
-        5,
-        (76 + i * 10, 73 + i * 10, 81 + i * 10),
+        10,
+        4,
+        (51 + i * 6, 50 + i * 6, 56 + i * 6),
         {"Espiral": 1},
     )
 make("04 • Espiral", 3)
@@ -478,7 +482,15 @@ for s, l in sides:
         if c < 0:
             col = (22, 16, 21)
         return (
-            pos + ori @ V((0.116 * r * u, -0.099 * c, 0.119 * r * v)),
+            pos
+            + ori
+            @ V(
+                (
+                    0.12 * r * u,
+                    -0.084 * c,
+                    0.100 * r * v * (1 - 0.16 * u * u) + 0.006 * s * u * r,
+                )
+            ),
             col,
             {"Íris" + l: 1},
         )
@@ -489,11 +501,11 @@ for s, l in sides:
     def ciliar(p, u, v):
         x = p[0]
         a = x / 0.124
-        r = 0.003 + 0.011 * (1 - a * a)
+        r = 0.001 + 0.012 * (1 - a * a)
         return (
             pos
             + ori
-            @ V((x, -0.057 + 0.035 * a * a + r * u, -0.024 + 0.033 * a * a + r * v)),
+            @ V((x, -0.048 + 0.020 * a * a + r * u, -0.022 + 0.035 * a * a + r * v)),
             (30, 21, 25),
             {"Pálpebra" + l: 1},
         )
@@ -503,12 +515,16 @@ for s, l in sides:
 
     def lid(p, u, v):
         a = p[0]
-        r = 0.007 + 0.009 * sm(v)
+        r = 0.005 + 0.007 * sm(v)
         return (
             pos
             + ori
             @ V(
-                ((0.12 + r * sin(a)) * u, -0.022 + r * cos(a), (0.12 + r * sin(a)) * v)
+                (
+                    (0.12 + r * sin(a)) * u,
+                    -0.020 + r * cos(a),
+                    (0.100 + r * sin(a)) * v * (1 - 0.16 * u * u) + 0.006 * s * u,
+                )
             ),
             (29, 24, 27),
             {"Olho" + l: 1},
@@ -516,33 +532,52 @@ for s, l in sides:
 
     rings([(i * pi / 8,) for i in range(17)], 52, 1, lid)
     make("06 • Contorno" + l, 9)
+
+    # Três penas sobrepostas. O shader as levanta junto à órbita na reação.
+    def brow(p, u, v):
+        (t,) = p
+        r = 0.001 + 0.019 * max(0, sin(pi * t)) ** 0.75 * (1 - 0.22 * j)
+        x = -0.145 + 0.275 * t + 0.021 * j * t
+        z = 0.144 + 0.023 * sin(pi * t) - 0.010 * j * t - 0.018 * t
+        return (
+            pos + ori @ V((s * x, 0.035 + x * x * 0.75 + u * r, z + v * r)),
+            (50 + 10 * j, 48 + 9 * j, 51 + 9 * j),
+            {"Cabeça": 1},
+        )
+
+    for j in range(3):
+        rings([(i / 12,) for i in range(13)], 8, 1, brow)
+    make("06 • Sobrancelha" + l, 11)
 # Mandíbulas com ponta curva, linha de sorriso, mucosa interna e língua
 for top in (True, False):
     B = [
         (0.92, 0.14, 0.039, 4.297),
-        (1.022, 0.328, 0.051, 4.271),
-        (1.093, 0.222, 0.138, 4.247),
-        (1.185, 0.15, 0.151, 4.233),
-        (1.29, 0.102, 0.109, 4.219),
-        (1.372, 0.053, 0.059, 4.196),
-        (1.417, 0.005, 0.004, 4.181),
+        (1.022, 0.284, 0.055, 4.267),
+        (1.093, 0.206, 0.117, 4.252),
+        (1.185, 0.166, 0.125, 4.240),
+        (1.29, 0.134, 0.088, 4.234),
+        (1.385, 0.086, 0.064, 4.226),
+        (1.431, 0.040, 0.032, 4.209),
+        (1.443, 0.004, 0.004, 4.192),
     ]
 
     def beak(p, u, v):
         y, x, r, z = p
         f = sm((y - 1.08) / 0.35)
         if not top:
-            z -= 0.021 - 0.012 * f
+            z -= 0.018 - 0.009 * f
             y -= 0.027 * f
             x *= 0.94
         a = 1 if top else -1
         z += a * r * (
             max(0, v) * (1 if top else 0.68) - 0.082 * max(0, -v)
-        ) + 0.041 * u * u * (1 - f)
+        ) + 0.031 * u * u * (1 - f)
+        if top and v > 0:
+            z += 0.014 * math.exp(-((u / 0.26) ** 2)) * v * (1 - f)
         col = (
-            grad((26, 22, 29), (65, 60, 67), (0.35 + 0.33 * v + 0.19 * f))
+            grad((15, 16, 23), (48, 48, 54), (0.30 + 0.27 * v + 0.14 * f))
             if v > 0
-            else (33, 20, 25)
+            else (32, 14, 23)
         )
         return (x * u, -y, z), col, {"Cabeça" if top else "Bico": 1}
 
@@ -551,15 +586,34 @@ for top in (True, False):
 rings(
     [
         (1.025, 0.08, 0.015),
-        (1.098, 0.144, 0.031),
-        (1.196, 0.107, 0.021),
-        (1.28, 0.017, 0.006),
+        (1.098, 0.134, 0.025),
+        (1.196, 0.108, 0.024),
+        (1.314, 0.017, 0.006),
     ],
     36,
     4,
-    lambda p, u, v: ((p[1] * u, -p[0], 4.204 + v * p[2]), (183, 87, 86), {"Bico": 1}),
+    lambda p, u, v: (
+        (p[1] * u, -p[0], 4.219 + v * p[2] - 0.070 * (p[0] - 1.18)),
+        (135, 59, 70),
+        {"Bico": 1},
+    ),
 )
 make("08 • Língua", 10)
+
+
+# A pedrinha acompanha o peito enquanto o filhote a oferece.
+def pedra(p, u, v):
+    (a,) = p
+    q = sin(a) * (1 + 0.09 * u * v + 0.08 * cos(a))
+    return (
+        (0.345 * q * u, -1.62 + 0.235 * q * v, 2.67 + 0.239 * cos(a) + 0.054 * u * q),
+        grad((40, 80, 100), (108, 170, 176), 0.5 + 0.47 * cos(a)),
+        {"Peito": 1},
+    )
+
+
+rings([(i * pi / 10,) for i in range(11)], 20, 1, pedra)
+make("Pedrinha de presente", 12)
 # Pés espalmados e dedos curvos
 for s, l in sides:
 

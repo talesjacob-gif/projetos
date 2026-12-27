@@ -651,3 +651,139 @@ textarea {
 #ciclos {
   white-space: pre-line;
 }
+
+/* No estudo de expressões a câmera deixa o rosto livre acima dos controles. */
+.atuando footer {
+  width: min(96%, 470px);
+  bottom: env(safe-area-inset-bottom);
+}
+.atuando footer::before {
+  content: '';
+  position: absolute;
+  inset: -42px -30vw -60px;
+  background: linear-gradient(transparent, #031c1ac2 29%, #031c1a 79%);
+  pointer-events: none;
+  z-index: -1;
+}
+.atuando h1 {
+  font-size: clamp(15px, 4.7vw, 20px);
+}
+#galeria {
+  padding: 4px 6px 0;
+}
+#galeria button {
+  min-height: 44px;
+  min-width: 0;
+  border-radius: 15px;
+  font-size: clamp(12px, 3.3vw, 14px);
+  padding: 0 3px;
+  font-weight: 570;
+  letter-spacing: -0.14px;
+  color: #edfdf9;
+  border: 1px solid #60958a4d;
+  background: #123a34;
+}
+#emocoes,
+.opcoes {
+  display: grid;
+  gap: 6px;
+}
+.opcoes {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 10px;
+}
+#emocoes {
+  grid-template-columns: 1fr 1fr 1.38fr 0.81fr;
+}
+#emocoes button[aria-pressed='true'],
+#galeria #sequencia {
+  color: #042821;
+  background: var(--mint);
+  border-color: transparent;
+}
+#galeria #enquadrar {
+  background: #06231ce6;
+  color: #79eebe;
+  border-color: #42856c;
+}
+#galeria #frente {
+  width: 100%;
+  font-size: 13px;
+  font-weight: 500;
+  background: transparent;
+  color: #81e7c7;
+  border: none;
+}
+#galeria #frente:disabled {
+  color: #b8d7cf;
+  cursor: default;
+  opacity: 1;
+}
+#voltarLivre {
+  color: #7df6c7;
+}
+@media (max-width: 380px) {
+  .atuando .brand {
+    gap: 4px;
+  }
+  .atuando .tools {
+    gap: 3px;
+  }
+  .atuando .tools button {
+    padding: 0 7px;
+  }
+  .atuando h1 {
+    font-size: 15px;
+  }
+  #emocoes {
+    gap: 4px;
+  }
+  #galeria {
+    padding: 2px;
+  }
+  #galeria button {
+    font-size: 12px;
+  }
+  nav button {
+    font-size: 10px;
+    padding: 0 1px;
+  }
+}
+@media (max-width: 410px) and (orientation: portrait) {
+  .atuando:has(#frame:not([hidden])) .brand div {
+    display: none;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  nav button {
+    height: clamp(44px, 13.6vh, 64px);
+  }
+  .atuando footer {
+    width: clamp(184px, 28vw, 266px);
+    bottom: 50%;
+    transform: translateY(50%);
+  }
+  .atuando footer::before {
+    display: none;
+  }
+  .atuando .brand div {
+    display: none;
+  }
+  #galeria {
+    padding: 0;
+  }
+  #galeria button {
+    font-size: 12px;
+  }
+  #emocoes,
+  .opcoes {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .opcoes {
+    margin-bottom: 5px;
+  }
+  #galeria #frente {
+    font-size: 12px;
+  }
+}

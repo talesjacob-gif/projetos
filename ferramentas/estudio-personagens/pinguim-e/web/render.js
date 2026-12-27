@@ -170,8 +170,8 @@ export function renderizador(canvas, malha, vs, fs, fundo) {
       co = Math.cos(el),
       si = Math.sin(el)
     const view = [c, s * co, s * si, -s, c * co, c * si, 0, -si, co]
-    const [sx, sy, cy] = area,
-      lens = [sx, sy, 0, cy - 2.684 * sy]
+    const [sx, sy, cy, cx = 0] = area,
+      lens = [sx, sy, cx, cy - 2.684 * sy]
     gl.viewport(0, 0, w, h)
     gl.disable(gl.DEPTH_TEST)
     gl.clear(gl.DEPTH_BUFFER_BIT)
@@ -190,6 +190,8 @@ export function renderizador(canvas, malha, vs, fs, fundo) {
     gl.uniform4fv(U('lente'), lens)
     gl.uniformMatrix4fv(U('ossos[0]'), false, model.mats)
     gl.uniform2fv(U('olhar'), model.look)
+    gl.uniform4fv(U('feicoes'), model.feicoes)
+    gl.uniform4fv(U('detalhes'), model.detalhes)
     gl.uniform1i(U('fio'), 0)
     gl.bindVertexArray(mesh)
     gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0)

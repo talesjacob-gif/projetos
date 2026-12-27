@@ -29,6 +29,7 @@
           </div>
         </div>
         <div class="tools">
+          <button id="voltarLivre" hidden>Voltar</button>
           <button id="teste" aria-label="Teste de 30 segundos" aria-haspopup="dialog">
             <span>Teste&nbsp;</span>30 s
           </button>
@@ -86,6 +87,12 @@
               /></svg
             ><span>Pular</span>
           </button>
+          <button id="expressoes" aria-label="Expressões">
+            <svg viewBox="0 0 28 28">
+              <path d="M14 5c-6 0-11 5-11 11s5 9 11 9 11-3 11-9S20 5 14 5Zm0 0c-2-4 5-5 4-1" />
+              <path d="M8 14q1.5-3 3 0m6 0q1.5-3 3 0m-9 4q3-2 6 0l-3 3Z" /></svg
+            ><span>Expressões</span>
+          </button>
           <i></i>
           <button id="girar" aria-pressed="false">
             <svg viewBox="0 0 28 28">
@@ -95,6 +102,14 @@
             ><span>Girar</span>
           </button>
         </nav>
+        <section id="galeria" aria-label="Expressões do filhote" hidden>
+          <div class="opcoes">
+            <button id="sequencia">Ver as 8 · 30 s</button>
+            <button id="enquadrar">Corpo inteiro</button>
+          </div>
+          <div id="emocoes" role="group" aria-label="Escolha uma expressão"></div>
+          <button id="frente" disabled>Arraste para girar</button>
+        </section>
         <section id="progresso" hidden>
           <div>
             <strong id="etapa"></strong><span id="relogio"></span
