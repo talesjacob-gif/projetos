@@ -1,6 +1,6 @@
 # Laboratório de Avatares 3D
 
-[Acervo do Estúdio](#acervo-do-estúdio) · [Pacotes CC0](PACOTES.md) · [Ficha no GitHub](https://github.com/talesjacob-gif/projetos/issues/143)
+[Abrir galeria pelo celular](GALERIA.md) · [Acervo do Estúdio](#acervo-do-estúdio) · [Pacotes CC0](PACOTES.md) · [Ficha no GitHub](https://github.com/talesjacob-gif/projetos/issues/143)
 
 | [Pasqualin](pasqualin/v2/Pasqualin.png) | [Pinguim](acervo/pinguim.png) | [Pipa](acervo/pipa.png) |
 | --- | --- | --- |

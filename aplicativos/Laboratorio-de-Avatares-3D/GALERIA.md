@@ -1,0 +1,111 @@
+# Acervo do Estúdio Tales
+
+**[Laboratório](README.md) · [Pacotes CC0](PACOTES.md) · [Acompanhar o trabalho](https://github.com/talesjacob-gif/projetos/issues/143)**
+
+Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No aplicativo, o Acervo permite pesquisar por projeto, abrir as fichas e testar os modelos em 3D.
+
+## Personagens do editor
+
+### Pasqualin
+
+[![Pasqualin na pose de referência](acervo/pasqualin.png)](pasqualin/v2/Pasqualin.png)
+
+[Arte original](pasqualin/referencia.png) · [Frente](pasqualin/v2/vista0.png) · [Perfil](pasqualin/v2/vista1.png) · [Costas](pasqualin/v2/vista2.png)
+
+[Projeto 2D](../../ferramentas/estudio-personagens/personagens/pasqualin.projeto.json) · [Blender V2](pasqualin/v2/Pasqualin.blend) · [GLB V2](pasqualin/v2/Pasqualin.glb)
+
+### Pinguim
+
+[<img src="acervo/pinguim.png" width="320" alt="Pinguim do editor">](acervo/pinguim.png)
+
+[Projeto 2D](../../ferramentas/estudio-personagens/personagens/pinguim.projeto.json) · [GLB com três animações](acervo/pinguim.glb) · [Estudos A, B e C](../../ferramentas/estudio-personagens/comparar/README.md) · [Estudo E](../../ferramentas/estudio-personagens/pinguim-e/README.md)
+
+### Pipa
+
+[<img src="acervo/pipa.png" width="320" alt="Pipa, a coruja">](acervo/pipa.png)
+
+[Projeto 2D com recortes e movimentos](../../ferramentas/estudio-personagens/personagens/pipa.projeto.json)
+
+## Personagens e referências dos jogos
+
+As fichas narrativas e as de capa compartilham a ilustração do projeto. Os nomes estão agrupados por imagem. Os atlas de Dedo de Mago mostram os chefes e os alvos na ordem do jogo.
+
+### [Fagulha](../../jogos/Acao/Fagulha)
+
+Fagulha
+
+[<img src="acervo/fagulha.svg" width="310" alt="Fagulha">](acervo/fagulha.svg)
+
+### [Pasqualin](../../jogos/Casual-e-Simulacao/Teste-de-movimentacao-2/godot/casa.gd)
+
+Mosca
+
+[<img src="acervo/mosca.svg" width="310" alt="Pasqualin">](acervo/mosca.svg)
+
+### [O Faroleiro · Godot](../../jogos/Testes/O-Faroleiro-Godot)
+
+Faroleiro · Marta · Tomé
+
+[<img src="acervo/o-faroleiro-godot.svg" width="310" alt="O Faroleiro · Godot">](acervo/o-faroleiro-godot.svg)
+
+### [O Faroleiro de Vela Alta](../../jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta)
+
+Lia · Davi · Iara · Faroleiro · Vela Alta
+
+[<img src="acervo/o-faroleiro-de-vela-alta.svg" width="310" alt="O Faroleiro de Vela Alta">](acervo/o-faroleiro-de-vela-alta.svg)
+
+### [Balcão Nove](../../jogos/Aventura-e-RPG/Balcao-Nove)
+
+Senhora · Mulher com pressa · Moça · Menina · Atendente
+
+[<img src="acervo/balcao-nove.svg" width="310" alt="Balcão Nove">](acervo/balcao-nove.svg)
+
+### [Metalepsis](../../jogos/Quebra-cabeca/Metalepsis/godot/personagem.gd)
+
+Protagonista
+
+[<img src="acervo/meta.svg" width="310" alt="Metalepsis">](acervo/meta.svg)
+
+### [Pastor de Nuvens](../../jogos/Testes/Pastor-de-Nuvens)
+
+Pastor e ovelhas
+
+[<img src="acervo/pastor-de-nuvens.svg" width="310" alt="Pastor de Nuvens">](acervo/pastor-de-nuvens.svg)
+
+### [Pipa no Vento](../../jogos/Testes/Pipa-no-vento)
+
+Pipa de papel
+
+[<img src="acervo/pipa-no-vento.svg" width="310" alt="Pipa no Vento">](acervo/pipa-no-vento.svg)
+
+### [Trilha dos Vagalumes](../../jogos/Testes/Trilha-dos-vagalumes)
+
+Vagalume
+
+[<img src="acervo/trilha-dos-vagalumes.svg" width="310" alt="Trilha dos Vagalumes">](acervo/trilha-dos-vagalumes.svg)
+
+### [Farol de Ecos](../../jogos/Testes/Farol-de-Ecos)
+
+Barcos na neblina
+
+[<img src="acervo/farol-de-ecos.svg" width="310" alt="Farol de Ecos">](acervo/farol-de-ecos.svg)
+
+### [Pontes de Sombra](../../jogos/Testes/Pontes-de-Sombra)
+
+Viajante
+
+[<img src="acervo/pontes-de-sombra.svg" width="310" alt="Pontes de Sombra">](acervo/pontes-de-sombra.svg)
+
+### [Dedo de Mago · Chefes](../../jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png)
+
+Coroa de Gelo · Colosso de Ferro · Fornalha · Caldeirão · Grimório
+
+[<img src="acervo/chefes.png" width="580" alt="Dedo de Mago · Chefes">](acervo/chefes.png)
+
+### [Dedo de Mago · Alvos](../../jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png)
+
+Cristal · Sombra · Elmo · Brasa · Nuvem
+
+[<img src="acervo/alvos.png" width="580" alt="Dedo de Mago · Alvos">](acervo/alvos.png)
+
+[Consultar os dados das 33 fichas](catalogo.json)
