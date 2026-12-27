@@ -36,7 +36,8 @@ func _ready() -> void:
 		add_child(a)
 
 
-func tocar(nome: String, volume: float = 0.0) -> void:
+func tocar(nome: String, volume: float = 0.0, tom: float = 1.0) -> void:
+	tocadores[nome].pitch_scale = tom
 	tocadores[nome].volume_db = volume
 	tocadores[nome].play()
 

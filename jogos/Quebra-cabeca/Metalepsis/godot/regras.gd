@@ -13,6 +13,7 @@ const CIRCULO := 4
 const CRUZ := 5  # não existe nesta sala
 const PECAS := 5  # as que existem aqui
 const TIPOS := 6
+const BURACO := 6  # encaixe vazio entre duas peças: na figura, um lugar por preencher
 
 ## Uma figura é uma lista de Vector2i(peça, quartos de volta), de fora para dentro.
 const PRIMEIRA: Array[Vector2i] = [Vector2i(QUADRADO, 0), Vector2i(TRIANGULO, 1)]
@@ -34,6 +35,8 @@ static func figura(encaixes: Array[int], giros: Array[int]) -> Array[Vector2i]:
 		var id := encaixes[k]
 		if id != VAZIO:
 			f.append(Vector2i(id, giros[id] if gira(id) else 0))
+		elif k == 1 and encaixes[0] != VAZIO and encaixes[2] != VAZIO:
+			f.append(Vector2i(BURACO, 0))
 	return f
 
 
@@ -75,6 +78,8 @@ static func mesa_de(f: Array[Vector2i]) -> Dictionary:
 	var encaixes: Array[int] = [VAZIO, VAZIO, VAZIO]
 	var giros: Array[int] = [0, 0, 0, 0, 0, 0]
 	for k in f.size():
+		if f[k].x == BURACO:
+			continue
 		encaixes[2 - k] = f[k].x
 		giros[f[k].x] = f[k].y
 	return {"encaixes": encaixes, "giros": giros}

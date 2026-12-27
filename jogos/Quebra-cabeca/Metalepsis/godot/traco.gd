@@ -58,6 +58,8 @@ static func cabe(fora: int, dentro: int) -> Vector2:
 static func _maior_escala(fora: int, dentro: int, onde: Vector2) -> float:
 	if fora == Regras.CRUZ:
 		return 0.22
+	if fora == Regras.BURACO:  # longe da borda, para o buraco continuar parecendo vazio
+		return 0.52
 	var borda := pontos(fora, Vector2.ZERO, 1.0)
 	var escala := MAIOR
 	for i in borda.size():
@@ -85,11 +87,28 @@ static func figura(tela: CanvasItem, f: Array[Vector2i], centro: Vector2, raio: 
 	for k in f.size():
 		var giro := f[k].y * PI * 0.5
 		var cor := escura if k % 2 == 1 else (clara if k == 0 or clara_dentro.a == 0.0 else clara_dentro)
-		cheio(tela, f[k].x, c, r, cor, giro)
+		if f[k].x == Regras.BURACO:
+			_buraco(tela, c, r, escura, clara)
+		else:
+			cheio(tela, f[k].x, c, r, cor, giro)
 		if k + 1 < f.size():
 			var lugar := cabe(f[k].x, f[k + 1].x)
 			c += Vector2(0, lugar.x).rotated(giro) * r
 			r *= lugar.y
+
+
+## Um lugar por preencher: fundo escuro e borda tracejada, para não parecer a peça redonda.
+static func _buraco(tela: CanvasItem, c: Vector2, r: float, escura: Color, clara: Color) -> void:
+	tela.draw_circle(c, r * 0.95, escura)
+	for k in 6:
+		tela.draw_arc(c, r * 0.86, TAU * k / 6.0, TAU * (k + 0.55) / 6.0, 4, clara, maxf(1.5, r * 0.12))
+
+
+## O "não": uma cruz por cima da figura recusada.
+static func recusa(tela: CanvasItem, c: Vector2, r: float, a: float) -> void:
+	for passada: Array in [[Color(0.06, 0.08, 0.09, a), 10.0, 0.86], [Color(0.98, 0.42, 0.30, a), 5.0, 0.76]]:
+		for lado: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+			tela.draw_line(c - lado * r * passada[2], c + lado * r * passada[2], passada[0], passada[1])
 
 
 ## Meio disco: lado 0 é a metade esquerda, lado 1 a direita.

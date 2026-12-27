@@ -11,48 +11,33 @@ const RAIO := 23.0
 const CLARO := Color(0.93, 0.84, 0.66)
 const ESCURO := Color(0.06, 0.08, 0.09)
 const FOSFORO := Color(0.46, 0.80, 0.74)  # o que foi apagado, visto no escuro
-const LUGAR_1 := Vector2(186, 186)  # no capítulo 2 a fila tem quatro lugares e anda da esquerda para a direita
-const CENTRO := Vector2(270, 189)
+const PAREDE := Vector2(404, 426)  # a quinta marca, fora da tela: só aparece no escuro
+## No capítulo 2 cada vizinho escreve numa cor.
+const CORES: Array[Color] = [Color(0.45, 0.88, 0.76), Color(0.98, 0.62, 0.60), Color(0.74, 0.69, 1.0)]
+const NOMES: Dictionary = {"sim": "sim", "nao": "não", "pergunta": "?"}
+## O que já estava apagado na tela antes do primeiro despertar.
+const DE_ANTES: Array = [[Vector2i(Regras.CIRCULO, 0), Vector2i(Regras.MEIA, 3)], [Vector2i(Regras.CIRCULO, 0), Vector2i(Regras.CRUZ, 0)], [Vector2i(Regras.GOTA, 1), Vector2i(Regras.MEIA, 2)]]
+const FONTE: Font = preload("res://fonte/vt323.woff2")
 
-var rastros: Array[Dictionary] = []  # {f: figura, meu: bool}
+var rastros: Array[Dictionary] = []  # {f: figura, meu: bool, quem: vizinho ou -1, diz: palavra ou vazio}
 var sala: Sala
 var entrando := 0.0  # 1 quando o rastro novo começa a chegar
 var forca := 0.0
 var de_la := false  # numa sala vizinha, a parte apagada da quarta marca é a outra
 var limpa := 0.0  # quanto da parte apagada já apareceu
 var capitulo := 1
-var apagados: Array = []  # figuras da última limpeza: só aparecem no escuro
-var varridos: Array[Dictionary] = []  # as que estão saindo agora, para a animação
-var varre := 0.0  # 1 quando a limpeza começa
-var na_hora := false  # tudo se apaga assim que é escrito, e sempre no mesmo lugar
-var sobra: Array = []  # figuras uma por cima da outra, nesse lugar
-var muitos := 0  # quantas figuras de outras salas já apareceram no fim do capítulo 2
+var apagados: Array = DE_ANTES  # só aparecem no escuro
+var tentativa: Capitulo2
+var parede := 0.0  # brilho extra da quinta marca quando ela ganha uma peça
+var abre := 0.0  # a tela se abrindo para fora
+var relogio := 0.0
 
 
-func escrever(f: Array[Vector2i], meu: bool) -> void:
-	rastros.append({"f": f.duplicate(), "meu": meu})
+func escrever(f: Array[Vector2i], meu: bool, quem := -1, diz := "") -> void:
+	rastros.append({"f": f.duplicate(), "meu": meu, "quem": quem, "diz": diz})
 	if rastros.size() > CABEM + 1:
 		rastros.pop_front()
 	entrando = 1.0
-
-
-## O último rastro, ou vazio se a tela está limpa.
-func topo() -> Dictionary:
-	return {} if rastros.is_empty() else rastros[-1]
-
-
-## No escuro da quarta luz do capítulo 2: o outro deixou a parte dele?
-func tem_figura_dele() -> bool:
-	return not sobra.is_empty() and sobra[-1] == Array(Capitulo2.QUARTA_DELE)
-
-
-## Apaga a tela. O que estava nela continua no vidro, para quem olhar no escuro.
-func limpar() -> void:
-	varridos = rastros.duplicate()
-	if not rastros.is_empty() and not na_hora:
-		apagados = rastros.map(func(r: Dictionary) -> Array: return r.f)
-	rastros.clear()
-	varre = 1.0
 
 
 func ultima() -> Array[Vector2i]:
@@ -68,7 +53,8 @@ func ultimo_e_meu() -> bool:
 
 func atualizar(delta: float) -> void:
 	entrando = move_toward(entrando, 0.0, delta * 3.2)
-	varre = move_toward(varre, 0.0, delta * 1.3)
+	parede = move_toward(parede, 0.0, delta * 0.25)
+	relogio += delta
 	queue_redraw()
 
 
@@ -76,12 +62,14 @@ func _draw() -> void:
 	if forca > 0.01:
 		if capitulo == 1:
 			_no_escuro(rastros.size())
-			fila(self, Vector2.ZERO, rastros, forca, entrando)
-		else:
-			_quatro_lugares()
+		fila(self, Vector2(0, -5 if capitulo == 2 else 0), rastros, forca, entrando)
 	if sala:
 		for i in 4:
 			_marca(i)
+		if capitulo == 2:
+			_na_parede()
+	if abre > 0.0:
+		_la_fora()
 
 
 ## Desenha a fila numa tela qualquer. As salas ao longe usam a mesma função: a memória é uma só.
@@ -98,22 +86,32 @@ static func fila(tela: CanvasItem, origem: Vector2, lista: Array[Dictionary], qu
 		var c := origem + RASTROS - Vector2(atras * PASSO, 0)
 		var f: Array[Vector2i] = []
 		f.assign(r.f)
-		Traco.figura(tela, f, c, RAIO, Color(CLARO, a), Color(ESCURO, a))
+		var quem: int = r.get("quem", -1)
+		var vivo := a * (0.45 if r.get("diz", "") == "nao" else 1.0)  # a figura recusada fica apagada, atrás da cruz
+		Traco.figura(tela, f, c, RAIO, Color(CLARO if quem < 0 else CORES[quem], vivo), Color(ESCURO, vivo))
+		if r.get("diz", "") != "":
+			_legenda(tela, c, r.diz, a)
 		if r.meu:  # o que foi feito aqui tem um traço embaixo
 			tela.draw_rect(Rect2(c + Vector2(-9, 27), Vector2(18, 2)), Color(CLARO, a * 0.8))
 
 
+## O nome da resposta, para quem já aprendeu o que ela quer dizer.
+static func _legenda(tela: CanvasItem, c: Vector2, diz: String, a: float) -> void:
+	if diz == "nao":
+		Traco.recusa(tela, c, RAIO, a)
+	var larga := FONTE.get_string_size(NOMES[diz], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	tela.draw_rect(Rect2(c + Vector2(-larga * 0.5 - 5, 17), Vector2(larga + 10, 19)), Color(ESCURO, a))
+	tela.draw_string(FONTE, c + Vector2(-larga * 0.5, 33), NOMES[diz], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.93, 0.70, a))
+
+
 ## O que ficou no vidro. Só se vê com a luminária desligada.
 func _no_escuro(ocupados: int) -> void:
-	var a := forca * _escuridao() * 0.55
+	var a := forca * _escuridao() * 0.44
 	if a <= 0.01:
 		return
 	for k in apagados.size():
-		if capitulo == 2:
-			if k >= ocupados:
-				_fosforo(apagados[k], LUGAR_1 + Vector2(k * PASSO, 0), RAIO, a)
-		elif CABEM - 1 - k >= ocupados:
-			_fosforo(apagados[k], RASTROS - Vector2((CABEM - 1 - k) * PASSO, 0), RAIO, a * 0.8)
+		if CABEM - 1 - k >= ocupados:
+			_fosforo(apagados[k], RASTROS - Vector2((CABEM - 1 - k) * PASSO, 0), RAIO, a)
 
 
 func _escuridao() -> float:
@@ -126,63 +124,31 @@ func _fosforo(lista: Array, c: Vector2, raio: float, a: float) -> void:
 	Traco.figura(self, f, c, raio, Color(FOSFORO, a), Color(ESCURO, minf(1.0, a * 1.6)))
 
 
-func _quatro_lugares() -> void:
-	if na_hora:
-		_um_lugar()
-	else:
-		_no_escuro(rastros.size())
-		for k in Capitulo2.LUGARES:  # lugar vago: um traço apagado
-			if k >= rastros.size():
-				draw_rect(Rect2(LUGAR_1 + Vector2(k * PASSO - 9, 27), Vector2(18, 2)), Color(CLARO, forca * 0.16))
-		for k in rastros.size():
-			_rastro(rastros[k], LUGAR_1 + Vector2(k * PASSO, 0), RAIO, forca * (1.0 - entrando * entrando if k == rastros.size() - 1 else 1.0))
-	if varre > 0.0:  # uma linha passa e leva tudo
-		var x := lerpf(82.0, 458.0, 1.0 - varre)
-		for k in varridos.size():
-			var c := CENTRO if na_hora else LUGAR_1 + Vector2(k * PASSO, 0)
-			if c.x > x:
-				_rastro(varridos[k], c, 27.0 if na_hora else RAIO, forca)
-		draw_rect(Rect2(x - 2, 158, 4, 62), Color(FOSFORO, forca * 0.9))
-		draw_rect(Rect2(x - 14, 158, 12, 62), Color(FOSFORO, forca * 0.22))
-	for k in muitos:
-		var f: Array = [[k * 7 % 6, k % 4], [(k * 7 + 1 + k % 5) % 6, k / 3 % 4]].map(func(p: Array) -> Vector2i: return Vector2i(p[0], p[1] if p[0] < 3 else 0))
-		var onde := Vector2(98 + (k * 25 % 66) % 11 * 34 + k * 7 % 9 - 4, 178 + (k * 25 % 66) / 11 * 33 + k * 5 % 9 - 4)
-		_fosforo(f, onde, 13.0 + k % 4, 0.8)
+## A quinta marca, riscada na parede por alguém. As peças que faltam são buracos.
+func _na_parede() -> void:
+	var a := forca * _escuridao()
+	if a <= 0.01:
+		return
+	draw_circle(PAREDE, 38.0 + parede * 10.0, Color(FOSFORO, a * (0.10 + parede * 0.25)))
+	_fosforo(tentativa.saida_vista(), PAREDE, 32.0, a * (0.75 + 0.25 * minf(1.0, parede * 2.0)))
 
 
-## Tudo é escrito no mesmo lugar e se apaga em seguida. No escuro, uma figura se soma à outra.
-func _um_lugar() -> void:
-	draw_rect(Rect2(CENTRO + Vector2(-12, 30), Vector2(24, 2)), Color(CLARO, forca * 0.16))
-	var escuro := _escuridao()
-	if escuro > 0.01:
-		for lista: Array in sobra:
-			if lista == Array(Capitulo2.QUARTA_DELE) and sobra.size() == 1:  # sozinha, dá para ver bem
-				_fosforo(lista, CENTRO, 15.0, forca * escuro * 0.8)
-			elif lista == Array(Capitulo2.QUARTA_DELE):  # o miolo fica onde vai ficar na marca inteira
-				_miolo(CENTRO, 27.0, Color(FOSFORO, forca * escuro))
-			else:
-				_fosforo(lista, CENTRO, 27.0, forca * escuro * 0.6)
-	if not rastros.is_empty():
-		_rastro(rastros[-1], CENTRO, 27.0, forca * (1.0 - entrando * entrando))
-		if escuro > 0.5 and sobra.size() > 1:
-			_miolo(CENTRO, 27.0, Color(ESCURO, forca * escuro))
-
-
-func _miolo(c: Vector2, raio: float, cor: Color) -> void:
-	var f := Capitulo2.QUARTA_DAQUI + Capitulo2.QUARTA_DELE
-	for k in f.size() - 1:
-		var lugar := Traco.cabe(f[k].x, f[k + 1].x)
-		c += Vector2(0, lugar.x).rotated(f[k].y * PI * 0.5) * raio
-		raio *= lugar.y
-	Traco.cheio(self, Regras.CRUZ, c, raio, cor)
-
-
-func _rastro(r: Dictionary, c: Vector2, raio: float, a: float) -> void:
-	var f: Array[Vector2i] = []
-	f.assign(r.f)
-	Traco.figura(self, f, c, raio, Color(CLARO, a), Color(ESCURO, a))
-	if r.meu:
-		draw_rect(Rect2(c + Vector2(-9, 27 if raio < 25.0 else 30), Vector2(18, 2)), Color(CLARO, a * 0.8))
+## A tela se parte no meio e mostra um céu. Nada mais, por enquanto.
+func _la_fora() -> void:
+	var tudo := Rect2(68, 156, 404, 212)
+	var meio := tudo.size.x * 0.5 * abre
+	var vao := Rect2(270 - meio, tudo.position.y, meio * 2.0, tudo.size.y)
+	for k in 12:
+		var cor := Color(0.01, 0.02, 0.05).lerp(Color(0.07, 0.17, 0.30), pow(k / 11.0, 2.2))
+		draw_rect(Rect2(vao.position.x, vao.position.y + k * vao.size.y / 12.0, vao.size.x, vao.size.y / 12.0 + 0.5), cor)
+	for k in 90:
+		var p := tudo.position + Vector2(fposmod(k * 137.51, tudo.size.x - 4.0) + 2.0, fposmod(k * 61.8 + k * k * 0.37, tudo.size.y - 4.0) + 2.0)
+		if vao.has_point(p):
+			var lado := 3.0 if k % 9 == 0 else 2.0
+			draw_rect(Rect2(p, Vector2(lado, lado)), Color(0.88, 0.94, 1.0, (0.45 + 0.4 * sin(relogio * (0.8 + k % 5 * 0.3) + k)) * smoothstep(0.1, 0.8, abre)))
+	if abre < 1.0:
+		draw_rect(Rect2(270 - meio - 2, tudo.position.y, 4, tudo.size.y), Color(FOSFORO, 0.9))
+		draw_rect(Rect2(270 + meio - 2, tudo.position.y, 4, tudo.size.y), Color(FOSFORO, 0.9))
 
 
 ## As marcas ficam quase invisíveis até chegar a vez delas.
@@ -196,7 +162,9 @@ func _marca(i: int) -> void:
 	var escura := Color(ESCURO, base)
 	var topo := Sala.LUZES[i].y * 2.0 + Sala.RAIO_LUZ * 2.0 + 8.0
 	if capitulo == 2:
-		_marca_de_novo(i, c, topo, cor, escura, base)
+		var f := Conversa.figura_de(tentativa.marcas[i])
+		draw_line(Vector2(c.x, topo), Vector2(c.x, c.y - 28), cor[0], 2.0)
+		Traco.figura(self, f, c, 26.0, cor[0], escura, cor[1])
 		return
 	if i < 2:
 		draw_line(Vector2(c.x, topo), Vector2(c.x, c.y - 28), cor[0], 2.0)
@@ -214,41 +182,6 @@ func _marca(i: int) -> void:
 			Traco.figura(self, f, c + Vector2(x, 0), 21.0, Color(cor[lado], cor[lado].a * a), Color(escura, escura.a * a))
 		if some and limpa < 1.0:
 			_raspado(c + Vector2(x, 0), Color(cor[lado], cor[lado].a * (1.0 - limpa) * 0.75))
-
-
-## As marcas do capítulo 2 usam o que a tela já ensinou: lugar vago, traço embaixo do que é daqui.
-func _marca_de_novo(i: int, c: Vector2, topo: float, cor: Array[Color], escura: Color, base: float) -> void:
-	if i == 0 or i == 3:
-		draw_line(Vector2(c.x, topo), Vector2(c.x, c.y - 29), cor[0], 2.0)
-	if i == 0:
-		if sala.acesas[0]:
-			Traco.figura(self, Capitulo2.PRIMEIRA, c, 26.0, cor[0], escura, cor[1])
-			return
-		_borrao(c, Color(cor[0], base * 0.30))
-		_fosforo(Capitulo2.PRIMEIRA, c, 26.0, _escuridao() * 0.9)
-		return
-	if i == 3:
-		Traco.figura(self, Capitulo2.QUARTA_DAQUI, c, 30.0, cor[0], escura)
-		_miolo(c, 30.0, Color(escura.lerp(Color(0.86, 0.50, 0.12), clampf(sala.brilho[3].y, 0.0, 1.0)), base))
-		return
-	for lado in 2:
-		var x := -25.0 if lado == 0 else 25.0
-		draw_polyline(PackedVector2Array([Vector2(c.x + signf(x) * 14, topo - 4), Vector2(c.x + x, topo + 5), Vector2(c.x + x, c.y - 25)]), cor[lado], 2.0)
-		var onde := c + Vector2(x, 0)
-		if i == 1 and lado == 0:
-			draw_rect(Rect2(onde + Vector2(-9, 25), Vector2(18, 2)), Color(cor[0], base * 0.45))
-			continue
-		var f: Array[Vector2i] = Capitulo2.SEGUNDA if i == 1 else (Capitulo2.TERCEIRA_DELE if lado == 0 else Capitulo2.TERCEIRA_DAQUI)
-		Traco.figura(self, f, onde, 21.0, cor[lado], escura)
-		if lado == 1:
-			draw_rect(Rect2(onde + Vector2(-9, 25), Vector2(18, 2)), cor[lado])
-
-
-## Mancha de quem passou a mão no vidro.
-func _borrao(c: Vector2, cor: Color) -> void:
-	for k in 9:
-		var y := -20.0 + k * 5.0
-		draw_line(c + Vector2(-20 + fposmod(k * 5.3, 9.0), y), c + Vector2(12 + fposmod(k * 7.1, 12.0), y - 5), cor, 3.0)
 
 
 ## A parte que alguém raspou, ou que nunca foi mostrada nesta sala.

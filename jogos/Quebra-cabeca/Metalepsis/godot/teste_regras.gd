@@ -52,20 +52,7 @@ func _init() -> void:
 		for luz in 3:
 			confere(Regras.metades(luz, nada, f) == ([false, false] as Array[bool]), "rastro alheio não acende a luz %d daqui: %s" % [luz + 1, f])
 	confere(not Regras.completa(2, Regras.TERCEIRA_ANTES, Conversa.figura_de(Conversa.INTRUSO)), "o intruso atrapalha a terceira luz")
-	# Capítulo 2
-	var tela_limpa := {}
-	var conta := [0, 0, 0, 0]
-	for f in todas:
-		var daqui := {"f": f, "meu": true}
-		conta[0] += int(Capitulo2.metades(0, tela_limpa, daqui, false) == ([true, true] as Array[bool]))
-		conta[1] += int(Capitulo2.metades(1, tela_limpa, daqui, false) == ([true, true] as Array[bool]))
-		conta[2] += int(Capitulo2.metades(2, {"f": Capitulo2.TERCEIRA_DELE, "meu": false}, daqui, false) == ([true, true] as Array[bool]))
-		conta[3] += int(Capitulo2.metades(3, tela_limpa, daqui, true) == ([true, true] as Array[bool]))
-		if Capitulo2.metades(3, tela_limpa, daqui, false)[1] or Capitulo2.metades(1, daqui, daqui, false)[0]:
-			confere(false, "sozinho, ou com a tela suja, nada completa")
-	print("capítulo 2: mesas que servem a cada luz: %s" % [conta])
-	confere(conta.all(func(n: int) -> bool: return n >= 1 and n <= 3), "capítulo 2: entre 1 e 3 mesas por luz")
-	confere(not Capitulo2.metades(2, {"f": Capitulo2.TERCEIRA_DELE, "meu": true}, {"f": Capitulo2.TERCEIRA_DAQUI, "meu": true}, false)[0], "a primeira da terceira luz não vale se for escrita aqui")
+	_sortear_muitas(todas)
 	# Nenhuma forma encosta na borda da que a envolve
 	var menor_folga := 1.0
 	for fora in Regras.CRUZ:
@@ -84,3 +71,82 @@ func _init() -> void:
 	confere(menor_folga >= Traco.BORDA - 0.01, "toda forma cabe com folga dentro das outras: %.2f" % menor_folga)
 	print("falhas %d" % falhas)
 	quit(1 if falhas else 0)
+
+
+## Sorteia muitos jogos do capítulo 2 e joga cada um até a saída, só pelas regras: nenhum sorteio pode ser impossível.
+func _sortear_muitas(todas: Array) -> void:
+	var existe := {}
+	for f: Array in todas:
+		existe[f] = true
+	var pior := 0
+	var tentativas := {}
+	var erros: Array[String] = []
+	for semente in 600:
+		var c := Capitulo2.new()
+		c.acaso.seed = semente
+		c.comecar()
+		var n := 0
+		while n < 9:
+			n += 1
+			var figuras: Array = [c.saida, c.chamado] + c.marcas
+			for p: Array in c.propostas:
+				if not p[1]:
+					figuras.append(p[0])
+			for k in figuras.size():
+				if not existe.has(figuras[k]) or figuras.find(figuras[k]) != k:
+					erros.append("semente %d: figura impossível ou repetida" % semente)
+			if c.licao() == 3 and c.propostas.filter(func(p: Array) -> bool: return p[1]).size() != 1:
+				erros.append("semente %d: propostas" % semente)
+			if c.tem_cruz != c.palavras.nao:
+				erros.append("semente %d: cruz" % semente)
+			var puxadas := _jogar(c, semente)
+			pior = maxi(pior, puxadas)
+			c.falas.clear()
+			var motivo := c.terminou(0)
+			if motivo == "saida":
+				break
+			if motivo != "pedaco":
+				erros.append("semente %d: parou na lição %d" % [semente, c.licao()])
+				break
+			if c.sabe[2] and not c.palavras.nao:
+				erros.append("semente %d: passou sem ver um não" % semente)
+			var copia := Capitulo2.new()
+			copia.restaurar(str_to_var(var_to_str(c.guardar())))
+			c = copia
+			c.nova_tentativa(motivo)
+		tentativas[n] = tentativas.get(n, 0) + 1
+	print("capítulo 2: 600 sorteios; tentativas até a saída %s; no máximo %d puxadas numa tentativa" % [tentativas, pior])
+	confere(erros.is_empty(), "todo sorteio tem solução e nenhuma figura se repete %s" % [erros.slice(0, 4)])
+	confere(pior <= Capitulo2.PAPEL, "quem entende termina com o papel que tem")
+	# Quem puxa sempre a mesma mesa não descobre nada
+	var parado := Capitulo2.new()
+	parado.acaso.seed = 3
+	parado.comecar()
+	for k in 12:
+		parado.reagir(parado.marcas[0])
+	confere(parado.licao() == 0 and not parado.palavras.sim, "repetir uma mesa não ensina nenhuma palavra")
+
+
+## Joga uma tentativa como quem já entendeu. Na procura, testa as peças em ordem.
+func _jogar(c: Capitulo2, semente: int) -> int:
+	var puxadas := 0
+	var peca := semente % Regras.PECAS
+	while c.passo != Capitulo2.Passo.FEITO and puxadas < 20:
+		puxadas += 1
+		var cruz: Array[Vector2i] = [Vector2i(Regras.CRUZ, 0)]
+		match c.passo:
+			Capitulo2.Passo.CHAMA:
+				c.reagir(c.chamado)
+			Capitulo2.Passo.PROCURA:
+				while c.testadas.has(peca) or peca == c.saida[0].x:
+					peca = (peca + 1) % Regras.PECAS
+				c.reagir([Vector2i(peca, 0)] as Array[Vector2i])
+			Capitulo2.Passo.RESPONDE:
+				c.reagir(c.respondida)
+			Capitulo2.Passo.PERGUNTA:
+				c.reagir(Capitulo2.com_buraco(c.saida))
+			Capitulo2.Passo.CONFERE:
+				c.reagir(c.saida if c.propostas[c.atual][1] else cruz)
+			Capitulo2.Passo.JUNTOS:
+				c.reagir(c.saida)
+	return puxadas

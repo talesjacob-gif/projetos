@@ -1,18 +1,21 @@
 # Protótipo Metalepsis B
 
-**Contém a solução.** Tem os capítulos 1 e 2, em formas simples. Ficam fora os capítulos 3 a 5, a Terra e os finais. O funcionamento está em [docs/design-do-jogo.md](docs/design-do-jogo.md).
+**Contém a solução.** Tem os capítulos 1 e 2, em formas simples. Ficam fora as etapas 3 a 5, a Terra e os finais. O funcionamento está em [docs/design-do-jogo.md](docs/design-do-jogo.md).
 
 ## O que mudou
 
-Tales jogou a versão com a tela que lembra, gostou, apontou quatro defeitos e pediu para continuar a história: o que existia virou o capítulo 1.
+Tales jogou o capítulo 2 e apontou falas erradas no despertar, comunicação confusa e um final sem explicação. Pediu que o capítulo ensinasse a conversa até uma saída, no formato de roguelike. O capítulo 2 foi refeito.
 
 | Pedido | O que foi feito |
 | --- | --- |
-| Formas saindo erradas no painel | Eram dois problemas. Algumas peças encostavam na borda da de fora e a cortavam: agora sempre sobra borda. E a peça de dentro aparecia virada diferente da mesa: agora, ao girar a de fora, as de dentro giram junto na própria mesa, e a tela mostra exatamente o que está nela |
-| Luminária fixa na parede | Não sai mais do lugar. Um toque acende e apaga, e as marcas aparecem uma de cada vez |
-| Braço que estica | Braço com cotovelo e tamanho fixo. Quem se aproxima e se inclina é o corpo |
-| Peça que sobra | Fica na mão dele. Tocar num encaixe vazio a coloca ali; pegar outra devolve esta à estante |
-| Continuar a história | Capítulo 2, "De novo": mesma sala, outra execução. Ele não lembra de nada, e só o papel sobrou |
+| "Os registros dele", e não a letra | Ele lê o papel e diz "São os meus registros." |
+| Acordar como se fosse a primeira vez | Ele acorda com "De novo?", levanta depressa e lembra o que falta |
+| Comunicação confusa | Três palavras, uma por vez: sim, não e pergunta. Cada vizinho tem uma cor, e a palavra aparece embaixo da resposta depois de entendida |
+| Símbolos do final sem sentido | Saíram, junto com a tela que se apagava. No lugar deles, uma quinta marca que se completa peça por peça |
+| Procurar uma saída | Cada vizinho conhece uma peça. Com as três, a tela se abre para fora |
+| Parecer um roguelike | Tentativas curtas, com papel para 12 puxadas, marcas e vizinhos sorteados. O que ele descobre fica no papel |
+
+No capítulo 1 muda uma regra: um encaixe vazio entre duas peças aparece como um buraco na figura.
 
 ## Conferência
 
@@ -21,35 +24,36 @@ Em `godot/`, com o Godot 4.8:
 ```sh
 godot --headless --import
 godot --headless -s teste_regras.gd
-godot --headless -s teste_percurso.gd -- resposta     # ou rapido, repetir, chute, calado, reabrir, pausa, maos, de_novo, de_novo_erros, de_novo_reabrir
+godot --headless -s teste_percurso.gd -- resposta     # ou rapido, repetir, chute, calado, reabrir, pausa, maos, tentativas, tentativas_erros, tentativas_reabrir
 ```
 
 | Conferência | Resultado |
 | --- | --- |
-| Regras: 1.513 mesas possíveis | Nos dois capítulos, cada passo de luz tem de 1 a 3 soluções. As duas quartas luzes não têm nenhuma sem a outra sala. 0 falhas |
+| Regras: 1.513 mesas possíveis | No capítulo 1, cada passo de luz tem de 1 a 3 soluções, e a quarta não tem nenhuma sem a outra sala. 0 falhas |
+| Sorteio do capítulo 2: 600 partidas jogadas só pelas regras | Todas têm solução. Quem entende gasta no máximo 5 das 12 puxadas por vez e sai na quarta tentativa do capítulo |
 | Formas: todas as combinações, em todos os giros | Nenhuma encosta na borda da que a envolve |
 | Onze partidas simuladas: seis no capítulo 1, três no 2, uma dos controles e uma da pausa | 0 falhas |
-| Avançar sem entender | Repetir a alavanca, ficar parado ou, no capítulo 1, sortear 60 mesas não leva ao fim |
+| Avançar sem entender | Repetir a alavanca ou ficar parado não leva ao fim. No capítulo 1, 60 mesas ao acaso não passam da primeira luz |
 | Alcance do braço | A mão chega a todas as peças, encaixes, alavanca e luminária sem o braço mudar de tamanho |
 | Os dois capítulos por toque no Chromium, 390 × 844 | Chegaram à tela de fim, sem erro no console |
-| Tamanhos 320 × 568 e 430 × 932 | A sala cabe inteira. Menor área de toque das peças: 49,7 pontos |
+| Tamanhos 320 × 568 e 430 × 932 | A sala cabe inteira. Menor área de toque das peças: 49,7 pontos com cinco na estante e 44 com a cruz |
 | Reabrir com e sem internet | A partida continua |
 | Fluidez, em computador sem placa de vídeo e com duas partidas ao mesmo tempo | 48 quadros por segundo na sala; entre 20 e 30 enquanto as salas se afastam |
 | Volume dos sons | Nenhum arquivo estoura |
 | **Não testado** | iPhone de verdade, Safari, a mistura dos sons ouvida por alguém, e se o jogo diverte e se faz entender. A duração também precisa de uma pessoa jogando |
 
-Sem derrota: o jogo não tem relógio nem punição. Não há controle de volume na tela; use os botões do aparelho.
+Sem derrota definitiva: o papel que acaba só devolve o jogador ao começo da tentativa, com tudo o que ele descobriu. Não há relógio. Não há controle de volume na tela; use os botões do aparelho.
 
 Para testar só o segundo capítulo no navegador, termine o endereço com `#capitulo2`.
 
-![Alguém escreve no meio; no escuro, o vidro mostra o que foi apagado; a parte do outro; a tela cheia no fim do capítulo 2](provas/percurso.png)
+![Copiar é dizer sim; a cruz é um não; o buraco é uma pergunta; a tela se abre para fora](provas/percurso.png)
 
 ## Biblioteca aplicada
 
-- `biblioteca/MANUAL.md`: uma novidade por luz, e a quarta usa tudo o que as outras ensinaram.
+- `biblioteca/MANUAL.md`: uma novidade por luz ou por tentativa, e a última usa tudo o que as outras ensinaram.
 - `biblioteca/QUALIDADE.md`: a tabela acima separa o que foi testado do que está pendente.
 - `biblioteca/guias/LEIA-ME.md`: lido, sem mudança.
-- `biblioteca/APPLE-DEVELOPER.md`: nenhum sinal depende só de cor ou som. Lado aceso, raios, figuras e a linha embaixo dos rastros daqui mudam a forma.
+- `biblioteca/APPLE-DEVELOPER.md`: nenhum sinal depende só de cor ou som. Lado aceso, raios, figuras e a linha embaixo dos rastros daqui mudam a forma. No capítulo 2, o sim, o não e a pergunta também vêm escritos.
 - `biblioteca/IDENTIDADE.md`: a marca do Estúdio não foi usada nem alterada. A paleta é só da arte do jogo.
 - `biblioteca/guias/01-criacao-e-diversao.md`: observar sem ensinar virou o reflexo nos objetos parados, no lugar de instrução.
 - `biblioteca/guias/02-narrativa-e-arte.md`: mapa de cenas com o que fica guardado, e a história contada pelo que o jogador faz.

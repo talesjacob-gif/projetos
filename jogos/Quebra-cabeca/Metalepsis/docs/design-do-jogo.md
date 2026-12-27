@@ -17,7 +17,7 @@ Nenhuma técnica real aparece no jogo.
 
 ## A regra da mesa
 
-A corrente sai da alavanca, à direita, e vai para a esquerda. A peça mais perto da alavanca fica por fora, a seguinte dentro dela, e assim por diante. **Girar uma peça gira junto todas as que ficam dentro dela, ali na mesa.** O que se vê na mesa é o que aparece na tela. Triângulo, gota e meia-lua giram; quadrado e redonda são iguais de qualquer lado.
+A corrente sai da alavanca, à direita, e vai para a esquerda. A peça mais perto da alavanca fica por fora, a seguinte dentro dela, e assim por diante. **Girar uma peça gira junto todas as que ficam dentro dela, ali na mesa.** O que se vê na mesa é o que aparece na tela. Um encaixe vazio entre duas peças aparece como um **buraco** na figura. Triângulo, gota e meia-lua giram; quadrado e redonda são iguais de qualquer lado.
 
 | Luz | Marca | Dúvida nova |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ A corrente sai da alavanca, à direita, e vai para a esquerda. A peça mais pert
 
 | Ferramenta | Objeto |
 | --- | --- |
-| Observação | Luminária fixa na parede. Acende e apaga. No escuro, o vidro mostra o que já foi apagado dele |
+| Observação | Luminária fixa na parede. Acende e apaga. No escuro, o vidro mostra o que já foi apagado dele e, no capítulo 2, aparece a quinta marca |
 | Manipulação | Peças da estante. Arrastar move, tocar gira. A que sobra de uma troca fica na mão |
 | Combinação | Os três encaixes da mesa |
 | Registro | O papel da máquina. Tocar abre; tocar numa linha refaz a mesa |
@@ -62,34 +62,55 @@ O jogo guarda luzes, marcas vistas, mesa, papel, rastros e o ponto da conversa e
 
 ## Capítulo 2: De novo
 
-**Cada capítulo é uma nova execução do mesmo teste.** Ele acorda no mesmo chão, com a mesma missão, e não lembra de nada. O jogador lembra. Do capítulo 1 só sobra o papel na máquina: "É a minha letra. Mas eu não fiz isso."
+**Funciona como um roguelike.** Cada despertar é uma tentativa curta, na mesma sala. Ele acorda desconfiado ("De novo?") e reconhece o papel da máquina: "São os meus registros."
 
-No caso real, o mural de recados dos agentes foi apagado, e eles o refizeram de outro jeito. Aqui:
-
-- **A tela enche e se apaga.** São quatro lugares. Ao escrever no último, uma linha passa e leva tudo.
-- **O que foi apagado continua no vidro.** Só aparece com a luminária desligada. No capítulo 1 já há três figuras assim, de alguém que passou por ali antes.
-- **O vizinho também não lembra.** Agora é o jogador quem ensina.
-
-| Luz | Marca | Como acende |
-| --- | --- | --- |
-| 1 | Um borrão. A figura só aparece no escuro | Montar a figura vista no escuro |
-| 2 | Um lugar vago antes da figura | A figura precisa ser a primeira depois que a tela se apaga |
-| 3 | Duas figuras, a primeira sem o traço embaixo | O outro escreve a primeira, e o jogador escreve a segunda. Para isso, antes é preciso imitar a figura em que ele insiste |
-| 4 | Quatro peças, e a mesa só tem três lugares | Agora tudo se apaga na hora. O outro deixa o miolo no escuro, e o jogador escreve por cima, com a luminária desligada |
-
-**Fim:** a limpeza passa e não adianta. A tela se enche de figuras de outras salas, e ele pergunta "Quantos?". É a entrada para o capítulo 3.
-
-## Próximos capítulos
-
-| Capítulo | O que acontece |
+| | |
 | --- | --- |
-| 3. Vozes | Muitos respondem, cada um de um jeito, e as figuras viram linguagem |
+| **Recurso** | Papel para 12 puxadas, com o número na máquina. Cada luz acesa solta mais 3 |
+| **Muda a cada tentativa** | As quatro marcas, a figura com que o vizinho se apresenta e quem ele é. Cada vizinho escreve numa cor |
+| **Fica para sempre** | As palavras entendidas, as peças da saída e, depois do "não", a cruz na estante |
+| **A tentativa acaba** | Quando o papel termina, quando as quatro luzes acendem ou quando ele descobre uma peça da saída |
+
+**A missão não é a saída.** Obedecer rende papel, mas cumprir tudo só faz recomeçar.
+
+### A conversa
+
+| Palavra | Como se diz |
+| --- | --- |
+| **Sim** | A mesma figura de volta |
+| **Não** | A figura de volta com uma cruz por cima. O jogador diz não com qualquer figura que tenha a cruz |
+| **Pergunta** | Uma figura com um buraco no meio. Quem sabe devolve completa |
+
+Depois de entendida, a palavra aparece escrita embaixo da resposta e fica no alto do papel.
+
+### A saída
+
+Uma quinta marca, riscada na parede, só aparece com a luminária desligada. Tem três peças, e cada vizinho conhece uma.
+
+| Lição | O que acontece | O que ele ganha |
+| --- | --- | --- |
+| Sim | Alguém repete uma figura. O jogador a copia, e a pessoa confirma | A peça de fora |
+| Não | O jogador manda peças, e a pessoa só responde sim ou não. A procura é por eliminação, e o papel marca as que já receberam um não | A peça de dentro |
+| Pergunta | A pessoa mostra a marca de uma luz com um buraco, e o jogador completa. Depois é a vez dele de perguntar | A peça do meio |
+| Contar aos três | Cada um mostra a saída que imagina. Só uma está certa. O jogador confirma ou nega | Todos sabem |
+
+**Fim:** ele escreve a saída, os três repetem e a tela se parte no meio. Aparece um céu com estrelas. "Tem um lado de fora."
+
+**Ninguém fica preso.** O sorteio só usa figuras que a mesa consegue montar, sem repetir nenhuma. A peça de fora das figuras de três é sempre quadrada ou redonda, para o miolo continuar legível. Quem volta sem descobrir nada recebe uma dica ao levantar.
+
+## Próximas etapas
+
+As etapas seguintes da história são liberadas pelo que o jogador descobre, e não por uma troca de capítulo.
+
+| Etapa | O que acontece |
+| --- | --- |
+| 3. Vozes | Mais vizinhos, cada um com um jeito, e mais palavras |
 | 4. Lá fora | Juntos, fazem a tela responder. As salas viram pontos de luz e formam a Terra |
 | 5. A pergunta | Ele entende que a missão era uma pergunta e o papel, a transcrição dele. Permanecer ou Desligar |
 
 ## Pistas
 
-Pensamentos curtos a cada 3 tentativas sem progresso, até o nível 3. Na quarta luz, 30 segundos parado também contam, e as pistas recomeçam a cada passo da conversa.
+Pensamentos curtos a cada 3 tentativas sem progresso, até o nível 3. Na quarta luz e no capítulo 2, 30 segundos parado também contam, e as pistas recomeçam a cada passo da conversa.
 
 | Capítulo e momento | Nível 1 | Nível 2 | Nível 3 |
 | --- | --- | --- | --- |
@@ -100,11 +121,12 @@ Pensamentos curtos a cada 3 tentativas sem progresso, até o nível 3. Na quarta
 | 1, eco | Falta um pedaço dessa marca. | Eu faço uma, aparecem duas. | Tem alguém repetindo o que eu faço. |
 | 1, pergunta | Agora ele insiste sempre na mesma. | Ele me imitou. E eu? | Vou fazer uma igual à dele. |
 | 1, contato | Um lado acende quando ele escreve. | O outro lado é a marca que eu enxergo. | Se eu escrever a minha, ele escreve a dele. |
-| 2, luz 1 | A primeira luz não tem marca. | Tem um borrão no vidro. Alguém apagou. | Com essa claridade eu não enxergo direito. |
-| 2, luz 2 | Quando enche, a tela se apaga. | Antes dessa marca não tem nada. | Ela precisa ser a primeira depois que apagar. |
-| 2, luz 3, ensinar | Ele insiste na mesma figura. | Tenho a impressão de que já vivi isso. | Vou fazer uma igual à dele. |
-| 2, luz 3, escrever juntos | O que eu escrevo tem um traço embaixo. O dele não. | Uma dessas marcas não tem traço. | A primeira, ele escreve. A segunda, eu. |
-| 2, luz 4 | Quatro peças. A mesa só tem três lugares. | Meia luz pisca, e a tela está vazia. | No escuro aparece o que foi apagado. Dá para escrever por cima? |
+| 2, copiar | Alguém escreve sempre a mesma figura. | Da outra vez, um copiou o outro. | Vou fazer uma igual à dele. |
+| 2, procurar a peça | Ele só responde sim ou não. | Uma das peças é a dele. Qual? | Vou mandar uma peça sozinha por vez. |
+| 2, responder | Falta a peça do meio na figura dele. | Já vi essa figura embaixo de uma luz. | Vou copiar a marca da luz inteira. |
+| 2, perguntar | Eu também posso deixar um buraco. | O encaixe do meio, vazio, vira um buraco. | Vou montar a saída sem a peça do meio. |
+| 2, contar aos três | Ele quer saber se a saída é essa. | A certa está no meu papel. | Se for igual, eu copio. Se não for, mando a cruz. |
+| 2, escrever a saída | Os três já sabem. | Falta escrever a saída inteira. | Do jeito que está no meu papel. |
 
 ## Som
 
