@@ -34,6 +34,8 @@ A revisão mostra os personagens da versão do PR, inclusive os que não mudaram
 
 ## Experimentar o pinguim
 
+O [estudo E em 3D](pinguim-e/README.md) roda em uma página própria. Compare a caminhada, os ombros e o olhar com o [teste C](comparar/README.md). O editor e o jogo continuam independentes desse experimento.
+
 No menu do nome, toque em **Pinguim · Filhote**. Arraste o dedo para guiar o olhar. Toque em **Testar** para fazer carinho. Na aba **Tempo**, escolha **pulo**, **risada**, **vergonha** ou **presente** e experimente a velocidade de 0,25×. Em **Camadas**, selecione uma nadadeira, a cabeça ou o topete para editar as poses.
 
 O projeto usa a [pose aprovada](https://github.com/talesjacob-gif/projetos/issues/112) e as 15 camadas, cinco regiões e 20 ciclos do [pacote do jogo](https://github.com/talesjacob-gif/projetos/blob/fed454fafad36f138734934643b70159dd3dbd9f/jogos/Casual-e-Simulacao/Pinguim/godot/pinguim.json). As coordenadas foram adaptadas à prancheta de 750 × 800 com escala de 86% em torno dos pés, para mostrar o salto inteiro. Os nomes dos ciclos, os tempos e os vínculos permanecem iguais. O arquivo é independente do jogo. Se for substituir o pacote no jogo, confira as posições de toque e dos objetos em cena.
