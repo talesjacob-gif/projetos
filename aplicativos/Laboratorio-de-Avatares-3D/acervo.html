@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Acervo · Laboratório de Avatares 3D</title>
+<meta name="theme-color" content="#06231c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="acervo.css">
+</head>
+<body>
+<header><div class="largura topo">
+  <img src="apple-touch-icon.png" width="48" height="48" alt="">
+  <div><span>ESTÚDIO TALES</span><h1>Laboratório de Avatares 3D</h1></div>
+  <a href="./" class="acervo">Pasqualin</a>
+</div></header>
+<main class="largura galeria">
+  <div class="secao"><h2>Acervo</h2><a href="#biblioteca">Pacotes CC0 ↓</a></div>
+  <div class="filtros">
+    <input id="busca" type="search" placeholder="Nome ou projeto" aria-label="Buscar por nome ou projeto">
+    <select id="tipo" aria-label="Filtrar por tipo"><option value="">Todos</option></select>
+  </div>
+  <p id="quantidade" role="status">Carregando o acervo…</p>
+  <div id="grade"></div>
+  <section id="biblioteca">
+    <h2>Pacotes CC0</h2>
+    <p>Recursos externos para usar, adaptar e redistribuir, inclusive em jogos comerciais. Guarde a origem e a licença junto de cada arquivo que importar.</p>
+    <div id="pacotes">
+    <article><a href="https://github.com/kayquer/kit-fauna-ameacada-lowpoly/tree/0089a7014da7c9a1f2d2867328cc1aeb24c37145">Fauna brasileira · Kayquer ↗</a><p>Animais brasileiros em GLB, incluindo onça-pintada e anta. Até 800 triângulos por animal.</p><a href="https://github.com/kayquer/kit-fauna-ameacada-lowpoly/blob/0089a7014da7c9a1f2d2867328cc1aeb24c37145/LICENSE">Ver licença CC0</a></article>
+    <article><a href="https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47">Aventureiros · KayKit ↗</a><p>Quatro heróis com esqueleto, armas e animações.</p><a href="https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt">Ver licença CC0</a></article>
+    <article><a href="https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07">Masmorras · KayKit ↗</a><p>Mais de 200 peças de cenário, com paredes, pisos, escadas e portas.</p><a href="https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/LICENSE.txt">Ver licença CC0</a></article>
+    <article><a href="https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/tree/15b62b9bad122f72926c10fb14d622c73819fa54">Esqueletos · KayKit ↗</a><p>Quatro tipos de esqueletos com mais de 90 animações.</p><a href="https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/blob/15b62b9bad122f72926c10fb14d622c73819fa54/LICENSE.txt">Ver licença CC0</a></article>
+    <article><a href="https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/tree/96d5930a8dbdb363409bbc2d3341718b00e17c9c">Mobiliário · KayKit ↗</a><p>Mais de 50 modelos leves para ambientes internos.</p><a href="https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/96d5930a8dbdb363409bbc2d3341718b00e17c9c/LICENSE.txt">Ver licença CC0</a></article>
+    <article><a href="https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/tree/84fa4e91af6a88989be7c99e0891cede11f2ca38">Mundo medieval · KayKit ↗</a><p>Mais de 200 peças, com terrenos hexagonais, edifícios e adereços.</p><a href="https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0/blob/84fa4e91af6a88989be7c99e0891cede11f2ca38/LICENSE.txt">Ver licença CC0</a></article>
+    </div>
+    <p>Outros catálogos para pesquisar são <a href="https://kenney.nl/assets">Kenney</a> e <a href="https://quaternius.com/">Quaternius</a>. Confira a licença de cada coleção.</p>
+    <a href="#top">Voltar ao acervo ↑</a>
+  </section>
+</main>
+<dialog id="ficha" aria-labelledby="nome">
+  <button id="fechar" aria-label="Fechar ficha" autofocus>×</button>
+  <div id="retrato">
+    <div id="arte" class="quadro"></div>
+    <canvas id="animacao" hidden aria-label="Pinguim 3D animado"></canvas>
+  </div>
+  <div class="detalhes">
+    <small id="jogo"></small>
+    <h2 id="nome"></h2>
+    <p id="legenda"></p>
+    <div id="clipes" hidden>
+      <button data-gesto="olhar">Olhar</button><button data-gesto="vergonha">Timidez</button>
+      <button data-gesto="pulo">Pular</button><button id="pausa">Pausar</button>
+    </div>
+    <div class="links"><a id="abrir"></a><a id="fonte">Ver origem ↗</a></div>
+  </div>
+</dialog>
+<script type="module" src="acervo.js"></script>
+</body></html>

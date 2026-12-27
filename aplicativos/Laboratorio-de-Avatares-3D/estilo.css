@@ -72,3 +72,10 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
   #dica{font-size:14px}nav svg{width:18px}
 }
 @media(max-width:360px){nav svg{display:none}}
+
+.topo a+a{margin-left:0}
+.topo .acervo{color:var(--menta);font-size:15px;padding:0 12px}
+@media(max-width:490px){
+  .topo #github{display:none}
+  h1{font-size:clamp(13px,4.1vw,18px)}
+}

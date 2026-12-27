@@ -431,10 +431,34 @@ function comando() {
         : 'Gerar até três imagens · Usa crédito'
   return ['/arte', n, t].filter(Boolean).join(' ')
 }
+function acervo() {
+  const fichas = painel.personagens || []
+  if (!fichas.length) return ''
+  const pasta = '/laboratorio/'
+  const galeria = pasta + 'acervo.html'
+  const cartoes = fichas.map((i) => {
+    const url = i.id === 'pasqualin' ? pasta : galeria + '#' + encodeURIComponent(i.id)
+    const k = i.quadro
+    const recorte = Number.isInteger(k)
+      ? ' style="width:300%;height:200%;left:-' + (k % 3) * 100 + '%;top:-' + Math.floor(k / 3) * 100 + '%"'
+      : ''
+    return (
+      '<a href="' + url + '"><span><img loading="lazy" alt=""' + recorte + ' src="' +
+      pasta + esc(i.imagem) + '"></span><strong>' + esc(i.nome) + '</strong><small>' + esc(i.tipo) +
+      '</small></a>'
+    )
+  })
+  return (
+    '<section aria-label="Laboratório de Avatares 3D"><div class="acervo-titulo">' +
+    '<h2>Personagens</h2><a href="' + galeria + '">Acervo (' + fichas.length + ') →</a></div>' +
+    '<div class="acervo">' + cartoes.join('') + '</div></section>'
+  )
+}
 function oficina() {
   return (
     '<h1>Oficina</h1>' +
     seletor() +
+    acervo() +
     painel.ferramentas
       .map((f) => {
         let url = f.url

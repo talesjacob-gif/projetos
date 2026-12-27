@@ -1,18 +1,71 @@
 # Laboratório de Avatares 3D
 
-O Laboratório do Estúdio Tales acompanha a evolução do Pasqualin. A V1 preserva o primeiro modelo. Na V2, o olhar acompanha o dedo e as pálpebras se movem em torno do globo ocular. A junção da cauda com o corpo ganhou uma curva mais suave. O jogo existente permanece independente.
+[Acervo do Estúdio](#acervo-do-estúdio) · [Pacotes CC0](PACOTES.md) · [Ficha no GitHub](https://github.com/talesjacob-gif/projetos/issues/143)
+
+| [Pasqualin](pasqualin/v2/Pasqualin.png) | [Pinguim](acervo/pinguim.png) | [Pipa](acervo/pipa.png) |
+| --- | --- | --- |
+| ![Camaleão](acervo/pasqualin.png) | ![Filhote](acervo/pinguim.png) | ![Coruja](acervo/pipa.png) |
+
+O Laboratório reúne as criações do Estúdio Tales e acompanha a evolução do Pasqualin. A V1 preserva o primeiro modelo. Na V2, o olhar acompanha o dedo e as pálpebras se movem em torno do globo ocular. A junção da cauda com o corpo ganhou uma curva mais suave. O jogo existente permanece independente.
 
 [![Pasqualin na pose principal](pasqualin/v2/olhar0.png)](pasqualin/v2/Pasqualin.png)
 
 ## Conferir pelo celular
 
-Abra o endereço privado do Laboratório fornecido na conversa. No Safari, use Compartilhar → Adicionar à Tela de Início para guardar o atalho. A prévia hospedada depende de conexão, da conta e do ambiente de nuvem. A visualização de arquivos do GitHub não executa a página 3D.
+No celular, toque em uma imagem desta página para ampliá-la. Para usar o 3D, abra o Laboratório em um servidor com a pasta do aplicativo. No Safari, use Compartilhar → Adicionar à Tela de Início para guardar o atalho. A prévia hospedada depende de conexão, da conta e do ambiente de nuvem. A visualização de arquivos do GitHub não executa a página 3D.
 
 1. Em **V2 → 3D**, arraste para girar e abra dois dedos para ampliar. A seta circular restaura a vista.
 2. Toque em **Seguir o dedo** e deslize sobre o personagem. Toque de novo para voltar ao giro. **Piscar** aciona as quatro pálpebras. A preferência do sistema de reduzir movimento desativa as piscadas espontâneas.
 3. Em **Comparar**, deslize a divisória sobre a arte original e o render. Alterne entre **V1** e **V2** no mesmo enquadramento.
 4. Em **Imagens**, use as setas para conferir os quatro ângulos renderizados no Blender. São a alternativa para aparelhos sem WebGL 2.
 5. Em **Arquivos**, baixe a versão selecionada. No computador, abra o arquivo editável no Blender 5.3.1. Os materiais procedurais da pele aparecem com F12.
+
+## Acervo do Estúdio
+
+Em **Acervo**, busque por nome ou projeto e filtre pelo tipo. No Pinguim, experimente os três movimentos e o controle de pausa. A vista 3D reutiliza o [modelo C e o código do editor](../../ferramentas/estudio-personagens/comparar). O Pasqualin tem um visualizador próprio. As fichas narrativas usam a capa do projeto como referência. Chefes e alvos dividem dois arquivos de imagem e aparecem individualmente no aplicativo.
+
+Na Central atualizada, acesse **Oficina → Personagens**. O Laboratório e a Oficina usam o mesmo [catálogo](catalogo.json). Ao criar um personagem, adicione a imagem local em `acervo/` e uma entrada com identificador único, nome, tipo, origem, caminho da fonte, imagem e legenda. A atualização do aplicativo e da Central deve incluir a nova versão do catálogo. O cadastro é manual.
+
+<details>
+<summary>Abrir as 33 fichas e suas fontes</summary>
+
+| Ficha ou referência | Tipo | Projeto |
+| --- | --- | --- |
+| [Pasqualin](acervo/pasqualin.png) | 3D | [Camaleão interativo](../../aplicativos/Laboratorio-de-Avatares-3D/pasqualin) |
+| [Pinguim](acervo/pinguim.png) | 3D | [Casa de gelo](../../ferramentas/estudio-personagens/comparar) |
+| [Pipa](acervo/pipa.png) | 2D | [Estúdio de Personagens](../../ferramentas/estudio-personagens/personagens/pipa.projeto.json) |
+| [Fagulha](acervo/fagulha.svg) | 2D | [Fagulha](../../jogos/Acao/Fagulha) |
+| [Mosca](acervo/mosca.svg) | 2D | [Pasqualin](../../jogos/Casual-e-Simulacao/Teste-de-movimentacao-2/godot/casa.gd) |
+| [Faroleiro](acervo/o-faroleiro-godot.svg) | Narrativa | [O Faroleiro · Godot](../../jogos/Testes/O-Faroleiro-Godot) |
+| [Marta](acervo/o-faroleiro-godot.svg) | Narrativa | [O Faroleiro · Godot](../../jogos/Testes/O-Faroleiro-Godot) |
+| [Tomé](acervo/o-faroleiro-godot.svg) | Narrativa | [O Faroleiro · Godot](../../jogos/Testes/O-Faroleiro-Godot) |
+| [Lia](acervo/o-faroleiro-de-vela-alta.svg) | Narrativa | [O Faroleiro de Vela Alta](../../jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta) |
+| [Davi](acervo/o-faroleiro-de-vela-alta.svg) | Narrativa | [O Faroleiro de Vela Alta](../../jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta) |
+| [Iara](acervo/o-faroleiro-de-vela-alta.svg) | Narrativa | [O Faroleiro de Vela Alta](../../jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta) |
+| [Faroleiro · Vela Alta](acervo/o-faroleiro-de-vela-alta.svg) | Narrativa | [O Faroleiro de Vela Alta](../../jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta) |
+| [Senhora](acervo/balcao-nove.svg) | Narrativa | [Balcão Nove](../../jogos/Aventura-e-RPG/Balcao-Nove) |
+| [Mulher com pressa](acervo/balcao-nove.svg) | Narrativa | [Balcão Nove](../../jogos/Aventura-e-RPG/Balcao-Nove) |
+| [Moça](acervo/balcao-nove.svg) | Narrativa | [Balcão Nove](../../jogos/Aventura-e-RPG/Balcao-Nove) |
+| [Menina](acervo/balcao-nove.svg) | Narrativa | [Balcão Nove](../../jogos/Aventura-e-RPG/Balcao-Nove) |
+| [Atendente](acervo/balcao-nove.svg) | Narrativa | [Balcão Nove](../../jogos/Aventura-e-RPG/Balcao-Nove) |
+| [Protagonista](acervo/meta.svg) | 2D | [Metalepsis](../../jogos/Quebra-cabeca/Metalepsis/godot/personagem.gd) |
+| [Pastor e ovelhas](acervo/pastor-de-nuvens.svg) | Capa | [Pastor de Nuvens](../../jogos/Testes/Pastor-de-Nuvens) |
+| [Pipa de papel](acervo/pipa-no-vento.svg) | Capa | [Pipa no Vento](../../jogos/Testes/Pipa-no-vento) |
+| [Vagalume](acervo/trilha-dos-vagalumes.svg) | Capa | [Trilha dos Vagalumes](../../jogos/Testes/Trilha-dos-vagalumes) |
+| [Barcos na neblina](acervo/farol-de-ecos.svg) | Capa | [Farol de Ecos](../../jogos/Testes/Farol-de-Ecos) |
+| [Viajante](acervo/pontes-de-sombra.svg) | Capa | [Pontes de Sombra](../../jogos/Testes/Pontes-de-Sombra) |
+| [Coroa de Gelo](acervo/chefes.png) | Chefe | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png) |
+| [Colosso de Ferro](acervo/chefes.png) | Chefe | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png) |
+| [Fornalha](acervo/chefes.png) | Chefe | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png) |
+| [Caldeirão](acervo/chefes.png) | Chefe | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png) |
+| [Grimório](acervo/chefes.png) | Chefe | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png) |
+| [Cristal](acervo/alvos.png) | Alvo | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png) |
+| [Sombra](acervo/alvos.png) | Alvo | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png) |
+| [Elmo](acervo/alvos.png) | Alvo | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png) |
+| [Brasa](acervo/alvos.png) | Alvo | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png) |
+| [Nuvem](acervo/alvos.png) | Alvo | [Dedo de Mago](../../jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png) |
+
+</details>
 
 ## Histórico de entregas
 

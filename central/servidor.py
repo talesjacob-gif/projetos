@@ -13,6 +13,7 @@ import dados
 
 BASE = Path(__file__).resolve().parent
 RAIZ = BASE.parent
+LAB = RAIZ / "aplicativos/Laboratorio-de-Avatares-3D"
 
 
 def banco():
@@ -32,6 +33,17 @@ def iniciar():
           id INTEGER PRIMARY KEY, projeto INTEGER, nome TEXT, conteudo TEXT, quando TEXT DEFAULT CURRENT_TIMESTAMP);
         CREATE TABLE IF NOT EXISTS envios (pedido TEXT PRIMARY KEY, estado TEXT);
         """)
+
+
+def personagens():
+    try:
+        itens = json.loads((LAB / "catalogo.json").read_text(encoding="utf-8"))
+        return [{"id": i["id"], "nome": i["nome"], "tipo": i["tipo"], "imagem": i["imagem"],
+                 "quadro": i.get("quadro")}
+                for i in itens if re.fullmatch(r"[a-z0-9-]+", i["id"])
+                and re.fullmatch(r"acervo/[a-z0-9-]+[.](svg|webp|png|jpg)", i["imagem"])]
+    except (OSError, ValueError, TypeError, KeyError):
+        return []
 
 
 def painel():
@@ -149,6 +161,7 @@ class Central(BaseHTTPRequestHandler):
         if caminho == "/api/painel":
             return self.resposta({**painel(), "modelos": dados.modelos(),
                                   "github": dados.conectado(),
+                                  "personagens": personagens(),
                                   "escrita": bool(dados.conectado() and os.getenv("ESTUDIO_ARTE")),
                                   "ferramentas": json.loads((BASE / "ferramentas.json").read_text())})
         if m := re.fullmatch(r"/api/projeto/(\d{1,9})", caminho):
@@ -190,6 +203,9 @@ class Central(BaseHTTPRequestHandler):
         site = BASE / "site"
         if caminho in ("/logo.svg", "/apple-touch-icon.png", "/icon.png"):
             site = RAIZ
+        elif caminho.startswith("/laboratorio/"):
+            site = LAB
+            caminho = caminho.removeprefix("/laboratorio")
         elif caminho.startswith("/ferramentas/estudio-personagens/"):
             site = RAIZ / "ferramentas/estudio-personagens"
             caminho = caminho.removeprefix("/ferramentas/estudio-personagens")
