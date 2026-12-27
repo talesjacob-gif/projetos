@@ -130,6 +130,7 @@ jobs:
           RESULTADO: ${{ steps.gerar.outcome }}
           COMMIT: ${{ steps.gerar.outputs.commit }}
           RAMO: ${{ steps.pr.outputs.ramo }}
+          BASE: ${{ steps.pr.outputs.base }}
           CHAVE_CODEX: ${{ secrets.CHAVE_PEDIR_CODEX }}
         run: |
           set -euo pipefail
@@ -218,5 +219,27 @@ jobs:
             fi
           else
             printf '@%s ❌ **O Godot não conseguiu gerar o jogo.** Nada foi publicado.\n\nDetalhes: %s\n' "$DONO" "$REGISTRO" > "$RUNNER_TEMP/aviso.md"
+          fi
+          # Falta o bloco Biblioteca aplicada? Avisa junto com o link, sem barrar a entrega.
+          # Vale para qualquer IA: procura na descrição do pull request e nos comentários da equipe.
+          # Só no primeiro pull request do jogo. Ajuste de jogo já publicado não precisa do bloco.
+          novo=nao
+          if [ -f "$RUNNER_TEMP/jogos.txt" ]; then
+            while IFS= read -r pasta; do
+              git cat-file -e "$BASE:$pasta/godot/project.godot" 2>/dev/null || novo=sim
+            done < "$RUNNER_TEMP/jogos.txt"
+          fi
+          if [ "$RESULTADO" = success ] && [ "$novo" = sim ]; then
+            {
+              jq -r '.body // ""' "$RUNNER_TEMP/pr.json"
+              for n in $(printf '%s\n' "$destino" "$NUMERO" | sort -u); do
+                gh api --paginate "repos/$REPO/issues/$n/comments?per_page=100" --jq '.[]
+                  | select((.author_association | IN("OWNER","MEMBER","COLLABORATOR")) or (.user.login | IN("claude[bot]","github-actions[bot]")))
+                  | .body' || echo '## Biblioteca aplicada'
+              done
+            } | tr -d '\r' > "$RUNNER_TEMP/textos.txt"
+            if ! grep -qiE '^(#+ *)?(\*\*)?biblioteca aplicada:?(\*\*)?:? *$' "$RUNNER_TEMP/textos.txt"; then
+              printf '\n⚠️ **Falta o bloco "Biblioteca aplicada".** Quem produziu não mostrou quais guias leu. Peça antes de aprovar.\n' >> "$RUNNER_TEMP/aviso.md"
+            fi
           fi
           gh api "repos/$REPO/issues/$destino/comments" -F body=@"$RUNNER_TEMP/aviso.md" --jq .html_url

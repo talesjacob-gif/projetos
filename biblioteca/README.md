@@ -20,4 +20,21 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 
 A categoria e a história com escolhas são respondidas na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Os jogos antigos, feitos em HTML, continuam em HTML quando receberem ajuste. Publicação em loja só vale quando o pedido falar dela.
 
+## Biblioteca aplicada
+
+Na primeira entrega do jogo ou do protótipo, a IA que produziu põe este bloco na resposta da issue ou na descrição do pull request. O título fica sozinho na linha, exatamente assim:
+
+```
+## Biblioteca aplicada
+
+- `biblioteca/ARTE.md`: a cauda dobra com malha e ossos, sem emenda.
+- `biblioteca/guias/03-jogabilidade-e-controles.md`: botões maiores e longe da borda.
+```
+
+- Uma linha para cada guia lido, com o que ele mudou neste jogo. Se não mudou nada, escrever "lido, sem mudança".
+- Só entra o que foi aberto de verdade nesta produção. Guia indicado e não lido entra como "não lido", com o motivo.
+- Em ajuste, o bloco só é preciso se outro guia foi usado.
+
+A automação avisa o Tales na issue quando o bloco falta. Quando quem produz é o Claude pelo GitHub, ela também mostra quais guias ele abriu.
+
 **Mudou algo nesta pasta? Revise este README no mesmo pull request.** Vale para arquivo criado, alterado, renomeado ou apagado. Confira se a tabela ainda aponta para tudo o que existe e se diz quando ler cada coisa. Se não precisar mudar, diga isso ao Tales.
