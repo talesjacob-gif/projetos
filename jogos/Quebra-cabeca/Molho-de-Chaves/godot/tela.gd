@@ -24,30 +24,66 @@ func brilho(p: Vector2,r: float,intensidade: float) -> void:
 	for i in range(6,0,-1):
 		disco(p,r*i/6,Color(1,.73,.23,intensidade*(7-i)*.029))
 
+func alvo(p: Vector2,perto: float,destaque: bool) -> void:
+	if not destaque:
+		disco(p,2,Color(CREME,.55))
+		return
+	var pulso := .5+.5*sin(jogo.tempo*5.)
+	var raio := 13.+pulso*4.+perto*3.
+	brilho(p,raio*2.,1.+perto)
+	# Reflexo de quatro pontas, para distinguir o alvo de um rebite no metal.
+	var estrela := PackedVector2Array()
+	for i in 8:
+		estrela.append(Vector2.from_angle(PI*i/4.)*(raio if i%2==0 else 4.8))
+	draw_set_transform(p)
+	draw_colored_polygon(estrela,Color(VINHO,.86))
+	draw_set_transform(p,0.,Vector2(.76,.76))
+	draw_colored_polygon(estrela,Color(1.,.99,.86))
+	draw_set_transform(Vector2.ZERO)
+
+func acerto() -> void:
+	var t := clampf(jogo.espera/.30,0.,1.)
+	for p in jogo.reflexos:
+		brilho(p,36.-16.*t,1.5*(1.-t))
+		for i in 6:
+			var v := Vector2.from_angle(TAU*i/6.+.25)
+			var ponta: Vector2 = p+v*lerpf(12.,43.,1.-(1.-t)*(1.-t))
+			linha(ponta-v*10.*(1.-t),ponta,Color(CREME,1.-t),2.5)
+
 func _draw() -> void:
 	tam = get_viewport_rect().size
 	if self==jogo.fundo:
 		cenario()
 		return
 	painel()
+	if jogo.etapa=="voo" and jogo.espera<.30:
+		acerto()
 	if jogo.etapa!="jogo":
 		return
+	var guiando: bool = jogo.mostrar_mao() or jogo.parado>jogo.DICA or jogo.batida>0.
 	for id in jogo.vivos:
+		var par: String = jogo.par(id)
+		var movendo: bool = jogo.ativo!="" and jogo.ativo in [id,par]
+		var destaque: bool = jogo.vivos.length()==1 or (id!=jogo.vivos[0] and (movendo or (guiando and id==jogo.alvo)))
 		for a in G.alvos(id,jogo.vivos):
+			# Só a última peça pode liberar a chave. Não apontar para o olhal antes disso.
+			if id==jogo.vivos[0] and jogo.vivos.length()>1 and a==G.ALVO_CHAVE:
+				continue
 			var p: Vector2 = jogo.projetar(G.ponto(G.casa(id),a))
 			var dist := absf(angle_difference(jogo.angulos[id],a))
 			var perto := 1.-smoothstep(G.largura(jogo.fase,id)-.2,G.largura(jogo.fase,id)+.42,dist)
-			brilho(p,20+perto*9,.27+perto)
-			disco(p,2+perto*2,Color(1,.92,.62,.45+perto*.54))
-		var par: String = jogo.par(id)
+			alvo(p,perto,destaque)
 		if par!="":
 			var centro: Vector2 = jogo.projetar(jogo.aneis[id].position)
-			var cor: Color = CREME if jogo.ativo in [id,par] else Color(1,.85,.53,.68)
+			var cor: Color = CREME if movendo else Color(1,.85,.53,.68)
 			var dir := 1 if id<par else -1
-			draw_arc(centro,12,.2,5.,28,cor,2,true)
+			var raio := 17. if movendo else 12.
+			draw_arc(centro,raio,.2,5.,28,cor,3 if movendo else 2,true)
 			var v := Vector2.from_angle(5. if dir==1 else .2)
-			linha(centro+v*12,centro+v*9-v.orthogonal()*6*dir,cor,3)
-	if jogo.ensinando and jogo.alvo!="":
+			var ponta := centro+v*raio
+			for lado in [-1,1]:
+				linha(ponta,ponta+v*4*lado+v.orthogonal()*6*dir,cor,3)
+	if jogo.mostrar_mao() and jogo.alvo!="":
 		var id: String = jogo.alvo
 		var a: float = jogo.angulos[id]
 		var t := fmod(jogo.tempo,3.)/3.

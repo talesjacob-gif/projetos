@@ -57,7 +57,7 @@ func executar() -> void:
 			if jogo.etapa!="jogo":
 				break
 		toque(Vector2.ZERO,false)
-		assert(jogo.etapa=="voo")
+		assert(jogo.etapa==("encaixe" if id==G.FASES[jogo.fase][0][0] else "voo"))
 		while jogo.etapa not in ["jogo","jardim"]:
 			jogo._physics_process(1./60)
 		print(jogo.fase+1," ",jogo.vivos," ",jogo.etapa)
