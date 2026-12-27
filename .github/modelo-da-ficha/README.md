@@ -96,6 +96,12 @@ Uma padaria pequena, vista de frente: balcão, forno aceso e uma janela. A janel
 
 Jogo com começo e fim, que abre no iPhone pelo link e pode ser instalado na Tela de Início.
 
+### Reprova se
+
+Antes de produzir, a ficha lista de 3 a 5 itens observáveis no teste que reprovam a entrega, mesmo que todo o resto esteja pronto. Item de reprovação é coisa que se vê ou se ouve jogando, não opinião. Exemplos: sem trilha sonora ou som de reação onde a ficha pede clima; personagem parado, sem respiração, piscada ou reação ao toque, onde a ficha pede personagem vivo; jogador não consegue explicar com as próprias palavras o que aconteceu ou por que venceu; quebra-cabeça ou interface ocupando a tela a ponto de quebrar o cenário e o layout da referência; fluidez abaixo da meta no iPhone, ou teste em aparelho real não feito e não declarado. Quem produz confere a lista antes de entregar e declara, item por item, que passou. Se um item reprovar, a entrega volta para correção antes de chegar ao Tales. A lista é escrita na ficha, antes da produção, e vale para qualquer produtor.
+
+No exemplo: sem sininho quando o pão fica pronto; fantasma parado, sem flutuar nem reagir; jogador sem entender por que o fantasma foi embora feliz.
+
 ### Referências e orientações necessárias
 
 **Para a IA que for produzir, seja o Codex, o Claude, o Muse ou outra:**
@@ -106,6 +112,7 @@ Jogo com começo e fim, que abre no iPhone pelo link e pode ser instalado na Tel
 4. Jogo Curto: entregue o jogo completo. Jogo Grande: entregue primeiro só o protótipo e pare.
 5. Entregue num pull request, com o projeto Godot na pasta do jogo. A primeira linha da descrição é Closes # com o número desta issue. Se foi a automação do GitHub que chamou você, só salve o trabalho: ela abre o pull request.
 6. **Só terminou quando o link para jogar no navegador estiver nos comentários desta issue.** A automação gera e posta esse link depois do pull request. Confira se chegou e se o jogo abre. Se não chegou, comente aqui o que faltou.
+7. Antes de entregar, confira a lista **Reprova se** desta ficha e declare, item por item, que passou. Se um item reprovar, corrija antes de entregar ao Tales.
 
 ### Revisão do Tales
 

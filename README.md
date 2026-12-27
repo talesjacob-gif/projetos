@@ -44,6 +44,7 @@ Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [
 - Sons e música.
 - Como o jogo deve parecer: modelo (2D ou 3D, câmera, celular em pé ou deitado), estilo, lugar, cores e clima.
 - Entrega esperada.
+- Reprova se: de 3 a 5 itens observáveis no teste que reprovam a entrega, escritos antes da produção. Quem produz confere a lista e declara, item por item, que passou; se um item reprovar, corrige antes de entregar ao Tales.
 - Referências e orientações necessárias.
 - Revisão do Tales: a lista que ele marca depois de ler. Marcar não chama ninguém.
 
