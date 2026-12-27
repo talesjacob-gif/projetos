@@ -13,3 +13,5 @@ O que cada arquivo desta pasta faz. As regras estão no [README principal](../..
 | [Conferir exportação Web sem publicar](previa-web.yml) | À mão, pelo Tales, na página Actions | Confere o pacote de uma versão. Não publica | Nada de IA |
 
 As prévias da Central são publicadas por outro repositório, o [Estúdio Play](https://github.com/talesjacob-gif/estudio-play/blob/main/README.md).
+
+O `claude.yml` também deixa pronto o comando `blender`, para modelos 3D. O programa só é baixado se o Claude usar o comando. Quando usar está no [guia do Blender](../../biblioteca/BLENDER.md).
