@@ -1,8 +1,6 @@
 # Vitrine do Estúdio
 
-A vitrine é a página da raiz deste repositório (`index.html`), aberta pelo ícone
-na Tela de Início do iPhone. Ela lista os jogos buscando as pastas dentro de
-`jogos/<categoria>/`.
+A [vitrine](https://talesjacob-gif.github.io/estudio-play/) lê o catálogo estático `catalogo.json` de `estudio-play/gh-pages`. O botão de compartilhar usa o endereço do Play. No iPhone, abra no Safari e escolha Compartilhar → Adicionar à Tela de Início.
 
 ## Como um jogo novo entra na vitrine
 
@@ -19,11 +17,8 @@ Não precisa editar a vitrine. Na pasta do jogo, coloque dois arquivos:
 }
 ```
 
-2. `capa.svg` — a imagem de capa do jogo (quadrada). O campo `capa` da ficha é
-   o nome do arquivo dentro da própria pasta do jogo.
+2. `capa.svg` — capa quadrada, dentro da mesma pasta.
 
-Ao abrir, a vitrine lê a ficha de cada pasta e mostra nome, tag, frase e capa
-de lá. Para mudar nome ou capa de um jogo, edite a ficha/capa na pasta dele.
+Depois do aceite e do merge, o [fluxo de publicação](central/README.md#publicação-no-estúdio-play) usa `central/vitrine.py` para validar a exportação Godot. A lista de arquivos HTML antigos é fechada. Nenhuma pasta de jogo é copiada inteira. Um projeto sem ficha, com `PROTOTIPO.md` ou em `aplicativos/` fica fora do catálogo.
 
-Se um jogo não tiver ficha, ou a leitura falhar, a vitrine usa a lista de
-reserva embutida no `index.html` (nome da pasta e logo do Estúdio), sem quebrar.
+Retirar a ficha retira a entrada na próxima geração. Arquivos já publicados continuam acessíveis pelo endereço. Para retirá-los, revise os links antigos e o histórico público separadamente.

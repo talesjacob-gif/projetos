@@ -99,7 +99,7 @@ function erro(e) {
 }
 function mostrarDados(d, previas) {
   painel = { ...d, previas: previas ?? painel?.previas ?? d.previas }
-  ;({ projetos, outros } = agrupar(painel.issues, painel.previas))
+  ;({ projetos, outros } = agrupar(painel.issues, painel.previas, painel.privado))
   $('status').textContent = painel.hora
     ? 'GitHub · ' + (d.atual ? 'atualizado nesta sessão' : 'cópia de') + ' ' + data(d.hora)
     : 'Toque em ↻ para consultar o GitHub.'
@@ -109,6 +109,7 @@ function mostrarDados(d, previas) {
       : ' · Estúdio Play indisponível'
 }
 async function atualizarPainel() {
+  if (!painel.github && painel.privado) throw Error('Ative --github-cli ou ESTUDIO_GITHUB no servidor da Central.')
   if (!painel.github) return { ...painel, ...(await atualizarPublico()) }
   await api('sincronizar', {})
   return api('painel')
@@ -132,7 +133,7 @@ document.addEventListener(
   'error',
   (e) => {
     const img = e.target
-    if (img.dataset?.remoto && !painel.github) {
+    if (img.dataset?.remoto && !painel.github && !painel.privado) {
       img.src = 'https://raw.githubusercontent.com/' + repo + '/' + img.dataset.remoto
       delete img.dataset.remoto
     }
@@ -545,7 +546,7 @@ view.onclick = async (e) => {
         '<video controls playsinline src="' +
           urlMaterial(p.video) +
           '"></video>' +
-          externo('https://raw.githubusercontent.com/' + repo + '/' + p.video, 'Abrir vídeo', 'link'),
+          externo(urlMaterial(p.video), 'Abrir vídeo', 'link'),
       )
     if (acao === 'foto') abrir(foto(tipo))
     if (acao === 'link' && p?.jogo) await copiar(p.jogo)

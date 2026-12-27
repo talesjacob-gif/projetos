@@ -43,7 +43,7 @@ function previaDoProjeto(item, numero, associados) {
   return { url: play + item.codigo + '/', versao: item.versao, aviso: item.aviso }
 }
 
-export function agrupar(issues, previas = {}) {
+export function agrupar(issues, previas = {}, privado = false) {
   const prs = issues.filter((i) => i.pr)
   const projetos = issues
     .filter((i) => !i.pr)
@@ -56,15 +56,26 @@ export function agrupar(issues, previas = {}) {
       )
       const eventos = i.comments.filter((c) => autores.has(c.login))
       const artes = []
-      const previa = previaDoProjeto(previas?.[i.number], i.number, associados)
+      let previa = previaDoProjeto(previas?.[i.number], i.number, associados)
       let jogo, video, escolha, pendente
       for (const c of eventos) {
         const links = c.body.match(/https:\/\/[^\s)>"'\]]+/g) || []
+        const confirmacao = c.login === 'github-actions[bot]' &&
+          c.body.match(/^<!-- play-ok pr=(\d+) versao=([a-f0-9]{40}) aviso=(\d+) -->\s+\[\*\*Jogar prévia no Estúdio Play\*\*\]\(https:\/\/talesjacob-gif\.github\.io\/estudio-play\/testes\/([a-f0-9]{24})\/\)/)
+        if (confirmacao) {
+          const [, pr, versao, aviso, codigo] = confirmacao
+          const nova = previaDoProjeto({ pr: Number(pr), versao, aviso: Number(aviso), codigo }, i.number, associados)
+          if (nova && (!previa || nova.aviso > previa.aviso)) {
+            previa = nova
+            pendente = undefined
+          }
+          continue
+        }
         for (const link of links) {
           if (
-            /^https:\/\/raw\.githack\.com\/talesjacob-gif\/projetos\/[a-f0-9]{40}\/jogos\/[\w%.-]+\/[\w%.-]+\/index\.html$/.test(
+            (!privado && /^https:\/\/raw\.githack\.com\/talesjacob-gif\/projetos\/[a-f0-9]{40}\/jogos\/[\w%.-]+\/[\w%.-]+\/index\.html$/.test(
               link,
-            ) ||
+            )) ||
             /^https:\/\/talesjacob-gif\.github\.io\/estudio-play\/testes\/[a-f0-9]{24}\/$/.test(link)
           ) {
             jogo = link
@@ -86,7 +97,7 @@ export function agrupar(issues, previas = {}) {
             video = link.slice(raw.length)
         }
         if (c.login !== 'github-actions[bot]') continue
-        const imagens = links.filter(
+        const imagens = links.map(l => l.replace(git + '/blob/', raw)).filter(
           (l) => l.startsWith(raw) && /^[a-f0-9]{40}\/[123]\.jpg$/.test(l.slice(raw.length)),
         )
         if (imagens.length) artes.push(imagens.map((l) => l.slice(raw.length)))
@@ -118,6 +129,7 @@ export async function atualizarPublico() {
         'https://api.github.com/repos/' + repo + '/' + caminho + 'per_page=100&page=' + n,
         { credentials: 'omit', cache: 'no-store' },
       )
+      if (resposta.status === 404) throw Error('Ative --github-cli ou ESTUDIO_GITHUB no servidor da Central.')
       if (!resposta.ok) throw Error('GitHub indisponível ou limite de consultas atingido.')
       const parte = await resposta.json()
       itens.push(...parte)

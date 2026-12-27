@@ -78,3 +78,19 @@ test('Mantém a versão do Play e sinaliza exportações novas enquanto aguardam
   assert.equal(p.pendente, jogo.comments[0].body)
   assert.equal(selecionar({ 112: { ...anterior, aviso: 90 } }).pendente, undefined)
 })
+
+test('A confirmação privada do bot substitui a prévia antiga sem expor o pedido no Play', () => {
+  const codigo = 'd'.repeat(24)
+  const comentario = {
+    login: 'github-actions[bot]',
+    body: '<!-- play-ok pr=113 versao=' + sha + ' aviso=92 -->\n' +
+      '[**Jogar prévia no Estúdio Play**](https://talesjacob-gif.github.io/estudio-play/testes/' + codigo + '/)',
+  }
+  const consultar = (c, previas = {}) =>
+    agrupar([{ ...jogo, comments: [...jogo.comments, c] }, jogoPr], previas, true).projetos[0]
+  assert.equal(consultar(comentario, { 112: entrega }).previa.aviso, 92)
+  assert.equal(consultar(comentario).jogo, 'https://talesjacob-gif.github.io/estudio-play/testes/' + codigo + '/')
+  assert.equal(consultar({ ...comentario, login: 'visitante' }).jogo, undefined)
+  assert.equal(consultar({ ...comentario, body: comentario.body.replace('pr=113', 'pr=114') }).jogo, undefined)
+  assert.equal(consultar({ ...comentario, body: 'https://github.com/' + repo + '/blob/' + sha + '/1.jpg' }).capa, sha + '/1.jpg')
+})
