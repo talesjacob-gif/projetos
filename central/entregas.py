@@ -10,14 +10,14 @@ from urllib.parse import unquote
 from publicar import pacote, preparar, verificar
 from vitrine import limite
 
-REPO = "talesjacob-gif/projetos"
+ORIGEM = 1507707017
 SITE = "https://talesjacob-gif.github.io/estudio-play/"
 MARCA = re.compile(r"<!-- estudio-play pr=(\d+) versao=([a-f0-9]{40}) pasta=(jogos/[^/\s]+/[^/\s]+) -->")
 BOT = "github-actions[bot]"
 
 
 def api(caminho, *args):
-    return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/{caminho}", *args]))
+    return json.loads(subprocess.check_output(["gh", "api", f"repositories/{ORIGEM}/{caminho}", *args]))
 
 
 def paginas(caminho):
@@ -31,7 +31,7 @@ def paginas(caminho):
 
 def entrega(pr):
     if (pr["draft"] or pr["state"] != "open" or pr["base"]["ref"] != "main"
-            or (pr["head"]["repo"] or {}).get("full_name") != REPO):
+            or (pr["head"]["repo"] or {}).get("id") != ORIGEM):
         return
     pedido = re.fullmatch(r"Closes\s+#([1-9]\d*)", (pr["body"] or "").split("\n")[0].strip(), re.I)
     if not pedido:

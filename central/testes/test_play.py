@@ -13,7 +13,7 @@ import vitrine
 
 SHA = "a" * 40
 PR = {"number": 113, "body": "Closes #112\r\n", "draft": False, "state": "open",
-      "base": {"ref": "main"}, "head": {"repo": {"full_name": entregas.REPO}, "sha": SHA}}
+      "base": {"ref": "main"}, "head": {"repo": {"id": entregas.ORIGEM, "full_name": "talesjacob-gif/estudio-tales"}, "sha": SHA}}
 AVISO = {"id": 50, "user": {"login": entregas.BOT},
          "body": f"<!-- estudio-play pr=113 versao={SHA} pasta=jogos/Acao/Dois%20nomes -->"}
 
@@ -28,6 +28,7 @@ class Play(unittest.TestCase):
             self.assertEqual(item["pasta"], "jogos/Acao/Dois nomes")
             for alteracao in ({"state": "closed"}, {"draft": True}, {"body": "Refs #112"},
                               {"base": {"ref": "outra"}}, {"head": {"repo": None}},
+                              {"head": {"repo": {"id": 1, "full_name": "talesjacob-gif/projetos"}}},
                               {"head": {**PR["head"], "sha": "b" * 40}}):
                 self.assertIsNone(entregas.entrega({**PR, **alteracao}))
             for mudanca in ({"user": {"login": "outro"}}, {"body": AVISO["body"].replace("113", "12")},
