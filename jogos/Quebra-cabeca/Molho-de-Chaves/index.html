@@ -94,25 +94,6 @@ body {
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <link rel="manifest" href="index.manifest.json">
 <style>body,canvas{touch-action:none;overscroll-behavior:none}</style>
-<script>
-// O Godot 4.8 instala o worker só depois de carregar o motor e a partida.
-// Completar o cache da primeira visita sem esperar uma segunda abertura online.
-if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
-  navigator.serviceWorker.ready.then(async registro => {
-    if (registro.scope !== new URL('./', location.href).href) return
-    const nomes = await caches.keys()
-    const nome = nomes.find(n => n.startsWith('Molho de Chaves-sw-cache-'))
-    if (!nome) return
-    const cache = await caches.open(nome)
-    if (!await cache.match('index.html')) return
-    for (const arquivo of ['index.wasm', 'index.pck']) {
-      if (!await cache.match(arquivo)) {
-        await cache.add(new Request(arquivo, {cache:'force-cache'}))
-      }
-    }
-  }).catch(erro => console.warn('Instalação offline incompleta', erro))
-}
-</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -131,7 +112,7 @@ if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3921484,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3923212,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
