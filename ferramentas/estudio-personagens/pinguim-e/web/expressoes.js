@@ -14,7 +14,7 @@ const suave = (a, b, t) => {
   const u = Math.min(1, Math.max(0, (t - a) / (b - a)))
   return u * u * (3 - 2 * u)
 }
-const { sin, cos, PI } = Math
+const { sin, cos } = Math
 const repouso = Object.freeze({
   fechar: 0,
   defasagem: 0,
@@ -40,7 +40,11 @@ const repouso = Object.freeze({
   brilho: 0,
   topete: 0,
   giro: 0,
-  sono:0, lingua:0, esticar:0, balanco:0, flutuar:0,
+  sono: 0,
+  lingua: 0,
+  esticar: 0,
+  balanco: 0,
+  flutuar: 0,
 })
 
 // As respostas rápidas dos olhos antecedem a cabeça. A ponta da asa
@@ -52,7 +56,14 @@ export function gesto(nome, t) {
   const espera = acento(0, 0.28, 0.6, 0.4)
   const corpo = acento(0.34, 0.8, 3.2, 2.45)
   const fim = acento(0.5, 1.12, 3.28, 2.52)
-  const r = { ...repouso, foco, olharY: 0.22 * espera, peito: -0.052 * espera, erguer: -7 * espera, esticar:-0.066*espera }
+  const r = {
+    ...repouso,
+    foco,
+    olharY: 0.22 * espera,
+    peito: -0.052 * espera,
+    erguer: -7 * espera,
+    esticar: -0.066 * espera,
+  }
   switch (nome) {
     case 'Feliz': {
       const riso = acento(0.44, 0.67, 2.65, 2.08)
@@ -66,26 +77,26 @@ export function gesto(nome, t) {
       r.peito += 0.094 * pulso - 0.044 * riso
       r.asas = corpo * 34 + pulso * 29
       r.cor = 0.89 * corpo
-      r.balanco=4*riso*sin(4.3*t)
-      r.esticar+=.079*pulso-.04*riso
+      r.balanco = 4 * riso * sin(4.3 * t)
+      r.esticar += 0.079 * pulso - 0.04 * riso
       r.topete = 23 * pulso
       break
     }
     case 'Surpreso': {
       const susto = acento(0.38, 0.56, 2.39, 1.57)
       const salto = acento(0.38, 0.59, 1.02)
-      r.abrir = 0.30 * susto+0.09*salto
+      r.abrir = 0.3 * susto + 0.09 * salto
       r.fechar = acento(0.19, 0.29, 0.43) + acento(2.22, 2.31, 2.45)
       r.boca = susto + 0.31 * salto
       r.bico = susto
       r.erguer += 4 * susto + 7 * salto
-      r.olharY += 0.20 * susto
+      r.olharY += 0.2 * susto
       r.peito += 0.024 * susto + 0.072 * salto
       r.recuo = 0.11 * susto
       r.asas = 49 * susto + 28 * salto
       r.topete = -35 * salto
-      r.esticar+=.08*salto-.06*acento(.79,.93,1.22)
-      r.pena = .94 * susto
+      r.esticar += 0.08 * salto - 0.06 * acento(0.79, 0.93, 1.22)
+      r.pena = 0.94 * susto
       break
     }
     case 'Bravo': {
@@ -98,9 +109,9 @@ export function gesto(nome, t) {
       r.tombar = corpo * (-5 * cos(5 * t))
       r.bico = 1.23 * corpo
       r.boca = 0.62 * bufo
-      r.cor=.72*briga
-      r.esticar+=-.10*briga+.09*bufo
-      r.virar=10*sin(t*10)*bufo
+      r.cor = 0.72 * briga
+      r.esticar += -0.1 * briga + 0.09 * bufo
+      r.virar = 10 * sin(t * 10) * bufo
       r.erguer += -8 * corpo + 7 * bufo
       r.recuo = -0.09 * corpo
       r.peito += -0.049 * corpo + 0.076 * bufo
@@ -118,8 +129,8 @@ export function gesto(nome, t) {
       r.erguer += 14 * bocejo - 16 * cair
       r.olharY = -0.45 * corpo
       r.tombar = 24 * cair
-      r.sono=acento(1.59,2.01,3.1,2.93)*(.82+.18*sin(8*t))
-      r.esticar+=.10*bocejo-.085*cair
+      r.sono = acento(1.59, 2.01, 3.1, 2.93) * (0.82 + 0.18 * sin(8 * t))
+      r.esticar += 0.1 * bocejo - 0.085 * cair
       r.peito += 0.027 * bocejo - 0.05 * cair
       r.topete = 27 * cair
       break
@@ -130,11 +141,11 @@ export function gesto(nome, t) {
       r.virar = -12 * corpo + 14 * fim
       r.erguer -= 9 * corpo
       r.tombar = -9 * corpo
-      r.esticar-=.063*fim
+      r.esticar -= 0.063 * fim
       r.peito -= 0.068 * corpo
       r.fechar = acento(0.36, 0.74, 2.58, 2.29)
       r.defasagem = -1.0 * acento(1.46, 1.88, 2.35, 2.11)
-      r.levantar = 0.975*acento(0.36, 1.04, 3.14, 2.26)
+      r.levantar = 0.975 * acento(0.36, 1.04, 3.14, 2.26)
       r.juntar = acento(0.54, 1.09, 2.93, 2.19)
       r.cor = fim
       break
@@ -152,7 +163,7 @@ export function gesto(nome, t) {
       r.fechar = acento(2.58, 2.72, 2.89) + acento(2.9, 2.99, 3.15)
       r.boca = (0.27 + 0.13 * sin(fase)) * corpo
       r.asas = 34 * corpo
-      r.balanco=7*sin(fase*.65)*corpo
+      r.balanco = 7 * sin(fase * 0.65) * corpo
       break
     }
     case 'Apaixonado': {
@@ -163,7 +174,7 @@ export function gesto(nome, t) {
       r.fechar = acento(1.19, 1.32, 1.54)
       r.abrir = 0.22 * fim
       r.boca = 0.44 * acento(1.69, 1.96, 2.43, 2.13)
-      r.bico = -0.96 * fim
+      r.bico = -0.83 * fim
       r.cor = fim
       r.brilho = acento(1.29, 1.64, 2.97, 2.43)
       r.levantar = 0.49 * oferta
@@ -184,15 +195,16 @@ export function gesto(nome, t) {
       r.erguer += 16 * afastar
       r.virar = -25 * afastar + 6 * careta * sin(13 * t)
       r.tombar = 19 * careta
-      r.lingua=acento(.68,.92,2.8,2.13)
-      r.esticar-=.065*careta
+      r.lingua = acento(0.68, 0.92, 2.8, 2.13)
+      r.esticar -= 0.065 * careta
       r.boca = careta * (0.92 + 0.18 * sin(8 * t))
       r.bico = careta
       r.asas = 30 * afastar
       break
     }
   }
-  r.flutuar=t*corpo
+  // A órbita continua no mesmo sentido enquanto as estrelas encolhem.
+  r.flutuar = t
   return r
 }
 
@@ -210,10 +222,14 @@ export class Atuacao {
   quadro(t) {
     const local = t - this.inicio
     const alvo = gesto(this.nome, local)
-    if (local >= 0.24) return (this.atual = alvo)
+    if (local >= 0.24) {
+      this.atual = alvo
+      return alvo
+    }
     const u = suave(0, 0.24, local)
     const pose = {}
     for (const k of Object.keys(repouso)) pose[k] = this.origem[k] * (1 - u) + alvo[k] * u
-    return (this.atual = pose)
+    this.atual = pose
+    return pose
   }
 }

@@ -1,7 +1,11 @@
 # Pinguim • estudo de movimento do Estúdio Tales
 # Blender 4.3 | frente -Y, Z para cima, medidas em decímetros artísticos
-import math, struct, json
-import bpy, bmesh, numpy as np
+import math
+import struct
+import json
+import bpy
+import bmesh
+import numpy as np
 from math import sin, cos, pi, atan2, radians as rad
 from mathutils import Vector as V, Matrix as M, Quaternion
 from pathlib import Path
@@ -94,7 +98,7 @@ def make(name, tag):
     sc.collection.objects.link(ob)
     if tag >= 12:
         ob.hide_set(True)
-        ob.hide_render=True
+        ob.hide_render = True
     att = me.color_attributes.new(name="Plumagem", type="FLOAT_COLOR", domain="POINT")
     cols = np.array(colors, "f") / 255
     cols = np.column_stack((cols**2.2, np.ones(len(cols), "f"))).astype("f")
@@ -139,7 +143,9 @@ for j, (name, col) in enumerate(
             "Língua",
             "Penas da sobrancelha",
             "Pedrinha",
-            "Estrela", "Coração", "Bolha de sono",
+            "Estrela",
+            "Coração",
+            "Bolha de sono",
         ],
         [172, 63, 213, 80, 22, 34, 53, 22, 83, 23, 154, 57, 115, 220, 190, 180],
     )
@@ -166,7 +172,10 @@ for j, (name, col) in enumerate(
         0.46,
         0.43,
         0.79,
-        0.33, 0.32, 0.34, 0.2,
+        0.33,
+        0.32,
+        0.34,
+        0.2,
     ][j]
     if j < 4:
         bs.inputs["Sheen Weight"].default_value = 0.28
@@ -201,32 +210,34 @@ bone("Cabeça", hc, (0, -0.19, 5.2), "Pescoço")
 bone("Bico", jaw, (0, -1.38, 4.20), "Cabeça")
 bone("Espiral", curl, (0.1, -0.14, 5.53), "Cabeça")
 sides = [(-1, ".D"), (1, ".E")]
-for s, l in sides:
-    bone("Asa" + l, (s * 1.03, 0.02, 3.06), (s * 1.415, -0.055, 2.15), "Peito")
-    bone("Ponta" + l, (s * 1.415, -0.055, 2.15), (s * 1.785, -0.17, 1.24), "Asa" + l)
-    bone("Coxa" + l, (s * 0.55, 0, 1.35), (s * 0.61, 0, 0.5), "Bacia")
-    bone("Tornozelo" + l, (s * 0.61, 0, 0.5), (s * 0.61, 0, 0.12), "Coxa" + l)
-    bone("Pé" + l, (s * 0.61, 0, 0.12), (s * 0.7, -0.61, 0.08), "Raiz")
-    bone("Dedos" + l, (s * 0.7, -0.61, 0.08), (s * 0.73, -0.9, 0.055), "Pé" + l)
-    bone("Olho" + l, (s * 0.49, -0.915, 4.51), (s * 0.49, -1.1, 4.51), "Cabeça")
-    bone("Pálpebra" + l, (s * 0.49, -0.945, 4.51), (s * 0.49, -1.075, 4.51), "Cabeça")
-    bone("Íris" + l, (s * 0.49, -0.99, 4.51), (s * 0.49, -1.15, 4.51), "Olho" + l)
+for s, lado in sides:
+    bone("Asa" + lado, (s * 1.31, -0.105, 3.06), (s * 1.77, -0.19, 2.15), "Peito")
+    bone("Ponta" + lado, (s * 1.77, -0.19, 2.15), (s * 2.04, -0.22, 1.24), "Asa" + lado)
+    bone("Coxa" + lado, (s * 0.55, 0, 1.35), (s * 0.61, 0, 0.5), "Bacia")
+    bone("Tornozelo" + lado, (s * 0.61, 0, 0.5), (s * 0.61, 0, 0.12), "Coxa" + lado)
+    bone("Pé" + lado, (s * 0.61, 0, 0.12), (s * 0.7, -0.61, 0.08), "Raiz")
+    bone("Dedos" + lado, (s * 0.7, -0.61, 0.08), (s * 0.73, -0.9, 0.055), "Pé" + lado)
+    bone("Olho" + lado, (s * 0.49, -0.915, 4.51), (s * 0.49, -1.1, 4.51), "Cabeça")
+    bone(
+        "Pálpebra" + lado, (s * 0.49, -0.945, 4.51), (s * 0.49, -1.075, 4.51), "Cabeça"
+    )
+    bone("Íris" + lado, (s * 0.49, -0.99, 4.51), (s * 0.49, -1.15, 4.51), "Olho" + lado)
 bpy.ops.object.mode_set(mode="OBJECT")
 data.display_type = "OCTAHEDRAL"
-# Tronco em forma de pêra, nuca prolongada e pequeno leque caudal
+# Barriga arredondada e cheia de perfil, com recuo sobre a ponta dos pés.
 P = [
-    (0.175, 0.01, 0.01, 0.065),
-    (0.178, 0.43, 0.44, 0.065),
-    (0.215, 0.82, 0.68, 0.06),
-    (0.32, 1.02, 0.84, 0.045),
-    (0.55, 1.216, 0.985, 0.03),
-    (0.92, 1.372, 1.084, 0.0),
-    (1.35, 1.407, 1.116, 0),
-    (1.89, 1.337, 1.065, 0.012),
-    (2.52, 1.164, 0.946, 0.025),
-    (3.03, 1.015, 0.866, 0.04),
-    (3.46, 0.922, 0.773, 0.059),
-    (3.87, 0.872, 0.716, 0.06),
+    (0.197, 0.01, 0.01, 0.065),
+    (0.202, 0.45, 0.44, 0.065),
+    (0.252, 0.84, 0.69, 0.06),
+    (0.38, 1.094, 0.898, 0.045),
+    (0.61, 1.377, 1.131, 0.013),
+    (0.95, 1.603, 1.347, -0.034),
+    (1.45, 1.728, 1.491, -0.071),
+    (1.95, 1.707, 1.467, -0.074),
+    (2.52, 1.529, 1.313, -0.048),
+    (3.03, 1.264, 1.092, -0.009),
+    (3.46, 1.036, 0.843, 0.018),
+    (3.87, 0.862, 0.716, 0.06),
     (4.23, 0.812, 0.68, -0.05),
     (4.48, 0.54, 0.47, -0.11),
     (4.58, 0.01, 0.01, -0.12),
@@ -253,13 +264,15 @@ def torso(p, u, v):
         (119, 123, 130), (185, 181, 180), sm(0.38 + 0.57 * v + 0.08 * cos(z * 3))
     )
     color = grad(color, (213, 207, 201), 0.65 * sigmoid(z, 2.35, 3.6))
-    return (x, y, z), color, w
+    # Marfim suave no centro do ventre.
+    ventre = sigmoid(v, 0.48, 0.97) * sigmoid(z, 0.21, 1.2) * sigmoid(z, 3.39, 2.29)
+    return (x, y, z), grad(color, (230, 222, 212), 0.68 * ventre), w
 
 
 rings(P, 120, 5, torso)
 # Cada nadadeira sai de uma abertura no próprio tórax. Anéis com pesos
 # progressivos no manguito evitam uma quina ou uma esfera de articulação.
-for s, l in sides:
+for s, lado in sides:
     mid = 30 if s > 0 else 90
 
     def coord(d, k):
@@ -299,7 +312,14 @@ for s, l in sides:
     def wingsection(p, th):
         u, v = sin(th), cos(th)
         z, x, a, b, y, offset = p
-        return V((s * (x + u * a + 0.034 * v), y - b * v, z + offset * u))
+        afastar = 0.28 + 0.072 * sigmoid(z, 2.9, 2.12)
+        return V(
+            (
+                s * (x + afastar + u * a * 1.16 + 0.034 * v),
+                y - 0.14 - 1.12 * b * v,
+                z + offset * u,
+            )
+        )
 
     def sew(row):
         global prev
@@ -328,7 +348,7 @@ for s, l in sides:
             )
             w = 0.79 * sm(q)
             weights.append(
-                {**{a: r * (1 - w) for a, r in weights[idx].items()}, "Asa" + l: w}
+                {**{a: r * (1 - w) for a, r in weights[idx].items()}, "Asa" + lado: w}
             )
         sew(row)
     for j in range(1, (len(F) - 1) * 5 + 1):
@@ -351,7 +371,7 @@ for s, l in sides:
                     sigmoid(z, 2.88, 2.52),
                 )
             )
-            weights.append({"Peito": w, "Asa" + l: 1 - e - w, "Ponta" + l: e})
+            weights.append({"Peito": w, "Asa" + lado: 1 - e - w, "Ponta" + lado: e})
         sew(row)
     faces.append(tuple(prev))
 # Remover apenas os vértices soltos dos dois recortes.
@@ -469,10 +489,10 @@ for i in range(8):
 make("04 • Espiral", 3)
 # Olhos com córnea convexa
 eyes = {}
-for s, l in sides:
+for s, lado in sides:
     pos = V((s * 0.45, -0.893, 4.47))
     ori = Z(27 * s) @ X(-7)
-    eyes[l] = pos, ori
+    eyes[lado] = pos, ori
 
     def iris(p, u, v):
         a = p[0]
@@ -496,11 +516,11 @@ for s, l in sides:
                 )
             ),
             col,
-            {"Íris" + l: 1},
+            {"Íris" + lado: 1},
         )
 
     rings([(i * pi / 32,) for i in range(33)], 56, 1, iris)
-    make("05 • Olho" + l, 4)
+    make("05 • Olho" + lado, 4)
 
     def ciliar(p, u, v):
         x = p[0]
@@ -511,11 +531,11 @@ for s, l in sides:
             + ori
             @ V((x, -0.048 + 0.020 * a * a + r * u, -0.022 + 0.035 * a * a + r * v)),
             (30, 21, 25),
-            {"Pálpebra" + l: 1},
+            {"Pálpebra" + lado: 1},
         )
 
     rings([(-0.124 + i * 0.031,) for i in range(9)], 16, 3, ciliar)
-    make("05 • Pálpebra" + l, 9)
+    make("05 • Pálpebra" + lado, 9)
 
     def lid(p, u, v):
         a = p[0]
@@ -531,11 +551,11 @@ for s, l in sides:
                 )
             ),
             (29, 24, 27),
-            {"Olho" + l: 1},
+            {"Olho" + lado: 1},
         )
 
     rings([(i * pi / 8,) for i in range(17)], 52, 1, lid)
-    make("06 • Contorno" + l, 9)
+    make("06 • Contorno" + lado, 9)
 
     # Três penas sobrepostas. O shader as levanta junto à órbita na reação.
     def brow(p, u, v):
@@ -551,7 +571,7 @@ for s, l in sides:
 
     for j in range(3):
         rings([(i / 12,) for i in range(13)], 8, 1, brow)
-    make("06 • Sobrancelha" + l, 11)
+    make("06 • Sobrancelha" + lado, 11)
 # Mandíbulas com ponta curva, linha de sorriso, mucosa interna e língua
 for top in (True, False):
     B = [
@@ -592,7 +612,8 @@ rings(
         (1.025, 0.08, 0.015),
         (1.098, 0.134, 0.025),
         (1.196, 0.122, 0.032),
-        (1.30, 0.078, 0.022), (1.328, 0.013, 0.005),
+        (1.30, 0.078, 0.022),
+        (1.328, 0.013, 0.005),
     ],
     36,
     4,
@@ -610,7 +631,7 @@ def pedra(p, u, v):
     (a,) = p
     q = sin(a) * (1 + 0.09 * u * v + 0.08 * cos(a))
     return (
-        (0.345 * q * u, -1.62 + 0.235 * q * v, 2.67 + 0.239 * cos(a) + 0.054 * u * q),
+        (0.37 * q * u, -1.81 + 0.235 * q * v, 2.60 + 0.239 * cos(a) + 0.054 * u * q),
         grad((40, 80, 100), (108, 170, 176), 0.5 + 0.47 * cos(a)),
         {"Peito": 1},
     )
@@ -619,32 +640,50 @@ def pedra(p, u, v):
 rings([(i * pi / 10,) for i in range(11)], 20, 1, pedra)
 make("Pedrinha de presente", 12)
 # Adereços de reação. O centro de cada volume identifica a cópia no shader.
-for tag, nome, quantidade in [(13,"Estrelas",3), (14,"Corações",3), (15,"Bolha",1)]:
+for tag, nome, quantidade in [
+    (13, "Estrelas", 3),
+    (14, "Corações", 3),
+    (15, "Bolha", 1),
+]:
     for j in range(quantidade):
+
         def adereco(p, u, v):
-            a, = p
+            (a,) = p
             raio = sin(a)
-            if tag==13:
-                r=0.135*(1+0.36*cos(5*atan2(u,v)))
-                x,z,cor=r*u,r*v,(255,184,46)
-            elif tag==14:
-                x,z,cor=0.15*u**3,0.14*(v-.39*(2*v*v-1)-.15*(4*v**3-3*v)),(255,65,112)
+            if tag == 13:
+                r = 0.135 * (1 + 0.36 * cos(5 * atan2(u, v)))
+                x, z, cor = r * u, r * v, (255, 184, 46)
+            elif tag == 14:
+                x, z, cor = (
+                    0.15 * u**3,
+                    0.14 * (v - 0.39 * (2 * v * v - 1) - 0.15 * (4 * v**3 - 3 * v)),
+                    (255, 65, 112),
+                )
             else:
-                x,z,cor=0.195*u,0.195*v,(153,219,245)
-            return ((j-1+raio*x,(0.195 if tag==15 else 0.073)*cos(a),raio*z+5.6),cor,{"Cabeça" if tag==15 else "Peito":1})
-        rings([(i*pi/10,) for i in range(11)],40,1,adereco)
-    make(nome,tag)
+                x, z, cor = 0.195 * u, 0.195 * v, (153, 219, 245)
+            return (
+                (
+                    j - 1 + raio * x,
+                    (0.195 if tag == 15 else 0.073) * cos(a),
+                    raio * z + 5.6,
+                ),
+                cor,
+                {"Cabeça" if tag == 15 else "Peito": 1},
+            )
+
+        rings([(i * pi / 10,) for i in range(11)], 40, 1, adereco)
+    make(nome, tag)
 # Pés espalmados e dedos curvos
-for s, l in sides:
+for s, lado in sides:
 
     def foot(p, u, v):
         y, x, z, a, b = p
         f = sm((y - 0.49) / 0.23)
         h = sm((z - 0.13) / 0.34)
         return (
-            (0.61 * s + s * (x + u * a), -y, z + v * b),
+            (0.61 * s + 1.20 * s * (x + u * a), -y * 1.13, z + v * b),
             grad((40, 36, 43), (88, 83, 83), 0.45 + 0.37 * v),
-            {"Tornozelo" + l: h, "Pé" + l: 1 - h - f, "Dedos" + l: f},
+            {"Tornozelo" + lado: h, "Pé" + lado: 1 - h - f, "Dedos" + lado: f},
         )
 
     rings(
@@ -677,7 +716,7 @@ for s, l in sides:
             4,
             foot,
         )
-    make("09 • Pata" + l, 6)
+    make("09 • Pata" + lado, 6)
     for j in (-1, 0, 1):
         e = 0.891 - 0.092 * abs(j)
         x = 0.086 + j * 0.249
@@ -690,9 +729,9 @@ for s, l in sides:
             ],
             20,
             4,
-            lambda p, u, v: (foot(p, u, v)[0], (106, 99, 99), {"Dedos" + l: 1}),
+            lambda p, u, v: (foot(p, u, v)[0], (106, 99, 99), {"Dedos" + lado: 1}),
         )
-    make("10 • Unhas" + l, 8)
+    make("10 • Unhas" + lado, 8)
 # Exportação para o estudo interativo. Coordenadas locais e quatro pesos por vértice.
 names = [b.name for b in data.bones]
 verts = bytearray()

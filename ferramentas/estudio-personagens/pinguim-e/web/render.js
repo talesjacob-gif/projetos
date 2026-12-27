@@ -192,7 +192,7 @@ export function renderizador(canvas, malha, vs, fs, fundo) {
     gl.uniform2fv(U('olhar'), model.look)
     gl.uniform4fv(U('feicoes'), model.feicoes)
     gl.uniform4fv(U('detalhes'), model.detalhes)
-    gl.uniform4fv(U("efeitos"), model.efeitos)
+    gl.uniform4fv(U('efeitos'), model.efeitos)
     gl.uniform1i(U('fio'), 0)
     gl.bindVertexArray(mesh)
     gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_SHORT, 0)

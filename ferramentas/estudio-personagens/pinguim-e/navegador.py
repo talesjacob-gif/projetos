@@ -54,6 +54,23 @@ def verificar(browser, url):
         pagina.mouse.up()
 
     foto("frente")
+    tocar("expressoes")
+    assert pagina.locator("#emocoes button").count() == 8
+    foto("expressoes")
+    tocar("sequencia")
+    pagina.wait_for_selector("#gesto0[aria-pressed=true]")
+    tocar("pausa")
+    tocar("frame")
+    tocar("enquadrar")
+    assert pagina.locator("#enquadrar").inner_text() == "Corpo inteiro"
+    tocar("gesto4")
+    assert pagina.locator("#frame").is_hidden()
+    pagina.wait_for_selector("#gesto4[aria-pressed=true]")
+    arrastar()
+    pagina.wait_for_selector("#frente:enabled")
+    tocar("frente")
+    tocar("voltarLivre")
+    assert pagina.locator("#andar").is_visible()
     tocar("teste")
     foto("configuracao")
     tocar("medir")

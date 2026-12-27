@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { Filhote } from './web/movimento.js'
+import { nomes, intervalo, gesto } from './web/expressoes.js'
 import {
   Ensaio,
   resumo,
@@ -98,4 +100,53 @@ test('o roteiro chega às mesmas poses em telas com ritmos diferentes', () => {
     b.intervalos.map((x) => x.length),
     [400, 400, 400],
   )
+})
+
+test('oito reações distintas em 30 s com as patas apoiadas e sem adereços residuais', () => {
+  const sinal = {
+    Feliz: 'arco',
+    Surpreso: 'abrir',
+    Bravo: 'franzir',
+    Sono: 'sono',
+    Vergonha: 'defasagem',
+    Tonto: 'giro',
+    Apaixonado: 'pedra',
+    Nojo: 'lingua',
+  }
+  assert.deepEqual(nomes, Object.keys(sinal))
+  assert.equal(intervalo * nomes.length, 30)
+  const m = new Filhote(ossos)
+  m.update(0)
+  const pes = m.feet
+  for (const nome of nomes) {
+    m.expressao(nome)
+    let pico = 0
+    for (let i = 0; i < intervalo * 60; i++) {
+      m.update(1 / 60)
+      assert.deepEqual(m.feet, pes)
+      for (const v of [m.mats, m.look, m.detalhes, m.feicoes, m.efeitos])
+        assert(v.every(Number.isFinite), nome)
+      pico = Math.max(pico, Math.abs(m.atuacao.atual[sinal[nome]]))
+    }
+    assert(pico > 0.3, nome)
+    assert.deepEqual(gesto(nome, intervalo), gesto(null, 0))
+    assert(
+      m.detalhes.every((v) => v === 0),
+      nome,
+    )
+  }
+  assert(Math.abs(m.time - 30) < 1e-8)
+})
+
+test('trocar a reação no meio da pose começa exatamente onde o gesto anterior parou', () => {
+  const m = new Filhote(ossos)
+  for (const nome of nomes) {
+    for (let i = 0; i < 116; i++) m.update(1 / 60)
+    const antes = m.mats.slice()
+    const efeitos = m.efeitos
+    m.expressao(nome)
+    m.update(0)
+    assert.deepEqual(m.mats, antes)
+    assert.deepEqual(m.efeitos, efeitos)
+  }
 })

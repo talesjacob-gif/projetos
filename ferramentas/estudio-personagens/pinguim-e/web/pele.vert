@@ -22,9 +22,11 @@ void main(){
   vec3 q=pos;
   if(parte==5 || parte==10){
     float ponta=smoothstep(1.01,1.4,-pos.y);
-    q.x*=1.-.28*feicoes.z;
+    // A ponta do sorriso precisa ficar abaixo dos olhos mesmo com o rosto inclinado.
+    float sorriso=min(0.,feicoes.z)*efeitos.w;
+    q.x*=1.-.28*feicoes.z+.97*sorriso;
     q.y-=.065*feicoes.z*ponta;
-    q.z-=.27*feicoes.z*abs(pos.x)*(1.-ponta);
+    q.z-=(.27*feicoes.z-.49*sorriso)*abs(pos.x)*(1.-ponta);
     if(parte==10){
       float lingua=efeitos.x*smoothstep(1.06,1.30,-pos.y);
       q.y-=.31*lingua;
@@ -33,11 +35,11 @@ void main(){
     }
   }else if(parte==11){
     float x=(abs(pos.x)-.45)/.162;
-    float z=.081*feicoes.y*x-.138*feicoes.y+.038*feicoes.x;
+    float z=.081*feicoes.y*x-.138*feicoes.y+.038*feicoes.x+.079*efeitos.w;
     q.z+=z;
     q.y+=.49*z+.086-.157*feicoes.x;
   }else if(parte==12){
-    vec3 centro=vec3(0,-1.62,2.67);
+    vec3 centro=vec3(0,-1.81,2.60);
     q=centro+(pos-centro)*detalhes.x;
     q.z-=.32*(1.-detalhes.x);
   }else if(parte==13 || parte==14){
@@ -48,10 +50,10 @@ void main(){
       float a=3.77*t+j*2.094395;
       float b=t*4.+j;
       forma.xz=mat2(cos(b),sin(b),-sin(b),cos(b))*forma.xz;
-      q=vec3(1.24*cos(a),1.19*sin(a),5.56+.15*sin(2.*a)) + forma*detalhes.w;
+      q=vec3(1.43*cos(a),1.34*sin(a),5.74+.15*sin(2.*a)) + forma*detalhes.w;
     }else{
       float u=clamp(t-1.2,0.,1.36);
-      q=vec3(j*1.19+.093*sin(5.*t+j),-.69,4.7+.74*u+.31*j+(1.-abs(j))*.51)
+      q=vec3(j*1.39+.093*sin(5.*t+j),-.69,4.81+.74*u+.31*j+(1.-abs(j))*.83)
          + forma*(1.+.21*cos(11.*t+j))*detalhes.y;
     }
   }else if(parte==15){

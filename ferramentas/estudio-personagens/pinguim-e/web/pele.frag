@@ -24,10 +24,10 @@ void main(){
      c+=tinta*.122*(1.-.55*k)*smoothstep(.25,.57,tinta.r);
      c*=1.-.32*g2(vec2(local.x/.26,(local.z-4.173)/.123))*sat(-local.y*2.);
      float face=g2(vec2((abs(local.x)-.56)/.173,(local.z-4.21)/.102))*sat(-local.y*2.);
-     c=mix(c,vec3(1.,.39,.44),face*(.28+.72*feicoes.w));
+     c=mix(c,vec3(1.,.39,.44),face*(.255+.585*feicoes.w));
    }
    if(parte==0){
-     c*=1.-.24*g2(vec2((local.z-3.61)/.21,(local.y+.59)/.69))-.177*g2(vec2((abs(local.x)-1.19)/.27,(local.y+.28)/.41))*g((local.z-2.16)/1.06);
+     c*=1.-.24*g2(vec2((local.z-3.27)/.23,(local.y+.76)/.76))-.177*g2(vec2((abs(local.x)-1.51)/.265,(local.y+.38)/.50))*g((local.z-2.16)/1.06);
    }
    vec2 uv=vec2(local.x+.91*local.y,local.z+.38*local.y);
    float grain=texture(ruido,uv*vec2(.78,.33)).r-.5;

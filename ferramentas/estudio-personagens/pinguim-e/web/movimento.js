@@ -292,10 +292,17 @@ export class Filhote {
     center[1] += e.recuo - 0.042 * smile - 0.036 * hello
     center[2] += 0.027 * breath + 0.045 * spread - 0.075 * smile
     // Na antecipação, as bochechas se alargam e a testa desce.
-    const alturaRosto = 1.15 + e.esticar
-    center[2] += 0.026
-    const head = M(T(...center), Z(yaw), X(-nod), Y(tilt),
-      S(1.24 - 0.67*e.esticar,1.14 - 0.42*e.esticar,alturaRosto), T(0, 0.19, -4.18))
+    // Cabeça encaixada entre os ombros. O ventre já vem arredondado do Blender.
+    const alturaRosto = 1.427 + e.esticar
+    center[2] -= 0.193
+    const head = M(
+      T(...center),
+      Z(yaw),
+      X(-nod),
+      Y(tilt),
+      S(1.57 - 0.78 * e.esticar, 1.36 - 0.49 * e.esticar, alturaRosto),
+      T(0, 0.19, -4.18),
+    )
     m['Cabeça'] = head
     m['Pescoço'] = interp(chest, head, 0.46)
     const open =
@@ -306,7 +313,7 @@ export class Filhote {
       0.23 * smile
     m.Bico = M(head, at(0, -1.025, 4.24, X(min(1.28, open + e.boca) * 38)))
     this.feicoes = [e.pena, e.franzir, e.bico, e.cor]
-    this.efeitos = [e.lingua,e.sono,e.flutuar,e.abrir]
+    this.efeitos = [e.lingua, e.sono, e.flutuar, e.abrir]
     this.detalhes = [e.pedra, e.brilho, max(smile, e.arco), e.giro]
     this.tip = chase(this.tip, tilt, dt, 10)
     m.Espiral = M(
@@ -366,7 +373,8 @@ export class Filhote {
       m['Íris' + l] = lid
       m['Pálpebra' + l] = M(
         frame,
-        T(0, 0.166 * (1 - blink), 0.13 * (1 - blink)),S(1.39,1.1,1.54),
+        T(0, 0.166 * (1 - blink), 0.13 * (1 - blink)),
+        S(1.39, 1.1, 1.54),
         Y(-s * 27 * e.franzir),
         inv,
       )
@@ -397,11 +405,11 @@ export class Filhote {
       const arm = M(
         chest,
         at(
-          s * 1.03,
-          0.012,
+          s * 1.31,
+          -0.105,
           3.06,
           X(-129 * cobrir),
-          Y(s * (40 * e.juntar - ab)),
+          Y(s * ((47 - 4 * e.levantar) * e.juntar - ab)),
           X(fore),
           Z(-s * (12 * stretch + 4 * speed + 6 * flap + 19 * cobrir)),
         ),
@@ -411,8 +419,8 @@ export class Filhote {
       m['Ponta' + l] = M(
         arm,
         at(
-          s * 1.45,
-          -0.08,
+          s * 1.77,
+          -0.19,
           2.17,
           Y(
             s *
@@ -440,8 +448,8 @@ export class Filhote {
       m['Tornozelo' + l] = interp(pelvis, foot, 0.86)
       this.feet.push(pt(foot, s * 0.63, -0.39, 0.02))
     }
-    this.largura = 4.79 + 1.85 * this.expand + 0.42 * g.speed + 0.38 * this.gesture + 0.035 * e.asas
-    this.altura = 6.91 + 0.92 * this.expand
+    this.largura = 5.39 + 1.95 * this.expand + 0.42 * g.speed + 0.38 * this.gesture + 0.035 * e.asas
+    this.altura = 7.34 + 0.97 * this.expand
     this.height = up
     this.g = g
     this.pose = m

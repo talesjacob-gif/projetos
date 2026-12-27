@@ -17,7 +17,7 @@ let lab,
 let width, height, topY, bottomY, center, unit
 let livre,
   galeria = false,
-  retrato = true,
+  retrato = false,
   inicioSerie = null,
   selecionada = null
 const status = (id, v) => {
@@ -82,9 +82,9 @@ function render(alvo = model, nivel = quality) {
   const paisagem = galeria && height <= 560 && width > height
   const largura = paisagem ? width - footer.offsetWidth - 116 : width
   unit = galeria
-    ? Math.min((bottomY - topY) / (retrato ? 4.68 : 6.93), largura / (retrato ? 3.42 : 6.51))
+    ? Math.min((bottomY - topY) / (retrato ? 4.97 : 7.04), largura / (retrato ? 4.07 : 7.06))
     : Math.min((bottomY - topY) / alvo.altura, width / alvo.largura)
-  const y = center + (galeria && retrato ? unit * (4.05 - 2.684) : 0)
+  const y = center + (galeria ? unit * ((retrato ? 4.05 : 2.89) - 2.684) : 0)
   draw(
     alvo,
     [
