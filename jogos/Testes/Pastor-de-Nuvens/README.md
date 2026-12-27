@@ -1,10 +1,12 @@
 # Pastor de Nuvens
 
+**[Jogar](https://talesjacob-gif.github.io/projetos/jogos/Testes/Pastor-de-Nuvens/)**
+
 Jogo pequeno para iPhone: você é o vento de um vale. Sem história com escolhas. Três dias com limites de 60, 65 e 70 segundos. No primeiro, aprenda a regar; no segundo, escolha a ordem das hortas; no terceiro, afaste a tempestade antes de regar. Cada nuvem de chuva entrega uma gota. A horta marcada com ⌛ tem prazo menor.
 
 ## Como jogar
 
-Abra `index.html` por um endereço **HTTPS** e toque em **Começar**. Passe o dedo na direção da horta mostrada. Gestos mais longos empurram mais; gestos curtos podem ser repetidos. Quando a nuvem alcança uma horta que precisa de água, ela **para e chove imediatamente**, mesmo se o gesto continuaria além dela. No dia 3, sopre primeiro a nuvem escura para a esquerda, para longe da casa. O botão **♫** liga/desliga o som; **Ⅱ** pausa. Ao voltar ao aplicativo, toque em **Continuar**. Se perder, toque em **Recomeçar**. Dias liberados e partida pausada são guardados no armazenamento local, quando disponível.
+Abra o link **Jogar** e toque em **Começar**. Passe o dedo na direção da horta mostrada. Gestos mais longos empurram mais; gestos curtos podem ser repetidos. Quando a nuvem alcança uma horta que precisa de água, ela **para e chove imediatamente**, mesmo se o gesto continuaria além dela. No dia 3, sopre primeiro a nuvem escura para a esquerda, para longe da casa. O botão **♫** liga/desliga o som; **Ⅱ** pausa. Ao voltar ao aplicativo, toque em **Continuar**. Se perder, toque em **Recomeçar**. Dias liberados e partida pausada são guardados no armazenamento local, quando disponível.
 
 ## Arquivos recebidos e aplicação
 

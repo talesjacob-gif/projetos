@@ -16,7 +16,7 @@ Aventura narrativa instalável para iPhone. Em três noites, visite o porto, a v
 
 ## Como jogar e instalar
 
-Abra o endereço publicado da pasta deste jogo em **Safari** no iPhone. Toque em **Compartilhar** → **Adicionar à Tela de Início** → **Adicionar**. Abra o ícone criado. O endereço público será fornecido pela publicação do repositório; este arquivo não inventa um link de implantação. O primeiro carregamento e a instalação exigem acesso ao endereço hospedado; depois, o service worker foi preparado para servir os arquivos essenciais offline. A instalação e o funcionamento offline ainda precisam de verificação no iPhone.
+Abra o link **Jogar** em **Safari** no iPhone. Toque em **Compartilhar** → **Adicionar à Tela de Início** → **Adicionar**. Abra o ícone criado. O primeiro carregamento e a instalação exigem acesso ao endereço hospedado; depois, o service worker foi preparado para servir os arquivos essenciais offline. A instalação e o funcionamento offline ainda precisam de verificação no iPhone.
 
 Toque nas três abas para viajar; os cartões na paisagem representam pessoas e objetos. O botão ☷ traz instruções, estado da confiança e opção de recomeçar. ♫ controla o som. O áudio começa após uma interação permitida pelo navegador. Fechar e voltar deve restaurar a cena salva; ao alternar aplicativos a partida deve pedir para continuar.
 

@@ -7,6 +7,8 @@ O Muse cuida da direção criativa, o Codex desenvolve e o Claude revisa e mant�
 
 **Fluxo de produção** · Aprovar ficha → abrir pedido → testar protótipo se o jogo for grande → autorizar artes → escolher referência → autorizar produção → revisar e testar → publicar com o aceite de Tales.
 
+![A esteira do Estúdio, da ficha aprovada ao jogo na vitrine](.github/esteira/esteira.png)
+
 Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes (que representam a categoria do respectivo jogo) contida dentro da pasta jogos deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
 
 A pasta [planos-para-o-futuro-so-consulta](planos-para-o-futuro-so-consulta) guarda planos para o futuro e serve só para consulta do Tales. Nada nela é pedido nem regra: não ler nem aplicar ao produzir um jogo, a não ser que o Tales peça.
@@ -20,6 +22,9 @@ A pasta [ideias](ideias/README.md) é o banco de ideias de jogos e mecânicas do
 | Como o pedido é elaborado, seus campos ou o registro da issue | [Ficha de pedido](.github/ISSUE_TEMPLATE/ficha-de-pedido.yml) e [modelo da ficha](.github/modelo-da-ficha/README.md) |
 | Como o trabalho começa, é executado, revisado, entregue ou publicado | Somente as [automações](.github/workflows) e os scripts envolvidos |
 | Regras de produção, padrões de qualidade, arte ou entrega dos jogos | [Índice da biblioteca](biblioteca/README.md) e somente os arquivos pertinentes |
+| A Central, suas telas, dados ou integrações | [Central do Estúdio](central/README.md) |
+| O editor de personagens | [Estúdio de Personagens](ferramentas/estudio-personagens/README.md) |
+| A publicação das prévias de teste | [Estúdio Play](https://github.com/talesjacob-gif/estudio-play/blob/main/README.md), que fica em outro repositório |
 
 Se a mudança afetar mais de um item, consulte os envolvidos. Se houver dúvida sobre uma dependência, confira o arquivo específico antes de decidir. Não leia os demais por obrigação. Informe ao Tales quais arquivos precisam mudar e reúna as alterações necessárias no mesmo pull request; se nenhum outro precisar mudar, diga isso.
 
@@ -56,13 +61,15 @@ Como funciona o caminho de produção pelo Claude:
 6. **Rodada do Tales, só se ele quiser.** Ele comenta na issue começando com a palavra `Feedback`, e o Claude responde com sugestões, sem mexer no jogo. Para aprovar, o Tales comenta o que fazer e marca `@claude`. Chega uma versão nova.
 7. As rodadas do Codex e do Tales podem se repetir até a versão definitiva. Quando gostar, o Tales faz o merge, que publica.
 
+**Quando o Codex produz,** o Tales manda o pedido pelo aplicativo, e o Codex abre o próprio pull request com `Closes #número`. O Godot, o link na issue e o Estúdio Play funcionam do mesmo jeito. A revisão independente é do Claude: comente `@claude review` na issue. Ele responde só com um parecer, sem mudar o jogo, e o Codex corrige o que for real antes de o Tales testar.
+
 **Jogo grande tem três paradas:**
 
 1. O Tales aprova os pilares antes de o pedido ser aberto.
 2. O `@claude` faz só um protótipo, com formas simples e sem arte. O Tales joga. Se a ideia principal funcionar, ele toca em aprovar no próprio aviso, e chegam as três imagens. Se quiser mudar algo, comenta começando com `Feedback`, e isso se repete até ele aprovar.
 3. O Tales toca em uma das imagens, e ela fica guardada. Quando ele mandar, marcando `@claude`, o Claude completa o jogo em cima do protótipo.
 
-Jogo curto não tem protótipo. A rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
+Jogo curto não tem protótipo. No caminho do Claude, a rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
 
 A menção ao Codex no fluxo automatizado serve para revisar pull requests. Para desenvolvimento, envie o pedido ao Codex pelo aplicativo. Em issue, `@codex` não começa nada.
 

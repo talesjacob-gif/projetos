@@ -6,7 +6,7 @@ Ferramenta 2D para navegador com WebGL 2. Todo o trabalho de edição acontece n
 
 ## Usar no iPhone
 
-Após a publicação da versão principal, abra [o Estúdio no GitHub Pages](https://talesjacob-gif.github.io/projetos/ferramentas/estudio-personagens/) diretamente no Safari. Toque em **Compartilhar → Adicionar à Tela de Início**, ative **Abrir como App** se essa opção aparecer e toque em **Adicionar**. O ícone abre o editor em tela cheia. É preciso conexão para carregar os arquivos do aplicativo.
+Abra [o Estúdio no GitHub Pages](https://talesjacob-gif.github.io/projetos/ferramentas/estudio-personagens/) diretamente no Safari. Toque em **Compartilhar → Adicionar à Tela de Início**, ative **Abrir como App** se essa opção aparecer e toque em **Adicionar**. O ícone abre o editor em tela cheia. É preciso conexão para carregar os arquivos do aplicativo.
 
 Antes de trocar de endereço, navegador ou abrir pelo ícone pela primeira vez, toque em **Salvar**. Para continuar a edição, toque no nome do personagem e escolha **Abrir projeto salvo**. Selecione o arquivo `.projeto.json` em Arquivos. O rascunho local pode ficar separado entre a aba e o ícone.
 
@@ -18,6 +18,13 @@ Antes de trocar de endereço, navegador ou abrir pelo ícone pela primeira vez, 
 - Para abrir um personagem completo, toque no nome do projeto e em **Buscar no GitHub**. A busca também reconhece arquivos `.projeto.json` e `.personagem.json`. Abrir um projeto substitui a montagem atual. Uma imagem entra como camada.
 - A busca consulta a versão `main` pública de `talesjacob-gif/projetos` nas pastas `jogos/`, `personagens/` e `ferramentas/estudio-personagens/`. Alterações em um pull request ainda aberto aparecem na prévia correspondente, antes de entrarem em `main`.
 - A busca é opcional e só faz leitura. **Salvar** baixa uma cópia local. Para compartilhar uma nova versão no repositório, inclua o arquivo salvo em um pull request. O repositório é público. Mantenha imagens privadas no aparelho.
+
+## Guardar versões na Central
+
+Aberto pela **Oficina** da [Central do Estúdio](../../central/README.md), o editor ganha mais uma opção. Toque no nome do personagem e em **Guardar versão na Central**. Cada gravação cria uma versão nova, sem substituir as anteriores, e a Oficina reabre qualquer uma delas. **Voltar à Oficina** fica no mesmo menu.
+
+- As versões ficam nos dados privados da Central, fora do repositório. **Salvar** continua baixando o arquivo e serve de cópia se a Central não confirmar a gravação.
+- No endereço do GitHub Pages essa opção não aparece. Lá, use **Salvar**.
 
 ## Revisar uma alteração antes de aprovar
 

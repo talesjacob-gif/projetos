@@ -1,6 +1,6 @@
 # Molho de Chaves
 
-[Pedido e link para jogar na conversa da issue 99](https://github.com/talesjacob-gif/projetos/issues/99)
+**[Jogar](https://talesjacob-gif.github.io/projetos/jogos/Quebra-cabeca/Molho-de-Chaves/)** · [Pedido na issue 99](https://github.com/talesjacob-gif/projetos/issues/99)
 
 Gire um aro acompanhando a curva até a abertura cobrir os pontos luminosos. Dois arcos com setas giram em sentidos opostos. O olhal da chave é o último encaixe. Sem relógio ou penalidade. A cada quatro fases, a chave abre uma porta.
 

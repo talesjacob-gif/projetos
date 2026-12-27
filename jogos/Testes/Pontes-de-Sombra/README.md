@@ -1,5 +1,7 @@
 # Pontes de Sombra
 
+**[Jogar](https://talesjacob-gif.github.io/projetos/jogos/Testes/Pontes-de-Sombra/)**
+
 Aventura de quebra-cabecas para Safari no iPhone em formato PWA.
 
 ## Como jogar

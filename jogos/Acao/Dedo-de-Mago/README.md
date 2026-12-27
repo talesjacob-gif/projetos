@@ -1,6 +1,6 @@
 # Dedo-de-Mago
 
-[Jogar a versão de teste do PR](https://raw.githack.com/talesjacob-gif/projetos/codex/dedo-de-mago-115/jogos/Acao/Dedo-de-Mago/index.html) · [Pedido e links por versão](https://github.com/talesjacob-gif/projetos/issues/115) · [Verificação](testes/README.md)
+[Jogar](https://talesjacob-gif.github.io/projetos/jogos/Acao/Dedo-de-Mago/) · [Pedido e links por versão](https://github.com/talesjacob-gif/projetos/issues/115) · [Verificação](testes/README.md)
 
 Desenhe uma magia ligando os pontos do livro. Levante o dedo, arraste o selo até o alvo e solte. Tocar no selo desfaz a magia. Para rever um gesto, toque no símbolo correspondente sob o livro. No computador, use o botão esquerdo do mouse.
 
@@ -20,6 +20,6 @@ Vencer a Coroa de Gelo abre a Torre sem Fim. As cinco magias estão disponíveis
 
 ## Instalação e desenvolvimento
 
-Para instalar depois do merge, abra a [página definitiva](https://talesjacob-gif.github.io/projetos/jogos/Acao/Dedo-de-Mago/index.html) no Safari, toque em Compartilhar, escolha Adicionar à Tela de Início e confirme. Aguarde o jogo carregar com internet antes de jogar offline. Os endereços de teste e de publicação podem ter salvamentos separados.
+Para instalar, abra a [página do jogo](https://talesjacob-gif.github.io/projetos/jogos/Acao/Dedo-de-Mago/index.html) no Safari, toque em Compartilhar, escolha Adicionar à Tela de Início e confirme. Aguarde o jogo carregar com internet antes de jogar offline. Os endereços de teste e de publicação podem ter salvamentos separados.
 
 Abra `godot/project.godot` no Godot 4.8. O preset Web usa Compatibilidade, orientação vertical, PWA e execução sem threads. O GitHub gera os arquivos do navegador. A pintura aprovada fica em `arte/referencia.jpg`. As camadas adaptadas, os ícones e as duas trilhas originais estão no projeto. Os efeitos são sintetizados no jogo.
