@@ -7,6 +7,19 @@ export async function listarArquivos(signal, pr = '') {
   let revisao = 'main'
   if (pr) {
     if (!/^[1-9]\d{0,8}$/.test(pr)) throw Error('Informe o número do PR.')
+    if (document.querySelector('meta[name=central]')) {
+      const local = await fetch('/api/editor/' + pr, { signal })
+      if (local.ok) {
+        const { sha, itens } = await local.json()
+        return {
+          versao: 'PR #' + pr + ' · ' + sha.slice(0, 7),
+          itens: itens.map(caminho => ({
+            nome: caminho.split('/').at(-1), caminho, projeto: true,
+            url: '/api/material/' + sha + '/' + caminho,
+          })),
+        }
+      }
+    }
     const resp = await fetch(api + '/pulls/' + pr, { signal, credentials: 'omit', cache: 'no-store' })
     if (!resp.ok) throw Error('Não foi possível consultar o PR. Confira o número e a conexão.')
     const { head } = await resp.json()
@@ -51,7 +64,7 @@ export async function listarArquivos(signal, pr = '') {
   return { itens, versao: pr ? 'PR #' + pr + ' · ' + revisao.slice(0, 7) : 'projetos · main' }
 }
 export async function lerArquivo(item, signal) {
-  const resposta = await fetch(item.url, { signal, credentials: 'omit' })
+  const resposta = await fetch(item.url, { signal, credentials: 'same-origin' })
   if (!resposta.ok) throw Error('Não foi possível buscar o arquivo. Atualize a lista.')
   const blob = await resposta.blob()
   if (!blob.size || blob.size > 100e6)

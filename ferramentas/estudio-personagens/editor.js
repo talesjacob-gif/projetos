@@ -1009,6 +1009,28 @@ clicar('exportar', () => {
   })
 })
 let origemProjeto = ''
+const parametros = new URLSearchParams(location.search)
+const central = document.querySelector('meta[name=central]') && parametros.get('central')
+const naCentral = central !== null && /^\d{1,9}$/.test(central)
+async function guardarVersao() {
+  const alvo = $('guardarVersao')
+  alvo.disabled = true
+  try {
+    validar(p)
+    const resposta = await fetch('/api/arquivo/' + central, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Estudio': '1' },
+      body: JSON.stringify(p),
+    })
+    if (!resposta.ok) throw Error()
+    fechar()
+    aviso('Versão guardada na Central. O arquivo local continua independente.')
+  } catch {
+    aviso('A Central não confirmou a gravação. Use Salvar para baixar uma cópia.')
+  } finally {
+    alvo.disabled = false
+  }
+}
 const pedidoRevisao = new URLSearchParams(location.search).get('pr')
 function pedirRevisao() {
   dialogo(
@@ -1043,6 +1065,10 @@ clicar('projeto', () => {
   dialogo(
     'Projeto',
     (origemProjeto ? '<small>Origem · ' + esc(origemProjeto) + '</small>' : '') +
+      (naCentral
+        ? botao('guardarVersao', 'Save', 'Guardar versão na Central', 'primario') +
+          '<a href="/#oficina/' + central + '">Voltar à Oficina</a>'
+        : '') +
       botao('novo', 'FilePlus', 'Novo projeto') +
       seletor('ler', 'leitor', 'FolderOpen', 'Abrir projeto salvo', '.json,application/json') +
       botao('buscarProjeto', 'FolderOpen', 'Buscar no GitHub') +
@@ -1060,6 +1086,7 @@ clicar('projeto', () => {
       botao('pipa', 'Box', 'Pipa · Coruja') +
       botao('manual', 'CircleHelp', 'Guia rápido'),
   )
+  if (naCentral) clicar('guardarVersao', guardarVersao)
   clicar('buscarProjeto', () => buscarNoGitHub(false))
   clicar('revisarPR', pedirRevisao)
   clicar('batizar', () => nomear(p))
@@ -1256,7 +1283,14 @@ try {
   }
   main.inert = false
   // Um link de revisão nunca dispensa a escolha sobre um rascunho local.
-  if (!salvo && /^[1-9]\d{0,8}$/.test(pedidoRevisao)) buscarNoGitHub(false, pedidoRevisao)
+  const versao = parametros.get('versao')
+  if (!salvo && naCentral && /^[1-9]\d{0,9}$/.test(versao)) {
+    await trocar(async () => {
+      const r = await fetch('/api/arquivo/' + central + '/' + versao)
+      if (!r.ok) throw Error('Versão não encontrada.')
+      return validar(await r.json())
+    }, 'Central · versão ' + versao)
+  } else if (!salvo && /^[1-9]\d{0,8}$/.test(pedidoRevisao)) buscarNoGitHub(false, pedidoRevisao)
   window.addEventListener('resize', trilhas)
   requestAnimationFrame(quadro)
 } catch (e) {

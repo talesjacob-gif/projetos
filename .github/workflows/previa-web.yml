@@ -1,0 +1,38 @@
+name: Conferir exportação Web sem publicar
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: SHA completo do commit com a exportação Godot conferida
+        required: true
+      pasta:
+        description: Pasta do jogo (jogos/Categoria/Nome)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: previa-web-separada
+  cancel-in-progress: false
+
+jobs:
+  previa:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSAO: ${{ inputs.versao }}
+      PASTA: ${{ inputs.pasta }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          path: fonte
+      - name: Validar a exportação sem executar o código do jogo
+        working-directory: fonte
+        run: |
+          set -euo pipefail
+          python3 central/publicar.py "$VERSAO" "$PASTA" "$RUNNER_TEMP/conferencia"
+          du -ah "$RUNNER_TEMP/conferencia" >> "$GITHUB_STEP_SUMMARY"
