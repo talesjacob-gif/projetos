@@ -81,7 +81,7 @@ async function abrir(){
   el('fonte').href=origem(i.fonte)
   const pasqualin=i.id==='pasqualin', pinguim=i.id==='pinguim'
   const botao=el('abrir')
-  botao.href=pasqualin?'./':pinguim?'acervo/pinguim.glb':i.imagem
+  botao.href=pasqualin?'./index.html':pinguim?'acervo/pinguim.glb':i.imagem
   botao.textContent=pasqualin?'Abrir em 3D':pinguim?'Baixar GLB':Number.isInteger(i.quadro)?'Ver atlas':'Abrir imagem'
   botao.toggleAttribute('download',pinguim)
   tela.hidden=el('clipes').hidden=true

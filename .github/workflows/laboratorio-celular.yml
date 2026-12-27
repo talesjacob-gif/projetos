@@ -41,6 +41,12 @@ jobs:
           cd aplicativos/Laboratorio-de-Avatares-3D
           python -u testes/oficina.py "$url" "$RUNNER_TEMP/telas"
           python -u testes/celular.py "$url/laboratorio/" "$RUNNER_TEMP/telas"
+      - name: Verificar o link da revisão pública pelo celular
+        if: github.event.repository.private == false
+        continue-on-error: true
+        working-directory: aplicativos/Laboratorio-de-Avatares-3D
+        run: |
+          python testes/link.py "https://raw.githack.com/${{ github.repository }}/${{ github.sha }}/aplicativos/Laboratorio-de-Avatares-3D/"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
