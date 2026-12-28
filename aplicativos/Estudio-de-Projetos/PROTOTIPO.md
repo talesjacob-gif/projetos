@@ -1,0 +1,32 @@
+# Protótipo A
+
+Este aplicativo está em protótipo. Ele para aqui até o Tales comparar com o Protótipo B, na [issue 152](https://github.com/talesjacob-gif/projetos/issues/152).
+
+## O que já tem
+
+- Planta 2.5D com os 11 setores abertos ao mesmo tempo, a mesa do projeto e a Biblioteca no centro.
+- Todos os projetos na lista: publicados, em protótipo, em pull request aberto e os que ainda são só ideia. Cada um abre na versão mais recente e diz qual é.
+- Material de verdade nas telas e nos quadros de cada sala: imagens, código, sons, modelos 3D e trechos da ficha.
+- "Precisa revisar" com o motivo, o que mudou e o botão para marcar como conferido.
+- Pedido de evolução que vira texto. O Tales confere e publica.
+- Trecho de treino simulado e jogável: um problema, duas saídas, a resposta dos setores e o resultado comparado.
+- Leitura ao vivo do repositório público, sem chave, sem servidor e sem gravar nada.
+
+## O que falta conferir
+
+- iPhone de verdade: fluidez da planta, toque, som, instalação e jogos abertos dentro do estúdio. Até aqui só houve teste em navegador de computador simulando o iPhone 13.
+- Sons em OGG, que alguns iPhones não tocam. O aplicativo avisa quando isso acontece.
+- Molho de Chaves, Metalepsis e Atlas foram conferidos sala por sala. Os outros abrem todos, mas a divisão dos arquivos por setor pode ter erro.
+
+## O que é cálculo ou simulação
+
+- A divisão dos arquivos entre os setores segue o nome e a pasta de cada arquivo (`src/setores.js`).
+- "Precisa revisar" aparece quando um setor mudou no pull request e o vizinho que usa o material não mudou junto. Não é a opinião de uma IA.
+- Os especialistas se mexem para ilustrar. Não mostram uma IA trabalhando.
+- As respostas dos setores só existem no trecho de treino.
+
+## O que ficou fora
+
+- Criar projeto novo do zero, gravar no GitHub, editar os cadernos e o histórico completo de versões.
+- As ferramentas marcadas como "em breve".
+- Abrir sem internet e a integração com a Central.
