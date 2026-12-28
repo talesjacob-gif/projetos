@@ -29,7 +29,8 @@ with sync_playwright() as p:
     assert atalho.get_attribute('href')=='/laboratorio/'
     foto('oficina')
     atalho.tap()
-    page.wait_for_selector('#carregando',state='hidden',timeout=25000)
+    page.wait_for_selector('#angulos', timeout=25000)
+    assert page.locator('#carregando').is_hidden()
     assert page.locator('#v9').get_attribute('aria-pressed')=='true'
     assert page.locator('#tela').is_visible()
     page.go_back()
@@ -37,8 +38,10 @@ with sync_playwright() as p:
     print('Oficina → Laboratório de Avatares 3D → V9 → Oficina OK')
     page.locator('.acervo a[href$="#pinguim"]').tap()
     page.wait_for_selector('#animacao',timeout=25000)
+    page.wait_for_selector('#clipes', timeout=25000)
+    assert page.locator('#ve').get_attribute('aria-pressed') == 'true'
     foto('pinguim')
-    for gesto in ['pulo','vergonha','olhar']:
+    for gesto in ['pulo','carinho','olhar']:
         page.locator('[data-gesto='+gesto+']').tap()
         page.wait_for_timeout(300)
         page.locator('#pausa').tap()
@@ -59,7 +62,8 @@ with sync_playwright() as p:
     assert page.locator('#grade button').count()==2
     page.locator('#grade button').first.tap()
     page.locator('#abrir').tap()
-    page.wait_for_selector('#carregando',state='hidden',timeout=25000)
+    page.wait_for_selector('#angulos', timeout=25000)
+    assert page.locator('#carregando').is_hidden()
     assert page.locator('#v9').get_attribute('aria-pressed')=='true'
     assert page.locator('#tela').is_visible()
     # Uma Central sem o aplicativo local ainda pode abrir a revisão pública do catálogo.

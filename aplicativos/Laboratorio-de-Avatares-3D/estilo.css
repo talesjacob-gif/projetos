@@ -146,3 +146,11 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
 @media(max-width:410px){
   .escolha button{font-size:clamp(10px,2.83vw,12px);padding:0}
 }
+.identidade{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.identidade a{display:inline-flex;align-items:center;min-height:44px;gap:6px;color:var(--acento);font-size:15px;font-weight:650}
+.palco canvas{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#carregando,#legenda{pointer-events:none}
+@media(max-width:1110px){
+  main .escolha{flex-wrap:wrap;border-radius:22px}
+  main .escolha button{flex:1 0 13%;min-width:40px;font-size:14px}
+}

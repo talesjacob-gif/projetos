@@ -13,9 +13,9 @@
     "nome": "Pinguim",
     "origem": "Casa de gelo",
     "tipo": "3D",
-    "imagem": "acervo/pinguim.png",
-    "legenda": "Filhote com esqueleto e três animações.",
-    "fonte": "ferramentas/estudio-personagens/comparar"
+    "imagem": "acervo/pinguim-e.png",
+    "legenda": "Gire o filhote, veja as expressões e compare as versões C e E.",
+    "fonte": "aplicativos/Laboratorio-de-Avatares-3D/pinguim"
   },
   {
     "id": "pipa",

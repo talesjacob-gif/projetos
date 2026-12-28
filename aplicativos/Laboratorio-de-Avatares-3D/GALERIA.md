@@ -207,7 +207,11 @@ A arte original aparece em cima. Observe a linha da pálpebra sobre a íris à e
 
 ### Pinguim
 
-[<img src="acervo/pinguim.png" width="320" alt="Pinguim do editor">](acervo/pinguim.png)
+[<img src="acervo/pinguim-e.png" width="248" alt="Filhote E">](acervo/pinguim-e.png)
+[<img src="pinguim/0-90.jpg" width="248" alt="Perfil do filhote E">](pinguim/0-90.jpg)
+[<img src="pinguim/0-180.jpg" width="248" alt="Costas do filhote E">](pinguim/0-180.jpg)
+
+[Como girar, animar e comparar o pinguim](pinguim/README.md) · [Abrir o modelo E no Blender](pinguim/gerado/Filhote-E.blend)
 
 [Projeto 2D](../../ferramentas/estudio-personagens/personagens/pinguim.projeto.json) · [GLB com três animações](acervo/pinguim.glb) · [Estudos A, B e C](../../ferramentas/estudio-personagens/comparar/README.md) · [Estudo E](../../ferramentas/estudio-personagens/pinguim-e/README.md)
 

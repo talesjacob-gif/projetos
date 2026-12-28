@@ -1,3 +1,4 @@
+import { criarPinguim } from './filhote.js'
 import { origem } from './projeto.js'
 
 const el = id => document.getElementById(id)
@@ -43,65 +44,32 @@ function mostrar(){
     return botao
   }))
 }
-let iniciar, desenhar, quadro, inicio, tempo, pausado, gesto, x=0, y=0
-const tela = el('animacao')
-function atualizar(){
-  if(!desenhar || !ficha.open || tela.hidden) return
-  tempo = (performance.now()-inicio)/1000
-  desenhar(gesto,tempo,x*.32,x,y)
-  if(!pausado) quadro = requestAnimationFrame(atualizar)
-}
-function animar(nome, parar=false){
-  cancelAnimationFrame(quadro)
-  if(gesto!==nome) tempo=0
-  gesto=nome
-  pausado=parar
-  inicio=performance.now()-tempo*1000
-  el('pausa').textContent = parar ? 'Continuar' : 'Pausar'
-  document.querySelectorAll('[data-gesto]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gesto===nome))
-  atualizar()
-}
-document.querySelectorAll('[data-gesto]').forEach(b=>b.onclick=()=>{tempo=0; animar(b.dataset.gesto)})
-el('pausa').onclick = () => animar(gesto,!pausado)
-tela.onpointermove = e=>{
-  const r=tela.getBoundingClientRect()
-  x=2*(e.clientX-r.left)/r.width-1
-  y=2*(e.clientY-r.top)/r.height-1
-}
-tela.onpointerleave=()=>{ x=y=0 }
-async function abrir(){
-  cancelAnimationFrame(quadro)
+let filhote
+function abrir(){
   const i=catalogo.find(item=>'#'+item.id===location.hash)
+  const pinguim=i?.id==='pinguim'
+  if(!pinguim) filhote?.fechar()
   if(!i){ ficha.close(); return }
+  ficha.classList.toggle('ampla',pinguim)
+  ficha.setAttribute('aria-labelledby',pinguim?'tituloFilhote':'nome')
+  el('filhote').hidden=!pinguim
+  el('retrato').hidden=document.querySelector('.detalhes').hidden=pinguim
+  if(!ficha.open) ficha.showModal()
+  ficha.scrollTop=0
+  if(pinguim){
+    filhote??=criarPinguim()
+    filhote.abrir()
+    return
+  }
   el('nome').textContent=i.nome
   el('jogo').textContent=i.tipo+' · '+i.origem
   el('arte').replaceChildren(imagem(i))
-  el('arte').hidden=false
   el('descricaoFicha').textContent=i.legenda
   el('fonte').href=origem(i.fonte)
-  const pasqualin=i.id==='pasqualin', pinguim=i.id==='pinguim'
+  const pasqualin=i.id==='pasqualin'
   const botao=el('abrir')
-  botao.href=pasqualin?'./index.html':pinguim?'acervo/pinguim.glb':i.imagem
-  botao.textContent=pasqualin?'Abrir em 3D':pinguim?'Baixar GLB':Number.isInteger(i.quadro)?'Ver atlas':'Abrir imagem'
-  botao.toggleAttribute('download',pinguim)
-  tela.hidden=el('clipes').hidden=true
-  if(!ficha.open) ficha.showModal()
-  ficha.scrollTop=0
-  if(!pinguim) return
-  try {
-    iniciar??=import('./pinguim.js').then(m=>m.carregar3D(tela))
-    desenhar=await iniciar
-    if(location.hash!=='#pinguim' || !ficha.open) return
-    tela.hidden=el('clipes').hidden=false
-    el('arte').hidden=true
-    tempo=x=y=0
-    animar('olhar',matchMedia('(prefers-reduced-motion: reduce)').matches)
-  }catch{
-    iniciar=undefined
-    tela.hidden=el('clipes').hidden=true
-    el('arte').hidden=false
-    if(location.hash==='#pinguim') el('descricaoFicha').textContent='A vista 3D não carregou. A imagem e o arquivo GLB continuam disponíveis.'
-  }
+  botao.href=pasqualin?'./index.html':i.imagem
+  botao.textContent=pasqualin?'Abrir em 3D':Number.isInteger(i.quadro)?'Ver atlas':'Abrir imagem'
 }
 function fechar(){
   if(history.state?.ficha) history.back()

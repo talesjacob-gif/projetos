@@ -2,9 +2,9 @@
 
 [Abrir galeria pelo celular](GALERIA.md) · [Acervo do Estúdio](#acervo-do-estúdio) · [Pacotes CC0](PACOTES.md) · [Ficha no GitHub](https://github.com/talesjacob-gif/projetos/issues/143)
 
-| [Pasqualin](pasqualin/v9/Pasqualin.png) | [Pinguim](acervo/pinguim.png) | [Pipa](acervo/pipa.png) |
+| [Pasqualin](pasqualin/v9/Pasqualin.png) | [Pinguim](acervo/pinguim-e.png) | [Pipa](acervo/pipa.png) |
 | --- | --- | --- |
-| ![Camaleão](acervo/pasqualin-v9.png) | ![Filhote](acervo/pinguim.png) | ![Coruja](acervo/pipa.png) |
+| ![Camaleão](acervo/pasqualin-v9.png) | ![Filhote](acervo/pinguim-e.png) | ![Coruja](acervo/pipa.png) |
 
 O Laboratório reúne as criações do Estúdio Tales e acompanha a evolução do Pasqualin. A V1 preserva o primeiro modelo. Na V2, o olhar acompanha o dedo e as pálpebras se movem em torno do globo ocular. A junção da cauda com o corpo ganhou uma curva mais suave. A V3 foi reconstruída a partir da receita V2 e dos registros da modelagem após a indisponibilidade do arquivo local. As patas, dedos e tronco formam uma superfície contínua, com novo relevo nas bochechas e nos arcos dos olhos. Na V4, os arcos se integram à testa, as pálpebras têm dobras inferiores e a mandíbula afina até o papo. Três expressões combinam a abertura dos olhos com o movimento da testa, das bochechas e da boca. O jogo permanece independente.
 
@@ -196,7 +196,11 @@ Para ver o modelo em 3D, abra o link **Abrir V9 no celular** na [página da revi
 
 ## Acervo do Estúdio
 
-Em **Acervo**, busque por nome ou projeto e filtre pelo tipo. No Pinguim, experimente os três movimentos e o controle de pausa. A vista 3D reutiliza o [modelo C e o código do editor](../../ferramentas/estudio-personagens/comparar). O Pasqualin tem um visualizador próprio. As fichas narrativas usam a capa do projeto como referência. Chefes e alvos dividem dois arquivos de imagem e aparecem individualmente no aplicativo.
+Em **Acervo**, busque por nome ou projeto e filtre pelo tipo. O Pasqualin e o [Pinguim](pinguim/README.md) usam o mesmo [visualizador](visualizador.js). Arraste para girar, abra dois dedos para ampliar e toque em **Seguir o dedo** para guiar o olhar. As versões têm controles próprios para os movimentos disponíveis.
+
+Abra **Pinguim** para ver o filhote E. Pause a marcha, confira os dois perfis e toque em **Ver as 8 · 30 s** para assistir às expressões. **C · Estudo anterior** abre o [modelo C](acervo/pinguim.glb) com seus três clipes. **Comparar** reúne os dois estudos, a arte e o E anterior.
+
+As fichas narrativas usam a capa do projeto como referência. Chefes e alvos dividem dois arquivos de imagem e aparecem individualmente no aplicativo.
 
 Na Central atualizada, acesse **Oficina → Personagens**. O Laboratório e a Oficina usam o mesmo [catálogo](catalogo.json). Ao criar um personagem, adicione a imagem local em `acervo/` e uma entrada com identificador único, nome, tipo, origem, caminho da fonte, imagem e legenda. A atualização do aplicativo e da Central deve incluir a nova versão do catálogo. O cadastro é manual.
 
@@ -206,7 +210,7 @@ Na Central atualizada, acesse **Oficina → Personagens**. O Laboratório e a Of
 | Ficha ou referência | Tipo | Projeto |
 | --- | --- | --- |
 | [Pasqualin](acervo/pasqualin-v9.png) | 3D | [Camaleão interativo](../../aplicativos/Laboratorio-de-Avatares-3D/pasqualin) |
-| [Pinguim](acervo/pinguim.png) | 3D | [Casa de gelo](../../ferramentas/estudio-personagens/comparar) |
+| [Pinguim](acervo/pinguim-e.png) | 3D | [Casa de gelo](pinguim/README.md) |
 | [Pipa](acervo/pipa.png) | 2D | [Estúdio de Personagens](../../ferramentas/estudio-personagens/personagens/pipa.projeto.json) |
 | [Fagulha](acervo/fagulha.svg) | 2D | [Fagulha](../../jogos/Acao/Fagulha) |
 | [Mosca](acervo/mosca.svg) | 2D | [Pasqualin](../../jogos/Casual-e-Simulacao/Teste-de-movimentacao-2/godot/casa.gd) |

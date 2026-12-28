@@ -43,18 +43,67 @@
 </main>
 <dialog id="ficha" aria-labelledby="nome">
   <button id="fechar" aria-label="Fechar ficha" autofocus>×</button>
+  <div id="filhote" hidden>
+    <section aria-label="Visualizador do pinguim">
+      <div class="faixa">
+        <div class="identidade"><h2 id="tituloFilhote">Pinguim</h2><a href="./index.html">Pasqualin <span aria-hidden="true">→</span></a></div>
+        <div class="escolha" role="group" aria-label="Versão">
+          <button id="vc" aria-pressed="false">C · Estudo anterior</button>
+          <button id="ve" aria-pressed="true">E · Filhote</button>
+        </div>
+      </div>
+      <div id="visor"></div>
+      <div id="baseComparacao" hidden>
+        <select id="baseVersao" aria-label="Comparar com">
+          <option value="arte">Arte original</option>
+          <option value="c">Versão C</option>
+          <option value="anterior">E anterior</option>
+          <option value="e">Versão E</option>
+        </select>
+        <button id="dupla" aria-controls="comparar" aria-pressed="false">Lado a lado</button>
+      </div>
+      <p id="dica" aria-live="polite"></p>
+    </section>
+    <aside>
+      <section id="clipes" aria-label="Animações">
+        <div id="expressao">
+          <button id="pausa">Pausar</button>
+          <button id="seguir" aria-pressed="false">Seguir o dedo</button>
+        </div>
+        <div class="movimentos" role="group" aria-label="Movimentos">
+          <button data-gesto="olhar">Olhar</button>
+          <button data-gesto="vergonha" data-c>Timidez</button>
+          <button data-gesto="carinho" data-e>Carinho</button>
+          <button data-gesto="pulo">Pular</button>
+          <button data-gesto="asas" data-e>Asas</button>
+          <button data-gesto="andar" data-e>Marcha A</button>
+          <button data-gesto="rapida" data-e>Marcha B</button>
+        </div>
+        <div data-e id="reacoes">
+          <div class="subtitulo"><h3>Expressões</h3><button id="sequencia" aria-pressed="false">Ver as 8 · 30 s</button></div>
+          <div id="gestos" role="group" aria-label="Expressões do rosto"></div>
+        </div>
+      </section>
+      <h3>Evolução</h3>
+      <div class="marco" id="etapaE"><strong>E</strong><div><h4>De volta à arte original</h4><p>Olhos menores e escuros, ombros arredondados e penugem prateada. Compare a inclinação da cabeça e o contorno do bico.</p></div></div>
+      <div class="marco" id="etapaC"><strong>C</strong><div><h4>Primeiro estudo no Acervo</h4><p>Veja as três animações do modelo anterior e gire para conferir o perfil.</p></div></div>
+      <div id="arquivos">
+        <h3>Arquivos <span id="versao"></span></h3>
+        <a data-e download href="./pinguim/gerado/Filhote-E.blend">Blender 4.3.2 <span>.blend ↓</span></a>
+        <a data-e download href="./pinguim/filhote.py">Receita do Blender <span>.py ↓</span></a>
+        <a id="arquivoC" data-c download href="./acervo/pinguim.glb">Modelo animado C <span>.glb ↓</span></a>
+        <a download href="./pinguim/web/arte.jpg">Arte original <span>.jpg ↓</span></a>
+        <a href="pinguim/README.md" download>Guia e histórico <span>.md ↓</span></a>
+      </div>
+    </aside>
+  </div>
   <div id="retrato">
     <div id="arte" class="quadro"></div>
-    <canvas id="animacao" hidden aria-label="Pinguim 3D animado"></canvas>
   </div>
   <div class="detalhes">
     <small id="jogo"></small>
     <h2 id="nome"></h2>
     <p id="descricaoFicha"></p>
-    <div id="clipes" hidden>
-      <button data-gesto="olhar">Olhar</button><button data-gesto="vergonha">Timidez</button>
-      <button data-gesto="pulo">Pular</button><button id="pausa">Pausar</button>
-    </div>
     <div class="links"><a id="abrir"></a><a id="fonte">Ver origem ↗</a></div>
   </div>
 </dialog>

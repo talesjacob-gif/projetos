@@ -1,9 +1,18 @@
+import { montarVisor } from './visualizador.js'
 import { acabamento } from './escamas.js'
 import { projeto, registro } from './projeto.js'
 const el = id => document.getElementById(id)
-const canvas = el('tela')
-const modos = ['modelo','imagens','comparacao']
-const paineis = ['mundo','galeria','comparar']
+const visor = montarVisor({
+  desenhar, restaurar, selecionar,
+  navegar: passo => galeria(foto+passo),
+  mirando: () => seguir,
+  mirar(x,y){
+    alvoX=x*.75-.63
+    alvoY=.27-y*.46
+    animar()
+  }
+})
+const { canvas, vista } = visor
 const fotos = ['Pasqualin','vista0','vista1','vista2']
 const rotulos = ['Pose principal','Frente','Perfil','Costas']
 const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4',v5:'V5',v6:'V6',v7:'V7',v8:'V8',v9:'V9'}
@@ -21,10 +30,10 @@ const vistas={retrato:0,perfil0:69,costas:159,perfil1:-111,frente:-21}
 const rad=graus=>graus*Math.PI/180
 const reduzir = matchMedia('(prefers-reduced-motion: reduce)')
 const cache = new Map()
-let foco = false, pose = poses[0], sorriso = 0, curioso = 0
+let pose = poses[0], sorriso = 0, curioso = 0
 const limite = (n,a,b) => Math.max(a, Math.min(b,n))
 let versao, modo, foto = 0, modelo, motor, carga = 0, falhou = false
-let angulo = 0, altura = .1, zoom = 1, seguir = false, pisca = 0
+let seguir = false, pisca = 0
 let alvoX = 0, alvoY = 0, olhoX = 0, olhoY = 0, quadro = 0, ultimo = 0, temporizador
 if(projeto) el('github').href=projeto
 else el('github').hidden=true
@@ -94,6 +103,7 @@ function redimensionar(){
 function desenhar(){
   if (!modelo || modo!=='modelo') return
   const {camera,cena,render}=motor
+  const {angulo, altura, zoom, foco}=vista
   // No detalhe, o giro continua centrado na cabeça em qualquer ângulo.
   // As câmeras 01 e 05 a partir da V6 enxergam 3,36 e 2,32 unidades de largura.
   const enquadrar=comSombra(versao)
@@ -185,12 +195,6 @@ function escolherPose(nome){
   for(const id of poses)pressao(id,id===pose)
   if(modelo)animar()
 }
-function focar(ativo){
-  foco=ativo;zoom=1
-  el('foco').querySelector('span').textContent=foco?'Corpo':'Rosto'
-  pressao('foco',foco)
-  desenhar()
-}
 function escolherVista(id){
   if(!modelo||versao!=='v9')return
   const alinhado=id!=='retrato'
@@ -198,22 +202,19 @@ function escolherVista(id){
   const cabeca=modelo.getObjectByName('Olhar_E').parent
   cabeca.quaternion.copy(cabeca.userData.retrato)
   if(alinhado)cabeca.rotation.set(0,rad(-21),0)
-  angulo=rad(vistas[id]);altura=alinhado ? .081 : .10
-  zoom=1;seguir=false;pressao('seguir',false)
+  vista.angulo=rad(vistas[id]);vista.altura=alinhado ? .081 : .10
+  vista.zoom=1;seguir=false;pressao('seguir',false)
   olhoX=olhoY=alvoX=alvoY=0
-  for(const key of Object.keys(vistas))pressao(key,key===id)
+  visor.marcarVista(id)
   expressao(0);desenhar();dica()
 }
 for(const id of Object.keys(vistas))el(id).onclick=()=>escolherVista(id)
-function soltarVista(){
-  if(versao==='v9')for(const key of Object.keys(vistas))pressao(key,false)
-}
 function restaurar(){
   sorriso=curioso=0
   escolherVista('retrato')
   escolherPose(poses[0])
-  focar(false)
-  angulo=0;altura=.10;zoom=1;olhoX=olhoY=alvoX=alvoY=pisca=0
+  visor.reiniciar()
+  olhoX=olhoY=alvoX=alvoY=pisca=0
   seguir=false;pressao('seguir',false);expressao(0);desenhar();dica()
 }
 async function abrir(){
@@ -283,7 +284,7 @@ function selecionar(m){
   modo=m;carga++;clearTimeout(temporizador)
   if(modelo){motor.cena.remove(modelo);modelo=null}
   seguir=false
-  modos.forEach((id,i)=>{pressao(id,id===modo);el(paineis[i]).hidden=id!==modo})
+  visor.mostrar(modo)
   el('angulos').hidden=true
   el('poses').hidden=modo!=='modelo'||!comPoses(versao)
   el('expressao').hidden=modo!=='modelo'||versao==='v1'
@@ -370,65 +371,15 @@ function mudar(v){
   selecionar(modo||'modelo')
 }
 for(const id of versoes)el(id).onclick=()=>mudar(id)
-for(const id of modos)el(id).onclick=()=>selecionar(id)
-el('corte').oninput=e=>el('comparar').style.setProperty('--meio',e.target.value+'%')
-el('anterior').onclick=()=>galeria(foto-1)
-el('proxima').onclick=()=>galeria(foto+1)
 el('piscar').onclick=piscar
-el('foco').onclick=()=>focar(!foco)
 for(const id of poses)el(id).onclick=()=>escolherPose(id)
 el('seguir').onclick=()=>{
   const ativo=!seguir
   if(ativo)escolherVista('retrato')
-  angulo=0;altura=.1;olhoX=olhoY=alvoX=alvoY=0;seguir=ativo
+  vista.angulo=0;vista.altura=.1;olhoX=olhoY=alvoX=alvoY=0;seguir=ativo
   pressao('seguir',ativo);dica()
   if(ativo){alvoX=-.29;alvoY=.04}
   animar()
-}
-function ampliar(f){zoom=limite(zoom*f,.64,3.4);desenhar()}
-el('mais').onclick=()=>ampliar(1.2)
-el('menos').onclick=()=>ampliar(1/1.2)
-el('reset').onclick=restaurar
-const dedos=new Map()
-function distancia(){
-  const [a,b]=dedos.values();return Math.hypot(a.x-b.x,a.y-b.y)
-}
-function mirar(e){
-  const r=canvas.getBoundingClientRect()
-  alvoX=limite((e.clientX-r.left)/r.width,0,1)*.75-.63
-  alvoY=.27-limite((e.clientY-r.top)/r.height,0,1)*.46
-  animar()
-}
-canvas.onpointerdown=e=>{
-  canvas.setPointerCapture(e.pointerId);dedos.set(e.pointerId,e)
-  if(seguir && dedos.size===1)mirar(e)
-}
-canvas.onpointermove=e=>{
-  const a=dedos.get(e.pointerId)
-  if(!a)return
-  if(dedos.size===2){
-    const d=distancia();dedos.set(e.pointerId,e)
-    if(d>0)ampliar(distancia()/d)
-    return
-  }
-  if(seguir)mirar(e)
-  else{
-    soltarVista()
-    angulo-=(e.x-a.x)*5/canvas.clientWidth
-    altura=limite(altura+(e.y-a.y)*4/canvas.clientHeight,-1.48,1.48)
-    desenhar()
-  }
-  dedos.set(e.pointerId,e)
-}
-canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>dedos.delete(e.pointerId)
-canvas.addEventListener('wheel',e=>{e.preventDefault();ampliar(Math.exp(-e.deltaY*.001))},{passive:false})
-canvas.onkeydown=e=>{
-  if(!e.key.startsWith('Arrow'))return
-  e.preventDefault()
-  soltarVista()
-  angulo+=({ArrowRight:.15,ArrowLeft:-.15}[e.key]||0)
-  altura=limite(altura+({ArrowDown:-.12,ArrowUp:.12}[e.key]||0),-1.48,1.48)
-  desenhar()
 }
 canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
