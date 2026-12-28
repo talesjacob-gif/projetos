@@ -24,7 +24,6 @@ FONTES = {
     "colo": ("Cold Knife Conization of the Cervix. StatPearls", N + "NBK441845/"),
     "pelveF": ("Anatomy, Abdomen and Pelvis: Female Pelvic Cavity. StatPearls", N + "NBK538435/"),
     "vulva": ("Normal Vulvovaginal, Perineal, and Pelvic Anatomy with Reconstructive Considerations. PMC", P + "PMC3312145/"),
-    "ruptura": ("Uterine Rupture. StatPearls", N + "NBK559209/"),
     "bexiga": ("Anatomy, Abdomen and Pelvis: Bladder Detrusor Muscle. StatPearls", N + "NBK482181/"),
     "bexigaF": ("Physiology, Bladder. StatPearls", N + "NBK538533/"),
     "traumaGU": ("Lower Genitourinary Trauma. StatPearls", N + "NBK557527/"),
@@ -95,6 +94,12 @@ FONTES = {
     "uretraH": ("Histology, Male Urethra. StatPearls", N + "NBK542238/"),
     "caPenis": ("Penile Cancer and Penile Intraepithelial Neoplasia. StatPearls", N + "NBK499930/"),
     "balanite": ("Balanitis. StatPearls", N + "NBK537143/"),
+    "torcaoT": ("Testicular torsion with preserved flow: key sonographic features and value-added approach to diagnosis. PMC, 2018", P + "PMC5895684/"),
+    "ovMetab": ("Energy metabolism of follicular environment during oocyte growth and maturation. PMC, 2020", P + "PMC7040205/"),
+    "dnaSp": ("Molecular basis for maternal inheritance of human mitochondrial DNA. Nature Genetics, 2023. PubMed", "https://pubmed.ncbi.nlm.nih.gov/37723262/"),
+    "ectSitios": ("Sites of ectopic pregnancy: a 10 year population-based study of 1800 cases. Human Reproduction, 2002. PubMed", "https://pubmed.ncbi.nlm.nih.gov/12456628/"),
+    "rupInoss": ("The International Network of Obstetric Survey Systems study of uterine rupture. BJOG, 2019. PubMed", "https://pubmed.ncbi.nlm.nih.gov/29727918/"),
+    "rupUk": ("Uterine Rupture by Intended Mode of Delivery in the UK: A National Case-Control Study. PMC, 2012", P + "PMC3302846/"),
     "receptiv": ("Endometrial Receptivity. StatPearls", N + "NBK587449/"),
 }
 
@@ -115,7 +120,7 @@ VASO = (VAS, "Esta ficha é de uma artéria. A origem e o que ela irriga estão 
 
 
 UT_VAS = "Artéria uterina, principal, com contribuição da artéria ovariana. Na parede, ela se divide em arqueadas e radiais; no endométrio, em basais e espirais."
-UT_INE = "Plexo uterovaginal, formado a partir do plexo hipogástrico inferior (simpático), e nervos esplâncnicos pélvicos de S2 a S4 (parassimpático)."
+UT_INE = "Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4)."
 ficha("fundo_utero", "Fundo do útero", "Fundus uteri", "Fundus of uterus", "orgaos", "#c4625f",
       (FUN, "Parte do útero acima da entrada das tubas. Integra a parede muscular que abriga a gestação.", "utero"),
       (VAS, UT_VAS, "utero"), (INE, UT_INE, "uteroF"),
@@ -127,7 +132,7 @@ ficha("corpo_utero", "Corpo do útero", "Corpus uteri", "Body of uterus", "orgao
 ficha("istmo_utero", "Istmo do útero (segmento inferior)", "Isthmus uteri", "Lower uterine segment", "orgaos", "#d57f77",
       (FUN, "Faixa de transição entre o corpo e o colo do útero.", "utero"),
       (VAS, "Artéria uterina e seus ramos.", "utero"), (INE, UT_INE, "uteroF"),
-      (CLI, "O principal fator de risco para ruptura uterina é a prova de trabalho de parto depois de uma cesariana.", "ruptura"))
+      (CLI, "A ruptura uterina é rara e se concentra em quem já teve cesariana. Num estudo de vários países, a ruptura completa ocorreu em 22 a cada 10 mil partos com cesariana anterior e em 0,6 a cada 10 mil sem ela. No Reino Unido, entre mulheres com cesariana anterior, foram 2,1 por mil ao planejar parto vaginal e 0,3 por mil ao planejar nova cesariana.", "rupInoss rupUk"))
 ficha("colo_utero", "Colo do útero", "Cervix uteri", "Uterine cervix", "orgaos", "#dc8f86",
       (FUN, "Une a cavidade uterina à vagina. A ectocérvice tem epitélio escamoso estratificado, e a endocérvice, epitélio colunar.", "colo"),
       (VAS, "Ramo descendente da artéria uterina.", "uteroF"), (INE, UT_INE, "uteroF"),
@@ -136,7 +141,7 @@ ficha("corno_uterino", "Corno do útero", "Cornu uteri", "Uterine horn (cornu)",
       (FUN, "Ângulo lateral superior do útero, onde a tuba entra na parede uterina. É também onde se prende o ligamento redondo.", "tuba redondo"),
       (VAS, "Região em que ramos das artérias uterina e ovariana se comunicam.", "tuba"),
       (INE, "A mesma do útero, do qual o corno faz parte. " + UT_INE, "uteroF"),
-      (CLI, "A gestação intersticial está associada a hemoperitônio e a hemorragia com risco de vida.", "ectopica"))
+      (CLI, "A gestação intersticial está associada a hemoperitônio e a hemorragia com risco de vida. Foi 2,4% de todas as ectópicas numa série francesa de 1.800 casos operados.", "ectopica ectSitios"))
 ficha("vagina", "Vagina", "Vagina", "Vagina", "orgaos", "#e0a099",
       (FUN, "Tubo fibromuscular que vai do vestíbulo da vulva ao colo do útero.", "genF"),
       (VAS, "Artéria vaginal, com origem descrita na artéria uterina ou na ilíaca interna, conforme a fonte. Veias vaginais drenam para as ilíacas internas.", "genF pelveF"),
@@ -147,15 +152,15 @@ TU_INE = "Fibras simpáticas e parassimpáticas do sistema autônomo. As simpát
 ficha("istmo_tuba", "Istmo da tuba uterina", "Isthmus tubae uterinae", "Isthmus of uterine tube", "orgaos", "#d98a72",
       (FUN, "Segmento da tuba ao lado do útero. Conduz gametas e embrião entre a ampola e a cavidade uterina.", "tuba tubaR"),
       (VAS, TU_VAS, "tuba"), (INE, TU_INE, "tubaR"),
-      (CLI, "É um dos locais possíveis de gestação tubária, menos frequente que a ampola.", "ectopica"))
+      (CLI, "É um dos locais possíveis de gestação ectópica: 12% numa série francesa de 1.800 casos operados.", "ectSitios"))
 ficha("ampola_tuba", "Ampola da tuba uterina", "Ampulla tubae uterinae", "Ampulla of uterine tube", "orgaos", "#e19a80",
       (FUN, "Local mais comum da fecundação. Corresponde a mais da metade do comprimento da tuba.", "tuba tubaR"),
       (VAS, TU_VAS, "tuba"), (INE, TU_INE, "tubaR"),
-      (CLI, "É o local mais frequente de gestação ectópica tubária, cerca de 70% dos casos segundo o StatPearls. Outras séries trazem de 60% a 80%.", "ectopica"))
+      (CLI, "É o local mais frequente de gestação ectópica: 70% de todas as ectópicas numa série francesa de 1.800 casos operados.", "ectSitios ectopica"))
 ficha("infundibulo_tuba", "Infundíbulo da tuba uterina", "Infundibulum tubae uterinae", "Infundibulum of uterine tube", "orgaos", "#dd8f86",
       (FUN, "Extremidade em funil, que se abre para a cavidade peritoneal pelo óstio abdominal.", "tuba"),
       (VAS, TU_VAS, "tuba"), (INE, TU_INE, "tubaR"),
-      (CLI, "Junto com a ampola e o istmo, concentra 95% das gestações ectópicas.", "ectopica"))
+      (CLI, "A gestação ectópica também ocorre na parte final da tuba. Numa série francesa de 1.800 casos operados, 11,1% estavam nas fímbrias. A série não dá um número só para o infundíbulo.", "ectSitios"))
 ficha("fimbrias", "Fímbrias da tuba uterina", "Fimbriae tubae uterinae", "Fimbriae of uterine tube", "orgaos", "#c9596b",
       (FUN, "Prolongamentos que captam o ovócito liberado pelo ovário.", "tuba"),
       (VAS, TU_VAS, "tuba"), (INE, TU_INE, "tubaR"),
@@ -213,22 +218,22 @@ ficha("testiculo", "Testículo", "Testis", "Testis", "orgaos", "#ead6c2",
       (FUN, "Gônada masculina. Produz os espermatozoides e a testosterona.", "fisioM"),
       (VAS, "Artéria testicular, ramo da aorta abdominal logo abaixo das renais, com apoio das artérias do ducto deferente e cremastérica. O plexo pampiniforme drena para a veia testicular: a direita vai para a cava inferior, e a esquerda, para a veia renal esquerda.", "testis escroto"),
       (INE, "Plexo testicular, com fibras dos plexos renal e aórtico.", "testis"),
-      (CLI, "A torção do cordão espermático corta o fluxo arterial e é emergência cirúrgica. A drenagem linfática vai para os linfonodos para-aórticos, e a do escroto, para os inguinais.", "escroto epidid testis"))
+      (CLI, "A torção do cordão espermático compromete a perfusão do testículo e é emergência cirúrgica. Fluxo presente no Doppler não exclui torção, sobretudo a parcial e a intermitente. A drenagem linfática vai para os linfonodos para-aórticos, e a do escroto, para os inguinais.", "torcaoT escroto epidid testis"))
 ficha("epididimo", "Epidídimo", "Epididymis", "Epididymis", "orgaos", "#cf9a6b",
       (FUN, "Tubo enovelado na borda posterior do testículo, com cabeça, corpo e cauda. Nele os espermatozoides amadurecem e ganham motilidade, em cerca de 12 dias, e ficam guardados na cauda.", "testis fisioM"),
       (VAS, "Artéria testicular, com contribuição das artérias deferencial e cremastérica.", "escroto"),
       (INE, "Nervos espermáticos superiores, dos plexos renal e intermesentérico; médios, do plexo hipogástrico superior; e inferiores, do plexo pélvico.", "dorEsc"),
       (CLI, "Na epididimite, a dor à palpação fica nas faces posterior e superior do testículo. É preciso diferenciá-la da torção testicular.", "epidid"),
-      (NOTA, "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados pelo Estúdio, e o lado direito é o espelho do esquerdo.", ""))
+      (NOTA, "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados para este atlas, e o lado direito é o espelho do esquerdo.", ""))
 ficha("ducto_deferente", "Ducto deferente", "Ductus deferens", "Vas deferens", "orgaos", "#e3caa2",
-      (FUN, "Continua a cauda do epidídimo e leva os espermatozoides até a próstata. Ao se juntar à vesícula seminal, forma o ducto ejaculatório.", "testis genM"),
+      (FUN, "Continua a cauda do epidídimo e leva os espermatozoides até a próstata. A parte final se une ao ducto excretor da vesícula seminal e forma o ducto ejaculatório.", "testis genM"),
       (VAS, "Artéria do ducto deferente, ramo da artéria vesical inferior.", "escroto vasect"),
       (INE, "Fibras autônomas pós-ganglionares, vindas principalmente dos gânglios pélvicos.", "deferente"),
       (CLI, "É a estrutura interrompida na vasectomia.", "vasect"))
 ficha("vesicula_seminal", "Vesícula seminal", "Glandula vesiculosa", "Seminal vesicle", "orgaos", "#d9a57e",
       (FUN, "Produz a maior parte do líquido seminal, cerca de 65% a 75% do volume na maioria das fontes, rico em frutose para o espermatozoide.", "vesicula"),
       (VAS, "Artérias vesical média, vesical inferior e retal média. Drenagem pelo plexo venoso vesical.", "vesicula"),
-      (INE, "Simpática, pelos nervos hipogástricos e pelo plexo hipogástrico inferior.", "vesicula"),
+      (INE, "Simpática, pelos nervos hipogástricos, que passam pelo plexo hipogástrico inferior. Esse plexo é misto.", "vesicula uteroIn"),
       (CLI, "Ausência de frutose no sêmen sugere agenesia bilateral ou obstrução.", "vesicula"))
 ficha("prostata", "Próstata", "Prostata", "Prostate", "orgaos", "#b45a5f",
       (FUN, "Glândula abaixo da bexiga, em torno da uretra. Contribui para o líquido seminal.", "prostata"),
@@ -254,7 +259,7 @@ ficha("glande", "Glande do pênis", "Glans penis", "Glans penis", "orgaos", "#d5
       (FUN, "Expansão distal do corpo esponjoso.", "penis"),
       (VAS, "Artéria dorsal do pênis.", "erecao"),
       (INE, "Nervo dorsal do pênis, ramo do nervo pudendo (S2 a S4).", "penis"),
-      (CLI, "Glande, sulco coronal e prepúcio são os locais comuns de lesão no câncer de pênis, que costuma aparecer como úlcera ou nódulo indolor. Balanite que não responde ao tratamento pede biópsia.", "caPenis balanite"))
+      (CLI, "Glande, sulco coronal e prepúcio são os locais comuns de lesão no câncer de pênis, que costuma aparecer como úlcera ou nódulo indolor. Na balanite que não responde ao tratamento ou tem diagnóstico incerto, a biópsia pode ser necessária.", "caPenis balanite"))
 ficha("arteria_testicular", "Artéria testicular", "Arteria testicularis", "Testicular artery", "vasos", "#c8202f",
       (FUN, "Nasce na aorta abdominal, logo abaixo das artérias renais, e irriga o testículo.", "testis"),
       VASO, (INE, "Fibras simpáticas acompanham a artéria até o testículo.", "denerv dorEsc"),
@@ -287,10 +292,10 @@ ficha("sp_cabeca", "Cabeça do espermatozoide", "Caput spermatozoi", "Sperm head
       (CLI, "A relação entre comprimento e largura normal fica entre 1,5 e 1,75.", "morfoSp"))
 ficha("sp_intermediaria", "Peça intermediária", "Pars intermedia", "Midpiece", C, "#e5806a",
       (O, "Concentra as mitocôndrias, que fornecem energia para o flagelo.", "albSp"),
-      (D, "Menos de 1 µm de largura e cerca de uma vez e meia o comprimento da cabeça.", "morfoSp"))
+      (D, "Menos de 1 µm de largura e cerca de uma vez e meia o comprimento da cabeça. Uma revisão dá de 3,5 a 5 µm de comprimento.", "morfoSp flagelo"))
 ficha("sp_cauda", "Cauda (flagelo)", "Flagellum", "Tail (flagellum)", C, "#a9cfe6",
       (O, "Flagelo que move o espermatozoide. O axonema tem dois microtúbulos centrais e nove pares ao redor (9 + 2).", "albSp"),
-      (D, "Cerca de 45 µm.", "morfoSp"),
+      (D, "As fontes divergem. Uma dá cerca de 45 µm para a cauda. Outra dá de 44 a 50 µm só para a peça principal, que vem depois da peça intermediária.", "morfoSp flagelo"),
       (NOTA, "No aplicativo, a cauda foi encurtada para caber na tela.", ""))
 ficha("ov_corona", "Corona radiata", "Corona radiata", "Corona radiata", C, "#f2c879",
       (O, "Camada mais interna das células do cumulus. Fica em contato direto com o ovócito por projeções que atravessam a zona pelúcida.", "cumulus"),
@@ -298,7 +303,7 @@ ficha("ov_corona", "Corona radiata", "Corona radiata", "Corona radiata", C, "#f2
       (NOTA, "Parte das células foi retirada da frente para mostrar o interior. As projeções não foram desenhadas.", ""))
 ficha("ov_zona", "Zona pelúcida", "Zona pellucida", "Zona pellucida", C, "#bfe6ee",
       (O, "Camada protetora que envolve o ovócito e o embrião inicial. É onde o espermatozoide se liga de forma específica para a espécie.", "albEgg albFec"),
-      (CLI, "Depois da entrada de um espermatozoide, a reação cortical a torna impermeável e evita a polispermia. O blastocisto precisa sair dela para se implantar.", "fecund sem1"))
+      (CLI, "Depois da entrada de um espermatozoide, a reação cortical muda a zona pelúcida e ajuda a bloquear a entrada de outros. O blastocisto precisa sair dela para se implantar.", "fecund sem1"))
 ficha("ov_citoplasma", "Ovócito secundário", "Ovocytus secundarius", "Secondary oocyte", C, "#f3b6a0",
       (O, "É a célula liberada na ovulação, parada em metáfase da segunda divisão meiótica. Só conclui a meiose se for fecundada. No uso comum já é chamada de óvulo. No uso rigoroso, óvulo é o nome depois dessa etapa.", "albEgg gametoF fisioF"),
       (D, "Cerca de 0,1 mm de diâmetro.", "albEgg"),
@@ -316,16 +321,16 @@ ficha("ov_oolema", "Membrana do ovócito (oolema)", "Oolemma", "Oolemma", C, "#f
       (NOTA, "A espessura foi aumentada para aparecer.", ""))
 ficha("ov_microvilos", "Microvilosidades", "Microvilli", "Microvilli", C, "#ffc3a6",
       (O, "Projeções finas da membrana do ovócito para o espaço perivitelino.", "ovMiv"),
-      (D, "Um estudo contou perto de 15 a cada 10 µm de superfície. Em ovócitos humanos, elas aparecem também sobre o fuso.", "ovVit ovUltra"),
-      (CLI, "A distribuição inadequada das microvilosidades contribui para falhas de fecundação, porque prejudica a fusão com o espermatozoide.", "ovVit"))
+      (D, "Um estudo contou em média 15 a 16 a cada 10 µm do contorno da célula, medido em corte. Eram ovócitos maturados e vitrificados em laboratório. Em ovócitos humanos, elas aparecem também sobre o fuso.", "ovVit ovUltra"),
+      (CLI, "Os autores desse estudo ligam a distribuição inadequada das microvilosidades a falhas de fecundação, mas não mediram esse desfecho.", "ovVit"))
 ficha("ov_granulos", "Grânulos corticais", "Granula corticalia", "Cortical granules", C, "#6b2f5c",
       (O, "Vesículas densas, enfileiradas logo abaixo da membrana do ovócito.", "ovMiv ovUltra"),
       (D, "De 0,3 a 0,4 µm de diâmetro.", "ovUltra"),
       (FUN, "Na fecundação, liberam o conteúdo no espaço perivitelino. Isso muda a zona pelúcida e bloqueia a entrada de outros espermatozoides.", "ovMiv"))
 ficha("ov_mitocondrias", "Mitocôndrias do ovócito", "Mitochondria", "Oocyte mitochondria", C, "#f07f5f",
       (O, "São redondas ou ovais, com poucas cristas, em arco ou transversais. Ficam espalhadas pelo citoplasma, menos na área do fuso.", "ovMiv ovUltra"),
-      (D, "De 0,3 a 0,7 µm, com média perto de 0,45 µm.", "ovUltra"),
-      (FUN, "Produzem ATP e participam do equilíbrio do cálcio. Na maioria dos mamíferos, porém, o ovócito tira a maior parte do ATP de outras vias, como a glicólise.", "ovMito"),
+      (D, "De 0,3 a 0,7 µm, com diâmetro médio perto de 0,45 µm, medidos em corte.", "ovUltra"),
+      (FUN, "Produzem ATP por fosforilação oxidativa e participam do equilíbrio do cálcio. Nos mamíferos, o ovócito aproveita pouco a glicose: as células do cumulus a transformam em piruvato e lactato, que ele usa. As revisões divergem sobre o peso de cada via no ATP do ovócito.", "ovMetab ovMito"),
       (CLI, "Falhas das mitocôndrias se associam a alterações do fuso meiótico.", "ovMito"),
       (NOTA, "O tamanho segue a escala da célula. A quantidade foi reduzida.", ""))
 ficha("ov_reticulo", "Retículo endoplasmático liso", "Reticulum endoplasmicum nongranulosum", "Smooth endoplasmic reticulum", C, "#86a4e6",
@@ -336,7 +341,7 @@ ficha("ov_reticulo", "Retículo endoplasmático liso", "Reticulum endoplasmicum 
 ficha("fu_microtubulos", "Microtúbulos do fuso", "Microtubuli fusi", "Spindle microtubules", C, "#cbb8ff",
       (O, "Feixes frouxos em forma de barril, perto da membrana e perpendiculares a ela.", "ovFuso ovUltra"),
       (D, "No ovócito humano não há centríolos nos polos do fuso.", "ovUltra ovFuso"),
-      (CLI, "Na primeira divisão da meiose, o fuso humano leva perto de 16 horas para se montar e é instável. Isso favorece erros na separação dos cromossomos.", "ovFuso"),
+      (CLI, "Para comparação, na primeira divisão da meiose, que vem antes desta, o fuso humano leva perto de 16 horas para se montar e é instável. Isso favorece erros na separação dos cromossomos.", "ovFuso"),
       (NOTA, "Cada tubo desenhado representa um feixe de microtúbulos.", ""))
 ficha("fu_cromossomos", "Cromossomos em metáfase II", "Chromosomata", "Metaphase II chromosomes", C, "#7a4fd0",
       (O, "Cada um tem duas cromátides-irmãs unidas. Ficam alinhados na placa, no meio do fuso.", "ovUltra"),
@@ -345,7 +350,7 @@ ficha("fu_cromossomos", "Cromossomos em metáfase II", "Chromosomata", "Metaphas
       (NOTA, "Os tamanhos são ilustrativos e não identificam cada cromossomo.", ""))
 ficha("fu_cinetocoros", "Cinetocoros", "Kinetochori", "Kinetochores", C, "#ffd166",
       (O, "Pontos dos cromossomos em que os microtúbulos do fuso se prendem.", "ovFuso"),
-      (CLI, "Num estudo da primeira divisão da meiose em ovócitos humanos, perto de 20% deles seguiam presos aos dois polos do fuso, o que favorece erros de separação.", "ovFuso"),
+      (CLI, "Para comparação, na primeira divisão da meiose, que vem antes desta, um estudo fixou ovócitos humanos perto da anáfase. Cerca de 20% dos cinetocoros seguiam presos aos dois polos do fuso, o que favorece erros de separação.", "ovFuso"),
       (NOTA, "Foram aumentados para aparecer.", ""))
 ficha("ov_polar1", "Primeiro corpúsculo polar", "Corpusculum polare primum", "First polar body", C, "#e79a8c",
       (O, "Célula pequena formada quando o ovócito conclui a primeira divisão meiótica. Não tem função reprodutiva e degenera.", "albEgg gametoF"),
@@ -366,8 +371,8 @@ ficha("zi_polares", "Corpúsculos polares", "Corpuscula polaria", "Polar bodies"
       (O, "São dois no zigoto. O segundo é liberado quando a fecundação faz o ovócito concluir a meiose.", "albEgg gametoF"))
 ficha("cl_blastomeros", "Blastômeros", "Blastomeri", "Blastomeres", C, "#f0a893",
       (O, "Células formadas pelas divisões mitóticas sucessivas do zigoto (clivagem), enquanto ele segue pela tuba.", "sem1"),
-      (Q, "Na avaliação em laboratório, a observação é feita por volta de 44 h (dia 2) e 68 h (dia 3).", "consenso"),
-      (CLI, "No dia 3, oito células de tamanho igual, com um núcleo cada e menos de 10% de fragmentação, são consideradas o ideal.", "consenso"))
+      (Q, "Na fertilização in vitro, a observação é feita por volta de 44 h (dia 2) e 68 h (dia 3) depois da inseminação. São marcos de laboratório.", "consenso"),
+      (CLI, "No laboratório, no dia 3, oito células de tamanho igual, com um núcleo cada e menos de 10% de fragmentação, são consideradas o ideal.", "consenso"))
 ficha("mo_celulas", "Mórula", "Morula", "Morula", C, "#ee9f88",
       (O, "Massa compacta de células, ainda dentro da zona pelúcida.", "sem1"),
       (Q, "A contagem varia entre as fontes: de 12 a 32 células. A chegada à cavidade uterina também varia entre as fontes: do segundo ao quarto dia.", "sem1 placenta"))
@@ -401,7 +406,7 @@ ficha("mp_mitocondrias", "Bainha mitocondrial", "Vagina mitochondrialis", "Mitoc
       (D, "Uma revisão descreve quatro hélices de 11 a 15 voltas, com duas mitocôndrias por volta em média. Outro estudo estima de 10 a 12 voltas no espermatozoide humano.", "flagelo ultraSp"),
       (FUN, "Produz ATP pela fosforilação oxidativa. Ainda se discute se ela é a principal fonte de energia do movimento ou se é a glicólise, na bainha fibrosa.", "flagelo"),
       (CLI, "Amostras com astenozoospermia têm mais defeitos nas mitocôndrias, nas fibras densas e no axonema.", "ultraSp"),
-      (NOTA, "Foram desenhadas 72 mitocôndrias, em quatro hélices de nove voltas.", ""))
+      (NOTA, "Foram desenhadas 72 mitocôndrias, em quatro hélices de nove voltas. O interior não mostra DNA mitocondrial, porque um estudo de 2023 não o encontrou íntegro no espermatozoide humano.", "dnaSp"))
 ficha("mp_fibras", "Fibras densas externas", "Fibrae densae externae", "Outer dense fibers", C, "#d9a15c",
       (O, "Nove fibras, uma por fora de cada par de microtúbulos do axonema. Vão da peça intermediária à peça principal.", "flagelo"),
       (D, "Na peça principal, as fibras 3 e 8 dão lugar às colunas da bainha fibrosa.", "flagCli flagelo"),
@@ -449,19 +454,19 @@ ficha("mi_atp", "ATP sintase", "ATP synthasis", "ATP synthase", C, "#3fc7a0",
       (FUN, "Usa a passagem de prótons para a matriz para produzir ATP, mais de 100 moléculas por segundo.", "albMito"),
       (NOTA, "Foi desenhada maior do que seria nesta escala.", ""))
 ficha("mi_matriz", "Matriz mitocondrial", "Matrix mitochondrialis", "Mitochondrial matrix", C, "#ffe2c8",
-      (O, "Espaço interno da mitocôndria. Contém o DNA mitocondrial, ribossomos e enzimas.", "oxfos coopMito"),
+      (O, "Espaço interno da mitocôndria. Em geral, contém DNA mitocondrial, ribossomos e enzimas.", "oxfos coopMito"),
       (FUN, "Onde ocorre o ciclo do ácido cítrico.", "albMito oxfos"))
 ficha("mi_dna", "DNA mitocondrial", "DNA mitochondriale", "Mitochondrial DNA", C, "#8f7fe6",
       (O, "DNA circular próprio da mitocôndria, separado do DNA do núcleo.", "coopMito"),
-      (CLI, "A herança é materna. As mitocôndrias do espermatozoide entram no ovócito, mas são eliminadas no embrião.", "mitoHer"))
+      (CLI, "A herança é materna. Um estudo de 2023 não encontrou DNA mitocondrial íntegro no espermatozoide humano. As mitocôndrias dele entram no ovócito, mas são eliminadas no embrião.", "dnaSp mitoHer"))
 
 # lugares do zoom contínuo. id: nome, legenda, lugar de cima, parte que leva até ele, partes, dica
 NIVEIS = {
     "sp_meio": ("Peça intermediária", "Menos de 1 µm de largura", "espermatozoide", "sp_intermediaria",
                 ["mp_mitocondrias", "mp_fibras", "mp_axonema", "mp_anulo", "nv_membrana"], "Aproxime uma mitocôndria para ver por dentro"),
     "mitocondria": ("Mitocôndria", "Em geral, 0,5 a 1 µm de diâmetro", "sp_meio", "mp_mitocondrias",
-                    ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
-    "sp_principal": ("Peça principal da cauda", "44 a 50 µm de comprimento", "espermatozoide", "sp_cauda",
+                    ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz"], ""),
+    "sp_principal": ("Peça principal da cauda", "44 a 50 µm, segundo uma revisão", "espermatozoide", "sp_cauda",
                      ["ax_dineina", "ax_pares", "ax_centrais", "ax_raios", "mp_fibras", "ax_bainha", "nv_membrana"], ""),
     "ov_interior": ("Interior do ovócito", "Mitocôndrias de 0,3 a 0,7 µm", "ovocito", "ov_citoplasma",
                     ["ov_mitocondrias", "ov_reticulo", "ov_granulos", "ov_oolema", "ov_microvilos", "ov_perivitelino", "ov_zona"], ""),

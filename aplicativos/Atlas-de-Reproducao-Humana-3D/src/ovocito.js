@@ -1,5 +1,5 @@
 // Ovócito secundário inteiro, com o interior no lugar: ao chegar perto, a metade da frente se abre e mostra a célula em corte.
-// Modelo esquemático do Estúdio, por código. 1 µm vale MU; mitocôndrias, grânulos e microvilosidades seguem medidas publicadas.
+// Modelo esquemático feito por código para este atlas. 1 µm vale MU; mitocôndrias, grânulos e microvilosidades seguem medidas publicadas.
 import * as THREE from 'three';
 import { mergeGeometries } from '../bibliotecas/three/utils/BufferGeometryUtils.js';
 import { tecido, membrana, novoCorte } from './materiais.js';
@@ -132,7 +132,7 @@ export function criarOvocito() {
   const noFuso = (p, folga) => Math.hypot(p.x / (0.08 + folga), (p.y - FUSO) / (MEIO_FUSO + 0.012 + folga)) < 1;
   const cabe = (p, l) => { const a = Math.floor(p.x / 0.012), b = Math.floor(p.y / 0.012); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const q of grade.get(`${a + i},${b + j}`) ?? []) if (Math.hypot(q.p.x - p.x, q.p.y - p.y) < (q.l + l) * 0.98) return false; return true; };
   const mito = (p, giro, anel) => {
-    const e = MR / (RE + E) * (0.75 + r() * (anel ? 0.25 : 0.6)), longa = 0.85 + r() * (anel ? 0.15 : 0.45), l = e * longa * (MH + RE + E); // 0,3 a 0,7 µm, de redonda a oval
+    const e = MR / (RE + E) * (0.75 + r() * (anel ? 0.25 : 0.6)), longa = Math.min(0.85 + r() * (anel ? 0.15 : 0.45), (0.35 * MU) / (e * (MH + RE + E))), l = e * longa * (MH + RE + E); // 0,3 a 0,7 µm, de redonda a oval
     if (Math.hypot(p.x, p.y) > R - 0.011 || noFuso(p, 0) || !cabe(p, l)) return;
     const m = new THREE.Matrix4().compose(p, noEixoZ(giro), V(e, e * longa, e));
     mitos.push({ p, m, cor: tons[mitos.length % 3], e });

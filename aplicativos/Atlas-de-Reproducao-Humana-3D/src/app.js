@@ -6,6 +6,7 @@ import { tecido } from './materiais.js';
 import { criarCena } from './celulas.js';
 import { criarEspermatozoide } from './espermatozoide.js';
 import { criarOvocito } from './ovocito.js';
+import { criarViagem } from './viagem.js';
 import { criarNave } from './nave.js';
 import { ICONES } from './icones.js';
 
@@ -166,6 +167,9 @@ function passoDoVoo(s) {
   camera.position.copy(giro.target).addScaledVector(v0.applyQuaternion(q), d);
 }
 function deFrente(ms) {
+  if (atual.olho) { // na tela inicial a vista é fixa: o alto do tubo fica sempre no alto da tela, de pé ou deitado
+    camera.position.copy(atual.olho); giro.target.copy(atual.alvo); return redesenhar();
+  }
   const [az, el] = FRENTE;
   voar(new THREE.Vector3(), new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(distancia()), ms);
 }
@@ -179,7 +183,7 @@ function ajustar() {
   camera.updateProjectionMatrix();
   redesenhar();
 }
-new ResizeObserver(() => { ajustar(); if (modo === 'inicio' && atual && !voo) camera.position.setLength(distancia()); }).observe(tela);
+new ResizeObserver(() => { ajustar(); }).observe(tela);
 
 // ---------- escolher ----------
 const raio = new THREE.Raycaster();
@@ -348,6 +352,7 @@ function mostrar(modelo) {
   atual = modelo;
   cena.add(atual.grupo);
   atual.grupo.updateMatrixWorld(true);
+  camera.fov = atual.campo ?? CAMPO;
   const d = distancia();
   giro.minDistance = atual.zoom ? atual.zoom.minimo ?? 0.045 : d * 0.12; giro.maxDistance = d * 2.2;
   $('#aviso').textContent = '';
@@ -371,24 +376,28 @@ function vestirTela(novo, etapaNova) {
   for (const b of document.querySelectorAll('nav button')) { b.hidden = (b.dataset.aba === 'gametas' || b.dataset.aba === 'desenvolvimento') !== micro; b.setAttribute('aria-pressed', b.dataset.aba === aba); }
   $('#camadas').hidden = celula; $('#etapas').hidden = $('#partes').hidden = $('#titulo-cena').hidden = $('#entrar-nave').hidden = !celula;
   $('#mostrar-tudo').hidden = true;
-  giro.enabled = !casa; giro.autoRotate = casa && !calmo.matches;
+  giro.enabled = !casa;
 }
 async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
   const senha = ++pedidoModelo;
   if (nave.ligada) pousar(false);
   fechar(false); frear();
-  const antes = modo, celula = novo === 'celulas' || novo === 'inicio';
+  const antes = modo, celula = novo === 'celulas';
   vestirTela(novo, etapaNova);
   try {
-    if (celula) {
+    if (novo === 'inicio') {
+      modo = novo; nivel = null; reserva = 0;
+      mostrar(modelos.inicio ??= { pecas: [], ocultas: new Set(), raio: 1.75, ...criarViagem() });
+      ajustar(); deFrente(0);
+    } else if (celula) {
       const jaAberta = modo === novo && etapa === etapaNova && atual;
-      modo = novo; etapa = novo === 'inicio' ? 0 : etapaNova; nivel = null;
+      modo = novo; etapa = etapaNova; nivel = null;
       const c = dados.cenas[etapa], id = c.id;
-      if (novo === 'celulas') ultima[abaDe(novo, etapa)] = etapa;
+      ultima[abaDe(novo, etapa)] = etapa;
       if (jaAberta && atual.zoom) { nivel = atual.zoom.zona; return irPara(nivelNovo); }
       let m = modelos[id];
       if (!m) { const r = { espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
-      if (novo === 'inicio') { m.ocultas.clear(); reserva = 0; } else { desenharEtapas(); medirTitulo(); }
+      desenharEtapas(); medirTitulo();
       ajustar(); mostrar(m);
       deFrente(0);
       if (nivelNovo) irPara(nivelNovo);
@@ -627,7 +636,7 @@ render.setAnimationLoop((t) => {
   }
   if (!voo && !nave.ligada && camera.up.y < 1) { camera.up.lerp(new THREE.Vector3(0, 1, 0), 0.2).normalize(); if (camera.up.y > 0.99999) camera.up.set(0, 1, 0); redesenhar(); } // um toque interrompeu a volta da nave
   if (nave.ligada) giro.target.copy(nave.passo(dt).alvo); else { giro.update(dt); acompanharZoom(); }
-  const campo = nave.ligada ? CAMPO_NAVE : CAMPO;
+  const campo = nave.ligada ? CAMPO_NAVE : atual?.campo ?? CAMPO;
   if (camera.fov !== campo) { camera.fov = calmo.matches || Math.abs(camera.fov - campo) < 0.1 ? campo : camera.fov + (campo - camera.fov) * (1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); redesenhar(); }
   camera.near = nave.ligada ? Math.max(0.0006, Math.min(nave.escala, camera.position.distanceTo(giro.target)) * 0.08) : atual?.zoom ? Math.max(0.0006, camera.position.distanceTo(giro.target) * 0.08) : 0.05;
   if (camera.near !== nearAntes) { nearAntes = camera.near; camera.updateProjectionMatrix(); }

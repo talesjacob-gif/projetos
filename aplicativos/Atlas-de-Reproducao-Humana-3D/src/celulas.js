@@ -1,4 +1,4 @@
-// Células, embrião e implantação: modelos esquemáticos do Estúdio, feitos por código.
+// Células, embrião e implantação: modelos esquemáticos feitos por código para este atlas.
 // Raio do ovócito com a zona pelúcida: perto de 1. Cada peça recebe o id da ficha em userData.id.
 import * as THREE from 'three';
 import { mergeGeometries } from '../bibliotecas/three/utils/BufferGeometryUtils.js';

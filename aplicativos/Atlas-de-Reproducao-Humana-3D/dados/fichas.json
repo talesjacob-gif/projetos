@@ -72,10 +72,6 @@
    "titulo": "Normal Vulvovaginal, Perineal, and Pelvic Anatomy with Reconstructive Considerations. PMC",
    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3312145/"
   },
-  "ruptura": {
-   "titulo": "Uterine Rupture. StatPearls",
-   "link": "https://www.ncbi.nlm.nih.gov/books/NBK559209/"
-  },
   "bexiga": {
    "titulo": "Anatomy, Abdomen and Pelvis: Bladder Detrusor Muscle. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK482181/"
@@ -356,6 +352,30 @@
    "titulo": "Balanitis. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK537143/"
   },
+  "torcaoT": {
+   "titulo": "Testicular torsion with preserved flow: key sonographic features and value-added approach to diagnosis. PMC, 2018",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5895684/"
+  },
+  "ovMetab": {
+   "titulo": "Energy metabolism of follicular environment during oocyte growth and maturation. PMC, 2020",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7040205/"
+  },
+  "dnaSp": {
+   "titulo": "Molecular basis for maternal inheritance of human mitochondrial DNA. Nature Genetics, 2023. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/37723262/"
+  },
+  "ectSitios": {
+   "titulo": "Sites of ectopic pregnancy: a 10 year population-based study of 1800 cases. Human Reproduction, 2002. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/12456628/"
+  },
+  "rupInoss": {
+   "titulo": "The International Network of Obstetric Survey Systems study of uterine rupture. BJOG, 2019. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/29727918/"
+  },
+  "rupUk": {
+   "titulo": "Uterine Rupture by Intended Mode of Delivery in the UK: A National Case-Control Study. PMC, 2012",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3302846/"
+  },
   "receptiv": {
    "titulo": "Endometrial Receptivity. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK587449/"
@@ -385,7 +405,7 @@
     },
     {
      "titulo": "Inervação",
-     "texto": "Plexo uterovaginal, formado a partir do plexo hipogástrico inferior (simpático), e nervos esplâncnicos pélvicos de S2 a S4 (parassimpático).",
+     "texto": "Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
      "fontes": [
       "uteroF"
      ]
@@ -423,7 +443,7 @@
     },
     {
      "titulo": "Inervação",
-     "texto": "Plexo uterovaginal, formado a partir do plexo hipogástrico inferior (simpático), e nervos esplâncnicos pélvicos de S2 a S4 (parassimpático).",
+     "texto": "Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
      "fontes": [
       "uteroF"
      ]
@@ -460,16 +480,17 @@
     },
     {
      "titulo": "Inervação",
-     "texto": "Plexo uterovaginal, formado a partir do plexo hipogástrico inferior (simpático), e nervos esplâncnicos pélvicos de S2 a S4 (parassimpático).",
+     "texto": "Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
      "fontes": [
       "uteroF"
      ]
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "O principal fator de risco para ruptura uterina é a prova de trabalho de parto depois de uma cesariana.",
+     "texto": "A ruptura uterina é rara e se concentra em quem já teve cesariana. Num estudo de vários países, a ruptura completa ocorreu em 22 a cada 10 mil partos com cesariana anterior e em 0,6 a cada 10 mil sem ela. No Reino Unido, entre mulheres com cesariana anterior, foram 2,1 por mil ao planejar parto vaginal e 0,3 por mil ao planejar nova cesariana.",
      "fontes": [
-      "ruptura"
+      "rupInoss",
+      "rupUk"
      ]
     }
    ]
@@ -497,7 +518,7 @@
     },
     {
      "titulo": "Inervação",
-     "texto": "Plexo uterovaginal, formado a partir do plexo hipogástrico inferior (simpático), e nervos esplâncnicos pélvicos de S2 a S4 (parassimpático).",
+     "texto": "Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
      "fontes": [
       "uteroF"
      ]
@@ -536,16 +557,17 @@
     },
     {
      "titulo": "Inervação",
-     "texto": "A mesma do útero, do qual o corno faz parte. Plexo uterovaginal, formado a partir do plexo hipogástrico inferior (simpático), e nervos esplâncnicos pélvicos de S2 a S4 (parassimpático).",
+     "texto": "A mesma do útero, do qual o corno faz parte. Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
      "fontes": [
       "uteroF"
      ]
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "A gestação intersticial está associada a hemoperitônio e a hemorragia com risco de vida.",
+     "texto": "A gestação intersticial está associada a hemoperitônio e a hemorragia com risco de vida. Foi 2,4% de todas as ectópicas numa série francesa de 1.800 casos operados.",
      "fontes": [
-      "ectopica"
+      "ectopica",
+      "ectSitios"
      ]
     }
    ]
@@ -620,9 +642,9 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "É um dos locais possíveis de gestação tubária, menos frequente que a ampola.",
+     "texto": "É um dos locais possíveis de gestação ectópica: 12% numa série francesa de 1.800 casos operados.",
      "fontes": [
-      "ectopica"
+      "ectSitios"
      ]
     }
    ]
@@ -658,8 +680,9 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "É o local mais frequente de gestação ectópica tubária, cerca de 70% dos casos segundo o StatPearls. Outras séries trazem de 60% a 80%.",
+     "texto": "É o local mais frequente de gestação ectópica: 70% de todas as ectópicas numa série francesa de 1.800 casos operados.",
      "fontes": [
+      "ectSitios",
       "ectopica"
      ]
     }
@@ -695,9 +718,9 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "Junto com a ampola e o istmo, concentra 95% das gestações ectópicas.",
+     "texto": "A gestação ectópica também ocorre na parte final da tuba. Numa série francesa de 1.800 casos operados, 11,1% estavam nas fímbrias. A série não dá um número só para o infundíbulo.",
      "fontes": [
-      "ectopica"
+      "ectSitios"
      ]
     }
    ]
@@ -1090,8 +1113,9 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "A torção do cordão espermático corta o fluxo arterial e é emergência cirúrgica. A drenagem linfática vai para os linfonodos para-aórticos, e a do escroto, para os inguinais.",
+     "texto": "A torção do cordão espermático compromete a perfusão do testículo e é emergência cirúrgica. Fluxo presente no Doppler não exclui torção, sobretudo a parcial e a intermitente. A drenagem linfática vai para os linfonodos para-aórticos, e a do escroto, para os inguinais.",
      "fontes": [
+      "torcaoT",
       "escroto",
       "epidid",
       "testis"
@@ -1137,7 +1161,7 @@
     },
     {
      "titulo": "Sobre este modelo",
-     "texto": "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados pelo Estúdio, e o lado direito é o espelho do esquerdo.",
+     "texto": "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados para este atlas, e o lado direito é o espelho do esquerdo.",
      "fontes": []
     }
    ]
@@ -1151,7 +1175,7 @@
    "campos": [
     {
      "titulo": "Função",
-     "texto": "Continua a cauda do epidídimo e leva os espermatozoides até a próstata. Ao se juntar à vesícula seminal, forma o ducto ejaculatório.",
+     "texto": "Continua a cauda do epidídimo e leva os espermatozoides até a próstata. A parte final se une ao ducto excretor da vesícula seminal e forma o ducto ejaculatório.",
      "fontes": [
       "testis",
       "genM"
@@ -1204,9 +1228,10 @@
     },
     {
      "titulo": "Inervação",
-     "texto": "Simpática, pelos nervos hipogástricos e pelo plexo hipogástrico inferior.",
+     "texto": "Simpática, pelos nervos hipogástricos, que passam pelo plexo hipogástrico inferior. Esse plexo é misto.",
      "fontes": [
-      "vesicula"
+      "vesicula",
+      "uteroIn"
      ]
     },
     {
@@ -1399,7 +1424,7 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "Glande, sulco coronal e prepúcio são os locais comuns de lesão no câncer de pênis, que costuma aparecer como úlcera ou nódulo indolor. Balanite que não responde ao tratamento pede biópsia.",
+     "texto": "Glande, sulco coronal e prepúcio são os locais comuns de lesão no câncer de pênis, que costuma aparecer como úlcera ou nódulo indolor. Na balanite que não responde ao tratamento ou tem diagnóstico incerto, a biópsia pode ser necessária.",
      "fontes": [
       "caPenis",
       "balanite"
@@ -1675,9 +1700,10 @@
     },
     {
      "titulo": "Dimensão",
-     "texto": "Menos de 1 µm de largura e cerca de uma vez e meia o comprimento da cabeça.",
+     "texto": "Menos de 1 µm de largura e cerca de uma vez e meia o comprimento da cabeça. Uma revisão dá de 3,5 a 5 µm de comprimento.",
      "fontes": [
-      "morfoSp"
+      "morfoSp",
+      "flagelo"
      ]
     }
    ],
@@ -1699,9 +1725,10 @@
     },
     {
      "titulo": "Dimensão",
-     "texto": "Cerca de 45 µm.",
+     "texto": "As fontes divergem. Uma dá cerca de 45 µm para a cauda. Outra dá de 44 a 50 µm só para a peça principal, que vem depois da peça intermediária.",
      "fontes": [
-      "morfoSp"
+      "morfoSp",
+      "flagelo"
      ]
     },
     {
@@ -1757,7 +1784,7 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "Depois da entrada de um espermatozoide, a reação cortical a torna impermeável e evita a polispermia. O blastocisto precisa sair dela para se implantar.",
+     "texto": "Depois da entrada de um espermatozoide, a reação cortical muda a zona pelúcida e ajuda a bloquear a entrada de outros. O blastocisto precisa sair dela para se implantar.",
      "fontes": [
       "fecund",
       "sem1"
@@ -1896,7 +1923,7 @@
     },
     {
      "titulo": "Dimensão",
-     "texto": "Um estudo contou perto de 15 a cada 10 µm de superfície. Em ovócitos humanos, elas aparecem também sobre o fuso.",
+     "texto": "Um estudo contou em média 15 a 16 a cada 10 µm do contorno da célula, medido em corte. Eram ovócitos maturados e vitrificados em laboratório. Em ovócitos humanos, elas aparecem também sobre o fuso.",
      "fontes": [
       "ovVit",
       "ovUltra"
@@ -1904,7 +1931,7 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "A distribuição inadequada das microvilosidades contribui para falhas de fecundação, porque prejudica a fusão com o espermatozoide.",
+     "texto": "Os autores desse estudo ligam a distribuição inadequada das microvilosidades a falhas de fecundação, mas não mediram esse desfecho.",
      "fontes": [
       "ovVit"
      ]
@@ -1959,15 +1986,16 @@
     },
     {
      "titulo": "Dimensão",
-     "texto": "De 0,3 a 0,7 µm, com média perto de 0,45 µm.",
+     "texto": "De 0,3 a 0,7 µm, com diâmetro médio perto de 0,45 µm, medidos em corte.",
      "fontes": [
       "ovUltra"
      ]
     },
     {
      "titulo": "Função",
-     "texto": "Produzem ATP e participam do equilíbrio do cálcio. Na maioria dos mamíferos, porém, o ovócito tira a maior parte do ATP de outras vias, como a glicólise.",
+     "texto": "Produzem ATP por fosforilação oxidativa e participam do equilíbrio do cálcio. Nos mamíferos, o ovócito aproveita pouco a glicose: as células do cumulus a transformam em piruvato e lactato, que ele usa. As revisões divergem sobre o peso de cada via no ATP do ovócito.",
      "fontes": [
+      "ovMetab",
       "ovMito"
      ]
     },
@@ -2048,7 +2076,7 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "Na primeira divisão da meiose, o fuso humano leva perto de 16 horas para se montar e é instável. Isso favorece erros na separação dos cromossomos.",
+     "texto": "Para comparação, na primeira divisão da meiose, que vem antes desta, o fuso humano leva perto de 16 horas para se montar e é instável. Isso favorece erros na separação dos cromossomos.",
      "fontes": [
       "ovFuso"
      ]
@@ -2111,7 +2139,7 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "Num estudo da primeira divisão da meiose em ovócitos humanos, perto de 20% deles seguiam presos aos dois polos do fuso, o que favorece erros de separação.",
+     "texto": "Para comparação, na primeira divisão da meiose, que vem antes desta, um estudo fixou ovócitos humanos perto da anáfase. Cerca de 20% dos cinetocoros seguiam presos aos dois polos do fuso, o que favorece erros de separação.",
      "fontes": [
       "ovFuso"
      ]
@@ -2273,14 +2301,14 @@
     },
     {
      "titulo": "Quando",
-     "texto": "Na avaliação em laboratório, a observação é feita por volta de 44 h (dia 2) e 68 h (dia 3).",
+     "texto": "Na fertilização in vitro, a observação é feita por volta de 44 h (dia 2) e 68 h (dia 3) depois da inseminação. São marcos de laboratório.",
      "fontes": [
       "consenso"
      ]
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "No dia 3, oito células de tamanho igual, com um núcleo cada e menos de 10% de fragmentação, são consideradas o ideal.",
+     "texto": "No laboratório, no dia 3, oito células de tamanho igual, com um núcleo cada e menos de 10% de fragmentação, são consideradas o ideal.",
      "fontes": [
       "consenso"
      ]
@@ -2531,8 +2559,10 @@
     },
     {
      "titulo": "Sobre este modelo",
-     "texto": "Foram desenhadas 72 mitocôndrias, em quatro hélices de nove voltas.",
-     "fontes": []
+     "texto": "Foram desenhadas 72 mitocôndrias, em quatro hélices de nove voltas. O interior não mostra DNA mitocondrial, porque um estudo de 2023 não o encontrou íntegro no espermatozoide humano.",
+     "fontes": [
+      "dnaSp"
+     ]
     }
    ],
    "dentro": "mitocondria"
@@ -2893,7 +2923,7 @@
    "campos": [
     {
      "titulo": "O que é",
-     "texto": "Espaço interno da mitocôndria. Contém o DNA mitocondrial, ribossomos e enzimas.",
+     "texto": "Espaço interno da mitocôndria. Em geral, contém DNA mitocondrial, ribossomos e enzimas.",
      "fontes": [
       "oxfos",
       "coopMito"
@@ -2925,8 +2955,9 @@
     },
     {
      "titulo": "Correlação clínica",
-     "texto": "A herança é materna. As mitocôndrias do espermatozoide entram no ovócito, mas são eliminadas no embrião.",
+     "texto": "A herança é materna. Um estudo de 2023 não encontrou DNA mitocondrial íntegro no espermatozoide humano. As mitocôndrias dele entram no ovócito, mas são eliminadas no embrião.",
      "fontes": [
+      "dnaSp",
       "mitoHer"
      ]
     }
@@ -3116,14 +3147,13 @@
     "mi_interna",
     "mi_cristas",
     "mi_atp",
-    "mi_matriz",
-    "mi_dna"
+    "mi_matriz"
    ],
    "dica": ""
   },
   "sp_principal": {
    "nome": "Peça principal da cauda",
-   "quando": "44 a 50 µm de comprimento",
+   "quando": "44 a 50 µm, segundo uma revisão",
    "pai": "espermatozoide",
    "partes": [
     "ax_dineina",

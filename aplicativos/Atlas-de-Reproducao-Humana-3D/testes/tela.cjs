@@ -54,17 +54,24 @@ const srv = http.createServer((q, s) => {
     ok(await p.evaluate(() => ['body', '#sobre'].map((x) => getComputedStyle(document.querySelector(x)).backgroundColor)[0] === 'rgb(0, 0, 0)' && atlas.atual.grupo.parent.background.getHex() === 0), 'o fundo da página e do 3D é preto');
     ok(await p.evaluate(() => { const g = [...document.querySelectorAll('.portas > div')].map((d) => [...d.children].map((x) => x.textContent).join()); return g.join('|'); }) === 'Macroscópico,Feminino,Masculino|Microscópico,Gametas,Desenvolvimento', 'a tela inicial tem Macroscópico e Microscópico, com as quatro entradas');
     ok(!/Células e embrião/.test(await p.evaluate(() => [...document.querySelectorAll('button, h2, h3')].map((x) => x.textContent).join())), 'o nome Células e embrião saiu dos botões e títulos');
-    const cabe = await p.evaluate(() => { // o modelo fica entre o nome e as portas
-      const r = document.querySelector('#palco').getBoundingClientRect(), a = document.querySelector('h1').getBoundingClientRect().bottom, b = document.querySelector('.portas').getBoundingClientRect().top, v = atlas.camera.position.clone(); let y0 = 1e9, y1 = -1e9;
-      for (const m of atlas.atual.pecas) { if (!m.visible || m.isInstancedMesh) continue; const q = m.geometry.attributes.position; for (let i = 0; i < q.count; i += 5) { v.fromBufferAttribute(q, i).applyMatrix4(m.matrixWorld).project(atlas.camera); const y = r.top + (1 - v.y) / 2 * r.height; y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
-      return [a, y0, y1, b].map(Math.round);
-    });
-    ok(cabe[1] > cabe[0] && cabe[2] < cabe[3], `o modelo da tela inicial fica entre o nome e as entradas ${cabe}`);
-    { // com movimento permitido, ele gira sozinho; com movimento reduzido, fica parado
-      const az = (q) => q.evaluate(() => atlas.giro.getAzimuthalAngle()), a0 = await az(p); await p.waitForTimeout(600); const parado = Math.abs(await az(p) - a0);
-      const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), p2 = await c2.newPage(); p2.setDefaultTimeout(60000); await p2.goto(p.url()); await p2.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual);
-      const b0 = await az(p2); await p2.waitForTimeout(2500); const girou = Math.abs(await az(p2) - b0); await c2.close();
-      ok(girou > 0.02 && girou < 1 && parado < 1e-6, `na tela inicial o modelo gira devagar (${girou.toFixed(2)} rad) e para com movimento reduzido`);
+    { // o espermatozoide sobe sempre: cabeça acima do colo, colo acima da cauda, de pé ou deitado
+      const nada = (q) => q.evaluate(() => {
+        const m = atlas.atual.nadador, g = m.geometry.attributes.position, V = atlas.camera.position.constructor, r = document.querySelector('#palco').getBoundingClientRect(), i = document.querySelector('#inicio').getBoundingClientRect();
+        const f = (k) => { const v = new V(g.getX(k * 16), g.getY(k * 16), g.getZ(k * 16)).applyMatrix4(m.matrixWorld).project(atlas.camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
+        return { ponta: f(0), colo: f(26), cauda: f(80), fim: g.getX(g.count - 1), tri: atlas.render.info.render.triangles, h1: document.querySelector('h1').getBoundingClientRect().bottom, portas: document.querySelector('.portas').getBoundingClientRect().top, direita: i.width < r.width * 0.75 ? i.right : 0, w: innerWidth, h: innerHeight };
+      });
+      const reto = (x) => x.ponta[1] < x.colo[1] - 8 && x.colo[1] < x.cauda[1] - 40 && Math.abs(x.ponta[0] - x.colo[0]) < (x.colo[1] - x.ponta[1]) * 0.7;
+      const livre = (x) => x.ponta[1] > (x.direita ? 0 : x.h1) && x.colo[1] < (x.direita ? x.h : x.portas) && x.ponta[0] > x.direita && x.ponta[0] < x.w;
+      const p0 = await nada(p); await p.waitForTimeout(400); const p1 = await nada(p);
+      ok(reto(p0) && livre(p0) && p0.fim === p1.fim, `na tela inicial, a cabeça fica livre entre o nome e as entradas e aponta para cima; com movimento reduzido, fica parado ${JSON.stringify(p0.ponta.map(Math.round))}`);
+      ok(p0.tri < 50000, `tela inicial: ${p0.tri} triângulos`);
+      const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), p2 = await c2.newPage(), vistos = []; p2.setDefaultTimeout(60000); p2.on('pageerror', (e) => erros.push(e.message)); p2.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
+      await p2.goto(p.url()); await p2.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual);
+      const deitado = { width: 750, height: 340 }, de_pe = p2.viewportSize();
+      for (const v of [de_pe, deitado, de_pe]) { await p2.setViewportSize(v); for (let i = 0; i < 4; i++) { await p2.waitForTimeout(450); vistos.push(await nada(p2)); } }
+      await c2.close();
+      ok(vistos.every((x) => reto(x) && livre(x)), `virando o celular, ele continua nadando para cima ${vistos.filter((x) => !reto(x) || !livre(x)).map((x) => JSON.stringify(x))}`);
+      ok(new Set(vistos.map((x) => x.fim.toFixed(4))).size > 8, 'a cauda bate o tempo todo');
     }
     await p.click('#abrir-ajuda'); ok((await p.textContent('#ajuda')).includes('Frear'), 'Como usar explica os gestos e a nave'); await foto('00-ajuda'); await p.click('#ajuda .icone');
     ok(await p.evaluate(() => [...document.querySelectorAll('#inicio button')].every((x) => x.offsetHeight >= 44 && x.offsetWidth >= 44)), 'botões da tela inicial com 44 px ou mais');
@@ -255,6 +262,7 @@ const srv = http.createServer((q, s) => {
     ok(alturas.size === 1, `a imagem não muda de tamanho durante a pinça ${[...alturas]}`);
     ok(passos.every((x, i) => !i || (x <= passos[i - 1] * 1.03 && x >= passos[i - 1] * 0.55)), 'a distância diminui aos poucos, sem salto');
     ok(await naTela(['mi_cristas']) !== null, 'o interior da mitocôndria aparece na tela');
+    ok(await p.evaluate(() => !atlas.atual.pecas.some((m) => m.userData.id === 'mi_dna') && !atlas.dados.niveis.mitocondria.partes.includes('mi_dna') && atlas.dados.niveis.ov_mito.partes.includes('mi_dna')), 'a mitocôndria do espermatozoide não mostra DNA mitocondrial; a do ovócito mostra');
     const palco = await p.locator('#palco').boundingBox(), centro = [palco.x + palco.width / 2, palco.y + palco.height / 2];
     for (let i = 0; i < 6 && await nivel(); i++) await pinca(centro, 170, 40);
     await pinca(centro, 170, 40);
@@ -289,6 +297,7 @@ const srv = http.createServer((q, s) => {
       ok(niveis.includes('ov_interior') && await nivel() === 'ov_mito' && await mesma(), `a pinça vai do ovócito inteiro à mitocôndria na mesma imagem, em ${gestos} gestos`);
       ok(passos.every((x, i) => !i || x <= passos[i - 1] * 1.06), 'a distância só diminui');
       ok(await naTela(['mi_cristas', 'mi_matriz', 'mi_interna']) !== null, 'o interior da mitocôndria aparece na tela');
+      ok(await p.evaluate(() => atlas.atual.pecas.some((m) => m.userData.id === 'mi_dna')), 'a mitocôndria do ovócito tem DNA mitocondrial');
       for (let i = 0; i < 9 && await dist() < longe * 0.9; i++) await pinca(centro, 170, 40);
       ok(await nivel() === null && await p.evaluate(() => atlas.giro.target.length()) < 0.05 && await p.evaluate(() => atlas.atual.pecas.filter((m) => m.userData.id === 'ov_mitocondrias').every((m) => m.userData.fora)), 'afastar fecha tudo e devolve o ovócito ao centro');
       await p.click('#abrir-busca'); await p.fill('#termo', 'cristas'); await p.click('#achados button'); await p.waitForFunction(() => atlas.escolha); await quadro(); await quadro();

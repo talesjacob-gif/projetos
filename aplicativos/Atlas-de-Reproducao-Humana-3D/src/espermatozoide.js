@@ -1,5 +1,5 @@
 // Espermatozoide inteiro, com o interior no lugar: a câmera só se aproxima, e cada camada abre quando se chega perto.
-// Modelo esquemático do Estúdio, por código. Eixo +Y aponta para a cabeça; 1 µm vale cerca de 0,33.
+// Modelo esquemático, feito por código para este atlas. Eixo +Y aponta para a cabeça; 1 µm vale cerca de 0,33.
 // Visto da cabeça para a ponta, os pares do axonema crescem no sentido horário.
 import * as THREE from 'three';
 import { tecido, membrana, novaJanela, naJanela } from './materiais.js';
@@ -133,7 +133,7 @@ export function criarEspermatozoide() {
     },
     matriz(p, e) { const f = quadro(p.y * q), m = new THREE.Matrix4().makeBasis(f.bin, f.tan, f.nrm).scale(e.clone().multiplyScalar(q)); return m.setPosition(f.c.addScaledVector(f.bin, p.x * q).addScaledVector(f.nrm, p.z * q)); },
   };
-  const molde = interiorMitocondria(H, dobra), tampaGeo = gomo(quadro, arcoRad * meiaVolta, r * 1.012, 40, 18);
+  const molde = interiorMitocondria(H, dobra, { aneis: [] }), tampaGeo = gomo(quadro, arcoRad * meiaVolta, r * 1.012, 40, 18);
   const vagas = [0, 1].map(() => {
     const some = { value: 0 }, grupo = new THREE.Group();
     const tampa = marcar(peca('mp_mitocondrias', tampaGeo, tecido('#fff', { escala: 7, relevo: 0.05, some })), 'sp_intermediaria');
