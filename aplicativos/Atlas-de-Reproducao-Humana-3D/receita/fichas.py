@@ -294,16 +294,16 @@ ficha("im_cito", "Citotrofoblasto", "Cytotrophoblastus", "Cytotrophoblast", C, "
 ficha("im_embrioblasto", "Embrioblasto no polo embrionário", "Embryoblastus", "Inner cell mass at the embryonic pole", C, "#f08f72",
       (O, "O blastocisto se prende ao endométrio pelo polo embrionário, o lado em que está o embrioblasto.", "implH placenta"))
 
-# níveis menores, dentro do espermatozoide
+# o que aparece no zoom, dentro do espermatozoide
 ficha("nv_membrana", "Membrana plasmática", "Membrana cellularis", "Plasma membrane", C, "#bfe6ee",
       (O, "Envolve o flagelo por fora, na peça intermediária e na peça principal.", "flagelo"),
-      (NOTA, "Foi aberta em degrau para mostrar o interior.", ""))
+      (NOTA, "Abre quando você chega perto, para mostrar o interior.", ""))
 ficha("mp_mitocondrias", "Bainha mitocondrial", "Vagina mitochondrialis", "Mitochondrial sheath", C, "#ee8f78",
       (O, "Mitocôndrias alongadas, enroladas em hélice em volta das fibras densas externas.", "flagelo ultraSp"),
       (D, "Uma revisão descreve quatro hélices de 11 a 15 voltas, com duas mitocôndrias por volta em média. Outro estudo estima de 10 a 12 voltas no espermatozoide humano.", "flagelo ultraSp"),
       (FUN, "Produz ATP pela fosforilação oxidativa. Ainda se discute se ela é a principal fonte de energia do movimento ou se é a glicólise, na bainha fibrosa.", "flagelo"),
       (CLI, "Amostras com astenozoospermia têm mais defeitos nas mitocôndrias, nas fibras densas e no axonema.", "ultraSp"),
-      (NOTA, "O número de voltas foi reduzido para caber no trecho desenhado.", ""))
+      (NOTA, "Foram desenhadas 72 mitocôndrias, em quatro hélices de nove voltas.", ""))
 ficha("mp_fibras", "Fibras densas externas", "Fibrae densae externae", "Outer dense fibers", C, "#d9a15c",
       (O, "Nove fibras, uma por fora de cada par de microtúbulos do axonema. Vão da peça intermediária à peça principal.", "flagelo"),
       (D, "Na peça principal, as fibras 3 e 8 dão lugar às colunas da bainha fibrosa.", "flagCli flagelo"),
@@ -336,7 +336,7 @@ ficha("ax_bainha", "Bainha fibrosa", "Vagina fibrosa", "Fibrous sheath", C, "#8a
       (CLI, "Na displasia da bainha fibrosa, ela é espessa e desorganizada. Alterações da bainha se associam a falta de motilidade e infertilidade.", "flagelo"))
 ficha("mi_externa", "Membrana externa", "Membrana mitochondrialis externa", "Outer membrane", C, "#e07d6a",
       (O, "Uma das duas membranas da mitocôndria. Separa a organela do citosol.", "albMito coopMito"),
-      (NOTA, "Desenho geral de uma mitocôndria aberta ao meio. No espermatozoide ela é alongada e curva, em volta da cauda.", ""))
+      (NOTA, "Desenho esquemático, aberto ao meio, com o interior simplificado.", ""))
 ficha("mi_espaco", "Espaço intermembranas", "Spatium intermembranosum", "Intermembrane space", C, "#8d4650",
       (O, "Vão estreito entre a membrana externa e a interna. Continua dentro das cristas.", "albMito"),
       (FUN, "Recebe os prótons bombeados para fora da matriz. A volta deles move a ATP sintase.", "albMito oxfos"))
@@ -357,13 +357,13 @@ ficha("mi_dna", "DNA mitocondrial", "DNA mitochondriale", "Mitochondrial DNA", C
       (O, "DNA circular próprio da mitocôndria, separado do DNA do núcleo.", "coopMito"),
       (CLI, "A herança é materna. As mitocôndrias do espermatozoide entram no ovócito, mas são eliminadas no embrião.", "mitoHer"))
 
-# id: nome, legenda, nível de cima, peça por onde se entra, partes, dica
+# lugares do zoom contínuo. id: nome, legenda, lugar de cima, parte que leva até ele, partes, dica
 NIVEIS = {
-    "sp_meio": ("Peça intermediária", "Em corte · menos de 1 µm de largura", "espermatozoide", "sp_intermediaria",
+    "sp_meio": ("Peça intermediária", "Menos de 1 µm de largura", "espermatozoide", "sp_intermediaria",
                 ["mp_mitocondrias", "mp_fibras", "mp_axonema", "mp_anulo", "nv_membrana"], "Aproxime uma mitocôndria para ver por dentro"),
-    "mitocondria": ("Mitocôndria", "Aberta ao meio · em geral, 0,5 a 1 µm de diâmetro", "sp_meio", "mp_mitocondrias",
+    "mitocondria": ("Mitocôndria", "Em geral, 0,5 a 1 µm de diâmetro", "sp_meio", "mp_mitocondrias",
                     ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
-    "sp_principal": ("Peça principal da cauda", "Em corte · 44 a 50 µm de comprimento", "espermatozoide", "sp_cauda",
+    "sp_principal": ("Peça principal da cauda", "44 a 50 µm de comprimento", "espermatozoide", "sp_cauda",
                      ["ax_dineina", "ax_pares", "ax_centrais", "ax_raios", "mp_fibras", "ax_bainha", "nv_membrana"], ""),
 }
 DICAS = {"espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}

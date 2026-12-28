@@ -8,8 +8,17 @@ return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(
 mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float tec(vec3 p){return r3(p)*.62+r3(p*2.7+7.)*.38;}`;
 
+/** Janela que abre uma parede para mostrar o que está dentro. Vale no espaço de repouso da peça:
+ *  `centro` e `meia` são a altura e a meia altura, `dir` é para onde ela abre, `cos` a largura, `abre` vai de 0 a 1. */
+export const novaJanela = (centro, meia, cos = 0.3) => ({ centro: { value: centro }, meia: { value: meia }, dir: { value: new THREE.Vector2(0, 1) }, cos: { value: cos }, abre: { value: 0 } });
+export const naJanela = (j, x, y, z) => j.abre.value > 0.5 && Math.abs(y - j.centro.value) < j.meia.value && (x * j.dir.value.x + z * j.dir.value.y) / (Math.hypot(x, z) || 1) > j.cos.value;
+const JANELA = 'uniform float jCentro,jMeia,jCos,jAbre;uniform vec2 jDir;varying vec3 vRep;';
+// a parede se desfaz aos poucos, em manchas, até a borda ficar limpa
+const ABRIR = `if(jAbre>0.&&abs(vRep.y-jCentro)<jMeia&&dot(vRep.xz,jDir)>jCos*length(vRep.xz)&&tec(vRep/jMeia*9.)<jAbre*1.05)discard;`;
+const ligarJanela = (u, j) => Object.assign(u, { jCentro: j.centro, jMeia: j.meia, jDir: j.dir, jCos: j.cos, jAbre: j.abre });
+
 /** Tecido: brilho úmido, manchas suaves e relevo fino. `escala` é a frequência da textura. */
-export function tecido(cor, { escala = 9, relevo = 0.035, osso = false } = {}) {
+export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela = null, repouso = false, some = null } = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     color: cor, roughness: osso ? 0.78 : 0.46, clearcoat: osso ? 0 : 0.4, clearcoatRoughness: 0.38,
     sheen: osso ? 0 : 0.35, sheenColor: new THREE.Color(cor).lerp(new THREE.Color('#fff'), 0.4), sheenRoughness: 0.5,
@@ -31,23 +40,46 @@ export function tecido(cor, { escala = 9, relevo = 0.035, osso = false } = {}) {
         g=mat3(viewMatrix)*g;
         normal=normalize(normal-uRelevo*4.*(g-dot(g,normal)*normal));`);
   };
-  m.customProgramCacheKey = () => 'tecido';
+  if (janela || some) {
+    const antes = m.onBeforeCompile;
+    m.onBeforeCompile = (s) => {
+      antes(s);
+      if (janela) {
+        ligarJanela(s.uniforms, janela);
+        s.vertexShader = s.vertexShader.replace('varying vec3 vLocal;', `varying vec3 vLocal,vRep;${repouso ? 'attribute vec3 repouso;' : ''}`)
+          .replace('vLocal=position;', `vLocal=position;vRep=${repouso ? 'repouso' : 'position'};
+          #ifdef USE_INSTANCING
+          vRep=(instanceMatrix*vec4(vRep,1.)).xyz;vRep.xz-=instanceMatrix[3].xz;
+          #endif`);
+        s.fragmentShader = s.fragmentShader.replace('varying vec3 vLocal;', `varying vec3 vLocal;${JANELA}`)
+          .replace('float mancha=', `${ABRIR}\nfloat mancha=`)
+          // o avesso visto pelo corte ganha cor lisa: a peça parece maciça
+          .replace('#include <opaque_fragment>', 'if(!gl_FrontFacing&&jAbre>0.)outgoingLight=diffuseColor.rgb*.62+totalEmissiveRadiance;\n#include <opaque_fragment>');
+      } else {
+        s.uniforms.uSome = some;
+        s.fragmentShader = s.fragmentShader.replace('varying vec3 vLocal;', 'varying vec3 vLocal;uniform float uSome;')
+          .replace('float mancha=', 'if(tec(vLocal*9.)<uSome*1.05)discard;\nfloat mancha=');
+      }
+    };
+  }
+  m.customProgramCacheKey = () => `tecido${janela ? 'J' : ''}${repouso ? 'R' : ''}${some ? 'S' : ''}`;
   return m;
 }
 
 /** Membrana transparente: quase invisível de frente e marcada na borda, como no microscópio. */
-export function membrana(cor, { centro = 0.06, borda = 0.85, curva = 2.2, dentro = false } = {}) {
+export function membrana(cor, { centro = 0.06, borda = 0.85, curva = 2.2, dentro = false, janela = null } = {}) {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: dentro ? THREE.BackSide : THREE.FrontSide,
     uniforms: { cor: { value: new THREE.Color(cor) }, centro: { value: centro }, borda: { value: borda }, curva: { value: curva }, realce: { value: 0 }, opacidade: { value: 1 } },
-    vertexShader: `varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,
-    fragmentShader: `uniform vec3 cor;uniform float centro,borda,curva,realce,opacidade;varying vec3 n,v;
-      void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),curva);
+    vertexShader: `varying vec3 n,v,vRep;void main(){vRep=position;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,
+    fragmentShader: `uniform vec3 cor;uniform float centro,borda,curva,realce,opacidade;varying vec3 n,v;${janela ? JANELA + RUIDO : ''}
+      void main(){${janela ? ABRIR : ''}float f=pow(1.-abs(dot(normalize(n),normalize(v))),curva);
       vec3 c=mix(cor,vec3(.243,.902,.659),realce*.7);
       gl_FragColor=vec4(c*(.75+.45*f),clamp(mix(centro,borda,f)+realce*.12,0.,1.)*opacidade);
       #include <colorspace_fragment>
       }`,
   });
+  if (janela) ligarJanela(m.uniforms, janela);
   m.userData.membrana = true;
   return m;
 }

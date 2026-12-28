@@ -94,23 +94,18 @@ function fuso(id) {
   return g;
 }
 
-/** Espermatozoide. A cabeça aponta para +Y. Devolve também a função que faz a cauda ondular. */
-function espermatozoide(ids, { cauda = 3.2, fino = false } = {}) {
-  const g = new THREE.Group(), [acr, cab, inter, cau] = ids, d = fino ? 14 : 48;
+/** Espermatozoide pequeno, para a fecundação. A cabeça aponta para +Y. Devolve também a função que faz a cauda ondular. */
+function espermatozoide(id) {
+  const g = new THREE.Group(), cauda = 3, d = 14;
   // cabeça oval e achatada: 4,5 µm × 3 µm na vista de frente
   const forma = (geo, k) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), f = 1 - 0.13 * y; p.setXYZ(i, p.getX(i) * 0.5 * k * f, y * 0.75 * k, p.getZ(i) * 0.3 * k * f * (1 - 0.25 * Math.max(0, y))); } geo.computeVertexNormals(); return geo; };
-  g.add(peca(cab, forma(new THREE.SphereGeometry(1, d, d), 1), tecido('#7fb4d8', { escala: 5, relevo: 0.02 })));
-  g.add(peca(acr, forma(new THREE.SphereGeometry(1, d, d >> 1, 0, Math.PI * 2, 0, Math.PI * 0.49), 1.045), tecido('#f0b45a', { escala: 5, relevo: 0.02 })));
-  // peça intermediária: 1,5 vez o comprimento da cabeça, com a hélice de mitocôndrias
-  const L = fino ? 1.5 : 2.25, y0 = -0.72;
-  g.add(peca(inter, new THREE.CapsuleGeometry(0.1, L - 0.2, 6, 20).translate(0, y0 - L / 2, 0), tecido('#d9705c', { escala: 6 })));
-  if (!fino) {
-    const pts = Array.from({ length: 260 }, (_, i) => { const t = i / 259; return V(Math.cos(t * Math.PI * 24) * 0.115, y0 - 0.08 - t * (L - 0.16), Math.sin(t * Math.PI * 24) * 0.115); });
-    g.add(peca(inter, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 620, 0.05, 7), tecido('#ee9079', { escala: 6 })));
-  }
-  const y1 = y0 - L + 0.05, n = fino ? 24 : 70, lados = fino ? 6 : 12;
+  g.add(peca(id, forma(new THREE.SphereGeometry(1, d, d), 1), tecido('#7fb4d8', { escala: 5, relevo: 0.02 })));
+  g.add(peca(id, forma(new THREE.SphereGeometry(1, d, d >> 1, 0, Math.PI * 2, 0, Math.PI * 0.49), 1.045), tecido('#f0b45a', { escala: 5, relevo: 0.02 })));
+  const L = 1.5, y0 = -0.72;
+  g.add(peca(id, new THREE.CapsuleGeometry(0.1, L - 0.2, 6, 20).translate(0, y0 - L / 2, 0), tecido('#d9705c', { escala: 6 })));
+  const y1 = y0 - L + 0.05, n = 24, lados = 6;
   const geo = new THREE.CylinderGeometry(0.02, 0.07, 1, lados, n); // só a malha; a forma vem da onda
-  const m = peca(cau, geo, tecido('#a9cfe6', { escala: 4 }));
+  const m = peca(id, geo, tecido('#a9cfe6', { escala: 4 }));
   m.frustumCulled = false;
   const ondular = (t) => {
     const p = geo.attributes.position;
@@ -139,12 +134,6 @@ function blastomeros(posicoes, r) {
 }
 
 const CENAS = {
-  espermatozoide() {
-    const { grupo, ondular } = espermatozoide(['sp_acrossomo', 'sp_cabeca', 'sp_intermediaria', 'sp_cauda']);
-    grupo.scale.setScalar(0.5); grupo.position.y = 1.15; grupo.rotation.z = -0.35;
-    const g = new THREE.Group(); g.add(grupo);
-    return { grupo: g, animar: ondular };
-  },
   ovocito() {
     const g = new THREE.Group(), s = sorteio(2), cel = [];
     g.add(citoplasma('ov_citoplasma', 0.76), zona());
@@ -165,7 +154,7 @@ const CENAS = {
     const f = fuso('ov_fuso'); f.position.set(0.24, 0.5, 0.24); f.quaternion.setFromUnitVectors(V(0, 1, 0), V(0.35, 0.8, 0.35).normalize()); g.add(f);
     g.add(...polares(['ov_polar1'], V(0.36, 0.74, 0.32)));
     const por = (id, dir, raio) => {
-      const e = espermatozoide([id, id, id, id], { cauda: 3, fino: true });
+      const e = espermatozoide(id);
       e.grupo.scale.setScalar(0.13);
       e.grupo.position.copy(dir).multiplyScalar(raio);
       e.grupo.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().negate());

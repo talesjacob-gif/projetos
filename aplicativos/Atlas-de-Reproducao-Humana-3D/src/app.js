@@ -4,7 +4,7 @@ import { GLTFLoader } from '../bibliotecas/three/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '../bibliotecas/three/environments/RoomEnvironment.js';
 import { tecido } from './materiais.js';
 import { criarCena } from './celulas.js';
-import { NIVEIS } from './niveis.js';
+import { criarEspermatozoide } from './espermatozoide.js';
 
 const $ = (s) => document.querySelector(s);
 const dados = await (await fetch('dados/fichas.json')).json();
@@ -38,13 +38,15 @@ giro.addEventListener('change', redesenhar);
 const modelos = {};           // modo -> { grupo, pecas, camadas, ocultas, animar }
 let modo = null, atual = null, etapa = 0, nivel = null, escolha = null, isolado = false, cameraAntes = null, pedidoModelo = 0;
 
-const visivel = (m) => !atual.ocultas.has(m.userData.chave) && (!atual.camadas || atual.camadas.has(dados.estruturas[m.userData.id].camada));
+// `grupo` junta as peças de dentro sob a parte que se vê de longe; `fora` é a peça que ainda não apareceu no zoom
+const eDa = (m, chave) => m.userData.chave === chave || m.userData.grupo === chave;
+const visivel = (m) => !m.userData.fora && !atual.ocultas.has(m.userData.chave) && !atual.ocultas.has(m.userData.grupo) && (!atual.camadas || atual.camadas.has(dados.estruturas[m.userData.id].camada));
 
 function pintar() {
   if (!atual) return;
   for (const m of atual.pecas) {
-    const sel = escolha && m.userData.chave === escolha.chave, some = isolado && escolha && !sel;
-    m.visible = visivel(m) || Boolean(sel);
+    const sel = escolha && eDa(m, escolha.chave), some = isolado && escolha && !sel;
+    m.visible = !m.userData.fora && (visivel(m) || Boolean(sel));
     const mat = m.material;
     if (mat.userData.membrana) {
       mat.uniforms.realce.value = sel ? 1 : 0;
@@ -67,11 +69,12 @@ function registrar(grupo, extra) {
   const pecas = [];
   grupo.traverse((m) => {
     if (!m.isMesh) return;
+    m.userData.chave ??= m.userData.id;
+    pecas.push(m);
+    if (m.material.userData.proprio) return;
     const jaTem = m.material.clone();
     if (m.material.onBeforeCompile && !m.material.userData.membrana) { jaTem.onBeforeCompile = m.material.onBeforeCompile; jaTem.customProgramCacheKey = m.material.customProgramCacheKey; }
     m.material = jaTem;
-    m.userData.chave ??= m.userData.id;
-    pecas.push(m);
   });
   return { grupo, pecas, ocultas: new Set(), ...extra };
 }
@@ -122,23 +125,33 @@ const distancia = () => { // cabe na largura e na altura livres
   const f = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), livre = areaLivre();
   return ((atual?.raio ?? 1.3) * 1.04) / (f * Math.min(livre.a / tela.clientHeight, livre.l / tela.clientHeight));
 };
+let reserva = 0; // o título das células ocupa o alto do palco; medido ao abrir a etapa, para a imagem não pular durante o zoom
+function medirTitulo() {
+  const t = $('#titulo-cena');
+  reserva = t.hidden || tela.clientWidth > 700 ? 0 : Math.min(tela.clientHeight * 0.3, t.offsetTop + t.offsetHeight);
+}
 function areaLivre() {
   const w = tela.clientWidth, h = tela.clientHeight, r = tela.getBoundingClientRect(), f = $('#ficha');
-  if (f.hidden) { // o título das células ocupa o alto do palco
-    const t = $('#titulo-cena'), s = t.hidden || w > 700 ? 0 : Math.min(h * 0.3, t.offsetTop + t.offsetHeight);
-    return { l: w, a: h - s, dx: 0, dy: -s / 2 };
-  }
+  if (f.hidden) return { l: w, a: h - reserva, dx: 0, dy: -reserva / 2 };
   const c = f.getBoundingClientRect(), dl = c.width < innerWidth * 0.9;
   if (dl) { const s = Math.max(0, r.right - c.left); return { l: w - s, a: h, dx: s / 2, dy: 0 }; }
   const s = Math.max(0, r.bottom - innerHeight + f.offsetHeight); // a ficha pode estar no meio da animação
   return { l: w, a: Math.max(80, h - s), dx: 0, dy: Math.min(s, h - 80) / 2 };
 }
 let voo = null;
-function voar(alvo, posicao, ms = 420) {
+function voar(alvo, posicao, ms = 420, fim = null) {
   if (calmo.matches) ms = 0;
   frear();
-  voo = { t0: performance.now(), ms, a0: giro.target.clone(), p0: camera.position.clone(), a1: alvo, p1: posicao };
+  voo = { t0: performance.now(), ms, a0: giro.target.clone(), p0: camera.position.clone(), a1: alvo, p1: posicao, fim };
   redesenhar();
+}
+/** A distância muda em proporção constante e o alvo acompanha: o zoom parece um só movimento, do todo até a organela. */
+function passoDoVoo(s) {
+  const v0 = voo.p0.clone().sub(voo.a0), v1 = voo.p1.clone().sub(voo.a1), d0 = v0.length(), d1 = v1.length();
+  const d = d0 * (d1 / d0) ** s, k = Math.abs(d1 / d0 - 1) < 0.05 ? s : (d0 - d) / (d0 - d1);
+  const giroTodo = new THREE.Quaternion().setFromUnitVectors(v0.divideScalar(d0), v1.divideScalar(d1)), q = new THREE.Quaternion().slerp(giroTodo, s);
+  giro.target.lerpVectors(voo.a0, voo.a1, k);
+  camera.position.copy(giro.target).addScaledVector(v0.applyQuaternion(q), d);
 }
 function vista(nome, imediato) {
   const [az, el] = VISTAS[nome], d = distancia();
@@ -166,7 +179,8 @@ function tocado(x, y) {
   raio.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
   const n = new THREE.Vector3();
   let ultima = null;
-  for (const h of raio.intersectObjects(atual.pecas.filter((m) => m.visible && !(isolado && escolha && m.userData.chave !== escolha.chave)), false)) {
+  for (const h of raio.intersectObjects(atual.pecas.filter((m) => m.visible && !(isolado && escolha && !eDa(m, escolha.chave))), false)) {
+    if (h.object.userData.furo?.(h)) continue; // ali a parede está aberta
     if (!h.object.material.userData.membrana) return h;
     n.copy(h.face.normal).transformDirection(h.object.matrixWorld);
     const frente = Math.abs(n.dot(raio.ray.direction));
@@ -182,16 +196,19 @@ tela.addEventListener('pointerup', (e) => {
   if (e.isPrimary || !i?.varios) inicio = null;
   if (!i || i.varios || !atual || Math.hypot(e.clientX - i.x, e.clientY - i.y) > 9 || e.timeStamp - i.t > 600) return;
   const h = tocado(e.clientX, e.clientY);
-  if (h) escolher(h.object.userData.chave, h.point);
+  if (h) escolher(nomeNoZoom(h.object), h.point);
 });
 tela.addEventListener('pointercancel', () => { inicio = null; });
 
+/** De longe, tocar no interior escolhe a parte inteira; de perto, a estrutura tocada. */
+const nomeNoZoom = (m) => (m.userData.grupo && !nivel ? m.userData.grupo : m.userData.chave);
+
 function escolher(chave, ponto) {
-  const pecas = atual.pecas.filter((m) => m.userData.chave === chave), m = pecas[0], e = dados.estruturas[m.userData.id];
+  const pecas = atual.pecas.filter((m) => eDa(m, chave)), m = pecas[0], id = dados.estruturas[chave] ? chave : m.userData.id, e = dados.estruturas[id];
   atual.ocultas.delete(chave);
   if (atual.camadas && !atual.camadas.has(e.camada)) { atual.camadas.add(e.camada); desenharCamadas(); }
   if (!escolha) { isolado = false; cameraAntes = { p: camera.position.clone(), a: giro.target.clone() }; }
-  escolha = { chave, id: m.userData.id, lado: m.userData.lado, pecas, ponto: (ponto ?? pontoDe(pecas)).clone() };
+  escolha = { chave, id, lado: m.userData.lado, pecas, ponto: (ponto ?? pontoDe(pecas)).clone() };
   $('#etiqueta span').textContent = nomeCompleto(escolha);
   $('#ficha h2').textContent = e.nome;
   const outros = $('#ficha .outros');
@@ -207,17 +224,27 @@ function escolher(chave, ponto) {
     return [h, p, f];
   }));
   $('#isolar').setAttribute('aria-pressed', isolado);
-  $('#entrar').hidden = modo !== 'celulas' || !e.dentro;
+  $('#entrar').hidden = !atual.zoom || !e.dentro || e.dentro === nivel;
   $('#ficha').hidden = false;
   t.scrollTop = 0;
   for (const b of document.querySelectorAll('#partes button')) b.setAttribute('aria-pressed', b.dataset.chave === chave);
   ajustar(); pintar();
+  if (atual.zoom && !ponto) mostrarPonto();
+}
+/** No zoom, a parte escolhida pela lista pode estar fora da tela: a câmera anda até ela, sem mudar o tamanho. */
+function mostrarPonto() {
+  const v = escolha.ponto.clone().project(camera), y = 1 - 2 * (areaLivre().a / tela.clientHeight);
+  if (Math.abs(v.x) < 0.8 && v.y < 0.85 && v.y > y + 0.08) return;
+  const d = camera.position.clone().sub(giro.target);
+  if (cameraAntes) cameraAntes.mexeu = true;
+  voar(escolha.ponto.clone(), escolha.ponto.clone().add(d), 500);
 }
 function ligacao(f) {
   return Object.assign(document.createElement('a'), { href: f.link, textContent: f.titulo, target: '_blank', rel: 'noopener' });
 }
 /** Um ponto da própria superfície, perto do centro da peça e voltado para a câmera. */
 function pontoDe(pecas) {
+  if (atual.zoom) return pontoPerto(pecas);
   const c = new THREE.Box3();
   pecas.forEach((m) => c.expandByObject(m));
   const alvo = c.getCenter(new THREE.Vector3()), v = new THREE.Vector3(), melhor = new THREE.Vector3(), mt = new THREE.Matrix4();
@@ -236,6 +263,23 @@ function pontoDe(pecas) {
   }
   return melhor;
 }
+/** No zoom, vale o ponto mais perto do que a câmera olha, desde que a parede não esteja aberta ali. */
+function pontoPerto(pecas) {
+  const v = new THREE.Vector3(), melhor = giro.target.clone(), mt = new THREE.Matrix4(), frente = camera.position.clone().sub(giro.target).normalize().multiplyScalar(camera.position.distanceTo(giro.target) * 0.08).add(giro.target);
+  let d = Infinity;
+  for (const m of pecas.some((x) => !x.userData.fora) ? pecas.filter((x) => !x.userData.fora) : pecas) {
+    m.updateWorldMatrix(true, false);
+    const p = m.geometry.attributes.position, passo = Math.max(1, Math.floor(p.count / (m.isInstancedMesh ? 12 : 900)));
+    for (let k = 0; k < (m.isInstancedMesh ? m.count : 1); k++) {
+      if (m.isInstancedMesh) { m.getMatrixAt(k, mt); if (!mt.elements[0] && !mt.elements[1] && !mt.elements[2]) continue; mt.premultiply(m.matrixWorld); } else mt.copy(m.matrixWorld);
+      for (let i = 0; i < p.count; i += passo) {
+        const q = v.fromBufferAttribute(p, i).applyMatrix4(mt).distanceToSquared(frente);
+        if (q < d && !m.userData.furo?.({ point: v, object: m })) { d = q; melhor.copy(v); }
+      }
+    }
+  }
+  return melhor;
+}
 function fechar(voltar = true) {
   if (!escolha) return;
   escolha = null; isolado = false;
@@ -246,7 +290,7 @@ function fechar(voltar = true) {
   cameraAntes = null;
 }
 
-$('#entrar').onclick = () => entrarNivel(dados.estruturas[escolha.id].dentro);
+$('#entrar').onclick = () => { const id = dados.estruturas[escolha.id].dentro; fechar(false); irPara(id); };
 $('#fechar-ficha').onclick = () => fechar();
 $('#isolar').onclick = () => { isolado = !isolado; $('#isolar').setAttribute('aria-pressed', isolado); pintar(); };
 $('#ocultar').onclick = () => { atual.ocultas.add(escolha.chave); fechar(false); pintar(); };
@@ -254,8 +298,10 @@ $('#aproximar').onclick = () => {
   const c = new THREE.Box3();
   escolha.pecas.forEach((m) => c.expandByObject(m));
   const e = c.getBoundingSphere(new THREE.Sphere()), dir = camera.position.clone().sub(giro.target).normalize();
-  const d = Math.max(giro.minDistance, distancia() * (Math.max(e.radius, 0.12) * 1.5) / atual.raio);
+  let d = Math.max(giro.minDistance, distancia() * (Math.max(e.radius, atual.zoom ? 0.01 : 0.12) * 1.5) / atual.raio);
+  if (atual.zoom) { d = Math.min(d, camera.position.distanceTo(giro.target) * 0.6); if (e.radius > d * 0.3) e.center.copy(escolha.ponto); } // peça comprida: aproxima do ponto marcado
   if (cameraAntes) cameraAntes.mexeu = true;
+  d = Math.max(d, giro.minDistance);
   voar(e.center.clone(), e.center.clone().addScaledVector(dir, d));
 };
 $('#mostrar-tudo').onclick = () => { atual.ocultas.clear(); pintar(); };
@@ -282,8 +328,7 @@ function mostrar(modelo) {
   cena.add(atual.grupo);
   atual.grupo.updateMatrixWorld(true);
   const d = distancia();
-  giro.zoomToCursor = modo === 'celulas'; // a pinça aproxima do ponto entre os dedos
-  giro.minDistance = d * 0.12; giro.maxDistance = d * 2.2;
+  giro.minDistance = atual.zoom ? 0.045 : d * 0.12; giro.maxDistance = d * 2.2;
   $('#aviso').textContent = '';
   pintar();
 }
@@ -294,8 +339,8 @@ function frear() {
   camera.position.copy(p); giro.target.copy(a); giro.update();
 }
 // raio que a câmera precisa enquadrar, quando foge do padrão
-const RAIOS = { implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75, sp_meio: 1.75, sp_principal: 1.72, mitocondria: 1.7 };
-async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null, sentido = 0, inicial = false } = {}) {
+const RAIOS = { implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
+async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null, inicial = false } = {}) {
   const senha = ++pedidoModelo;
   fechar(false); frear();
   const eraCelula = modo === 'celulas', celula = novo === 'celulas';
@@ -304,18 +349,20 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null, sentido = 
   $('#vistas').hidden = celula;
   try {
     if (celula) {
-      modo = novo; etapa = etapaNova; nivel = nivelNovo;
-      const c = nivel ? dados.niveis[nivel] : dados.cenas[etapa], id = nivel ?? c.id;
+      const jaAberta = modo === novo && etapa === etapaNova && atual;
+      modo = novo; etapa = etapaNova; nivel = null;
+      const c = dados.cenas[etapa], id = c.id;
+      if (jaAberta && atual.zoom) { nivel = atual.zoom.zona; return irPara(nivelNovo); }
       let m = modelos[id];
-      if (!m) { const r = nivel ? NIVEIS[id]() : criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, raio: RAIOS[id] ?? 1.45 }); }
-      desenharEtapas(c); ajustar(); mostrar(m);
+      if (!m) { const r = id === 'espermatozoide' ? criarEspermatozoide() : criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
+      desenharEtapas(); medirTitulo(); ajustar(); mostrar(m);
       vista('frente', true);
-      if (sentido) atravessar(sentido);
+      if (nivelNovo) irPara(nivelNovo);
     } else {
       if (!modelos[novo]) { if (atual) cena.remove(atual.grupo); atual = null; redesenhar(); $('#aviso').textContent = 'Abrindo o modelo…'; modelos[novo] = await corpo(novo); }
       if (senha !== pedidoModelo) return;
       modo = novo; nivel = null;
-      ajustar(); mostrar(modelos[novo]); desenharCamadas();
+      medirTitulo(); ajustar(); mostrar(modelos[novo]); desenharCamadas();
       if (inicial || eraCelula) vista('frente', true); // entre feminino e masculino o ponto de vista fica
     }
   } catch (erro) {
@@ -323,16 +370,16 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null, sentido = 
     if (senha === pedidoModelo) $('#aviso').textContent = 'O modelo não abriu. Confira a conexão e toque no nome dele de novo.';
   }
 }
-/** Ao mudar de nível, a câmera segue no mesmo sentido do gesto: entra vindo de longe, sai vindo de perto. */
-function atravessar(sentido) {
-  if (calmo.matches) return;
-  const fim = camera.position.clone();
-  voo = null; giro.target.set(0, 0, 0); camera.position.multiplyScalar(sentido > 0 ? 1.7 : 0.45);
-  voar(new THREE.Vector3(), fim, 520);
-  tela.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+/** Leva a câmera até uma parte de dentro, ou de volta ao todo, na mesma imagem. */
+function irPara(id, fim = null) {
+  if (!id) {
+    const d = distancia(), [az, el] = VISTAS.frente;
+    return voar(new THREE.Vector3(), new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(d), 1300, fim);
+  }
+  if (voo) passoDoVoo(1); // termina a viagem anterior antes de sair para outra
+  const { alvo, dir, d } = atual.zoom.destino(id, camera.position.clone().sub(giro.target));
+  voar(alvo, alvo.clone().addScaledVector(dir, d), 1500, fim);
 }
-const entrarNivel = (id) => abrirModo('celulas', { nivelNovo: id, sentido: 1 });
-const sairNivel = (para = dados.niveis[nivel].pai) => abrirModo('celulas', { nivelNovo: dados.niveis[para] ? para : null, sentido: -1 });
 function desenharCaminho() {
   const volta = [];
   for (let id = nivel; id; id = dados.niveis[id]?.pai) volta.unshift(id);
@@ -340,30 +387,35 @@ function desenharCaminho() {
   $('#caminho').replaceChildren(...volta.slice(0, -1).map((id) => {
     const b = document.createElement('button');
     b.textContent = (dados.niveis[id] ?? dados.cenas.find((x) => x.id === id)).nome;
-    b.onclick = () => sairNivel(id);
+    b.onclick = () => { fechar(false); irPara(dados.niveis[id] ? id : null); };
     return b;
   }));
 }
-function desenharEtapas(c) {
+/** Título e lista de partes acompanham o lugar em que a câmera está. */
+function desenharTitulo() {
+  const c = nivel ? dados.niveis[nivel] : dados.cenas[etapa];
   $('#titulo-cena strong').textContent = c.nome; $('#titulo-cena span').textContent = c.quando;
   $('#titulo-cena em').textContent = c.dica ?? ''; desenharCaminho();
+  $('#partes').scrollLeft = 0;
+  $('#partes').replaceChildren(...c.partes.map((id) => {
+    const p = document.createElement('button'), cor = document.createElement('i');
+    cor.style.background = dados.estruturas[id].cor;
+    p.append(cor, dados.estruturas[id].nome); p.dataset.chave = id; p.setAttribute('aria-pressed', escolha?.chave === id);
+    p.onclick = () => escolher(id);
+    return p;
+  }));
+}
+function desenharEtapas() {
+  desenharTitulo();
   $('#trilha').replaceChildren(...dados.cenas.map((x, i) => {
     const b = document.createElement('button');
-    b.textContent = x.nome; b.onclick = () => abrirModo('celulas', { etapaNova: i, sentido: nivel && i === etapa ? -1 : 0 });
+    b.textContent = x.nome; b.onclick = () => abrirModo('celulas', { etapaNova: i });
     if (i === etapa) b.setAttribute('aria-current', 'step');
     return b;
   }));
   const b = $('#trilha').children[etapa], t = $('#trilha');
   t.scrollLeft = b.offsetLeft - t.offsetLeft - (t.clientWidth - b.offsetWidth) / 2;
   $('#anterior').disabled = !etapa; $('#proxima').disabled = etapa === dados.cenas.length - 1;
-  $('#partes').scrollLeft = 0;
-  $('#partes').replaceChildren(...c.partes.map((id) => {
-    const p = document.createElement('button'), cor = document.createElement('i');
-    cor.style.background = dados.estruturas[id].cor;
-    p.append(cor, dados.estruturas[id].nome); p.dataset.chave = id; p.setAttribute('aria-pressed', false);
-    p.onclick = () => escolher(id);
-    return p;
-  }));
 }
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => { if (b.dataset.modo !== modo || !atual) abrirModo(b.dataset.modo); };
 $('#anterior').onclick = () => abrirModo('celulas', { etapaNova: etapa - 1 });
@@ -389,9 +441,11 @@ function buscar() {
       b.append(e.nome, Object.assign(document.createElement('small'), { textContent: `${e.latim} · ${e.ingles}` }));
       b.onclick = async () => {
         $('#busca').close();
-        if (modo !== x.modo || !atual || (x.modo === 'celulas' && !atual.pecas.some((m) => m.userData.id === x.id))) await abrirModo(x.modo, { etapaNova: x.etapa, nivelNovo: x.nivel });
-        const alvo = atual?.pecas.find((m) => m.userData.id === x.id);
-        if (alvo && modo === x.modo) escolher(alvo.userData.chave);
+        const tem = (p) => p.userData.id === x.id || p.userData.grupo === x.id;
+        const abrir = () => { const m = atual?.pecas.find(tem); if (m && modo === x.modo) escolher(m.userData.grupo === x.id ? x.id : m.userData.chave); };
+        fechar(false);
+        if (modo !== x.modo || !atual || (x.modo === 'celulas' && !atual.pecas.some(tem))) await abrirModo(x.modo, { etapaNova: x.etapa });
+        if (atual?.zoom && nivel !== x.nivel) irPara(x.nivel, abrir); else abrir();
       };
       return b;
     })];
@@ -404,34 +458,41 @@ $('#fontes').replaceChildren(...Object.values(dados.fontes).sort((a, b) => a.tit
 $('#abrir-sobre').onclick = () => $('#sobre').showModal();
 for (const d of document.querySelectorAll('dialog')) d.onclick = (e) => { if (e.target === d) d.close(); };
 
-// ---------- mudar de nível pelo zoom ----------
-// Aproximar numa parte que tem interior entra nela; afastar bastante volta ao nível de cima.
+// ---------- zoom contínuo ----------
+// Nas células, a pinça aproxima do ponto entre os dedos e o leva para o centro; ao afastar, o modelo volta ao meio da tela.
 const dedos = new Map();
-let foco = null, solto = 0, travado = false; // travado: um nível por gesto
-tela.addEventListener('pointerdown', (e) => dedos.set(e.pointerId, e));
+let foco = null, ancora = null, distAntes = 0, solto = 0;
+tela.addEventListener('pointerdown', (e) => { dedos.set(e.pointerId, e); if (dedos.size === 2) ancora = null; });
 tela.addEventListener('pointermove', (e) => {
   if (!dedos.has(e.pointerId)) return;
   dedos.set(e.pointerId, e);
   if (dedos.size === 2) { const [a, b] = [...dedos.values()]; foco = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }; }
 });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (dedos.delete(e.pointerId) && dedos.size < 2) { foco = null; if (!dedos.size) destravar(); } });
-tela.addEventListener('wheel', (e) => { foco = { x: e.clientX, y: e.clientY }; clearTimeout(solto); solto = setTimeout(() => { foco = null; destravar(); }, 260); }, { passive: true });
-const destravar = () => { travado = false; giro.enableZoom = giro.enablePan = true; };
-/** A parte com interior no ponto do gesto, com folga de 22 px, porque o dedo não é preciso. */
-function interiorEm({ x, y }) {
-  for (const r of [0, 11, 22]) for (let i = 0; i < (r ? 8 : 1); i++) {
-    const h = tocado(x + Math.cos(i * Math.PI / 4) * r, y + Math.sin(i * Math.PI / 4) * r), d = h && dados.estruturas[h.object.userData.id].dentro;
-    if (d) return d;
-  }
-  return null;
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (dedos.delete(e.pointerId) && dedos.size < 2) foco = ancora = null; });
+tela.addEventListener('wheel', (e) => { voo = null; foco = { x: e.clientX, y: e.clientY }; clearTimeout(solto); solto = setTimeout(() => { foco = ancora = null; }, 260); }, { passive: true });
+/** O ponto do modelo sob o gesto, com folga, porque o dedo não é preciso. A câmera passa a olhar nessa profundidade. */
+function ancorar({ x, y }) {
+  let h = null;
+  for (const r of [0, 10, 22, 36]) { for (let i = 0; i < (r ? 8 : 1) && !h; i++) h = tocado(x + Math.cos(i * Math.PI / 4) * r, y + Math.sin(i * Math.PI / 4) * r); if (h) break; }
+  if (!h) return null;
+  const olhar = giro.target.clone().sub(camera.position).normalize(), fundo = h.point.clone().sub(camera.position).dot(olhar);
+  giro.target.copy(camera.position).addScaledVector(olhar, fundo);
+  distAntes = fundo;
+  return h.point.clone();
 }
-function conferirNivel() {
-  if (!foco || travado || voo || escolha || modo !== 'celulas' || !atual) return;
-  const perto = camera.position.distanceTo(giro.target) / distancia();
-  let ir = null;
-  if (perto < 0.42) { const dentro = interiorEm(foco); if (dentro) ir = () => entrarNivel(dentro); }
-  else if (nivel && perto > 1.6) ir = () => sairNivel();
-  if (ir) { travado = true; giro.enableZoom = giro.enablePan = false; ir(); }
+function acompanharZoom() {
+  const d = camera.position.distanceTo(giro.target), antes = distAntes;
+  distAntes = d;
+  if (voo || modo !== 'celulas' || !atual || !foco || !antes || Math.abs(d / antes - 1) < 1e-4) return;
+  const mover = (v) => { giro.target.add(v); camera.position.add(v); redesenhar(); };
+  if (d < antes) {
+    ancora ??= { p: ancorar(foco) };
+    if (ancora.p) mover(ancora.p.clone().sub(giro.target).multiplyScalar(1 - (d / antes) ** 1.7));
+  } else {
+    ancora = null;
+    const cheio = distancia() * 0.85;
+    mover(giro.target.clone().multiplyScalar(-(1 - Math.max(0, cheio - d) / Math.max(1e-6, cheio - Math.min(antes, cheio * 0.9999)))));
+  }
 }
 
 // ---------- laço ----------
@@ -447,15 +508,25 @@ function etiqueta() {
   s.style.left = `${Math.max(meia - x, Math.min(0, tela.clientWidth - meia - x)).toFixed(1)}px`;
   s.style.bottom = y < s.offsetHeight + 24 ? 'auto' : ''; s.style.top = y < s.offsetHeight + 24 ? '16px' : '';
 }
+let depois = null, nearAntes = 0;
 render.setAnimationLoop((t) => {
   if (voo) {
     const k = voo.ms ? Math.min(1, (performance.now() - voo.t0) / voo.ms) : 1, s = k * k * (3 - 2 * k);
-    giro.target.lerpVectors(voo.a0, voo.a1, s); camera.position.lerpVectors(voo.p0, voo.p1, s);
-    if (k === 1) voo = null;
+    passoDoVoo(s);
+    if (k === 1) { const { fim, p1, a1 } = voo; camera.position.copy(p1); giro.target.copy(a1); voo = null; depois = fim; }
     redesenhar();
   }
-  giro.update(); conferirNivel();
-  if (atual?.animar && !calmo.matches) { atual.animar(t / 1000); redesenhar(); }
+  giro.update(); acompanharZoom();
+  camera.near = atual?.zoom ? Math.max(0.002, camera.position.distanceTo(giro.target) * 0.08) : 0.05;
+  if (camera.near !== nearAntes) { nearAntes = camera.near; camera.updateProjectionMatrix(); }
+  if (atual?.animar && !calmo.matches && atual.animar(t / 1000) !== false) redesenhar();
+  if (atual?.zoom) {
+    const { mudou, trocou } = atual.zoom.atualizar(camera, giro.target, calmo.matches ? 1 : 0.16);
+    if (trocou) pintar(); else if (mudou) redesenhar();
+    if (atual.zoom.zona !== nivel && !voo) { nivel = atual.zoom.zona; desenharTitulo(); }
+  }
+  $('#titulo-cena').classList.toggle('perto', Boolean(atual?.zoom) && camera.position.distanceTo(giro.target) < distancia() * 0.75);
+  if (depois && !voo) { const f = depois; depois = null; f(); }
   if (!pedido) return;
   pedido = false;
   render.render(cena, camera);
