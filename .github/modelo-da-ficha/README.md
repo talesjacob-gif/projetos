@@ -2,6 +2,7 @@
 
 Todo pedido de jogo ou de aplicativo sai com esta cara. A IA que escrever o pedido copia os títulos daqui para baixo, na mesma ordem, e troca o exemplo pelo jogo novo.
 
+- **Ícone próprio.** Em Entrega esperada, defina símbolo e cores desde o pedido. A primeira versão já deve incluir a [matriz e as variantes](../../biblioteca/IDENTIDADE.md#ícones-de-projeto).
 - **Frases curtas.** O Tales lê no celular e precisa entender o jogo só de passar o olho.
 - **Imagens obrigatórias em jogo:** uma capa, uma de cada personagem principal e as cenas de começo, meio e fim. Em aplicativo, imagens das telas ou do fluxo, quando houver interface; sem interface, escrever "Não tem". Elas mostram a ideia, e não precisam ser a arte final, que é solicitada com `/arte` após autorização do Tales em jogo Curto. Vídeo curto só se um movimento não der para explicar com imagem.
 - **Imagem tem que aparecer.** Anexe no pedido. Se a IA não conseguir anexar, guarde num ramo `ficha/Nome-do-jogo` e use o endereço `raw.githubusercontent.com` dela. Abra o pedido publicado e confira uma por uma.
@@ -94,7 +95,7 @@ Uma padaria pequena, vista de frente: balcão, forno aceso e uma janela. A janel
 
 ### Entrega esperada
 
-Jogo com começo e fim, que abre no iPhone pelo link e pode ser instalado na Tela de Início.
+Jogo com começo e fim, que abre no iPhone pelo link e pode ser instalado na Tela de Início. O ícone próprio deve representar o elemento principal do jogo, com as cores aprovadas na ficha. Incluir a matriz de 1024 px e as reduções na primeira entrega.
 
 ### Reprova se
 

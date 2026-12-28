@@ -131,7 +131,7 @@ body:
     id: entrega
     attributes:
       label: Entrega esperada
-      description: O que precisa estar pronto no final, e como você vai testar?
+      description: Descreva o ícone próprio do projeto (símbolo e cores), o que será entregue e como testar. A primeira versão já inclui a matriz de 1024 px e as reduções para a Central e o celular.
       placeholder: "Ex.: jogo jogável no celular, com começo e fim claros e um link para testar."
     validations:
       required: true
