@@ -1,6 +1,6 @@
 [
   {"nome":"Estúdio de Personagens", "descricao":"Camadas, poses, movimento e versões", "url":"/ferramentas/estudio-personagens/"},
-  {"id":"laboratorio-avatares", "nome":"Laboratório de Avatares 3D", "descricao":"Editar personagens, comparar versões e revisar o giro em 3D", "url":"https://rawcdn.githack.com/talesjacob-gif/projetos/74e7f5a7a19daac6b64dd26d6f0bb397a69fd49a/aplicativos/Laboratorio-de-Avatares-3D/index.html"},
+  {"id":"laboratorio-avatares", "nome":"Laboratório de Avatares 3D", "descricao":"Editar personagens, comparar versões e revisar o giro em 3D", "url":"https://rawcdn.githack.com/talesjacob-gif/projetos/910438055c909b9a63c513ed0c6602119fad4568/aplicativos/Laboratorio-de-Avatares-3D/index.html"},
   {"nome":"Banco de ideias", "descricao":"Conceitos do Estúdio e anotações", "url":"#ideias"},
   {"nome":"Arte", "descricao":"Referências e pedidos de imagem", "url":"#arte"},
   {"nome":"Godot", "descricao":"Exportações e resultados no GitHub", "url":"https://github.com/talesjacob-gif/projetos/actions/workflows/gerar-jogo-godot.yml"},
