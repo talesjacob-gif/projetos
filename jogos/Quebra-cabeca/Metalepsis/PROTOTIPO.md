@@ -38,7 +38,7 @@ godot --headless -s teste_percurso.gd -- capitulo_1   # ou ajuda_antes, repetir,
 | Alcance do braço | A mão chega a todas as peças, encaixes, alavanca e luminária sem o braço mudar de tamanho |
 | Os três capítulos e o filme da Terra, por toque no Chromium | Chegaram ao fim, sem erro no console |
 | Tamanhos 320 × 568, 390 × 844 e 430 × 932 | A sala, o papel e a conversa cabem inteiros. Na menor tela, a menor área de toque nova tem 48 pontos |
-| Fluidez, em computador sem placa de vídeo | De 36 a 56 quadros por segundo na sala, de 37 a 50 com dezenas de peças chegando, e de 15 a 25 enquanto as salas se afastam |
+| Fluidez, em computador sem placa de vídeo | De 36 a 56 quadros por segundo na sala, de 37 a 50 com dezenas de peças chegando, e de 12 a 31 enquanto as salas se afastam |
 | Volume, medido na saída do jogo | Somados, os sons não distorcem em nenhum dos três capítulos nem na Terra |
 | **Não testado** | Esta versão num celular de verdade, a duração com uma pessoa jogando, e se o jogo diverte e se faz entender |
 
