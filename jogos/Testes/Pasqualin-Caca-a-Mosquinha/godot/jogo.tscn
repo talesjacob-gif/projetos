@@ -1,0 +1,38 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://jogo.gd" id="1"]
+[ext_resource type="Script" path="res://pasqualin.gd" id="2"]
+[ext_resource type="Script" path="res://mosca.gd" id="3"]
+[ext_resource type="Shader" path="res://clareira.gdshader" id="4"]
+
+[sub_resource type="ShaderMaterial" id="Clareira"]
+shader = ExtResource("4")
+
+[node name="Cacada" type="Node"]
+script = ExtResource("1")
+
+[node name="Fundo" type="CanvasLayer" parent="."]
+layer = -1
+[node name="Luz" type="ColorRect" parent="Fundo"]
+material = SubResource("Clareira")
+mouse_filter = 2
+offset_right = 390.0
+offset_bottom = 780.0
+[node name="Folhas" type="Node2D" parent="Fundo"]
+[node name="Palco" type="SubViewportContainer" parent="."]
+offset_right = 390.0
+offset_bottom = 780.0
+stretch = true
+mouse_filter = 2
+[node name="Mundo" type="SubViewport" parent="Palco"]
+transparent_bg = true
+size = Vector2i(390, 780)
+render_target_update_mode = 4
+[node name="Pasqualin" type="Node3D" parent="Palco/Mundo"]
+script = ExtResource("2")
+[node name="Painel" type="CanvasLayer" parent="."]
+layer = 2
+[node name="Traco" type="Node2D" parent="Painel"]
+[node name="Mosca" type="Node2D" parent="Painel"]
+script = ExtResource("3")
+[node name="Texto" type="Node2D" parent="Painel"]

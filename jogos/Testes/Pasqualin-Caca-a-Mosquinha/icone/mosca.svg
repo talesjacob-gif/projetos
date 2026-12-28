@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <radialGradient id="f" cx=".4" cy=".32" r=".78"><stop stop-color="#358573"/><stop offset="1" stop-color="#082c2b"/></radialGradient>
+ <linearGradient id="a" x2=".8" y2="1"><stop stop-color="#fffef0"/><stop offset="1" stop-color="#86edcf"/></linearGradient>
+ <linearGradient id="b" x2="0" y2="1"><stop stop-color="#fff59c"/><stop offset=".54" stop-color="#ffce49"/><stop offset="1" stop-color="#ef7826"/></linearGradient>
+ <path id="asa" d="M495 526 C443 194 274 134 209 254 C125 424 397 531 495 526Z" fill="url(#a)" stroke="white" stroke-width="18"/>
+</defs>
+<path fill="url(#f)" d="M0 0H1024V1024H0Z"/>
+<g transform="rotate(18 512 512)">
+ <use href="#asa"/><use href="#asa" transform="translate(1024 0) scale(-1 1)"/>
+ <ellipse cx="512" cy="597" rx="178" ry="194" fill="#123532"/>
+ <ellipse cx="512" cy="582" rx="166" ry="174" fill="url(#b)"/>
+ <g fill="#0b2c30" stroke="#ffe595" stroke-width="12">
+ <ellipse cx="417" cy="564" rx="81" ry="103"/><ellipse cx="607" cy="564" rx="81" ry="103"/></g>
+ <g fill="#fff"><circle cx="401" cy="523" r="24"/><circle cx="591" cy="523" r="24"/></g>
+</g></svg>
