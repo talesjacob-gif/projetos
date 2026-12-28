@@ -6,9 +6,9 @@ const modos = ['modelo','imagens','comparacao']
 const paineis = ['mundo','galeria','comparar']
 const fotos = ['Pasqualin','vista0','vista1','vista2']
 const rotulos = ['Pose principal','Frente','Perfil','Costas']
-const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4'}
+const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4',v5:'V5'}
 const versoes = Object.keys(nomes)
-const comPoses = v => ['v4','v41','v42','v43','v44'].includes(v)
+const comPoses = v => ['v4','v41','v42','v43','v44','v5'].includes(v)
 const nomeVersao = v => nomes[v]
 let recorte = 'recorteOlhos'
 const poses = ['desconfiado','curioso','sorriso']
@@ -31,7 +31,8 @@ function dica() {
   el('dica').textContent = modo==='comparacao' ?
     (recorte==='inteiro' ? 'Deslize a divisória para comparar os detalhes.' :
      recorte==='argila' ? 'Observe o perfil da coroa e o volume dos supercílios.' :
-     'Compare a coroa e a curva das pálpebras inferiores.') :
+     recorte==='recorteFocinho' ? 'Observe as narinas e as escamas na borda da boca.' :
+     'Compare a coroa, os supercílios e as pálpebras.') :
     modo==='imagens' ? (falhou ? '3D indisponível aqui. Navegue pelas imagens.' : 'Use as setas para ver os outros ângulos.') :
     seguir ? 'Mova o dedo para guiar o olhar.' : 'Arraste para girar. Use dois dedos para ampliar.'
 }
@@ -52,11 +53,12 @@ function iniciar3D(T) {
   function sol(x,y,z,potencia,cor) {
     const l=new T.DirectionalLight(cor,potencia)
     l.position.set(x,y,z);cena.add(l)
+    return l
   }
-  sol(4,4,2,2.55,0xfff4cb)
-  sol(-3,3,-3,2.3,0xfff1bf)
+  const principal=sol(4,4,2,2.55,0xfff4cb)
+  const recorteLuz=sol(-3,3,-3,2.3,0xfff1bf)
   sol(-3,1,3,.7,0xf2fcff)
-  motor={render,cena,camera,luz,loader:new T.GLTFLoader()}
+  motor={render,cena,camera,luz,principal,recorteLuz,loader:new T.GLTFLoader()}
   new ResizeObserver(redimensionar).observe(el('mundo'))
 }
 function redimensionar(){
@@ -165,7 +167,13 @@ async function abrir(){
     const arquivo=await cache.get(chave)
     if(atual!==carga)return
     modelo=arquivo.scene;modelo.position.y=-1.38
-    motor.luz.intensity=chave==='v4' ? 1.13 : .95
+    // Luz quente na lateral das escamas. Restaurar a iluminação de
+    // cada versão inclusive ao reabrir uma cena que já está em memória.
+    const v5=chave==='v5'
+    motor.luz.intensity=chave==='v4' ? 1.13 : v5 ? 1.02 : .95
+    motor.principal.intensity=v5 ? 3.58 : 2.55
+    motor.principal.position.set(4,v5 ? 3.15 : 4,v5 ? 2.5 : 2)
+    motor.recorteLuz.intensity=v5 ? 3.05 : 2.3
     if(chave==='v3' || comPoses(chave)) acabamento(modelo,chave)
     if(chave!=='v1'){
       for(const lado of ['E','D']){
@@ -208,7 +216,7 @@ function comparar(){
   if(argila){
     // A referência é uma pintura. Usar a versão anterior quando falta o render em argila.
     if(!comPoses(base.value)||base.value===versao){
-      const anterior={v44:'v43',v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
+      const anterior={v5:'v44',v44:'v43',v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
       base.value=anterior[versao]
     }
   }else if(base.value===versao)base.value=versao==='v3'?'v2':'arte'
@@ -223,10 +231,11 @@ function comparar(){
   for(const id of recortes)pressao(id,recorte===id)
   el('comparar').classList.toggle('olhos',detalhe)
   el('comparar').classList.toggle('argila',argila)
+  el('comparar').classList.toggle('focinho',recorte==='recorteFocinho')
   el('divisao').hidden=el('corte').hidden=detalhe
   dica()
 }
-const recortes=['recorteOlhos','argila','inteiro']
+const recortes=['recorteOlhos','recorteFocinho','argila','inteiro']
 let baseColorida='arte'
 for(const id of recortes)el(id).onclick=()=>{
   if(id==='argila' && recorte!=='argila')baseColorida=el('baseVersao').value
@@ -310,6 +319,7 @@ canvas.onkeydown=e=>{
 }
 canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
-if(location.hash==='#olhos' || location.hash==='#relevo')modo='comparacao'
+if(['#olhos','#relevo','#focinho'].includes(location.hash))modo='comparacao'
+if(location.hash==='#focinho')recorte='recorteFocinho'
 if(location.hash==='#relevo')recorte='argila'
-mudar('v44')
+mudar('v5')

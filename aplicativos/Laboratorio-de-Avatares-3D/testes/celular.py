@@ -21,7 +21,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(250)
         if saida:page.screenshot(path=str(saida/(nome+'.png')))
     page=abrir(390,844)
-    assert 'v4.4/' in page.locator('#blend').get_attribute('href')
+    assert 'v5/' in page.locator('#blend').get_attribute('href')
     capturar('inicio')
     page.locator('#foco').tap()
     assert page.locator('#foco').get_attribute('aria-pressed')=='true'
@@ -49,12 +49,16 @@ with sync_playwright() as p:
     assert page.locator('#corte').is_hidden()
     page.evaluate('Promise.all(["antes","depois"].map(id=>document.getElementById(id).decode()))')
     capturar('olhos-original')
+    page.locator('#recorteFocinho').tap()
+    assert page.locator('#comparar.focinho').is_visible()
+    assert page.locator('#baseVersao').input_value()=='arte'
+    capturar('focinho-original')
     page.locator('#argila').tap()
     page.evaluate('Promise.all(["antes","depois"].map(id=>document.getElementById(id).decode()))')
-    assert page.locator('#baseVersao').input_value()=='v43'
+    assert page.locator('#baseVersao').input_value()=='v44'
     assert page.locator('#baseVersao option[value="arte"]').is_disabled()
-    assert 'v4.3/argila.png' in page.locator('#antes').get_attribute('src')
-    assert 'v4.4/argila.png' in page.locator('#depois').get_attribute('src')
+    assert 'v4.4/argila.png' in page.locator('#antes').get_attribute('src')
+    assert 'v5/argila.png' in page.locator('#depois').get_attribute('src')
     capturar('argila')
     page.locator('#recorteOlhos').tap()
     assert page.locator('#baseVersao').input_value()=='arte'
@@ -69,11 +73,11 @@ with sync_playwright() as p:
         assert topo<foto['y']+foto['height']*60/840
         assert topo+quadro['height']/2>foto['y']+foto['height']*420/840
     assert abs(b['y'] - a['y'] - page.locator('#comparar').bounding_box()['height']/2)<1
-    page.locator('#baseVersao').select_option('v43')
+    page.locator('#baseVersao').select_option('v44')
     page.locator('#antes').evaluate('img=>img.decode()')
-    assert 'v4.3/Pasqualin.png' in page.locator('#antes').get_attribute('src')
-    assert page.locator('#atual').inner_text()=='V4.4'
-    capturar('olhos-v43')
+    assert 'v4.4/Pasqualin.png' in page.locator('#antes').get_attribute('src')
+    assert page.locator('#atual').inner_text()=='V5'
+    capturar('olhos-v44')
     page.locator('#inteiro').tap()
     assert page.locator('#corte').is_visible()
     page.locator('#corte').fill('46')
@@ -93,6 +97,10 @@ with sync_playwright() as p:
     page.mouse.move(85,275);page.mouse.down();page.mouse.move(236,300,steps=6);page.mouse.up()
     page.locator('#mais').tap()
     capturar('giro')
+    page.locator('#v44').tap()
+    page.wait_for_selector('#carregando',state='hidden')
+    assert 'v4.4/' in page.locator('#blend').get_attribute('href')
+    assert page.locator('#poses').is_visible()
     page.locator('#v43').tap()
     page.wait_for_selector('#carregando',state='hidden')
     assert 'v4.3/' in page.locator('#blend').get_attribute('href')
@@ -151,8 +159,8 @@ with sync_playwright() as p:
     assert page.evaluate('window.scrollY===0')
     if saida:page.locator('#comparar').screenshot(path=str(saida/'olhos.png'))
     assert not any('.glb' in pedido for pedido in pedidos)
-    assert 'v4.4/Pasqualin.png' in page.locator('#depois').get_attribute('src')
-    page.locator('#baseVersao').select_option('v43')
+    assert 'v5/Pasqualin.png' in page.locator('#depois').get_attribute('src')
+    page.locator('#baseVersao').select_option('v44')
     page.locator('#antes').evaluate('img=>img.decode()')
     if saida:page.locator('#comparar').screenshot(path=str(saida/'evolucao.png'))
     page.locator('#modelo').tap()
@@ -169,6 +177,27 @@ with sync_playwright() as p:
     page.locator('#v3').tap()
     assert page.locator('#argila').is_hidden()
     assert 'v3/Pasqualin.png' in page.locator('#depois').get_attribute('src')
+    page.close()
+    page=navegador.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=2,reduced_motion='reduce')
+    pedidos=[]
+    page.on('request',lambda r:pedidos.append(r.url))
+    page.goto(url+'#focinho')
+    page.wait_for_selector('#comparar.focinho')
+    page.evaluate('Promise.all(["antes","depois"].map(id=>document.getElementById(id).decode()))')
+    assert page.evaluate('window.scrollY===0')
+    assert not any('.glb' in pedido for pedido in pedidos)
+    assert page.locator('#recorteFocinho').get_attribute('aria-pressed')=='true'
+    quadro=page.locator('#comparar').bounding_box()
+    for i,imagem in enumerate(['#antes','#depois']):
+        foto=page.locator(imagem).bounding_box()
+        topo=quadro['y']+i*quadro['height']/2
+        for x,y in [(150,458),(387,353),(452,338),(558,376)]:
+            assert quadro['x']<foto['x']+foto['width']*x/840<quadro['x']+quadro['width']
+            assert topo<foto['y']+foto['height']*y/840<topo+quadro['height']/2
+    if saida:page.locator('#comparar').screenshot(path=str(saida/'focinho.png'))
+    page.locator('#baseVersao').select_option('v44')
+    page.locator('#antes').evaluate('img=>img.decode()')
+    if saida:page.locator('#comparar').screenshot(path=str(saida/'focinho-v44.png'))
     page.close()
     # Sem WebGL 2, ainda se pode conferir as três expressões.
     page=navegador.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)

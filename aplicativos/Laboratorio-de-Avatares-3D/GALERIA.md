@@ -6,6 +6,24 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V5 · Escamas e focinho
+
+A arte original aparece em cima e a V5 embaixo. Compare a altura das narinas, as placas sobre a boca e a transição da pele para as pálpebras.
+
+[![Focinho na arte original e na V5](testes/telas/v5/focinho.png)](testes/telas/v5/focinho-original.png)
+
+[Comparar focinho com a V4.4](testes/telas/v5/focinho-v44.png) · [Comparar os olhos com a arte](testes/telas/v5/olhos.png) · [Ver o relevo em argila](testes/telas/v5/relevo.png)
+
+[Referência completa](pasqualin/referencia.png) · [Comparar com a V4.4](testes/telas/v5/evolucao.png) · [Pose inteira da V5](pasqualin/v5/Pasqualin.png)
+
+| [Desconfiado](pasqualin/v5/desconfiado.png) | [Curioso](pasqualin/v5/curioso.png) | [Sorriso](pasqualin/v5/sorriso.png) |
+| --- | --- | --- |
+| ![Olhar de lado](pasqualin/v5/desconfiado.png) | ![Olhos abertos](pasqualin/v5/curioso.png) | ![Sorriso de canto](pasqualin/v5/sorriso.png) |
+
+[Rosto em 3D no celular](testes/telas/v5/rosto.png) · [Argila](pasqualin/v5/argila.png) · [Frente](pasqualin/v5/vista0.png) · [Perfil](pasqualin/v5/vista1.png) · [Costas](pasqualin/v5/vista2.png)
+
+[Blender V5](pasqualin/v5/Pasqualin.blend) · [GLB V5](pasqualin/v5/Pasqualin.glb) · [Receita](pasqualin/v5/pasqualin.py)
+
 ### Pasqualin · V4.4 · Coroa e pálpebras
 
 A arte original aparece em cima. Compare a largura da coroa e siga a curva da pálpebra inferior do olho à direita da imagem.

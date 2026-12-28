@@ -1,4 +1,4 @@
-"""Confere o Blender, os controladores faciais e o GLB da V4, V4.1, V4.2, V4.3 ou V4.4 com bpy 5.3.1."""
+"""Confere o Blender, os controladores faciais e o GLB da V4, V4.1, V4.2, V4.3, V4.4 ou V5 com bpy 5.3.1."""
 import json
 import math
 import struct
@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 
 versao_modelo = sys.argv[1] if len(sys.argv)>1 else 'v4'
-assert versao_modelo in ('v4','v4.1','v4.2','v4.3','v4.4')
+assert versao_modelo in ('v4','v4.1','v4.2','v4.3','v4.4','v5')
 pasta = Path(__file__).resolve().parents[1] / 'pasqualin' / versao_modelo
 bpy.ops.wm.open_mainfile(filepath=str(pasta / 'Pasqualin.blend'))
 objetos = bpy.context.scene.objects
@@ -21,7 +21,7 @@ rosto = next(o for o in malhas if o.name.startswith('CabeçaViva'))
 boca = next(o for o in malhas if o.name.startswith('Boca'))
 assert len(rosto.data.vertices) > 100000
 
-if versao_modelo in ('v4.1','v4.2','v4.3','v4.4'):
+if versao_modelo in ('v4.1','v4.2','v4.3','v4.4','v5'):
     # As coordenadas do globo são locais ao controle da cabeça da V3.
     assert (cabeca.location - Vector((-93/250,-180/250,425/250))).length<1e-5
     for lado, centro in [('E',(-124,-135,74)),('D',(125,-125,83))]:
@@ -29,7 +29,7 @@ if versao_modelo in ('v4.1','v4.2','v4.3','v4.4'):
         assert (giro.location * 250 - Vector(centro)).length<.001
         assert giro.parent == cabeca
 
-if versao_modelo in ('v4.2','v4.3','v4.4'):
+if versao_modelo in ('v4.2','v4.3','v4.4','v5'):
     # Os dois reflexos usam cor graduada e giram com o olho.
     for lado in ('E','D'):
         luzes=[o for o in malhas if o.parent==objetos['Olhar.'+lado] and o.name.startswith('Brilho')]
@@ -42,7 +42,7 @@ if versao_modelo in ('v4.2','v4.3','v4.4'):
         inf=objetos['Pálpebra inferior.'+lado].data.shape_keys.key_blocks['Piscar3']
         assert all((sup.data[i].co-inf.data[i].co).length<.008 for i in range(55))
 
-if versao_modelo in ('v4.3','v4.4'):
+if versao_modelo in ('v4.3','v4.4','v5'):
     # Conferir se as duas cristas fazem parte da mesma superfície que o nariz.
     import bmesh
     from mathutils.bvhtree import BVHTree
@@ -52,11 +52,14 @@ if versao_modelo in ('v4.3','v4.4'):
     superficie=BVHTree.FromBMesh(bm)
     pontos=[]
     for sinal in (-1,1):
-        for x,z in [(34,12),(35,40),(35,69),(38,95),(48,128),(67,150),(85,165),(115,179),(140,182),(163,172)]:
+        raiz=[(34,12),(35,40),(35,69)]
+        if versao_modelo=='v5':
+            raiz=[(34+sinal*28,31),(35+sinal*19,48),(35+sinal*8,69)]
+        for x,z in raiz+[(38,95),(48,128),(67,150),(85,165),(115,179),(140,182),(163,172)]:
             pos,_,i,_=superficie.ray_cast(Vector((sinal*x/250,-1.3,z/250)),Vector((0,1,0)))
             assert pos is not None
             pontos.append(bm.faces[i].verts[0])
-    if versao_modelo=='v4.4':
+    if versao_modelo in ('v4.4','v5'):
         # A coroa, da testa até a nuca, integra a mesma malha dos arcos.
         for x,y,z_min in [(0,-120,220),(-20,-25,260),(-32,42,270),(-44,102,258),(-57,144,238)]:
             pos,_,i,_=superficie.ray_cast(Vector((x/250,y/250,1.4)),Vector((0,0,-1)))
@@ -76,7 +79,7 @@ if versao_modelo in ('v4.3','v4.4'):
     bm.free()
     del superficie
 
-if versao_modelo=='v4.4':
+if versao_modelo in ('v4.4','v5'):
     # A borda visível do olho à direita na imagem contorna o globo
     # sem um degrau no canto nasal, quando vista pela câmera original.
     from bpy_extras.object_utils import world_to_camera_view
@@ -92,6 +95,25 @@ if versao_modelo=='v4.4':
     maior_virada=max(math.degrees(a.angle(b)) for a,b in zip(segmentos,segmentos[1:]))
     assert maior_virada<14,maior_virada
     print('Maior mudança de direção no canto da pálpebra',round(maior_virada,1),'graus')
+
+if versao_modelo=='v5':
+    # A câmera 01 usa o enquadramento da arte original de 840 × 840.
+    # Medir o centro das regiões escuras das narinas, em pixels da arte.
+    pigmento=rosto.data.color_attributes['Pigmento'].data
+    for x,alvo in [(-6,(387,353)),(62,(452,338))]:
+        pontos=[v.co for v in rosto.data.vertices if abs(v.co.x*250-x)<13
+                and v.co.y<-.78 and .04<v.co.z<.165 and pigmento[v.index].color[1]<.2]
+        assert len(pontos)>5
+        centro=rosto.matrix_world@(sum(pontos,Vector())/len(pontos))
+        projetado=world_to_camera_view(cena,camera,centro)
+        pixel=Vector((840*projetado.x,840*(1-projetado.y)))
+        assert (pixel-Vector(alvo)).length<4,(pixel,alvo)
+        print('Narina na câmera original',tuple(round(v,1) for v in pixel))
+    for o in malhas:
+        if o.data.materials[0].name.startswith('Escamas'):
+            pos=o.data.attributes['Posição da pele']
+            assert pos.domain=='POINT' and len(pos.data)==len(o.data.vertices)
+            assert (pos.data[0].vector-o.data.vertices[0].co).length<1e-6
 
 def chaves(obj):
     return obj.data.shape_keys.key_blocks
