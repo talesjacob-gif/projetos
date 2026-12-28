@@ -26,11 +26,16 @@ with sync_playwright() as p:
         page.wait_for_function("!document.title.includes('External Content Notice')",timeout=30000)
         assert page.url.startswith(base)
     abrir_aviso()
-    page.wait_for_selector('#v4',timeout=20000)
-    assert page.locator('#v4').get_attribute('aria-pressed')=='true'
+    page.wait_for_selector('#v41',timeout=20000)
+    assert page.locator('#v41').get_attribute('aria-pressed')=='true'
     page.wait_for_selector('#carregando',state='hidden',timeout=60000)
     assert page.locator('#tela').is_visible()
+    page.locator('#foco').tap()
+    page.locator('#curioso').tap()
+    assert page.locator('#curioso').get_attribute('aria-pressed')=='true'
     page.locator('#comparacao').tap()
+    assert page.locator('#baseVersao').input_value()=='arte'
+    assert page.locator('#corte').is_hidden()
     page.evaluate('Promise.all(["antes","depois"].map(id=>document.getElementById(id).decode()))')
     page.locator('a.acervo').tap()
     abrir_aviso()
@@ -39,6 +44,6 @@ with sync_playwright() as p:
     page.locator('#grade button').first.tap()
     page.locator('#abrir').tap()
     abrir_aviso()
-    page.wait_for_selector('#v4',timeout=30000)
-    print('V4 e acervo acessíveis por HTTPS',base+'index.html')
+    page.wait_for_selector('#v41',timeout=30000)
+    print('V4.1 e acervo acessíveis por HTTPS',base+'index.html')
     navegador.close()

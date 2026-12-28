@@ -6,6 +6,20 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V4.1 · Estudo do olhar
+
+[![Arte original em cima e V4.1 embaixo](testes/telas/v4.1/olhos.png)](testes/telas/v4.1/olhos-original.png)
+
+[Referência completa](pasqualin/referencia.png) · [Comparar com a V3](testes/telas/v4.1/olhos-v3.png) · [Pose inteira da V4.1](pasqualin/v4.1/Pasqualin.png)
+
+| [Desconfiado](pasqualin/v4.1/desconfiado.png) | [Curioso](pasqualin/v4.1/curioso.png) | [Sorriso](pasqualin/v4.1/sorriso.png) |
+| --- | --- | --- |
+| ![Olhar de lado](pasqualin/v4.1/desconfiado.png) | ![Olhos abertos](pasqualin/v4.1/curioso.png) | ![Sorriso de canto](pasqualin/v4.1/sorriso.png) |
+
+[Argila](pasqualin/v4.1/argila.png) · [Frente](pasqualin/v4.1/vista0.png) · [Perfil](pasqualin/v4.1/vista1.png) · [Costas](pasqualin/v4.1/vista2.png)
+
+[Blender V4.1](pasqualin/v4.1/Pasqualin.blend) · [GLB V4.1](pasqualin/v4.1/Pasqualin.glb) · [Receita](pasqualin/v4.1/pasqualin.py)
+
 ### Pasqualin · V4 · Rosto e expressão
 
 [![Desconfiado](pasqualin/v4/desconfiado.png)](pasqualin/v4/desconfiado.png)

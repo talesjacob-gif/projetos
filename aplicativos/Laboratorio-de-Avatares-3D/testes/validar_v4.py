@@ -1,12 +1,16 @@
-"""Confere o Blender, os controladores faciais e o GLB da V4 com bpy 5.3.1."""
+"""Confere o Blender, os controladores faciais e o GLB da V4 ou V4.1 com bpy 5.3.1."""
 import json
 import math
 import struct
+import sys
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
-pasta = Path(__file__).resolve().parents[1] / 'pasqualin' / 'v4'
+versao_modelo = sys.argv[1] if len(sys.argv)>1 else 'v4'
+assert versao_modelo in ('v4','v4.1')
+pasta = Path(__file__).resolve().parents[1] / 'pasqualin' / versao_modelo
 bpy.ops.wm.open_mainfile(filepath=str(pasta / 'Pasqualin.blend'))
 objetos = bpy.context.scene.objects
 cabeca = objetos['Cabeça  |  inclinar']
@@ -16,6 +20,14 @@ assert all(not o.data.validate() for o in malhas)
 rosto = next(o for o in malhas if o.name.startswith('CabeçaViva'))
 boca = next(o for o in malhas if o.name.startswith('Boca'))
 assert len(rosto.data.vertices) > 100000
+
+if versao_modelo=='v4.1':
+    # As coordenadas do globo são locais ao controle da cabeça da V3.
+    assert (cabeca.location - Vector((-93/250,-180/250,425/250))).length<1e-5
+    for lado, centro in [('E',(-124,-135,74)),('D',(125,-125,83))]:
+        giro = objetos['Olhar.'+lado]
+        assert (giro.location * 250 - Vector(centro)).length<.001
+        assert giro.parent == cabeca
 
 def chaves(obj):
     return obj.data.shape_keys.key_blocks
@@ -66,4 +78,4 @@ for lado in ['E', 'D']:
     assert 'Olhar_' + lado in nos
     for parte in ['inferior', 'superior']:
         conferir(f'Palpebra_{parte}_{lado}', ['Piscar1','Piscar2','Piscar3','Abrir1','Abrir2'])
-print('V4 OK', tris, 'triângulos', tamanho, 'bytes, 23 alvos de expressão')
+print(versao_modelo.upper(), 'OK', tris, 'triângulos', tamanho, 'bytes, 23 alvos de expressão')

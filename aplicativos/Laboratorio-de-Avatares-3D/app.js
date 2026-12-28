@@ -6,7 +6,10 @@ const modos = ['modelo','imagens','comparacao']
 const paineis = ['mundo','galeria','comparar']
 const fotos = ['Pasqualin','vista0','vista1','vista2']
 const rotulos = ['Pose principal','Frente','Perfil','Costas']
-const versoes = ['v1','v2','v3','v4']
+const versoes = ['v1','v2','v3','v4','v41']
+const comPoses = v => v==='v4' || v==='v41'
+const nomeVersao = v => v==='v41' ? 'V4.1' : v.toUpperCase()
+let compararOlhos = true
 const poses = ['desconfiado','curioso','sorriso']
 const detalhes = [...poses,'argila']
 const legendas = ['Desconfiado','Curioso','Sorriso','Argila']
@@ -21,15 +24,16 @@ if(projeto) el('github').href=projeto
 else el('github').hidden=true
 if(registro) el('registro').href=registro
 else el('registro').hidden=true
-function pasta() { return './pasqualin/'+versao+'/' }
+function pasta(v=versao) { return './pasqualin/'+nomeVersao(v).toLowerCase()+'/' }
 function pressao(id, ativo) { el(id).setAttribute('aria-pressed',String(ativo)) }
 function dica() {
-  el('dica').textContent = modo==='comparacao' ? 'Deslize a divisória para comparar os detalhes.' :
+  el('dica').textContent = modo==='comparacao' ?
+    (compararOlhos ? 'Compare a posição das pupilas e a curva das pálpebras.' : 'Deslize a divisória para comparar os detalhes.') :
     modo==='imagens' ? (falhou ? '3D indisponível aqui. Navegue pelas imagens.' : 'Use as setas para ver os outros ângulos.') :
     seguir ? 'Mova o dedo para guiar o olhar.' : 'Arraste para girar. Use dois dedos para ampliar.'
 }
 function galeria(indice) {
-  const lista=versao==='v4' ? [...fotos,...detalhes] : fotos
+  const lista=comPoses(versao) ? [...fotos,...detalhes] : fotos
   foto=(indice+lista.length)%lista.length
   const nome=rotulos[foto] || legendas[foto-fotos.length]
   el('foto').src=pasta()+lista[foto]+'.png'
@@ -81,7 +85,7 @@ function desenhar(){
 }
 function expressao(fecho) {
   if(!modelo || versao==='v1') return
-  if(versao==='v4'){
+  if(comPoses(versao)){
     const face=modelo.getObjectByName('Rosto')
     face.morphTargetInfluences[face.morphTargetDictionary.Sorriso]=sorriso
     face.morphTargetInfluences[face.morphTargetDictionary.Curioso]=curioso
@@ -94,9 +98,9 @@ function expressao(fecho) {
     for(const parte of ['superior','inferior']){
       const p=modelo.getObjectByName('Palpebra_'+parte+'_'+lado)
       // A mesma trajetória por fases da receita do Blender.
-      const inicio=versao==='v4' ? (parte==='inferior'?1.02*sorriso:0)-2*curioso : 0
+      const inicio=comPoses(versao) ? (parte==='inferior'?1.02*sorriso:0)-2*curioso : 0
       const passo=3*fecho+(1-fecho)*inicio
-      const fases=versao==='v4' ? [1,2,3,-1,-2] : [1,2,3]
+      const fases=comPoses(versao) ? [1,2,3,-1,-2] : [1,2,3]
       fases.forEach((fase,j)=>p.morphTargetInfluences[j]=Math.max(0,1-Math.abs(passo-fase)))
     }
   }
@@ -159,7 +163,7 @@ async function abrir(){
     if(atual!==carga)return
     modelo=arquivo.scene;modelo.position.y=-1.38
     motor.luz.intensity=chave==='v4' ? 1.13 : .95
-    if(chave==='v3' || chave==='v4') acabamento(modelo,chave)
+    if(chave==='v3' || comPoses(chave)) acabamento(modelo,chave==='v41' ? 'v3' : chave)
     if(chave!=='v1'){
       for(const lado of ['E','D']){
         const o=modelo.getObjectByName('Olhar_'+lado)
@@ -184,7 +188,7 @@ function selecionar(m){
   if(modelo){motor.cena.remove(modelo);modelo=null}
   seguir=false
   modos.forEach((id,i)=>{pressao(id,id===modo);el(paineis[i]).hidden=id!==modo})
-  el('poses').hidden=modo!=='modelo'||versao!=='v4'
+  el('poses').hidden=modo!=='modelo'||!comPoses(versao)
   el('expressao').hidden=modo!=='modelo'||versao==='v1'
   if(m==='modelo') abrir()
   if(m==='imagens') galeria(foto)
@@ -200,20 +204,32 @@ function comparar(){
   if(base.value===versao)base.value=versao==='v3'?'v2':'arte'
   for(const opt of base.options)opt.disabled=opt.value===versao
   const arte=base.value==='arte'
-  el('antes').src=arte?'pasqualin/referencia.png':'pasqualin/'+base.value+'/Pasqualin.png'
-  el('rotuloBase').textContent=arte?'Original':base.value.toUpperCase()
+  el('antes').src=arte?'pasqualin/referencia.png':pasta(base.value)+'Pasqualin.png'
+  el('rotuloBase').textContent=arte?'Original':nomeVersao(base.value)
   el('antes').alt=el('rotuloBase').textContent
+  el('depois').alt='Pasqualin '+nomeVersao(versao)
+  enquadrar(compararOlhos)
 }
+function enquadrar(olhos){
+  compararOlhos=olhos
+  pressao('recorteOlhos',olhos);pressao('inteiro',!olhos)
+  el('comparar').classList.toggle('olhos',olhos)
+  el('divisao').hidden=el('corte').hidden=olhos
+  dica()
+}
+el('recorteOlhos').onclick=()=>enquadrar(true)
+el('inteiro').onclick=()=>enquadrar(false)
 el('baseVersao').onchange=comparar
 function mudar(v){
   versao=v
   if(foto>=fotos.length)foto=0
-  if(versao==='v4')el('baseVersao').value='v3'
+  if(v==='v41')el('baseVersao').value='arte'
+  else if(v==='v4')el('baseVersao').value='v3'
   for(const id of versoes){
     pressao(id,id===v)
-    el('etapa'+id[1]).classList.toggle('ativa',id===v)
+    el('etapa'+id.slice(1)).classList.toggle('ativa',id===v)
   }
-  el('atual').textContent=el('versao').textContent=v.toUpperCase()
+  el('atual').textContent=el('versao').textContent=nomeVersao(v)
   el('blend').href=pasta()+'Pasqualin.blend'
   el('glb').href=pasta()+'Pasqualin.glb'
   el('receita').href=pasta()+'pasqualin.py'
@@ -279,4 +295,5 @@ canvas.onkeydown=e=>{
 }
 canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
-mudar('v4')
+if(location.hash==='#olhos')modo='comparacao'
+mudar('v41')

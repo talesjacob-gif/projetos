@@ -38,7 +38,8 @@ h2{font-size:36px;color:var(--verde)}
 #comparar{--meio:50%}
 #comparar span{left:14px;top:14px}
 #comparar #atual{left:auto;right:14px}
-#antes{clip-path:inset(0 calc(100% - var(--meio)) 0 0)}
+#comparar .quadro{position:absolute;inset:0;overflow:hidden}
+#comparar:not(.olhos) .anterior{clip-path:inset(0 calc(100% - var(--meio)) 0 0)}
 #divisao{position:absolute;top:0;bottom:0;left:var(--meio);width:3px;background:white}
 #divisao b{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;color:var(--verde);font-size:22px;display:grid;place-items:center;width:44px;height:44px}
 #corte{margin:0;opacity:0;cursor:ew-resize;touch-action:none}
@@ -95,3 +96,29 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
   .escolha{gap:0;padding:2px}
 }
 @media(max-width:340px){.faixa{flex-wrap:wrap} .faixa h2{font-size:19px}}
+
+/* Os dois quadros usam a mesma janela da imagem quadrada, sem esticar o rosto. */
+#comparar.olhos .anterior{bottom:50%}
+#comparar.olhos .novo{top:50%}
+#comparar.olhos img{inset:-62% auto auto -17%;width:162%;height:auto}
+#comparar.olhos::after{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:white}
+#comparar.olhos span{font-size:13px;left:9px;top:9px;padding:4px 10px}
+#comparar.olhos #atual{left:9px;right:auto;top:calc(50% + 9px)}
+#recorte{display:flex;align-items:center;background:#eff4f2;border-radius:28px;padding:3px}
+#recorte button{font-size:14px}
+#baseComparacao{flex-wrap:wrap}
+#baseVersao{font-size:15px;min-width:130px}
+.escolha button{padding:0 8px}
+@media(max-width:425px){
+  .faixa{gap:6px}
+  .faixa h2{font-size:22px}
+  .escolha{gap:0;padding:2px}
+}
+@media(max-width:379px){
+  .faixa{flex-direction:column;align-items:flex-start}
+  .escolha{width:100%}
+  .escolha button{flex:1}
+  #baseComparacao{gap:6px}
+  #recorte button{padding:0 10px}
+  #baseVersao{min-width:114px;padding:8px}
+}

@@ -26,7 +26,8 @@
 <button id="v1" aria-pressed="false">V1</button>
 <button id="v2" aria-pressed="false">V2</button>
 <button id="v3" aria-pressed="false">V3</button>
-<button id="v4" aria-pressed="true">V4</button>
+<button id="v4" aria-pressed="false">V4</button>
+<button id="v41" aria-pressed="true">V4.1</button>
 </div>
 </div>
 <div class="palco">
@@ -38,9 +39,9 @@
   </section>
   <section id="galeria" hidden><img id="foto" alt="Render do Blender"><button id="anterior" aria-label="Anterior">‹</button><button id="proxima" aria-label="Próxima">›</button><div id="legenda"></div></section>
   <section id="comparar" hidden>
-    <img id="depois" alt="Render do Pasqualin">
-    <img id="antes" src="pasqualin/referencia.png" alt="Arte de referência do Estúdio" loading="lazy">
-    <span id="rotuloBase">Original</span><span id="atual">V4</span>
+    <div class="quadro novo"><img id="depois" alt="Render do Pasqualin"></div>
+    <div class="quadro anterior"><img id="antes" src="pasqualin/referencia.png" alt="Arte de referência do Estúdio" loading="lazy"></div>
+    <span id="rotuloBase">Original</span><span id="atual">V4.1</span>
     <div id="divisao"><b>‹ ›</b></div>
     <input type="range" aria-label="Divisão entre a referência e o render" min="0" max="100" value="50" id="corte">
   </section>
@@ -50,10 +51,17 @@
 <button aria-pressed="false" id="imagens"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 17l6-6 6 6m-2-2 4-4 4 4"/><circle cx="14" cy="8" r="1"/></svg>Imagens</button>
 <button aria-pressed="false" id="comparacao"><svg viewBox="0 0 24 24"><path d="M12 2v20M8 5H3v14h5m8 0h5V5h-5"/></svg>Comparar</button>
 </nav>
-<label id="baseComparacao" hidden>Comparar com <select id="baseVersao">
+<div id="baseComparacao" hidden>
+  <div id="recorte" role="group" aria-label="Enquadramento da comparação">
+    <button id="recorteOlhos" aria-pressed="true">Olhos</button>
+    <button id="inteiro" aria-pressed="false">Corpo</button>
+  </div>
+  <select id="baseVersao" aria-label="Comparar com">
   <option value="arte">Arte original</option><option value="v1">V1</option>
-  <option value="v2">V2</option><option value="v3" selected>V3</option><option value="v4">V4</option>
-</select></label>
+  <option value="v2">V2</option><option value="v3">V3</option><option value="v4">V4</option>
+  <option value="v41">V4.1</option>
+  </select>
+</div>
 <p id="dica" aria-live="polite"></p>
 </section>
 <aside>
@@ -67,12 +75,13 @@
     <button id="seguir" aria-pressed="false">Seguir o dedo</button>
   </div>
   <h3>Evolução</h3>
+  <div class="marco" id="etapa41"><strong>V4.1</strong><div><h4>Estudo do olhar</h4><p>Na base da V3, as íris ganharam tons de oliva e âmbar. As pálpebras acompanham o olhar de lado da arte original. As três expressões da V4 continuam disponíveis.</p></div></div>
   <div class="marco" id="etapa4"><strong>V4</strong><div><h4>Rosto e expressão</h4><p>O queixo afina sob a boca e os arcos acompanham a testa. Alterne as expressões para ver as pálpebras e as bochechas em movimento.</p></div></div>
   <div class="marco" id="etapa3"><strong>V3</strong><div><h4>Modelagem e acabamento</h4><p>Na reconstrução, o tronco, as patas e os dedos formam uma superfície contínua. O rosto ganhou volume ao redor dos olhos e a luz revela o relevo das escamas.</p></div></div>
   <div class="marco" id="etapa2"><strong>V2</strong><div><h4>Olhar e expressão</h4><p>As pálpebras fecham em três etapas. Os olhos acompanham o toque e a base da cauda ficou mais arredondada.</p></div></div>
   <div class="marco" id="etapa1"><strong>V1</strong><div><h4>Primeiro modelo</h4><p>Pose estática, crista, cauda em espiral e cores pintadas nos vértices.</p></div></div>
   <div id="arquivos">
-    <h3>Arquivos <span id="versao">V4</span></h3>
+    <h3>Arquivos <span id="versao">V4.1</span></h3>
     <a id="blend" download>Blender 5.3.1 <span>.blend ↓</span></a>
     <a id="glb" download>Modelo 3D <span>.glb ↓</span></a>
     <a id="receita" download>Receita do Blender <span>.py ↓</span></a>
