@@ -180,6 +180,58 @@
    "titulo": "Fertilization. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK26843/"
   },
+  "frtA": {
+   "titulo": "New insights into human female reproductive tract development. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5712241/"
+  },
+  "frtB": {
+   "titulo": "Development of the human female reproductive tract. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6234064/"
+  },
+  "prostF": {
+   "titulo": "Development of the human prostate. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6234090/"
+  },
+  "amhD": {
+   "titulo": "Testicular Sertoli Cell Hormones in Differences in Sex Development. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9329667/"
+  },
+  "xxM": {
+   "titulo": "Molecular Characterization of XX Maleness. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6928850/"
+  },
+  "insl": {
+   "titulo": "Expression and Role of INSL3 in the Fetal Testis. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9019166/"
+  },
+  "cripto": {
+   "titulo": "New Insights into the Role of INSL-3 in the Development of Cryptorchidism. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10136475/"
+  },
+  "wolffR": {
+   "titulo": "Regulation of Wolffian duct development. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/17077643/"
+  },
+  "eferE": {
+   "titulo": "Estrogens and development of the rete testis, efferent ductules, epididymis and vas deferens. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8026493/"
+  },
+  "mrkh": {
+   "titulo": "Malformations in a cohort of 284 women with Mayer-Rokitansky-Küster-Hauser syndrome. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3489887/"
+  },
+  "ooc": {
+   "titulo": "Making a good egg: human oocyte health, aging, and in vitro development. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10625843/"
+  },
+  "apend": {
+   "titulo": "Clinico-histopathologic presentation of a child with torsion of the epididymal appendage. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12337970/"
+  },
+  "gartner": {
+   "titulo": "A Rare Case of Posterior Vaginal Wall Gartner's Duct Cyst Mimicking as Genital Prolapse. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9754739/"
+  },
   "citoT": {
    "titulo": "Functional cytology of the human testis. PubMed",
    "link": "https://pubmed.ncbi.nlm.nih.gov/1616444/"
@@ -460,8 +512,20 @@
      "fontes": [
       "uteroF"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de baixo dos ductos de Müller, que se unem na linha média.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   }
   },
   "corpo_utero": {
    "nome": "Corpo do útero",
@@ -498,8 +562,20 @@
      "fontes": [
       "uteroF"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de baixo dos ductos de Müller, que se unem na linha média.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
     }
    ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   },
    "mergulho": "blastocisto"
   },
   "istmo_utero": {
@@ -537,8 +613,20 @@
       "rupInoss",
       "rupUk"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de baixo dos ductos de Müller, que se unem na linha média.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   }
   },
   "colo_utero": {
    "nome": "Colo do útero",
@@ -575,8 +663,20 @@
       "colo",
       "colpo"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de baixo dos ductos de Müller, que se unem na linha média.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   }
   },
   "corno_uterino": {
    "nome": "Corno do útero",
@@ -653,8 +753,20 @@
       "vulva",
       "genF"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Canal uterovaginal e seio urogenital. A parte de cada um é discutida: estudos recentes apontam o seio para o revestimento.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   }
   },
   "istmo_tuba": {
    "nome": "Istmo da tuba uterina",
@@ -691,8 +803,19 @@
      "fontes": [
       "ectSitios"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de cima do ducto de Müller.",
+     "fontes": [
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_muller",
+    "semana": 12
+   }
   },
   "ampola_tuba": {
    "nome": "Ampola da tuba uterina",
@@ -730,8 +853,19 @@
       "ectSitios",
       "ectopica"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de cima do ducto de Müller.",
+     "fontes": [
+      "frtB"
+     ]
     }
    ],
+   "origem": {
+    "id": "em_muller",
+    "semana": 12
+   },
    "mergulho": "fecundacao"
   },
   "infundibulo_tuba": {
@@ -768,8 +902,19 @@
      "fontes": [
       "ectSitios"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de cima do ducto de Müller.",
+     "fontes": [
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_muller",
+    "semana": 12
+   }
   },
   "fimbrias": {
    "nome": "Fímbrias da tuba uterina",
@@ -805,8 +950,19 @@
      "fontes": [
       "stic"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de cima do ducto de Müller.",
+     "fontes": [
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_muller",
+    "semana": 12
+   }
   },
   "ovario": {
    "nome": "Ovário",
@@ -843,8 +999,20 @@
      "fontes": [
       "torcaoO"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Gônada em formação, igual nos dois sexos até cerca de seis semanas.",
+     "fontes": [
+      "amhD",
+      "xxM"
+     ]
     }
    ],
+   "origem": {
+    "id": "em_gonada",
+    "semana": 12
+   },
    "mergulho": "ovocito"
   },
   "ligamento_ovario": {
@@ -1008,8 +1176,20 @@
       "pelveF",
       "traumaGU"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Seio urogenital.",
+     "fontes": [
+      "frtA",
+      "prostF"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_seio",
+    "semana": 12
+   }
   },
   "reto_f": {
    "nome": "Reto",
@@ -1167,8 +1347,20 @@
       "epidid",
       "testis"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Gônada em formação, igual nos dois sexos até cerca de seis semanas.",
+     "fontes": [
+      "amhD",
+      "xxM"
+     ]
     }
    ],
+   "origem": {
+    "id": "em_gonada",
+    "semana": 8
+   },
    "mergulho": "tubulo"
   },
   "epididimo": {
@@ -1208,11 +1400,23 @@
      ]
     },
     {
+     "titulo": "Origem no embrião",
+     "texto": "Ducto de Wolff. A maior parte da cabeça vem dos túbulos mesonéfricos.",
+     "fontes": [
+      "eferE",
+      "wolffR"
+     ]
+    },
+    {
      "titulo": "Sobre este modelo",
      "texto": "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados para este atlas, e o lado direito é o espelho do esquerdo.",
      "fontes": []
     }
    ],
+   "origem": {
+    "id": "em_wolff",
+    "semana": 12
+   },
    "mergulho": "espermatozoide"
   },
   "ducto_deferente": {
@@ -1251,8 +1455,20 @@
      "fontes": [
       "vasect"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Ducto de Wolff, mantido pela testosterona.",
+     "fontes": [
+      "wolffR",
+      "mrkh"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_wolff",
+    "semana": 12
+   }
   },
   "vesicula_seminal": {
    "nome": "Vesícula seminal",
@@ -1289,8 +1505,20 @@
      "fontes": [
       "vesicula"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Ducto de Wolff, mantido pela testosterona.",
+     "fontes": [
+      "wolffR",
+      "mrkh"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_vesicula",
+    "semana": 12
+   }
   },
   "prostata": {
    "nome": "Próstata",
@@ -1328,8 +1556,19 @@
       "prostata",
       "reto"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Brotos do seio urogenital, por volta da 10ª semana.",
+     "fontes": [
+      "prostF"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_prostata",
+    "semana": 12
+   }
   },
   "uretra": {
    "nome": "Uretra masculina",
@@ -1365,8 +1604,19 @@
      "fontes": [
       "sonda"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "A parte prostática vem do seio urogenital.",
+     "fontes": [
+      "prostF"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_seio",
+    "semana": 12
+   }
   },
   "corpo_cavernoso": {
    "nome": "Corpos cavernosos do pênis",
@@ -1552,8 +1802,20 @@
      "fontes": [
       "sonda"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Seio urogenital.",
+     "fontes": [
+      "frtA",
+      "prostF"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_seio",
+    "semana": 12
+   }
   },
   "reto_m": {
    "nome": "Reto",
@@ -3273,6 +3535,432 @@
      "fontes": []
     }
    ]
+  },
+  "em_gonada": {
+   "nome": "Gônada (em formação)",
+   "latim": "",
+   "ingles": "Developing gonad",
+   "camada": "celulas",
+   "cor": "#f0c057",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Até cerca de seis semanas é igual nos dois sexos e pode seguir para testículo ou para ovário.",
+     "fontes": [
+      "amhD",
+      "xxM"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "Sem o gene SRY, a gônada segue para ovário. As células germinativas começam a meiose entre 11 e 12 semanas.",
+     "fontes": [
+      "xxM",
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "O gene SRY age por volta da 7ª semana. As células de Sertoli formam cordões, e as de Leydig começam a produzir andrógenos entre a 8ª e a 9ª semana.",
+     "fontes": [
+      "amhD",
+      "xxM"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O testículo desce em duas fases, até o escroto. Quando um ou os dois não chegam lá, é criptorquidia, encontrada em 1,6 a 9% dos meninos ao nascer.",
+     "fontes": [
+      "cripto"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As semanas são contadas desde a fecundação. Pela última menstruação, somam-se cerca de duas. As fontes nem sempre dizem qual contagem usam. Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": [
+      "insl"
+     ]
+    }
+   ],
+   "adulto": {
+    "feminino": "ovario",
+    "masculino": "testiculo"
+   }
+  },
+  "em_mesonefro": {
+   "nome": "Túbulos mesonéfricos",
+   "latim": "Tubuli mesonephrici",
+   "ingles": "Mesonephric tubules",
+   "camada": "celulas",
+   "cor": "#7cc4c0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Pequenos túbulos em S, que se ligam ao ducto de Wolff.",
+     "fontes": [
+      "eferE"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "Formam os ductos eferentes, que são a maior parte da cabeça do epidídimo.",
+     "fontes": [
+      "eferE"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados em menor número. No feminino, somem junto com o ducto de Wolff. Não há fonte lida para a semana exata.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": null,
+    "masculino": "epididimo"
+   }
+  },
+  "em_wolff": {
+   "nome": "Ducto de Wolff (mesonéfrico)",
+   "latim": "Ductus mesonephricus",
+   "ingles": "Mesonephric (Wolffian) duct",
+   "camada": "celulas",
+   "cor": "#5aa9e6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Forma-se nos dois sexos. Por volta do 24º dia já chega à cloaca.",
+     "fontes": [
+      "wolffR",
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "Regride. Podem sobrar restos na parede da vagina.",
+     "fontes": [
+      "wolffR",
+      "frtA"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "A testosterona o mantém. Dá origem ao epidídimo, ao ducto deferente e à vesícula seminal.",
+     "fontes": [
+      "wolffR",
+      "mrkh"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na mulher, um resto obstruído pode formar o cisto do ducto de Gartner. No homem, o apêndice do epidídimo é outro resto, achado em 20 a 24% das autópsias, e pode sofrer torção.",
+     "fontes": [
+      "gartner",
+      "apend"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": null,
+    "masculino": "ducto_deferente"
+   }
+  },
+  "em_muller": {
+   "nome": "Ducto de Müller (paramesonéfrico)",
+   "latim": "Ductus paramesonephricus",
+   "ingles": "Paramesonephric (Müllerian) duct",
+   "camada": "celulas",
+   "cor": "#ee6f97",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Surge nos dois sexos entre a 5ª e a 6ª semana, como uma dobra do revestimento da cavidade abdominal, e cresce para baixo até o seio urogenital.",
+     "fontes": [
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "As partes de cima viram as tubas uterinas. As de baixo se unem na linha média.",
+     "fontes": [
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "O hormônio antimülleriano, das células de Sertoli, o faz regredir antes da 10ª semana. Sobram o apêndice do testículo, em cima, e o utrículo prostático, embaixo.",
+     "fontes": [
+      "amhD",
+      "apend",
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Mutação no gene desse hormônio ou no receptor causa a síndrome de persistência dos ductos de Müller. Na mulher, a síndrome de Mayer-Rokitansky-Küster-Hauser, em que os ductos faltam, ocorre em 1 a cada 4.500 nascidas.",
+     "fontes": [
+      "amhD",
+      "mrkh"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": "ampola_tuba",
+    "masculino": null
+   }
+  },
+  "em_canal": {
+   "nome": "Canal uterovaginal",
+   "latim": "Canalis uterovaginalis",
+   "ingles": "Uterovaginal canal",
+   "camada": "celulas",
+   "cor": "#c8446f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Os dois ductos de Müller se unem na 8ª semana. O septo entre eles some quase todo na 9ª e deixa um canal único.",
+     "fontes": [
+      "frtA"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "O contorno do corpo do útero já se reconhece entre a 9ª e a 10ª semana. A origem do revestimento da vagina é discutida: estudos recentes apontam o seio urogenital.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Quando a união falha ou o septo permanece, surgem malformações do útero. O útero bicorno sugere que a união começa embaixo e sobe.",
+     "fontes": [
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas. O septo interno não foi desenhado.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": "corpo_utero",
+    "masculino": null
+   }
+  },
+  "em_seio": {
+   "nome": "Seio urogenital",
+   "latim": "Sinus urogenitalis",
+   "ingles": "Urogenital sinus",
+   "camada": "celulas",
+   "cor": "#e2d5b8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Dá origem à bexiga e à uretra. Os ductos chegam a ele por trás.",
+     "fontes": [
+      "frtA",
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "Seu epitélio cresce para cima na placa vaginal e, segundo estudos recentes, reveste a vagina.",
+     "fontes": [
+      "frtA"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "Dele saem os brotos da próstata, por volta da 10ª semana.",
+     "fontes": [
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": "bexiga_f",
+    "masculino": "bexiga_m"
+   }
+  },
+  "em_gubernaculo": {
+   "nome": "Gubernáculo",
+   "latim": "Gubernaculum",
+   "ingles": "Gubernaculum",
+   "camada": "celulas",
+   "cor": "#b9a3dc",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Ligamento que prende a gônada à região inguinal.",
+     "fontes": [
+      "insl"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "Não engrossa, porque falta o hormônio INSL3. O ovário fica no alto, perto do rim.",
+     "fontes": [
+      "insl"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "O INSL3 faz o gubernáculo inchar entre a 8ª e a 15ª semana e segura o testículo perto da virilha. A segunda fase da descida começa por volta da 25ª.",
+     "fontes": [
+      "amhD"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_prostata": {
+   "nome": "Brotos da próstata",
+   "latim": "",
+   "ingles": "Prostatic buds",
+   "camada": "celulas",
+   "cor": "#d98a4a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Brotos maciços do seio urogenital, logo abaixo da bexiga. Surgem por volta da 10ª semana.",
+     "fontes": [
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": null,
+    "masculino": "prostata"
+   }
+  },
+  "em_vesicula": {
+   "nome": "Vesícula seminal (em formação)",
+   "latim": "",
+   "ingles": "Developing seminal vesicle",
+   "camada": "celulas",
+   "cor": "#3f78c9",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Nasce do ducto de Wolff. No adulto, junta-se ao ducto deferente e forma o ducto ejaculatório.",
+     "fontes": [
+      "wolffR",
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Nenhuma fonte lida dá a semana em que ela surge. O desenho a mostra a partir da 11ª. Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": null,
+    "masculino": "vesicula_seminal"
+   }
+  },
+  "jo_primordiais": {
+   "nome": "Folículos primordiais",
+   "latim": "Folliculi ovarici primordiales",
+   "ingles": "Primordial follicles",
+   "camada": "celulas",
+   "cor": "#f0a48d",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Cada um é um ovócito parado na meiose, envolvido por células da granulosa. São a reserva do ovário, formada antes do nascimento.",
+     "fontes": [
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Ao fim da gestação, cada menina tem de 500 mil a 1 milhão. Só cerca de 0,1% chega a ovular.",
+     "fontes": [
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados muito aumentados e em pequeno número.",
+     "fontes": []
+    }
+   ]
+  },
+  "jo_foliculo": {
+   "nome": "Folículo em crescimento",
+   "latim": "Folliculus ovaricus",
+   "ingles": "Growing ovarian follicle",
+   "camada": "celulas",
+   "cor": "#e6a98e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células da granulosa em volta de um ovócito. Cresce do estágio primordial ao pré-ovulatório, com cada vez mais camadas de células e, depois, uma cavidade.",
+     "fontes": [
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Na ovulação, em resposta ao hormônio luteinizante (LH), solta o ovócito com as células do cumulus.",
+     "fontes": [
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Em corte, com o ovário em volta. O crescimento, que é longo, foi resumido em segundos.",
+     "fontes": []
+    }
+   ]
+  },
+  "jo_tuba": {
+   "nome": "Tuba uterina (por dentro)",
+   "latim": "Tuba uterina",
+   "ingles": "Uterine tube, inside",
+   "camada": "celulas",
+   "cor": "#cf6f73",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "As fímbrias captam o ovócito. A fecundação em geral ocorre na ampola, a parte larga. O istmo leva o embrião até o útero.",
+     "fontes": [
+      "tuba",
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Aberta pela frente e fora de escala: o embrião tem perto de 0,1 mm e aparece muito aumentado. O caminho foi encurtado.",
+     "fontes": []
+    }
+   ]
   }
  },
  "modelos": {
@@ -3459,6 +4147,140 @@
    ],
    "dica": "",
    "orgao": "corpo_utero"
+  },
+  {
+   "id": "formacao_f",
+   "nome": "Formação feminina",
+   "quando": "",
+   "partes": [
+    "em_gonada",
+    "em_muller",
+    "em_canal",
+    "em_wolff",
+    "em_mesonefro",
+    "em_gubernaculo",
+    "em_seio"
+   ],
+   "dica": "",
+   "corpo": "feminino",
+   "semanas": {
+    "6": "Igual nos dois sexos: uma gônada e dois pares de ductos",
+    "7": "Os ductos de Müller crescem para baixo",
+    "8": "Os ductos de Müller começam a se unir no meio",
+    "9": "O septo entre os dois some e fica um canal só",
+    "10": "O canal do útero está formado, e Wolff regride",
+    "12": "Müller formou as tubas, em cima, e o útero, no meio"
+   }
+  },
+  {
+   "id": "formacao_m",
+   "nome": "Formação masculina",
+   "quando": "",
+   "partes": [
+    "em_gonada",
+    "em_wolff",
+    "em_muller",
+    "em_mesonefro",
+    "em_gubernaculo",
+    "em_seio",
+    "em_prostata",
+    "em_vesicula"
+   ],
+   "dica": "",
+   "corpo": "masculino",
+   "semanas": {
+    "6": "Igual nos dois sexos: uma gônada e dois pares de ductos",
+    "7": "O gene SRY leva a gônada a virar testículo",
+    "8": "Um hormônio do testículo faz Müller regredir",
+    "9": "Müller regride; a testosterona mantém Wolff",
+    "10": "De Müller só restam as pontas; surge a próstata",
+    "12": "Wolff forma epidídimo, deferente e vesícula seminal"
+   }
+  },
+  {
+   "id": "filme",
+   "nome": "Os primeiros dias",
+   "quando": "",
+   "partes": [
+    "jo_foliculo",
+    "jo_primordiais",
+    "fe_penetra",
+    "ov_citoplasma",
+    "zi_pronucleos",
+    "cl_blastomeros",
+    "mo_celulas",
+    "bl_embrioblasto",
+    "bl_trofoblasto",
+    "im_embrioblasto",
+    "im_sincicio",
+    "im_cito",
+    "ov_corona",
+    "jo_tuba",
+    "ov_zona",
+    "im_endometrio",
+    "zi_polares",
+    "bl_cavidade",
+    "fe_espermatozoides",
+    "zi_celula",
+    "ov_polar1",
+    "ov_fuso"
+   ],
+   "dica": "",
+   "corpo": "feminino",
+   "dias": [
+    [
+     -1,
+     "Formado antes do nascimento, o ovócito amadurece"
+    ],
+    [
+     -0.62,
+     "Ovulação: o folículo se abre e solta o ovócito"
+    ],
+    [
+     -0.4,
+     "As fímbrias levam o ovócito para a tuba"
+    ],
+    [
+     -0.15,
+     "Os espermatozoides chegam pelo lado do útero"
+    ],
+    [
+     0.12,
+     "Fecundação: um deles entra no ovócito"
+    ],
+    [
+     0.45,
+     "Zigoto: os dois pronúcleos se aproximam"
+    ],
+    [
+     1.4,
+     "Primeira divisão: 2 células"
+    ],
+    [
+     2,
+     "Segunda divisão: 4 células"
+    ],
+    [
+     3,
+     "Terceira divisão: 8 células"
+    ],
+    [
+     4,
+     "Mórula, na chegada ao útero"
+    ],
+    [
+     5,
+     "Blastocisto: forma-se uma cavidade"
+    ],
+    [
+     5.6,
+     "O blastocisto sai da zona pelúcida"
+    ],
+    [
+     6.12,
+     "Implantação: ele se prende e entra no endométrio"
+    ]
+   ]
   }
  ],
  "lugares": {

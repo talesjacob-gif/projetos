@@ -42,6 +42,24 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #marcas i::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--azul)}
 #marcas svg{width:24px;height:24px;stroke-width:1.6}
 #marcas span{position:absolute;top:44px;left:50%;translate:-50%;padding:0 6px;border-radius:6px;background:#000a;color:var(--tinta);font-size:13px;font-weight:600;line-height:20px;white-space:nowrap}
+#mapa{position:absolute;right:10px;bottom:8px;width:104px;height:73px;pointer-events:none;fill:none;stroke:#8b979f;stroke-width:1.6}
+#mapa{padding:4px 6px;background:#000a;border-radius:12px;stroke:#b4bfc6}#mapa .corpo{fill:#ffffff0d}#mapa .caminho{stroke:none}#mapa circle{fill:var(--azul);stroke:#000;stroke-width:1.5}
+body.filme #titulo-cena{right:0;padding-bottom:22px;background:linear-gradient(#000d 62%,#0000)}body.filme #titulo-cena :is(span,em){color:#d5dde2}
+body.filme #partes{min-height:52px;align-content:center}
+/* linha do tempo */
+#semanas{display:flex;align-items:center;gap:6px;max-width:720px;margin:auto;padding:2px 10px 0 2px;border-top:1px solid #22272b}
+#semanas[hidden]{display:none}
+#semanas>div{flex:1;min-width:0}
+#semana{appearance:none;-webkit-appearance:none;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:none;touch-action:none}
+#semana::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--azul) var(--ate,0%),#333a40 0)}
+#semana::-moz-range-track{height:6px;border-radius:3px;background:#333a40}
+#semana::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--azul);border:3px solid #000}
+#semana::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--azul);border:3px solid #000}
+#semanas p{display:flex;justify-content:space-between;margin:-8px 8px 2px;font-size:12px;font-weight:600;color:var(--fraco)}
+#semanas p span{flex:0 0 12px;text-align:center;display:flex;justify-content:center}
+#tocar .toca{fill:currentColor}
+#tocar[aria-pressed=true] .toca,#tocar[aria-pressed=false] .para{display:none}
+
 #marcas .ao-lado span{top:10px;left:48px;translate:none}
 
 /* véu do mergulho: esconde a troca de escala */
@@ -53,9 +71,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #mergulho.sobe i{animation-direction:reverse}
 @keyframes vu{0%{opacity:0;transform:scale(.7)}45%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
 
-#mostrar-tudo,#entrar-nave{position:absolute;bottom:8px;font-size:14px;font-weight:600;background:#1d2226;border-radius:99px}
+#mostrar-tudo,#entrar-nave,#ver-formacao{position:absolute;bottom:8px;font-size:14px;font-weight:600;background:#1d2226;border-radius:99px}
 #mostrar-tudo{left:12px}
-#entrar-nave{right:12px;display:flex;align-items:center;gap:6px;padding:0 16px 0 12px}
+#entrar-nave,#ver-formacao{right:12px;display:flex;align-items:center;gap:6px;padding:0 16px 0 12px}
 
 /* barra de baixo: tudo à vista, sem rolar para o lado */
 footer{grid-area:barra;padding:0 6px 4px}
@@ -82,6 +100,8 @@ h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:
 .portas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .portas button{width:100%;min-height:68px;margin-bottom:8px;padding:0 14px;text-align:center;font-size:18px;font-weight:600;background:#1b2024e6;border-radius:14px}
 .portas button:active{background:#2b3137}
+#ver-filme{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin-bottom:8px;border:1px solid var(--azul);border-radius:14px;background:#0f1a22e6;color:var(--azul);font-size:16px;font-weight:600}
+#ver-filme path{fill:currentColor}
 .atalhos{display:flex;justify-content:space-between;margin:0 -8px}
 .atalhos button{padding:0 10px;font-size:15px;color:var(--azul)}
 #inicio p{margin:0;font-size:13px;line-height:1.35;color:var(--fraco)}
@@ -128,6 +148,7 @@ h2{font-size:22px;font-weight:700;line-height:1.15;margin:0}
 .texto h3 .estado{margin-left:8px;padding:2px 8px;border:1px solid var(--fraco);border-radius:999px;font-size:13px;font-weight:600;color:var(--fraco);white-space:nowrap}
 .texto p{margin:0 0 6px;max-width:68ch}
 .texto a{color:var(--azul);text-underline-offset:3px}
+.texto .ir{display:block;margin:6px 0 2px;padding:0 14px;border:1px solid var(--azul);color:var(--azul);font-size:15px;font-weight:600}
 .texto .fonte{font-size:14px;color:var(--fraco)}
 .texto li{margin-bottom:8px}
 .texto ul{padding-left:20px;margin:6px 0}
@@ -170,3 +191,5 @@ input{flex:1;font:inherit;height:48px;padding:0 14px;border-radius:10px;border:1
 @media(max-height:560px) and (max-width:899px){#ficha{inset:0 0 0 auto;width:46%;max-height:none;border-radius:20px 0 0 20px}}
 @media(max-width:899px){body:has(#ficha:not([hidden])) #titulo-cena{visibility:hidden}}
 @media(prefers-reduced-motion:no-preference){#ficha{animation:sobe .22s ease-out}@keyframes sobe{from{transform:translateY(24px);opacity:0}}}
+/* deitado, o canto de baixo é das marcas dos órgãos */
+@media(orientation:landscape) and (max-height:500px){#ver-formacao{right:auto;bottom:auto;left:12px;top:8px}}

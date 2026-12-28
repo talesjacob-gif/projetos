@@ -7,6 +7,9 @@ float r3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
 mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float tec(vec3 p){return r3(p)*.62+r3(p*2.7+7.)*.38;}`;
+// sorteio sem repetição visível, para superfícies grandes e planas
+const RUIDO_AMPLO = RUIDO.replace(/float h3[^\n]*\n/, 'float h3(vec3 p){vec3 q=fract(p*.1031);q+=dot(q,q.zyx+31.32);return fract((q.x+q.y)*q.z);}\n')
+  .replace(/float tec[^\n]*$/, 'float tec(vec3 p){p=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64)*p;return r3(p)*.5+r3(p.yzx*2.03+7.)*.3+r3(p.zxy*4.1+3.)*.2;}');
 
 /** Janela que abre uma parede para mostrar o que está dentro. Vale no espaço de repouso da peça:
  *  `centro` e `meia` são a altura e a meia altura, `dir` é para onde ela abre, `cos` a largura, `abre` vai de 0 a 1. */
@@ -24,7 +27,7 @@ const CORTAR = 'if(cAbre>0.&&dot(vCor,cNorma)>0.&&tec(vCor*7.)<cAbre*1.05)discar
 const ligarCorte = (u, c) => Object.assign(u, { cNorma: c.norma, cAbre: c.abre });
 
 /** Tecido: brilho úmido, manchas suaves e relevo fino. `escala` é a frequência da textura. */
-export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela = null, repouso = false, some = null, corte = null } = {}) {
+export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela = null, repouso = false, some = null, corte = null, amplo = false } = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     color: cor, roughness: osso ? 0.78 : 0.46, clearcoat: osso ? 0 : 0.4, clearcoatRoughness: 0.38,
     sheen: osso ? 0 : 0.35, sheenColor: new THREE.Color(cor).lerp(new THREE.Color('#fff'), 0.4), sheenRoughness: 0.5,
@@ -36,7 +39,7 @@ export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela =
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLocal;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal=position;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vLocal;uniform float uEscala,uRelevo;${RUIDO}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vLocal;uniform float uEscala,uRelevo;${amplo ? RUIDO_AMPLO : RUIDO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float mancha=tec(vLocal*uEscala);
         diffuseColor.rgb*=mix(vec3(.80,.70,.70),vec3(1.12,1.10,1.08),mancha);`)
@@ -80,7 +83,7 @@ export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela =
       s.fragmentShader = s.fragmentShader.replace('varying vec3 vLocal;', `varying vec3 vLocal;${CORTE}`).replace('float mancha=', `${CORTAR}\nfloat mancha=`);
     };
   }
-  m.customProgramCacheKey = () => `tecido${janela ? 'J' : ''}${repouso ? 'R' : ''}${some ? 'S' : ''}${corte ? 'C' : ''}`;
+  m.customProgramCacheKey = () => `tecido${janela ? 'J' : ''}${repouso ? 'R' : ''}${some ? 'S' : ''}${corte ? 'C' : ''}${amplo ? 'A' : ''}`;
   return m;
 }
 

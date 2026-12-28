@@ -7,8 +7,9 @@ const JUNTAS = [
   ['fe_penetra', 'ov_zona'], // é o espermatozoide que está atravessando a zona
   ['fu_microtubulos', 'fu_cromossomos'], ['fu_microtubulos', 'fu_cinetocoros'], ['fu_cinetocoros', 'fu_cromossomos'], // as fibras se prendem ao cromossomo
   ...['ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_barreira'].map((x) => ['ts_sertoli', x]), // encaixadas na célula de Sertoli
+  ['em_muller', 'em_canal'], ['em_wolff', 'em_mesonefro'], ['em_gonada', 'em_mesonefro'], ['em_gonada', 'em_gubernaculo'], ['em_wolff', 'em_vesicula'], ...['em_wolff', 'em_muller', 'em_canal', 'em_prostata'].map((x) => ['em_seio', x]), // um nasce do outro ou chega a ele
 ];
-const UNIDAS = new Set(['ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_espermatozoides', 'ts_sertoli', 'ts_parede', 'ts_leydig', 'fe_penetra', 'fe_espermatozoides', 'im_endometrio', 'im_sincicio', 'ov_fuso', 'fu_microtubulos']); // partes do mesmo corpo
+const UNIDAS = new Set(['em_gonada', 'em_wolff', 'em_muller', 'em_mesonefro', 'em_gubernaculo', 'em_canal', 'em_seio', 'em_prostata', 'em_vesicula', 'ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_espermatozoides', 'ts_sertoli', 'ts_parede', 'ts_leydig', 'fe_penetra', 'fe_espermatozoides', 'im_endometrio', 'im_sincicio', 'ov_fuso', 'fu_microtubulos']); // partes do mesmo corpo
 /** Quem pode estar inteiro dentro de quem. */
 const DENTRO = [
   ['zi_pronucleos', 'zi_celula'], ['zi_celula', 'zi_celula'], ['zi_pronucleos', 'zi_pronucleos'],

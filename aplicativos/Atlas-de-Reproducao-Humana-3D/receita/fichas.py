@@ -51,6 +51,19 @@ FONTES = {
     "albEgg": ("Eggs. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26842/"),
     "albSp": ("Sperm. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26914/"),
     "albFec": ("Fertilization. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26843/"),
+    "frtA": ("New insights into human female reproductive tract development. PMC", P + "PMC5712241/"),
+    "frtB": ("Development of the human female reproductive tract. PMC", P + "PMC6234064/"),
+    "prostF": ("Development of the human prostate. PMC", P + "PMC6234090/"),
+    "amhD": ("Testicular Sertoli Cell Hormones in Differences in Sex Development. PMC", P + "PMC9329667/"),
+    "xxM": ("Molecular Characterization of XX Maleness. PMC", P + "PMC6928850/"),
+    "insl": ("Expression and Role of INSL3 in the Fetal Testis. PMC", P + "PMC9019166/"),
+    "cripto": ("New Insights into the Role of INSL-3 in the Development of Cryptorchidism. PMC", P + "PMC10136475/"),
+    "wolffR": ("Regulation of Wolffian duct development. PubMed", "https://pubmed.ncbi.nlm.nih.gov/17077643/"),
+    "eferE": ("Estrogens and development of the rete testis, efferent ductules, epididymis and vas deferens. PMC", P + "PMC8026493/"),
+    "mrkh": ("Malformations in a cohort of 284 women with Mayer-Rokitansky-Küster-Hauser syndrome. PMC", P + "PMC3489887/"),
+    "ooc": ("Making a good egg: human oocyte health, aging, and in vitro development. PMC", P + "PMC10625843/"),
+    "apend": ("Clinico-histopathologic presentation of a child with torsion of the epididymal appendage. PMC", P + "PMC12337970/"),
+    "gartner": ("A Rare Case of Posterior Vaginal Wall Gartner's Duct Cyst Mimicking as Genital Prolapse. PMC", P + "PMC9754739/"),
     "citoT": ("Functional cytology of the human testis. PubMed", "https://pubmed.ncbi.nlm.nih.gov/1616444/"),
     "sscH": ("Spermatogonial stem cells and spermatogenesis in mice, monkeys and men. PMC", P + "PMC6010318/"),
     "espDur": ("Spermatogenesis in man: an estimate of its duration. PubMed", "https://pubmed.ncbi.nlm.nih.gov/13953583/"),
@@ -508,6 +521,87 @@ ficha("ts_leydig", "Células de Leydig", "Endocrinocyti interstitiales", "Leydig
       (FUN, "Produzem testosterona.", "reinke"),
       (NOTA, "Os cristais de Reinke não foram desenhados.", ""))
 
+FEM, MAS, ORI = "No feminino", "No masculino", "Origem no embrião"
+ESQ = "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas."
+ficha("em_gonada", "Gônada (em formação)", "", "Developing gonad", C, "#f0c057",
+      (O, "Até cerca de seis semanas é igual nos dois sexos e pode seguir para testículo ou para ovário.", "amhD xxM"),
+      (FEM, "Sem o gene SRY, a gônada segue para ovário. As células germinativas começam a meiose entre 11 e 12 semanas.", "xxM ooc"),
+      (MAS, "O gene SRY age por volta da 7ª semana. As células de Sertoli formam cordões, e as de Leydig começam a produzir andrógenos entre a 8ª e a 9ª semana.", "amhD xxM"),
+      (CLI, "O testículo desce em duas fases, até o escroto. Quando um ou os dois não chegam lá, é criptorquidia, encontrada em 1,6 a 9% dos meninos ao nascer.", "cripto"),
+      (NOTA, "As semanas são contadas desde a fecundação. Pela última menstruação, somam-se cerca de duas. As fontes nem sempre dizem qual contagem usam. " + ESQ, "insl"))
+ficha("em_mesonefro", "Túbulos mesonéfricos", "Tubuli mesonephrici", "Mesonephric tubules", C, "#7cc4c0",
+      (O, "Pequenos túbulos em S, que se ligam ao ducto de Wolff.", "eferE"),
+      (MAS, "Formam os ductos eferentes, que são a maior parte da cabeça do epidídimo.", "eferE"),
+      (NOTA, "Desenhados em menor número. No feminino, somem junto com o ducto de Wolff. Não há fonte lida para a semana exata.", ""))
+ficha("em_wolff", "Ducto de Wolff (mesonéfrico)", "Ductus mesonephricus", "Mesonephric (Wolffian) duct", C, "#5aa9e6",
+      (O, "Forma-se nos dois sexos. Por volta do 24º dia já chega à cloaca.", "wolffR frtB"),
+      (FEM, "Regride. Podem sobrar restos na parede da vagina.", "wolffR frtA"),
+      (MAS, "A testosterona o mantém. Dá origem ao epidídimo, ao ducto deferente e à vesícula seminal.", "wolffR mrkh"),
+      (CLI, "Na mulher, um resto obstruído pode formar o cisto do ducto de Gartner. No homem, o apêndice do epidídimo é outro resto, achado em 20 a 24% das autópsias, e pode sofrer torção.", "gartner apend"),
+      (NOTA, ESQ, ""))
+ficha("em_muller", "Ducto de Müller (paramesonéfrico)", "Ductus paramesonephricus", "Paramesonephric (Müllerian) duct", C, "#ee6f97",
+      (O, "Surge nos dois sexos entre a 5ª e a 6ª semana, como uma dobra do revestimento da cavidade abdominal, e cresce para baixo até o seio urogenital.", "frtB"),
+      (FEM, "As partes de cima viram as tubas uterinas. As de baixo se unem na linha média.", "frtB"),
+      (MAS, "O hormônio antimülleriano, das células de Sertoli, o faz regredir antes da 10ª semana. Sobram o apêndice do testículo, em cima, e o utrículo prostático, embaixo.", "amhD apend prostF"),
+      (CLI, "Mutação no gene desse hormônio ou no receptor causa a síndrome de persistência dos ductos de Müller. Na mulher, a síndrome de Mayer-Rokitansky-Küster-Hauser, em que os ductos faltam, ocorre em 1 a cada 4.500 nascidas.", "amhD mrkh"),
+      (NOTA, ESQ, ""))
+ficha("em_canal", "Canal uterovaginal", "Canalis uterovaginalis", "Uterovaginal canal", C, "#c8446f",
+      (O, "Os dois ductos de Müller se unem na 8ª semana. O septo entre eles some quase todo na 9ª e deixa um canal único.", "frtA"),
+      (FEM, "O contorno do corpo do útero já se reconhece entre a 9ª e a 10ª semana. A origem do revestimento da vagina é discutida: estudos recentes apontam o seio urogenital.", "frtA frtB"),
+      (CLI, "Quando a união falha ou o septo permanece, surgem malformações do útero. O útero bicorno sugere que a união começa embaixo e sobe.", "frtB"),
+      (NOTA, ESQ + " O septo interno não foi desenhado.", ""))
+ficha("em_seio", "Seio urogenital", "Sinus urogenitalis", "Urogenital sinus", C, "#e2d5b8",
+      (O, "Dá origem à bexiga e à uretra. Os ductos chegam a ele por trás.", "frtA prostF"),
+      (FEM, "Seu epitélio cresce para cima na placa vaginal e, segundo estudos recentes, reveste a vagina.", "frtA"),
+      (MAS, "Dele saem os brotos da próstata, por volta da 10ª semana.", "prostF"),
+      (NOTA, ESQ, ""))
+ficha("em_gubernaculo", "Gubernáculo", "Gubernaculum", "Gubernaculum", C, "#b9a3dc",
+      (O, "Ligamento que prende a gônada à região inguinal.", "insl"),
+      (FEM, "Não engrossa, porque falta o hormônio INSL3. O ovário fica no alto, perto do rim.", "insl"),
+      (MAS, "O INSL3 faz o gubernáculo inchar entre a 8ª e a 15ª semana e segura o testículo perto da virilha. A segunda fase da descida começa por volta da 25ª.", "amhD"),
+      (NOTA, ESQ, ""))
+ficha("em_prostata", "Brotos da próstata", "", "Prostatic buds", C, "#d98a4a",
+      (O, "Brotos maciços do seio urogenital, logo abaixo da bexiga. Surgem por volta da 10ª semana.", "prostF"),
+      (NOTA, ESQ, ""))
+ficha("em_vesicula", "Vesícula seminal (em formação)", "", "Developing seminal vesicle", C, "#3f78c9",
+      (O, "Nasce do ducto de Wolff. No adulto, junta-se ao ducto deferente e forma o ducto ejaculatório.", "wolffR prostF"),
+      (NOTA, "Nenhuma fonte lida dá a semana em que ela surge. O desenho a mostra a partir da 11ª. " + ESQ, ""))
+ficha("jo_primordiais", "Folículos primordiais", "Folliculi ovarici primordiales", "Primordial follicles", C, "#f0a48d",
+      (O, "Cada um é um ovócito parado na meiose, envolvido por células da granulosa. São a reserva do ovário, formada antes do nascimento.", "ooc"),
+      (D, "Ao fim da gestação, cada menina tem de 500 mil a 1 milhão. Só cerca de 0,1% chega a ovular.", "ooc"),
+      (NOTA, "Desenhados muito aumentados e em pequeno número.", ""))
+ficha("jo_foliculo", "Folículo em crescimento", "Folliculus ovaricus", "Growing ovarian follicle", C, "#e6a98e",
+      (O, "Células da granulosa em volta de um ovócito. Cresce do estágio primordial ao pré-ovulatório, com cada vez mais camadas de células e, depois, uma cavidade.", "ooc"),
+      (Q, "Na ovulação, em resposta ao hormônio luteinizante (LH), solta o ovócito com as células do cumulus.", "ooc"),
+      (NOTA, "Em corte, com o ovário em volta. O crescimento, que é longo, foi resumido em segundos.", ""))
+ficha("jo_tuba", "Tuba uterina (por dentro)", "Tuba uterina", "Uterine tube, inside", C, "#cf6f73",
+      (O, "As fímbrias captam o ovócito. A fecundação em geral ocorre na ampola, a parte larga. O istmo leva o embrião até o útero.", "tuba tubaR"),
+      (NOTA, "Aberta pela frente e fora de escala: o embrião tem perto de 0,1 mm e aparece muito aumentado. O caminho foi encurtado.", ""))
+# estrutura do embrião: órgão que ela forma em cada sexo
+ADULTO = {"em_gonada": ("ovario", "testiculo"), "em_mesonefro": (None, "epididimo"), "em_wolff": (None, "ducto_deferente"), "em_muller": ("ampola_tuba", None),
+          "em_canal": ("corpo_utero", None), "em_seio": ("bexiga_f", "bexiga_m"), "em_prostata": (None, "prostata"), "em_vesicula": (None, "vesicula_seminal")}
+# órgão do adulto: estrutura de origem, semana em que a ficha abre, texto e fontes
+MU, UT, WO = "Parte de cima do ducto de Müller.", "Parte de baixo dos ductos de Müller, que se unem na linha média.", "Ducto de Wolff, mantido pela testosterona."
+ORIGEM = {
+    "ovario": ("em_gonada", 12, "Gônada em formação, igual nos dois sexos até cerca de seis semanas.", "amhD xxM"),
+    "testiculo": ("em_gonada", 8, "Gônada em formação, igual nos dois sexos até cerca de seis semanas.", "amhD xxM"),
+    **{k: ("em_muller", 12, MU, "frtB") for k in ("istmo_tuba", "ampola_tuba", "infundibulo_tuba", "fimbrias")},
+    **{k: ("em_canal", 12, UT, "frtA frtB") for k in ("fundo_utero", "corpo_utero", "istmo_utero", "colo_utero")},
+    "vagina": ("em_canal", 12, "Canal uterovaginal e seio urogenital. A parte de cada um é discutida: estudos recentes apontam o seio para o revestimento.", "frtA frtB"),
+    "epididimo": ("em_wolff", 12, "Ducto de Wolff. A maior parte da cabeça vem dos túbulos mesonéfricos.", "eferE wolffR"),
+    **{k: ("em_wolff", 12, WO, "wolffR mrkh") for k in ("ducto_deferente",)},
+    "vesicula_seminal": ("em_vesicula", 12, WO, "wolffR mrkh"),
+    "prostata": ("em_prostata", 12, "Brotos do seio urogenital, por volta da 10ª semana.", "prostF"),
+    "uretra": ("em_seio", 12, "A parte prostática vem do seio urogenital.", "prostF"),
+    "bexiga_f": ("em_seio", 12, "Seio urogenital.", "frtA prostF"), "bexiga_m": ("em_seio", 12, "Seio urogenital.", "frtA prostF"),
+}
+for k, (de, s, x, f) in ORIGEM.items():
+    E[k]["origem"] = dict(id=de, semana=s)
+    n = [c["titulo"] for c in E[k]["campos"]]
+    E[k]["campos"].insert(n.index(NOTA) if NOTA in n else len(n), dict(titulo=ORI, texto=x, fontes=f.split()))
+for k, (f, m) in ADULTO.items():
+    E[k]["adulto"] = dict(feminino=f, masculino=m)
+
 # lugares do zoom contínuo. id: nome, legenda, lugar de cima, parte que leva até ele, partes, dica
 NIVEIS = {
     "sp_meio": ("Peça intermediária", "Menos de 1 µm de largura", "espermatozoide", "sp_intermediaria",
@@ -549,14 +643,26 @@ CENAS = [
     ["morula", "Mórula", "Por volta do dia 4", ["mo_celulas", "ov_zona"]],
     ["blastocisto", "Blastocisto", "Por volta do dia 5", ["bl_embrioblasto", "bl_trofoblasto", "bl_cavidade", "ov_zona"]],
     ["implantacao", "Implantação", "Dias 6 a 7", ["im_embrioblasto", "im_sincicio", "im_cito", "bl_cavidade", "im_endometrio"]],
+    ["formacao_f", "Formação feminina", "", ["em_gonada", "em_muller", "em_canal", "em_wolff", "em_mesonefro", "em_gubernaculo", "em_seio"]],
+    ["formacao_m", "Formação masculina", "", ["em_gonada", "em_wolff", "em_muller", "em_mesonefro", "em_gubernaculo", "em_seio", "em_prostata", "em_vesicula"]],
+    ["filme", "Os primeiros dias", "", ["jo_foliculo", "jo_primordiais", "fe_penetra", "ov_citoplasma", "zi_pronucleos", "cl_blastomeros", "mo_celulas", "bl_embrioblasto", "bl_trofoblasto", "im_embrioblasto", "im_sincicio", "im_cito", "ov_corona", "jo_tuba", "ov_zona", "im_endometrio", "zi_polares", "bl_cavidade", "fe_espermatozoides", "zi_celula", "ov_polar1", "ov_fuso"]],
 ]
+# linha do tempo: o texto de cada semana, com as mesmas fontes das fichas
+IGUAL = "Igual nos dois sexos: uma gônada e dois pares de ductos"
+SEMANAS = {
+    "formacao_f": {6: IGUAL, 7: "Os ductos de Müller crescem para baixo", 8: "Os ductos de Müller começam a se unir no meio", 9: "O septo entre os dois some e fica um canal só", 10: "O canal do útero está formado, e Wolff regride", 12: "Müller formou as tubas, em cima, e o útero, no meio"},
+    "formacao_m": {6: IGUAL, 7: "O gene SRY leva a gônada a virar testículo", 8: "Um hormônio do testículo faz Müller regredir", 9: "Müller regride; a testosterona mantém Wolff", 10: "De Müller só restam as pontas; surge a próstata", 12: "Wolff forma epidídimo, deferente e vesícula seminal"},
+}
+# filme: o texto vale do instante indicado em diante. O número é o dia desde a fecundação; antes de 0, sem escala
+DIAS = {-1: "Formado antes do nascimento, o ovócito amadurece", -0.62: "Ovulação: o folículo se abre e solta o ovócito", -0.4: "As fímbrias levam o ovócito para a tuba", -0.15: "Os espermatozoides chegam pelo lado do útero", 0.12: "Fecundação: um deles entra no ovócito",
+        0.45: "Zigoto: os dois pronúcleos se aproximam", 1.4: "Primeira divisão: 2 células", 2: "Segunda divisão: 4 células", 3: "Terceira divisão: 8 células", 4: "Mórula, na chegada ao útero", 5: "Blastocisto: forma-se uma cavidade", 5.6: "O blastocisto sai da zona pelúcida", 6.12: "Implantação: ele se prende e entra no endométrio"}
 
 E["ts_espermatozoides"]["mergulho"] = "espermatozoide"
 for i, l in LUGARES.items():
     E[i]["mergulho"] = l[3]
 for i, e in E.items():
     if e["camada"] != C:  # no corpo, as quatro seções da ficha aprovada são obrigatórias, nesta ordem
-        titulos = [c["titulo"] for c in e["campos"] if c["titulo"] != NOTA]
+        titulos = [c["titulo"] for c in e["campos"] if c["titulo"] not in (NOTA, ORI)]
         assert titulos == [FUN, VAS, INE, CLI], f"{i}: seções {titulos}"
     for c in e["campos"]:
         assert c["titulo"] == NOTA or c["fontes"] or c.get("estado"), f"{i}: {c['titulo']} sem fonte"
@@ -580,6 +686,6 @@ print("Pendentes:", ", ".join(f"{i} ({c['titulo']})" for i, e in E.items() for c
 destino = Path(__file__).resolve().parent.parent / "dados" / "fichas.json"
 destino.write_text(json.dumps(dict(
     fontes={k: dict(titulo=t, link=u) for k, (t, u) in FONTES.items() if k in usadas},
-    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d, dica=DICAS.get(a, ""), orgao=ORGAO.get(a, "ampola_tuba")) for a, b, c, d in CENAS],
+    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d, dica=DICAS.get(a, ""), **(dict(corpo={"f": "feminino", "m": "masculino"}[a[-1]], semanas=SEMANAS[a]) if a in SEMANAS else dict(corpo="feminino", dias=list(DIAS.items())) if a == "filme" else dict(orgao=ORGAO.get(a, "ampola_tuba")))) for a, b, c, d in CENAS],
     lugares={k: dict(corpo=a, nome=b, lado=c, cena=d) for k, (a, b, c, d) in LUGARES.items()},
     niveis={k: dict(nome=a, quando=b, pai=c, partes=e, dica=f) for k, (a, b, c, _, e, f) in NIVEIS.items()}), ensure_ascii=False, indent=1))

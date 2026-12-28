@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Atlas de Reprodução Humana</title>
-<meta name="claude:search" content="Atlas 3D interativo da reprodução humana, para profissionais de saúde. A pessoa escolhe o corpo feminino ou masculino e mergulha a partir de um órgão: do testículo ao túbulo seminífero e ao espermatozoide, do ovário ao ovócito, da tuba à fecundação e do útero à implantação. Gira, aproxima até a mitocôndria, toca numa estrutura para ler a ficha com a fonte e pode voar entre as células numa nave. Fundo preto.">
+<meta name="claude:search" content="Atlas 3D interativo da reprodução humana, para profissionais de saúde. A pessoa escolhe o corpo feminino ou masculino e mergulha a partir de um órgão: do testículo ao túbulo seminífero e ao espermatozoide, do ovário ao ovócito, da tuba à fecundação e do útero à implantação. Também acompanha a formação dos órgãos no embrião, da semana 6 à 12. Gira, aproxima até a mitocôndria, toca numa estrutura para ler a ficha com a fonte e pode voar entre as células numa nave. Fundo preto.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -27,6 +27,8 @@
   <div id="titulo-cena" hidden><div id="caminho" role="group" aria-label="Níveis acima"></div><strong></strong> <span></span><em></em></div>
   <button id="mostrar-tudo" hidden>Mostrar tudo</button>
   <button id="entrar-nave" hidden><svg viewBox="0 0 24 24"><path d="M12 3c3.2 2.6 4.6 6 4.6 9.6L12 16l-4.6-3.4C7.4 9 8.8 5.6 12 3ZM7.6 11 4 14.5V19l4.5-3M16.4 11l3.6 3.5V19l-4.5-3M12 18.5V21"/></svg>Nave</button>
+  <button id="ver-formacao" hidden><svg viewBox="0 0 24 24"><path d="M5 3.5c0 6 6 5.5 6 11V20M19 3.5c0 6-6 5.5-6 11V20"/><circle cx="8.6" cy="4.6" r="1.6"/><circle cx="15.4" cy="4.6" r="1.6"/></svg>Formação no embrião</button>
+  <svg id="mapa" viewBox="0 0 120 84" role="img" aria-label="Lugar no corpo" hidden><path class="corpo" d="M60 22c10 0 19 3 22 9 3 8-9 17-12 27-1 6-2 14-3 20H53c-1-6-2-14-3-20-3-10-15-19-12-27 3-6 12-9 22-9ZM81 28c9-5 16-14 24-13 8 2 7 12 2 17M39 28c-9-5-16-14-24-13-8 2-7 12-2 17"/><ellipse class="corpo" cx="97" cy="39" rx="9" ry="6.5"/><ellipse class="corpo" cx="23" cy="39" rx="9" ry="6.5"/><path class="caminho" d="M97 39 107 32c5-5 6-15-2-17-8-1-15 8-24 13-6 3-12 4-17 5l-4 9"/><circle r="4.2" cx="97" cy="39"/></svg>
   <div id="nave" role="group" aria-label="Controles da nave" hidden>
     <div class="alto">
       <button id="nave-sair"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>Sair da nave</button>
@@ -49,6 +51,7 @@
     <div class="portas">
       <button data-aba="feminino">Feminino</button><button data-aba="masculino">Masculino</button>
     </div>
+    <button id="ver-filme"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5Z"/></svg>Da ovulação à implantação</button>
     <div class="atalhos"><button class="abre-busca">Buscar</button><button id="abrir-ajuda">Como usar</button><button id="abrir-sobre">Sobre e fontes</button></div>
     <p>Comece pelo corpo e mergulhe até a célula. Células e embrião são modelos esquemáticos. Protótipo para estudo de profissionais de saúde.</p>
   </section>
@@ -57,6 +60,10 @@
   <div id="camadas" role="group" aria-label="Camadas"></div>
   <div id="partes" role="group" aria-label="Partes desta etapa" hidden></div>
   <div id="etapas" role="group" aria-label="Etapas" hidden></div>
+  <div id="semanas" role="group" aria-label="Linha do tempo" hidden>
+    <button id="tocar" class="icone" aria-pressed="false" aria-label="Ver a formação da semana 6 à 12"><svg viewBox="0 0 24 24"><path class="toca" d="M8 5.5v13l10-6.5Z"/><path class="para" d="M8.5 6v12M15.5 6v12"/></svg></button>
+    <div><input id="semana" type="range" min="6" max="12" step="0.05" value="6" aria-label="Semana"><p aria-hidden="true"><span>6</span><span>8</span><span>10</span><span>12</span></p></div>
+  </div>
 </footer>
 <div id="mergulho" aria-hidden="true" hidden><i></i></div>
 <section id="ficha" aria-label="Ficha da estrutura" tabindex="-1" hidden>
@@ -78,6 +85,10 @@
     <ul><li><b>Girar:</b> arraste um dedo.</li><li><b>Aproximar:</b> afaste dois dedos sobre o ponto que interessa.</li><li><b>Ler a ficha:</b> toque na estrutura ou no nome dela embaixo.</li><li><b>Voltar ao enquadramento inicial:</b> toque de novo na aba aberta, no alto.</li></ul>
     <h3>Mergulhar até a célula</h3>
     <p>No corpo, toque num dos círculos azuis sobre os órgãos. A imagem entra no órgão e abre a cena microscópica. Para subir de volta, toque no nome do órgão, no alto à esquerda.</p>
+    <h3>Filme da ovulação à implantação</h3>
+    <p>Na tela inicial, toque em Da ovulação à implantação. Em menos de meio minuto, o ovócito amadurece, é fecundado, se divide e chega ao útero. Arraste a barra para ir a qualquer dia e toque numa estrutura para abrir a ficha. O desenho pequeno mostra em que parte do corpo ele está.</p>
+    <h3>Formação no embrião</h3>
+    <p>No corpo, toque em Formação no embrião. Arraste a linha do tempo da semana 6 à 12, ou toque no botão ao lado para ver tudo acontecer. As abas Feminino e Masculino comparam os dois na mesma semana. Na ficha, No adulto leva ao órgão formado, e Ver a formação faz o caminho de volta.</p>
     <h3>Gravidade, na tela inicial</h3>
     <p>No celular, o espermatozoide nada sempre para o alto, mesmo com o aparelho virado. Se aparecer o botão Ligar gravidade, toque nele e permita o sensor de movimento.</p>
     <h3>Nave, no microscópico</h3>
@@ -92,7 +103,7 @@
     <p><b>Protótipo.</b> Material de consulta e estudo para profissional de saúde. Não faz diagnóstico nem define conduta para um paciente.</p>
     <h3>O que ainda não é representado</h3>
     <p>Pele, músculos, nervos, ureteres e genitália externa feminina. A inervação aparece só no texto. Os corpos de referência são de um único indivíduo cada, então a forma e o lado variam de pessoa para pessoa.</p>
-    <p>O túbulo seminífero, as células, o embrião, a implantação e o interior do espermatozoide e do ovócito são modelos esquemáticos, feitos para este atlas, sem escala entre uma etapa e outra. O tamanho real aparece na legenda, quando há fonte.</p>
+    <p>O túbulo seminífero, a formação no embrião, as células, o embrião, a implantação e o interior do espermatozoide e do ovócito são modelos esquemáticos, feitos para este atlas, sem escala entre uma etapa e outra. O tamanho real aparece na legenda, quando há fonte.</p>
     <p>A tela inicial é uma ilustração em câmera lenta: um espermatozoide sobe entre as pregas da tuba uterina. Formas e cores são uma interpretação.</p>
     <h3>Modelos e licenças</h3>
     <p><b>Feminino:</b> Human Reference Atlas 3D Reference Organs (HuBMAP), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Peças reduzidas e recoloridas.</p>
