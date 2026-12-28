@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coleções 3D · Estúdio Tales</title>
+<meta name="theme-color" content="#06231c">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="colecoes/galeria.css">
+</head>
+<body>
+<header><div class="largura topo">
+  <img src="apple-touch-icon.png" width="48" height="48" alt="">
+  <div><span>ESTÚDIO TALES</span><h1>Biblioteca 3D</h1></div>
+  <a href="movimentos.html" class="acervo">Movimentos</a>
+</div></header>
+<main class="largura colecoes">
+  <div class="caminho"><a href="acervo.html">Acervo</a><span>›</span><a href="colecoes.html" id="raiz">Coleções</a><span id="trilha"></span></div>
+  <div class="cabeca"><h2 id="nome">Coleções</h2><p id="resumo" role="status">Abrindo a biblioteca…</p></div>
+  <div class="buscar">
+    <div class="pesquisa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="busca" aria-label="Buscar modelos" type="search" autocomplete="off" placeholder="Buscar modelos"></div>
+    <button id="animados" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>Animados</button>
+  </div>
+  <div id="filtro" hidden>
+    <select id="pacote" aria-label="Coleção"><option value="">Coleção</option></select>
+    <select id="grupo" aria-label="Categoria"></select>
+    <button id="limpar">Limpar</button>
+  </div>
+  <div id="vitrine" aria-label="Coleções e modelos"></div>
+  <p id="vazio" hidden>Nenhum modelo encontrado. Tente outro nome ou limpe os filtros.</p>
+  <div id="paginas" hidden><button id="anterior">← Anterior</button><span id="pagina"></span><button id="proxima">Próxima →</button></div>
+  <a id="todos" class="mais" href="#todos" hidden>Ver todos os modelos <span>→</span></a>
+  <footer>
+    <p><strong>Também na biblioteca</strong></p>
+    <div><a href="movimentos.html#pasqualin">Pasqualin V10</a><a href="movimentos.html#pinguim">Pinguim C</a><a href="movimentos.html#character">Kenney · 15</a></div>
+    <p>Modelos de Kayquer e Kay Lousberg, sob <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br">CC0 1.0</a>.</p>
+  </footer>
+</main>
+<dialog id="ficha3d" aria-labelledby="item">
+  <div class="cabFicha">
+    <div><span id="origem"></span><h2 id="item"></h2></div>
+    <button id="voltar" aria-label="Fechar modelo" autofocus>×</button>
+  </div>
+  <div class="corpoFicha">
+    <div class="mostra">
+      <div id="fundo">
+        <img id="poster" alt="">
+        <canvas id="palco" aria-label="Modelo 3D. Arraste para girar e use dois dedos para aproximar." tabindex="0"></canvas>
+        <div id="estado" role="status"></div>
+        <span id="posicao"></span>
+      </div>
+      <div class="navegar"><button id="antes" aria-label="Modelo anterior">←</button><div id="camera"><button id="menosZoom" aria-label="Afastar">−</button><button id="enquadrar" aria-label="Restaurar câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></svg></button><button id="maisZoom" aria-label="Aproximar">+</button></div><button id="depois" aria-label="Próximo modelo">→</button></div>
+    </div>
+    <div class="opcoes">
+      <div id="movimento" hidden>
+        <div class="linha"><label for="clipe">Movimento</label><span id="contagem"></span></div>
+        <select id="clipe"></select>
+        <div id="atalhos"></div>
+        <div class="tocador">
+          <button id="reproduzir" aria-label="Reproduzir"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="simbolo" d="M6 4l13 8L6 20z"/></svg></button>
+          <input id="instante" type="range" aria-label="Posição no clipe" step=".001" min="0" max="1" value="0">
+          <output id="relogio" for="instante"></output>
+          <select id="velocidade" aria-label="Velocidade"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select>
+        </div>
+        <details id="equipar" hidden><summary>Equipamentos</summary><div id="equipamentos"></div></details>
+      </div>
+      <div class="linha" id="semClipe" hidden>Modelo estático</div>
+      <p id="especie"></p>
+      <p id="dica3d">Arraste para girar. Use dois dedos para ajustar o zoom.</p>
+      <div id="arquivos"><a download id="baixar">Baixar GLB</a><a download id="estatico" hidden>GLB estático</a></div>
+      <div class="creditos"><a id="autor"></a><a id="licenca">Licença CC0</a></div>
+    </div>
+  </div>
+</dialog>
+<script type="module" src="colecoes/galeria.js"></script>
+</body></html>

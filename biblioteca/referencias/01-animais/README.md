@@ -60,3 +60,7 @@ O [leitor do Estúdio](../../../ferramentas/estudio-personagens/pinguim-e/README
 | A preencher com filmagem autorizada | — | — | — | — | — |
 
 Para investigar outras espécies, consulte também o [Animal Kingdom](https://github.com/sutdcv/Animal-Kingdom). Verifique a espécie no material e os termos do formulário de acesso antes de selecionar os trechos.
+
+## Camaleões
+
+Compare o [camaleão-de-véu no chão](https://github.com/YONUS2020/exotic-pets-hub/blob/main/assets/species/veiled-chameleon.jpg), o [apoio no galho](https://github.com/henryarpon/PetshopWebsite/blob/main/images/Pets/reptiles/Others/veiled-chameleon.jpg) e o [camaleão-pantera](https://github.com/404pandas/vavc-reptile-expo-2026/blob/main/public/images/panther-chameleon.jpg). Observe o contorno do focinho, o volume da coroa atrás dos olhos, a inserção do pescoço, os grupos de dedos e a cauda. A crista varia por espécie e indivíduo. Fotos sem escala e sem indicação de idade orientam proporções qualitativas. Autoria e licença das fotos não confirmadas. Guardamos apenas os links para observação. [Aplicação no Pasqualin](../06-projetos/pasqualin.md).

@@ -398,3 +398,52 @@ video {
     padding-inline: 6px;
   }
 }
+
+.acervo-titulo,
+.acervo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.acervo-titulo {
+  justify-content: space-between;
+  margin: 12px 0 4px;
+}
+.acervo-titulo h2 {
+  margin: 0;
+}
+.acervo-titulo a {
+  color: var(--green);
+  font-weight: 700;
+  padding: 12px 0;
+}
+.acervo {
+  align-items: stretch;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 12px;
+}
+.acervo a {
+  flex: 0 0 124px;
+  background: white;
+  border-radius: 18px;
+  padding: 8px;
+  scroll-snap-align: start;
+  font-size: 14px;
+}
+.acervo span {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 108px;
+  height: 108px;
+  background: var(--paper);
+  border-radius: 12px;
+  margin-bottom: 6px;
+}
+.acervo img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}

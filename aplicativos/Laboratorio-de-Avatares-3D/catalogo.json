@@ -1,0 +1,309 @@
+[
+  {
+    "id": "pasqualin",
+    "nome": "Pasqualin",
+    "origem": "Camaleão interativo",
+    "tipo": "3D",
+    "imagem": "acervo/pasqualin-v91.png",
+    "legenda": "V9.1 final. Gire o modelo, escolha uma expressão ou jogue Caça à Mosquinha.",
+    "fonte": "aplicativos/Laboratorio-de-Avatares-3D/pasqualin"
+  },
+  {
+    "id": "pinguim",
+    "nome": "Pinguim",
+    "origem": "Casa de gelo",
+    "tipo": "3D",
+    "imagem": "acervo/pinguim-e.png",
+    "legenda": "Gire o filhote, veja as expressões e compare as versões C e E.",
+    "fonte": "aplicativos/Laboratorio-de-Avatares-3D/pinguim"
+  },
+  {
+    "id": "pipa",
+    "nome": "Pipa",
+    "origem": "Estúdio de Personagens",
+    "tipo": "2D",
+    "imagem": "acervo/pipa.png",
+    "legenda": "Coruja com pose editável no Estúdio de Personagens.",
+    "fonte": "ferramentas/estudio-personagens/personagens/pipa.projeto.json"
+  },
+  {
+    "id": "fagulha",
+    "nome": "Fagulha",
+    "origem": "Fagulha",
+    "tipo": "2D",
+    "imagem": "acervo/fagulha.svg",
+    "legenda": "Dragão na capa original do jogo.",
+    "fonte": "jogos/Acao/Fagulha"
+  },
+  {
+    "id": "mosca",
+    "nome": "Mosca",
+    "origem": "Pasqualin",
+    "tipo": "2D",
+    "imagem": "acervo/mosca.svg",
+    "legenda": "Estudo a partir do desenho da mosca que o Pasqualin persegue.",
+    "fonte": "jogos/Casual-e-Simulacao/Teste-de-movimentacao-2/godot/casa.gd"
+  },
+  {
+    "id": "faroleiro",
+    "nome": "Faroleiro",
+    "origem": "O Faroleiro · Godot",
+    "tipo": "Narrativa",
+    "imagem": "acervo/o-faroleiro-godot.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Testes/O-Faroleiro-Godot"
+  },
+  {
+    "id": "marta",
+    "nome": "Marta",
+    "origem": "O Faroleiro · Godot",
+    "tipo": "Narrativa",
+    "imagem": "acervo/o-faroleiro-godot.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Testes/O-Faroleiro-Godot"
+  },
+  {
+    "id": "tome",
+    "nome": "Tomé",
+    "origem": "O Faroleiro · Godot",
+    "tipo": "Narrativa",
+    "imagem": "acervo/o-faroleiro-godot.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Testes/O-Faroleiro-Godot"
+  },
+  {
+    "id": "lia",
+    "nome": "Lia",
+    "origem": "O Faroleiro de Vela Alta",
+    "tipo": "Narrativa",
+    "imagem": "acervo/o-faroleiro-de-vela-alta.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta"
+  },
+  {
+    "id": "davi",
+    "nome": "Davi",
+    "origem": "O Faroleiro de Vela Alta",
+    "tipo": "Narrativa",
+    "imagem": "acervo/o-faroleiro-de-vela-alta.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta"
+  },
+  {
+    "id": "iara",
+    "nome": "Iara",
+    "origem": "O Faroleiro de Vela Alta",
+    "tipo": "Narrativa",
+    "imagem": "acervo/o-faroleiro-de-vela-alta.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta"
+  },
+  {
+    "id": "guardiao",
+    "nome": "Faroleiro · Vela Alta",
+    "origem": "O Faroleiro de Vela Alta",
+    "tipo": "Narrativa",
+    "imagem": "acervo/o-faroleiro-de-vela-alta.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Aventura-e-RPG/O-Faroleiro-de-Vela-Alta"
+  },
+  {
+    "id": "senhora",
+    "nome": "Senhora",
+    "origem": "Balcão Nove",
+    "tipo": "Narrativa",
+    "imagem": "acervo/balcao-nove.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Aventura-e-RPG/Balcao-Nove"
+  },
+  {
+    "id": "mulher",
+    "nome": "Mulher com pressa",
+    "origem": "Balcão Nove",
+    "tipo": "Narrativa",
+    "imagem": "acervo/balcao-nove.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Aventura-e-RPG/Balcao-Nove"
+  },
+  {
+    "id": "jovem",
+    "nome": "Moça",
+    "origem": "Balcão Nove",
+    "tipo": "Narrativa",
+    "imagem": "acervo/balcao-nove.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Aventura-e-RPG/Balcao-Nove"
+  },
+  {
+    "id": "menina",
+    "nome": "Menina",
+    "origem": "Balcão Nove",
+    "tipo": "Narrativa",
+    "imagem": "acervo/balcao-nove.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Aventura-e-RPG/Balcao-Nove"
+  },
+  {
+    "id": "atendente",
+    "nome": "Atendente",
+    "origem": "Balcão Nove",
+    "tipo": "Narrativa",
+    "imagem": "acervo/balcao-nove.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Aventura-e-RPG/Balcao-Nove"
+  },
+  {
+    "id": "meta",
+    "nome": "Protagonista",
+    "origem": "Metalepsis",
+    "tipo": "2D",
+    "imagem": "acervo/meta.svg",
+    "legenda": "Pose frontal extraída do desenho em código.",
+    "fonte": "jogos/Quebra-cabeca/Metalepsis/godot/personagem.gd"
+  },
+  {
+    "id": "pastor-de-nuvens",
+    "nome": "Pastor e ovelhas",
+    "origem": "Pastor de Nuvens",
+    "tipo": "Capa",
+    "imagem": "acervo/pastor-de-nuvens.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Testes/Pastor-de-Nuvens"
+  },
+  {
+    "id": "pipa-no-vento",
+    "nome": "Pipa de papel",
+    "origem": "Pipa no Vento",
+    "tipo": "Capa",
+    "imagem": "acervo/pipa-no-vento.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Testes/Pipa-no-vento"
+  },
+  {
+    "id": "trilha-dos-vagalumes",
+    "nome": "Vagalume",
+    "origem": "Trilha dos Vagalumes",
+    "tipo": "Capa",
+    "imagem": "acervo/trilha-dos-vagalumes.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Testes/Trilha-dos-vagalumes"
+  },
+  {
+    "id": "farol-de-ecos",
+    "nome": "Barcos na neblina",
+    "origem": "Farol de Ecos",
+    "tipo": "Capa",
+    "imagem": "acervo/farol-de-ecos.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Testes/Farol-de-Ecos"
+  },
+  {
+    "id": "viajante",
+    "nome": "Viajante",
+    "origem": "Pontes de Sombra",
+    "tipo": "Capa",
+    "imagem": "acervo/pontes-de-sombra.svg",
+    "legenda": "A capa do projeto é a referência visual desta ficha.",
+    "fonte": "jogos/Testes/Pontes-de-Sombra"
+  },
+  {
+    "id": "chefes-0",
+    "nome": "Coroa de Gelo",
+    "origem": "Dedo de Mago",
+    "tipo": "Chefe",
+    "imagem": "acervo/chefes.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png",
+    "quadro": 0
+  },
+  {
+    "id": "chefes-1",
+    "nome": "Colosso de Ferro",
+    "origem": "Dedo de Mago",
+    "tipo": "Chefe",
+    "imagem": "acervo/chefes.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png",
+    "quadro": 1
+  },
+  {
+    "id": "chefes-2",
+    "nome": "Fornalha",
+    "origem": "Dedo de Mago",
+    "tipo": "Chefe",
+    "imagem": "acervo/chefes.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png",
+    "quadro": 2
+  },
+  {
+    "id": "chefes-3",
+    "nome": "Caldeirão",
+    "origem": "Dedo de Mago",
+    "tipo": "Chefe",
+    "imagem": "acervo/chefes.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png",
+    "quadro": 3
+  },
+  {
+    "id": "chefes-4",
+    "nome": "Grimório",
+    "origem": "Dedo de Mago",
+    "tipo": "Chefe",
+    "imagem": "acervo/chefes.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/chefes.png",
+    "quadro": 4
+  },
+  {
+    "id": "alvos-0",
+    "nome": "Cristal",
+    "origem": "Dedo de Mago",
+    "tipo": "Alvo",
+    "imagem": "acervo/alvos.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png",
+    "quadro": 0
+  },
+  {
+    "id": "alvos-1",
+    "nome": "Sombra",
+    "origem": "Dedo de Mago",
+    "tipo": "Alvo",
+    "imagem": "acervo/alvos.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png",
+    "quadro": 1
+  },
+  {
+    "id": "alvos-2",
+    "nome": "Elmo",
+    "origem": "Dedo de Mago",
+    "tipo": "Alvo",
+    "imagem": "acervo/alvos.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png",
+    "quadro": 2
+  },
+  {
+    "id": "alvos-3",
+    "nome": "Brasa",
+    "origem": "Dedo de Mago",
+    "tipo": "Alvo",
+    "imagem": "acervo/alvos.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png",
+    "quadro": 3
+  },
+  {
+    "id": "alvos-4",
+    "nome": "Nuvem",
+    "origem": "Dedo de Mago",
+    "tipo": "Alvo",
+    "imagem": "acervo/alvos.png",
+    "legenda": "Recorte da arte original de Dedo de Mago.",
+    "fonte": "jogos/Acao/Dedo-de-Mago/godot/arte/alvos.png",
+    "quadro": 4
+  }
+]
