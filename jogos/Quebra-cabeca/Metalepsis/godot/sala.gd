@@ -9,19 +9,21 @@ const ENCAIXES: Array[Vector2] = [Vector2(92, 317), Vector2(134, 317), Vector2(1
 const VAOS: Array[float] = [71.0, 113.0, 155.0, 197.0]
 const ALAVANCA := Vector2(218, 308)
 const CURSO := 11.0
-const MAQUINA := Vector2(50, 308)
+const MAQUINA := Vector2(56, 310)
+## Cada encaixe tem o tamanho do símbolo que ele gera: pequeno, médio e, perto da alavanca, grande.
+const ESCALAS: Array[float] = [0.72, 1.0, 1.32]
+const MOLDURAS: Array[float] = [10.0, 13.0, 16.0]
 const TETO := Vector2(135, 57)
 const LUMINARIA := Vector2(60, 219)  # presa na parede
 const ESTANTE: Array[Vector2] = [Vector2(55, 250), Vector2(95, 250), Vector2(135, 250), Vector2(175, 250), Vector2(215, 250)]  # onde cada peça mora
 const RAIO_LUZ := 14.0
 ## Caminho da corrente: sai da alavanca, passa pelos três encaixes e sobe até a tela.
-const FIO: Array[Vector2] = [Vector2(207, 317), Vector2(176, 317), Vector2(134, 317), Vector2(92, 317), Vector2(31, 317), Vector2(31, 190)]
+const FIO: Array[Vector2] = [Vector2(210, 317), Vector2(176, 317), Vector2(134, 317), Vector2(92, 317), Vector2(35, 317), Vector2(30, 311), Vector2(30, 190)]
 
-const FORA := Vector2(-60, 250)  # peça que não está à vista
 const AMBAR := Color(1.0, 0.78, 0.42)
 const FRIO := Color(0.70, 0.96, 0.92)
 const CORES_PECA: Array[Color] = [Color(0.83, 0.52, 0.17), Color(0.66, 0.33, 0.27), Color(0.66, 0.60, 0.38), Color(0.30, 0.47, 0.58),
-	Color(0.47, 0.55, 0.24), Color(0.22, 0.55, 0.50)]
+	Color(0.47, 0.55, 0.24)]
 
 # O que o jogo muda
 var ambiente := 0.0
@@ -31,9 +33,10 @@ var apagado := 0.0  # 1 com a luminária desligada
 var na_mao := -1  # peça que saiu do encaixe e ficou com ele
 var elo := [0.0, 0.0]  # ligação entre encaixes vizinhos, acesa quando uma peça gira a outra
 var encaixes: Array[int] = [-1, -1, -1]
-var giros: Array[int] = [0, 0, 0, 0, 0, 0]
-var giro_visto: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-var pecas: Array[Vector2] = [ESTANTE[0], ESTANTE[1], ESTANTE[2], ESTANTE[3], ESTANTE[4], FORA]
+var giros: Array[int] = [0, 0, 0, 0, 0]
+var giro_visto: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+var tamanho: Array[float] = [1.0, 1.0, 1.0, 1.0, 1.0]  # a peça muda de tamanho ao entrar no encaixe
+var pecas: Array[Vector2] = [ESTANTE[0], ESTANTE[1], ESTANTE[2], ESTANTE[3], ESTANTE[4]]
 var falha := 0.0  # a tela treme quando alguém de fora escreve
 var segurada := -1
 var alavanca := 0.0
@@ -44,6 +47,9 @@ var vista: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var aviso_marca: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var linhas := 0
 var papel_novo := 0.0
+var dica: Dictionary = {}  # o gesto que falta: {encaixe, peca, giro}
+var dica_peca := 0.0  # quanto a peça certa brilha na estante
+var dica_lugar := 0.0  # e quanto o lugar dela aparece no encaixe
 var convite := Vector2.ZERO
 var convite_forca := 0.0
 var relogio := 0.0
@@ -106,14 +112,19 @@ func arrumar() -> void:
 	segurada = -1
 	alavanca = 0.0
 	corrente = -1.0
-	for id in Regras.TIPOS:
-		pecas[id] = ESTANTE[id] if id < ESTANTE.size() else FORA
+	for id in Regras.PECAS:
+		pecas[id] = ESTANTE[id]
+		tamanho[id] = 1.0
+	dica = {}
+	dica_peca = 0.0
+	dica_lugar = 0.0
 
 
 func atualizar(delta: float) -> void:
 	relogio += delta
-	for i in Regras.TIPOS:
+	for i in Regras.PECAS:
 		giro_visto[i] = lerpf(giro_visto[i], giros[i] * PI * 0.5, minf(1.0, delta * 18.0))
+		tamanho[i] = lerpf(tamanho[i], ESCALAS[encaixes.find(i)] if encaixes.has(i) else 1.0, minf(1.0, delta * 14.0))
 	var forca := PackedFloat32Array()
 	for i in 4:
 		forca.append(maxf(brilho[i].x, brilho[i].y) * 0.75)
@@ -168,8 +179,7 @@ func _desenhar_fundo() -> void:
 		t.draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), Color(0.22, 0.2, 0.18))
 	# Lâmpada do teto
 	t.draw_rect(Rect2(112, 49, 46, 15), Color(0.24, 0.19, 0.15))
-	# Fio da parede e suporte da luminária
-	t.draw_polyline(PackedVector2Array([Vector2(31, 290), Vector2(31, 192)]), Color(0.12, 0.12, 0.12), 3.0)
+	# Suporte da luminária
 	t.draw_rect(Rect2(LUMINARIA + Vector2(-6, -20), Vector2(12, 4)), Color(0.20, 0.18, 0.17))
 	t.draw_rect(Rect2(LUMINARIA + Vector2(-6, -20), Vector2(12, 1)), Color(0.55, 0.50, 0.44))
 	t.draw_rect(Rect2(LUMINARIA + Vector2(-2, -17), Vector2(4, 6)), Color(0.30, 0.26, 0.23))
@@ -184,9 +194,11 @@ func _desenhar_fundo() -> void:
 
 
 func _desenhar_moveis() -> void:
-	for i in Regras.TIPOS:
+	for i in Regras.PECAS:
 		if i != segurada and i != na_mao and pecas[i].y < 285.0:
 			_peca(moveis, i, pecas[i], 0.0)
+			if dica_peca > 0.0 and dica.get("peca", -1) == i:
+				_contorno(moveis, pecas[i], Vector2(12, 12), dica_peca)
 
 
 func pega_da_alavanca() -> Vector2:
@@ -203,23 +215,32 @@ func _desenhar_frente() -> void:
 	t.draw_line(Vector2(38, 300), Vector2(228, 300), Color(0.66, 0.54, 0.44), 1.0)
 	t.draw_rect(Rect2(34, 335, 198, 8), Color(0.33, 0.25, 0.20))
 	t.draw_rect(Rect2(34, 335, 198, 1), Color(0.60, 0.48, 0.39))
-	t.draw_polyline(PackedVector2Array(FIO.slice(0, 5)), Color(0.16, 0.13, 0.11), 3.0)
+	# Um cabo só, da alavanca à tela
+	t.draw_polyline(PackedVector2Array(FIO), Color(0.10, 0.09, 0.09), 4.0)
+	t.draw_polyline(PackedVector2Array(FIO), Color(0.27, 0.23, 0.20), 1.0)
 	for i in 2:  # eixo que liga cada encaixe ao de dentro
 		if elo[i] > 0.0:
 			t.draw_line(ENCAIXES[i], ENCAIXES[i + 1], Color(AMBAR, elo[i]), 5.0)
-	for c in ENCAIXES:
-		t.draw_rect(Rect2(c - Vector2(13, 13), Vector2(26, 26)), Color(0.22, 0.18, 0.16))
-		t.draw_rect(Rect2(c - Vector2(11, 11), Vector2(22, 22)), Color(0.10, 0.09, 0.08))
-		t.draw_rect(Rect2(c - Vector2(2, 2), Vector2(4, 4)), Color(0.50, 0.42, 0.30))
-	# Máquina que anota: o papel desce pela frente da mesa
-	t.draw_rect(Rect2(MAQUINA - Vector2(14, 16), Vector2(28, 25)), Color(0.13, 0.13, 0.13))
-	t.draw_rect(Rect2(MAQUINA - Vector2(12, 14), Vector2(24, 21)), Color(0.42, 0.43, 0.42))
-	t.draw_rect(Rect2(MAQUINA - Vector2(12, 14), Vector2(24, 2)), Color(0.58, 0.59, 0.57))
-	t.draw_rect(Rect2(MAQUINA - Vector2(9, 0), Vector2(18, 2)), Color(0.06, 0.06, 0.06))
+	for k in 3:
+		var c := ENCAIXES[k]
+		var m := Vector2(MOLDURAS[k], MOLDURAS[k])
+		t.draw_rect(Rect2(c - m, m * 2.0), Color(0.24, 0.20, 0.17))
+		t.draw_rect(Rect2(c - m, Vector2(m.x * 2.0, 1)), Color(0.40, 0.33, 0.28))
+		t.draw_rect(Rect2(c - m + Vector2(2, 2), m * 2.0 - Vector2(4, 4)), Color(0.10, 0.09, 0.08))
+		if dica_lugar > 0.0 and dica.get("encaixe", -1) == k:
+			_contorno(t, c, m + Vector2(2, 2), dica_lugar)
+			if dica.peca >= 0 and encaixes[k] != dica.peca:
+				Traco.vago(t, Vector2i(dica.peca, dica.giro), c, 7.0 * ESCALAS[k], Color(1, 0.95, 0.8, 0.35 + 0.65 * dica_lugar))
+	# Máquina que anota: o papel sai em branco pela frente da mesa e ganha uma linha por puxada
+	t.draw_rect(Rect2(MAQUINA - Vector2(22, 20), Vector2(44, 28)), Color(0.13, 0.13, 0.13))
+	t.draw_rect(Rect2(MAQUINA - Vector2(20, 18), Vector2(40, 24)), Color(0.42, 0.43, 0.42))
+	t.draw_rect(Rect2(MAQUINA - Vector2(20, 18), Vector2(40, 1)), Color(0.58, 0.59, 0.57))
+	t.draw_rect(Rect2(MAQUINA - Vector2(20, 16), Vector2(40, 12)), Color(0.14, 0.15, 0.16))
+	t.draw_rect(Rect2(MAQUINA - Vector2(12, 0), Vector2(24, 2)), Color(0.06, 0.06, 0.06))
 	var alto := 8.0 + minf(linhas, 6) * 3.0 + papel_novo * 3.0
-	t.draw_rect(Rect2(MAQUINA + Vector2(-8, 1), Vector2(16, alto)), Color(0.86, 0.80, 0.67))
+	t.draw_rect(Rect2(MAQUINA + Vector2(-11, 1), Vector2(22, alto)), Color(0.86, 0.80, 0.67))
 	for i in mini(linhas, 6):
-		t.draw_line(MAQUINA + Vector2(-6, alto - 3 - i * 3), MAQUINA + Vector2(5 - (i * 5) % 6, alto - 3 - i * 3), Color(0.35, 0.30, 0.26), 1.0)
+		t.draw_line(MAQUINA + Vector2(-9, alto - 3 - i * 3), MAQUINA + Vector2(8 - (i * 5) % 7, alto - 3 - i * 3), Color(0.35, 0.30, 0.26), 1.0)
 	# Alavanca
 	t.draw_rect(Rect2(ALAVANCA - Vector2(10, 20), Vector2(20, 40)), Color(0.13, 0.13, 0.13))
 	t.draw_rect(Rect2(ALAVANCA - Vector2(8, 18), Vector2(16, 36)), Color(0.40, 0.39, 0.37))
@@ -228,7 +249,7 @@ func _desenhar_frente() -> void:
 	t.draw_line(ALAVANCA, pega, Color(0.55, 0.55, 0.55), 3.0)
 	t.draw_rect(Rect2(pega - Vector2(7, 3), Vector2(14, 7)), Color(0.35, 0.12, 0.10))
 	t.draw_rect(Rect2(pega - Vector2(7, 3), Vector2(14, 3)), Color(0.72, 0.30, 0.22))
-	for i in Regras.TIPOS:
+	for i in Regras.PECAS:
 		if i != segurada and i != na_mao and pecas[i].y >= 285.0:
 			_peca(t, i, pecas[i], 0.0)
 	pessoa.desenhar_braco_livre(t)
@@ -239,16 +260,32 @@ func _desenhar_frente() -> void:
 	pessoa.desenhar_braco(t)
 
 
+## Moldura que pulsa em volta do que a dica quer mostrar.
+func _contorno(t: Node2D, c: Vector2, meio: Vector2, quanto: float) -> void:
+	var a := quanto * (0.35 + 0.65 * (0.5 + 0.5 * sin(relogio * 5.0)))
+	t.draw_rect(Rect2(c.round() - meio, meio * 2.0), Color(1, 0.95, 0.8, a), false, 1.0)
+
+
 func _peca(t: Node2D, i: int, p: Vector2, altura: float) -> void:
+	var e := tamanho[i]
+	var lado := roundf(9.0 * e)
 	if altura > 0.0 and p.y > 285.0:
 		t.draw_rect(Rect2(p - Vector2(8, 4), Vector2(18, 16)), Color(0, 0, 0, 0.4))
 	var c := (p - Vector2(0, altura)).round()
 	var cor := CORES_PECA[i]
-	t.draw_rect(Rect2(c - Vector2(9, 8), Vector2(18, 19)), cor.darkened(0.55))
-	t.draw_rect(Rect2(c - Vector2(9, 9), Vector2(18, 17)), cor.darkened(0.12))
-	t.draw_rect(Rect2(c - Vector2(9, 9), Vector2(18, 1)), cor.lightened(0.3))
-	Traco.cheio(t, i, c + Vector2(0, 0), 6.5, cor.darkened(0.5), giro_visto[i])
-	Traco.cheio(t, i, c + Vector2(0, -1), 6.5, cor.lightened(0.6), giro_visto[i])
+	t.draw_rect(Rect2(c - Vector2(lado, lado - 1), Vector2(lado * 2.0, lado * 2.0 + 1)), cor.darkened(0.55))
+	t.draw_rect(Rect2(c - Vector2(lado, lado), Vector2(lado * 2.0, lado * 2.0 - 1)), cor.darkened(0.12))
+	t.draw_rect(Rect2(c - Vector2(lado, lado), Vector2(lado * 2.0, 1)), cor.lightened(0.3))
+	Traco.cheio(t, i, c, 6.5 * e, cor.darkened(0.5), giro_visto[i])
+	Traco.cheio(t, i, c + Vector2(0, -1), 6.5 * e, cor.lightened(0.6), giro_visto[i])
+	if dica_lugar > 0.0 and dica.get("peca", -1) == i and encaixes.has(i) and dica.encaixe == encaixes.find(i):  # no lugar certo, mas virada: uma seta gira em volta
+		var raio := lado + 5.0
+		var ponta := relogio * 2.6
+		var cor_da_seta := Color(1, 0.95, 0.8, 0.95 * dica_lugar)
+		t.draw_arc(c, raio, ponta - 2.0, ponta, 14, cor_da_seta, 2.0)
+		var bico := c + Vector2.from_angle(ponta) * raio
+		var frente_da_seta := Vector2.from_angle(ponta + PI * 0.5)
+		t.draw_colored_polygon(PackedVector2Array([bico + frente_da_seta * 5.0, bico + Vector2.from_angle(ponta) * 4.0, bico - Vector2.from_angle(ponta) * 4.0]), cor_da_seta)
 
 
 func _desenhar_luz() -> void:
@@ -316,7 +353,7 @@ func _fio_aceso() -> void:
 		var perto := 1.0 - clampf(absf(cabeca - (FIO[0].x - ENCAIXES[i].x)) / 36.0, 0.0, 1.0)
 		if encaixes[i] >= 0 and perto > 0.0:
 			var id := encaixes[i]
-			Traco.cheio(luz, id, ENCAIXES[i] + Vector2(0, -1), 6.5, Color(1, 0.95, 0.78, perto), giro_visto[id])
+			Traco.cheio(luz, id, ENCAIXES[i] + Vector2(0, -1), 6.5 * tamanho[id], Color(1, 0.95, 0.78, perto), giro_visto[id])
 
 
 ## Interferência na tela: riscas que correm, por um instante.

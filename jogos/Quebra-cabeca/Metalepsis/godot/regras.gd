@@ -1,8 +1,8 @@
 class_name Regras
 extends RefCounted
-## As regras das quatro luzes, sem nada de tela.
-## Cada tentativa vira uma figura: as peças entram uma dentro da outra, na ordem em que a corrente passa por elas,
-## e girar a de fora gira junto as de dentro, ali mesmo na mesa. As luzes não olham a mesa: olham o que foi escrito na memória da tela.
+## As regras das luzes do capítulo 1, sem nada de tela.
+## Cada tentativa vira uma figura: cada encaixe tem um tamanho, e as peças aparecem uma dentro da outra, no tamanho do
+## encaixe em que estão. Girar a de fora gira junto as de dentro, ali mesmo na mesa.
 
 const VAZIO := -1
 const TRIANGULO := 0
@@ -10,36 +10,43 @@ const GOTA := 1
 const MEIA := 2
 const QUADRADO := 3
 const CIRCULO := 4
-const ESTRELA := 5  # não existe nesta sala: só outra pessoa pode colocá-la
-const PECAS := 5  # as que existem aqui
-const TIPOS := 6
-const BURACO := 6  # encaixe vazio entre duas peças: na figura, um lugar por preencher
+const PECAS := 5  # toda sala tem as mesmas, uma de cada
 
-## Uma figura é uma lista de Vector2i(peça, quartos de volta), de fora para dentro.
+## Uma figura é uma lista de Vector2i(peça, quartos de volta), do tamanho grande para o pequeno. VAZIO guarda o lugar de
+## um encaixe sem peça.
 const PRIMEIRA: Array[Vector2i] = [Vector2i(QUADRADO, 0), Vector2i(TRIANGULO, 1)]
 const SEGUNDA: Array[Vector2i] = [Vector2i(GOTA, 1), Vector2i(QUADRADO, 0), Vector2i(TRIANGULO, 2)]
 const TERCEIRA_ANTES: Array[Vector2i] = [Vector2i(CIRCULO, 0), Vector2i(GOTA, 2), Vector2i(QUADRADO, 0)]
 const TERCEIRA_AGORA: Array[Vector2i] = [Vector2i(QUADRADO, 0), Vector2i(GOTA, 3), Vector2i(CIRCULO, 0)]
-const QUARTA_ANTES: Array[Vector2i] = [Vector2i(CIRCULO, 0), Vector2i(ESTRELA, 0), Vector2i(GOTA, 0)]
-const QUARTA_AGORA: Array[Vector2i] = [Vector2i(QUADRADO, 0), Vector2i(ESTRELA, 0), Vector2i(TRIANGULO, 2)]
-## As marcas de cada luz na primeira tentativa. As duas últimas luzes pedem duas figuras em sequência.
-const DA_PRIMEIRA_TENTATIVA: Array = [[PRIMEIRA], [SEGUNDA], [TERCEIRA_ANTES, TERCEIRA_AGORA], [QUARTA_ANTES, QUARTA_AGORA]]
+## As marcas das três primeiras luzes. A terceira pede duas figuras em sequência. A quarta é um pedido (pedido.gd).
+const DA_PRIMEIRA_TENTATIVA: Array = [[PRIMEIRA], [SEGUNDA], [TERCEIRA_ANTES, TERCEIRA_AGORA]]
 
 
 static func gira(id: int) -> bool:
-	return id <= MEIA
+	return id >= 0 and id <= MEIA
 
 
-## A corrente sai da alavanca, à direita: a peça mais perto dela fica por fora. A figura é o que se vê na mesa.
+static func figura_de(lista: Array) -> Array[Vector2i]:
+	var f: Array[Vector2i] = []
+	f.assign(lista)
+	return f
+
+
+## O encaixe perto da alavanca é o grande, o do meio é o médio e o da ponta é o pequeno. A figura é o que se vê na mesa.
 static func figura(encaixes: Array[int], giros: Array[int]) -> Array[Vector2i]:
 	var f: Array[Vector2i] = []
 	for k in range(encaixes.size() - 1, -1, -1):
 		var id := encaixes[k]
-		if id != VAZIO:
-			f.append(Vector2i(id, giros[id] if gira(id) else 0))
-		elif k == 1 and encaixes[0] != VAZIO and encaixes[2] != VAZIO:
-			f.append(Vector2i(BURACO, 0))
+		f.append(Vector2i(id, giros[id] if gira(id) else 0))
+	while not f.is_empty() and f[-1].x == VAZIO:
+		f.pop_back()
 	return f
+
+
+## A única peça da figura, em qualquer tamanho, ou um Vector2i(VAZIO, 0) se houver mais de uma ou nenhuma.
+static func peca_sozinha(f: Array[Vector2i]) -> Vector2i:
+	var tem := f.filter(func(p: Vector2i) -> bool: return p.x != VAZIO)
+	return tem[0] if tem.size() == 1 else Vector2i(VAZIO, 0)
 
 
 ## Quem gira quando se toca numa peça: ela e, se estiver na mesa, todas as que ficam dentro dela.
@@ -52,42 +59,42 @@ static func giram_juntas(id: int, encaixes: Array[int]) -> Array[int]:
 
 
 ## Quais metades da luz acendem quando `agora` é escrita logo depois de `antes`.
-static func metades(marcas: Array, luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> Array[bool]:
-	var m: Array = marcas[luz]
+static func metades(luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> Array[bool]:
+	var m: Array = DA_PRIMEIRA_TENTATIVA[luz]
 	if luz < 2:
-		return fora_e_dentro(agora, m[0])
-	if luz == 2:
-		return [antes == m[0], agora == m[1]]
-	return [antes == m[0] or agora == m[0], agora == m[1]]  # aqui a primeira já responde sozinha
+		if agora.is_empty():
+			return [false, false]
+		return [agora[0] == m[0][0], agora.slice(1) == m[0].slice(1)]
+	return [agora == m[0] or (antes == m[0] and agora == m[1]), agora == m[1]]
 
 
-static func fora_e_dentro(f: Array[Vector2i], certa: Array) -> Array[bool]:
-	if f.is_empty():
-		return [false, false]
-	return [f[0] == certa[0], f.slice(1) == certa.slice(1)]
-
-
-static func completa(marcas: Array, luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> bool:
-	var m := metades(marcas, luz, antes, agora)
+static func completa(luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> bool:
+	var m := metades(luz, antes, agora)
 	return m[0] and m[1]
 
 
-static func tem_buraco(f: Array[Vector2i]) -> bool:
-	return f.any(func(p: Vector2i) -> bool: return p.x == BURACO)
+## A figura que ajuda agora na luz da vez: na terceira, depende do que acabou de ser escrito.
+static func falta_escrever(luz: int, ultima: Array[Vector2i]) -> Array[Vector2i]:
+	var m: Array = DA_PRIMEIRA_TENTATIVA[luz]
+	return figura_de(m[1] if m.size() == 2 and ultima == m[0] else m[0])
 
 
-## O buraco está entre duas peças: falta a do meio, e quem a tiver pode completar. Sozinho, ele é a palavra "falta".
-static func pede_a_peca(f: Array[Vector2i]) -> bool:
-	return f.size() == 3 and tem_buraco(f)
-
-
-## Como montar uma figura: {encaixes, giros}. A de fora vai no encaixe mais perto da alavanca.
+## Como montar uma figura: {encaixes, giros}.
 static func mesa_de(f: Array) -> Dictionary:
 	var encaixes: Array[int] = [VAZIO, VAZIO, VAZIO]
-	var giros: Array[int] = [0, 0, 0, 0, 0, 0]
+	var giros: Array[int] = [0, 0, 0, 0, 0]
 	for k in f.size():
-		if f[k].x in [BURACO, ESTRELA]:
-			continue
-		encaixes[2 - k] = f[k].x
-		giros[f[k].x] = f[k].y
+		if f[k].x != VAZIO:
+			encaixes[2 - k] = f[k].x
+			giros[f[k].x] = f[k].y
 	return {"encaixes": encaixes, "giros": giros}
+
+
+## O próximo gesto para a mesa virar `f`, começando pelo encaixe grande: {encaixe, peca, giro} ou {} se já está pronta.
+## `peca` VAZIO quer dizer que ali não vai nada.
+static func proximo_gesto(f: Array[Vector2i], encaixes: Array[int], giros: Array[int]) -> Dictionary:
+	for k in range(2, -1, -1):
+		var quer := f[2 - k] if 2 - k < f.size() else Vector2i(VAZIO, 0)
+		if encaixes[k] != quer.x or (gira(quer.x) and giros[quer.x] != quer.y):
+			return {"encaixe": k, "peca": quer.x, "giro": quer.y}
+	return {}

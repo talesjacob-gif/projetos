@@ -20,9 +20,6 @@ static func pontos(tipo: int, centro: Vector2, raio: float, giro: float = 0.0) -
 		Regras.QUADRADO:
 			for v: Vector2 in [Vector2(-0.82, -0.82), Vector2(0.82, -0.82), Vector2(0.82, 0.82), Vector2(-0.82, 0.82)]:
 				p.append(centro + v.rotated(giro) * raio)
-		Regras.ESTRELA:
-			for i in 10:
-				p.append(centro + Vector2.from_angle(-PI * 0.5 + TAU * i / 10.0 + giro) * raio * (1.0 if i % 2 == 0 else 0.60))
 		_:
 			for i in 20:
 				p.append(centro + Vector2.from_angle(TAU * i / 20.0) * raio * 0.95)
@@ -55,13 +52,6 @@ static func cabe(fora: int, dentro: int) -> Vector2:
 
 
 static func _maior_escala(fora: int, dentro: int, onde: Vector2) -> float:
-	if fora == Regras.ESTRELA:  # cabe no miolo, sem entrar nas pontas
-		var longe := 0.0
-		for v in pontos(dentro, Vector2.ZERO, 1.0):
-			longe = maxf(longe, v.length())
-		return 0.46 / longe
-	if fora == Regras.BURACO:  # longe da borda, para o buraco continuar parecendo vazio
-		return 0.52
 	var borda := pontos(fora, Vector2.ZERO, 1.0)
 	var escala := MAIOR
 	for i in borda.size():
@@ -78,34 +68,54 @@ static func _maior_escala(fora: int, dentro: int, onde: Vector2) -> float:
 	return maxf(0.0, escala)
 
 
+## O quanto o encaixe médio e o pequeno são menores que o grande, quando não há peça em volta.
+const DEGRAU := 0.55
+
+
 ## A figura de uma tentativa: uma peça dentro da outra, claro e escuro se alternando.
-## `clara_dentro` permite que o miolo acenda separado da forma de fora. `posta` é a cor da peça que outra pessoa colocou.
-static func figura(tela: CanvasItem, f: Array[Vector2i], centro: Vector2, raio: float, clara: Color, escura: Color, clara_dentro := Color.TRANSPARENT, posta := Color.TRANSPARENT) -> void:
+## `clara_dentro` permite que o miolo acenda separado da forma de fora.
+static func figura(tela: CanvasItem, f: Array[Vector2i], centro: Vector2, raio: float, clara: Color, escura: Color, clara_dentro := Color.TRANSPARENT) -> void:
 	if f.is_empty():
 		tela.draw_circle(centro, raio * 0.12, clara)
 		return
 	var c := centro
 	var r := raio
-	for k in f.size():
-		var giro := f[k].y * PI * 0.5
-		var cor := escura if k % 2 == 1 else (clara if k == 0 or clara_dentro.a == 0.0 else clara_dentro)
-		if f[k].x == Regras.ESTRELA and posta.a > 0.0:
-			cor = posta
-		if f[k].x == Regras.BURACO:
-			_buraco(tela, c, r, escura, clara)
-		else:
-			cheio(tela, f[k].x, c, r, cor, giro)
-		if k + 1 < f.size():
-			var lugar := cabe(f[k].x, f[k + 1].x)
-			c += Vector2(0, lugar.x).rotated(giro) * r
+	var fora := Regras.VAZIO
+	var giro_de_fora := 0.0
+	var n := 0
+	for p in f:
+		if p.x == Regras.VAZIO:
+			r *= DEGRAU
+			continue
+		if fora != Regras.VAZIO:
+			var lugar := cabe(fora, p.x)
+			c += Vector2(0, lugar.x).rotated(giro_de_fora) * r
 			r *= lugar.y
+		giro_de_fora = p.y * PI * 0.5
+		cheio(tela, p.x, c, r, escura if n % 2 == 1 else (clara if n == 0 or clara_dentro.a == 0.0 else clara_dentro), giro_de_fora)
+		fora = p.x
+		n += 1
 
 
-## Um lugar por preencher: fundo escuro e borda tracejada, para não parecer a peça redonda.
-static func _buraco(tela: CanvasItem, c: Vector2, r: float, escura: Color, clara: Color) -> void:
-	tela.draw_circle(c, r * 0.95, escura)
-	for k in 6:
-		tela.draw_arc(c, r * 0.86, TAU * k / 6.0, TAU * (k + 0.55) / 6.0, 4, clara, maxf(1.5, r * 0.12))
+## Um lugar por preencher: só o contorno tracejado da peça que vai ali, ou um círculo, se não dá para saber qual.
+static func vago(tela: CanvasItem, p: Vector2i, c: Vector2, r: float, cor: Color, oculto := false) -> void:
+	var linha := pontos(Regras.CIRCULO if oculto else p.x, c, r, 0.0 if oculto else p.y * PI * 0.5)
+	linha.append(linha[0])
+	tracejado(tela, linha, cor, maxf(1.5, r * 0.12), maxf(3.0, r * 0.34))
+
+
+static func tracejado(tela: CanvasItem, linha: PackedVector2Array, cor: Color, grossura: float, traco: float) -> void:
+	var andado := 0.0
+	for i in linha.size() - 1:
+		var tamanho := linha[i].distance_to(linha[i + 1])
+		var de := 0.0
+		while de < tamanho:
+			var resta := traco - fmod(andado + de, traco)
+			var ate := minf(tamanho, de + maxf(resta, 0.05))
+			if int(floorf((andado + de + 0.01) / traco)) % 2 == 0:
+				tela.draw_line(linha[i].lerp(linha[i + 1], de / tamanho), linha[i].lerp(linha[i + 1], ate / tamanho), cor, grossura)
+			de = ate
+		andado += tamanho
 
 
 ## Meio disco: lado 0 é a metade esquerda, lado 1 a direita.
