@@ -50,7 +50,7 @@ func _init() -> void:
 	print("%d mesas; servem %s; acendem só um lado das luzes 1 e 2: %s" % [mesas, servem, um_lado])
 	confere(mesas == 1513, "1513 mesas diferentes")
 	for q: String in servem:
-		if q in ["4 antes", "4 agora"]:
+		if q in ["4 antes", "4 agora", "palavra falta"]:
 			confere(servem[q] == 0, "%s: ninguém monta sem a peça que não existe aqui" % q)
 		else:
 			confere(servem[q] >= 1 and servem[q] <= 3, "%s: entre 1 e 3 mesas" % q)
@@ -82,40 +82,50 @@ func _init() -> void:
 	quit(1 if falhas else 0)
 
 
-## Toda palavra aparece em mais de uma frase, e a senha só existe em dois pedaços, cada um com uma pessoa.
+## Toda palavra nasce no momento que a explica, as páginas nunca perdem um símbolo por ler, e ninguém entrega a senha.
 func conferir_a_lingua() -> void:
+	for seguidas in 2:  # sem decifrar nada, e decifrando tudo assim que aparece
+		var l := Lingua.new()
+		l.anotar(0, [Lingua.ALGUEM], "depois da 4ª luz", 1)
+		var perdeu := false
+		var novas: Array = []
+		for d in 6:
+			var c := Capitulo2.new()
+			c.execucao = d + 2
+			var antes := l.vistos.size()
+			for h in c.dia().size():
+				for nota: Array in c.dia()[h]:
+					confere(nota[1].size() <= 4, "a frase %s cabe numa linha do papel" % [nota[1]]) if nota[1].size() > 4 else null
+					l.anotar(nota[0], nota[1], Capitulo2.QUANDO[h], d + 2)
+					if seguidas == 1:
+						for s in l.vistos:
+							l.escolher(s, Lingua.OPCOES[s].find(Lingua.PALAVRAS[s]))
+					for s in l.vistos:
+						if not l.certas.has(s) and not l.notas.any(func(n: Dictionary) -> bool: return n.frase.has(s)):
+							perdeu = true
+			novas.append(l.vistos.size() - antes)
+			for q in 3:
+				perdeu = perdeu or l.pagina(q).size() > Lingua.POR_PAGINA
+		confere(not perdeu, "as páginas não passam de quatro anotações nem perdem um símbolo por ler")
+		confere(novas.slice(0, 3) == [3, 1, 0] and l.vistos.size() == 5, "palavras novas por dia: %s" % [novas])
+	confere(Capitulo2.DIAS[0][1] == [[0, [Lingua.LUZ]]] and Capitulo2.DIAS[0][3][0][1].count(Lingua.LUZ) == 3, "luz aparece quando a luz acende, e três vezes com três acesas")
+	for s in Lingua.PALAVRAS.size():
+		confere(Lingua.OPCOES[s].count(Lingua.PALAVRAS[s]) == 1 and Lingua.OPCOES[s].size() == 3, "%s é uma de três opções" % Lingua.PALAVRAS[s])
+		for outra in Lingua.PALAVRAS.size():
+			if outra != s and Lingua.OPCOES[s].has(Lingua.PALAVRAS[outra]):
+				confere(false, "a opção de um símbolo é a palavra de outro")
 	var l := Lingua.new()
-	var pedacos := {}
-	for d in Capitulo2.DIAS.size():
-		var dia: Array = Capitulo2.DIAS[d]
-		for h in dia[1].size():
-			var frase: Array = dia[1][h]
-			l.anotar(frase, Capitulo2.QUANDO[h], d + 2)
-			_ver_pedacos(frase, dia[0], pedacos)
-	for q in Capitulo2.RESPOSTAS.size():
-		for frase: Array in Capitulo2.RESPOSTAS[q]:
-			_ver_pedacos(frase, q, pedacos)
-	confere(l.ordem.size() == 9, "as nove palavras aparecem nos seis dias: %s" % [l.ordem])
-	for s in l.ordem:
-		confere(l.vistas[s].size() >= 2, "%s aparece em %d frases" % [Lingua.PALAVRAS[s], l.vistas[s].size()])
-	confere(pedacos.get("começo", {}).keys() == [0] and pedacos.get("fim", {}).keys() == [1], "uma pessoa sabe o começo da senha, outra sabe o fim: %s" % [pedacos])
-	confere(not pedacos.has("inteira"), "ninguém diz a senha inteira")
-	var ordenadas := Lingua.OPCOES.map(func(p: int) -> String: return Lingua.PALAVRAS[p])
-	print("opções na folha: %s" % [ordenadas])
-	confere(Lingua.OPCOES.size() == 9 and range(9).all(func(p: int) -> bool: return Lingua.OPCOES.has(p)), "todas as palavras podem ser escolhidas")
-	for s in 3:  # três palpites certos de uma vez
-		l.palpitar(s, s)
-	confere(l.certas.size() == 3 and l.palpites.is_empty() and l.ler([0, 3]) == "Alguém, ...", "a leitura mostra só o que ele entende: %s" % l.ler([0, 3]))
-
-
-func _ver_pedacos(frase: Array, quem: int, pedacos: Dictionary) -> void:
-	for k in frase.size():
-		if frase.slice(k, k + 3) == Lingua.SENHA:
-			pedacos["inteira"] = true
-	if frase == [5, 6, 7]:
-		pedacos.get_or_add("começo", {})[quem] = true
-	elif frase == [5, 7, 8]:
-		pedacos.get_or_add("fim", {})[quem] = true
+	l.anotar(0, [0, 2], "", 2)
+	confere(not l.escolher(0, 0) and l.riscadas[0] == [0] and l.certas.is_empty(), "a errada é riscada")
+	confere(l.escolher(0, 1) and l.ler([0, 2]) == "Alguém, ...", "a certa se confirma sozinha: %s" % l.ler([0, 2]))
+	for f: Array in Lingua.SENHA.slice(0, 2):
+		confere(Lingua.qual(f) < 0, "ninguém escreve as duas primeiras figuras da senha")
+	var falas := 0
+	for passo: Dictionary in Capitulo3.CENA:
+		falas += 1
+		if passo.has("opcoes"):
+			confere(passo.opcoes.size() == passo.respostas.size(), "cada opção da conversa tem resposta")
+	confere(falas == Capitulo3.CENA.size() and Capitulo3.numero(4812) == "4.812" and Capitulo3.numero(4) == "4", "a conversa está completa")
 
 
 ## Sorteia muitos dias: toda marca pode ser montada aqui, menos a peça que só os outros têm.
@@ -138,7 +148,7 @@ func _sortear_muitas(todas: Array) -> void:
 					if f[1].x != Regras.ESTRELA:
 						erros.append("semente %d: a quarta luz não pede ajuda" % semente)
 					f[1] = Vector2i(Regras.BURACO, 0)
-				if not existe.has(f) or figuras.find(figuras[k]) != k or Lingua.qual(f) >= 0:
+				if not existe.has(f) or figuras.find(figuras[k]) != k or Lingua.qual(f) >= 0 or Lingua.SENHA.has(f):
 					erros.append("semente %d: figura impossível, repetida ou igual a uma palavra" % semente)
 			var copia := Capitulo2.new()
 			copia.restaurar(str_to_var(var_to_str(c.guardar())))

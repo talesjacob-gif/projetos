@@ -1,32 +1,34 @@
 class_name Lingua
 extends RefCounted
-## A língua dos presos e o que o jogador já entendeu dela.
-## Cada peça tem um sentido, e uma dentro da outra vira outra palavra. A tela só mostra símbolos: o significado
-## é o jogador quem escolhe, no papel, e ele só se confirma de três em três.
+## As anotações dos presos e o que o jogador já entendeu delas.
+## A tela só mostra símbolos. No papel, cada preso tem uma página, e decifrar é completar a frase que ele escreveu:
+## três opções por símbolo, com resposta na hora.
 
-const PRESO := 3
-const SAIDA := 5
-const VER := 6
-const PALAVRAS: Array[String] = ["alguém", "sala", "luz", "preso", "caminho", "saída", "ver", "mundo", "juntos"]
+const ALGUEM := 0
+const LUZ := 1
+const PRESO := 2
+const FALTA := 3
+const JUNTOS := 4
+const PALAVRAS: Array[String] = ["alguém", "luz", "preso", "falta", "juntos"]
 const SIMBOLOS: Array = [
 	[Vector2i(Regras.CIRCULO, 0)],
-	[Vector2i(Regras.QUADRADO, 0)],
 	[Vector2i(Regras.MEIA, 1)],
 	[Vector2i(Regras.QUADRADO, 0), Vector2i(Regras.CIRCULO, 0)],
-	[Vector2i(Regras.TRIANGULO, 1)],
-	[Vector2i(Regras.QUADRADO, 0), Vector2i(Regras.TRIANGULO, 1)],
+	[Vector2i(Regras.BURACO, 0)],  # o lugar vazio que ele já conhece da quarta luz
+	[Vector2i(Regras.CIRCULO, 0), Vector2i(Regras.QUADRADO, 0)]]
+const OPCOES: Array = [["sol", "alguém", "nada"], ["lua", "porta", "luz"], ["preso", "janela", "olho"], ["silêncio", "falta", "fim"], ["caixa", "roda", "juntos"]]
+## A primeira anotação dele: "alguém, juntos".
+const PRIMEIRA_DELE: Array[int] = [ALGUEM, JUNTOS]
+## "Ver mundo juntos": abre a tela em qualquer tentativa, até na primeira. Ninguém ensina isso no capítulo 2.
+const SENHA: Array = [
 	[Vector2i(Regras.GOTA, 1), Vector2i(Regras.CIRCULO, 0)],
 	[Vector2i(Regras.CIRCULO, 0), Vector2i(Regras.GOTA, 0)],
 	[Vector2i(Regras.CIRCULO, 0), Vector2i(Regras.QUADRADO, 0)]]
-## "Ver mundo juntos": abre a tela em qualquer tentativa, até na primeira.
-const SENHA: Array[int] = [6, 7, 8]
-const OPCOES: Array[int] = [0, 4, 8, 2, 7, 3, 5, 1, 6]  # em ordem alfabética, para a ordem não entregar nada
-const GRUPO := 3
-const GUARDA := 4  # quantas aparições de cada símbolo cabem no papel
+const POR_PAGINA := 4
 
-var ordem: Array[int] = []  # os símbolos vistos, na ordem em que apareceram
-var vistas: Dictionary = {}  # símbolo -> [{frase, quando, dia}]
-var palpites: Dictionary = {}  # símbolo -> palavra escolhida
+var notas: Array = []  # {quem, frase, quando, dia}, na ordem em que apareceram
+var vistos: Array[int] = []
+var riscadas: Dictionary = {}  # símbolo -> opções que ele já viu que não servem
 var certas: Array[int] = []
 
 
@@ -46,53 +48,68 @@ static func quase(f: Array) -> int:
 	return -1
 
 
-## Guarda onde cada símbolo apareceu. Devolve se algum deles já tinha aparecido em outra frase.
-func anotar(frase: Array, quando: String, dia: int) -> bool:
-	var repetiu := false
-	var ja: Array = []
+## Guarda a frase na página de quem escreveu. A mesma frase não entra duas vezes. Devolve se havia algo a ler nela.
+func anotar(quem: int, frase: Array, quando: String, dia: int) -> bool:
 	for s: int in frase:
-		if ja.has(s):
-			continue
-		ja.append(s)
-		if not ordem.has(s):
-			ordem.append(s)
-			vistas[s] = []
-		if vistas[s].any(func(v: Dictionary) -> bool: return v.frase == frase and v.quando == quando):
-			continue
-		repetiu = repetiu or not vistas[s].is_empty()
-		vistas[s].append({"frase": frase.duplicate(), "quando": quando, "dia": dia})
-		if vistas[s].size() > GUARDA:
-			vistas[s].remove_at(1)  # a primeira aparição e as mais novas ficam
-	return repetiu
+		if not vistos.has(s):
+			vistos.append(s)
+	if not pagina(quem).any(func(n: Dictionary) -> bool: return n.frase == frase):
+		notas.append({"quem": quem, "frase": frase.duplicate(), "quando": quando, "dia": dia})
+		if pagina(quem).size() > POR_PAGINA:
+			_abrir_espaco(quem)
+	return frase.any(func(s: int) -> bool: return not certas.has(s))
 
 
-## As palavras que ele pode escolher. As três últimas só entram quando um dos símbolos delas aparece.
-func opcoes() -> Array[int]:
-	var todas := ordem.any(func(s: int) -> bool: return s >= VER)
-	return OPCOES.filter(func(p: int) -> bool: return todas or p < VER)
+func pagina(quem: int) -> Array:
+	return notas.filter(func(n: Dictionary) -> bool: return n.quem == quem)
 
 
-## Escolhe o significado de um símbolo. Com três certos, os três ficam escritos para sempre: devolve verdadeiro.
-func palpitar(simbolo: int, palavra: int) -> bool:
-	if certas.has(simbolo) or certas.has(palavra):
+## Sai a mais antiga que ele já leu inteira. Se não houver, a mais antiga cujos símbolos ainda aparecem em outra frase.
+func _abrir_espaco(quem: int) -> void:
+	var antigas := pagina(quem).slice(0, -1)
+	for n: Dictionary in antigas:
+		if n.frase.all(func(s: int) -> bool: return certas.has(s)):
+			notas.erase(n)
+			return
+	for n: Dictionary in antigas:
+		if n.frase.all(func(s: int) -> bool: return certas.has(s) or notas.any(func(o: Dictionary) -> bool: return o != n and o.frase.has(s))):
+			notas.erase(n)
+			return
+	notas.erase(antigas[0])
+
+
+## O primeiro símbolo visto que ele ainda não entende, ou -1.
+func por_ler() -> int:
+	for s in vistos:
+		if not certas.has(s):
+			return s
+	return -1
+
+
+## O primeiro símbolo por ler na página de alguém, ou -1.
+func lacuna(quem: int) -> int:
+	for n: Dictionary in pagina(quem):
+		for s: int in n.frase:
+			if not certas.has(s):
+				return s
+	return -1
+
+
+func sabe_tudo() -> bool:
+	return certas.size() == PALAVRAS.size()
+
+
+## Escolhe uma das três opções. A certa fica escrita em todas as anotações; a errada é riscada.
+func escolher(simbolo: int, opcao: int) -> bool:
+	if certas.has(simbolo):
 		return false
-	if palpites.get(simbolo, -1) == palavra:
-		palpites.erase(simbolo)
-		return false
-	for outro: int in palpites.keys():
-		if palpites[outro] == palavra:
-			palpites.erase(outro)
-	palpites[simbolo] = palavra
-	var bons: Array[int] = []
-	for s: int in palpites:
-		if palpites[s] == s:
-			bons.append(s)
-	if bons.size() < GRUPO:
-		return false
-	for s in bons:
-		palpites.erase(s)
-		certas.append(s)
-	return true
+	if OPCOES[simbolo][opcao] == PALAVRAS[simbolo]:
+		certas.append(simbolo)
+		return true
+	var r: Array = riscadas.get_or_add(simbolo, [])
+	if not r.has(opcao):
+		r.append(opcao)
+	return false
 
 
 ## A frase em palavras, com reticências no que ele ainda não entende, ou vazio se não entende nada.
@@ -107,11 +124,11 @@ func ler(frase: Array) -> String:
 
 
 func guardar() -> Dictionary:
-	return {"ordem": ordem, "vistas": vistas, "palpites": palpites, "certas": certas}
+	return {"notas": notas, "vistos": vistos, "riscadas": riscadas, "certas": certas}
 
 
 func restaurar(d: Dictionary) -> void:
-	ordem.assign(d.ordem)
-	vistas = d.vistas
-	palpites = d.palpites
+	notas = d.notas
+	vistos.assign(d.vistos)
+	riscadas = d.riscadas
 	certas.assign(d.certas)

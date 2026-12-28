@@ -1,7 +1,7 @@
 extends SceneTree
 ## Joga por toques simulados, do despertar ao fim, com o relógio acelerado e um arquivo de progresso separado.
 ## Uso: godot --headless -s teste_percurso.gd -- resposta | rapido | repetir | chute | calado | reabrir | pausa | maos |
-## senha | dias | dias_ate_o_fim | dias_parado | dias_reabrir
+## senha | dias | dias_ate_o_fim | dias_parado | dias_reabrir | conversa | conversa_b
 
 const VELOZ := 6.0
 var jogo: Node2D
@@ -188,6 +188,8 @@ func _jogar() -> void:
 			await dias_parado()
 		"dias_reabrir":
 			await dias_reabrir()
+		"conversa", "conversa_b":
+			await capitulo_3(1 if roteiro == "conversa_b" else 0)
 		"pausa":
 			await duas_luzes()
 			await conferir_pausa()
@@ -402,12 +404,11 @@ func conferir_maos() -> void:
 func senha_na_primeira() -> void:
 	await acordar()
 	await fazer(Regras.PRIMEIRA)
-	await escrever(Lingua.SENHA[1])
-	await escrever(Lingua.SENHA[0])
-	await escrever(Lingua.SENHA[1])
+	for k: int in [1, 0, 1]:
+		await fazer(Conversa.figura_de(Lingua.SENHA[k]))
 	confere(jogo.fase == 2, "duas palavras certas ainda não abrem")
 	confere(await ate(func() -> bool: return jogo.memoria.abre > 0.02, 3.0), "mas a tela mostra uma fresta")
-	await montar(Conversa.figura_de(Lingua.SIMBOLOS[Lingua.SENHA[2]]))
+	await montar(Conversa.figura_de(Lingua.SENHA[2]))
 	await tocar(Sala.ALAVANCA)
 	await ver_a_terra()
 
@@ -429,7 +430,7 @@ func escrever(palavra: int) -> void:
 
 func abrir_capitulo_2() -> void:
 	jogo.papel.registros = jogo._papel_do_capitulo_1()
-	jogo._guardar_capitulo_2()
+	jogo._guardar_capitulo(2)
 	jogo.queue_free()
 	await process_frame
 	await abrir()
@@ -475,53 +476,65 @@ func no_papel(r: Rect2) -> void:
 	await espera(0.2)
 
 
-func palpite(simbolo: int, palavra: int) -> void:
+## Abre a página onde o símbolo está, toca nele e escolhe a opção.
+func escolher(simbolo: int, opcao: int) -> void:
 	var papel: Papel = jogo.papel
 	if not papel.esta_aberto():
 		await tocar(Sala.MAQUINA)
 		await espera(0.5)
-	await no_papel(papel.celula(jogo.lingua.ordem.find(simbolo)))
-	confere(papel.olhando == simbolo, "o símbolo abre")
-	await no_papel(papel.ficha(jogo.lingua.opcoes().find(palavra)))
+	for q in 3:
+		var notas: Array = jogo.lingua.pagina(q)
+		for i in notas.size():
+			var k: int = notas[i].frase.find(simbolo)
+			if k >= 0:
+				await no_papel(papel.aba(q))
+				await no_papel(papel.celula(i, k))
+				confere(papel.pagina == q and papel.olhando == simbolo, "o símbolo abre as opções")
+				await no_papel(papel.opcao(opcao))
+				return
+	confere(false, "o símbolo %d está no papel" % simbolo)
 
 
-## Um dia inteiro, a leitura no papel e as respostas de quem está do outro lado.
+func decifrar() -> void:
+	for s: int in jogo.lingua.vistos.duplicate():
+		if not jogo.lingua.certas.has(s):
+			await escolher(s, Lingua.OPCOES[s].find(Lingua.PALAVRAS[s]))
+	if jogo.papel.esta_aberto():
+		await no_papel(jogo.papel.aba(Papel.FECHAR))
+	confere(not jogo.papel.esta_aberto() and jogo.lingua.por_ler() < 0, "tudo o que apareceu está lido")
+
+
+## O caminho inteiro do capítulo 2: ler o que cada um anotou, escrever a primeira anotação e receber resposta.
 func conferir_dias() -> void:
 	await abrir_capitulo_2()
 	var antes: Array = jogo.dias.marcas.duplicate(true)
 	confere(await ate(func() -> bool: return disse([0]), 12.0), "ao acordar, alguém escreve")
-	await fazer(Conversa.figura_de(antes[2][0]))
+	await calar()
+	await tocar(Sala.MAQUINA)
+	await espera(0.5)
+	confere(jogo.papel.pagina == 0, "o papel abre na página de quem escreveu")
+	await escolher(0, 0)
+	confere(jogo.lingua.certas.is_empty() and jogo.lingua.riscadas == {0: [0]}, "a opção errada é riscada na hora")
+	await no_papel(jogo.papel.opcao(0))
+	await no_papel(jogo.papel.opcao(1))
+	confere(jogo.lingua.certas == ([0] as Array[int]), "a certa se confirma sozinha")
+	await no_papel(jogo.papel.aba(Papel.EU))
+	await no_papel(jogo.papel.palavra(0))
+	confere(not jogo.papel.esta_aberto() and Regras.figura(jogo.sala.encaixes, jogo.sala.giros) == Conversa.figura_de(Lingua.SIMBOLOS[0]), "a palavra entendida pode ser posta na mesa")
+	confere(jogo.balao.ultimo == Capitulo2.ENTENDEU[0], "e ele comenta o que entendeu")
+	await escrever(0)
+	await escrever(4)
+	confere(jogo.fase == 2 and jogo.capitulo == 2, "escrever a frase sem ter lido tudo não encerra")
+	await calar()
+	await fazer([Vector2i(Regras.MEIA, 0)] as Array[Vector2i])
+	await calar()
+	confere(disse([1]) and not jogo.memoria.ultimo_e_meu(), "palavra virada: alguém a escreve direito")
 	await acender_tudo()
 	await outro_dia(3)
 	confere(jogo.dias.marcas != antes and jogo.memoria.marcas == jogo.dias.marcas, "as formas mudaram")
-	confere(jogo.dias.quem() == 1, "e quem está do outro lado também")
 	await calar()
-	confere(jogo.lingua.ordem == ([0, 3, 2, 1] as Array[int]), "os símbolos vistos estão no papel")
-	await palpite(0, 2)
-	confere(jogo.lingua.palpites == {0: 2}, "o jogador escolhe uma palavra")
-	await no_papel(jogo.papel.botao_voltar())
-	await palpite(2, 2)
-	confere(jogo.lingua.palpites == {2: 2}, "a mesma palavra não serve a dois símbolos")
-	await no_papel(jogo.papel.botao_voltar())
-	await palpite(0, 0)
-	confere(jogo.lingua.certas.is_empty(), "com dois certos, nada se confirma")
-	await no_papel(jogo.papel.botao_voltar())
-	await palpite(1, 1)
-	confere(jogo.lingua.certas.size() == 3 and jogo.papel.olhando < 0, "com três certos, os três ficam escritos")
-	await no_papel(jogo.papel.celula(0))
-	await no_papel(jogo.papel.botao_mesa())
-	confere(not jogo.papel.esta_aberto() and Regras.figura(jogo.sala.encaixes, jogo.sala.giros) == Conversa.figura_de(Lingua.SIMBOLOS[0]), "pôr na mesa monta o símbolo")
-	await puxar()
-	await calar()
-	confere(disse([0]), "escrever uma palavra recebe resposta")
-	await fazer([Vector2i(Regras.MEIA, 0)] as Array[Vector2i])
-	await calar()
-	confere(disse([2]) and not jogo.memoria.ultimo_e_meu(), "palavra virada: alguém a escreve direito")
-	await espera(1.5)
-	confere(jogo.balao.ultimo == "Luz.", "e ele lê em voz alta o que já entende")
-	await escrever(5)
-	await calar()
-	confere(disse([5, 7, 8]), "perguntar pela saída já funciona")
+	confere(jogo.lingua.vistos.size() == 4, "quatro palavras apareceram")
+	await decifrar()
 	# Quem está do outro lado espera o fim de uma dupla
 	var m: Array = jogo.memoria.marcas
 	await fazer(Conversa.figura_de(m[0][0]))
@@ -530,28 +543,85 @@ func conferir_dias() -> void:
 	confere(jogo.memoria.ultima() == m[2][0], "ninguém se mete entre as duas figuras de uma luz")
 	await fazer(Conversa.figura_de(m[2][1]))
 	confere(jogo.sala.acesas[2], "e a terceira acende")
+	await fazer(Conversa.figura_de(m[1][0]))
+	await pedir(m[3][0])
+	await pedir(m[3][1])
+	await outro_dia(4)
+	await calar()
+	confere(jogo.lingua.vistos.size() == 5, "as cinco palavras apareceram")
+	await decifrar()
+	confere(jogo.balao.ultimo == Capitulo2.LEU_TUDO, "ele leu tudo, e percebe que nunca escreveu")
+	await puxar_vazia()
+	await calar()
+	await a_primeira_anotacao()
 
 
-## Dias seguidos, só acendendo as luzes: todas as palavras aparecem, e no sétimo dia dá para juntar a senha.
+## Com a mesa vazia, quem já entendeu "falta" escreve "falta".
+func puxar_vazia() -> void:
+	await montar([] as Array[Vector2i])
+	await puxar()
+	confere(jogo.minhas[-1] == Conversa.figura_de(Lingua.SIMBOLOS[3]), "a mesa vazia escreve falta")
+
+
+func a_primeira_anotacao() -> void:
+	await escrever(0)
+	await montar(Conversa.figura_de(Lingua.SIMBOLOS[4]))
+	await tocar(Sala.ALAVANCA)
+	confere(await ate(func() -> bool: return jogo.fase == 4, 12.0), "a primeira anotação dele encerra o capítulo 2")
+	confere(await ate(func() -> bool: return disse([4, 4, 4]) and jogo.memoria.rastros.slice(-3).map(func(r: Dictionary) -> int: return r.quem) == [0, 1, 2], 14.0), "e os três respondem, cada um na sua cor")
+	confere(await ate(func() -> bool: return jogo.letreiro_modo == "salto" and jogo.salto > 4000.0, 40.0), "o número da tentativa dispara")
+	confere(await ate(func() -> bool: return jogo.capitulo == 3 and roundi(jogo.salto) == 4812, 12.0), "até a nº 4.812")
+
+
+## A conversa do capítulo 3, com toques para adiantar, até o fim do protótipo.
+func conversar_no_3(qual: int) -> void:
+	confere(await ate(func() -> bool: return jogo.fase == 7 and jogo.sala.acesas.count(true) == 4, 20.0), "acorda com a conversa em andamento")
+	var ditas: Array[String] = []
+	var escolhas := 0
+	var fim: float = jogo.relogio + 200.0
+	while jogo.fase == 7 and jogo.relogio < fim:
+		if not jogo.fala.is_empty() and not ditas.has(jogo.fala.texto):
+			ditas.append(jogo.fala.texto)
+			if qual == 1:
+				await tocar(Vector2(135, 300))
+				await tocar(Vector2(135, 300))
+		if not jogo.opcoes.is_empty():
+			await espera(5.0)
+			confere(not jogo.opcoes.is_empty(), "a conversa espera a resposta dele")
+			await tocar(jogo.caixa_da_opcao(qual).get_center() * 0.5)
+			escolhas += 1
+		await process_frame
+	confere(escolhas == 2 and ditas.size() == Capitulo3.CENA.size() + 2, "a conversa passa inteira: %d falas" % ditas.size())
+	confere(await ate(func() -> bool: return jogo.fase == 6 and jogo.letreiro_modo == "fim_da_abertura", 12.0), "e chega ao fim do protótipo")
+	confere(not FileAccess.file_exists(jogo.arquivo), "a partida guardada some: ele volta à tentativa nº 1")
+
+
+func capitulo_3(qual: int) -> void:
+	jogo.dias.execucao = 4
+	jogo._guardar_capitulo(3)
+	await fechar_e_abrir("depois do salto")
+	confere(jogo.capitulo == 3, "quem fecha no salto volta no capítulo 3")
+	await tocar(Vector2(135, 300))
+	await conversar_no_3(qual)
+
+
+## Sem ler nada, os dias seguem; as anotações continuam no papel e ainda dá para terminar.
 func dias_ate_o_fim() -> void:
 	await abrir_capitulo_2()
-	for d in range(2, 8):
+	for d in range(2, 6):
 		await acender_tudo()
 		await outro_dia(d + 1)
-	confere(jogo.lingua.ordem.size() == 9, "as nove palavras apareceram")
-	var frases: Array = jogo.lingua.vistas[Lingua.SAIDA].map(func(v: Dictionary) -> Array: return v.frase)
-	confere(frases.has([5, 6, 7]) and frases.has([5, 7, 8]), "e os dois pedaços da senha estão no papel")
-	await escrever(6)
-	await escrever(7)
-	await montar(Conversa.figura_de(Lingua.SIMBOLOS[8]))
-	await tocar(Sala.ALAVANCA)
-	await ver_a_terra()
+	await calar()
+	confere(jogo.capitulo == 2 and jogo.lingua.vistos.size() == 5 and jogo.lingua.certas.is_empty(), "nada se decifra sozinho")
+	await decifrar()
+	await a_primeira_anotacao()
 
 
 func dias_parado() -> void:
 	await abrir_capitulo_2()
 	await espera(120.0)
 	confere(jogo.dias.execucao == 2 and jogo.pista_nivel == 3 and not jogo.sala.acesas.has(true), "parado, só chegam pistas")
+	confere(jogo.balao.ultimo == Capitulo2.PISTAS[0][2], "e a pista é da palavra que falta ler")
 	for k in 12:
 		await puxar()
 	confere(jogo._quantas_acesas() == 0 and jogo.dias.execucao == 2, "repetir a alavanca não acende nada")
@@ -564,28 +634,31 @@ func dias_parado() -> void:
 	await fazer(Conversa.figura_de(de_tras[1][0]))
 	await fazer(Conversa.figura_de(de_tras[0][0]))
 	await outro_dia(3)
-	confere(jogo.lingua.vistas[2].any(func(v: Dictionary) -> bool: return v.quando == Capitulo2.QUANDO[4]), "com pressa, nenhuma frase se perde")
+	confere(jogo.lingua.notas.any(func(v: Dictionary) -> bool: return v.quando == Capitulo2.QUANDO[4]), "com pressa, nenhuma frase se perde")
 
 
 func dias_reabrir() -> void:
 	await abrir_capitulo_2()
 	await calar()
+	await escolher(0, 1)
+	await no_papel(jogo.papel.aba(Papel.FECHAR))
 	await fazer(Conversa.figura_de(jogo.memoria.marcas[0][0]))
 	var antes: Dictionary = jogo.dias.guardar().duplicate(true)
 	await fechar_e_abrir("no meio do dia")
 	confere(jogo.dias.guardar() == antes and jogo.sala.acesas[0] and jogo.memoria.marcas == jogo.dias.marcas, "marcas, conversa e luz voltam iguais")
+	confere(jogo.lingua.certas == ([0] as Array[int]) and jogo.lingua.pagina(0).size() == 1, "e as anotações também")
 	await tocar(Vector2(135, 300))
-	confere(await ate(func() -> bool: return disse([2]), 12.0), "a frase que faltava ainda chega")
+	confere(await ate(func() -> bool: return disse([1]), 12.0), "a frase que faltava ainda chega")
 	await acender_tudo_o_que_falta()
 	confere(await ate(func() -> bool: return jogo.dias.execucao == 3, 40.0), "o dia acaba")
 	await espera(0.4)
 	jogo.queue_free()
 	await process_frame
 	await abrir()
-	confere(jogo.dias.execucao == 3 and jogo.fase == 0 and jogo.lingua.ordem.size() >= 4, "fechar no escuro entre os dias não perde nada")
+	confere(jogo.dias.execucao == 3 and jogo.fase == 0 and jogo.lingua.vistos.size() == 4, "fechar no escuro entre os dias não perde nada")
 	await acordar()
 	await calar()
-	confere(disse([0, 1]), "e o dia começa com a frase dele")
+	confere(disse([0, 2]), "e o dia começa com a frase dele")
 
 
 func acender_tudo_o_que_falta() -> void:

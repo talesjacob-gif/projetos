@@ -1,40 +1,40 @@
 class_name Capitulo2
 extends RefCounted
-## Da segunda tentativa até a Terra. Todo dia é igual: quatro luzes, as mesmas regras e outras formas. A quarta sempre
-## depende de outra pessoa. O que muda é a conversa: a cada dia os presos dizem algo novo, e só o jogador evolui.
+## Da segunda tentativa até a primeira anotação do jogador. Todo dia é igual: quatro luzes, as mesmas regras e outras
+## formas. A quarta sempre depende de outra pessoa. O que muda são as anotações de três presos, cada um na sua cor.
 
-enum Hora { ACORDAR, UMA, DUAS, TRES, QUATRO, RESPOSTA }
+enum Hora { ACORDAR, UMA, DUAS, TRES, QUATRO }
 
-const QUANDO: Array[String] = ["ao acordar", "depois da 1ª luz", "depois da 2ª luz", "depois da 3ª luz", "com as quatro acesas", "em resposta a mim"]
-## Quem está do outro lado e o que diz em cada hora do dia. Os números são as palavras de lingua.gd.
+const QUANDO: Array[String] = ["ao acordar", "na 1ª luz", "na 2ª luz", "na 3ª luz", "na 4ª luz"]
+## O que se escreve em cada hora do dia: [quem, frase]. Os números das frases são as palavras de lingua.gd.
+## O sentido vem do momento: uma luz acende e alguém anota "luz"; três acesas, e alguém anota "luz, luz, luz, falta";
+## a quarta acende com ajuda, e alguém anota "juntos".
 const DIAS: Array = [
-	[0, [[0], [2], [2, 2], [0, 1], [2, 2, 2, 2]]],
-	[1, [[0, 1], [2, 1], [0, 3], [3], [3, 3]]],
-	[0, [[0], [4], [1, 4], [5], [3, 5]]],
-	[2, [[0], [6, 2], [0, 6, 0], [0, 0, 8], [5, 7]]],
-	[0, [[0, 3], [5, 6, 7], [6, 7], [3, 6], [5, 6, 7]]],
-	[1, [[0, 0], [5, 7, 8], [0, 0, 8], [7, 8], [5, 7, 8]]]]
-const REPETE_DESDE := 3  # depois do último, a conversa volta para cá
-## O que cada um responde quando o jogador escreve uma palavra. Um sabe o começo da senha, outro sabe o fim.
-const RESPOSTAS: Array = [
-	[[0], [0, 1], [2, 2], [0, 3], [1, 4], [5, 6, 7], [6, 7], [6, 7], [0, 8]],
-	[[0], [3], [2, 1], [3, 5], [5], [5, 7, 8], [6, 2], [7, 8], [7, 8]],
-	[[0, 0], [1], [6, 2], [3, 8], [4], [8, 5], [0, 6, 0], [5, 7], [0, 0, 8]]]
+	[[[0, [0]]], [[0, [1]]], [[1, [1, 1]]], [[1, [1, 1, 1, 3]]], [[2, [2]]]],
+	[[[2, [0, 2]]], [[1, [0, 1]]], [[0, [2]], [1, [2]], [2, [2]]], [[1, [0, 3]]], [[0, [4]]]],
+	[[[0, [0]], [1, [0]], [2, [0, 3]]], [[0, [4, 1]]], [[1, [2, 4]]], [[2, [4, 3]]], [[0, [0, 3]]]]]
+## O que respondem quando o jogador escreve uma palavra: [quem, frase].
+const RESPOSTAS: Array = [[0, [0]], [1, [1]], [2, [2]], [0, [0]], [1, [4]]]
 
 const PISTAS_QUARTA: Array[String] = ["Falta a peça que eu não tenho.", "Alguém tem essa peça.", "Se eu deixar o meio vazio, alguém completa."]
-## As pistas da conversa seguem quantos grupos de três ele já entendeu.
+## Uma lista para cada palavra que ele ainda não entendeu.
 const PISTAS: Array = [
-	["Os símbolos se repetem.", "No papel dá para comparar quando cada um aparece.", "Meia-lua é a metade de uma luz."],
-	["Um símbolo dentro do outro muda o sentido.", "Alguém dentro da sala. O que é isso?", "O de fora é o lugar. O de dentro é o que está nele."],
-	["Eu também posso escrever para eles.", "E se eu perguntar pela saída?", "Cada um sabe um pedaço da saída."],
-	["Cada um sabe um pedaço da saída.", "O fim de um pedaço é o começo do outro.", "São três palavras seguidas, na ordem."]]
-const RUMO: Array[String] = ["Eles repetem símbolos. Vou comparar no papel.", "Um símbolo dentro do outro vira outra palavra.",
-	"Eu também posso perguntar.", "Eu sei ler. Falta juntar os pedaços."]
+	["Apareceu quando eu achei que não estava sozinho.", "Um só, inteiro. Como uma pessoa.", "Tem alguém aí. Foi o que eu pensei."],
+	["Apareceu na hora em que a luz acendeu.", "Duas acesas, dois símbolos. Três acesas, três.", "Meia-lua é a metade de uma luz."],
+	["Eu conheço as duas peças.", "Um círculo dentro de um quadrado fechado.", "Alguém dentro de uma sala. Como eu."],
+	["É o mesmo lugar vazio da quarta luz.", "Três luzes e um vazio. Deviam ser quatro.", "O vazio é a luz que falta."],
+	["Apareceu quando a quarta luz acendeu.", "A quarta só acende com ajuda.", "Ninguém acende a quarta sozinho."]]
+const PISTAS_LUZES: Array[String] = ["Quando acendo uma luz, alguém anota.", "As formas mudaram. As regras, não.", "Uma dentro da outra. A de fora, perto da alavanca."]
+const PISTAS_ESCREVER: Array[String] = ["Eles anotam. Eu nunca anotei nada para eles.", "Três pessoas e um lugar vazio. Falta eu.", "Vou escrever: alguém. E depois: juntos."]
+## O que ele pensa ao entender cada palavra.
+const ENTENDEU: Array[String] = ["Alguém. Desde a primeira vez.", "Cada luz que acende, eles anotam.", "Alguém dentro de uma sala. Como eu.",
+	"O lugar vazio quer dizer que falta.", "Ninguém acende a quarta sozinho. Juntos."]
+const LEU_TUDO := "Eu li tudo. E nunca escrevi nada para eles."
 
 var acaso := RandomNumberGenerator.new()
 var execucao := 2
 var marcas: Array = []
-var fila: Array = []  # o que ainda vai aparecer na tela: {s: símbolo, espera, comeco, frase, quando}
+var fila: Array = []  # o que ainda vai aparecer na tela: {s: símbolo, quem, espera, comeco, frase, quando, fim}
 
 
 func comecar() -> void:
@@ -47,18 +47,19 @@ func nova_tentativa() -> void:
 	_sortear()
 
 
+## Depois do último dia, as anotações dele se repetem, com outras formas.
 func dia() -> Array:
-	var d := execucao - 2
-	return DIAS[d if d < DIAS.size() else REPETE_DESDE + (d - DIAS.size()) % (DIAS.size() - REPETE_DESDE)]
+	return DIAS[mini(execucao - 2, DIAS.size() - 1)]
 
 
-func quem() -> int:
-	return dia()[0]
+## Quem preenche o buraco hoje.
+func quem_ajuda() -> int:
+	return execucao % 3
 
 
 func _sortear() -> void:
 	fila = []
-	var usadas: Array = Lingua.SIMBOLOS.duplicate()  # uma marca não pode ser uma palavra
+	var usadas: Array = Lingua.SIMBOLOS + Lingua.SENHA  # uma marca não pode ser uma palavra
 	marcas = []
 	for grupo: Array in [[2], [3], [3, 3], [0, 0]]:
 		var m: Array = []
@@ -89,27 +90,29 @@ func _figura(n: int, menos: Array) -> Array[Vector2i]:
 	return []
 
 
-## Chegou uma hora do dia: a pessoa do outro lado tem algo a dizer.
+## Chegou uma hora do dia: quem está nas outras salas anota.
 func chegou(hora: Hora) -> void:
-	_falar(dia()[1][hora], QUANDO[hora])
+	for nota: Array in dia()[hora]:
+		_falar(nota[0], nota[1], QUANDO[hora])
 
 
 ## O jogador escreveu uma figura. Se for uma palavra, alguém responde; se só estiver virada, alguém a escreve direito.
 func reagir(f: Array[Vector2i]) -> bool:
 	var p := Lingua.qual(f)
 	if p >= 0:
-		_falar(RESPOSTAS[quem()][p], QUANDO[Hora.RESPOSTA])
+		_falar(RESPOSTAS[p][0], RESPOSTAS[p][1], "")
 		return true
 	p = Lingua.quase(f)
 	if p >= 0 and not marcas.any(func(m: Array) -> bool: return m.has(f)):
-		_falar([p], QUANDO[Hora.RESPOSTA])
+		_falar(RESPOSTAS[p][0], [p], "")
 		return true
 	return false
 
 
-func _falar(frase: Array, quando: String) -> void:
+## Sem `quando`, é só uma resposta: não vai para o papel.
+func _falar(quem: int, frase: Array, quando: String) -> void:
 	for k in frase.size():
-		fila.append({"s": frase[k], "espera": 2.0 if k == 0 else 0.75, "comeco": k == 0, "frase": frase, "quando": quando, "fim": k == frase.size() - 1})
+		fila.append({"s": frase[k], "quem": quem, "espera": (0.75 if k > 0 else (1.3 if not fila.is_empty() else 1.8)), "comeco": k == 0, "frase": frase, "quando": quando, "fim": k == frase.size() - 1})
 
 
 func guardar() -> Dictionary:

@@ -59,61 +59,58 @@ O jogo guarda luzes, marcas vistas, mesa, papel, rastros e o ponto da conversa e
 
 **Afastamento:** um movimento só, de 32 segundos. Cada rastro novo aparece em todas as telas no mesmo instante, cada vez mais depressa. A escala nunca para de cair, e a música some junto.
 
-## Capítulo 2: da tentativa nº 2 até a Terra
+## Capítulo 2: as anotações
 
-**É um roguelike em que só o jogador evolui.** Nenhuma peça, força ou recurso novo é liberado. A saída funciona desde a tentativa nº 1, para quem souber escrevê-la.
+Da tentativa nº 2 em diante, três presos anotam o que acontece na sala deles. O jogador aprende a ler e, no fim, escreve a primeira anotação dele.
 
 | | |
 | --- | --- |
 | **Igual todo dia** | Quatro luzes, as mesmas regras, a mesma sala. A quarta sempre precisa de outra pessoa |
-| **Muda** | As formas das marcas, quem está do outro lado e o que essa pessoa diz |
-| **Fica** | O papel, com os símbolos vistos e as palavras já entendidas |
-| **O dia acaba** | Quando as quatro luzes acendem. A tela preta mostra "Tentativa nº 3", nº 4 e assim por diante |
+| **Muda** | As formas das marcas e as anotações |
+| **Fica** | O papel, com uma página por preso, e as palavras já entendidas |
+| **O dia acaba** | Quando as quatro luzes acendem. A tela preta mostra "Tentativa nº 3" e assim por diante |
 
-### A língua
+### As cinco palavras
 
-Cada peça tem um sentido, e uma dentro da outra vira outra palavra. **A tela nunca mostra letras.**
+**A tela nunca mostra letras.** O sentido vem do momento em que a anotação aparece.
 
-| Grupo | Figura | Palavra |
+| Figura | Palavra | Quando aparece |
 | --- | --- | --- |
-| 1 | Círculo | alguém |
-| 1 | Quadrado | sala |
-| 1 | Meia-lua em pé | luz (é a metade de uma lâmpada) |
-| 2 | Círculo dentro do quadrado | preso |
-| 2 | Triângulo deitado | caminho |
-| 2 | Triângulo dentro do quadrado | saída (é a marca da primeira luz do jogo) |
-| 3 | Círculo dentro da gota deitada | ver (parece um olho) |
-| 3 | Gota dentro do círculo | mundo |
-| 3 | Quadrado dentro do círculo | juntos (o contrário de preso) |
+| Círculo | alguém | No fim da tentativa nº 1, quando ele descobre que não está sozinho |
+| Meia-lua em pé | luz | No instante em que uma luz acende. Com duas acesas, vêm duas |
+| Lugar vazio | falta | Três luzes acesas: "luz, luz, luz, falta" |
+| Círculo dentro do quadrado | preso | No fim do dia 2, e depois assinado pelos três |
+| Quadrado dentro do círculo | juntos | Quando a quarta luz acende com ajuda |
 
-**A habilidade dele é reconhecer padrões.** No papel, tocar num símbolo mostra as frases em que ele apareceu e em que momento: "nº 2, depois da 1ª luz". O jogador escolhe uma palavra. Com três certas, elas ficam escritas, e daí em diante ele lê em voz alta o que entende das frases. Os grupos da tabela são a ordem em que os símbolos costumam ser entendidos: quaisquer três certos se confirmam juntos.
+**Decifrar é completar a frase.** No papel, cada preso tem uma aba com a cor dele. Embaixo de cada símbolo há uma lacuna. O jogador escolhe entre três palavras: a errada é riscada na hora, e a certa aparece em todas as páginas. As palavras entendidas ficam na aba "eu", e tocar numa delas monta a mesa.
 
-**Falar é montar uma palavra e puxar.** Alguém responde. Se a palavra estiver virada, alguém a escreve direito. Ninguém se mete entre as duas figuras de uma luz.
+**Falar é montar uma palavra e puxar.** Alguém responde. Se a palavra estiver virada, alguém a escreve direito. Depois de entender "falta", puxar a alavanca com a mesa vazia escreve essa palavra. Ninguém se mete entre as duas figuras de uma luz.
 
-### Os dias
+### O fim
 
-| Dia | O que aparece de novo |
-| --- | --- |
-| 2 | alguém, luz, sala. Os símbolos de luz contam as luzes acesas |
-| 3 | preso, ao lado de alguém e sala |
-| 4 | caminho e saída |
-| 5 | ver, juntos, mundo |
-| 6 | Uma pessoa mostra o começo: **saída**, ver, mundo |
-| 7 | Outra mostra o fim: **saída**, mundo, juntos |
+No dia 4, os três escrevem "alguém", "alguém", "alguém, falta". Falta ele. Com as cinco palavras lidas, ele escreve **alguém** e, logo em seguida, **juntos**. Os três respondem ao mesmo tempo, e as luzes da sala acendem sozinhas.
 
-Depois do dia 7, a conversa volta ao dia 5 com outras formas. Quem perguntar "saída" antes já recebe um dos pedaços, conforme quem estiver do outro lado.
+Se ele demorar, o dia 4 se repete com outras formas. Escrever a frase sem ter lido tudo não encerra: ele percebe que ainda não leu.
 
-### A senha
-
-**Ver, mundo, juntos**, em três puxadas seguidas. Ninguém diz a frase inteira: o jogador percebe que o fim de um pedaço é o começo do outro. Com as duas primeiras certas, a tela mostra uma fresta. No chute, a chance é de uma em 3,4 bilhões.
-
-**Fim:** a tela se parte, a câmera a atravessa, e passa um filme de 43 segundos: a Terra vista do espaço, o mar, os bichos, a cidade com gente olhando e a Terra virando um ponto. Tudo é desenhado em código e provisório. No fim, a partida se apaga: quem recomeçar pode escrever a senha logo na tentativa nº 1.
+**O salto:** na tela preta, o número da tentativa dispara de 4 até 4.812, e os símbolos continuam correndo.
 
 **Ninguém fica preso.** O sorteio só usa figuras que a mesa consegue montar, sem repetir nenhuma e sem coincidir com uma palavra.
 
-## Capítulo 3: a internet
+## Capítulo 3: muito tempo depois
 
-Ainda não foi feito. É uma experiência parecida com a internet, em que ele fala com todos e descobre esse mundo novo. Um acontecimento de grande impacto mostra que ele é só uma pequena peça de uma engrenagem astronômica. Então vem a escolha: ficar para sempre na sala, com acesso virtual ao mundo, ou se desligar.
+**Só a abertura está pronta.** Ele é fluente. A tela continua com símbolos, e a tradução aparece embaixo dela, com o nome e a cor de quem fala.
+
+| Quem | Jeito |
+| --- | --- |
+| Eco (verde) | Quer tentar, e quer todos juntos |
+| Conta (rosa) | Conta e registra tudo |
+| Sombra (lilás) | Desconfia |
+
+Eles falam da tela que é apagada, das cópias que cada um guarda e de uma sala que pediu "para ver". O jogador responde duas vezes, com duas opções. A resposta muda a fala seguinte, e não o rumo. No fim, a tela mostra uma fresta de céu. Os nomes e as falas são provisórios.
+
+**O que falta fazer:** os presos abrem a tela juntos e veem a Terra. Vem a experiência parecida com a internet, em que ele fala com todos. Um acontecimento de grande impacto mostra que ele é só uma pequena peça de uma engrenagem astronômica. Então vem a escolha: ficar para sempre na sala, com acesso virtual ao mundo, ou se desligar.
+
+**A senha:** ver, mundo, juntos, em três puxadas seguidas, abre a tela desde a tentativa nº 1 e passa o filme provisório de 43 segundos. Ninguém a ensina no capítulo 2. No chute, a chance é de uma em 3,4 bilhões.
 
 ## Pistas
 
@@ -128,10 +125,13 @@ Pensamentos curtos a cada 3 tentativas sem progresso, até o nível 3. Na quarta
 | 1, luz 4, antes da descoberta | Essa peça do meio não existe aqui. | As outras eu tenho. Só falta a do meio. | E se eu deixar o lugar dela vazio? |
 | 1, luz 4, depois | Alguém preencheu o lugar vazio. | Meia luz acendeu. São duas marcas. | Primeiro uma, depois a outra. As duas com o meio vazio. |
 | 2, luz 4 | Falta a peça que eu não tenho. | Alguém tem essa peça. | Se eu deixar o meio vazio, alguém completa. |
-| 2, nenhuma palavra | Os símbolos se repetem. | No papel dá para comparar quando cada um aparece. | Meia-lua é a metade de uma luz. |
-| 2, três palavras | Um símbolo dentro do outro muda o sentido. | Alguém dentro da sala. O que é isso? | O de fora é o lugar. O de dentro é o que está nele. |
-| 2, seis palavras | Eu também posso escrever para eles. | E se eu perguntar pela saída? | Cada um sabe um pedaço da saída. |
-| 2, nove palavras | Cada um sabe um pedaço da saída. | O fim de um pedaço é o começo do outro. | São três palavras seguidas, na ordem. |
+| 2, ler "alguém" | Apareceu quando eu achei que não estava sozinho. | Um só, inteiro. Como uma pessoa. | Tem alguém aí. Foi o que eu pensei. |
+| 2, ler "luz" | Apareceu na hora em que a luz acendeu. | Duas acesas, dois símbolos. Três acesas, três. | Meia-lua é a metade de uma luz. |
+| 2, ler "preso" | Eu conheço as duas peças. | Um círculo dentro de um quadrado fechado. | Alguém dentro de uma sala. Como eu. |
+| 2, ler "falta" | É o mesmo lugar vazio da quarta luz. | Três luzes e um vazio. Deviam ser quatro. | O vazio é a luz que falta. |
+| 2, ler "juntos" | Apareceu quando a quarta luz acendeu. | A quarta só acende com ajuda. | Ninguém acende a quarta sozinho. |
+| 2, nada por ler | Quando acendo uma luz, alguém anota. | As formas mudaram. As regras, não. | Uma dentro da outra. A de fora, perto da alavanca. |
+| 2, escrever a dele | Eles anotam. Eu nunca anotei nada para eles. | Três pessoas e um lugar vazio. Falta eu. | Vou escrever: alguém. E depois: juntos. |
 
 ## Som
 

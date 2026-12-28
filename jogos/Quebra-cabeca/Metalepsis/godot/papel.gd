@@ -1,27 +1,31 @@
 class_name Papel
 extends Node2D
 ## O papel aberto na mão. Embaixo, as tentativas feitas nesta sala: tocar numa linha refaz a mesa.
-## Da segunda tentativa em diante, no alto ficam os símbolos que ele viu, e tocar num deles mostra onde mais apareceu
-## e deixa escolher o que quer dizer.
+## Da segunda tentativa em diante, cada preso tem uma página com o que anotou, e tocar num símbolo deixa escolher o que
+## ele quer dizer.
 
 const FOLHA := Rect2(50, 190, 440, 540)
 const FOLHA_GRANDE := Rect2(20, 104, 500, 752)
 const LINHAS := 6
-const LINHAS_COM_SIMBOLOS := 5
+const LINHAS_COM_PALAVRAS := 5
 const ALTURA := 82.0
 const TINTA := Color(0.24, 0.19, 0.16)
 const FUNDO := Color(0.80, 0.73, 0.60)
 const CLARINHO := Color(0.88, 0.82, 0.70)
-const CELULA := Vector2(156, 100)
-const FICHA := Vector2(156, 78)  # cada palavra que pode ser escolhida
+const DESTAQUE := Color(1.0, 0.86, 0.45)
+const EU := 3  # a página dele; antes vêm as dos três presos
+const FECHAR := 4
+const NOTA := 122.0
+const CELULA := 117.0
 const FONTE: Font = preload("res://fonte/vt323.woff2")
 
 var registros: Array = []
 var lingua: Lingua  # só existe depois da primeira tentativa
 var aberto := 0.0
 var alvo := 0.0
-var olhando := -1  # símbolo aberto, ou -1 para ver todos
-var acertou := 0.0  # brilho das palavras que acabaram de se confirmar
+var pagina := EU
+var olhando := -1  # símbolo escolhido na página, ou -1
+var acertou := 0.0  # brilho da palavra que acabou de ser entendida
 
 
 func mostrar(sim: bool) -> void:
@@ -43,47 +47,53 @@ func ultimos() -> Array:
 
 
 func _cabem() -> int:
-	return LINHAS_COM_SIMBOLOS if lingua else LINHAS
+	return LINHAS_COM_PALAVRAS if lingua else LINHAS
 
 
 func _topo() -> float:
-	return folha().position.y + (326.0 if lingua else 24.0)
+	return folha().position.y + (226.0 if lingua else 24.0)
 
 
-func celula(i: int) -> Rect2:
-	return Rect2(folha().position + Vector2(16 + (i % 3) * CELULA.x, 14 + floorf(i / 3.0) * CELULA.y), CELULA)
+func aba(i: int) -> Rect2:
+	return Rect2(folha().position + Vector2(i * 100, 0), Vector2(100, 88))
 
 
-func ficha(i: int) -> Rect2:
-	return Rect2(folha().position + Vector2(16 + (i % 3) * FICHA.x, 420 + floorf(i / 3.0) * FICHA.y), FICHA)
+## Um símbolo de uma anotação, com a palavra embaixo.
+func celula(linha: int, k: int) -> Rect2:
+	return Rect2(folha().position + Vector2(16 + k * CELULA, 96 + linha * NOTA), Vector2(CELULA, NOTA))
 
 
-func botao_mesa() -> Rect2:
-	return Rect2(folha().position + Vector2(312, 34), Vector2(164, 82))
+## Uma palavra que ele já entendeu, na página dele.
+func palavra(i: int) -> Rect2:
+	return Rect2(folha().position + Vector2(16 + i * 94, 100), Vector2(92, 112))
 
 
-func botao_voltar() -> Rect2:
-	return Rect2(folha().position + Vector2(16, 660), Vector2(468, 80))
+func opcao(i: int) -> Rect2:
+	return Rect2(folha().position + Vector2(16 + i * 156, 648), Vector2(156, 90))
 
 
-## O que o dedo tocou: {acao: fechar, linha, simbolo, palavra, mesa, voltar ou nada, qual: índice}.
+## O que o dedo tocou: {acao: fechar, aba, simbolo, opcao, mesa, linha ou nada, qual: índice}.
 func tocado(p: Vector2) -> Dictionary:
-	if olhando >= 0:
-		if botao_mesa().has_point(p):
-			return {"acao": "mesa", "qual": olhando}
-		if botao_voltar().has_point(p) or not folha().has_point(p):
-			return {"acao": "voltar", "qual": -1}
-		var opcoes := lingua.opcoes()
-		for i in opcoes.size():
-			if ficha(i).has_point(p) and not lingua.certas.has(olhando) and not lingua.certas.has(opcoes[i]):
-				return {"acao": "palavra", "qual": opcoes[i]}
-		return {"acao": "nada", "qual": -1}
 	if not folha().has_point(p):
 		return {"acao": "fechar", "qual": -1}
 	if lingua:
-		for i in lingua.ordem.size():
-			if celula(i).has_point(p):
-				return {"acao": "simbolo", "qual": lingua.ordem[i]}
+		for i in FECHAR + 1:
+			if aba(i).has_point(p):
+				return {"acao": "aba" if i < FECHAR else "fechar", "qual": i}
+		if pagina != EU:
+			var notas := lingua.pagina(pagina)
+			for i in notas.size():
+				for k in notas[i].frase.size():
+					if celula(i, k).has_point(p):
+						return {"acao": "simbolo", "qual": notas[i].frase[k]}
+			if olhando >= 0 and not lingua.certas.has(olhando):
+				for i in 3:
+					if opcao(i).has_point(p) and not lingua.riscadas.get(olhando, []).has(i):
+						return {"acao": "opcao", "qual": i}
+			return {"acao": "nada", "qual": -1}
+		for i in lingua.certas.size():
+			if palavra(i).has_point(p):
+				return {"acao": "mesa", "qual": lingua.certas[i]}
 	var linha := floori((p.y - _topo()) / ALTURA)
 	if linha >= 0 and linha < ultimos().size():
 		return {"acao": "linha", "qual": linha}
@@ -107,12 +117,14 @@ func _draw() -> void:
 	draw_rect(Rect2(-600, -600, 1800, 2400), Color(0, 0, 0, 0.55))
 	draw_rect(Rect2(f.position + Vector2(8, 10), f.size), Color(0, 0, 0, 0.5))
 	draw_rect(f, FUNDO)
-	draw_rect(Rect2(f.position, Vector2(f.size.x, 10)), Color(0.70, 0.62, 0.50))
-	if olhando >= 0:
-		_simbolo_aberto()
-		return
 	if lingua:
-		_simbolos()
+		_abas()
+		if pagina != EU:
+			_anotacoes()
+			return
+		_palavras()
+	else:
+		draw_rect(Rect2(f.position, Vector2(f.size.x, 10)), Color(0.70, 0.62, 0.50))
 	var lista := ultimos()
 	for i in _cabem():
 		var y := _topo() + ALTURA * i
@@ -121,88 +133,96 @@ func _draw() -> void:
 			_linha(lista[i], y)
 
 
-## Todos os símbolos que ele já viu, com a palavra embaixo: a lápis enquanto é palpite, escrita quando está certa.
-func _simbolos() -> void:
-	for i in Lingua.PALAVRAS.size():
-		var r := celula(i).grow(-5)
-		if i >= lingua.ordem.size():
-			draw_rect(r, Color(TINTA, 0.14), false, 2.0)
-			continue
-		var s := lingua.ordem[i]
-		var certa := lingua.certas.has(s)
-		var nova := certa and acertou > 0.0 and lingua.certas.find(s) >= lingua.certas.size() - Lingua.GRUPO
-		draw_rect(r, CLARINHO.lerp(Color(1.0, 0.86, 0.45), acertou if nova else 0.0))
-		draw_rect(r, Color(TINTA, 0.8 if certa else 0.4), false, 4.0 if certa else 2.0)
-		Traco.figura(self, Conversa.figura_de(Lingua.SIMBOLOS[s]), r.get_center() - Vector2(0, 13), 26.0, TINTA, CLARINHO)
-		if certa:
-			_texto(Lingua.PALAVRAS[s], r.get_center() + Vector2(0, 38), 30, TINTA)
-		elif lingua.palpites.has(s):
-			_texto(Lingua.PALAVRAS[lingua.palpites[s]] + "?", r.get_center() + Vector2(0, 38), 28, Color(TINTA, 0.6))
+## Uma aba por pessoa, com a cor em que ela escreve. O ponto de interrogação avisa que há algo a ler ali.
+func _abas() -> void:
+	for i in FECHAR + 1:
+		var r := aba(i)
+		var minha := i == pagina
+		if not minha:
+			draw_rect(r, Color(0.66, 0.58, 0.46))
+			draw_rect(Rect2(r.position + Vector2(0, r.size.y - 2), Vector2(r.size.x, 2)), Color(TINTA, 0.6))
+		draw_rect(Rect2(r.end - Vector2(2, r.size.y), Vector2(2, r.size.y)), Color(TINTA, 0.35))
+		var c := r.get_center()
+		if i == FECHAR:
+			for lado: float in [-1.0, 1.0]:
+				draw_line(c + Vector2(-13, -13 * lado), c + Vector2(13, 13 * lado), TINTA, 4.0)
+		elif i == EU:
+			_texto("eu", c + Vector2(0, 11), 40, TINTA)
 		else:
-			_texto("?", r.get_center() + Vector2(0, 38), 30, Color(TINTA, 0.5))
-	var y := _topo() - 5
-	draw_line(Vector2(folha().position.x + 18, y), Vector2(folha().end.x - 18, y), Color(TINTA, 0.5), 2.0)
+			var cor := Memoria.CORES[i].darkened(0.35)
+			var apagada := lingua.pagina(i).is_empty()
+			_gente(c + Vector2(0 if apagada else -14, 0), Color(TINTA, 0.25) if apagada else cor)
+			if not apagada:
+				_texto(str(i + 1), c + Vector2(22, 12), 36, TINTA)
+			if lingua.lacuna(i) >= 0:
+				draw_rect(Rect2(r.end.x - 30, r.position.y + 6, 24, 28), DESTAQUE)
+				_texto("?", Vector2(r.end.x - 18, r.position.y + 29), 30, TINTA)
 
 
-## Um símbolo de perto: onde apareceu, com quem e em que momento, e o que pode querer dizer.
-func _simbolo_aberto() -> void:
+func _gente(c: Vector2, cor: Color) -> void:
+	draw_rect(Rect2(c + Vector2(-9, -26), Vector2(18, 20)), cor)
+	draw_rect(Rect2(c + Vector2(-15, -4), Vector2(30, 26)), cor)
+
+
+## A página de um preso: os símbolos que ele escreveu e, embaixo, a palavra ou a lacuna.
+func _anotacoes() -> void:
 	var f := folha()
-	var s := olhando
-	var certa := lingua.certas.has(s)
-	Traco.figura(self, Conversa.figura_de(Lingua.SIMBOLOS[s]), f.position + Vector2(70, 76), 44.0, TINTA, FUNDO)
-	var nome := Lingua.PALAVRAS[s] if certa else (Lingua.PALAVRAS[lingua.palpites[s]] + "?" if lingua.palpites.has(s) else "?")
-	_texto(nome, f.position + Vector2(212, 90), 44, Color(TINTA, 1.0 if certa else 0.65))
-	_botao(botao_mesa(), "pôr na mesa")
-	var y := f.position.y + 134.0
-	for v: Dictionary in lingua.vistas[s]:
-		draw_line(Vector2(f.position.x + 18, y), Vector2(f.end.x - 18, y), Color(TINTA, 0.22), 2.0)
-		for k in v.frase.size():
-			var c := Vector2(f.position.x + 46 + k * 54, y + 34)
-			if v.frase[k] == s:
-				draw_rect(Rect2(c - Vector2(26, 28), Vector2(52, 56)), Color(1.0, 0.86, 0.45, 0.8))
-			Traco.figura(self, Conversa.figura_de(Lingua.SIMBOLOS[v.frase[k]]), c, 21.0, TINTA, FUNDO)
-		var texto := "nº %d, %s" % [v.dia, v.quando]
-		var x: float = f.position.x + 24 + v.frase.size() * 54 + 8
-		_paragrafo(texto, Vector2(x, y), f.end.x - 18 - x)
-		y += 68.0
-	if certa:
-		_texto("Isso está certo.", Vector2(f.get_center().x, f.position.y + 540), 34, TINTA)
-	else:
-		var opcoes := lingua.opcoes()
-		for i in opcoes.size():
-			if lingua.certas.has(opcoes[i]):
-				continue
-			var r := ficha(i).grow(-5)
-			var minha: bool = lingua.palpites.get(s, -1) == opcoes[i]
-			var de_outro: bool = not minha and lingua.palpites.values().has(opcoes[i])
-			draw_rect(r, TINTA if minha else CLARINHO)
-			draw_rect(r, Color(TINTA, 0.3 if de_outro else 0.7), false, 2.0)
-			_texto(Lingua.PALAVRAS[opcoes[i]], r.get_center() + Vector2(0, 10), 32, FUNDO if minha else Color(TINTA, 0.4 if de_outro else 1.0))
-	_botao(botao_voltar(), "voltar")
+	var cor := Memoria.CORES[pagina].darkened(0.55)
+	var notas := lingua.pagina(pagina)
+	for i in notas.size():
+		var n: Dictionary = notas[i]
+		var y := celula(i, 0).position.y
+		draw_string(FONTE, Vector2(f.position.x + 22, y + 22), "nº %d, %s" % [n.dia, n.quando], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(TINTA, 0.65))
+		draw_line(Vector2(f.position.x + 18, y + NOTA - 1), Vector2(f.end.x - 18, y + NOTA - 1), Color(TINTA, 0.25), 2.0)
+		for k in n.frase.size():
+			var s: int = n.frase[k]
+			var r := celula(i, k)
+			var c := Vector2(r.get_center().x, r.position.y + 54)
+			var meio := Vector2(c.x, r.position.y + 99)
+			if s == olhando:
+				draw_rect(Rect2(r.position + Vector2(5, 27), Vector2(CELULA - 10, NOTA - 33)), DESTAQUE)
+			Traco.figura(self, Conversa.figura_de(Lingua.SIMBOLOS[s]), c, 23.0, cor, DESTAQUE if s == olhando else FUNDO)
+			if lingua.certas.has(s):
+				if acertou > 0.0 and s == lingua.certas[-1]:
+					draw_rect(Rect2(meio - Vector2(52, 14), Vector2(104, 28)), Color(1, 1, 1, acertou * 0.7))
+				_texto(Lingua.PALAVRAS[s], meio + Vector2(0, 9), 32, TINTA)
+			else:
+				draw_rect(Rect2(meio - Vector2(42, 13), Vector2(84, 26)), CLARINHO)
+				draw_rect(Rect2(meio - Vector2(42, 13), Vector2(84, 26)), Color(TINTA, 0.7), false, 2.0)
+				_texto("?", meio + Vector2(0, 9), 28, Color(TINTA, 0.6))
+	if notas.is_empty():
+		_texto("Nada, por enquanto.", f.get_center(), 32, Color(TINTA, 0.6))
+	if olhando < 0 or lingua.certas.has(olhando):
+		return
+	Traco.figura(self, Conversa.figura_de(Lingua.SIMBOLOS[olhando]), Vector2(f.position.x + 160, f.position.y + 618), 20.0, cor, FUNDO)
+	_texto("quer dizer", Vector2(f.position.x + 262, f.position.y + 627), 32, TINTA)
+	for i in 3:
+		var r := opcao(i).grow(-5)
+		var fora: bool = lingua.riscadas.get(olhando, []).has(i)
+		draw_rect(r, FUNDO if fora else CLARINHO)
+		draw_rect(r, Color(TINTA, 0.25 if fora else 0.8), false, 2.0)
+		_texto(Lingua.OPCOES[olhando][i], r.get_center() + Vector2(0, 10), 34, Color(TINTA, 0.4 if fora else 1.0))
+		if fora:
+			draw_line(r.get_center() - Vector2(56, 0), r.get_center() + Vector2(56, 0), Color(TINTA, 0.7), 3.0)
 
 
-func _botao(r: Rect2, texto: String) -> void:
-	draw_rect(r.grow(-4), Color(0.70, 0.62, 0.50))
-	draw_rect(r.grow(-4), Color(TINTA, 0.7), false, 2.0)
-	_texto(texto, r.get_center() + Vector2(0, 9), 30, TINTA)
+## As palavras que ele já sabe escrever. Tocar numa delas monta a mesa.
+func _palavras() -> void:
+	for i in Lingua.PALAVRAS.size():
+		var r := palavra(i).grow(-3)
+		if i >= lingua.certas.size():
+			draw_rect(r, Color(TINTA, 0.16), false, 2.0)
+			continue
+		var s := lingua.certas[i]
+		draw_rect(r, CLARINHO)
+		draw_rect(r, Color(TINTA, 0.8), false, 2.0)
+		Traco.figura(self, Conversa.figura_de(Lingua.SIMBOLOS[s]), r.get_center() - Vector2(0, 16), 25.0, TINTA, CLARINHO)
+		_texto(Lingua.PALAVRAS[s], r.get_center() + Vector2(0, 42), 28, TINTA)
 
 
 func _texto(texto: String, meio: Vector2, tamanho: int, cor: Color) -> void:
 	var larga := FONTE.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho).x
 	draw_string(FONTE, meio - Vector2(larga * 0.5, 0), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tamanho, cor)
-
-
-## O momento em que a frase apareceu, em até duas linhas, na altura da linha dela.
-func _paragrafo(texto: String, onde: Vector2, larga: float) -> void:
-	var linhas: Array[String] = [""]
-	for palavra in texto.split(" "):
-		var nova := (linhas[-1] + " " + palavra).strip_edges()
-		if linhas[-1] != "" and FONTE.get_string_size(nova, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x > larga:
-			linhas.append(palavra)
-		else:
-			linhas[-1] = nova
-	for k in linhas.size():
-		draw_string(FONTE, onde + Vector2(0, 42 - (linhas.size() - 1) * 12 + k * 24), linhas[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, TINTA)
 
 
 ## A mesa, a figura que ela virou na tela e o que cada luz fez.

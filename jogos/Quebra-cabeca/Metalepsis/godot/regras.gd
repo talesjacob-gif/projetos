@@ -76,6 +76,11 @@ static func tem_buraco(f: Array[Vector2i]) -> bool:
 	return f.any(func(p: Vector2i) -> bool: return p.x == BURACO)
 
 
+## O buraco está entre duas peças: falta a do meio, e quem a tiver pode completar. Sozinho, ele é a palavra "falta".
+static func pede_a_peca(f: Array[Vector2i]) -> bool:
+	return f.size() == 3 and tem_buraco(f)
+
+
 ## Como montar uma figura: {encaixes, giros}. A de fora vai no encaixe mais perto da alavanca.
 static func mesa_de(f: Array) -> Dictionary:
 	var encaixes: Array[int] = [VAZIO, VAZIO, VAZIO]

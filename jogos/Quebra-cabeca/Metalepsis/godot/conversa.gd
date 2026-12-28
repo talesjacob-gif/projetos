@@ -20,6 +20,12 @@ static func figura_de(lista: Array) -> Array[Vector2i]:
 	return f
 
 
+static func lista_de(frases: Array) -> Array[String]:
+	var l: Array[String] = []
+	l.assign(frases)
+	return l
+
+
 ## Na primeira vez que o jogador faz as duas da terceira luz em ordem, outra pessoa escreve no mesmo instante.
 func vai_intrometer(antes: Array[Vector2i], agora: Array[Vector2i]) -> bool:
 	return not intrometeu and Regras.completa(Regras.DA_PRIMEIRA_TENTATIVA, 2, antes, agora)
