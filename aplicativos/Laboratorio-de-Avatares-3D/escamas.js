@@ -1,11 +1,20 @@
 // Escamas em espaço local para manter o relevo preso à pele durante o piscar.
 export function acabamento(objeto,versao) {
   objeto.traverse(({material:m})=>{
-    if (!m || m.userData.relevo || !m.name.startsWith('Escamas')) return
+    if (!m || m.userData.relevo) return
+    // As fontes direcionais da tela criavam um terceiro ponto branco na esclera.
+    // Dispersar essa luz preserva os dois reflexos modelados da V4.2.
+    if (versao==='v42' && m.name.startsWith('Olhos')) {
+      m.roughness=.42
+      m.clearcoatRoughness=.36
+      m.clearcoat=.06
+      m.specularIntensity=.38
+    }
+    if (!m.name.startsWith('Escamas')) return
     m.userData.relevo=true
     const v4=versao==='v4'
     m.roughness=v4 ? .5 : .43
-    m.customProgramCacheKey=()=>versao
+    m.customProgramCacheKey=()=>v4 ? 'v4' : 'v3'
     m.onBeforeCompile = programa => {
       const fina=m.name.includes('pequenas')
       programa.uniforms.densidade = {value:v4 ? (fina ? 56 : 42) : (fina ? 52 : 37)}

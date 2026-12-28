@@ -1,4 +1,4 @@
-"""Confere o Blender, os controladores faciais e o GLB da V4 ou V4.1 com bpy 5.3.1."""
+"""Confere o Blender, os controladores faciais e o GLB da V4, V4.1 ou V4.2 com bpy 5.3.1."""
 import json
 import math
 import struct
@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 
 versao_modelo = sys.argv[1] if len(sys.argv)>1 else 'v4'
-assert versao_modelo in ('v4','v4.1')
+assert versao_modelo in ('v4','v4.1','v4.2')
 pasta = Path(__file__).resolve().parents[1] / 'pasqualin' / versao_modelo
 bpy.ops.wm.open_mainfile(filepath=str(pasta / 'Pasqualin.blend'))
 objetos = bpy.context.scene.objects
@@ -21,13 +21,26 @@ rosto = next(o for o in malhas if o.name.startswith('CabeçaViva'))
 boca = next(o for o in malhas if o.name.startswith('Boca'))
 assert len(rosto.data.vertices) > 100000
 
-if versao_modelo=='v4.1':
+if versao_modelo in ('v4.1','v4.2'):
     # As coordenadas do globo são locais ao controle da cabeça da V3.
     assert (cabeca.location - Vector((-93/250,-180/250,425/250))).length<1e-5
     for lado, centro in [('E',(-124,-135,74)),('D',(125,-125,83))]:
         giro = objetos['Olhar.'+lado]
         assert (giro.location * 250 - Vector(centro)).length<.001
         assert giro.parent == cabeca
+
+if versao_modelo=='v4.2':
+    # Os dois reflexos usam cor graduada e giram com o olho.
+    for lado in ('E','D'):
+        luzes=[o for o in malhas if o.parent==objetos['Olhar.'+lado] and o.name.startswith('Brilho')]
+        assert len(luzes)==2
+        for luz in luzes:
+            tons=[v.color[1] for v in luz.data.color_attributes['Pigmento'].data]
+            assert max(tons)-min(tons)>.08
+        # A malha inferior e a superior incluem uma linha interna na mesma posição.
+        sup=objetos['Pálpebra superior.'+lado].data.shape_keys.key_blocks['Piscar3']
+        inf=objetos['Pálpebra inferior.'+lado].data.shape_keys.key_blocks['Piscar3']
+        assert all((sup.data[i].co-inf.data[i].co).length<.008 for i in range(55))
 
 def chaves(obj):
     return obj.data.shape_keys.key_blocks

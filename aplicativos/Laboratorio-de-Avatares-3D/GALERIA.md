@@ -6,6 +6,22 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V4.2 · Pálpebras e reflexos
+
+A arte original aparece em cima. Observe a linha da pálpebra sobre a íris à esquerda e os dois pontos de luz no olho à direita.
+
+[![Arte original em cima e V4.2 embaixo](testes/telas/v4.2/olhos.png)](testes/telas/v4.2/olhos-original.png)
+
+[Referência completa](pasqualin/referencia.png) · [Comparar com a V4.1](testes/telas/v4.2/evolucao.png) · [Pose inteira da V4.2](pasqualin/v4.2/Pasqualin.png)
+
+| [Desconfiado](pasqualin/v4.2/desconfiado.png) | [Curioso](pasqualin/v4.2/curioso.png) | [Sorriso](pasqualin/v4.2/sorriso.png) |
+| --- | --- | --- |
+| ![Olhar de lado](pasqualin/v4.2/desconfiado.png) | ![Olhos abertos](pasqualin/v4.2/curioso.png) | ![Sorriso de canto](pasqualin/v4.2/sorriso.png) |
+
+[Rosto em 3D no celular](testes/telas/v4.2/rosto.png) · [Argila](pasqualin/v4.2/argila.png) · [Frente](pasqualin/v4.2/vista0.png) · [Perfil](pasqualin/v4.2/vista1.png) · [Costas](pasqualin/v4.2/vista2.png)
+
+[Blender V4.2](pasqualin/v4.2/Pasqualin.blend) · [GLB V4.2](pasqualin/v4.2/Pasqualin.glb) · [Receita](pasqualin/v4.2/pasqualin.py)
+
 ### Pasqualin · V4.1 · Estudo do olhar
 
 [![Arte original em cima e V4.1 embaixo](testes/telas/v4.1/olhos.png)](testes/telas/v4.1/olhos-original.png)

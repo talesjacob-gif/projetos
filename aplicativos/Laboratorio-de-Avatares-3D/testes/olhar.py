@@ -42,3 +42,52 @@ def medir(versao):
 antes = medir('v3')
 agora = medir('v4.1')
 assert all(b < a for a,b in zip(antes,agora))
+
+# V4.2. Medir trechos da borda sobre a esclera, sem confundir a íris
+# com a pele. A cor e a sombra influem na transição, especialmente nos cantos.
+def contornos(arquivo):
+    with Image.open(raiz/arquivo) as imagem:
+        assert imagem.width == imagem.height
+        k=imagem.width/840
+        pixels=imagem.load()
+
+        def reflexo(cx,cy):
+            area=0
+            for x in range(round((cx-13)*k),round((cx+13)*k)):
+                for y in range(round((cy-13)*k),round((cy+13)*k)):
+                    r,g,b=pixels[x,y][:3]
+                    if b>60 and b>g and g>r+20:
+                        area+=1
+            assert area
+            return area/k**2
+
+        def bordas(x0,x1,y0,y1):
+            linhas=[]
+            for x in range(x0,x1,3):
+                branco=[]
+                for y in range(round(y0*k),round(y1*k)):
+                    r,g,b=pixels[round(x*k),y][:3]
+                    if r>=g+1 and b>55:
+                        branco.append(y)
+                assert branco, (arquivo,x)
+                linhas.append((min(branco)/k,(max(branco)+1)/k))
+            return linhas
+
+        return [(bordas(163,223,283,399),reflexo(250,305)),
+                (bordas(470,501,241,315),reflexo(518,248))]
+
+def comparar(nome,base,imagem):
+    distancias=[]
+    for lado,(ref,azul),(olho,brilho) in zip(('E','D'),base,imagem):
+        erros=[sum(abs(u[i]-v[i]) for u,v in zip(ref,olho))/len(ref) for i in (0,1)]
+        print(nome,lado,'• desvio vertical médio, superior e inferior (px)',
+              [round(d,2) for d in erros], '• área azul (px²)',round(brilho,1),
+              '• referência (px²)',round(azul,1))
+        distancias.extend([*erros,abs(azul-brilho)])
+    return distancias
+
+referencia=contornos('referencia.png')
+anterior=comparar('V4.1',referencia,contornos('v4.1/Pasqualin.png'))
+nova=comparar('V4.2',referencia,contornos('v4.2/Pasqualin.png'))
+assert all(n<a for n,a in zip(nova,anterior))
+assert all(n<a for n,a in zip(medir('v4.2'),agora))

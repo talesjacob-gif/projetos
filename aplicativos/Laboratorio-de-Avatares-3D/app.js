@@ -6,9 +6,10 @@ const modos = ['modelo','imagens','comparacao']
 const paineis = ['mundo','galeria','comparar']
 const fotos = ['Pasqualin','vista0','vista1','vista2']
 const rotulos = ['Pose principal','Frente','Perfil','Costas']
-const versoes = ['v1','v2','v3','v4','v41']
-const comPoses = v => v==='v4' || v==='v41'
-const nomeVersao = v => v==='v41' ? 'V4.1' : v.toUpperCase()
+const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2'}
+const versoes = Object.keys(nomes)
+const comPoses = v => ['v4','v41','v42'].includes(v)
+const nomeVersao = v => nomes[v]
 let compararOlhos = true
 const poses = ['desconfiado','curioso','sorriso']
 const detalhes = [...poses,'argila']
@@ -28,7 +29,7 @@ function pasta(v=versao) { return './pasqualin/'+nomeVersao(v).toLowerCase()+'/'
 function pressao(id, ativo) { el(id).setAttribute('aria-pressed',String(ativo)) }
 function dica() {
   el('dica').textContent = modo==='comparacao' ?
-    (compararOlhos ? 'Compare a posição das pupilas e a curva das pálpebras.' : 'Deslize a divisória para comparar os detalhes.') :
+    (compararOlhos ? 'Compare a curva das pálpebras e os reflexos dos olhos.' : 'Deslize a divisória para comparar os detalhes.') :
     modo==='imagens' ? (falhou ? '3D indisponível aqui. Navegue pelas imagens.' : 'Use as setas para ver os outros ângulos.') :
     seguir ? 'Mova o dedo para guiar o olhar.' : 'Arraste para girar. Use dois dedos para ampliar.'
 }
@@ -163,7 +164,7 @@ async function abrir(){
     if(atual!==carga)return
     modelo=arquivo.scene;modelo.position.y=-1.38
     motor.luz.intensity=chave==='v4' ? 1.13 : .95
-    if(chave==='v3' || comPoses(chave)) acabamento(modelo,chave==='v41' ? 'v3' : chave)
+    if(chave==='v3' || comPoses(chave)) acabamento(modelo,chave)
     if(chave!=='v1'){
       for(const lado of ['E','D']){
         const o=modelo.getObjectByName('Olhar_'+lado)
@@ -223,7 +224,7 @@ el('baseVersao').onchange=comparar
 function mudar(v){
   versao=v
   if(foto>=fotos.length)foto=0
-  if(v==='v41')el('baseVersao').value='arte'
+  if(v==='v41'||v==='v42')el('baseVersao').value='arte'
   else if(v==='v4')el('baseVersao').value='v3'
   for(const id of versoes){
     pressao(id,id===v)
@@ -296,4 +297,4 @@ canvas.onkeydown=e=>{
 canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
 if(location.hash==='#olhos')modo='comparacao'
-mudar('v41')
+mudar('v42')

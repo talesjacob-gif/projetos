@@ -109,12 +109,12 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
 #baseComparacao{flex-wrap:wrap}
 #baseVersao{font-size:15px;min-width:130px}
 .escolha button{padding:0 8px}
-@media(max-width:425px){
+@media(max-width:480px){
   .faixa{gap:6px}
   .faixa h2{font-size:22px}
   .escolha{gap:0;padding:2px}
 }
-@media(max-width:379px){
+@media(max-width:432px){
   .faixa{flex-direction:column;align-items:flex-start}
   .escolha{width:100%}
   .escolha button{flex:1}
