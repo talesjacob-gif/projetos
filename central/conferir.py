@@ -4,7 +4,11 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import time
+
+from publicar import ARQUIVOS, git
+from vitrine import montar
 from urllib.parse import quote
 from urllib.request import urlopen
 
@@ -62,9 +66,63 @@ def conferir(site, links):
         raise ValueError("Verifique os links divergentes.")
 
 
+def distribuicao(raiz, somente_novas=False):
+    with TemporaryDirectory() as d:
+        destino = Path(d)
+        montar(git("rev-parse", "HEAD").decode().strip(), destino)
+        if (raiz / "catalogo.json").read_bytes() != (destino / "catalogo.json").read_bytes():
+            raise ValueError("Catálogo divergente da vitrine validada.")
+        (destino / "previas.json").write_bytes((raiz / "previas.json").read_bytes())
+        versoes = json.loads((destino / "previas.json").read_text())
+        codigos = set()
+        for pasta in (raiz / "testes").iterdir():
+            if (pasta.is_symlink() or not pasta.is_dir() or
+                    {p.name for p in pasta.iterdir()} != set(ARQUIVOS)):
+                raise ValueError("Pasta de testes inválida.")
+            resumo = hashlib.sha256()
+            copia = destino / "testes" / pasta.name
+            copia.mkdir(parents=True)
+            for nome in sorted(ARQUIVOS):
+                f = pasta / nome
+                if f.is_symlink() or not f.is_file():
+                    raise ValueError("Arquivo de prévia inválido.")
+                dados = f.read_bytes()
+                resumo.update(nome.encode() + hashlib.sha256(dados).digest())
+                (copia / nome).write_bytes(dados)
+            if resumo.hexdigest()[:24] != pasta.name:
+                raise ValueError("Conteúdo alterado em " + pasta.name)
+            codigos.add(pasta.name)
+        if any(item["codigo"] not in codigos for item in versoes.values()):
+            raise ValueError("Índice aponta para prévia ausente.")
+        links = inventario(destino)
+    if somente_novas:
+        alterados = git("diff", "--name-only", "-z", "HEAD^", "HEAD", "--", "testes").decode().split("\0")
+        pastas = {nome.rpartition("/")[0] for nome in alterados if nome}
+        links = {k: v for k, v in links.items() if k in ("", "catalogo.json", "previas.json")
+                 or k.rpartition("/")[0] in pastas}
+    return links
+
+
+def preservar(antigos, novos):
+    # A vitrine muda a origem dos links de compartilhamento e o catálogo pode crescer.
+    for caminho, item in antigos.items():
+        if caminho not in novos or (caminho not in ("", "index.html", "catalogo.json")
+                                     and novos[caminho] != item):
+            raise ValueError("Revisar antes de arquivar: " + caminho)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("site", choices=("projetos", "estudio-play"))
-    parser.add_argument("raiz", type=Path)
+    parser.add_argument("--legado", type=Path)
+    parser.add_argument("--atualizacao", action="store_true")
+    parser.add_argument("--local", action="store_true")
     args = parser.parse_args()
-    conferir(args.site, inventario(args.raiz))
+    novos = distribuicao(Path("."), args.atualizacao)
+    if args.legado:
+        antigos = inventario(args.legado)
+        preservar(antigos, novos)
+        if not args.local:
+            conferir("estudio-play", antigos)
+    print(f"{len(novos)} endereços selecionados no destino.")
+    if not args.local:
+        conferir("projetos", novos)

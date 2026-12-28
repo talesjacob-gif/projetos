@@ -18,14 +18,14 @@ async function teste() {
     const painel = await (await p.request.get(base + 'api/painel')).json()
     const { previas, ...semCatalogo } = painel
     const destino = (n) =>
-      'https://talesjacob-gif.github.io/estudio-play/testes/' + previas[n].codigo + '/'
+      'https://talesjacob-gif.github.io/projetos/testes/' + previas[n].codigo + '/'
     const remoto = structuredClone(previas)
     let online = true,
       cache = false
     await p.route('**/*', (r) => {
       const url = r.request().url()
       if (url === base + 'api/painel') return r.fulfill({ json: cache ? painel : semCatalogo })
-      if (url === 'https://raw.githubusercontent.com/talesjacob-gif/estudio-play/main/previas.json')
+      if (url === 'https://talesjacob-gif.github.io/projetos/previas.json')
         return r.fulfill({
           status: online ? 200 : 503,
           json: online ? remoto : {},

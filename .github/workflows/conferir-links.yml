@@ -1,26 +1,55 @@
 name: Conferir links da distribuição
 on:
   workflow_dispatch:
+    inputs:
+      legado:
+        type: boolean
+        description: Comparar também com os arquivos antigos do Estúdio Play
+        default: false
   push:
-    branches: [codex/links-projetos]
-    paths: ['.github/workflows/conferir-links.yml']
+    branches: [main, codex/links-projetos]
+    paths: ['.github/workflows/conferir-links.yml', 'central/conferir.py']
 permissions:
   contents: read
+  pages: read
 jobs:
   conferir:
     if: github.repository_id == '1507707017' && !github.event.repository.private
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          sparse-checkout: central
-      - uses: actions/checkout@v4
+      - name: Obter referência histórica para a conferência da migração
+        if: inputs.legado || steps.migracao.outputs.inicial == 'sim'
+        uses: actions/checkout@v4
         with:
           repository: talesjacob-gif/estudio-play
           ref: gh-pages
           path: legado
           persist-credentials: false
-      - name: Verificar vitrine, jogos, prévias e recursos antigos
-        run: python3 central/conferir.py estudio-play legado
+      - name: Validar o catálogo, a integridade das versões e os testes
+        run: |
+          python3 -B -m unittest discover -s central/testes
+          node central/testes/projetos.test.mjs
+          if test -d legado; then python3 -B central/conferir.py --local --legado legado; fi
+      - name: Aguardar a publicação desta revisão
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for tentativa in {1..50}; do
+            estado=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit,.status] | join(" ")')
+            if [[ "$estado" == "$GITHUB_SHA built" ]]; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Verificar os endereços por HTTPS
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if test -d legado; then
+            python3 -B central/conferir.py --legado legado
+          else
+            python3 -B central/conferir.py
+          fi

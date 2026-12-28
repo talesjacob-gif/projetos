@@ -2,8 +2,8 @@ export const repo = 'talesjacob-gif/projetos'
 export const git = 'https://github.com/' + repo
 const raw = 'https://raw.githubusercontent.com/' + repo + '/'
 const autores = new Set(['talesjacob-gif', 'github-actions[bot]', 'muse-estudio'])
-const catalogo = 'https://raw.githubusercontent.com/talesjacob-gif/estudio-play/main/previas.json'
-const play = 'https://talesjacob-gif.github.io/estudio-play/testes/'
+const catalogo = 'https://talesjacob-gif.github.io/projetos/previas.json'
+const play = 'https://talesjacob-gif.github.io/projetos/testes/'
 
 export async function consultarPrevias() {
   const controle = new AbortController()
@@ -61,7 +61,7 @@ export function agrupar(issues, previas = {}, privado = false) {
       for (const c of eventos) {
         const links = c.body.match(/https:\/\/[^\s)>"'\]]+/g) || []
         const confirmacao = c.login === 'github-actions[bot]' &&
-          c.body.match(/^<!-- play-ok pr=(\d+) versao=([a-f0-9]{40}) aviso=(\d+) -->\s+\[\*\*Jogar prévia no Estúdio Play\*\*\]\(https:\/\/talesjacob-gif\.github\.io\/estudio-play\/testes\/([a-f0-9]{24})\/\)/)
+          c.body.match(/^<!-- play-ok pr=(\d+) versao=([a-f0-9]{40}) aviso=(\d+) -->\s+\[\*\*Jogar prévia no Estúdio Play\*\*\]\(https:\/\/talesjacob-gif\.github\.io\/(?:projetos|estudio-play)\/testes\/([a-f0-9]{24})\/\)/)
         if (confirmacao) {
           const [, pr, versao, aviso, codigo] = confirmacao
           const nova = previaDoProjeto({ pr: Number(pr), versao, aviso: Number(aviso), codigo }, i.number, associados)
@@ -76,9 +76,9 @@ export function agrupar(issues, previas = {}, privado = false) {
             (!privado && /^https:\/\/raw\.githack\.com\/talesjacob-gif\/projetos\/[a-f0-9]{40}\/jogos\/[\w%.-]+\/[\w%.-]+\/index\.html$/.test(
               link,
             )) ||
-            /^https:\/\/talesjacob-gif\.github\.io\/estudio-play\/testes\/[a-f0-9]{24}\/$/.test(link)
+            /^https:\/\/talesjacob-gif\.github\.io\/(?:projetos|estudio-play)\/testes\/[a-f0-9]{24}\/$/.test(link)
           ) {
-            jogo = link
+            jogo = link.replace('https://talesjacob-gif.github.io/estudio-play/', 'https://talesjacob-gif.github.io/projetos/')
             if (
               previa &&
               c.login === 'github-actions[bot]' &&

@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import conferir
 import dados
 import entregas
 import publicar
@@ -14,8 +15,8 @@ import vitrine
 SHA = "a" * 40
 PR = {"number": 113, "body": "Closes #112\r\n", "draft": False, "state": "open",
       "base": {"ref": "main"}, "head": {"repo": {"id": entregas.ORIGEM, "full_name": "talesjacob-gif/estudio-tales"}, "sha": SHA}}
-AVISO = {"id": 50, "user": {"login": entregas.BOT},
-         "body": f"<!-- estudio-play pr=113 versao={SHA} pasta=jogos/Acao/Dois%20nomes -->"}
+AVISO = {"id": 50, "user": {"login": entregas.BOT, "id": 41898282},
+         "body": f"https://raw.githack.com/talesjacob-gif/projetos/{SHA}/jogos/Acao/Dois%20nomes/index.html"}
 
 
 class Play(unittest.TestCase):
@@ -24,39 +25,48 @@ class Play(unittest.TestCase):
         respostas = {"issues/112/comments": comentarios, "pulls/113/commits": [{"sha": SHA}]}
         with patch("entregas.api", return_value={"state": "open", "title": "Dois nomes"}), \
                 patch("entregas.paginas", side_effect=respostas.get):
-            item = entregas.entrega(PR)
-            self.assertEqual(item["pasta"], "jogos/Acao/Dois nomes")
+            item = entregas.entrega(PR, {})
+            self.assertEqual(item, ("112", "jogos/Acao/Dois nomes", dict(versao=SHA, pr=113, aviso=50)))
             for alteracao in ({"state": "closed"}, {"draft": True}, {"body": "Refs #112"},
                               {"base": {"ref": "outra"}}, {"head": {"repo": None}},
-                              {"head": {"repo": {"id": 1, "full_name": "talesjacob-gif/projetos"}}},
-                              {"head": {**PR["head"], "sha": "b" * 40}}):
-                self.assertIsNone(entregas.entrega({**PR, **alteracao}))
-            for mudanca in ({"user": {"login": "outro"}}, {"body": AVISO["body"].replace("113", "12")},
+                              {"head": {"repo": {"id": 1}}}, {"head": {**PR["head"], "sha": "b"*40}}):
+                self.assertIsNone(entregas.entrega({**PR, **alteracao}, {}))
+            for mudanca in ({"user": {"login": entregas.BOT, "id": 2}},
+                            {"body": AVISO["body"].replace("projetos", "outro")},
                             {"body": AVISO["body"].replace("Acao", "%2e%2e")},
                             {"body": AVISO["body"].replace("Dois", "Tres")}):
                 comentarios[:] = [{**AVISO, **mudanca}]
-                self.assertIsNone(entregas.entrega(PR))
-            comentarios[:] = [AVISO, {**AVISO, "body": item["marca"]}]
-            self.assertIsNone(entregas.entrega(PR))
+                self.assertIsNone(entregas.entrega(PR, {}))
             comentarios[:] = [AVISO]
+            self.assertIsNone(entregas.entrega(PR, {"112": item[2]}))
+            self.assertIsNone(entregas.entrega(PR, {"112": {"aviso": 51}}))
             respostas["pulls/113/commits"] = []
-            self.assertIsNone(entregas.entrega(PR))
+            self.assertIsNone(entregas.entrega(PR, {}))
 
-    def test_anuncio_apos_https(self):
-        item = dict(rota="testes/" + "a"*24, marca="confirmada", sha=SHA, issue="112", pr=113)
-        with patch("entregas.api", return_value=PR) as api, patch("entregas.time.sleep"), \
-                patch("entregas.verificar", side_effect=ValueError), self.assertRaises(ValueError):
-            entregas.anunciar(Path("."), item)
-        api.assert_not_called()
-        with patch("entregas.api", return_value=PR) as api, patch("entregas.verificar"), \
-                patch("entregas.entrega", return_value=None):
-            entregas.anunciar(Path("."), item)
-            api.assert_called_once_with("pulls/113")
-        with patch("entregas.api", return_value=PR) as api, patch("entregas.verificar"), \
-                patch("entregas.entrega", return_value=item):
-            entregas.anunciar(Path("."), item)
-            self.assertEqual(api.call_args.args[0], "issues/112/comments")
-            self.assertIn(entregas.SITE + item["rota"] + "/", api.call_args.args[-1])
+    def test_troca_de_versao(self):
+        item = ("112", "jogos/Acao/Dois nomes", dict(versao=SHA, pr=113, aviso=50))
+        for commit, atual in (("b"*40, item), (SHA, None), (SHA, item)):
+            with TemporaryDirectory() as d, patch("entregas.entrega", side_effect=[item, atual]), \
+                    patch("entregas.api", return_value=PR), patch("entregas.git", return_value=commit.encode()), \
+                    patch("entregas.pacote", return_value={"index.html": b"teste"}) as pacote:
+                r = Path(d)
+                versoes = {}
+                entregas.incluir(PR, r, versoes)
+                self.assertFalse((r / ".nojekyll").exists())
+                if commit != SHA:
+                    pacote.assert_not_called()
+                if commit != SHA or not atual:
+                    self.assertFalse(versoes)
+                    self.assertFalse((r / "testes").exists())
+                else:
+                    self.assertEqual((r / "testes" / versoes["112"]["codigo"] / "index.html").read_bytes(), b"teste")
+
+    def test_migracao(self):
+        antigos = {"": "anterior", "jogos/a/": 1, "testes/123/index.wasm": 2}
+        conferir.preservar(antigos, {**antigos, "": "atual"})
+        for incorreto in ({"": "atual"}, {**antigos, "testes/123/index.wasm": 3}):
+            with self.assertRaises(ValueError):
+                conferir.preservar(antigos, incorreto)
 
     def test_vitrine(self):
         versao = publicar.git("rev-parse", "HEAD").decode().strip()

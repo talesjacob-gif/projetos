@@ -81,11 +81,7 @@ def montar(versao, raiz):
     if not catalogo:
         raise ValueError("Vitrine vazia.")
     for nome in RAIZ:
-        conteudo = ler(nome)
-        if nome == "index.html":
-            conteudo = conteudo.replace(b"https://talesjacob-gif.github.io/estudio-play/catalogo.json",
-                                        b"catalogo.json")
-        gravar(nome, conteudo)
+        gravar(nome, ler(nome))
     gravar(".nojekyll", b"")
     gravar("catalogo.json", (json.dumps(catalogo, indent=2) + "\n").encode())
     print(f"{len(catalogo)} jogos, {limite(raiz)} bytes no site.")

@@ -110,7 +110,7 @@ class Central(BaseHTTPRequestHandler):
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; img-src 'self' blob: data: https://raw.githubusercontent.com; "
                          "style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; "
-                         "connect-src 'self' blob: data: https://api.github.com https://raw.githubusercontent.com; "
+                         "connect-src 'self' blob: data: https://api.github.com https://raw.githubusercontent.com https://talesjacob-gif.github.io; "
                          "frame-ancestors 'none'; form-action 'none'")
         self.end_headers()
         self.wfile.write(dados)

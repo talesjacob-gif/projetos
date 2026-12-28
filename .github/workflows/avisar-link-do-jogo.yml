@@ -14,6 +14,7 @@ permissions:
 
 jobs:
   avisar:
+    if: github.repository_id == '1507707017' && !github.event.repository.private
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -21,7 +22,6 @@ jobs:
       REPO: ${{ github.repository }}
       DONO: ${{ github.repository_owner }}
       NOME: ${{ github.event.repository.name }}
-      PRIVADO: ${{ github.event.repository.private }}
       ANTES: ${{ github.event.before }}
       DEPOIS: ${{ github.sha }}
     steps:
@@ -51,20 +51,11 @@ jobs:
             gh api "repos/$REPO/contents/jogos/$pasta/index.html?ref=$DEPOIS" >/dev/null 2>&1 || { echo "$jogo: sem index.html"; continue; }
             [ -s issues-do-pr.txt ] || { echo "$jogo: o pull request não fecha nenhuma issue"; continue; }
             link="https://$DONO.github.io/$NOME/jogos/$pasta/"
-            if [ "$PRIVADO" = true ]; then
-              gh api "repos/$REPO/contents/jogos/$pasta/vitrine.json?ref=$DEPOIS" >/dev/null 2>&1 || continue
-              if gh api "repos/$REPO/contents/jogos/$pasta/PROTOTIPO.md?ref=$DEPOIS" >/dev/null 2>&1; then continue; fi
-              link="https://$DONO.github.io/estudio-play/jogos/$pasta/"
-            fi
             aviso="O link pode levar mais alguns minutos para abrir."
             for _ in $(seq 40); do
               if [ "$(curl -s -o /dev/null -w '%{http_code}' "$link" || true)" = 200 ]; then aviso=""; break; fi
               sleep 10
             done
-            if [ "$PRIVADO" = true ] && [ -n "$aviso" ]; then
-              echo "::error::Publicação do jogo ainda não confirmada"
-              exit 1
-            fi
             {
               echo "@$DONO o jogo **$jogo** está na versão principal. Para jogar: $link"
               echo

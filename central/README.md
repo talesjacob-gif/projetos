@@ -1,6 +1,6 @@
 # Central do Estúdio Tales
 
-A [vitrine](https://talesjacob-gif.github.io/estudio-play/) e os jogos são públicos. A Central é um serviço individual e precisa de uma origem separada. Nunca sirva a raiz deste repositório no Pages.
+A [vitrine](https://talesjacob-gif.github.io/projetos/) e os jogos são públicos. A Central é um serviço individual e precisa de uma origem separada. Guarde os dados da Central privada fora do repositório público.
 
 ## Usar
 
@@ -22,24 +22,17 @@ Variáveis de ambiente opcionais, sempre no serviço e nunca no código ou naveg
 - `ESTUDIO_ARTE` é opcional e distinto. Com o token de leitura configurado, permite confirmar um comentário de arte. Restringir a escrita a issues de projetos. A conta precisa ser autorizada pela automação de arte. A geração usa os créditos do segredo que já está no GitHub. A confirmação publica o texto na issue. Se houver falha de rede, confira o histórico antes de repetir.
 - `ESTUDIO_MODELO_CLAUDE` e `ESTUDIO_CHAVE_CLAUDE` habilitam a API de mensagens da Anthropic. `ESTUDIO_MODELO_CODEX` e `ESTUDIO_CHAVE_CODEX` habilitam um modelo compatível com a API Responses da OpenAI. Cada envio pede confirmação e indica o modelo. Inclui até 12 mensagens anteriores do canal, o número do projeto e até oito decisões. Não importa sessões, assinaturas, acesso ao código ou agentes dos apps. Muse continua manual até validar a integração. Não há custo de modelo em modo rascunho.
 
-## Publicação no Estúdio Play
+## Publicação em projetos
 
-O [fluxo de envio](https://github.com/talesjacob-gif/projetos/actions/workflows/play.yml) roda a partir de main. A origem privada envia apenas a vitrine e os pacotes para a ramificação `gh-pages` de `estudio-play`. Nenhuma credencial do Estúdio fica no Play. O servidor da Central pode estar desligado durante a publicação.
+O Pages usa a raiz da branch `main` de `projetos`. Os jogos publicados continuam em `jogos/` e as prévias em `testes/<código>/`. Os catálogos `catalogo.json` e `previas.json` ficam junto da vitrine. A Central usa esses dois índices e as issues e PRs do GitHub.
 
-- Para a vitrine, valem as [regras de publicação](../VITRINE.md).
-- Para uma prévia, o PR precisa estar aberto, fora de rascunho, com base main, no próprio repositório e com `Closes #número` na primeira linha. A pasta deve ter o nome da issue aberta. A automação exige um aviso do Godot pelo GitHub Actions com o número do PR e o SHA atual do PR. Ajustes depois da exportação podem exigir gerar novamente.
-- A automação lê 15 arquivos pelo Git, preserva pastas de prévias anteriores e interrompe novos envios acima de 950 MB no site. Só anuncia o link na issue depois de verificar os arquivos por HTTPS. A Central lê as confirmações do bot, mantendo compatibilidade com o [catálogo anterior](https://github.com/talesjacob-gif/estudio-play/blob/main/previas.json). As novas associações de issue e PR ficam em projetos.
-- Os jogos de teste são públicos. Qualquer pessoa pode baixar o JavaScript, os recursos e scripts exportados no PCK. Para um teste confidencial, use hospedagem autenticada. Não coloque segredos em nenhum arquivo de jogo.
-- O fluxo `previa-web.yml` continua disponível para validar um pacote sem publicar.
+- O [fluxo de distribuição](../.github/workflows/play.yml) roda após cada exportação bem-sucedida do Godot ou mudança de jogos na main. Também pode ser executado manualmente em main. Usa o token temporário do próprio repositório.
+- A [vitrine](../VITRINE.md) usa as fichas aprovadas. As prévias exigem PR aberto da mesma origem para main, fora de rascunho, com `Closes #número` na primeira linha, issue aberta, título da pasta e aviso do bot para a revisão atual.
+- Cada prévia copia 15 arquivos de execução a partir de objetos Git. Os arquivos antigos permanecem intactos. Acima de 950 MB, a geração para e pede revisão da retenção. Qualquer visitante pode baixar os recursos de uma prévia, inclusive o PCK.
+- Se a revisão mudar durante a geração, repita o fluxo em main. A publicação preserva as branches de trabalho. O histórico de mensagens e links do Godot nas issues continua disponível.
+- [Conferir links](../.github/workflows/conferir-links.yml) confere conteúdo, MIME do WebAssembly e endereços de pastas. A opção de legado também compara os caminhos do antigo Estúdio Play. Conserve o site antigo enquanto houver endereços distribuídos que dependam dele.
 
-## Mudança de visibilidade
-
-1. Em projetos, configure o segredo do Actions `ESTUDIO_PLAY` com token de acesso específico limitado a `talesjacob-gif/estudio-play`, permissão Contents de leitura e escrita. Não conceda acesso à origem. Programe a renovação antes do vencimento. Restrinja a edição de workflows a pessoas de confiança.
-2. Execute **Enviar jogos ao Estúdio Play** em main. Confira que a etapa de publicação rodou. Sem segredo e com a origem pública, o fluxo apenas simula. Confira a [verificação HTTPS](https://github.com/talesjacob-gif/estudio-play/actions/workflows/conferir.yml), a vitrine, a instalação no iPhone e a sincronização autenticada. Confira o acesso da equipe e os minutos disponíveis do Actions para repositórios privados.
-3. No Pages de projetos selecione somente `links-publicos` na raiz ou desative o site antigo. A ramificação contém redirecionamentos da vitrine e dos 14 jogos migrados. Em planos sem Pages privado esses atalhos podem sair do ar. Atualize favoritos e atalhos para o Play. Guarde os rascunhos locais do editor antes de trocar de endereço.
-4. Mude projetos para privado. Confirme que a raiz de main não é servida, que a consulta anônima não lê arquivos nem issues e que a Central autenticada continua atualizando. Teste a próxima entrega autorizada e confira o link na issue. Após a transição desative a sincronização antiga no Play. Em caso de falha, preserve a visibilidade privada e repita o envio após corrigir o acesso.
-
-A visibilidade do GitHub não migra o banco da Central. Guarde dados, cópias e endereços privados fora dos repositórios. A instalação permanente é tratada separadamente na [issue 135](https://github.com/talesjacob-gif/projetos/issues/135).
+Nesta fase, o repositório público utiliza executores padrão gratuitos. Antes de mudar a visibilidade ou a hospedagem, reavalie custos e migre os endereços existentes. A exportação isolada de `central/vitrine.py` continua disponível para uma futura distribuição separada.
 
 ## Verificação local
 

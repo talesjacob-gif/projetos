@@ -1,7 +1,7 @@
 # projetos
 Pedidos, autorizações e produção dos jogos e aplicativos do Estúdio Tales.
 
-[Central de produção](central/README.md) · [Estúdio Play](https://github.com/talesjacob-gif/projetos/actions/workflows/play.yml) · [Vitrine pública](https://talesjacob-gif.github.io/estudio-play/)
+[Central de produção](central/README.md) · [Publicação](.github/workflows/play.yml) · [Vitrine pública](https://talesjacob-gif.github.io/projetos/)
 
 O Muse cuida da direção criativa, o Codex desenvolve e o Claude revisa e mantém o repositório. Tales escolhe o executor em cada pedido. Quem produz precisa de revisão independente. Para pedir só um parecer de leitura ao Claude, inicie o comentário na issue com `@claude review`. O caminho automatizado de produção pelo Claude descrito abaixo continua disponível quando Tales o escolher.
 
@@ -26,7 +26,7 @@ A pasta [ideias](ideias/README.md) é o banco de ideias de jogos e mecânicas do
 | Regras de produção, padrões de qualidade, arte ou entrega dos jogos | [Índice da biblioteca](biblioteca/README.md) e somente os arquivos pertinentes |
 | A Central, suas telas, dados ou integrações | [Central do Estúdio](central/README.md) |
 | O editor de personagens | [Estúdio de Personagens](ferramentas/estudio-personagens/README.md) |
-| A publicação das prévias de teste | [Estúdio Play](https://github.com/talesjacob-gif/estudio-play/blob/main/README.md), que fica em outro repositório |
+| A publicação das prévias de teste | [Distribuição pelo Pages de projetos](central/README.md#publicação-em-projetos) |
 
 Se a mudança afetar mais de um item, consulte os envolvidos. Se houver dúvida sobre uma dependência, confira o arquivo específico antes de decidir. Não leia os demais por obrigação. Informe ao Tales quais arquivos precisam mudar e reúna as alterações necessárias no mesmo pull request; se nenhum outro precisar mudar, diga isso.
 
@@ -60,11 +60,11 @@ Como funciona o caminho de produção pelo Claude:
 2. O Claude faz o jogo numa cópia separada.
 3. O GitHub abre o pull request, passa o jogo pelo Godot e manda na issue o link para jogar. Se o trabalho parar sem jogo, o aviso na issue diz o motivo e o que o Tales precisa decidir. Se o pull request for fechado durante o trabalho, a automação reabre e avisa.
 4. **Rodada do Codex.** Ele procura erros na primeira versão, e o Claude corrige sozinho o que ele achar. Todo jogo passa por pelo menos uma. O pedido é o comentário `@codex review` no pull request, onde chega o aviso com o texto para copiar. Ele só funciona pela conta do Tales e gasta a franquia do Codex e a do Claude. Com a chave `CHAVE_PEDIR_CODEX` nos segredos, a automação faz esse pedido sozinha na primeira versão.
-5. O link da versão corrigida chega na issue. Com a origem privada, projetos envia o pacote ao Estúdio Play ao concluir a exportação. Durante a transição o Play consulta as entregas públicas a cada 20 minutos. Depois da conferência, o Tales pode jogar pela Central em **Hoje → Testar agora**. O link da issue continua disponível.
+5. O link da versão corrigida chega na issue. Depois da exportação, o fluxo de distribuição valida o pacote, atualiza a prévia em projetos e confere os arquivos por HTTPS. O link da issue continua disponível.
 6. **Rodada do Tales, só se ele quiser.** Ele comenta na issue começando com a palavra `Feedback`, e o Claude responde com sugestões, sem mexer no jogo. Para aprovar, o Tales comenta o que fazer e marca `@claude`. Chega uma versão nova.
 7. As rodadas do Codex e do Tales podem se repetir até a versão definitiva. Quando gostar, o Tales faz o merge, que publica.
 
-**Quando o Codex produz,** o Tales manda o pedido pelo aplicativo, e o Codex abre o próprio pull request com `Closes #número`. O Godot, o link na issue e o Estúdio Play funcionam do mesmo jeito. A revisão independente é do Claude: comente `@claude review` na issue. Ele responde só com um parecer, sem mudar o jogo, e o Codex corrige o que for real antes de o Tales testar.
+**Quando o Codex produz,** o Tales manda o pedido pelo aplicativo, e o Codex abre o próprio pull request com `Closes #número`. O Godot, o link na issue e a prévia da Central funcionam do mesmo jeito. A revisão independente é do Claude: comente `@claude review` na issue. Ele responde só com um parecer, sem mudar o jogo, e o Codex corrige o que for real antes de o Tales testar.
 
 **Jogo grande tem três paradas:**
 
@@ -96,4 +96,4 @@ Sempre que o trabalho for concluído ou interrompido por qualquer motivo, quem p
 
 ## Vitrine
 
-O Estúdio Play publica a vitrine a partir do modelo `index.html`. Cada jogo se cadastra nela com uma ficha `vitrine.json` e uma `capa.svg` na própria pasta, sem editar a vitrine. Como funciona: [VITRINE.md](VITRINE.md). A logo, as cores e o estilo do Estúdio são fixos: [Identidade visual](biblioteca/IDENTIDADE.md), obrigatória para qualquer IA.
+O GitHub Pages de projetos publica a vitrine a partir do modelo `index.html`. Cada jogo se cadastra nela com uma ficha `vitrine.json` e uma `capa.svg` na própria pasta, sem editar a vitrine. Como funciona: [VITRINE.md](VITRINE.md). A logo, as cores e o estilo do Estúdio são fixos: [Identidade visual](biblioteca/IDENTIDADE.md), obrigatória para qualquer IA.
