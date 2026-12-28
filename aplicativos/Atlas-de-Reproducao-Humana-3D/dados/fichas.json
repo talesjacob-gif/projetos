@@ -1,0 +1,3211 @@
+{
+ "fontes": {
+  "utero": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Uterus. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK470297/"
+  },
+  "uteroF": {
+   "titulo": "Physiology, Uterus. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK557575/"
+  },
+  "genF": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Female Internal Genitals. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK554601/"
+  },
+  "tuba": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Fallopian Tube. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK547660/"
+  },
+  "tubaR": {
+   "titulo": "Tubal transport of gametes and embryos: a review. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4171403/"
+  },
+  "ectopica": {
+   "titulo": "Ectopic Pregnancy. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK539860/"
+  },
+  "stic": {
+   "titulo": "Serous Tubal Intraepithelial Carcinoma: A Concise Review. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7168247/"
+  },
+  "ovario": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Ovary. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK545187/"
+  },
+  "torcaoO": {
+   "titulo": "Ovarian Torsion. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK560675/"
+  },
+  "largo": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Broad Ligaments. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK499943/"
+  },
+  "redondo": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Uterus Round Ligament. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK499970/"
+  },
+  "sampson": {
+   "titulo": "Sampson's artery: anatomical, surgical and radiologic implications. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/41920218/"
+  },
+  "artUt": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Uterine Arteries. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK482267/"
+  },
+  "ureter": {
+   "titulo": "Ureteral Injury. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK507817/"
+  },
+  "colpo": {
+   "titulo": "Colposcopy. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK564514/"
+  },
+  "colo": {
+   "titulo": "Cold Knife Conization of the Cervix. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK441845/"
+  },
+  "pelveF": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Female Pelvic Cavity. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK538435/"
+  },
+  "vulva": {
+   "titulo": "Normal Vulvovaginal, Perineal, and Pelvic Anatomy with Reconstructive Considerations. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3312145/"
+  },
+  "bexiga": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Bladder Detrusor Muscle. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK482181/"
+  },
+  "bexigaF": {
+   "titulo": "Physiology, Bladder. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK538533/"
+  },
+  "traumaGU": {
+   "titulo": "Lower Genitourinary Trauma. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK557527/"
+  },
+  "reto": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Rectum. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK537245/"
+  },
+  "ossos": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Bones (Ilium, Ischium, and Pubis). StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK519524/"
+  },
+  "testis": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Testes. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK470201/"
+  },
+  "escroto": {
+   "titulo": "Acute Scrotum Pain. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK470335/"
+  },
+  "fisioM": {
+   "titulo": "Physiology, Male Reproductive System. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK538429/"
+  },
+  "fisioF": {
+   "titulo": "Physiology, Female Reproduction. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK537132/"
+  },
+  "epidid": {
+   "titulo": "Epididymitis. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK430814/"
+  },
+  "genM": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Male Genitourinary Tract. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK562291/"
+  },
+  "vasect": {
+   "titulo": "Vasectomy. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK549904/"
+  },
+  "deferente": {
+   "titulo": "Physiological and pharmacological aspects of the vas deferens: an update. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3749770/"
+  },
+  "vesicula": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Seminal Vesicle. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK499854/"
+  },
+  "prostata": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Prostate. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK540987/"
+  },
+  "prostImg": {
+   "titulo": "Prostate Imaging. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK567721/"
+  },
+  "penis": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Penis. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK482236/"
+  },
+  "erecao": {
+   "titulo": "Physiology, Erection. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK513278/"
+  },
+  "peyronie": {
+   "titulo": "Peyronie Disease. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK560628/"
+  },
+  "sonda": {
+   "titulo": "Difficult Foley Catheterization. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK564404/"
+  },
+  "perineo": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Deep Perineal Space. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK538272/"
+  },
+  "sem1": {
+   "titulo": "Embryology, Week 1. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK554562/"
+  },
+  "sem2": {
+   "titulo": "Embryology, Week 2-3. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK546679/"
+  },
+  "fecund": {
+   "titulo": "Embryology, Fertilization. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK542186/"
+  },
+  "albEgg": {
+   "titulo": "Eggs. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK26842/"
+  },
+  "albSp": {
+   "titulo": "Sperm. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK26914/"
+  },
+  "albFec": {
+   "titulo": "Fertilization. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK26843/"
+  },
+  "morfoSp": {
+   "titulo": "Measurement and significance of sperm morphology. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3739393/"
+  },
+  "cumulus": {
+   "titulo": "Redox Biology of Human Cumulus Cells. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7038817/"
+  },
+  "gametoF": {
+   "titulo": "Genetics, Female Gametogenesis. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK555917/"
+  },
+  "aneu": {
+   "titulo": "Meiotic Origins of Maternal Age-Related Aneuploidy. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3313661/"
+  },
+  "coesao": {
+   "titulo": "Chromosome cohesion decreases in human eggs with advanced maternal age. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3491123/"
+  },
+  "consenso": {
+   "titulo": "Expert consensus on the morphological evaluation of human cleavage-stage embryos and blastocysts. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10228470/"
+  },
+  "implH": {
+   "titulo": "A historical review of blastocyst implantation research. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6279068/"
+  },
+  "placenta": {
+   "titulo": "The human placenta development and anatomy. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13395887/"
+  },
+  "hcg": {
+   "titulo": "The Role of HCG in Implantation: A Mini-Review. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5486126/"
+  },
+  "flagelo": {
+   "titulo": "Morphological and Molecular Bases of Male Infertility: A Closer Look at Sperm Flagellum. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9956255/"
+  },
+  "flagCli": {
+   "titulo": "Clinical detection, diagnosis and treatment of morphological abnormalities of sperm flagella. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9679630/"
+  },
+  "ultraSp": {
+   "titulo": "Comparative analysis of mammalian sperm ultrastructure. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6696699/"
+  },
+  "mitoHer": {
+   "titulo": "Regulation of Mitochondrial Genome Inheritance by Autophagy and Ubiquitin-Proteasome System. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4083708/"
+  },
+  "dcp": {
+   "titulo": "Primary Ciliary Dysfunction. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK448201/"
+  },
+  "dcpM": {
+   "titulo": "Diagnostics and Management of Male Infertility in Primary Ciliary Dyskinesia. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8467018/"
+  },
+  "albMito": {
+   "titulo": "The Mitochondrion. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK26894/"
+  },
+  "coopMito": {
+   "titulo": "Mitochondria. The Cell, 2ª ed. NCBI Bookshelf",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK9896/"
+  },
+  "oxfos": {
+   "titulo": "Biochemistry, Oxidative Phosphorylation. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK553192/"
+  },
+  "ovUltra": {
+   "titulo": "Cytoplasmic maturation in human oocytes: an ultrastructural study. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7786262/"
+  },
+  "ovMiv": {
+   "titulo": "Ultrastructure of in vitro Matured Human Oocytes. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3955526/"
+  },
+  "ovVit": {
+   "titulo": "Ultrastructural characteristics of human oocytes vitrified before and after in vitro maturation. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5593089/"
+  },
+  "ovFuso": {
+   "titulo": "Error-prone chromosome-mediated spindle assembly favors chromosome segregation defects in human oocytes. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4477045/"
+  },
+  "ovMito": {
+   "titulo": "The impact of mitochondrial function/dysfunction on IVF and new treatment possibilities for infertility. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4297407/"
+  },
+  "ovDialogo": {
+   "titulo": "Mammalian cumulus-oocyte complex communication: a dialog through long and short distance messaging. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107539/"
+  },
+  "ossosV": {
+   "titulo": "Anatomy, Bony Pelvis and Lower Limb: Pelvis Bones. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK545204/"
+  },
+  "anelP": {
+   "titulo": "Pelvic Ring Injuries. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK544330/"
+  },
+  "inerOsso": {
+   "titulo": "Mechanisms of bone pain: Progress in research from bench to bedside. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9170780/"
+  },
+  "sacro": {
+   "titulo": "Anatomy, Back, Sacral Vertebrae. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK551653/"
+  },
+  "coccix": {
+   "titulo": "Anatomy, Back, Coccygeal Vertebrae. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK549870/"
+  },
+  "pelve": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Pelvis. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK482258/"
+  },
+  "sacroFr": {
+   "titulo": "Sacral fractures: issues, challenges, solutions. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7265089/"
+  },
+  "esplanc": {
+   "titulo": "Anatomy, Back, Splanchnic Nerve. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK549856/"
+  },
+  "uteroIn": {
+   "titulo": "Advanced Insights into Human Uterine Innervation. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10932059/"
+  },
+  "genitof": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Genitofemoral Nerve. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK430733/"
+  },
+  "ligOv": {
+   "titulo": "Laparoscopic uteroovarian ligament truncation and uterosacral oophoropexy for idiopathic recurrent ovarian torsion. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5415195/"
+  },
+  "retorcao": {
+   "titulo": "How can the risk of ovarian retorsion be reduced? PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6031141/"
+  },
+  "dorEsc": {
+   "titulo": "Anatomy and physiology of chronic scrotal pain. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5503924/"
+  },
+  "denerv": {
+   "titulo": "Microsurgical Testicular Denervation for the Treatment of Chronic Testicular Pain. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2694241/"
+  },
+  "bulboesp": {
+   "titulo": "Applied Anatomy of Bulbospongiosus Muscle: a Narrative Review. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12974980/"
+  },
+  "erecaoR": {
+   "titulo": "Physiology of Penile Erection and Pathophysiology of Erectile Dysfunction. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1351051/"
+  },
+  "uretraH": {
+   "titulo": "Histology, Male Urethra. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK542238/"
+  },
+  "caPenis": {
+   "titulo": "Penile Cancer and Penile Intraepithelial Neoplasia. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK499930/"
+  },
+  "balanite": {
+   "titulo": "Balanitis. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK537143/"
+  },
+  "torcaoT": {
+   "titulo": "Testicular torsion with preserved flow: key sonographic features and value-added approach to diagnosis. PMC, 2018",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5895684/"
+  },
+  "ovMetab": {
+   "titulo": "Energy metabolism of follicular environment during oocyte growth and maturation. PMC, 2020",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7040205/"
+  },
+  "dnaSp": {
+   "titulo": "Molecular basis for maternal inheritance of human mitochondrial DNA. Nature Genetics, 2023. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/37723262/"
+  },
+  "ectSitios": {
+   "titulo": "Sites of ectopic pregnancy: a 10 year population-based study of 1800 cases. Human Reproduction, 2002. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/12456628/"
+  },
+  "rupInoss": {
+   "titulo": "The International Network of Obstetric Survey Systems study of uterine rupture. BJOG, 2019. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/29727918/"
+  },
+  "rupUk": {
+   "titulo": "Uterine Rupture by Intended Mode of Delivery in the UK: A National Case-Control Study. PMC, 2012",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3302846/"
+  },
+  "receptiv": {
+   "titulo": "Endometrial Receptivity. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK587449/"
+  }
+ },
+ "estruturas": {
+  "fundo_utero": {
+   "nome": "Fundo do útero",
+   "latim": "Fundus uteri",
+   "ingles": "Fundus of uterus",
+   "camada": "orgaos",
+   "cor": "#c4625f",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Parte do útero acima da entrada das tubas. Integra a parede muscular que abriga a gestação.",
+     "fontes": [
+      "utero"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria uterina, principal, com contribuição da artéria ovariana. Na parede, ela se divide em arqueadas e radiais; no endométrio, em basais e espirais.",
+     "fontes": [
+      "utero"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
+     "fontes": [
+      "uteroF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A drenagem linfática do fundo segue para os linfonodos para-aórticos, diferente do corpo e do colo, que drenam para os ilíacos. Isso pesa no estadiamento de tumores.",
+     "fontes": [
+      "uteroF"
+     ]
+    }
+   ]
+  },
+  "corpo_utero": {
+   "nome": "Corpo do útero",
+   "latim": "Corpus uteri",
+   "ingles": "Body of uterus",
+   "camada": "orgaos",
+   "cor": "#cb6d68",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Maior parte do útero. O endométrio que reveste a cavidade é onde o blastocisto se implanta.",
+     "fontes": [
+      "utero",
+      "sem1"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria uterina, principal, com contribuição da artéria ovariana. Na parede, ela se divide em arqueadas e radiais; no endométrio, em basais e espirais.",
+     "fontes": [
+      "utero"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
+     "fontes": [
+      "uteroF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Drenagem linfática para os linfonodos ilíacos internos e externos.",
+     "fontes": [
+      "uteroF"
+     ]
+    }
+   ]
+  },
+  "istmo_utero": {
+   "nome": "Istmo do útero (segmento inferior)",
+   "latim": "Isthmus uteri",
+   "ingles": "Lower uterine segment",
+   "camada": "orgaos",
+   "cor": "#d57f77",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Faixa de transição entre o corpo e o colo do útero.",
+     "fontes": [
+      "utero"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria uterina e seus ramos.",
+     "fontes": [
+      "utero"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
+     "fontes": [
+      "uteroF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A ruptura uterina é rara e se concentra em quem já teve cesariana. Num estudo de vários países, a ruptura completa ocorreu em 22 a cada 10 mil partos com cesariana anterior e em 0,6 a cada 10 mil sem ela. No Reino Unido, entre mulheres com cesariana anterior, foram 2,1 por mil ao planejar parto vaginal e 0,3 por mil ao planejar nova cesariana.",
+     "fontes": [
+      "rupInoss",
+      "rupUk"
+     ]
+    }
+   ]
+  },
+  "colo_utero": {
+   "nome": "Colo do útero",
+   "latim": "Cervix uteri",
+   "ingles": "Uterine cervix",
+   "camada": "orgaos",
+   "cor": "#dc8f86",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Une a cavidade uterina à vagina. A ectocérvice tem epitélio escamoso estratificado, e a endocérvice, epitélio colunar.",
+     "fontes": [
+      "colo"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Ramo descendente da artéria uterina.",
+     "fontes": [
+      "uteroF"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
+     "fontes": [
+      "uteroF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A zona de transformação é o local mais frequente de displasia e de transformação maligna. Quase todos os casos de câncer do colo resultam de infecção persistente por HPV carcinogênico.",
+     "fontes": [
+      "colo",
+      "colpo"
+     ]
+    }
+   ]
+  },
+  "corno_uterino": {
+   "nome": "Corno do útero",
+   "latim": "Cornu uteri",
+   "ingles": "Uterine horn (cornu)",
+   "camada": "orgaos",
+   "cor": "#cf7269",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Ângulo lateral superior do útero, onde a tuba entra na parede uterina. É também onde se prende o ligamento redondo.",
+     "fontes": [
+      "tuba",
+      "redondo"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Região em que ramos das artérias uterina e ovariana se comunicam.",
+     "fontes": [
+      "tuba"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "A mesma do útero, do qual o corno faz parte. Plexo uterovaginal, que vem do plexo hipogástrico inferior. Esse plexo é misto: as fibras simpáticas chegam sobretudo pelos nervos hipogástricos, e as parassimpáticas, pelos nervos esplâncnicos pélvicos (S2 a S4).",
+     "fontes": [
+      "uteroF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A gestação intersticial está associada a hemoperitônio e a hemorragia com risco de vida. Foi 2,4% de todas as ectópicas numa série francesa de 1.800 casos operados.",
+     "fontes": [
+      "ectopica",
+      "ectSitios"
+     ]
+    }
+   ]
+  },
+  "vagina": {
+   "nome": "Vagina",
+   "latim": "Vagina",
+   "ingles": "Vagina",
+   "camada": "orgaos",
+   "cor": "#e0a099",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Tubo fibromuscular que vai do vestíbulo da vulva ao colo do útero.",
+     "fontes": [
+      "genF"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria vaginal, com origem descrita na artéria uterina ou na ilíaca interna, conforme a fonte. Veias vaginais drenam para as ilíacas internas.",
+     "fontes": [
+      "genF",
+      "pelveF"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Dois terços superiores: plexo uterovaginal, visceral. Terço inferior: nervo pudendo, somático.",
+     "fontes": [
+      "vulva"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A diferença de inervação explica a sensibilidade somática do terço inferior. O peritônio atrás do útero continua sobre o reto e forma a escavação retouterina (fundo de saco de Douglas).",
+     "fontes": [
+      "vulva",
+      "genF"
+     ]
+    }
+   ]
+  },
+  "istmo_tuba": {
+   "nome": "Istmo da tuba uterina",
+   "latim": "Isthmus tubae uterinae",
+   "ingles": "Isthmus of uterine tube",
+   "camada": "orgaos",
+   "cor": "#d98a72",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Segmento da tuba ao lado do útero. Conduz gametas e embrião entre a ampola e a cavidade uterina.",
+     "fontes": [
+      "tuba",
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Parte lateral: artéria ovariana. Parte medial: ramo ascendente da artéria uterina. As duas se anastomosam.",
+     "fontes": [
+      "tuba"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Fibras simpáticas e parassimpáticas do sistema autônomo. As simpáticas predominam no istmo.",
+     "fontes": [
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "É um dos locais possíveis de gestação ectópica: 12% numa série francesa de 1.800 casos operados.",
+     "fontes": [
+      "ectSitios"
+     ]
+    }
+   ]
+  },
+  "ampola_tuba": {
+   "nome": "Ampola da tuba uterina",
+   "latim": "Ampulla tubae uterinae",
+   "ingles": "Ampulla of uterine tube",
+   "camada": "orgaos",
+   "cor": "#e19a80",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Local mais comum da fecundação. Corresponde a mais da metade do comprimento da tuba.",
+     "fontes": [
+      "tuba",
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Parte lateral: artéria ovariana. Parte medial: ramo ascendente da artéria uterina. As duas se anastomosam.",
+     "fontes": [
+      "tuba"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Fibras simpáticas e parassimpáticas do sistema autônomo. As simpáticas predominam no istmo.",
+     "fontes": [
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "É o local mais frequente de gestação ectópica: 70% de todas as ectópicas numa série francesa de 1.800 casos operados.",
+     "fontes": [
+      "ectSitios",
+      "ectopica"
+     ]
+    }
+   ]
+  },
+  "infundibulo_tuba": {
+   "nome": "Infundíbulo da tuba uterina",
+   "latim": "Infundibulum tubae uterinae",
+   "ingles": "Infundibulum of uterine tube",
+   "camada": "orgaos",
+   "cor": "#dd8f86",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Extremidade em funil, que se abre para a cavidade peritoneal pelo óstio abdominal.",
+     "fontes": [
+      "tuba"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Parte lateral: artéria ovariana. Parte medial: ramo ascendente da artéria uterina. As duas se anastomosam.",
+     "fontes": [
+      "tuba"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Fibras simpáticas e parassimpáticas do sistema autônomo. As simpáticas predominam no istmo.",
+     "fontes": [
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A gestação ectópica também ocorre na parte final da tuba. Numa série francesa de 1.800 casos operados, 11,1% estavam nas fímbrias. A série não dá um número só para o infundíbulo.",
+     "fontes": [
+      "ectSitios"
+     ]
+    }
+   ]
+  },
+  "fimbrias": {
+   "nome": "Fímbrias da tuba uterina",
+   "latim": "Fimbriae tubae uterinae",
+   "ingles": "Fimbriae of uterine tube",
+   "camada": "orgaos",
+   "cor": "#c9596b",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Prolongamentos que captam o ovócito liberado pelo ovário.",
+     "fontes": [
+      "tuba"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Parte lateral: artéria ovariana. Parte medial: ramo ascendente da artéria uterina. As duas se anastomosam.",
+     "fontes": [
+      "tuba"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Fibras simpáticas e parassimpáticas do sistema autônomo. As simpáticas predominam no istmo.",
+     "fontes": [
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "É o local mais comum do carcinoma seroso tubário intraepitelial (STIC), considerado precursor de boa parte dos carcinomas serosos de alto grau. A tuba não é a única origem desses tumores.",
+     "fontes": [
+      "stic"
+     ]
+    }
+   ]
+  },
+  "ovario": {
+   "nome": "Ovário",
+   "latim": "Ovarium",
+   "ingles": "Ovary",
+   "camada": "orgaos",
+   "cor": "#ead2b4",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Gônada feminina. Abriga e amadurece os ovócitos e libera o ovócito secundário na ovulação.",
+     "fontes": [
+      "ovario",
+      "gametoF"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria ovariana, ramo da aorta abdominal abaixo da artéria renal, por volta de L2. Chega pelo ligamento suspensor e pode se anastomosar com a artéria uterina.",
+     "fontes": [
+      "ovario"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Simpática por duas vias: plexo ovariano, pelo ligamento suspensor, e nervo ovariano superior, pelo ligamento útero-ovárico.",
+     "fontes": [
+      "ovario"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na torção, a dupla irrigação faz com que fluxo presente no Doppler não exclua o diagnóstico. É mais comum à direita.",
+     "fontes": [
+      "torcaoO"
+     ]
+    }
+   ]
+  },
+  "ligamento_ovario": {
+   "nome": "Ligamento útero-ovárico",
+   "latim": "Ligamentum ovarii proprium",
+   "ingles": "Ovarian ligament",
+   "camada": "vasos",
+   "cor": "#e9d9c6",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Liga o ovário à face lateral do útero.",
+     "fontes": [
+      "largo"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Segundo o StatPearls, não contém vasos sanguíneos.",
+     "fontes": [
+      "largo"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Conduz o nervo ovariano superior até o ovário.",
+     "fontes": [
+      "ovario"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O ligamento alongado é apontado como possível causa de torção ovariana recorrente. Encurtá-lo por plicatura é uma das técnicas descritas para reduzir a recidiva.",
+     "fontes": [
+      "ligOv",
+      "retorcao"
+     ]
+    }
+   ]
+  },
+  "ligamento_redondo": {
+   "nome": "Ligamento redondo do útero",
+   "latim": "Ligamentum teres uteri",
+   "ingles": "Round ligament of uterus",
+   "camada": "vasos",
+   "cor": "#e6cfb8",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Vai do corno do útero ao anel inguinal profundo, atravessa o canal inguinal e termina nos lábios maiores e no monte do púbis. É remanescente do gubernáculo.",
+     "fontes": [
+      "redondo"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria de Sampson. A origem varia entre as fontes: artéria uterina ou epigástrica inferior e ilíaca externa.",
+     "fontes": [
+      "redondo",
+      "sampson"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Falta fonte que descreva as fibras próprias do ligamento. O que está descrito é a relação: o ramo genital do nervo genitofemoral corre ao lado dele.",
+     "fontes": [
+      "genitof"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A ligadura inadequada da artéria de Sampson em cirurgia de hérnia inguinal pode causar hemorragia pós-operatória.",
+     "fontes": [
+      "sampson"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "O acervo de origem traz os nomes direito e esquerdo invertidos nesta peça. Aqui o lado vem da posição no corpo.",
+     "fontes": []
+    }
+   ]
+  },
+  "arteria_uterina": {
+   "nome": "Artéria uterina",
+   "latim": "Arteria uterina",
+   "ingles": "Uterine artery",
+   "camada": "vasos",
+   "cor": "#c8202f",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Principal irrigação do útero. Vem da artéria ilíaca interna e chega pelo ligamento cardinal.",
+     "fontes": [
+      "utero",
+      "largo"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Esta ficha é de uma artéria. A origem e o que ela irriga estão em Função.",
+     "fontes": [],
+     "estado": "Não se aplica"
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Fibras simpáticas na parede do vaso, entre as camadas média e adventícia. A ação é principalmente vasoconstritora e regula o fluxo.",
+     "fontes": [
+      "uteroIn"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O ureter passa por baixo da artéria uterina, a regra da “água sob a ponte”. O cruzamento fica a cerca de 1 cm lateral ao óstio interno, ponto de risco na histerectomia.",
+     "fontes": [
+      "largo",
+      "artUt",
+      "ureter"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Só o trecho próximo ao útero está representado. O ureter não aparece neste protótipo.",
+     "fontes": []
+    }
+   ]
+  },
+  "bexiga_f": {
+   "nome": "Bexiga urinária",
+   "latim": "Vesica urinaria",
+   "ingles": "Urinary bladder",
+   "camada": "vizinhos",
+   "cor": "#d8b46a",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Armazena e elimina a urina. O estímulo parassimpático contrai o detrusor e relaxa o esfíncter interno.",
+     "fontes": [
+      "bexigaF"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Parte superior: artéria vesical superior. Parte inferior, na mulher: artéria vaginal.",
+     "fontes": [
+      "bexiga"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Simpática de T10 a L2 e parassimpática de S2 a S4, pelo plexo pélvico.",
+     "fontes": [
+      "traumaGU"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Fica à frente do útero, separada dele pela escavação vesicouterina, relação importante na cirurgia pélvica.",
+     "fontes": [
+      "pelveF",
+      "traumaGU"
+     ]
+    }
+   ]
+  },
+  "reto_f": {
+   "nome": "Reto",
+   "latim": "Rectum",
+   "ingles": "Rectum",
+   "camada": "vizinhos",
+   "cor": "#b98a78",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Segmento final do intestino grosso antes do canal anal. Na mulher, fica atrás do útero e da vagina.",
+     "fontes": [
+      "reto",
+      "genF"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria retal superior, continuação da mesentérica inferior; retal média, da ilíaca interna; e retal inferior, da pudenda interna.",
+     "fontes": [
+      "reto"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Simpática pelos nervos esplâncnicos lombares, de L1 e L2. Parassimpática pelos nervos esplâncnicos pélvicos, de S2 a S4, que também conduzem a sensação de distensão.",
+     "fontes": [
+      "reto",
+      "esplanc"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Entre o útero e o reto está a escavação retouterina (fundo de saco de Douglas).",
+     "fontes": [
+      "genF"
+     ]
+    }
+   ]
+  },
+  "osso_quadril_f": {
+   "nome": "Osso do quadril",
+   "latim": "Os coxae",
+   "ingles": "Hip bone",
+   "camada": "ossos",
+   "cor": "#e8dcc3",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Formado pelo ílio, ísquio e púbis. Com o sacro e o cóccix, forma a pelve óssea que contém os órgãos reprodutores.",
+     "fontes": [
+      "ossos"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Ramos das artérias ilíacas interna e externa.",
+     "fontes": [
+      "ossosV"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "No osso humano, o periósteo é a parte com mais fibras nervosas, sensitivas e autônomas. Falta fonte que diga quais nervos chegam a cada parte deste osso.",
+     "fontes": [
+      "inerOsso"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Nas fraturas do anel pélvico, o plexo venoso é fonte comum de sangramento, em cerca de 80% dos casos. O hematoma retroperitoneal pode chegar a 4 litros.",
+     "fontes": [
+      "anelP"
+     ]
+    }
+   ]
+  },
+  "sacro_f": {
+   "nome": "Sacro e cóccix",
+   "latim": "Os sacrum et os coccygis",
+   "ingles": "Sacrum and coccyx",
+   "camada": "ossos",
+   "cor": "#e2d4b8",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Parede posterior da pelve óssea.",
+     "fontes": [
+      "ossos"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artérias sacrais laterais, ramos da ilíaca interna, e sacral mediana, ramo da aorta. Irrigam também o cóccix.",
+     "fontes": [
+      "sacro",
+      "coccix"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "No osso humano, o periósteo é a parte com mais fibras nervosas, sensitivas e autônomas. Falta fonte que diga quais nervos chegam a este osso. Os nervos S1 a S4 apenas passam por ele, pelos quatro pares de forames sacrais, e S5 sai pelo hiato sacral.",
+     "fontes": [
+      "inerOsso",
+      "sacro"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O risco de lesão neurológica na fratura do sacro cresce em direção à linha média: cerca de 6% na asa, 28% nos forames e 56% no canal sacral, onde pode haver síndrome da cauda equina. No cóccix, queda ou parto podem causar subluxação ou fratura e levar à coccidínia.",
+     "fontes": [
+      "sacroFr",
+      "pelve"
+     ]
+    }
+   ]
+  },
+  "testiculo": {
+   "nome": "Testículo",
+   "latim": "Testis",
+   "ingles": "Testis",
+   "camada": "orgaos",
+   "cor": "#ead6c2",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Gônada masculina. Produz os espermatozoides e a testosterona.",
+     "fontes": [
+      "fisioM"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria testicular, ramo da aorta abdominal logo abaixo das renais, com apoio das artérias do ducto deferente e cremastérica. O plexo pampiniforme drena para a veia testicular: a direita vai para a cava inferior, e a esquerda, para a veia renal esquerda.",
+     "fontes": [
+      "testis",
+      "escroto"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Plexo testicular, com fibras dos plexos renal e aórtico.",
+     "fontes": [
+      "testis"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A torção do cordão espermático compromete a perfusão do testículo e é emergência cirúrgica. Fluxo presente no Doppler não exclui torção, sobretudo a parcial e a intermitente. A drenagem linfática vai para os linfonodos para-aórticos, e a do escroto, para os inguinais.",
+     "fontes": [
+      "torcaoT",
+      "escroto",
+      "epidid",
+      "testis"
+     ]
+    }
+   ]
+  },
+  "epididimo": {
+   "nome": "Epidídimo",
+   "latim": "Epididymis",
+   "ingles": "Epididymis",
+   "camada": "orgaos",
+   "cor": "#cf9a6b",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Tubo enovelado na borda posterior do testículo, com cabeça, corpo e cauda. Nele os espermatozoides amadurecem e ganham motilidade, em cerca de 12 dias, e ficam guardados na cauda.",
+     "fontes": [
+      "testis",
+      "fisioM"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria testicular, com contribuição das artérias deferencial e cremastérica.",
+     "fontes": [
+      "escroto"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Nervos espermáticos superiores, dos plexos renal e intermesentérico; médios, do plexo hipogástrico superior; e inferiores, do plexo pélvico.",
+     "fontes": [
+      "dorEsc"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na epididimite, a dor à palpação fica nas faces posterior e superior do testículo. É preciso diferenciá-la da torção testicular.",
+     "fontes": [
+      "epidid"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados para este atlas, e o lado direito é o espelho do esquerdo.",
+     "fontes": []
+    }
+   ]
+  },
+  "ducto_deferente": {
+   "nome": "Ducto deferente",
+   "latim": "Ductus deferens",
+   "ingles": "Vas deferens",
+   "camada": "orgaos",
+   "cor": "#e3caa2",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Continua a cauda do epidídimo e leva os espermatozoides até a próstata. A parte final se une ao ducto excretor da vesícula seminal e forma o ducto ejaculatório.",
+     "fontes": [
+      "testis",
+      "genM"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria do ducto deferente, ramo da artéria vesical inferior.",
+     "fontes": [
+      "escroto",
+      "vasect"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Fibras autônomas pós-ganglionares, vindas principalmente dos gânglios pélvicos.",
+     "fontes": [
+      "deferente"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "É a estrutura interrompida na vasectomia.",
+     "fontes": [
+      "vasect"
+     ]
+    }
+   ]
+  },
+  "vesicula_seminal": {
+   "nome": "Vesícula seminal",
+   "latim": "Glandula vesiculosa",
+   "ingles": "Seminal vesicle",
+   "camada": "orgaos",
+   "cor": "#d9a57e",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Produz a maior parte do líquido seminal, cerca de 65% a 75% do volume na maioria das fontes, rico em frutose para o espermatozoide.",
+     "fontes": [
+      "vesicula"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artérias vesical média, vesical inferior e retal média. Drenagem pelo plexo venoso vesical.",
+     "fontes": [
+      "vesicula"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Simpática, pelos nervos hipogástricos, que passam pelo plexo hipogástrico inferior. Esse plexo é misto.",
+     "fontes": [
+      "vesicula",
+      "uteroIn"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Ausência de frutose no sêmen sugere agenesia bilateral ou obstrução.",
+     "fontes": [
+      "vesicula"
+     ]
+    }
+   ]
+  },
+  "prostata": {
+   "nome": "Próstata",
+   "latim": "Prostata",
+   "ingles": "Prostate",
+   "camada": "orgaos",
+   "cor": "#b45a5f",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Glândula abaixo da bexiga, em torno da uretra. Contribui para o líquido seminal.",
+     "fontes": [
+      "prostata"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria vesical inferior, principal, com contribuição da retal média e da pudenda interna.",
+     "fontes": [
+      "prostata"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Simpática pelo nervo hipogástrico e parassimpática pelo nervo pélvico.",
+     "fontes": [
+      "prostata"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A maioria dos cânceres surge na zona periférica. A hiperplasia benigna costuma surgir na zona de transição. A glândula fica à frente do reto, por onde é examinada ao toque.",
+     "fontes": [
+      "prostImg",
+      "prostata",
+      "reto"
+     ]
+    }
+   ]
+  },
+  "uretra": {
+   "nome": "Uretra masculina",
+   "latim": "Urethra masculina",
+   "ingles": "Male urethra",
+   "camada": "orgaos",
+   "cor": "#f0d58e",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Conduz urina e sêmen. Tem as partes prostática, membranosa, bulbar e peniana.",
+     "fontes": [
+      "genM"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artérias vesical inferior, bulbouretral e pudenda interna.",
+     "fontes": [
+      "uretraH"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "O esfíncter externo, na parte membranosa, é controlado pelo nervo pudendo (S2 a S4).",
+     "fontes": [
+      "perineo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A uretra bulbar é o local mais comum de estenose, por cateterismo ou por queda a cavaleiro. A parte membranosa é vulnerável nas fraturas da pelve.",
+     "fontes": [
+      "sonda"
+     ]
+    }
+   ]
+  },
+  "corpo_cavernoso": {
+   "nome": "Corpos cavernosos do pênis",
+   "latim": "Corpora cavernosa penis",
+   "ingles": "Corpora cavernosa",
+   "camada": "orgaos",
+   "cor": "#b8605c",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Par de câmaras eréteis dorsais, envoltas pela túnica albugínea.",
+     "fontes": [
+      "penis"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artérias profundas do pênis, ramos da pudenda interna, que correm no centro de cada corpo e dão as artérias helicinas.",
+     "fontes": [
+      "penis"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Nervos cavernosos, com fibras parassimpáticas para as artérias helicinas.",
+     "fontes": [
+      "penis"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na doença de Peyronie, uma placa fibrosa na túnica albugínea curva o pênis ereto para o lado afetado.",
+     "fontes": [
+      "peyronie"
+     ]
+    }
+   ]
+  },
+  "corpo_esponjoso": {
+   "nome": "Corpo esponjoso do pênis",
+   "latim": "Corpus spongiosum penis",
+   "ingles": "Corpus spongiosum",
+   "camada": "orgaos",
+   "cor": "#ca8480",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Câmara erétil ventral, que envolve a uretra e se alarga na glande.",
+     "fontes": [
+      "penis"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Ramos da artéria pudenda interna. A artéria do bulbo irriga o bulbo, a uretra e a glândula bulbouretral.",
+     "fontes": [
+      "penis"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Ramos finos dos nervos perineais, vindos do pudendo, entram no corpo esponjoso na junção com o músculo bulboesponjoso. As fibras autônomas chegam pelos nervos cavernosos.",
+     "fontes": [
+      "bulboesp",
+      "erecaoR"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na ereção, a pressão no corpo esponjoso é cerca de um terço da dos corpos cavernosos, porque a túnica albugínea ali é mais fraca e elástica.",
+     "fontes": [
+      "erecao"
+     ]
+    }
+   ]
+  },
+  "glande": {
+   "nome": "Glande do pênis",
+   "latim": "Glans penis",
+   "ingles": "Glans penis",
+   "camada": "orgaos",
+   "cor": "#d58f8b",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Expansão distal do corpo esponjoso.",
+     "fontes": [
+      "penis"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria dorsal do pênis.",
+     "fontes": [
+      "erecao"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Nervo dorsal do pênis, ramo do nervo pudendo (S2 a S4).",
+     "fontes": [
+      "penis"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Glande, sulco coronal e prepúcio são os locais comuns de lesão no câncer de pênis, que costuma aparecer como úlcera ou nódulo indolor. Na balanite que não responde ao tratamento ou tem diagnóstico incerto, a biópsia pode ser necessária.",
+     "fontes": [
+      "caPenis",
+      "balanite"
+     ]
+    }
+   ]
+  },
+  "arteria_testicular": {
+   "nome": "Artéria testicular",
+   "latim": "Arteria testicularis",
+   "ingles": "Testicular artery",
+   "camada": "vasos",
+   "cor": "#c8202f",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Nasce na aorta abdominal, logo abaixo das artérias renais, e irriga o testículo.",
+     "fontes": [
+      "testis"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Esta ficha é de uma artéria. A origem e o que ela irriga estão em Função.",
+     "fontes": [],
+     "estado": "Não se aplica"
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Fibras simpáticas acompanham a artéria até o testículo.",
+     "fontes": [
+      "denerv",
+      "dorEsc"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "As artérias cremastérica e do ducto deferente podem manter a irrigação do testículo quando a artéria testicular é lesada ou ligada.",
+     "fontes": [
+      "testis"
+     ]
+    }
+   ]
+  },
+  "bexiga_m": {
+   "nome": "Bexiga urinária",
+   "latim": "Vesica urinaria",
+   "ingles": "Urinary bladder",
+   "camada": "vizinhos",
+   "cor": "#d8b46a",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Armazena e elimina a urina. O estímulo parassimpático contrai o detrusor e relaxa o esfíncter interno.",
+     "fontes": [
+      "bexigaF"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Parte superior: artéria vesical superior. Parte inferior, no homem: artéria vesical inferior.",
+     "fontes": [
+      "bexiga"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Simpática de T10 a L2 e parassimpática de S2 a S4, pelo plexo pélvico.",
+     "fontes": [
+      "traumaGU"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O aumento do lobo mediano da próstata, logo abaixo, pode comprimir a uretra e dificultar o cateterismo.",
+     "fontes": [
+      "sonda"
+     ]
+    }
+   ]
+  },
+  "reto_m": {
+   "nome": "Reto",
+   "latim": "Rectum",
+   "ingles": "Rectum",
+   "camada": "vizinhos",
+   "cor": "#b98a78",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Segmento final do intestino grosso antes do canal anal. No homem, fica atrás da bexiga, das vesículas seminais e da próstata.",
+     "fontes": [
+      "reto"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria retal superior, continuação da mesentérica inferior; retal média, da ilíaca interna; e retal inferior, da pudenda interna.",
+     "fontes": [
+      "reto"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Simpática pelos nervos esplâncnicos lombares, de L1 e L2. Parassimpática pelos nervos esplâncnicos pélvicos, de S2 a S4, que também conduzem a sensação de distensão.",
+     "fontes": [
+      "reto",
+      "esplanc"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Essa relação permite palpar a próstata pelo toque retal.",
+     "fontes": [
+      "reto"
+     ]
+    }
+   ]
+  },
+  "osso_quadril_m": {
+   "nome": "Osso do quadril",
+   "latim": "Os coxae",
+   "ingles": "Hip bone",
+   "camada": "ossos",
+   "cor": "#e8dcc3",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Formado pelo ílio, ísquio e púbis. Com o sacro e o cóccix, forma a pelve óssea.",
+     "fontes": [
+      "ossos"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Ramos das artérias ilíacas interna e externa.",
+     "fontes": [
+      "ossosV"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "No osso humano, o periósteo é a parte com mais fibras nervosas, sensitivas e autônomas. Falta fonte que diga quais nervos chegam a cada parte deste osso.",
+     "fontes": [
+      "inerOsso"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Nas fraturas do anel pélvico, o plexo venoso é fonte comum de sangramento, em cerca de 80% dos casos. O hematoma retroperitoneal pode chegar a 4 litros.",
+     "fontes": [
+      "anelP"
+     ]
+    }
+   ]
+  },
+  "sacro_m": {
+   "nome": "Sacro",
+   "latim": "Os sacrum",
+   "ingles": "Sacrum",
+   "camada": "ossos",
+   "cor": "#e2d4b8",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Parede posterior da pelve óssea.",
+     "fontes": [
+      "ossos"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artérias sacrais laterais, ramos da ilíaca interna, e sacral mediana, ramo da aorta.",
+     "fontes": [
+      "sacro",
+      "coccix"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "No osso humano, o periósteo é a parte com mais fibras nervosas, sensitivas e autônomas. Falta fonte que diga quais nervos chegam a este osso. Os nervos S1 a S4 apenas passam por ele, pelos quatro pares de forames sacrais, e S5 sai pelo hiato sacral.",
+     "fontes": [
+      "inerOsso",
+      "sacro"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O risco de lesão neurológica na fratura do sacro cresce em direção à linha média: cerca de 6% na asa, 28% nos forames e 56% no canal sacral, onde pode haver síndrome da cauda equina.",
+     "fontes": [
+      "sacroFr"
+     ]
+    }
+   ]
+  },
+  "sp_acrossomo": {
+   "nome": "Acrossomo",
+   "latim": "Acrosoma",
+   "ingles": "Acrosome",
+   "camada": "celulas",
+   "cor": "#f0b45a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vesícula derivada do complexo de Golgi que cobre a parte anterior da cabeça. Guarda enzimas liberadas na reação acrossômica, que ajudam a atravessar a corona radiata e a zona pelúcida.",
+     "fontes": [
+      "fecund",
+      "albSp"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Cobre de 40% a 70% da cabeça.",
+     "fontes": [
+      "morfoSp"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O tamanho do acrossomo é um dos critérios da avaliação morfológica no espermograma.",
+     "fontes": [
+      "morfoSp"
+     ]
+    }
+   ]
+  },
+  "sp_cabeca": {
+   "nome": "Cabeça do espermatozoide",
+   "latim": "Caput spermatozoi",
+   "ingles": "Sperm head",
+   "camada": "celulas",
+   "cor": "#7fb4d8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Contém o núcleo haploide, com o DNA paterno.",
+     "fontes": [
+      "albSp",
+      "fecund"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Oval, com 4 a 5 µm de comprimento e 2,5 a 3,5 µm de largura.",
+     "fontes": [
+      "morfoSp"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A relação entre comprimento e largura normal fica entre 1,5 e 1,75.",
+     "fontes": [
+      "morfoSp"
+     ]
+    }
+   ]
+  },
+  "sp_intermediaria": {
+   "nome": "Peça intermediária",
+   "latim": "Pars intermedia",
+   "ingles": "Midpiece",
+   "camada": "celulas",
+   "cor": "#e5806a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Concentra as mitocôndrias, que fornecem energia para o flagelo.",
+     "fontes": [
+      "albSp"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Menos de 1 µm de largura e cerca de uma vez e meia o comprimento da cabeça. Uma revisão dá de 3,5 a 5 µm de comprimento.",
+     "fontes": [
+      "morfoSp",
+      "flagelo"
+     ]
+    }
+   ],
+   "dentro": "sp_meio"
+  },
+  "sp_cauda": {
+   "nome": "Cauda (flagelo)",
+   "latim": "Flagellum",
+   "ingles": "Tail (flagellum)",
+   "camada": "celulas",
+   "cor": "#a9cfe6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Flagelo que move o espermatozoide. O axonema tem dois microtúbulos centrais e nove pares ao redor (9 + 2).",
+     "fontes": [
+      "albSp"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "As fontes divergem. Uma dá cerca de 45 µm para a cauda. Outra dá de 44 a 50 µm só para a peça principal, que vem depois da peça intermediária.",
+     "fontes": [
+      "morfoSp",
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "No aplicativo, a cauda foi encurtada para caber na tela.",
+     "fontes": []
+    }
+   ],
+   "dentro": "sp_principal"
+  },
+  "ov_corona": {
+   "nome": "Corona radiata",
+   "latim": "Corona radiata",
+   "ingles": "Corona radiata",
+   "camada": "celulas",
+   "cor": "#f2c879",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada mais interna das células do cumulus. Fica em contato direto com o ovócito por projeções que atravessam a zona pelúcida.",
+     "fontes": [
+      "cumulus"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Com a retomada da meiose, essas projeções se recolhem.",
+     "fontes": [
+      "ovDialogo"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Parte das células foi retirada da frente para mostrar o interior. As projeções não foram desenhadas.",
+     "fontes": []
+    }
+   ]
+  },
+  "ov_zona": {
+   "nome": "Zona pelúcida",
+   "latim": "Zona pellucida",
+   "ingles": "Zona pellucida",
+   "camada": "celulas",
+   "cor": "#bfe6ee",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada protetora que envolve o ovócito e o embrião inicial. É onde o espermatozoide se liga de forma específica para a espécie.",
+     "fontes": [
+      "albEgg",
+      "albFec"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Depois da entrada de um espermatozoide, a reação cortical muda a zona pelúcida e ajuda a bloquear a entrada de outros. O blastocisto precisa sair dela para se implantar.",
+     "fontes": [
+      "fecund",
+      "sem1"
+     ]
+    }
+   ]
+  },
+  "ov_citoplasma": {
+   "nome": "Ovócito secundário",
+   "latim": "Ovocytus secundarius",
+   "ingles": "Secondary oocyte",
+   "camada": "celulas",
+   "cor": "#f3b6a0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "É a célula liberada na ovulação, parada em metáfase da segunda divisão meiótica. Só conclui a meiose se for fecundada. No uso comum já é chamada de óvulo. No uso rigoroso, óvulo é o nome depois dessa etapa.",
+     "fontes": [
+      "albEgg",
+      "gametoF",
+      "fisioF"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Cerca de 0,1 mm de diâmetro.",
+     "fontes": [
+      "albEgg"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A maioria das aneuploidias nasce na meiose feminina e fica mais comum com o avanço da idade materna.",
+     "fontes": [
+      "aneu"
+     ]
+    }
+   ],
+   "dentro": "ov_interior"
+  },
+  "ov_fuso": {
+   "nome": "Fuso da metáfase II",
+   "latim": "Fusus divisionis",
+   "ingles": "Metaphase II spindle",
+   "camada": "celulas",
+   "cor": "#9b7fd1",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Microtúbulos com os cromossomos alinhados, à espera da fecundação.",
+     "fontes": [
+      "albEgg",
+      "cumulus"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A perda de coesão entre as cromátides com a idade materna é um mecanismo provável do aumento de aneuploidias.",
+     "fontes": [
+      "coesao"
+     ]
+    }
+   ],
+   "dentro": "ov_fuso_perto"
+  },
+  "ov_perivitelino": {
+   "nome": "Espaço perivitelino",
+   "latim": "Spatium perivitellinum",
+   "ingles": "Perivitelline space",
+   "camada": "celulas",
+   "cor": "#9fd8d0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vão entre a zona pelúcida e a membrana do ovócito. Forma-se na maturação, quando o ovócito encolhe um pouco e as projeções das células do cumulus se recolhem.",
+     "fontes": [
+      "ovDialogo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Recebe o conteúdo dos grânulos corticais logo depois da fecundação.",
+     "fontes": [
+      "ovMiv"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foi desenhado mais largo, para dar lugar ao corpúsculo polar.",
+     "fontes": []
+    }
+   ]
+  },
+  "ov_oolema": {
+   "nome": "Membrana do ovócito (oolema)",
+   "latim": "Oolemma",
+   "ingles": "Oolemma",
+   "camada": "celulas",
+   "cor": "#ffd0b0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Membrana plasmática do ovócito, coberta de microvilosidades.",
+     "fontes": [
+      "ovMiv",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "É com ela que a membrana do espermatozoide se funde na fecundação.",
+     "fontes": [
+      "albFec"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "A espessura foi aumentada para aparecer.",
+     "fontes": []
+    }
+   ]
+  },
+  "ov_microvilos": {
+   "nome": "Microvilosidades",
+   "latim": "Microvilli",
+   "ingles": "Microvilli",
+   "camada": "celulas",
+   "cor": "#ffc3a6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Projeções finas da membrana do ovócito para o espaço perivitelino.",
+     "fontes": [
+      "ovMiv"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Um estudo contou em média 15 a 16 a cada 10 µm do contorno da célula, medido em corte. Eram ovócitos maturados e vitrificados em laboratório. Em ovócitos humanos, elas aparecem também sobre o fuso.",
+     "fontes": [
+      "ovVit",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Os autores desse estudo ligam a distribuição inadequada das microvilosidades a falhas de fecundação, mas não mediram esse desfecho.",
+     "fontes": [
+      "ovVit"
+     ]
+    }
+   ]
+  },
+  "ov_granulos": {
+   "nome": "Grânulos corticais",
+   "latim": "Granula corticalia",
+   "ingles": "Cortical granules",
+   "camada": "celulas",
+   "cor": "#6b2f5c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vesículas densas, enfileiradas logo abaixo da membrana do ovócito.",
+     "fontes": [
+      "ovMiv",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "De 0,3 a 0,4 µm de diâmetro.",
+     "fontes": [
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Na fecundação, liberam o conteúdo no espaço perivitelino. Isso muda a zona pelúcida e bloqueia a entrada de outros espermatozoides.",
+     "fontes": [
+      "ovMiv"
+     ]
+    }
+   ]
+  },
+  "ov_mitocondrias": {
+   "nome": "Mitocôndrias do ovócito",
+   "latim": "Mitochondria",
+   "ingles": "Oocyte mitochondria",
+   "camada": "celulas",
+   "cor": "#f07f5f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "São redondas ou ovais, com poucas cristas, em arco ou transversais. Ficam espalhadas pelo citoplasma, menos na área do fuso.",
+     "fontes": [
+      "ovMiv",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "De 0,3 a 0,7 µm, com diâmetro médio perto de 0,45 µm, medidos em corte.",
+     "fontes": [
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Produzem ATP por fosforilação oxidativa e participam do equilíbrio do cálcio. Nos mamíferos, o ovócito aproveita pouco a glicose: as células do cumulus a transformam em piruvato e lactato, que ele usa. As revisões divergem sobre o peso de cada via no ATP do ovócito.",
+     "fontes": [
+      "ovMetab",
+      "ovMito"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Falhas das mitocôndrias se associam a alterações do fuso meiótico.",
+     "fontes": [
+      "ovMito"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "O tamanho segue a escala da célula. A quantidade foi reduzida.",
+     "fontes": []
+    }
+   ],
+   "dentro": "ov_mito"
+  },
+  "ov_reticulo": {
+   "nome": "Retículo endoplasmático liso",
+   "latim": "Reticulum endoplasmicum nongranulosum",
+   "ingles": "Smooth endoplasmic reticulum",
+   "camada": "celulas",
+   "cor": "#86a4e6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Aparece em novelos de túbulos e em vesículas, com mitocôndrias em volta. Os novelos maiores são comuns na periferia do ovócito maduro.",
+     "fontes": [
+      "ovUltra",
+      "ovMiv"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Os conjuntos menores têm perto de 1,8 µm, e os maiores, perto de 2,8 µm.",
+     "fontes": [
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "É a principal reserva de cálcio da célula. Com as mitocôndrias, pode regular o cálcio e o ATP na fecundação.",
+     "fontes": [
+      "ovUltra",
+      "ovMiv"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os túbulos foram engrossados para aparecer.",
+     "fontes": []
+    }
+   ]
+  },
+  "fu_microtubulos": {
+   "nome": "Microtúbulos do fuso",
+   "latim": "Microtubuli fusi",
+   "ingles": "Spindle microtubules",
+   "camada": "celulas",
+   "cor": "#cbb8ff",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Feixes frouxos em forma de barril, perto da membrana e perpendiculares a ela.",
+     "fontes": [
+      "ovFuso",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "No ovócito humano não há centríolos nos polos do fuso.",
+     "fontes": [
+      "ovUltra",
+      "ovFuso"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Para comparação, na primeira divisão da meiose, que vem antes desta, o fuso humano leva perto de 16 horas para se montar e é instável. Isso favorece erros na separação dos cromossomos.",
+     "fontes": [
+      "ovFuso"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Cada tubo desenhado representa um feixe de microtúbulos.",
+     "fontes": []
+    }
+   ]
+  },
+  "fu_cromossomos": {
+   "nome": "Cromossomos em metáfase II",
+   "latim": "Chromosomata",
+   "ingles": "Metaphase II chromosomes",
+   "camada": "celulas",
+   "cor": "#7a4fd0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Cada um tem duas cromátides-irmãs unidas. Ficam alinhados na placa, no meio do fuso.",
+     "fontes": [
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "São 23 cromossomos no ovócito secundário.",
+     "fontes": [
+      "gametoF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A perda de coesão entre as cromátides com a idade materna é um mecanismo provável do aumento de aneuploidias.",
+     "fontes": [
+      "coesao"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os tamanhos são ilustrativos e não identificam cada cromossomo.",
+     "fontes": []
+    }
+   ]
+  },
+  "fu_cinetocoros": {
+   "nome": "Cinetocoros",
+   "latim": "Kinetochori",
+   "ingles": "Kinetochores",
+   "camada": "celulas",
+   "cor": "#ffd166",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Pontos dos cromossomos em que os microtúbulos do fuso se prendem.",
+     "fontes": [
+      "ovFuso"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Para comparação, na primeira divisão da meiose, que vem antes desta, um estudo fixou ovócitos humanos perto da anáfase. Cerca de 20% dos cinetocoros seguiam presos aos dois polos do fuso, o que favorece erros de separação.",
+     "fontes": [
+      "ovFuso"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foram aumentados para aparecer.",
+     "fontes": []
+    }
+   ]
+  },
+  "ov_polar1": {
+   "nome": "Primeiro corpúsculo polar",
+   "latim": "Corpusculum polare primum",
+   "ingles": "First polar body",
+   "camada": "celulas",
+   "cor": "#e79a8c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Célula pequena formada quando o ovócito conclui a primeira divisão meiótica. Não tem função reprodutiva e degenera.",
+     "fontes": [
+      "albEgg",
+      "gametoF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Sua análise já foi usada para rastrear aneuploidias, mas um corpúsculo normal não garante um ovócito normal.",
+     "fontes": [
+      "aneu"
+     ]
+    }
+   ]
+  },
+  "fe_espermatozoides": {
+   "nome": "Espermatozoides na zona pelúcida",
+   "latim": "Spermatozoa",
+   "ingles": "Spermatozoa at the zona",
+   "camada": "celulas",
+   "cor": "#8fc1e3",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Já capacitados no trato feminino, eles se ligam à zona pelúcida e sofrem a reação acrossômica.",
+     "fontes": [
+      "fecund",
+      "albFec"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Espermatozoides aumentados em relação ao ovócito, para serem vistos.",
+     "fontes": []
+    }
+   ]
+  },
+  "fe_penetra": {
+   "nome": "Espermatozoide fecundante",
+   "latim": "Spermatozoon",
+   "ingles": "Fertilizing sperm",
+   "camada": "celulas",
+   "cor": "#3ee6a8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Atravessa a zona pelúcida e se funde à membrana do ovócito. A entrada eleva o cálcio e dispara a reação cortical.",
+     "fontes": [
+      "fecund",
+      "albFec"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A reação cortical é o bloqueio mais duradouro contra a entrada de outro espermatozoide.",
+     "fontes": [
+      "albFec"
+     ]
+    }
+   ]
+  },
+  "zi_celula": {
+   "nome": "Zigoto (óvulo fecundado)",
+   "latim": "Zygota",
+   "ingles": "Zygote",
+   "camada": "celulas",
+   "cor": "#f3b6a0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Célula diploide única, resultado da união dos gametas. A primeira divisão começa depois que os dois pronúcleos se aproximam.",
+     "fontes": [
+      "sem1",
+      "albFec"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Dia 1 após a fecundação.",
+     "fontes": [
+      "sem1"
+     ]
+    }
+   ]
+  },
+  "zi_pronucleos": {
+   "nome": "Pronúcleos",
+   "latim": "Pronuclei",
+   "ingles": "Pronuclei",
+   "camada": "celulas",
+   "cor": "#8f7fd6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Um vem do ovócito e outro do espermatozoide, cada um com metade dos cromossomos.",
+     "fontes": [
+      "albFec"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na fertilização in vitro, a simetria dos pronúcleos entra na avaliação do zigoto.",
+     "fontes": [
+      "consenso"
+     ]
+    }
+   ]
+  },
+  "zi_polares": {
+   "nome": "Corpúsculos polares",
+   "latim": "Corpuscula polaria",
+   "ingles": "Polar bodies",
+   "camada": "celulas",
+   "cor": "#e79a8c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "São dois no zigoto. O segundo é liberado quando a fecundação faz o ovócito concluir a meiose.",
+     "fontes": [
+      "albEgg",
+      "gametoF"
+     ]
+    }
+   ]
+  },
+  "cl_blastomeros": {
+   "nome": "Blastômeros",
+   "latim": "Blastomeri",
+   "ingles": "Blastomeres",
+   "camada": "celulas",
+   "cor": "#f0a893",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células formadas pelas divisões mitóticas sucessivas do zigoto (clivagem), enquanto ele segue pela tuba.",
+     "fontes": [
+      "sem1"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Na fertilização in vitro, a observação é feita por volta de 44 h (dia 2) e 68 h (dia 3) depois da inseminação. São marcos de laboratório.",
+     "fontes": [
+      "consenso"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "No laboratório, no dia 3, oito células de tamanho igual, com um núcleo cada e menos de 10% de fragmentação, são consideradas o ideal.",
+     "fontes": [
+      "consenso"
+     ]
+    }
+   ]
+  },
+  "mo_celulas": {
+   "nome": "Mórula",
+   "latim": "Morula",
+   "ingles": "Morula",
+   "camada": "celulas",
+   "cor": "#ee9f88",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Massa compacta de células, ainda dentro da zona pelúcida.",
+     "fontes": [
+      "sem1"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "A contagem varia entre as fontes: de 12 a 32 células. A chegada à cavidade uterina também varia entre as fontes: do segundo ao quarto dia.",
+     "fontes": [
+      "sem1",
+      "placenta"
+     ]
+    }
+   ]
+  },
+  "bl_trofoblasto": {
+   "nome": "Trofoblasto",
+   "latim": "Trophoblastus",
+   "ingles": "Trophoblast (trophectoderm)",
+   "camada": "celulas",
+   "cor": "#8cc7c9",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada externa de células do blastocisto. Dá origem ao citotrofoblasto e ao sinciciotrofoblasto.",
+     "fontes": [
+      "sem1",
+      "placenta"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "É um dos três critérios da avaliação do blastocisto, com a expansão e a massa celular interna.",
+     "fontes": [
+      "consenso"
+     ]
+    }
+   ]
+  },
+  "bl_embrioblasto": {
+   "nome": "Embrioblasto (massa celular interna)",
+   "latim": "Embryoblastus",
+   "ingles": "Inner cell mass",
+   "camada": "celulas",
+   "cor": "#f08f72",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Grupo de células reunido em um dos polos, que dará origem ao embrião. O lado em que ele fica é o polo embrionário.",
+     "fontes": [
+      "sem1",
+      "implH"
+     ]
+    }
+   ]
+  },
+  "bl_cavidade": {
+   "nome": "Blastocele",
+   "latim": "Blastocoelia",
+   "ingles": "Blastocoel",
+   "camada": "celulas",
+   "cor": "#cfeaf2",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Cavidade cheia de líquido, bombeado para dentro pelas células externas.",
+     "fontes": [
+      "sem1"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Por volta do quinto dia, com 50 a 150 células.",
+     "fontes": [
+      "sem1"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "A frente do blastocisto foi aberta para mostrar o interior.",
+     "fontes": []
+    }
+   ]
+  },
+  "im_endometrio": {
+   "nome": "Endométrio",
+   "latim": "Endometrium",
+   "ingles": "Endometrium",
+   "camada": "celulas",
+   "cor": "#d9837e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Mucosa do útero, com glândulas e artérias espirais, que recebe o blastocisto.",
+     "fontes": [
+      "utero",
+      "receptiv"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "A implantação começa por volta de 6 a 7 dias após a fecundação.",
+     "fontes": [
+      "sem1",
+      "receptiv"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Quando a implantação ocorre fora da cavidade uterina, a gestação é ectópica.",
+     "fontes": [
+      "ectopica"
+     ]
+    }
+   ]
+  },
+  "im_sincicio": {
+   "nome": "Sinciciotrofoblasto",
+   "latim": "Syncytiotrophoblastus",
+   "ingles": "Syncytiotrophoblast",
+   "camada": "celulas",
+   "cor": "#b0567f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada externa, de células fundidas. Libera enzimas que abrem caminho no endométrio.",
+     "fontes": [
+      "sem2",
+      "placenta"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Produz a gonadotrofina coriônica humana (hCG), que mantém o corpo lúteo e a progesterona. É o hormônio dosado no teste de gravidez.",
+     "fontes": [
+      "hcg",
+      "sem2"
+     ]
+    }
+   ]
+  },
+  "im_cito": {
+   "nome": "Citotrofoblasto",
+   "latim": "Cytotrophoblastus",
+   "ingles": "Cytotrophoblast",
+   "camada": "celulas",
+   "cor": "#8cc7c9",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada interna, de células individuais, que se multiplica e alimenta o sinciciotrofoblasto.",
+     "fontes": [
+      "sem2",
+      "placenta"
+     ]
+    }
+   ]
+  },
+  "im_embrioblasto": {
+   "nome": "Embrioblasto no polo embrionário",
+   "latim": "Embryoblastus",
+   "ingles": "Inner cell mass at the embryonic pole",
+   "camada": "celulas",
+   "cor": "#f08f72",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "O blastocisto se prende ao endométrio pelo polo embrionário, o lado em que está o embrioblasto.",
+     "fontes": [
+      "implH",
+      "placenta"
+     ]
+    }
+   ]
+  },
+  "nv_membrana": {
+   "nome": "Membrana plasmática",
+   "latim": "Membrana cellularis",
+   "ingles": "Plasma membrane",
+   "camada": "celulas",
+   "cor": "#bfe6ee",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Envolve o flagelo por fora, na peça intermediária e na peça principal.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Abre quando você chega perto, para mostrar o interior.",
+     "fontes": []
+    }
+   ]
+  },
+  "mp_mitocondrias": {
+   "nome": "Bainha mitocondrial",
+   "latim": "Vagina mitochondrialis",
+   "ingles": "Mitochondrial sheath",
+   "camada": "celulas",
+   "cor": "#ee8f78",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Mitocôndrias alongadas, enroladas em hélice em volta das fibras densas externas.",
+     "fontes": [
+      "flagelo",
+      "ultraSp"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Uma revisão descreve quatro hélices de 11 a 15 voltas, com duas mitocôndrias por volta em média. Outro estudo estima de 10 a 12 voltas no espermatozoide humano.",
+     "fontes": [
+      "flagelo",
+      "ultraSp"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Produz ATP pela fosforilação oxidativa. Ainda se discute se ela é a principal fonte de energia do movimento ou se é a glicólise, na bainha fibrosa.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Amostras com astenozoospermia têm mais defeitos nas mitocôndrias, nas fibras densas e no axonema.",
+     "fontes": [
+      "ultraSp"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foram desenhadas 72 mitocôndrias, em quatro hélices de nove voltas. O interior não mostra DNA mitocondrial, porque um estudo de 2023 não o encontrou íntegro no espermatozoide humano.",
+     "fontes": [
+      "dnaSp"
+     ]
+    }
+   ],
+   "dentro": "mitocondria"
+  },
+  "mp_fibras": {
+   "nome": "Fibras densas externas",
+   "latim": "Fibrae densae externae",
+   "ingles": "Outer dense fibers",
+   "camada": "celulas",
+   "cor": "#d9a15c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Nove fibras, uma por fora de cada par de microtúbulos do axonema. Vão da peça intermediária à peça principal.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Na peça principal, as fibras 3 e 8 dão lugar às colunas da bainha fibrosa.",
+     "fontes": [
+      "flagCli",
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Proteínas dessas fibras costumam estar reduzidas em amostras com astenozoospermia.",
+     "fontes": [
+      "flagelo"
+     ]
+    }
+   ]
+  },
+  "mp_axonema": {
+   "nome": "Axonema",
+   "latim": "Axonema",
+   "ingles": "Axoneme",
+   "camada": "celulas",
+   "cor": "#5fb7d6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Eixo do flagelo, presente em toda a extensão da cauda. Tem nove pares de microtúbulos em volta de dois microtúbulos centrais (9 + 2).",
+     "fontes": [
+      "flagelo",
+      "albSp"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os braços e os raios do axonema aparecem no corte da peça principal da cauda.",
+     "fontes": []
+    }
+   ]
+  },
+  "mp_anulo": {
+   "nome": "Ânulo",
+   "latim": "Annulus",
+   "ingles": "Annulus (Jensen's ring)",
+   "camada": "celulas",
+   "cor": "#7f8fd0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Anel de septinas no fim da bainha mitocondrial. Separa a peça intermediária da peça principal.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na displasia da bainha fibrosa, o ânulo costuma estar ausente, e a bainha invade a peça intermediária.",
+     "fontes": [
+      "flagelo"
+     ]
+    }
+   ]
+  },
+  "ax_pares": {
+   "nome": "Pares de microtúbulos",
+   "latim": "Microtubuli peripherici",
+   "ingles": "Peripheral doublets",
+   "camada": "celulas",
+   "cor": "#5fb7d6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Nove pares, cada um com um microtúbulo A, completo, e um microtúbulo B, incompleto, preso a ele.",
+     "fontes": [
+      "flagelo",
+      "albSp"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "O deslizamento de um par sobre o vizinho curva a cauda.",
+     "fontes": [
+      "flagelo",
+      "albSp"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As pontes de nexina entre os pares não foram desenhadas.",
+     "fontes": []
+    }
+   ]
+  },
+  "ax_centrais": {
+   "nome": "Par central",
+   "latim": "Microtubuli centrales",
+   "ingles": "Central pair",
+   "camada": "celulas",
+   "cor": "#f0c45c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Dois microtúbulos completos no centro do axonema, envolvidos por uma bainha fibrilar fina.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Com os raios, participa da regulação dos braços de dineína.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "A bainha fibrilar não foi desenhada.",
+     "fontes": []
+    }
+   ]
+  },
+  "ax_dineina": {
+   "nome": "Braços de dineína",
+   "latim": "Brachia dyneini",
+   "ingles": "Dynein arms",
+   "camada": "celulas",
+   "cor": "#d2558f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Duas fileiras de proteínas motoras, a externa e a interna, presas ao microtúbulo A.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Gastam ATP para puxar o microtúbulo B do par vizinho. É esse deslizamento que move a cauda.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na discinesia ciliar primária, a falta desses braços costuma deixar os espermatozoides imóveis e causar infertilidade. O quadro varia com o gene afetado.",
+     "fontes": [
+      "dcp",
+      "dcpM"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As duas fileiras foram desenhadas com o mesmo espaçamento. No axonema real, ele é diferente em cada uma.",
+     "fontes": []
+    }
+   ]
+  },
+  "ax_raios": {
+   "nome": "Raios do axonema",
+   "latim": "Radii axonematis",
+   "ingles": "Radial spokes",
+   "camada": "celulas",
+   "cor": "#b9d8c4",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Hastes em forma de T que saem do microtúbulo A em direção ao par central.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Podem transmitir sinais entre o par central e os braços de dineína.",
+     "fontes": [
+      "flagelo"
+     ]
+    }
+   ]
+  },
+  "ax_bainha": {
+   "nome": "Bainha fibrosa",
+   "latim": "Vagina fibrosa",
+   "ingles": "Fibrous sheath",
+   "camada": "celulas",
+   "cor": "#8aa3c9",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Duas colunas ao longo da cauda, ligadas por costelas em meia-volta. Substitui a bainha mitocondrial na peça principal.",
+     "fontes": [
+      "flagelo",
+      "flagCli"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Ancora as enzimas da glicólise, que fornecem energia para o movimento.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na displasia da bainha fibrosa, ela é espessa e desorganizada. Alterações da bainha se associam a falta de motilidade e infertilidade.",
+     "fontes": [
+      "flagelo"
+     ]
+    }
+   ]
+  },
+  "mi_externa": {
+   "nome": "Membrana externa",
+   "latim": "Membrana mitochondrialis externa",
+   "ingles": "Outer membrane",
+   "camada": "celulas",
+   "cor": "#e07d6a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Uma das duas membranas da mitocôndria. Separa a organela do citosol.",
+     "fontes": [
+      "albMito",
+      "coopMito"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, aberto ao meio, com o interior simplificado.",
+     "fontes": []
+    }
+   ]
+  },
+  "mi_espaco": {
+   "nome": "Espaço intermembranas",
+   "latim": "Spatium intermembranosum",
+   "ingles": "Intermembrane space",
+   "camada": "celulas",
+   "cor": "#8d4650",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vão estreito entre a membrana externa e a interna. Continua dentro das cristas.",
+     "fontes": [
+      "albMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Recebe os prótons bombeados para fora da matriz. A volta deles move a ATP sintase.",
+     "fontes": [
+      "albMito",
+      "oxfos"
+     ]
+    }
+   ]
+  },
+  "mi_interna": {
+   "nome": "Membrana interna",
+   "latim": "Membrana mitochondrialis interna",
+   "ingles": "Inner membrane",
+   "camada": "celulas",
+   "cor": "#f0b27c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Envolve a matriz. É impermeável à maioria dos íons e das moléculas pequenas.",
+     "fontes": [
+      "coopMito",
+      "albMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Abriga a cadeia respiratória e a ATP sintase.",
+     "fontes": [
+      "albMito",
+      "oxfos"
+     ]
+    }
+   ]
+  },
+  "mi_cristas": {
+   "nome": "Cristas mitocondriais",
+   "latim": "Cristae mitochondriales",
+   "ingles": "Cristae",
+   "camada": "celulas",
+   "cor": "#f0b27c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Dobras da membrana interna que entram na matriz.",
+     "fontes": [
+      "coopMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Aumentam a área da membrana em que o ATP é produzido.",
+     "fontes": [
+      "albMito",
+      "coopMito"
+     ]
+    }
+   ]
+  },
+  "mi_atp": {
+   "nome": "ATP sintase",
+   "latim": "ATP synthasis",
+   "ingles": "ATP synthase",
+   "camada": "celulas",
+   "cor": "#3fc7a0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Enzima presa à membrana interna, com a cabeça voltada para a matriz.",
+     "fontes": [
+      "albMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Usa a passagem de prótons para a matriz para produzir ATP, mais de 100 moléculas por segundo.",
+     "fontes": [
+      "albMito"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foi desenhada maior do que seria nesta escala.",
+     "fontes": []
+    }
+   ]
+  },
+  "mi_matriz": {
+   "nome": "Matriz mitocondrial",
+   "latim": "Matrix mitochondrialis",
+   "ingles": "Mitochondrial matrix",
+   "camada": "celulas",
+   "cor": "#ffe2c8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Espaço interno da mitocôndria. Em geral, contém DNA mitocondrial, ribossomos e enzimas.",
+     "fontes": [
+      "oxfos",
+      "coopMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Onde ocorre o ciclo do ácido cítrico.",
+     "fontes": [
+      "albMito",
+      "oxfos"
+     ]
+    }
+   ]
+  },
+  "mi_dna": {
+   "nome": "DNA mitocondrial",
+   "latim": "DNA mitochondriale",
+   "ingles": "Mitochondrial DNA",
+   "camada": "celulas",
+   "cor": "#8f7fe6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "DNA circular próprio da mitocôndria, separado do DNA do núcleo.",
+     "fontes": [
+      "coopMito"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A herança é materna. Um estudo de 2023 não encontrou DNA mitocondrial íntegro no espermatozoide humano. As mitocôndrias dele entram no ovócito, mas são eliminadas no embrião.",
+     "fontes": [
+      "dnaSp",
+      "mitoHer"
+     ]
+    }
+   ]
+  }
+ },
+ "modelos": {
+  "feminino": [
+   "ampola_tuba",
+   "arteria_uterina",
+   "bexiga_f",
+   "colo_utero",
+   "corno_uterino",
+   "corpo_utero",
+   "fimbrias",
+   "fundo_utero",
+   "infundibulo_tuba",
+   "istmo_tuba",
+   "istmo_utero",
+   "ligamento_ovario",
+   "ligamento_redondo",
+   "osso_quadril_f",
+   "ovario",
+   "reto_f",
+   "sacro_f",
+   "vagina"
+  ],
+  "masculino": [
+   "arteria_testicular",
+   "bexiga_m",
+   "corpo_cavernoso",
+   "corpo_esponjoso",
+   "ducto_deferente",
+   "epididimo",
+   "glande",
+   "osso_quadril_m",
+   "prostata",
+   "reto_m",
+   "sacro_m",
+   "testiculo",
+   "uretra",
+   "vesicula_seminal"
+  ]
+ },
+ "cenas": [
+  {
+   "id": "espermatozoide",
+   "nome": "Espermatozoide",
+   "quando": "Gameta masculino",
+   "partes": [
+    "sp_acrossomo",
+    "sp_cabeca",
+    "sp_intermediaria",
+    "sp_cauda"
+   ],
+   "dica": "Aproxime a peça intermediária ou a cauda para ver por dentro"
+  },
+  {
+   "id": "ovocito",
+   "nome": "Ovócito (óvulo)",
+   "quando": "Liberado na ovulação",
+   "partes": [
+    "ov_corona",
+    "ov_zona",
+    "ov_citoplasma",
+    "ov_fuso",
+    "ov_polar1"
+   ],
+   "dica": "Aproxime o ovócito ou o fuso para ver por dentro"
+  },
+  {
+   "id": "fecundacao",
+   "nome": "Fecundação",
+   "quando": "Em geral, na ampola da tuba",
+   "partes": [
+    "fe_penetra",
+    "fe_espermatozoides",
+    "ov_zona",
+    "ov_citoplasma",
+    "ov_fuso",
+    "ov_polar1"
+   ],
+   "dica": ""
+  },
+  {
+   "id": "zigoto",
+   "nome": "Zigoto",
+   "quando": "Dia 1",
+   "partes": [
+    "zi_celula",
+    "zi_pronucleos",
+    "zi_polares",
+    "ov_zona"
+   ],
+   "dica": ""
+  },
+  {
+   "id": "c2",
+   "nome": "2 células",
+   "quando": "Clivagem",
+   "partes": [
+    "cl_blastomeros",
+    "zi_polares",
+    "ov_zona"
+   ],
+   "dica": ""
+  },
+  {
+   "id": "c4",
+   "nome": "4 células",
+   "quando": "Dia 2",
+   "partes": [
+    "cl_blastomeros",
+    "zi_polares",
+    "ov_zona"
+   ],
+   "dica": ""
+  },
+  {
+   "id": "c8",
+   "nome": "8 células",
+   "quando": "Dia 3",
+   "partes": [
+    "cl_blastomeros",
+    "zi_polares",
+    "ov_zona"
+   ],
+   "dica": ""
+  },
+  {
+   "id": "morula",
+   "nome": "Mórula",
+   "quando": "Por volta do dia 4",
+   "partes": [
+    "mo_celulas",
+    "ov_zona"
+   ],
+   "dica": ""
+  },
+  {
+   "id": "blastocisto",
+   "nome": "Blastocisto",
+   "quando": "Por volta do dia 5",
+   "partes": [
+    "bl_embrioblasto",
+    "bl_trofoblasto",
+    "bl_cavidade",
+    "ov_zona"
+   ],
+   "dica": ""
+  },
+  {
+   "id": "implantacao",
+   "nome": "Implantação",
+   "quando": "Dias 6 a 7",
+   "partes": [
+    "im_embrioblasto",
+    "im_sincicio",
+    "im_cito",
+    "bl_cavidade",
+    "im_endometrio"
+   ],
+   "dica": ""
+  }
+ ],
+ "niveis": {
+  "sp_meio": {
+   "nome": "Peça intermediária",
+   "quando": "Menos de 1 µm de largura",
+   "pai": "espermatozoide",
+   "partes": [
+    "mp_mitocondrias",
+    "mp_fibras",
+    "mp_axonema",
+    "mp_anulo",
+    "nv_membrana"
+   ],
+   "dica": "Aproxime uma mitocôndria para ver por dentro"
+  },
+  "mitocondria": {
+   "nome": "Mitocôndria",
+   "quando": "Em geral, 0,5 a 1 µm de diâmetro",
+   "pai": "sp_meio",
+   "partes": [
+    "mi_externa",
+    "mi_espaco",
+    "mi_interna",
+    "mi_cristas",
+    "mi_atp",
+    "mi_matriz"
+   ],
+   "dica": ""
+  },
+  "sp_principal": {
+   "nome": "Peça principal da cauda",
+   "quando": "44 a 50 µm, segundo uma revisão",
+   "pai": "espermatozoide",
+   "partes": [
+    "ax_dineina",
+    "ax_pares",
+    "ax_centrais",
+    "ax_raios",
+    "mp_fibras",
+    "ax_bainha",
+    "nv_membrana"
+   ],
+   "dica": ""
+  },
+  "ov_interior": {
+   "nome": "Interior do ovócito",
+   "quando": "Mitocôndrias de 0,3 a 0,7 µm",
+   "pai": "ovocito",
+   "partes": [
+    "ov_mitocondrias",
+    "ov_reticulo",
+    "ov_granulos",
+    "ov_oolema",
+    "ov_microvilos",
+    "ov_perivitelino",
+    "ov_zona"
+   ],
+   "dica": ""
+  },
+  "ov_fuso_perto": {
+   "nome": "Fuso da metáfase II",
+   "quando": "Os cromossomos à espera da fecundação",
+   "pai": "ovocito",
+   "partes": [
+    "fu_cromossomos",
+    "fu_cinetocoros",
+    "fu_microtubulos"
+   ],
+   "dica": ""
+  },
+  "ov_mito": {
+   "nome": "Mitocôndria do ovócito",
+   "quando": "Redonda, com poucas cristas",
+   "pai": "ov_interior",
+   "partes": [
+    "mi_externa",
+    "mi_espaco",
+    "mi_interna",
+    "mi_cristas",
+    "mi_atp",
+    "mi_matriz",
+    "mi_dna"
+   ],
+   "dica": ""
+  }
+ }
+}

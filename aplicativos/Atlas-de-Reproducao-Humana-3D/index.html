@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Atlas de Reprodução Humana</title>
+<meta name="claude:search" content="Atlas 3D interativo da reprodução humana, para profissionais de saúde. O macroscópico traz a anatomia feminina e masculina; o microscópico, os gametas e o desenvolvimento, da fecundação à implantação. A pessoa gira, aproxima até a mitocôndria, toca numa estrutura para ler a ficha com a fonte e pode voar entre as células numa nave. Fundo preto.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="src/estilo.css">
+<script type="importmap">{"imports":{"three":"./bibliotecas/three/three.module.min.js"}}</script>
+</head>
+<body>
+<header id="faixa" hidden>
+  <button id="ir-inicio" class="icone" aria-label="Voltar ao início"><svg viewBox="0 0 24 24"><path d="m4 11 8-7 8 7M6.5 9.5V20h11V9.5"/></svg></button>
+  <nav id="modos" aria-label="Modelo">
+    <button data-aba="feminino" aria-pressed="false"><span>Feminino</span></button>
+    <button data-aba="masculino" aria-pressed="false"><span>Masculino</span></button>
+    <button data-aba="gametas" aria-pressed="false"><span>Gametas</span></button>
+    <button data-aba="desenvolvimento" aria-pressed="false"><span>Desenvolvimento</span></button>
+  </nav>
+  <button id="abrir-busca" class="icone abre-busca" aria-label="Buscar estrutura"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+</header>
+<main>
+  <canvas id="palco" aria-label="Modelo em 3D. Arraste para girar, pince para aproximar e toque numa estrutura. A busca traz a mesma lista em texto."></canvas>
+  <div id="etiqueta" hidden><i></i><span></span></div>
+  <p id="aviso" role="status">Abrindo…</p>
+  <div id="titulo-cena" hidden><div id="caminho" role="group" aria-label="Níveis acima" hidden></div><strong></strong> <span></span><em></em></div>
+  <button id="mostrar-tudo" hidden>Mostrar tudo</button>
+  <button id="entrar-nave" hidden><svg viewBox="0 0 24 24"><path d="M12 3c3.2 2.6 4.6 6 4.6 9.6L12 16l-4.6-3.4C7.4 9 8.8 5.6 12 3ZM7.6 11 4 14.5V19l4.5-3M16.4 11l3.6 3.5V19l-4.5-3M12 18.5V21"/></svg>Nave</button>
+  <div id="nave" role="group" aria-label="Controles da nave" hidden>
+    <div class="alto">
+      <button id="nave-sair"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>Sair da nave</button>
+      <button id="nave-som" class="icone" aria-pressed="true" aria-label="Som dos propulsores"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z"/><path class="ligado" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mudo" d="m16 9.5 5 5M21 9.5l-5 5"/></svg></button>
+    </div>
+    <button id="nave-norte" class="icone" aria-label="Virar a nave para o modelo" hidden><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    <i id="mira"></i><i id="rumo" hidden></i>
+    <p id="nave-dica">Manche: acelera. Arraste a tela: olha em volta. Segure Frear: para a nave.</p>
+    <div id="manche" aria-label="Manche: acelera para a frente, para trás e para os lados"><i></i></div>
+    <div id="velocidade" role="meter" aria-label="Velocidade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <div id="propulsores">
+      <button id="nave-sobe"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg>Subir</button>
+      <button id="nave-freia">Frear</button>
+      <button id="nave-desce"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>Descer</button>
+    </div>
+  </div>
+  <button id="ligar-gravidade" hidden><svg viewBox="0 0 24 24"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5"/></svg>Ligar gravidade</button>
+  <section id="inicio" aria-label="Início">
+    <h1>Atlas de Reprodução Humana</h1>
+    <div class="portas">
+      <div role="group" aria-labelledby="p-macro"><h2 id="p-macro">Macroscópico</h2>
+        <button data-aba="feminino">Feminino</button><button data-aba="masculino">Masculino</button></div>
+      <div role="group" aria-labelledby="p-micro"><h2 id="p-micro">Microscópico</h2>
+        <button data-aba="gametas">Gametas</button><button data-aba="desenvolvimento">Desenvolvimento</button></div>
+    </div>
+    <div class="atalhos"><button class="abre-busca">Buscar</button><button id="abrir-ajuda">Como usar</button><button id="abrir-sobre">Sobre e fontes</button></div>
+    <p>Células e embrião são modelos esquemáticos. Protótipo para estudo de profissionais de saúde.</p>
+  </section>
+</main>
+<footer hidden>
+  <div id="camadas" role="group" aria-label="Camadas"></div>
+  <div id="partes" role="group" aria-label="Partes desta etapa" hidden></div>
+  <div id="etapas" role="group" aria-label="Etapas" hidden></div>
+</footer>
+<section id="ficha" aria-label="Ficha da estrutura" tabindex="-1" hidden>
+  <div class="topo">
+    <div><h2></h2><p class="outros"></p></div>
+    <button id="fechar-ficha" class="icone" aria-label="Fechar ficha"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="acoes"><button id="entrar" hidden>Ver por dentro</button><button id="aproximar">Aproximar</button><button id="isolar" aria-pressed="false">Isolar</button><button id="ocultar">Ocultar</button></div>
+  <div class="texto"></div>
+</section>
+<dialog id="busca" aria-label="Buscar estrutura">
+  <form method="dialog"><input id="termo" type="search" placeholder="Nome em português, latim ou inglês" aria-label="Nome da estrutura" autocomplete="off"><button class="icone" aria-label="Fechar busca"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+  <div id="achados"></div>
+</dialog>
+<dialog id="ajuda" aria-label="Como usar">
+  <form method="dialog"><h2>Como usar</h2><button class="icone" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+  <div class="texto">
+    <h3>Ver</h3>
+    <ul><li><b>Girar:</b> arraste um dedo.</li><li><b>Aproximar:</b> afaste dois dedos sobre o ponto que interessa.</li><li><b>Ler a ficha:</b> toque na estrutura ou no nome dela embaixo.</li><li><b>Voltar ao enquadramento inicial:</b> toque de novo na aba aberta, no alto.</li></ul>
+    <h3>Gravidade, na tela inicial</h3>
+    <p>No celular, o espermatozoide nada sempre para o alto, mesmo com o aparelho virado. Se aparecer o botão Ligar gravidade, toque nele e permita o sensor de movimento.</p>
+    <h3>Nave, no microscópico</h3>
+    <ul><li><b>Manche, à esquerda:</b> acelera para a frente, para trás e para os lados.</li><li><b>Subir e Descer:</b> aceleram na vertical.</li><li><b>Frear:</b> segure até parar. Sem frear, a nave continua no embalo.</li><li><b>Olhar em volta:</b> arraste a tela. Gire dois dedos para inclinar a nave.</li><li><b>Saber o nome:</b> toque na estrutura.</li><li><b>Achar o modelo:</b> quando ele sai da tela, toque na seta que aparece.</li></ul>
+    <p>A nave vai mais devagar perto das estruturas. Os pontos claros ao redor só mostram o movimento e não representam nada do corpo.</p>
+    <p>No computador: W, A, S e D, espaço para subir, Shift para descer, X para frear, Q e E para inclinar.</p>
+  </div>
+</dialog>
+<dialog id="sobre" aria-label="Sobre o atlas">
+  <form method="dialog"><h2>Sobre este atlas</h2><button class="icone" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+  <div class="texto">
+    <p><b>Protótipo.</b> Material de consulta e estudo para profissional de saúde. Não faz diagnóstico nem define conduta para um paciente.</p>
+    <h3>O que ainda não é representado</h3>
+    <p>Pele, músculos, nervos, ureteres e genitália externa feminina. A inervação aparece só no texto. Os corpos de referência são de um único indivíduo cada, então a forma e o lado variam de pessoa para pessoa.</p>
+    <p>Células, embrião, implantação e o interior do espermatozoide e do ovócito são modelos esquemáticos, feitos para este atlas, sem escala entre uma etapa e outra. O tamanho real aparece na legenda, quando há fonte.</p>
+    <p>A tela inicial é uma ilustração em câmera lenta: um espermatozoide sobe entre as pregas da tuba uterina. Formas e cores são uma interpretação.</p>
+    <h3>Modelos e licenças</h3>
+    <p><b>Feminino:</b> Human Reference Atlas 3D Reference Organs (HuBMAP), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Peças reduzidas e recoloridas.</p>
+    <p><b>Masculino:</b> BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>. Peças suavizadas e recoloridas. O corpo e a cauda do epidídimo foram modelados para este atlas.</p>
+    <p><b>Programa 3D:</b> three.js, licença MIT.</p>
+    <h3>Fontes do conteúdo</h3>
+    <ul id="fontes"></ul>
+  </div>
+</dialog>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
