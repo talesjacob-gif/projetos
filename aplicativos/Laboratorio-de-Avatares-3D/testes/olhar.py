@@ -104,3 +104,7 @@ assert max(v7)<3, v7
 bordas_v7=comparar('V7',referencia,contornos('v7/Pasqualin.png'))
 for i in (1,4):
     assert bordas_v7[i]<bordas_v6[i], (i,bordas_v7[i])
+v8=medir('v8')
+assert max(v8)<3, v8
+bordas_v8=comparar('V8',referencia,contornos('v8/Pasqualin.png'))
+assert max(bordas_v8[1],bordas_v8[4])<1, bordas_v8

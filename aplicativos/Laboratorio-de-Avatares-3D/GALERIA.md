@@ -6,6 +6,30 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V8 · Do supercílio às narinas
+
+A arte original está à esquerda. Na V8, siga as pintas até a narina maior e veja como as escamas viram na direção da boca.
+
+[![Ponte do nariz, original e V8](testes/telas/v8/ponte.png)](testes/telas/v8/ponte.png)
+
+[Ampliar a arte](pasqualin/referencia.png) · [Ampliar o retrato da V8](pasqualin/v8/Pasqualin.png) · [Como comparar pelo celular](README.md#conferir-pelo-celular)
+
+| Detalhe | Arte original e V8 | V7 e V8 |
+| --- | --- | --- |
+| Nariz | [Ponte e narinas](testes/telas/v8/nariz.png) | [Evolução](testes/telas/v8/ponte-v7.png) |
+| Pálpebras | [Olhos](testes/telas/v8/olhos.png) | [Evolução](testes/telas/v8/evolucao.png) |
+| Coroa | [Linha das escamas](testes/telas/v8/coroa.png) | [Evolução](testes/telas/v8/coroa-v7.png) |
+| Focinho | [Iluminação](testes/telas/v8/focinho.png) | [Evolução](testes/telas/v8/focinho-v7.png) |
+| Volume | [Pose inteira](testes/telas/v8/corpo.png) | [Argila](testes/telas/v8/relevo.png) |
+
+| [Desconfiado](pasqualin/v8/desconfiado.png) | [Curioso](pasqualin/v8/curioso.png) | [Sorriso](pasqualin/v8/sorriso.png) |
+| --- | --- | --- |
+| ![Olhar de lado](pasqualin/v8/desconfiado.png) | ![Olhos abertos](pasqualin/v8/curioso.png) | ![Sorriso de canto](pasqualin/v8/sorriso.png) |
+
+[Rosto em 3D no celular](testes/telas/v8/rosto.png) · [Argila](pasqualin/v8/argila.png) · [Frente](pasqualin/v8/vista0.png) · [Perfil](pasqualin/v8/vista1.png) · [Costas](pasqualin/v8/vista2.png)
+
+[Blender V8](pasqualin/v8/Pasqualin.blend) · [GLB V8](pasqualin/v8/Pasqualin.glb) · [Receita](pasqualin/v8/pasqualin.py)
+
 ### Pasqualin · V7 · Pálpebras, coroa e focinho
 
 | [Arte original](pasqualin/referencia.png) | [V7](pasqualin/v7/Pasqualin.png) |

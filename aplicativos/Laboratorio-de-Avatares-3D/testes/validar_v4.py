@@ -1,4 +1,4 @@
-"""Confere o Blender, os controladores faciais e o GLB da V4, V4.1, V4.2, V4.3, V4.4, V5, V6 ou V7 com bpy 5.3.1."""
+"""Confere o Blender, os controladores faciais e o GLB da V4, V4.1, V4.2, V4.3, V4.4, V5, V6, V7 ou V8 com bpy 5.3.1."""
 import json
 import math
 import struct
@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 
 versao_modelo = sys.argv[1] if len(sys.argv)>1 else 'v4'
-assert versao_modelo in ('v4','v4.1','v4.2','v4.3','v4.4','v5','v6','v7')
+assert versao_modelo in ('v4','v4.1','v4.2','v4.3','v4.4','v5','v6','v7','v8')
 pasta = Path(__file__).resolve().parents[1] / 'pasqualin' / versao_modelo
 bpy.ops.wm.open_mainfile(filepath=str(pasta / 'Pasqualin.blend'))
 objetos = bpy.context.scene.objects
@@ -21,7 +21,7 @@ rosto = next(o for o in malhas if o.name.startswith('CabeçaViva'))
 boca = next(o for o in malhas if o.name.startswith('Boca'))
 assert len(rosto.data.vertices) > 100000
 
-if versao_modelo in ('v4.1','v4.2','v4.3','v4.4','v5','v6','v7'):
+if versao_modelo in ('v4.1','v4.2','v4.3','v4.4','v5','v6','v7','v8'):
     # As coordenadas do globo são locais ao controle da cabeça da V3.
     assert (cabeca.location - Vector((-93/250,-180/250,425/250))).length<1e-5
     for lado, centro in [('E',(-124,-135,74)),('D',(125,-125,83))]:
@@ -29,7 +29,7 @@ if versao_modelo in ('v4.1','v4.2','v4.3','v4.4','v5','v6','v7'):
         assert (giro.location * 250 - Vector(centro)).length<.001
         assert giro.parent == cabeca
 
-if versao_modelo in ('v4.2','v4.3','v4.4','v5','v6','v7'):
+if versao_modelo in ('v4.2','v4.3','v4.4','v5','v6','v7','v8'):
     # Os dois reflexos usam cor graduada e giram com o olho.
     for lado in ('E','D'):
         luzes=[o for o in malhas if o.parent==objetos['Olhar.'+lado] and o.name.startswith('Brilho')]
@@ -42,7 +42,7 @@ if versao_modelo in ('v4.2','v4.3','v4.4','v5','v6','v7'):
         inf=objetos['Pálpebra inferior.'+lado].data.shape_keys.key_blocks['Piscar3']
         assert all((sup.data[i].co-inf.data[i].co).length<.008 for i in range(55))
 
-if versao_modelo in ('v4.3','v4.4','v5','v6','v7'):
+if versao_modelo in ('v4.3','v4.4','v5','v6','v7','v8'):
     # Conferir se as duas cristas fazem parte da mesma superfície que o nariz.
     import bmesh
     from mathutils.bvhtree import BVHTree
@@ -53,13 +53,13 @@ if versao_modelo in ('v4.3','v4.4','v5','v6','v7'):
     pontos=[]
     for sinal in (-1,1):
         raiz=[(34,12),(35,40),(35,69)]
-        if versao_modelo in ('v5','v6','v7'):
+        if versao_modelo in ('v5','v6','v7','v8'):
             raiz=[(34+sinal*28,31),(35+sinal*19,48),(35+sinal*8,69)]
         for x,z in raiz+[(38,95),(48,128),(67,150),(85,165),(115,179),(140,182),(163,172)]:
             pos,_,i,_=superficie.ray_cast(Vector((sinal*x/250,-1.3,z/250)),Vector((0,1,0)))
             assert pos is not None
             pontos.append(bm.faces[i].verts[0])
-    if versao_modelo in ('v4.4','v5','v6','v7'):
+    if versao_modelo in ('v4.4','v5','v6','v7','v8'):
         # A coroa, da testa até a nuca, integra a mesma malha dos arcos.
         for x,y,z_min in [(0,-120,220),(-20,-25,260),(-32,42,270),(-44,102,258),(-57,144,238)]:
             pos,_,i,_=superficie.ray_cast(Vector((x/250,y/250,1.4)),Vector((0,0,-1)))
@@ -79,7 +79,7 @@ if versao_modelo in ('v4.3','v4.4','v5','v6','v7'):
     bm.free()
     del superficie
 
-if versao_modelo in ('v4.4','v5','v6','v7'):
+if versao_modelo in ('v4.4','v5','v6','v7','v8'):
     # A borda visível do olho à direita na imagem contorna o globo
     # sem um degrau no canto nasal, quando vista pela câmera original.
     from bpy_extras.object_utils import world_to_camera_view
@@ -96,7 +96,7 @@ if versao_modelo in ('v4.4','v5','v6','v7'):
     assert maior_virada<14,maior_virada
     print('Maior mudança de direção no canto da pálpebra',round(maior_virada,1),'graus')
 
-if versao_modelo in ('v6','v7'):
+if versao_modelo in ('v6','v7','v8'):
     # Pés, dedos e tronco precisam permanecer conectados após a escultura.
     corpo=next(o for o in malhas if o.name.startswith('TroncoVivo'))
     bm=bmesh.new()
@@ -125,7 +125,7 @@ if versao_modelo in ('v6','v7'):
         assert len(xs)==3 and min(b-a for a,b in zip(xs,xs[1:]))>35,(pata,xs)
         print(pata,'abscissas das garras na pose',*[round(x) for x in xs])
 
-if versao_modelo in ('v5','v6','v7'):
+if versao_modelo in ('v5','v6','v7','v8'):
     # A câmera 01 usa o enquadramento da arte original de 840 × 840.
     # Medir o centro das regiões escuras das narinas, em pixels da arte.
     pigmento=rosto.data.color_attributes['Pigmento'].data
@@ -143,6 +143,19 @@ if versao_modelo in ('v5','v6','v7'):
             pos=o.data.attributes['Posição da pele']
             assert pos.domain=='POINT' and len(pos.data)==len(o.data.vertices)
             assert (pos.data[0].vector-o.data.vertices[0].co).length<1e-6
+
+if versao_modelo == 'v8':
+    # O material calcula a direção das escamas na malha em repouso.
+    import numpy as np
+    fluxo = rosto.data.attributes['Fluxo']
+    brilho = rosto.data.attributes['Polimento']
+    assert fluxo.domain == brilho.domain == 'POINT'
+    vetores = np.empty((len(rosto.data.vertices), 3), dtype=np.float32)
+    pesos = np.empty(len(vetores), dtype=np.float32)
+    fluxo.data.foreach_get('vector', vetores.ravel())
+    brilho.data.foreach_get('value', pesos)
+    assert np.isfinite(vetores).all() and np.abs(vetores).max() > .04
+    assert 0 <= pesos.min() < .9 < pesos.max() <= 1
 
 def chaves(obj):
     return obj.data.shape_keys.key_blocks

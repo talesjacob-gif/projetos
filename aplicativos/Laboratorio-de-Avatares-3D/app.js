@@ -6,12 +6,13 @@ const modos = ['modelo','imagens','comparacao']
 const paineis = ['mundo','galeria','comparar']
 const fotos = ['Pasqualin','vista0','vista1','vista2']
 const rotulos = ['Pose principal','Frente','Perfil','Costas']
-const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4',v5:'V5',v6:'V6',v7:'V7'}
+const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4',v5:'V5',v6:'V6',v7:'V7',v8:'V8'}
 const versoes = Object.keys(nomes)
-const comSombra = v => v==='v6'||v==='v7'
-const comPoses = v => ['v4','v41','v42','v43','v44','v5','v6','v7'].includes(v)
+const comRecorte = v => v==='v7'||v==='v8'
+const comSombra = v => v==='v6'||comRecorte(v)
+const comPoses = v => ['v4','v41','v42','v43','v44','v5','v6','v7','v8'].includes(v)
 const nomeVersao = v => nomes[v]
-let recorte = 'recorteOlhos'
+let recorte = 'recorteOlhos', ladoALado = false
 const poses = ['desconfiado','curioso','sorriso']
 const detalhes = [...poses,'argila']
 const legendas = ['Desconfiado','Curioso','Sorriso','Argila']
@@ -33,6 +34,8 @@ function dica() {
     (recorte==='inteiro' ? 'Deslize a divisória para comparar os detalhes.' :
      recorte==='argila' ? 'Observe o perfil da coroa e o volume dos supercílios.' :
      recorte==='recorteCoroa' ? 'Siga a linha das escamas da nuca até a testa.' :
+     recorte==='recorteNariz' ? (ladoALado ? 'Compare as escamas que descem até as narinas.' :
+        'Deslize para comparar a ponte e as duas narinas.') :
      recorte==='recorteFocinho' ? 'Compare a luz sobre as narinas e a borda da boca.' :
      'Observe a curva e as dobras das pálpebras inferiores.') :
     modo==='imagens' ? (falhou ? '3D indisponível aqui. Navegue pelas imagens.' : 'Use as setas para ver os outros ângulos.') :
@@ -58,7 +61,7 @@ function iniciar3D(T) {
     return l
   }
   const principal=sol(4,4,2,2.55,0xfff4cb)
-  // Um único mapa de sombra para o relevo da V6 e da V7. A câmera da luz
+  // Um único mapa de sombra para o relevo a partir da V6. A câmera da luz
   // envolve o personagem mesmo ao abrir as pálpebras.
   principal.shadow.mapSize.set(1024,1024)
   Object.assign(principal.shadow.camera,{left:-1.85,right:1.85,bottom:-1.85,top:1.85,near:2,far:9})
@@ -86,7 +89,7 @@ function desenhar(){
   if (!modelo || modo!=='modelo') return
   const {camera,cena,render}=motor
   // No detalhe, o giro continua centrado na cabeça em qualquer ângulo.
-  // As câmeras 01 e 05 da V6 e da V7 enxergam 3,36 e 2,32 unidades de largura.
+  // As câmeras 01 e 05 a partir da V6 enxergam 3,36 e 2,32 unidades de largura.
   const enquadrar=comSombra(versao)
   const d=(enquadrar ? (foco ? 1.16 : 1.68) : (foco ? 1.24 : 1.78))/zoom
   camera.left=-d;camera.right=d;camera.top=d;camera.bottom=-d
@@ -191,7 +194,7 @@ async function abrir(){
     // Luz quente na lateral das escamas. Restaurar a iluminação de
     // cada versão inclusive ao reabrir uma cena que já está em memória.
     const sombra=comSombra(chave), luzQuente=chave==='v5'||sombra
-    motor.focinho.visible=chave==='v7'
+    motor.focinho.visible=comRecorte(chave)
     motor.render.shadowMap.enabled=sombra
     motor.principal.castShadow=sombra
     if(sombra)modelo.traverse(o=>{
@@ -200,7 +203,7 @@ async function abrir(){
     motor.luz.color.setHex(sombra ? 0xffecba : 0xfffcee)
     motor.janela.color.setHex(sombra ? 0xfff6e4 : 0xf2fcff)
     motor.janela.intensity=sombra ? .84 : .7
-    motor.principal.color.setHex(chave==='v7' ? 0xffec90 : sombra ? 0xffefad : 0xfff4cb)
+    motor.principal.color.setHex(comRecorte(chave) ? 0xffec90 : sombra ? 0xffefad : 0xfff4cb)
     motor.recorteLuz.position.set(-3,sombra ? 1.65 : 3,sombra ? -4.7 : -3)
     motor.luz.intensity=chave==='v4' ? 1.13 : sombra ? 1.22 : luzQuente ? 1.02 : .95
     motor.principal.intensity=sombra ? 3.84 : luzQuente ? 3.58 : 2.55
@@ -243,12 +246,13 @@ function comparar(){
   const base=el('baseVersao')
   el('argila').hidden=!comPoses(versao)
   if(recorte==='argila' && !comPoses(versao))recorte='recorteOlhos'
-  const argila=recorte==='argila', detalhe=recorte!=='inteiro'
+  const argila=recorte==='argila', nariz=recorte==='recorteNariz'
+  const detalhe=recorte!=='inteiro'&&!nariz
   for(const opt of base.options)opt.disabled=opt.value===versao || (argila&&!comPoses(opt.value))
   if(argila){
     // A referência é uma pintura. Usar a versão anterior quando falta o render em argila.
     if(!comPoses(base.value)||base.value===versao){
-      const anterior={v7:'v6',v6:'v5',v5:'v44',v44:'v43',v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
+      const anterior={v8:'v7',v7:'v6',v6:'v5',v5:'v44',v44:'v43',v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
       base.value=anterior[versao]
     }
   }else if(base.value===versao)base.value=versao==='v3'?'v2':'arte'
@@ -264,11 +268,15 @@ function comparar(){
   el('comparar').classList.toggle('olhos',detalhe)
   el('comparar').classList.toggle('argila',argila)
   el('comparar').classList.toggle('coroa',recorte==='recorteCoroa')
+  el('comparar').classList.toggle('nariz',nariz)
   el('comparar').classList.toggle('focinho',recorte==='recorteFocinho')
-  el('divisao').hidden=el('corte').hidden=detalhe
+  el('dupla').hidden=!nariz
+  pressao('dupla',ladoALado)
+  el('comparar').classList.toggle('dupla',nariz&&ladoALado)
+  el('divisao').hidden=el('corte').hidden=detalhe||(nariz&&ladoALado)
   dica()
 }
-const recortes=['recorteOlhos','recorteCoroa','recorteFocinho','argila','inteiro']
+const recortes=['recorteOlhos','recorteCoroa','recorteNariz','recorteFocinho','argila','inteiro']
 let baseColorida='arte'
 for(const id of recortes)el(id).onclick=()=>{
   if(id==='argila' && recorte!=='argila')baseColorida=el('baseVersao').value
@@ -277,6 +285,10 @@ for(const id of recortes)el(id).onclick=()=>{
   comparar()
 }
 el('baseVersao').onchange=comparar
+el('dupla').onclick=()=>{
+  ladoALado=!ladoALado
+  comparar()
+}
 function mudar(v){
   versao=v
   if(foto>=fotos.length)foto=0
@@ -354,10 +366,10 @@ canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
 const comparacoes = new Map([
   ['#olhos','recorteOlhos'], ['#coroa','recorteCoroa'], ['#focinho','recorteFocinho'],
-  ['#relevo','argila'], ['#corpo','inteiro']
+  ['#nariz','recorteNariz'], ['#relevo','argila'], ['#corpo','inteiro']
 ])
 if(comparacoes.has(location.hash)){
   modo='comparacao'
   recorte=comparacoes.get(location.hash)
 }
-mudar('v7')
+mudar('v8')

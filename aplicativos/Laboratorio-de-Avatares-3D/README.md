@@ -2,11 +2,38 @@
 
 [Abrir galeria pelo celular](GALERIA.md) · [Acervo do Estúdio](#acervo-do-estúdio) · [Pacotes CC0](PACOTES.md) · [Ficha no GitHub](https://github.com/talesjacob-gif/projetos/issues/143)
 
-| [Pasqualin](pasqualin/v7/Pasqualin.png) | [Pinguim](acervo/pinguim.png) | [Pipa](acervo/pipa.png) |
+| [Pasqualin](pasqualin/v8/Pasqualin.png) | [Pinguim](acervo/pinguim.png) | [Pipa](acervo/pipa.png) |
 | --- | --- | --- |
-| ![Camaleão](acervo/pasqualin-v7.png) | ![Filhote](acervo/pinguim.png) | ![Coruja](acervo/pipa.png) |
+| ![Camaleão](acervo/pasqualin-v8.png) | ![Filhote](acervo/pinguim.png) | ![Coruja](acervo/pipa.png) |
 
 O Laboratório reúne as criações do Estúdio Tales e acompanha a evolução do Pasqualin. A V1 preserva o primeiro modelo. Na V2, o olhar acompanha o dedo e as pálpebras se movem em torno do globo ocular. A junção da cauda com o corpo ganhou uma curva mais suave. A V3 foi reconstruída a partir da receita V2 e dos registros da modelagem após a indisponibilidade do arquivo local. As patas, dedos e tronco formam uma superfície contínua, com novo relevo nas bochechas e nos arcos dos olhos. Na V4, os arcos se integram à testa, as pálpebras têm dobras inferiores e a mandíbula afina até o papo. Três expressões combinam a abertura dos olhos com o movimento da testa, das bochechas e da boca. O jogo permanece independente.
+
+### Pasqualin V8 · Do supercílio às narinas
+
+[![Ponte do nariz na arte original à esquerda e na V8 à direita](testes/telas/v8/ponte.png)](testes/telas/v8/ponte.png)
+
+[Ver no celular](#conferir-pelo-celular) · [Retrato da V8](pasqualin/v8/Pasqualin.png) · [Arte original](pasqualin/referencia.png) · [Comparar com a V7](testes/telas/v8/ponte-v7.png) · [Argila](testes/telas/v8/relevo.png)
+
+Siga as duas fileiras de escamas dos supercílios até as narinas. Na V8, elas fazem parte da malha da cabeça. A ponte tem um rebaixo central e as bordas das duas aberturas têm perfis diferentes. As pintas acompanham o relevo. Entre as narinas e a boca, cada placa segue a curva do sorriso.
+
+O [Blender](pasqualin/v8/Pasqualin.blend) guarda a cena completa e os controles faciais. O [código](pasqualin/v8/pasqualin.py) calcula a inclinação das escamas e o polimento do lábio. A câmera 01 usa a mesma pose da [V7 preservada](pasqualin/v7/Pasqualin.blend). No [GLB](pasqualin/v8/Pasqualin.glb) do celular, a malha é mais leve e o visualizador calcula o relevo fino em tempo real. Para avaliar a luz do Blender, use **Comparar** ou **Imagens**.
+
+O [teste de comparação](testes/comparar_v8.py) mede a diferença absoluta média por canal RGB em relação à arte de 840 × 840, sem mover as imagens. A escala vai de 0 a 255. Um valor menor indica maior proximidade de cor naquele recorte. As áreas se sobrepõem e os lados seguem a visão do observador.
+
+| Região | V7 | V8 |
+| --- | ---: | ---: |
+| Recorte nasal | 23,9 | 19,8 |
+| Ponte | 31,2 | 18,9 |
+| Narinas | 18,0 | 13,7 |
+| Testa | 27,5 | 25,0 |
+| Focinho | 18,5 | 16,1 |
+| Lábio | 20,4 | 18,5 |
+| Pálpebra E | 12,9 | 12,9 |
+| Pálpebra D | 25,5 | 24,4 |
+| Coroa | 23,1 | 23,6 |
+| Rosto | 20,6 | 18,6 |
+
+Na V8, a coroa ficou um pouco mais distante da arte nessa medição. Ainda há diferenças na sombra junto ao olho menor, na distribuição das escamas da testa e nos reflexos sobre o lábio. Os números incluem a iluminação e não medem a identidade do personagem.
 
 ### Pasqualin V7 · Pálpebras, coroa e focinho
 
@@ -139,11 +166,11 @@ O [teste do olhar](testes/olhar.py) localiza o centro da maior região escura em
 
 ## Conferir pelo celular
 
-Para ver o modelo em 3D, abra o link **Abrir V7 no celular** na [página da revisão](https://github.com/talesjacob-gif/projetos/pull/144). Se o RawGitHack mostrar **One more step**, toque em **Open the page**. No Safari, use Compartilhar → Adicionar à Tela de Início para guardar o atalho dessa versão. Para ver as imagens direto no GitHub, abra a [galeria](GALERIA.md).
+Para ver o modelo em 3D, abra o link **Abrir V8 no celular** na [página da revisão](https://github.com/talesjacob-gif/projetos/pull/144). Se o RawGitHack mostrar **One more step**, toque em **Open the page**. No Safari, use Compartilhar → Adicionar à Tela de Início para guardar o atalho dessa versão. Para ver as imagens direto no GitHub, abra a [galeria](GALERIA.md).
 
-1. Em **V7 → 3D**, toque em **Rosto** e experimente **Desconfiado**, **Curioso** e **Sorriso**. Toque em **Corpo** para voltar. Arraste para girar e abra dois dedos para ampliar. A seta circular restaura a vista.
+1. Em **V8 → 3D**, toque em **Rosto** e experimente **Desconfiado**, **Curioso** e **Sorriso**. Toque em **Corpo** para voltar. Arraste para girar e abra dois dedos para ampliar. A seta circular restaura a vista.
 2. Toque em **Seguir o dedo** e deslize sobre o personagem. Toque de novo para voltar ao giro. **Piscar** aciona as quatro pálpebras. A preferência do sistema de reduzir movimento desativa as piscadas espontâneas.
-3. Em **Comparar → Olhos**, a arte original aparece em cima e a versão selecionada embaixo, na mesma escala. Toque em **Coroa** para ampliar a crista ou em **Focinho** para ver as narinas e a boca. Troque a referência pela V6 ou por outra versão na lista. **Argila** mostra o relevo de duas versões sem pintura e está disponível a partir da V4. Escolha **Corpo** e arraste a divisória para ver a pose inteira. Use `#corpo`, `#olhos`, `#coroa`, `#focinho` ou `#relevo` no fim do endereço para abrir a comparação desejada.
+3. Em **Comparar → Olhos**, a arte original aparece em cima e a versão selecionada embaixo, na mesma escala. Toque em **Coroa** para ampliar a crista ou em **Focinho** para ver as narinas e a boca. Em **Nariz**, deslize a divisória para comparar a ponte ampliada ou toque em **Lado a lado** para conferir as duas imagens inteiras do recorte. Troque a referência pela V7 ou por outra versão na lista. **Argila** mostra o relevo de duas versões sem pintura e está disponível a partir da V4. Escolha **Corpo** e arraste a divisória para ver a pose inteira. Use `#nariz`, `#corpo`, `#olhos`, `#coroa`, `#focinho` ou `#relevo` no fim do endereço para abrir a comparação desejada.
 4. Em **Imagens**, use as setas para conferir os quatro ângulos renderizados no Blender. A partir da V4, avance para os três retratos e para o estudo em argila. São a alternativa para aparelhos sem WebGL 2.
 5. Em **Arquivos**, baixe a versão selecionada. No computador, abra o arquivo editável no Blender 5.3.1. Os materiais procedurais da pele aparecem com F12.
 
@@ -158,7 +185,7 @@ Na Central atualizada, acesse **Oficina → Personagens**. O Laboratório e a Of
 
 | Ficha ou referência | Tipo | Projeto |
 | --- | --- | --- |
-| [Pasqualin](acervo/pasqualin-v7.png) | 3D | [Camaleão interativo](../../aplicativos/Laboratorio-de-Avatares-3D/pasqualin) |
+| [Pasqualin](acervo/pasqualin-v8.png) | 3D | [Camaleão interativo](../../aplicativos/Laboratorio-de-Avatares-3D/pasqualin) |
 | [Pinguim](acervo/pinguim.png) | 3D | [Casa de gelo](../../ferramentas/estudio-personagens/comparar) |
 | [Pipa](acervo/pipa.png) | 2D | [Estúdio de Personagens](../../ferramentas/estudio-personagens/personagens/pipa.projeto.json) |
 | [Fagulha](acervo/fagulha.svg) | 2D | [Fagulha](../../jogos/Acao/Fagulha) |
@@ -209,12 +236,13 @@ Na Central atualizada, acesse **Oficina → Personagens**. O Laboratório e a Of
 | V5 · Escamas e focinho | [Blender](pasqualin/v5/Pasqualin.blend) | [GLB](pasqualin/v5/Pasqualin.glb) | [Python](pasqualin/v5/pasqualin.py) | 49.606 |
 | V6 · Silhueta e olhar | [Blender](pasqualin/v6/Pasqualin.blend) | [GLB](pasqualin/v6/Pasqualin.glb) | [Python](pasqualin/v6/pasqualin.py) | 49.834 |
 | V7 · Pálpebras, coroa e focinho | [Blender](pasqualin/v7/Pasqualin.blend) | [GLB](pasqualin/v7/Pasqualin.glb) | [Python](pasqualin/v7/pasqualin.py) | 49.888 |
+| V8 · Do supercílio às narinas | [Blender](pasqualin/v8/Pasqualin.blend) | [GLB](pasqualin/v8/Pasqualin.glb) | [Python](pasqualin/v8/pasqualin.py) | 49.888 |
 
 | Aberto | Primeiro terço | Segundo terço | Fechado |
 | --- | --- | --- | --- |
-| ![](pasqualin/v7/olhar0.png) | ![](pasqualin/v7/olhar1.png) | ![](pasqualin/v7/olhar2.png) | ![](pasqualin/v7/olhar3.png) |
+| ![](pasqualin/v8/olhar0.png) | ![](pasqualin/v8/olhar1.png) | ![](pasqualin/v8/olhar2.png) | ![](pasqualin/v8/olhar3.png) |
 
-O GLB da V4 pesa 1.734.884 bytes, o da V4.1 pesa 1.701.452 bytes, o da V4.2 pesa 1.728.484 bytes, o da V4.3 pesa 1.718.532 bytes, o da V4.4 pesa 1.733.480 bytes, o da V5 pesa 1.738.840 bytes, o da V6 pesa 1.741.804 bytes e o da V7 pesa 1.747.828 bytes. Os oito modelos têm 23 alvos de deformação cada. Vinte controlam as quatro pálpebras, dois movem o rosto e um acompanha o vinco da boca. No Blender, selecione `Cabeça  |  inclinar` e ajuste as propriedades personalizadas `Curioso`, `Sorriso`, `Piscar.E` e `Piscar.D` entre 0 e 1. Para reproduzir cada retrato, deixe apenas o controle desejado em 1. Todos em 0 dão a expressão desconfiada. A câmera 05 enquadra o rosto.
+O GLB da V4 pesa 1.734.884 bytes, o da V4.1 pesa 1.701.452 bytes, o da V4.2 pesa 1.728.484 bytes, o da V4.3 pesa 1.718.532 bytes, o da V4.4 pesa 1.733.480 bytes, o da V5 pesa 1.738.840 bytes, o da V6 pesa 1.741.804 bytes, o da V7 pesa 1.747.828 bytes e o da V8 pesa 1.752.988 bytes. Os nove modelos têm 23 alvos de deformação cada. Vinte controlam as quatro pálpebras, dois movem o rosto e um acompanha o vinco da boca. No Blender, selecione `Cabeça  |  inclinar` e ajuste as propriedades personalizadas `Curioso`, `Sorriso`, `Piscar.E` e `Piscar.D` entre 0 e 1. Para reproduzir cada retrato, deixe apenas o controle desejado em 1. Todos em 0 dão a expressão desconfiada. A câmera 05 enquadra o rosto.
 
 Os GLBs da V2 e V3 preservam dois pivôs de olhar e três alvos de deformação por pálpebra. O código em [app.js](app.js) controla a expressão em tempo real. O movimento depende do visualizador. O GLB não traz um clipe pronto, e o corpo continua sem esqueleto completo. O visualizador usa cores nos vértices e luzes próprias. Na V3, o GLB inclui sombreamento nas cores dos vértices. O visualizador reproduz o relevo com [um shader de pele](escamas.js). O Blender possui seus próprios materiais procedurais.
 
@@ -224,7 +252,7 @@ A [referência](pasqualin/referencia.png) é um recorte quadrado da pose aprovad
 
 Na pasta do Laboratório, execute `python -m http.server 3000 --bind 127.0.0.1` e abra `http://127.0.0.1:3000/` no mesmo computador. Para testar fora do ambiente hospedado, sirva esta pasta em uma origem HTTPS. O aplicativo não precisa de credenciais de API nem de bibliotecas externas em tempo de execução.
 
-Use Python 3.13 com bpy 5.3.1 para validar os arquivos. Para regenerar a V7, copie a receita para uma pasta separada. Ela cria uma cena nova e substitui os arquivos de mesmo nome ao seu lado.
+Use Python 3.13 com bpy 5.3.1 para validar os arquivos. Para regenerar a V8, copie a receita para uma pasta separada. Ela cria uma cena nova e substitui os arquivos de mesmo nome ao seu lado.
 
 ```sh
 python testes/validar.py
@@ -236,12 +264,14 @@ python testes/validar_v4.py v4.4
 python testes/validar_v4.py v5
 python testes/validar_v4.py v6
 python testes/validar_v4.py v7
+python testes/validar_v4.py v8
 # Para comparar a pose, use Python com Pillow e NumPy
 python testes/comparar_v6.py
 python testes/comparar_v7.py
+python testes/comparar_v8.py
 # Para medir o olhar, use Python com Pillow
 python testes/olhar.py
-# Depois, na pasta separada com a receita da V7
+# Depois, na pasta separada com a receita da V8
 python pasqualin.py retrato
 python pasqualin.py expressoes
 python pasqualin.py vistas
@@ -260,3 +290,5 @@ Na V6, o Godot 4.7.2 importou e reexportou o modelo com os 23 alvos. O teste do 
 Na V7, o [teste de celular](testes/celular.py) verifica a abertura direta da [coroa](testes/telas/v7/coroa.png), a troca para a V6, os controles e os enquadramentos. Veja a [tela inicial](testes/telas/v7/inicio.png), o [rosto em 3D](testes/telas/v7/rosto.png) e o [sorriso](testes/telas/v7/sorriso.png). O teste usa Chromium em telas simuladas. O Godot 4.7.2 importou e reexportou o GLB com os 23 alvos.
 
 Para uma próxima versão, mantenha as pastas anteriores, salve os arquivos em uma nova pasta, registre as mudanças e atualize os seletores e testes. A receita de reconstrução da V3 e a [validação dos arquivos](testes/validar.py) seguem a configuração do [GitHub Actions](../../.github/workflows/pasqualin-v3.yml).
+
+Na V8, o teste abre o [detalhe do nariz](testes/telas/v8/nariz.png) sem baixar o GLB e confere os enquadramentos com a divisória e [lado a lado](testes/telas/v8/ponte.png). Veja também o [rosto em 3D](testes/telas/v8/rosto.png) e a [tela inicial](testes/telas/v8/inicio.png). Os testes usam Chromium com telas simuladas. O Godot 4.7.2 importou e reexportou o GLB com os 23 alvos.

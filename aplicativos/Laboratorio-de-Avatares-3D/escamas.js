@@ -2,8 +2,9 @@
 export function acabamento(objeto,versao) {
   // A pele usa o mesmo material em partes distintas. A máscara do
   // supercílio só deve atuar na cabeça e nas coordenadas do rosto.
-  const v7=versao==='v7'
-  const escalaAtual=versao==='v6'||v7
+  const v8=versao==='v8'
+  const comRecorte=versao==='v7'||v8
+  const escalaAtual=versao==='v6'||comRecorte
   const arredondadas=versao==='v5'||escalaAtual
   const comArcos=versao==='v43'||versao==='v44'||arredondadas
   const rosto=comArcos ? objeto.getObjectByName('Rosto') : null
@@ -17,14 +18,14 @@ export function acabamento(objeto,versao) {
       m.roughness=.42
       m.clearcoatRoughness=.36
       m.clearcoat=.06
-      m.specularIntensity=v7 ? .24 : .38
+      m.specularIntensity=comRecorte ? .24 : .38
     }
     if (!m.name.startsWith('Escamas')) return
     m.userData.relevo=true
     const v4=versao==='v4'
     const fina=m.name.includes('pequenas')
-    m.roughness=v7 ? (fina ? .48 : .495) : arredondadas ? (fina ? .57 : .46) : v4 ? .5 : .43
-    if(v7 && !fina)m.specularIntensity=.34
+    m.roughness=comRecorte ? (fina ? .48 : .495) : arredondadas ? (fina ? .57 : .46) : v4 ? .5 : .43
+    if(comRecorte && !fina)m.specularIntensity=.34
     const arcos=parte===rosto
     const coroa=arcos && (versao==='v44'||arredondadas)
     const chave=coroa ? 'coroa' : arcos ? 'arcos' : v4 ? 'v4' : 'v3'
@@ -65,6 +66,13 @@ export function acabamento(objeto,versao) {
       ` + programa.fragmentShader.replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         vec3 grade=repouso*densidade;
+        ${arcos && v8 ? `
+        // Mesma direção das escamas do nariz que o atributo Fluxo no Blender.
+        vec3 ponte=repouso*250.;
+        vec2 q=(ponte.xy-vec2(12.,98.))/vec2(81.,106.);
+        float faixa=exp(-dot(q,q))*smoothstep(140.,191.,ponte.z)*smoothstep(-12.,34.,ponte.y);
+        vec2 fluxo=vec2(.39*(ponte.y-96.)-.14*ponte.x,.18*(ponte.x-5.)+.08*(ponte.y-85.));
+        grade.xy+=fluxo*(densidade/250.)*faixa;` : ''}
         float pele=alturaPele(grade);
         vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
         vec3 aP=cross(py,normal), bP=cross(normal,px);
@@ -80,10 +88,10 @@ export function acabamento(objeto,versao) {
         float eixo=(local.x+20.-local.z*.17)/75.;
         float topo=smoothstep(164.,254.,local.y)*exp(-eixo*eixo);
         ${arredondadas ? `
-        float linha=${v7 ? '(local.y+22.)/21.' : '(local.y+19.)/14.'};
+        float linha=${v8 ? '(local.y+19.)/23.' : comRecorte ? '(local.y+22.)/21.' : '(local.y+19.)/14.'};
         float labios=exp(-linha*linha)*smoothstep(125.,196.,local.z);
         float queixo=1.-smoothstep(-78.,-29.,local.y);
-        mascara=${v7 ? 'max(max(.76*mascara,.135*topo),max(.96*labios,.63*queixo))' : 'max(max(.78*mascara,.53*topo),max(.97*labios,.79*queixo))'};` : 'mascara=max(mascara,.70*topo);'}` : ''}
+        mascara=${v8 ? 'max(max(.88*mascara,.19*topo),max(labios,.72*queixo))' : comRecorte ? 'max(max(.76*mascara,.135*topo),max(.96*labios,.63*queixo))' : 'max(max(.78*mascara,.53*topo),max(.97*labios,.79*queixo))'};` : 'mascara=max(mascara,.70*topo);'}` : ''}
         pesoP*=1.-.71*mascara;` : ''}
         vec3 deslocP=dFdx(pele)*aP+dFdy(pele)*bP;
         normal=normalize(normal-pesoP*relevo/densidade*sign(detP)*deslocP/max(abs(detP),1e-10));
