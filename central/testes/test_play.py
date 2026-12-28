@@ -68,6 +68,17 @@ class Play(unittest.TestCase):
             with self.assertRaises(ValueError):
                 conferir.preservar(antigos, incorreto)
 
+    def test_tamanho_do_pages(self):
+        with TemporaryDirectory() as d:
+            raiz = Path(d)
+            lab = raiz / entregas.LABORATORIO
+            lab.mkdir(parents=True)
+            (lab / "modelo.blend").write_bytes(b"fonte")
+            (lab.parent / "README.md").write_bytes(b"publico")
+            self.assertEqual(vitrine.limite(raiz), 12)
+            self.assertEqual(vitrine.limite(raiz, excluir=(entregas.LABORATORIO,)), 7)
+            self.assertIn("  - " + entregas.LABORATORIO, Path("_config.yml").read_text().splitlines())
+
     def test_vitrine(self):
         versao = publicar.git("rev-parse", "HEAD").decode().strip()
         with TemporaryDirectory() as d:

@@ -20,10 +20,10 @@ RECURSOS = ("index.html", "manifest.webmanifest", "sw.js", "service-worker.js", 
 FICHA = re.compile(r"jogos/([\w-]+)/([\w-][\w .-]*)/vitrine\.json")
 
 
-def limite(raiz):
+def limite(raiz, *, excluir=()):
     tamanho = 0
     for p in raiz.rglob("*"):
-        if ".git" in p.relative_to(raiz).parts:
+        if ".git" in p.relative_to(raiz).parts or any(p.is_relative_to(raiz / i) for i in excluir):
             continue
         if p.is_symlink():
             raise ValueError("O site não admite links simbólicos.")
