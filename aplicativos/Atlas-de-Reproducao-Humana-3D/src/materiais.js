@@ -27,7 +27,7 @@ const CORTAR = 'if(cAbre>0.&&dot(vCor,cNorma)>0.&&tec(vCor*7.)<cAbre*1.05)discar
 const ligarCorte = (u, c) => Object.assign(u, { cNorma: c.norma, cAbre: c.abre });
 
 /** Tecido: brilho úmido, manchas suaves e relevo fino. `escala` é a frequência da textura. */
-export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela = null, repouso = false, some = null, corte = null, amplo = false } = {}) {
+export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela = null, repouso = false, some = null, corte = null, amplo = false, fatia = false } = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     color: cor, roughness: osso ? 0.78 : 0.46, clearcoat: osso ? 0 : 0.4, clearcoatRoughness: 0.38,
     sheen: osso ? 0 : 0.35, sheenColor: new THREE.Color(cor).lerp(new THREE.Color('#fff'), 0.4), sheenRoughness: 0.5,
@@ -83,7 +83,14 @@ export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela =
       s.fragmentShader = s.fragmentShader.replace('varying vec3 vLocal;', `varying vec3 vLocal;${CORTE}`).replace('float mancha=', `${CORTAR}\nfloat mancha=`);
     };
   }
-  m.customProgramCacheKey = () => `tecido${janela ? 'J' : ''}${repouso ? 'R' : ''}${some ? 'S' : ''}${corte ? 'C' : ''}${amplo ? 'A' : ''}`;
+  if (fatia) { // corte por um plano: o avesso ganha cor lisa, e a peça parece maciça
+    const antes = m.onBeforeCompile, liso = fatia === true ? 'diffuseColor.rgb*.72' : `vec3(${new THREE.Color(fatia).toArray().map((x) => (x * 0.72).toFixed(4))})`;
+    m.onBeforeCompile = (s) => {
+      antes(s);
+      s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'if(!gl_FrontFacing)outgoingLight=' + liso + '+totalEmissiveRadiance;\n#include <opaque_fragment>');
+    };
+  }
+  m.customProgramCacheKey = () => `tecido${janela ? 'J' : ''}${repouso ? 'R' : ''}${some ? 'S' : ''}${corte ? 'C' : ''}${amplo ? 'A' : ''}${fatia ? `F${fatia}` : ''}`;
   return m;
 }
 

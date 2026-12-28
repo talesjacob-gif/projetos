@@ -4,7 +4,7 @@ Este aplicativo está em protótipo. Ele para aqui até o Tales testar no iPhone
 
 ## O que já tem
 
-- Feminino com 27 peças e masculino com 20, com camadas, ficha, busca e isolar.
+- Feminino com 25 estruturas e masculino com 22, em seis camadas, com corte de lado e de frente, ficha, busca e isolar.
 - Mergulho do corpo à célula, por etapas, a partir de cinco órgãos, com efeito de passagem e som. Subir volta ao órgão de origem.
 - Túbulo seminífero em corte, espermatozoide, ovócito e 8 etapas do desenvolvimento, da fecundação à implantação.
 - Filme da ovulação à implantação, em linha do tempo, com cerca de 25 segundos.
@@ -23,7 +23,7 @@ Este aplicativo está em protótipo. Ele para aqui até o Tales testar no iPhone
 
 ## O que ficou fora
 
-- Pele, músculos, nervos, ureteres e genitália externa feminina.
+- Nervos, genitália externa feminina, levantador do ânus no corpo feminino, músculos da parede do abdome e gordura em separado.
 - Fisiologia animada dos órgãos.
 - Gestação depois da implantação.
 - Tecidos do ovário, da tuba e do útero como etapa própria. Eles aparecem só no filme, simplificados.

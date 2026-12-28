@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from '../bibliotecas/three/controls/OrbitControls.js';
 import { GLTFLoader } from '../bibliotecas/three/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '../bibliotecas/three/environments/RoomEnvironment.js';
-import { tecido } from './materiais.js';
+import { tecido, membrana } from './materiais.js';
+import { CORTES, criarCorte, apontar, arrumar, noPlano } from './corte.js';
 import { criarCena } from './celulas.js';
 import { criarEspermatozoide } from './espermatozoide.js';
 import { criarOvocito } from './ovocito.js';
@@ -18,13 +19,14 @@ import { ICONES } from './icones.js';
 const $ = (s) => document.querySelector(s);
 const dados = await (await fetch('dados/fichas.json')).json();
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
-const CAMADAS = [['orgaos', 'Órgãos reprodutores'], ['vizinhos', 'Bexiga e reto'], ['vasos', 'Vasos e ligamentos'], ['ossos', 'Ossos']];
+const CAMADAS = [['pele', 'Pele'], ['musculos', 'Músculos'], ['ossos', 'Ossos'], ['orgaos', 'Órgãos reprodutores'], ['vizinhos', 'Vias urinárias e reto'], ['vasos', 'Vasos e ligamentos']];
 const FRENTE = [0, 0.12]; // ponto de vista ao abrir
 
 // ---------- palco ----------
 const tela = $('#palco');
 const render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' });
 render.setPixelRatio(Math.min(devicePixelRatio, 2));
+render.localClippingEnabled = true;
 render.toneMapping = THREE.ACESFilmicToneMapping;
 render.toneMappingExposure = 1.05;
 const cena = new THREE.Scene();
@@ -68,6 +70,7 @@ function pintar() {
   for (const m of atual.pecas) {
     const sel = escolha && eDa(m, escolha.chave), some = isolado && escolha && !sel, alfa = m.userData.alfa ?? 1;
     m.visible = !m.userData.fora && (visivel(m) || Boolean(sel));
+    if (m.userData.vidro) m.material = atual.corte || (sel && isolado) ? m.userData.cheio : m.userData.vidro;
     const mat = m.material;
     if (mat.userData.membrana) {
       mat.uniforms.realce.value = sel ? 1 : 0;
@@ -129,7 +132,8 @@ async function corpo(nome) {
     const [id, lado] = m.name.split('-'), e = dados.estruturas[id];
     if (!e) throw new Error(`Peça sem ficha: ${m.name}`);
     m.geometry.applyMatrix4(m.matrixWorld);
-    const n = new THREE.Mesh(m.geometry, tecido(e.cor, { escala: e.camada === 'ossos' ? 60 : 130, relevo: e.camada === 'ossos' ? 0.02 : 0.028, osso: e.camada === 'ossos' }));
+    const osso = e.camada === 'ossos', pele = e.camada === 'pele';
+    const n = new THREE.Mesh(m.geometry, tecido(e.cor, { escala: osso ? 60 : 130, relevo: osso ? 0.02 : pele ? 0.012 : 0.028, osso, fatia: pele ? { pele_penis: '#d39a78', escroto: '#bd7f62' }[id] ?? '#dba27c' : true }));
     n.userData = { id, lado, chave: m.name };
     grupo.add(n);
   }
@@ -139,7 +143,12 @@ async function corpo(nome) {
   const meio = caixa.getCenter(new THREE.Vector3()), k = 2.6 / caixa.getSize(new THREE.Vector3()).length();
   grupo.scale.setScalar(k);
   grupo.position.copy(meio).multiplyScalar(-k);
-  return registrar(grupo, { camadas: new Set(nome === 'feminino' ? ['orgaos', 'vizinhos', 'vasos'] : ['orgaos', 'vizinhos']), raio: 1.3 });
+  grupo.updateMatrixWorld(true);
+  const r = registrar(grupo, { camadas: new Set(nome === 'feminino' ? ['orgaos', 'vizinhos', 'vasos'] : ['orgaos', 'vizinhos']), raio: 1.3, corte: null });
+  for (const m of r.pecas) if (dados.estruturas[m.userData.id].camada === 'pele') { // corpo inteiro: contorno transparente. No corte ou isolada: tecido de verdade
+    m.userData.cheio = m.material; m.userData.vidro = membrana(dados.estruturas[m.userData.id].cor, { centro: 0.05, borda: 0.7, curva: 2 }); m.renderOrder = 2;
+  }
+  return Object.assign(r, { fatia: criarCorte(r.pecas, nome, (m) => dados.estruturas[m.userData.id].camada) });
 }
 
 /** Embrião inteiro da 6ª semana, com os órgãos da frente e a coluna. Serve aos dois sexos. */
@@ -160,6 +169,8 @@ function medirTitulo() {
   const t = $('#titulo-cena');
   reserva = t.hidden || tela.clientWidth > 700 ? 0 : Math.min(tela.clientHeight * 0.3, t.offsetTop + t.offsetHeight);
 }
+/** Altura dos botões do corte sobre o palco. No celular deitado eles ficam na coluna do lado. */
+const noAlto = () => (matchMedia('(orientation: landscape) and (max-height: 500px)').matches ? 0 : 50);
 function areaLivre() {
   const w = tela.clientWidth, h = tela.clientHeight, r = tela.getBoundingClientRect(), f = $('#ficha');
   if (nave.ligada) return { l: w, a: h, dx: 0, dy: 0 };
@@ -169,6 +180,7 @@ function areaLivre() {
     const alto = $('h1').getBoundingClientRect().bottom - r.top, baixo = r.bottom - $('.portas').getBoundingClientRect().top;
     return { l: w, a: Math.max(80, h - alto - baixo), dx: 0, dy: (baixo - alto) / 2 };
   }
+  if (f.hidden && modo !== 'celulas') { const alto = noAlto(), baixo = atual?.corte ? 50 : 0; return { l: w, a: h - alto - baixo, dx: 0, dy: (baixo - alto) / 2 }; } // botões do corte, no alto, e a barra, embaixo
   if (f.hidden) return { l: w, a: h - reserva, dx: 0, dy: -reserva / 2 };
   const c = f.getBoundingClientRect(), dl = c.width < innerWidth * 0.9;
   if (dl) { const s = Math.max(0, r.right - c.left); return { l: w - s, a: h, dx: s / 2, dy: 0 }; }
@@ -195,6 +207,10 @@ function deFrente(ms) {
   if (atual.olho) { // na tela inicial a vista é fixa: o alto do tubo fica sempre no alto da tela, de pé ou deitado
     camera.position.copy(atual.olho); giro.target.copy(atual.alvo); return redesenhar();
   }
+  if (atual.corte) {
+    const { meio, meia } = atual.fatia, { l, a } = areaLivre(), h = tela.clientHeight, d = Math.max(meia.a * 2 / (a - 16), meia.l * 2 / (l - 2 * (l > 600 ? 150 : 72))) * h / 2 / Math.tan(THREE.MathUtils.degToRad(CAMPO / 2));
+    return voar(meio.clone(), new THREE.Vector3(...CORTES[atual.corte].dir).normalize().multiplyScalar(d).add(meio), ms);
+  }
   const [az, el] = FRENTE;
   voar(new THREE.Vector3(), new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(distancia()), ms);
 }
@@ -218,11 +234,12 @@ const nomeCompleto = (m) => dados.estruturas[m.id].nome + ({ E: ' esquerdo', D: 
 function tocado(x, y) {
   const r = tela.getBoundingClientRect();
   raio.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
+  raio.near = atual.corte ? atual.fatia.entrada(raio.ray) : 0;
   const n = new THREE.Vector3();
   let ultima = null;
   for (const h of raio.intersectObjects(atual.pecas.filter((m) => m.visible && !(isolado && escolha && !eDa(m, escolha.chave))), false)) {
     if (h.object.userData.furo?.(h)) continue; // ali a parede está aberta
-    if (!h.object.material.userData.membrana) return h;
+    if (!h.object.material.userData.membrana) { if (atual.corte) h.point.copy(noPlano(h, raio)); return h; }
     n.copy(h.face.normal).transformDirection(h.object.matrixWorld);
     const frente = Math.abs(n.dot(raio.ray.direction));
     if (frente < 0.42) return h;
@@ -250,6 +267,7 @@ function escolher(chave, ponto) {
   const { antes } = modo === 'celulas' ? dados.cenas[etapa] : {};
   if (atual.semana && (atual.pecas.every((m) => !eDa(m, chave) || m.userData.fora) || (antes && semana < 5.3 && !(chave in atual.quando && atual.quando[chave] < 6)))) porSemana(atual.quando[chave] ?? 6); // vai à semana em que ela existe
   const pecas = atual.pecas.filter((m) => eDa(m, chave) && !(atual.semana && m.userData.fora)), m = pecas[0], id = dados.estruturas[chave] ? chave : m.userData.id, e = dados.estruturas[id];
+  if (atual.corte && !ponto) { ponto = nomes.find((x) => x.chave === chave)?.ponto; if (!ponto && pecas.every((x) => foraDoCorte(x))) cortar(null, true); } // o corte tirou esta peça: volta ao corpo inteiro
   atual.ocultas.delete(chave);
   if (atual.camadas && !atual.camadas.has(e.camada)) { atual.camadas.add(e.camada); desenharCamadas(); }
   if (!escolha) { isolado = false; cameraAntes = { p: (voo?.p1 ?? camera.position).clone(), a: (voo?.a1 ?? giro.target).clone() }; }
@@ -305,7 +323,7 @@ function pontoDe(pecas) {
       if (m.isInstancedMesh) { m.getMatrixAt(k, mt); mt.premultiply(m.matrixWorld); } else mt.copy(m.matrixWorld);
       for (let i = 0; i < p.count; i += m.isInstancedMesh ? p.count : passo) {
         const q = v.fromBufferAttribute(p, i).applyMatrix4(mt).distanceToSquared(perto);
-        if (q < d) { d = q; melhor.copy(v); }
+        if (q < d && !(atual.corte && atual.fatia.fora(v))) { d = q; melhor.copy(v); }
       }
     }
   }
@@ -422,6 +440,8 @@ function vestirTela(novo, etapaNova) {
   if (fase) dia = fase[1];
   $('#semanas').hidden = !tempo && !fase; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('formacao', Boolean(tempo && dados.cenas[etapaNova].semanas)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-formacao').hidden = casa || celula; tocando = false;
   $('#mostrar-tudo').hidden = $('#ligar-gravidade').hidden = true;
+  if (casa) corte = null;
+  $('#cortes').hidden = casa || celula; if (casa || celula) { $('#fundo').hidden = $('#nomes').hidden = true; document.body.classList.remove('corte'); }
   giro.enabled = !casa;
   if (casa || celula) { marcas = []; $('#marcas').replaceChildren(); }
 }
@@ -457,8 +477,9 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
       if (!modelos[novo]) { if (atual) cena.remove(atual.grupo); atual = null; redesenhar(); $('#aviso').textContent = 'Abrindo o modelo…'; modelos[novo] = await corpo(novo); }
       if (senha !== pedidoModelo) return;
       modo = novo; nivel = null;
-      desenharCamadas(modelos[novo]); medirTitulo(); ajustar(); mostrar(modelos[novo]);
-      if (antes !== 'feminino' && antes !== 'masculino') deFrente(0); // entre feminino e masculino o ponto de vista fica
+      atual && cena.remove(atual.grupo); atual = null; vestirCorte(modelos[novo]);
+      desenharCamadas(modelos[novo]); medirTitulo(); mostrar(modelos[novo]); ajustar();
+      if ((antes !== 'feminino' && antes !== 'masculino') || corte) deFrente(0); // entre feminino e masculino o ponto de vista fica
       if (!mergulhando) desenharMarcas();
     }
   } catch (erro) {
@@ -638,6 +659,65 @@ async function verOrigem() {
   if (dados.cenas[etapa].id === cenaNova) escolher(id);
 }
 
+// ---------- corte do corpo ----------
+let corte = null, nomes = [], esperaNomes = 0; // o corte vale para os dois corpos: trocar de aba compara
+const foraDoCorte = (m) => { const c = new THREE.Box3().setFromObject(m), { eixo } = CORTES[atual.corte]; return c.min[eixo] > atual.fatia.alvo; };
+/** Põe um modelo no corte aberto, sem animação, e deixa os botões de acordo. */
+function vestirCorte(m, ja = true) {
+  if (corte !== m.corte) {
+    if (corte && !m.corte) { m.camadasAntes = m.camadas; m.camadas = new Set(CAMADAS.map(([id]) => id).filter((id) => id !== 'vasos')); }
+    if (!corte && m.camadasAntes) { m.camadas = m.camadasAntes; m.camadasAntes = null; }
+    m.corte = corte; m.fatia.ligar(corte, ja);
+  }
+  nomes = []; $('#nomes').hidden = true;
+  document.body.classList.toggle('corte', Boolean(corte)); $('#fundo').hidden = !corte;
+  for (const b of document.querySelectorAll('#cortes button')) b.setAttribute('aria-pressed', b.dataset.corte === (corte ?? ''));
+  if (corte) { const { de, ate, alvo } = m.fatia; $('#fundo input').value = 1000 * (alvo - de) / (ate - de); }
+}
+function cortar(tipo, parado = false) {
+  if (mergulhando || !atual?.fatia) return;
+  if (!parado) fechar(false);
+  if (tipo === corte) return parado ? null : deFrente();
+  corte = tipo; vestirCorte(atual, calmo.matches || parado);
+  desenharCamadas(); pintar(); ajustar(); desenharMarcas();
+  if (!parado) deFrente(900);
+}
+for (const b of document.querySelectorAll('#cortes button')) b.onclick = () => cortar(b.dataset.corte || null);
+$('#fundo input').oninput = (e) => { const { de, ate } = atual.fatia; atual.fatia.ir(de + (ate - de) * e.target.value / 1000, true); redesenhar(); };
+
+const CURTO = / \(.*\)$| do pênis$| urinária$| masculina$| feminina$/;
+/** Com a imagem parada, descobre o que está à vista e escreve os nomes. */
+function acharNomes() {
+  if (!atual?.corte || escolha || voo || mergulhando) return;
+  const w = tela.clientWidth, h = tela.clientHeight, pecas = atual.pecas.filter((m) => m.visible);
+  const topo = noAlto() + 4, cabem = 2 * Math.floor((h - 54 - topo) / 44), peso = (x) => x.area * (dados.estruturas[x.id].camada === 'orgaos' ? 40 : 1);
+  nomes = apontar({ render, cena, camera, pecas, fatia: atual.fatia, w, h, margem: w > 600 ? 150 : 84, topo, base: 54 })
+    .filter((x) => !/^pele_[fm]$/.test(x.id)).sort((a, b) => peso(b) - peso(a)).slice(0, cabem);
+  for (const x of nomes) Object.assign(x, naTela(x.ponto));
+  arrumar(nomes, w, topo, h - 54);
+  for (const b of document.querySelectorAll('#nomes button')) b.remove();
+  for (const x of nomes) {
+    const b = document.createElement('button'), s = document.createElement('span');
+    s.textContent = dados.estruturas[x.id].nome.replace(CURTO, '').replace('tuba uterina', 'tuba'); b.append(s); b.className = x.lado; b.dataset.nome = x.id; b.style.transform = `translateY(${x.ny.toFixed(1)}px)`;
+    b.onclick = () => escolher(x.chave, x.ponto); x.b = b; $('#nomes').hidden = false; $('#nomes').append(b);
+    const t = document.createRange(); t.selectNodeContents(s); s.style.width = `${Math.ceil(t.getBoundingClientRect().width) + 13}px`; x.largura = s.offsetWidth; // a caixa fica do tamanho do texto
+  }
+  ligarNomes();
+}
+const naTela = (p) => { proj.copy(p).project(camera); return { x: (proj.x + 1) / 2 * tela.clientWidth, y: (1 - proj.y) / 2 * tela.clientHeight }; };
+/** As linhas seguem as estruturas enquanto a imagem gira. */
+function ligarNomes() {
+  $('#nomes').hidden = !nomes.length;
+  let d = '';
+  for (const x of nomes) { const p = naTela(x.ponto), de = x.lado === 'e' ? x.b.offsetLeft + x.largura : x.b.offsetLeft + x.b.offsetWidth - x.largura, r = (n) => n.toFixed(1); d += `M${r(de)} ${r(x.ny)}L${r(p.x)} ${r(p.y)}m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0`; }
+  for (const c of document.querySelectorAll('#nomes path')) c.setAttribute('d', d);
+}
+function moverNomes() {
+  if (!atual?.corte || escolha || mergulhando) { $('#nomes').hidden = true; clearTimeout(esperaNomes); return; }
+  if (voo) $('#nomes').hidden = true; else if (nomes.length) ligarNomes();
+  clearTimeout(esperaNomes); esperaNomes = setTimeout(acharNomes, 170);
+}
+
 // ---------- mergulho: do órgão à célula e de volta ----------
 const entra = (k) => k ** 2.6, sai = (k) => 1 - (1 - k) ** 2.6;
 const viajar = (alvo, posicao, ms, ritmo) => new Promise((r) => voar(alvo, posicao, ms, r, ritmo));
@@ -723,7 +803,7 @@ const AO_LADO = { testiculo: [92, 34], ovario: [-22, 104], ampola_tuba: [22, 104
 let marcas = [];
 function desenharMarcas() {
   marcas = [];
-  if (modo === 'feminino' || modo === 'masculino') marcas = Object.entries(dados.lugares).filter(([, l]) => l.corpo === modo).map(([id, l]) => {
+  if ((modo === 'feminino' || modo === 'masculino') && !corte) marcas = Object.entries(dados.lugares).filter(([, l]) => l.corpo === modo).map(([id, l]) => {
     const b = document.createElement('button'), linha = document.createElement('i'), nome = document.createElement('span'), c = dados.cenas.find((x) => x.id === l.cena), pecas = pecasDoLugar(id, l.lado);
     nome.textContent = c.nome.replace(/ \(.*\)$/, ''); b.innerHTML = ICONES[l.cena]; b.append(nome); b.dataset.mergulho = l.cena; b.ariaLabel = `Mergulhar: ${l.nome}, ${nome.textContent}`;
     const ponto = atual.marcas?.[id] ?? pontoDe(pecas).clone(); (atual.marcas ??= {})[id] = ponto;
@@ -750,7 +830,7 @@ function moverMarcas() {
     proj.copy(ponto).project(camera);
     b.hidden = linha.hidden = proj.z > 1 || Math.abs(proj.x) > 1.05 || Math.abs(proj.y) > 1.05 || !pecas.some(visivel);
     const x = (proj.x + 1) / 2 * w, y = (1 - proj.y) / 2 * h, escala = Math.min(1.9, Math.max(0.62, h / 560)); // acompanha o tamanho do corpo na tela
-    const bx = Math.min(w - 76, Math.max(62, x + ao[0] * Math.max(1, escala))), by = Math.min(h - 50, Math.max(26, y + ao[1] * escala));
+    const bx = Math.min(w - 76, Math.max(62, x + ao[0] * Math.max(1, escala))), by = Math.min(h - 50, Math.max(modo === 'celulas' ? 26 : 28 + noAlto(), y + ao[1] * escala));
     b.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;
     linha.style.cssText = `width:${Math.max(0, Math.hypot(bx - x, by - y) - 22).toFixed(1)}px;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${Math.atan2(by - y, bx - x).toFixed(4)}rad)`;
   }
@@ -929,6 +1009,7 @@ render.setAnimationLoop((t) => {
     redesenhar();
   }
   if (!voo && !nave.ligada && camera.up.y < 1) { camera.up.lerp(new THREE.Vector3(0, 1, 0), 0.2).normalize(); if (camera.up.y > 0.99999) camera.up.set(0, 1, 0); redesenhar(); } // um toque interrompeu a volta da nave
+  if (atual?.corte && atual.fatia.passo(dt)) redesenhar();
   if (nave.ligada) giro.target.copy(nave.passo(dt).alvo); else { giro.update(dt); acompanharZoom(); }
   if (modo === 'inicio' && atual?.olho) { const a = prumo.angulo(dt); if (a) { camera.rotateZ(a); if (Math.abs(a - tombo) > 1e-4) redesenhar(); } tombo = a; } // a cena toda fica no prumo: ele nada para o alto de verdade
   const campo = nave.ligada ? CAMPO_NAVE : atual?.campo ?? CAMPO;
@@ -947,11 +1028,11 @@ render.setAnimationLoop((t) => {
   if (!pedido) return;
   pedido = false;
   render.render(cena, camera);
-  etiqueta(); moverMarcas();
+  etiqueta(); moverMarcas(); moverNomes(t);
 });
 tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); $('#aviso').textContent = 'O 3D parou. Feche e abra o atlas de novo.'; });
 
 ajustar();
 await abrirModo('inicio');
 // para os testes automáticos
-window.atlas = { dados, render, escolher, abrirModo, camera, giro, get atual() { return atual; }, get escolha() { return escolha; }, get modo() { return modo; }, get nivel() { return nivel; }, get voando() { return Boolean(voo) || mergulhando; }, tocado, nave, get semana() { return semana; }, get dia() { return dia; }, get tocando() { return tocando; }, porSemana };
+window.atlas = { dados, render, escolher, abrirModo, camera, giro, get atual() { return atual; }, get escolha() { return escolha; }, get modo() { return modo; }, get nivel() { return nivel; }, get voando() { return Boolean(voo) || mergulhando; }, tocado, nave, get semana() { return semana; }, get dia() { return dia; }, get tocando() { return tocando; }, porSemana, cortar, get corte() { return corte; }, get nomes() { return nomes; } };

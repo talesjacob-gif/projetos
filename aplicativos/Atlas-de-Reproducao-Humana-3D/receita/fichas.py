@@ -127,6 +127,32 @@ FONTES = {
     "ectSitios": ("Sites of ectopic pregnancy: a 10 year population-based study of 1800 cases. Human Reproduction, 2002. PubMed", "https://pubmed.ncbi.nlm.nih.gov/12456628/"),
     "rupInoss": ("The International Network of Obstetric Survey Systems study of uterine rupture. BJOG, 2019. PubMed", "https://pubmed.ncbi.nlm.nih.gov/29727918/"),
     "rupUk": ("Uterine Rupture by Intended Mode of Delivery in the UK: A National Case-Control Study. PMC, 2012", P + "PMC3302846/"),
+    "escAnat": ("Anatomy, Abdomen and Pelvis, Scrotum. StatPearls", N + "NBK549893/"),
+    "escRec": ("Crafting Contours: A Comprehensive Guide to Scrotal Reconstruction. PMC", P + "PMC10890180/"),
+    "paredeN": ("Anatomy, Anterolateral Abdominal Wall Nerves. StatPearls", N + "NBK556034/"),
+    "paredeA": ("Anatomy, Abdomen and Pelvis: Arteries and Veins. StatPearls", N + "NBK560486/"),
+    "pfann": ("The Pfannenstiel incision as a source of chronic pain. PubMed", "https://pubmed.ncbi.nlm.nih.gov/18378742/"),
+    "penisRec": ("Normal Penile, Scrotal, and Perineal Anatomy with Reconstructive Considerations. PMC", P + "PMC3312188/"),
+    "ureterA": ("Anatomy, Abdomen and Pelvis Ureter. StatPearls", N + "NBK532980/"),
+    "litiase": ("Ureterolithiasis. StatPearls", N + "NBK560674/"),
+    "varic": ("Varicocele: A Review. PMC", P + "PMC5005088/"),
+    "dvc": ("The progress of dorsal vascular complex control strategy in radical prostatectomy. PMC", P + "PMC9972062/"),
+    "venoOcl": ("Abnormal deep dorsal vein resulting in veno-occlusive erectile dysfunction. PMC", P + "PMC5775804/"),
+    "prostRad": ("A Review of Surgical Techniques for Radical Prostatectomy. PMC", P + "PMC1477597/"),
+    "canalA": ("Anatomy, Abdomen and Pelvis: Anal Canal. StatPearls", N + "NBK554531/"),
+    "trianA": ("Anatomy, Abdomen and Pelvis: Anal Triangle. StatPearls", N + "NBK557585/"),
+    "pudendo": ("Anatomy, Abdomen and Pelvis, Pudendal Nerve. StatPearls", N + "NBK554736/"),
+    "traumaAn": ("Anorectal and Perineal Trauma. StatPearls", N + "NBK551636/"),
+    "lacera": ("Obstetric Perineal Lacerations. StatPearls", N + "NBK559068/"),
+    "levant": ("Anatomy, Abdomen and Pelvis: Levator Ani Muscle. StatPearls", N + "NBK556078/"),
+    "prolapso": ("Pelvic Organ Prolapse. StatPearls", N + "NBK563229/"),
+    "esfU": ("Anatomy, Abdomen and Pelvis, Sphincter Urethrae. StatPearls", N + "NBK482438/"),
+    "vulvaRm": ("Under the hood: vulvar anatomy and pathology with a focus on MRI. PMC", P + "PMC13013239/"),
+    "ituM": ("Recurrent uncomplicated lower urinary tract infections in women. PMC", P + "PMC12042170/"),
+    "veiaP": ("Pelvic venous congestion syndrome: female venous congestive syndromes and endovascular treatment options. PMC", P + "PMC10115924/"),
+    "wertheim": ("Troublesome Venous Bleeding During Wertheim's Hysterectomy. PMC", P + "PMC6708032/"),
+    "uretGin": ("Safeguarding the Ureter: Strategies to Prevent Intraoperative Ureteric Injury in Gynaecological Surgery. PMC", P + "PMC13222505/"),
+    "ipAlto": ("High-level resection of the infundibulopelvic ligament during surgery of epithelial ovarian cancer is necessary. PMC", P + "PMC13215139/"),
     "receptiv": ("Endometrial Receptivity. StatPearls", N + "NBK587449/"),
 }
 
@@ -213,7 +239,7 @@ ficha("arteria_uterina", "Artéria uterina", "Arteria uterina", "Uterine artery"
       VASO,
       (INE, "Fibras simpáticas na parede do vaso, entre as camadas média e adventícia. A ação é principalmente vasoconstritora e regula o fluxo.", "uteroIn"),
       (CLI, "O ureter passa por baixo da artéria uterina, a regra da “água sob a ponte”. O cruzamento fica a cerca de 1 cm lateral ao óstio interno, ponto de risco na histerectomia.", "largo artUt ureter"),
-      (NOTA, "Só o trecho próximo ao útero está representado. O ureter não aparece neste protótipo.", ""))
+      (NOTA, "Só o trecho próximo ao útero está representado.", ""))
 BX_INE = "Simpática de T10 a L2 e parassimpática de S2 a S4, pelo plexo pélvico."
 ficha("bexiga_f", "Bexiga urinária", "Vesica urinaria", "Urinary bladder", "vizinhos", "#d8b46a",
       (FUN, "Armazena e elimina a urina. O estímulo parassimpático contrai o detrusor e relaxa o esfíncter interno.", "bexigaF"),
@@ -306,6 +332,89 @@ ficha("sacro_m", "Sacro", "Os sacrum", "Sacrum", "ossos", "#e2d4b8",
       (FUN, "Parede posterior da pelve óssea.", "ossos"),
       (VAS, "Artérias sacrais laterais, ramos da ilíaca interna, e sacral mediana, ramo da aorta.", "sacro coccix"),
       (INE, SA_INE, "inerOsso sacro", PENDENTE), (CLI, SA_CLI, "sacroFr"))
+
+# ---------- camadas de fora: pele, músculos, ureteres e veias ----------
+VEIA = (VAS, "Esta ficha é de uma veia. De onde ela vem e para onde drena está em Função.", "", NAO_APLICA)
+PELE_VAS = "Artérias epigástrica superficial e circunflexa ilíaca superficial, ramos da femoral."
+PELE_INE = "Na parte baixa do abdome, nervos ílio-hipogástrico e ilioinguinal, ramos de L1. O ilioinguinal também chega ao monte do púbis e à parte anterior "
+PELE_CLI = (CLI, "A incisão de Pfannenstiel pode lesar os nervos ilioinguinal e ílio-hipogástrico. Num estudo com 690 mulheres, um terço tinha dor crônica no local da incisão.", "paredeN pfann")
+RECORTE = "Só aparece a faixa do abdome às coxas. "
+UR_FUN = "Leva a urina do rim à bexiga. "
+UR_VAS = "Em segmentos: perto do rim, ramos da artéria renal; no meio, da aorta, da ilíaca comum e da gonadal; no trecho final, da ilíaca interna."
+UR_INE = "Simpática de T10 a L2 e parassimpática de S2 a S4. A dor é referida nos dermátomos de T12 a L2."
+UR_CLI = "Os cálculos costumam parar nos três pontos estreitos: a junção com a pelve renal, a borda da pelve e a entrada na bexiga."
+UR_NOTA = (NOTA, "Só o trecho da pelve está representado.", "")
+EA_FUN = "Músculo de controle voluntário. Mantém o canal anal fechado para adiar a evacuação e relaxa para permiti-la."
+EA_VAS = "Artéria retal inferior, ramo da pudenda interna."
+EA_INE = "Nervo retal inferior, ramo do pudendo."
+ficha("pele_m", "Pele e parede do corpo", "Integumentum commune", "Skin and body wall", "pele", "#d9a184",
+      (FUN, "Contorno do corpo. Serve de referência para localizar os órgãos por dentro.", "", NAO_APLICA),
+      (VAS, PELE_VAS, "paredeA"), (INE, PELE_INE + "do escroto.", "paredeN"), PELE_CLI,
+      (NOTA, RECORTE + "No corte, gordura, músculos da parede e pele aparecem juntos, numa cor só.", ""))
+ficha("pele_penis", "Pênis (pele)", "Penis", "Penis (skin)", "pele", "#cf9379",
+      (FUN, "Cobre os corpos eréteis e a glande. A pele, a coroa e a glande têm muitas terminações nervosas livres, que formam o nervo dorsal do pênis.", "erecao"),
+      (VAS, "Ramos superficiais e profundos das artérias pudendas externas, que vêm da femoral.", "penis penisRec"),
+      (INE, "Nervo dorsal do pênis, ramo do nervo pudendo (S2 a S4).", "penis"),
+      (CLI, "Glande, sulco coronal e prepúcio são os locais comuns de lesão no câncer de pênis.", "caPenis"),
+      (NOTA, "O acervo não separa o prepúcio.", ""))
+ficha("escroto", "Escroto", "Scrotum", "Scrotum", "pele", "#b9785f",
+      (FUN, "Abriga os testículos e os mantém alguns graus abaixo da temperatura do corpo, o que é essencial para produzir espermatozoides. O músculo dartos, com o cremaster, ajusta a posição deles.", "escAnat escRec"),
+      (VAS, "Ramos das artérias pudendas externa e interna.", "escAnat"),
+      (INE, "Na frente, nervo ilioinguinal; na parte anterolateral, ramo genital do genitofemoral; atrás, ramos perineais do pudendo; embaixo, ramos do cutâneo femoral posterior.", "dorEsc"),
+      (CLI, "A gangrena de Fournier é uma infecção necrosante dos genitais e do períneo, de progressão rápida e com risco de morte. A drenagem linfática do escroto vai para os linfonodos inguinais, e a do testículo, para os para-aórticos.", "escRec testis"),
+      (NOTA, "As camadas da parede e o septo não estão separados.", ""))
+ficha("ureter_m", "Ureter", "Ureter", "Ureter", "vizinhos", "#e2c04f",
+      (FUN, UR_FUN + "Entra na bexiga pela parte de trás.", "ureterA"), (VAS, UR_VAS, "ureterA"), (INE, UR_INE, "litiase genM"), (CLI, UR_CLI, "litiase"), UR_NOTA)
+ficha("veia_testicular", "Veia testicular", "Vena testicularis", "Testicular vein", "vasos", "#4f74c9",
+      (FUN, "Recebe o sangue do plexo pampiniforme, que drena o testículo. A direita termina na veia cava inferior, e a esquerda, na veia renal esquerda.", "varic"),
+      VEIA, (INE, "Falta fonte que descreva as fibras próprias desta veia.", "", PENDENTE),
+      (CLI, "Varicocele é a dilatação das veias do plexo pampiniforme. É mais comum à esquerda: a veia desse lado é mais longa e chega à veia renal em ângulo reto.", "varic"),
+      (NOTA, "Só o trecho da pelve está representado. O plexo aparece como um vaso único.", ""))
+ficha("veia_dorsal_penis", "Veia dorsal profunda do pênis", "Vena dorsalis profunda penis", "Deep dorsal vein of penis", "vasos", "#4f74c9",
+      (FUN, "Recebe as veias emissárias, que atravessam a túnica albugínea, e drena os corpos eréteis para o plexo venoso à frente da próstata.", "venoOcl dvc"),
+      VEIA, (INE, "Falta fonte que descreva as fibras próprias desta veia.", "", PENDENTE),
+      (CLI, "O plexo que ela forma é fonte de sangramento na prostatectomia radical. A ligadura dele no início da cirurgia reduziu muito a perda de sangue.", "prostRad dvc"))
+ficha("esfincter_anal_m", "Esfíncter externo do ânus", "Musculus sphincter ani externus", "External anal sphincter", "musculos", "#a8484a",
+      (FUN, EA_FUN, "traumaAn"), (VAS, EA_VAS, "canalA"), (INE, EA_INE, "trianA pudendo"),
+      (CLI, "A lesão do nervo retal inferior pode causar incontinência fecal.", "pudendo"))
+ficha("levantador_anus_m", "Levantador do ânus", "Musculus levator ani", "Levator ani", "musculos", "#b4594f",
+      (FUN, "Assoalho muscular da pelve. Sustenta os órgãos e participa da continência. A parte puborretal faz uma alça em volta da junção entre o reto e o canal anal.", "levant"),
+      (VAS, "Ramos das artérias glútea inferior, vesical inferior e pudenda.", "levant"),
+      (INE, "Principalmente S3 e S4, pelo nervo do levantador do ânus, com contribuição de S2 e do plexo coccígeo. A origem varia entre as pessoas.", "levant"),
+      (CLI, "Na mulher, o parto vaginal pode lesar este músculo, e a lesão se associa a prolapso e incontinência.", "prolapso levant"))
+ficha("pele_f", "Pele e parede do corpo", "Integumentum commune", "Skin and body wall", "pele", "#d9a184",
+      (FUN, "Contorno do corpo. Serve de referência para localizar os órgãos por dentro.", "", NAO_APLICA),
+      (VAS, PELE_VAS, "paredeA"), (INE, PELE_INE + "dos lábios maiores.", "paredeN"), PELE_CLI,
+      (NOTA, RECORTE + "O acervo não traz a genitália externa feminina: clitóris, lábios e aberturas da uretra, da vagina e do ânus não aparecem. No corte, gordura, músculos da parede e pele aparecem juntos, numa cor só.", ""))
+ficha("ureter_f", "Ureter", "Ureter", "Ureter", "vizinhos", "#e2c04f",
+      (FUN, UR_FUN + "Na mulher, passa por baixo da artéria uterina antes de entrar na bexiga.", "ureterA largo"), (VAS, UR_VAS, "ureterA"), (INE, UR_INE, "litiase"),
+      (CLI, "Na cirurgia ginecológica, os pontos de maior risco de lesão são o ligamento suspensor do ovário, o cruzamento com a artéria uterina e a entrada na bexiga. " + UR_CLI, "uretGin litiase"), UR_NOTA)
+ficha("uretra_f", "Uretra feminina", "Urethra feminina", "Female urethra", "vizinhos", "#efcf82",
+      (FUN, "Leva a urina da bexiga para fora. Tem de 3 a 5 cm, conforme a fonte, e se abre atrás do clitóris e à frente da vagina.", "vulvaRm ituM"),
+      (VAS, "Artéria vaginal, principal, com contribuição da vesical inferior.", "esfU"),
+      (INE, "O esfíncter externo é controlado pelo nervo pudendo (S2 a S4).", "esfU"),
+      (CLI, "Por ser curta, facilita a chegada de bactérias à bexiga, um dos motivos de a infecção urinária ser mais comum na mulher.", "ituM"),
+      (NOTA, "O acervo não traz a uretra. Ela foi modelada para este atlas, do colo da bexiga à pele, com 4,5 cm.", ""))
+ficha("canal_anal_f", "Canal anal", "Canalis analis", "Anal canal", "vizinhos", "#a9705f",
+      (FUN, "Trecho final do intestino, do reto até a pele. As fontes dão de 2 a 4 cm, conforme o limite usado.", "canalA"),
+      (VAS, "Artéria retal superior, da mesentérica inferior; retal média, da ilíaca interna; e retal inferior, da pudenda interna.", "canalA reto"),
+      (INE, "Abaixo da linha pectínea, ramos do nervo pudendo, com sensibilidade para dor e toque.", "canalA"),
+      (CLI, "A lesão obstétrica de quarto grau atravessa o esfíncter e chega à mucosa.", "lacera"),
+      (NOTA, "O acervo não traz o canal anal feminino. Ele foi modelado para este atlas, do reto à pele.", ""))
+ficha("esfincter_anal_f", "Esfíncter externo do ânus", "Musculus sphincter ani externus", "External anal sphincter", "musculos", "#a8484a",
+      (FUN, EA_FUN, "traumaAn"), (VAS, EA_VAS, "canalA"), (INE, EA_INE, "trianA pudendo"),
+      (CLI, "Pode romper no parto vaginal: as lesões de terceiro e quarto graus ocorrem em cerca de 4% a 11% dos partos vaginais nos Estados Unidos e podem causar incontinência.", "lacera traumaAn"),
+      (NOTA, "O acervo não traz músculos da pelve feminina. Este foi modelado para este atlas, como um anel simples. O levantador do ânus falta no corpo feminino.", ""))
+ficha("veia_uterina", "Veia uterina", "Vena uterina", "Uterine vein", "vasos", "#4f74c9",
+      (FUN, "Drena o plexo venoso do útero para a veia ilíaca interna. Acompanha a artéria uterina dentro do ligamento cardinal.", "veiaP genF"),
+      VEIA, (INE, "Falta fonte que descreva as fibras próprias desta veia.", "", PENDENTE),
+      (CLI, "A veia uterina profunda é ponto de atenção para sangramento na histerectomia radical.", "wertheim"),
+      (NOTA, "Só o trecho próximo ao útero está representado.", ""))
+ficha("ligamento_suspensor", "Ligamento suspensor do ovário", "Ligamentum suspensorium ovarii", "Suspensory ligament of ovary", "vasos", "#dcc3a4",
+      (FUN, "Prende o ovário à parede lateral da pelve e leva até ele os vasos e nervos ovarianos. Também se chama ligamento infundibulopélvico.", "largo ovario"),
+      (VAS, "Conduz a artéria e a veia ovarianas.", "largo ovario"),
+      (INE, "Tem muitos nervos em volta dos vasos. Falta fonte que diga quais são as fibras próprias do ligamento.", "ipAlto", PENDENTE),
+      (CLI, "O ureter passa perto dele. É um dos pontos de maior risco de lesão do ureter na retirada do ovário.", "uretGin ureter"))
 
 O, D, Q = "O que é", "Dimensão", "Quando"
 C = "celulas"

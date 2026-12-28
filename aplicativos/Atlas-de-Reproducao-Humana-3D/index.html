@@ -22,6 +22,9 @@
 <main>
   <canvas id="palco" aria-label="Modelo em 3D. Arraste para girar, pince para aproximar e toque numa estrutura. A busca traz a mesma lista em texto."></canvas>
   <div id="marcas" role="group" aria-label="Mergulhar no microscópico"></div>
+  <div id="nomes" role="group" aria-label="Estruturas no corte" hidden><svg aria-hidden="true"><path class="halo"/><path class="fio"/></svg></div>
+  <div id="cortes" role="group" aria-label="Corte" hidden><button data-corte="" aria-pressed="true"><span>Inteiro</span></button><button data-corte="lado" aria-label="Corte de lado" aria-pressed="false"><span><i>Corte de </i>lado</span></button><button data-corte="frente" aria-label="Corte de frente" aria-pressed="false"><span><i>Corte de </i>frente</span></button></div>
+  <div id="fundo" hidden><span>Mover o corte</span><input type="range" min="0" max="1000" step="1" aria-label="Mover o corte"></div>
   <div id="etiqueta" hidden><i></i><span></span></div>
   <p id="aviso" role="status">Abrindo…</p>
   <div id="titulo-cena" hidden><div id="caminho" role="group" aria-label="Níveis acima"></div><strong></strong> <span></span><em></em></div>
@@ -82,6 +85,9 @@
   <div class="texto">
     <h3>Ver</h3>
     <ul><li><b>Girar:</b> arraste um dedo.</li><li><b>Aproximar:</b> afaste dois dedos sobre o ponto que interessa.</li><li><b>Ler a ficha:</b> toque na estrutura ou no nome dela embaixo.</li><li><b>Voltar ao enquadramento inicial:</b> toque de novo na aba aberta, no alto.</li></ul>
+    <h3>Cortar o corpo</h3>
+    <p>No corpo, toque em Corte de lado ou Corte de frente. O corpo se abre e cada estrutura aparece com o nome. Toque num nome para ler a ficha. A barra Mover o corte leva o corte para outro ponto do corpo. As abas Feminino e Masculino comparam os dois no mesmo corte.</p>
+    <p>Os quadradinhos embaixo ligam e desligam as camadas: pele, músculos, ossos, órgãos, vias urinárias e vasos. Com o corpo inteiro, a pele fica transparente, para mostrar onde ficam os órgãos.</p>
     <h3>Mergulhar até a célula</h3>
     <p>No corpo, toque num dos círculos azuis sobre os órgãos. A imagem entra no órgão e abre a cena microscópica. Para subir de volta, toque no nome do órgão, no alto à esquerda.</p>
     <h3>Filme da ovulação à implantação</h3>
@@ -101,11 +107,11 @@
   <div class="texto">
     <p><b>Protótipo.</b> Material de consulta e estudo para profissional de saúde. Não faz diagnóstico nem define conduta para um paciente.</p>
     <h3>O que ainda não é representado</h3>
-    <p>Pele, músculos, nervos, ureteres e genitália externa feminina. A inervação aparece só no texto. Os corpos de referência são de um único indivíduo cada, então a forma e o lado variam de pessoa para pessoa.</p>
+    <p>Nervos, genitália externa feminina, levantador do ânus no corpo feminino, músculos da parede do abdome e gordura em separado. A inervação aparece só no texto. Os corpos de referência são de um único indivíduo cada, então a forma e o lado variam de pessoa para pessoa.</p>
     <p>O túbulo seminífero, a formação no embrião, as células, o embrião, a implantação e o interior do espermatozoide e do ovócito são modelos esquemáticos, feitos para este atlas, sem escala entre uma etapa e outra. O tamanho real aparece na legenda, quando há fonte.</p>
     <p>A tela inicial é uma ilustração em câmera lenta: um espermatozoide sobe entre as pregas da tuba uterina. Formas e cores são uma interpretação.</p>
     <h3>Modelos e licenças</h3>
-    <p><b>Feminino:</b> Human Reference Atlas 3D Reference Organs (HuBMAP), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Peças reduzidas e recoloridas.</p>
+    <p><b>Feminino:</b> Human Reference Atlas 3D Reference Organs (HuBMAP), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Peças reduzidas e recoloridas. A uretra, o canal anal e o esfíncter foram modelados para este atlas.</p>
     <p><b>Masculino:</b> BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>. Peças suavizadas e recoloridas. O corpo e a cauda do epidídimo foram modelados para este atlas.</p>
     <p><b>Programa 3D:</b> three.js, licença MIT.</p>
     <h3>Fontes do conteúdo</h3>
