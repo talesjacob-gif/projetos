@@ -23,6 +23,7 @@ Falha crítica (perda de dados, cobrança errada, exposição indevida) ou alta 
 | Fluidez percebida | Não há engasgo perceptível no percurso principal; meta inicial de 30 fps pode ser ajustada por jogo. | Medição com aparelho identificado + observação do percurso. |
 | Interrupção e retorno | Sair/voltar pausa corretamente e não duplica áudio ou lógica. | Teste no aparelho com alternância de app. |
 | Progresso e integridade | Fechar/reabrir não perde nem duplica progresso/itens/estado, inclusive interrompendo durante o salvamento. | Antes e depois do teste com registro da versão. |
+| Ícone do projeto | A primeira versão tem [ícone próprio](IDENTIDADE.md#ícones-de-projeto) reconhecível a 48 px, matriz opaca de 1024 px e variantes derivadas para a Central e o aparelho. | Caminho da matriz, verificação dos tamanhos e miniatura em fundo claro e escuro. |
 | Instalação web app | Abre em tela cheia, com ícone, retoma offline e não interfere no cache ou nos dados de outro jogo. | No iPhone, abrir com cache novo, jogar e fechar. Reabrir sem rede antes de qualquer outra visita online. Conferir a fase salva e uma segunda instalação. |
 | Ajustes sem regressão | Após correção, o percurso principal e defeitos antigos são conferidos de novo. | Reexecução registrada (o que foi retestado e resultado). |
 

@@ -29,6 +29,7 @@ Modelo 3D entra como `.glb`, em `godot/modelos/`. A receita que gera o modelo fi
 
 - Renderizador **Compatibilidade** (`gl_compatibility`), também no celular. É o que abre no Safari.
 - Exportação chamada **Web**, para `../index.html`, sem threads, com o aplicativo instalável (PWA) ligado e ícones de 144, 180 e 512.
+- Use a [matriz do projeto](IDENTIDADE.md#ícones-de-projeto) para gerar os ícones da primeira exportação, inclusive em protótipos.
 - Os arquivos de `godot-base` já vêm assim. Trocar o nome, a cor de fundo e a orientação, e criar os ícones `icone.png` (512), `icone-180.png` e `icone-144.png`.
 - Imagens importadas com compressão **Lossless** (`compress/mode=0`). Com a compressão de vídeo (VRAM), elas somem no navegador.
 - Nome do jogo único em `config/name`. Ele separa os dados e o cache de um jogo dos outros.
