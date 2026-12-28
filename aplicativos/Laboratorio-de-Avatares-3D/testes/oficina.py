@@ -27,6 +27,7 @@ with sync_playwright() as p:
     atalho=page.locator('a.row').filter(has_text='Laboratório de Avatares 3D')
     assert atalho.count()==1
     assert atalho.get_attribute('href')=='/laboratorio/'
+    assert page.locator('.acervo-titulo a[href="/laboratorio/editor.html"]').is_visible()
     foto('oficina')
     atalho.tap()
     page.wait_for_selector('#angulos', timeout=25000)

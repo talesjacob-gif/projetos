@@ -137,7 +137,7 @@ export function montarVisor({
     if (e.key.startsWith('Arrow')) {
       e.preventDefault()
       girar(
-        { ArrowRight: 0.15, ArrowLeft: -0.15 }[e.key] || 0,
+        ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] || 0) * (e.shiftKey ? Math.PI / 4 : 0.15),
         { ArrowDown: -0.12, ArrowUp: 0.12 }[e.key] || 0,
       )
     } else if (e.key === '+' || e.key === '-') ampliar(e.key === '+' ? 1.2 : 1 / 1.2)

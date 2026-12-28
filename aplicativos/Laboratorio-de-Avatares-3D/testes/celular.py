@@ -366,6 +366,11 @@ with sync_playwright() as p:
         assert nome+'.png' in page.locator('#foto').get_attribute('src')
         page.locator('#foto').evaluate('img=>img.decode()')
     page.close()
+    from editor import conferir_editor
+    from giro import conferir
+    conferir_editor(navegador,url,saida)
+    if saida:
+        conferir(navegador,url,saida/'giro')
     navegador.close()
     assert not erros,erros
     print('OK')

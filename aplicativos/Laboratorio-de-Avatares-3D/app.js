@@ -1,6 +1,7 @@
 import { montarVisor } from './visualizador.js'
 import { acabamento } from './escamas.js'
-import { projeto, registro } from './projeto.js'
+import { editarPose } from './retrato.js'
+import { projeto, registro, jogo } from './projeto.js'
 const el = id => document.getElementById(id)
 const visor = montarVisor({
   desenhar, restaurar, selecionar,
@@ -36,6 +37,8 @@ const limite = (n,a,b) => Math.max(a, Math.min(b,n))
 let versao, modo, foto = 0, modelo, motor, carga = 0, falhou = false
 let seguir = false, pisca = 0
 let alvoX = 0, alvoY = 0, olhoX = 0, olhoY = 0, quadro = 0, ultimo = 0, temporizador
+el('jogar').href=jogo
+el('editarPose').onclick=()=>editarPose('pasqualin',canvas,desenhar,nomeVersao(versao)+' · '+pose)
 if(projeto) el('github').href=projeto
 else el('github').hidden=true
 if(registro) el('registro').href=registro
@@ -223,7 +226,7 @@ async function abrir(){
   const atual=++carga, chave=versao
   el('angulos').hidden=true
   el('carregando').hidden=false
-  for(const id of ['piscar','seguir','foco',...poses]) el(id).disabled=true
+  for(const id of ['editarPose','piscar','seguir','foco',...poses]) el(id).disabled=true
   try{
     if(!motor) {
       const T=await import('./vendor/three.bundle.js')
@@ -276,6 +279,7 @@ async function abrir(){
       escolherVista(vistaInicial)
       vistaInicial=null
     }
+    el('editarPose').disabled=false
     for(const id of ['piscar','seguir','foco',...poses]) el(id).disabled=false
     agendar()
   } catch(e) {
@@ -293,6 +297,7 @@ function selecionar(m){
   visor.mostrar(modo)
   el('angulos').hidden=true
   el('poses').hidden=modo!=='modelo'||!comPoses(versao)
+  el('editarPose').hidden=modo!=='modelo' || falhou
   el('expressao').hidden=modo!=='modelo'||versao==='v1'
   if(m==='modelo') abrir()
   if(m==='imagens') galeria(foto)

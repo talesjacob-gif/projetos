@@ -1,3 +1,4 @@
+import { editarPose } from './retrato.js'
 import { montarVisor } from './visualizador.js'
 import { nomes, intervalo } from './pinguim/web/expressoes.js'
 
@@ -154,6 +155,10 @@ export function criarPinguim() {
   function solicitar() {
     if (!quadro && aberto && modo === 'modelo' && ativo && !document.hidden)
       quadro = requestAnimationFrame(animar)
+  }
+  el('editarPinguim').onclick = () => {
+    if (!ativo || modo !== 'modelo') return
+    editarPose('pinguim', telas[versao], () => ativo.render(visor.vista), versao.toUpperCase())
   }
   function animar() {
     quadro = 0

@@ -159,3 +159,7 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
 #comparar.nuca img{inset:-4% auto auto -64%;width:168%;height:auto}
 /* Na comparação com a V9, aproximar a ponte e as duas narinas. */
 #comparar.luz img{inset:-123% auto auto -83%;width:270%;height:auto}
+.acoes-estudio{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 16px}
+.acoes-estudio :is(a,button),#editarPinguim{display:flex;flex:1 0 auto;align-items:center;justify-content:center;border-radius:16px;font-size:14px;color:var(--verde);min-height:44px;font-weight:700;padding:0 9px;background:#eef5f2}
+.acoes-estudio :is(a,button):last-child{background:var(--menta);color:var(--verde)}
+#editarPinguim{width:100%;margin:8px 0}

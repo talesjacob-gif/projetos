@@ -1,5 +1,35 @@
 # Laboratório de Avatares 3D
 
+## Central de personagens
+
+[Guia de produção](../../biblioteca/AVATARES-3D.md) · [Ficha do Pasqualin](../../biblioteca/referencias/06-projetos/pasqualin.md) · [Caça à Mosquinha](https://github.com/talesjacob-gif/projetos/issues/150)
+
+Na Oficina da Central, abra **Personagens → Editar**. No Laboratório, use **Acervo → Editar fichas**. Cada ficha do catálogo abre a origem e permite editar o retrato, o DNA visual, a anatomia e as etapas de produção. Para iniciar outro personagem, escolha **Criar**, dê um nome e selecione uma imagem no painel Retrato. Arraste para compor o retrato e exporte um PNG de 1024 × 1024. O fundo transparente preserva a transparência da imagem de entrada.
+
+No visor 3D do Pasqualin ou do Pinguim, gire o modelo, escolha uma expressão e toque em **Editar pose**. A captura vira uma imagem editável. Para esculpir, alterar o esqueleto ou editar a malha, baixe o arquivo do Blender. As fichas de imagens e referências continuam identificadas pelo tipo de origem.
+
+**Salvar versão** cria uma cópia no navegador atual. Em **Versões**, abra uma cópia anterior ou exporte e importe a ficha JSON em outro aparelho. Uma ficha exportada usa o identificador da capa do catálogo ou incorpora a imagem personalizada. Não há envio automático ao GitHub. Evite guardar material privado em um visualizador público de domínio compartilhado. Os arquivos e o histórico oficial do projeto ficam no repositório.
+
+[<img src="qualidade/editor.png" width="205" alt="Editor">](qualidade/editor.png) [<img src="qualidade/editarPose.png" width="205" alt="Pose do Pasqualin">](qualidade/editarPose.png) [<img src="qualidade/editarPinguim.png" width="205" alt="Pose do Pinguim">](qualidade/editarPinguim.png) [<img src="qualidade/giro-pasqualin.png" width="205" alt="Giro em oito ângulos">](qualidade/giro-pasqualin.png)
+
+## Controle de qualidade
+
+O [cadastro 3D](personagens.json) indica a V9.1 final do Pasqualin, os arquivos editáveis e os recursos do Pinguim E. A V9.1 tem [Blender](pasqualin/v9.1/Pasqualin.blend), [GLB](pasqualin/v9.1/Pasqualin.glb) e [receita](pasqualin/v9.1/pasqualin.py). O GLB contém o olhar, pálpebras, sorriso e curiosidade, sem esqueleto de caminhada. A fase do Godot usa uma cópia verificada do GLB.
+
+Sirva a pasta por HTTP. Com Python 3, Playwright e Chromium instalados, execute em outro terminal os testes abaixo. Os dois últimos usam Pillow e NumPy.
+
+```sh
+python3 testes/catalogo.py
+python3 testes/editor.py http://127.0.0.1:8000/
+python3 testes/giro.py http://127.0.0.1:8000/ /tmp/revisao-avatares
+python3 testes/olhar.py
+python3 testes/comparar_v91.py
+```
+
+A cada entrega do Laboratório no ramo de revisão, o teste de celular abre o editor e captura o giro em oito posições. O teste compara cada captura com a [base visual](qualidade/) em 128 × 128. Sinaliza repetição exata, falta de imagem, erro médio absoluto RGB acima de 9 no quadro ou na faixa externa de quatro pixels, ou acima de 50 em qualquer bloco de 16 × 16. São limites iniciais para detectar alterações grandes, com tolerância à animação e à compressão. Revise as imagens na aba Giro 360° e os artefatos do GitHub Actions. Uma aprovação técnica não substitui a decisão artística nem o teste no aparelho.
+
+Para um novo modelo, inclua a ficha no catálogo e o perfil em personagens.json. Use o visor comum ou adapte o controle de câmera. Gere as vistas em pasta temporária, confira todas, guarde a base anterior no histórico e publique as novas referências em qualidade/ com o identificador e o ângulo. Use WebP de 320 × 320. Rode novamente os testes sem alterar os limites para esconder uma regressão.
+
 [Abrir galeria pelo celular](GALERIA.md) · [Acervo do Estúdio](#acervo-do-estúdio) · [Pacotes CC0](PACOTES.md) · [Ficha no GitHub](https://github.com/talesjacob-gif/projetos/issues/143)
 
 | [Pasqualin](pasqualin/v9.1/Pasqualin.png) | [Pinguim](acervo/pinguim-e.png) | [Pipa](acervo/pipa.png) |

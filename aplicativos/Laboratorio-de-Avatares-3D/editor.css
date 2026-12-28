@@ -1,0 +1,50 @@
+.oficina{gap:28px 5%;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:970px}
+.oficina>section{min-width:0}
+.oficina h2{font-size:23px}
+.linha{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.linha button,.linha a,.atalhos a{color:var(--acento);font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+#criar{background:var(--verde);color:white}
+.papel{border-radius:24px;overflow:hidden;background:repeating-conic-gradient(#f0f3f2 0 25%,white 0 50%) 0/22px 22px;margin:14px auto 0;width:min(100%,51svh)}
+#retrato{display:block;width:100%;touch-action:none;cursor:grab}
+.meta,.oficina p,.oficina small{font-size:14px;color:#425e52;line-height:1.4}
+.meta{flex-wrap:wrap;gap:0 8px;min-height:44px}
+.meta span{margin-right:auto;overflow-wrap:anywhere}
+.oficina .acoes-estudio{margin:0 0 8px}
+.oficina .acoes-estudio button{font-size:15px}
+.oficina nav{margin:0}
+.oficina nav button{flex:1;min-width:0;padding:0 6px}
+.painel{padding:16px 0}
+.oficina select,.oficina input[type=text],textarea{display:block;min-width:0;width:100%;min-height:46px;padding:9px 12px;font:inherit;font-size:16px;color:var(--verde);background:white;border:1px solid #b9cec4;border-radius:14px}
+.oficina select{font-size:18px;font-weight:700}
+.oficina input[type=range]{display:block;width:100%;margin:0;min-height:40px;accent-color:var(--acento)}
+.oficina input[type=color]{width:50px;min-height:44px;border:none;background:none}
+.oficina input[type=checkbox]{vertical-align:middle;width:20px;height:20px;accent-color:var(--acento)}
+.oficina label{font-size:15px;font-weight:650;color:var(--verde)}
+#ajustes label,#dados>label{display:block;margin-top:12px}
+.oficina output{float:right;font-variant-numeric:tabular-nums;color:var(--acento)}
+textarea{min-height:90px;resize:vertical;font-weight:400}
+#dados h3,#aparencia>.acoes-estudio,#versoes p{margin:15px 0}
+#etapas label,#historico button,.atalhos a{display:flex;min-height:48px;align-items:center;gap:10px;border-bottom:1px solid var(--linha);border-radius:0;text-align:left}
+#historico button{width:100%;justify-content:space-between;padding:6px 0;white-space:normal;overflow-wrap:anywhere}
+#historico img{width:48px;border-radius:8px}
+.atalhos{border-top:1px solid var(--linha);font-size:15px}
+#estado{min-height:21px}
+@media(max-width:760px){
+  .oficina{display:block;padding-top:16px;max-width:520px}
+  .oficina>section+section{margin-top:14px}
+  .papel{width:min(100%,39svh);margin-top:10px;border-radius:18px}
+  .oficina .painel{padding:10px 0}
+  .oficina nav button{font-size:14px}
+  .oficina .acoes-estudio button{font-size:14px}
+}
+.revisao p{margin:12px 0}
+.revisao #dna{color:var(--verde);font-weight:600;font-size:16px}
+#destaque{width:min(100%,42svh);margin:auto;position:relative}
+#destaque button{position:absolute;top:calc(50% - 22px);background:#fffc;color:var(--verde);font-size:24px}
+#voltar{left:6px}#avancar{right:6px}
+.revisao section img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:16px}
+#vistas,#imagens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+#vistas button,#imagens a{display:block;padding:3px 3px 5px;border-radius:12px;font-size:13px;font-weight:700;text-align:center}
+#vistas img,#imagens img{margin-bottom:4px;border-radius:10px}
+#imagens{grid-template-columns:1fr 1fr}
+#editar{padding:0 10px}

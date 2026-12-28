@@ -1,0 +1,29 @@
+{
+  "pasqualin": {
+    "versao": "V9.1",
+    "estado": "Final",
+    "visor": "index.html",
+    "tela": "tela",
+    "arte": "pasqualin/referencia.png",
+    "render": "pasqualin/v9.1/Pasqualin.png",
+    "argila": "pasqualin/v9.1/argila.png",
+    "anterior": "pasqualin/v9/Pasqualin.png",
+    "modelo": "pasqualin/v9.1/Pasqualin.glb",
+    "blender": "pasqualin/v9.1/Pasqualin.blend",
+    "dna": "Olhar de lado, arco contínuo das narinas à crista, papo claro, pintas e cauda em espiral.",
+    "anatomia": "Verificar o focinho de perfil, a passagem da coroa para a nuca e a oposição dos dedos. Manter as pálpebras inferiores apoiadas nos globos.",
+    "expressoes": ["desconfiado","curioso","sorriso"]
+  },
+  "pinguim": {
+    "versao": "E",
+    "estado": "Em estudo",
+    "visor": "acervo.html#pinguim",
+    "tela": "animacao",
+    "arte": "pinguim/web/arte.jpg",
+    "render": "acervo/pinguim-e.png",
+    "anterior": "pinguim/web/anterior.png",
+    "blender": "pinguim/gerado/Filhote-E.blend",
+    "dna": "Olhos pequenos e escuros, bico curto, máscara clara, ombros arredondados e penugem prateada.",
+    "anatomia": "Conferir o volume das costas, a inclinação da cabeça e o contato alternado dos pés na marcha."
+  }
+}

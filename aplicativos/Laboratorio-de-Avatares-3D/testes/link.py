@@ -12,7 +12,7 @@ with sync_playwright() as p:
     print('Verificação HTTPS',resp.status,resp.url,resp.headers.get('content-type'),page.title())
     assert resp.ok,resp.status
     import re
-    def abrir_aviso():
+    def abrir_aviso(destino=base):
         page.wait_for_load_state('domcontentloaded')
         if 'External Content Notice' not in page.title():return
         aviso=page.locator('body').inner_text()
@@ -24,7 +24,7 @@ with sync_playwright() as p:
         assert opcoes.count()==1
         opcoes.first.tap(timeout=15000)
         page.wait_for_function("!document.title.includes('External Content Notice')",timeout=30000)
-        assert page.url.startswith(base)
+        assert page.url.startswith(destino)
     abrir_aviso()
     page.wait_for_selector('#v91',timeout=20000)
     assert page.locator('#v91').get_attribute('aria-pressed')=='true'
@@ -101,4 +101,22 @@ with sync_playwright() as p:
     abrir_aviso()
     page.wait_for_selector('#v91',timeout=30000)
     print('V9.1 e acervo acessíveis por HTTPS',base+'index.html')
+    page.goto(base+'editor.html#pasqualin')
+    abrir_aviso()
+    page.wait_for_selector('#png:enabled',timeout=45000)
+    assert page.locator('#personagem option').count()>=33
+    print('Editor por HTTPS',page.url)
+    jogo=page.locator('#jogar').get_attribute('href')
+    page.locator('#giro').tap()
+    abrir_aviso()
+    page.wait_for_selector('#vistas img')
+    page.evaluate('Promise.all(Array.from(document.images, img=>img.decode()))')
+    print('Revisão por HTTPS',page.url)
+    assert jogo.startswith('https://rawcdn.githack.com/talesjacob-gif/projetos/')
+    page.goto(jogo,timeout=60000)
+    abrir_aviso(jogo)
+    page.wait_for_selector('#canvas',timeout=40000)
+    page.wait_for_selector('#status',state='detached',timeout=90000)
+    assert 'Mosquinha' in page.title()
+    print('Jogo por HTTPS',page.url)
     navegador.close()

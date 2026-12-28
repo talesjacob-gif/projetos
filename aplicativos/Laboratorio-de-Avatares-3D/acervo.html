@@ -20,6 +20,7 @@
 </div></header>
 <main class="largura galeria">
   <div class="secao"><h2>Acervo</h2><a href="#biblioteca">Pacotes CC0 ↓</a></div>
+  <div class="acoes-estudio"><a href="editor.html">Editar fichas</a><a href="qualidade.html">Giro 360°</a><a href="editor.html#novo">+ Criar</a></div>
   <div class="filtros">
     <input id="busca" type="search" placeholder="Nome ou projeto" aria-label="Buscar por nome ou projeto">
     <select id="tipo" aria-label="Filtrar por tipo"><option value="">Todos</option></select>
@@ -70,6 +71,7 @@
           <button id="pausa">Pausar</button>
           <button id="seguir" aria-pressed="false">Seguir o dedo</button>
         </div>
+        <button id="editarPinguim">Editar pose no Estúdio</button>
         <div class="movimentos" role="group" aria-label="Movimentos">
           <button data-gesto="olhar">Olhar</button>
           <button data-gesto="vergonha" data-c>Timidez</button>
@@ -84,6 +86,7 @@
           <div id="gestos" role="group" aria-label="Expressões do rosto"></div>
         </div>
       </section>
+      <div class="acoes-estudio"><a href="editor.html#pinguim">Editar ficha</a><a href="qualidade.html#pinguim">Giro 360°</a></div>
       <h3>Evolução</h3>
       <div class="marco" id="etapaE"><strong>E</strong><div><h4>De volta à arte original</h4><p>Olhos menores e escuros, ombros arredondados e penugem prateada. Compare a inclinação da cabeça e o contorno do bico.</p></div></div>
       <div class="marco" id="etapaC"><strong>C</strong><div><h4>Primeiro estudo no Acervo</h4><p>Veja as três animações do modelo anterior e gire para conferir o perfil.</p></div></div>
@@ -104,7 +107,7 @@
     <small id="jogo"></small>
     <h2 id="nome"></h2>
     <p id="descricaoFicha"></p>
-    <div class="links"><a id="abrir"></a><a id="fonte">Ver origem ↗</a></div>
+    <div class="links"><a id="abrir"></a><a id="editarFicha">Editar ficha</a><a id="fonte">Ver origem ↗</a></div>
   </div>
 </dialog>
 <script type="module" src="acervo.js"></script>

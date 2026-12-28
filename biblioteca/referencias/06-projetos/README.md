@@ -4,6 +4,7 @@
 
 | Estudo | O que já podemos repetir | Decisão em aberto |
 | --- | --- | --- |
+| [Pasqualin](pasqualin.md) | Comparar argila, render, oito vistas no visor e a cena real do jogo. | O rosto e a resposta ao toque continuam legíveis no iPhone? |
 | [Pinguim E](pinguim-e.md) | Medir os ciclos das patas e o tempo de resposta do olhar. Conferir o [primeiro ensaio no iPhone](pinguim-e.md#resultado-enviado-pelo-estúdio) e [comparar os ritmos A e B](pinguim-e.md#comparação-de-dois-ritmos). | O ritmo rápido combina com um filhote seguindo um adulto? Quanto tempo os dedos ficam na neve? |
 | [Metalepsis](metalepsis.md) | [Testar a quarta luz](metalepsis.md#como-repetir-o-teste-da-quarta-luz) e observar como o jogador explica o resultado. | Manter o histórico das tentativas ajuda a prever o que vai acontecer? |
 

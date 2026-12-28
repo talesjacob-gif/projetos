@@ -65,6 +65,7 @@ function abrir(){
   el('jogo').textContent=i.tipo+' · '+i.origem
   el('arte').replaceChildren(imagem(i))
   el('descricaoFicha').textContent=i.legenda
+  el('editarFicha').href='editor.html#'+i.id
   el('fonte').href=origem(i.fonte)
   const pasqualin=i.id==='pasqualin'
   const botao=el('abrir')

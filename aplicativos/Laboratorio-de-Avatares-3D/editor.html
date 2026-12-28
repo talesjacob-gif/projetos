@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Editor de personagens · Estúdio Tales</title>
+<meta name="theme-color" content="#06231c">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header><div class="largura topo">
+  <img src="apple-touch-icon.png" width="48" height="48" alt="">
+  <div><span>ESTÚDIO TALES</span><h1>Editor de personagens</h1></div>
+  <a class="acervo" href="acervo.html">Acervo</a>
+</div></header>
+<main class="largura oficina">
+  <section>
+    <div class="linha">
+      <select id="personagem" aria-label="Escolher personagem"></select>
+      <button id="criar">+ Criar</button>
+    </div>
+    <div class="papel"><canvas id="retrato" width="1024" height="1024" aria-label="Retrato editável. Arraste para posicionar."></canvas></div>
+    <div class="linha meta"><span id="fonte"></span><a id="modelo" hidden>Ver em 3D</a><a id="original" hidden>Origem</a></div>
+    <div class="acoes-estudio">
+      <button id="png">Baixar PNG</button>
+      <button id="salvar">Salvar versão</button>
+    </div>
+    <p id="estado" role="status">Carregando…</p>
+  </section>
+  <section>
+    <nav aria-label="Editar personagem">
+      <button aria-controls="aparencia" aria-pressed="true">Retrato</button>
+      <button aria-controls="dados" aria-pressed="false">Ficha</button>
+      <button aria-controls="versoes" aria-pressed="false">Versões</button>
+    </nav>
+    <div id="aparencia" class="painel">
+      <div class="linha"><h2>Enquadramento</h2><button id="repor">Restaurar</button></div>
+      <p>Arraste a imagem para mudar a posição.</p>
+      <div id="ajustes"></div>
+      <div class="linha"><label for="fundo">Fundo</label><input id="fundo" type="color" value="#e5eee1"><label><input id="transparente" type="checkbox"> Transparente</label></div>
+      <div class="acoes-estudio"><button id="mudar">Usar outra imagem</button><button id="arte">Capa original</button></div>
+      <input id="arquivo" type="file" hidden accept="image/jpeg,image/png,image/webp">
+    </div>
+    <div id="dados" class="painel" hidden>
+      <label>Nome<input type="text" id="nome" maxlength="72" placeholder="Nome do personagem"></label>
+      <label>DNA visual<textarea id="dna" maxlength="1200" placeholder="O que precisa continuar reconhecível?"></textarea></label>
+      <label>Anatomia e referências<textarea id="anatomia" maxlength="1600" placeholder="Frente, perfis, costas e origem do material"></textarea></label>
+      <label>Próxima decisão de arte<textarea id="decisao" maxlength="800" placeholder="Qual escolha precisa de aprovação?"></textarea></label>
+      <h3>Revisão de produção</h3><div id="etapas"></div>
+    </div>
+    <div id="versoes" class="painel" hidden>
+      <h2>Histórico local</h2>
+      <p>As versões ficam neste navegador. Exporte a ficha para levar a outro aparelho ou guardar no GitHub. Abrir uma versão conserva as anteriores.</p>
+      <div class="acoes-estudio"><button id="importar">Importar</button><button id="json">Exportar ficha</button></div>
+      <input type="file" accept=".json,application/json" id="entrada" hidden>
+      <div id="historico"></div>
+    </div>
+    <div class="atalhos">
+      <a id="giro" href="qualidade.html">Conferir giro 360°</a>
+      <a id="guia">Guia de produção</a>
+      <a id="blender" hidden download>Editar no Blender ↓</a>
+      <a id="glb" hidden download>Baixar GLB ↓</a>
+      <a id="jogar" hidden>Jogar com Pasqualin</a>
+    </div>
+  </section>
+</main>
+<script type="module" src="editor.js"></script>
+</body></html>

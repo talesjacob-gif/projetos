@@ -450,7 +450,7 @@ function acervo() {
   })
   return (
     '<section aria-label="Laboratório de Avatares 3D"><div class="acervo-titulo">' +
-    '<h2>Personagens</h2><a href="' + galeria + '">Acervo (' + fichas.length + ') →</a></div>' +
+    '<h2>Personagens</h2><a href="' + pasta + 'editor.html">Editar</a><a href="' + galeria + '">Acervo (' + fichas.length + ') →</a></div>' +
     '<div class="acervo">' + cartoes.join('') + '</div></section>'
   )
 }

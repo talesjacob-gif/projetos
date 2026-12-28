@@ -17,6 +17,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | Feito no Godot (todo jogo novo) | [Guia do Godot](GODOT.md), [Cenas](guias/fontes/godot/scene_organization.rst), [Entradas](guias/fontes/godot/input_examples.rst), [Áudio](guias/fontes/godot/audio_buses.rst), [Desempenho](guias/fontes/godot/general_optimization.rst); no [índice de exemplos](exemplos/README.md), só o que o jogo precisar |
 | Com imagem aprovada ou personagem que se mexe | [Arte e fluidez](ARTE.md); no protótipo de jogo grande, não |
 | Ao buscar referências, comparar uma gravação ou registrar um aprendizado | [Seis áreas e ficha de observação](REFERENCIAS.md) · [Pousos do filhote na neve](referencias/01-animais/README.md#filhote-acompanhando-um-adulto) · [Pinguim E, comparação dos ritmos e ensaio no iPhone](referencias/06-projetos/pinguim-e.md) |
+| Criar, revisar ou levar um avatar ao jogo | [Produção de avatares 3D](AVATARES-3D.md) · [Estudo do Pasqualin](referencias/06-projetos/pasqualin.md) |
 | Com objeto, cenário ou personagem em 3D | [Guia do Blender](BLENDER.md), antes de criar qualquer modelo; no protótipo de jogo grande, não |
 | Publicar em loja | [Publicação](guias/06-publicacao-e-comercializacao.md) |
 

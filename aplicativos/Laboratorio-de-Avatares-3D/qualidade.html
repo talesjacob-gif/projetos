@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Revisão visual · Estúdio Tales</title>
+<meta name="theme-color" content="#06231c">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header><div class="largura topo">
+  <img src="apple-touch-icon.png" width="48" height="48" alt="">
+  <div><span>ESTÚDIO TALES</span><h1>Revisão visual</h1></div>
+  <a class="acervo" href="acervo.html">Acervo</a>
+</div></header>
+<main class="largura oficina revisao">
+<section>
+  <div class="linha"><select id="escolha" aria-label="Personagem"></select><a id="editar">Editar</a></div>
+  <div class="linha meta"><span id="versao"></span><a id="abrir">Girar em 3D</a></div>
+  <div id="destaque"><img id="grande" alt=""><button id="voltar" aria-label="Ângulo anterior">‹</button><button id="avancar" aria-label="Próximo ângulo">›</button></div>
+  <div id="vistas" role="group" aria-label="Oito vistas do modelo"></div>
+  <p>Selecione um ângulo para ampliar a captura do visor.</p>
+</section>
+<section>
+  <h2>O que preservar</h2>
+  <p id="dna"></p>
+  <p id="anatomia"></p>
+  <div id="imagens"></div>
+  <p id="nota"></p>
+  <div class="atalhos">
+    <a id="guia">Guia de produção</a>
+    <a id="jogo">Jogar Caça à Mosquinha</a>
+    <a href="editor.html#novo">Criar uma ficha</a>
+  </div>
+</section>
+</main>
+<script type="module" src="qualidade.js"></script>
+</body></html>
