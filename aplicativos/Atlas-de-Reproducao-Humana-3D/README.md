@@ -1,13 +1,19 @@
 # Atlas de Reprodução Humana em 3D
 
-Atlas de consulta para profissional de saúde. Mostra o sistema reprodutor feminino, o masculino e as etapas do espermatozoide e do ovócito até a implantação. Está em fase de [protótipo](PROTOTIPO.md).
+Atlas de consulta para profissional de saúde. A tela inicial tem duas entradas: Macroscópico (Feminino e Masculino) e Microscópico (Gametas e Desenvolvimento, da fecundação à implantação). Está em fase de [protótipo](PROTOTIPO.md).
 
 ## Como usar
 
-- Um dedo gira, dois dedos aproximam, um toque na estrutura abre a ficha.
+- Um dedo gira, dois dedos aproximam, um toque na estrutura abre a ficha. Tocar de novo na aba aberta volta ao enquadramento inicial.
 - A ficha traz função, vascularização, inervação e correlação clínica, cada campo com a fonte. Fechar volta ao mesmo ponto de vista.
 - No espermatozoide e no ovócito, o zoom é contínuo, na mesma imagem. No primeiro, abrem a peça intermediária, a mitocôndria e a cauda. No segundo, a metade da frente se abre e mostra o fuso, os grânulos corticais, as microvilosidades e as mitocôndrias. Afastar fecha. O botão Ver por dentro, na ficha, leva a câmera até a parte.
-- Aproximar, Isolar e Ocultar ficam na ficha. As camadas ficam embaixo. A lupa busca por nome em português, latim ou inglês.
+- Aproximar, Isolar e Ocultar ficam na ficha. As camadas, partes e etapas ficam embaixo, todas à vista. A lupa busca por nome em português, latim ou inglês.
+
+- No microscópico, o botão Nave liga o voo livre. O manche acelera, Subir e Descer movem na vertical, Frear para, e arrastar a tela olha em volta. Sem frear, a nave segue no embalo. A membrana deixa passar; o tecido sólido segura. O som dos propulsores tem botão para desligar.
+
+## Aparência
+
+Tema próprio, separado da identidade do Estúdio, por decisão do Tales em 28/12/2026: fundo preto, cinzas neutros e um azul claro. As cores ficam no começo de `src/estilo.css`.
 
 ## Como rodar
 
@@ -23,7 +29,7 @@ Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código |
+| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio |
 | `modelos/` | Os dois corpos, em GLB, gerados pela receita |
 | `dados/fichas.json` | Textos e fontes, gerados pela receita. Não editar à mão |
 | `receita/fichas.py` | Onde os textos e as fontes são editados. Falha se um campo clínico ficar sem fonte ou se uma ficha do corpo não tiver as quatro seções. O que não se aplica ou está pendente precisa ser declarado |

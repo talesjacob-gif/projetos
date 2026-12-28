@@ -92,7 +92,7 @@ export function membrana(cor, { centro = 0.06, borda = 0.85, curva = 2.2, dentro
     vertexShader: `varying vec3 n,v,vRep,vCor;void main(){vRep=vCor=position;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,
     fragmentShader: `uniform vec3 cor;uniform float centro,borda,curva,realce,opacidade;varying vec3 n,v;${janela ? JANELA : ''}${corte ? CORTE : ''}${janela || corte ? RUIDO : ''}
       void main(){${janela ? ABRIR : ''}${corte ? CORTAR : ''}float f=pow(1.-abs(dot(normalize(n),normalize(v))),curva);
-      vec3 c=mix(cor,vec3(.243,.902,.659),realce*.7);
+      vec3 c=mix(cor,vec3(.45,.76,1.),realce*.7);
       gl_FragColor=vec4(c*(.75+.45*f),clamp(mix(centro,borda,f)+realce*.12,0.,1.)*opacidade);
       #include <colorspace_fragment>
       }`,

@@ -6,12 +6,14 @@ import { tecido } from './materiais.js';
 import { criarCena } from './celulas.js';
 import { criarEspermatozoide } from './espermatozoide.js';
 import { criarOvocito } from './ovocito.js';
+import { criarNave } from './nave.js';
+import { ICONES } from './icones.js';
 
 const $ = (s) => document.querySelector(s);
 const dados = await (await fetch('dados/fichas.json')).json();
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 const CAMADAS = [['orgaos', 'Órgãos reprodutores'], ['vizinhos', 'Bexiga e reto'], ['vasos', 'Vasos e ligamentos'], ['ossos', 'Ossos']];
-const VISTAS = { frente: [0, 0.12], lado: [Math.PI / 2, 0.08], tras: [Math.PI, 0.12] };
+const FRENTE = [0, 0.12]; // ponto de vista ao abrir
 
 // ---------- palco ----------
 const tela = $('#palco');
@@ -20,11 +22,12 @@ render.setPixelRatio(Math.min(devicePixelRatio, 2));
 render.toneMapping = THREE.ACESFilmicToneMapping;
 render.toneMappingExposure = 1.05;
 const cena = new THREE.Scene();
-cena.background = new THREE.Color('#06231c');
+cena.background = new THREE.Color('#000');
 cena.environment = new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), 0.04).texture;
 cena.environmentIntensity = 0.5;
-const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 100);
-const luz = new THREE.DirectionalLight('#fff1e2', 2.3), contra = new THREE.DirectionalLight('#8ff0cf', 0.9);
+const CAMPO = 28, CAMPO_NAVE = 52; // na nave a visão é mais aberta, para sentir a velocidade
+const camera = new THREE.PerspectiveCamera(CAMPO, 1, 0.05, 100);
+const luz = new THREE.DirectionalLight('#fff1e2', 2.3), contra = new THREE.DirectionalLight('#b9d6ff', 1.1);
 luz.position.set(-2, 3, 5); contra.position.set(3, 1, -4);
 camera.add(luz, contra); // a luz acompanha a câmera: nenhum lado fica no escuro
 cena.add(camera);
@@ -53,7 +56,7 @@ function pintar() {
       mat.uniforms.realce.value = sel ? 1 : 0;
       mat.uniforms.opacidade.value = some ? 0.15 : 1;
     } else {
-      mat.emissive.set(sel ? '#12c98a' : '#000');
+      mat.emissive.set(sel ? '#2f8fff' : '#000');
       mat.emissiveIntensity = sel ? 0.42 : 0;
       if (mat.transparent !== some) { mat.transparent = some; mat.needsUpdate = true; }
       mat.opacity = some ? 0.1 : 1;
@@ -123,7 +126,7 @@ async function corpo(nome) {
 
 // ---------- câmera ----------
 const distancia = () => { // cabe na largura e na altura livres
-  const f = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), livre = areaLivre();
+  const f = Math.tan(THREE.MathUtils.degToRad(CAMPO / 2)), livre = areaLivre();
   return ((atual?.raio ?? 1.3) * 1.04) / (f * Math.min(livre.a / tela.clientHeight, livre.l / tela.clientHeight));
 };
 let reserva = 0; // o título das células ocupa o alto do palco; medido ao abrir a etapa, para a imagem não pular durante o zoom
@@ -133,6 +136,13 @@ function medirTitulo() {
 }
 function areaLivre() {
   const w = tela.clientWidth, h = tela.clientHeight, r = tela.getBoundingClientRect(), f = $('#ficha');
+  if (nave.ligada) return { l: w, a: h, dx: 0, dy: 0 };
+  if (modo === 'inicio') { // entre o nome e as portas; em tela larga, à direita delas
+    const i = $('#inicio').getBoundingClientRect();
+    if (i.width < w * 0.75) return { l: w - i.width, a: h, dx: -i.width / 2, dy: 0 };
+    const alto = $('h1').getBoundingClientRect().bottom - r.top, baixo = r.bottom - $('.portas').getBoundingClientRect().top;
+    return { l: w, a: Math.max(80, h - alto - baixo), dx: 0, dy: (baixo - alto) / 2 };
+  }
   if (f.hidden) return { l: w, a: h - reserva, dx: 0, dy: -reserva / 2 };
   const c = f.getBoundingClientRect(), dl = c.width < innerWidth * 0.9;
   if (dl) { const s = Math.max(0, r.right - c.left); return { l: w - s, a: h, dx: s / 2, dy: 0 }; }
@@ -143,7 +153,7 @@ let voo = null;
 function voar(alvo, posicao, ms = 420, fim = null) {
   if (calmo.matches) ms = 0;
   frear();
-  voo = { t0: performance.now(), ms, a0: giro.target.clone(), p0: camera.position.clone(), a1: alvo, p1: posicao, fim };
+  voo = { cima: camera.up.y < 0.9999 ? camera.up.clone() : null, t0: performance.now(), ms, a0: giro.target.clone(), p0: camera.position.clone(), a1: alvo, p1: posicao, fim };
   redesenhar();
 }
 /** A distância muda em proporção constante e o alvo acompanha: o zoom parece um só movimento, do todo até a organela. */
@@ -151,12 +161,13 @@ function passoDoVoo(s) {
   const v0 = voo.p0.clone().sub(voo.a0), v1 = voo.p1.clone().sub(voo.a1), d0 = v0.length(), d1 = v1.length();
   const d = d0 * (d1 / d0) ** s, k = Math.abs(d1 / d0 - 1) < 0.05 ? s : (d0 - d) / (d0 - d1);
   const giroTodo = new THREE.Quaternion().setFromUnitVectors(v0.divideScalar(d0), v1.divideScalar(d1)), q = new THREE.Quaternion().slerp(giroTodo, s);
+  if (voo.cima) { camera.up.copy(voo.cima).lerp(new THREE.Vector3(0.001 * (1 - s), 1, 0), s).normalize(); if (s === 1) camera.up.set(0, 1, 0); } // a nave pode ter saído inclinada
   giro.target.lerpVectors(voo.a0, voo.a1, k);
   camera.position.copy(giro.target).addScaledVector(v0.applyQuaternion(q), d);
 }
-function vista(nome, imediato) {
-  const [az, el] = VISTAS[nome], d = distancia();
-  voar(new THREE.Vector3(), new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(d), imediato ? 0 : 420);
+function deFrente(ms) {
+  const [az, el] = FRENTE;
+  voar(new THREE.Vector3(), new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(distancia()), ms);
 }
 function ajustar() {
   const w = tela.clientWidth, h = tela.clientHeight;
@@ -168,7 +179,7 @@ function ajustar() {
   camera.updateProjectionMatrix();
   redesenhar();
 }
-new ResizeObserver(ajustar).observe(tela);
+new ResizeObserver(() => { ajustar(); if (modo === 'inicio' && atual && !voo) camera.position.setLength(distancia()); }).observe(tela);
 
 // ---------- escolher ----------
 const raio = new THREE.Raycaster();
@@ -197,7 +208,8 @@ tela.addEventListener('pointerup', (e) => {
   if (e.isPrimary || !i?.varios) inicio = null;
   if (!i || i.varios || !atual || Math.hypot(e.clientX - i.x, e.clientY - i.y) > 9 || e.timeStamp - i.t > 600) return;
   const h = tocado(e.clientX, e.clientY);
-  if (h) escolher(nomeNoZoom(h.object), h.point);
+  if (modo === 'inicio') return;
+  if (h) escolher(nomeNoZoom(h.object), h.point); else if (nave.ligada) fechar(false);
 });
 tela.addEventListener('pointercancel', () => { inicio = null; });
 
@@ -227,7 +239,7 @@ function escolher(chave, ponto) {
   }));
   $('#isolar').setAttribute('aria-pressed', isolado);
   $('#entrar').hidden = !atual.zoom || !e.dentro || e.dentro === nivel;
-  $('#ficha').hidden = false;
+  $('#ficha').hidden = nave.ligada; // voando, só o nome
   t.scrollTop = 0;
   for (const b of document.querySelectorAll('#partes button')) b.setAttribute('aria-pressed', b.dataset.chave === chave);
   ajustar(); pintar();
@@ -315,14 +327,13 @@ $('#aproximar').onclick = () => {
   voar(e.center.clone(), e.center.clone().addScaledVector(dir, d));
 };
 $('#mostrar-tudo').onclick = () => { atual.ocultas.clear(); pintar(); };
-for (const b of document.querySelectorAll('#vistas button')) b.onclick = () => vista(b.dataset.vista);
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) fechar(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !nave.ligada && !document.querySelector('dialog[open]')) fechar(); });
 
 // ---------- modos ----------
-function desenharCamadas() {
+function desenharCamadas(modelo = atual) {
   $('#camadas').replaceChildren(...CAMADAS.map(([id, nome]) => {
     const b = document.createElement('button');
-    b.textContent = nome; b.setAttribute('aria-pressed', atual.camadas.has(id));
+    b.textContent = nome; b.setAttribute('aria-pressed', modelo.camadas.has(id));
     b.onclick = () => {
       if (!atual.camadas.delete(id)) atual.camadas.add(id);
       if (escolha && dados.estruturas[escolha.id].camada === id) fechar(false);
@@ -349,31 +360,44 @@ function frear() {
   camera.position.copy(p); giro.target.copy(a); giro.update();
 }
 // raio que a câmera precisa enquadrar, quando foge do padrão
+const GAMETAS = 2; // as duas primeiras cenas são os gametas; as outras, o desenvolvimento
 const RAIOS = { implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
-async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null, inicial = false } = {}) {
+const abaDe = (m, e) => (m === 'celulas' ? (e < GAMETAS ? 'gametas' : 'desenvolvimento') : m);
+const ultima = { gametas: 0, desenvolvimento: GAMETAS }; // a etapa em que cada aba ficou
+/** Troca o que está à volta do palco: tela inicial, corpo ou células. */
+function vestirTela(novo, etapaNova) {
+  const celula = novo === 'celulas', casa = novo === 'inicio', aba = abaDe(novo, etapaNova), micro = aba === 'gametas' || aba === 'desenvolvimento';
+  $('#inicio').hidden = !casa; $('#faixa').hidden = $('footer').hidden = casa;
+  for (const b of document.querySelectorAll('nav button')) { b.hidden = (b.dataset.aba === 'gametas' || b.dataset.aba === 'desenvolvimento') !== micro; b.setAttribute('aria-pressed', b.dataset.aba === aba); }
+  $('#camadas').hidden = celula; $('#etapas').hidden = $('#partes').hidden = $('#titulo-cena').hidden = $('#entrar-nave').hidden = !celula;
+  $('#mostrar-tudo').hidden = true;
+  giro.enabled = !casa; giro.autoRotate = casa && !calmo.matches;
+}
+async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
   const senha = ++pedidoModelo;
+  if (nave.ligada) pousar(false);
   fechar(false); frear();
-  const eraCelula = modo === 'celulas', celula = novo === 'celulas';
-  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.modo === novo);
-  $('#camadas').hidden = celula; $('#etapas').hidden = $('#partes').hidden = $('#titulo-cena').hidden = !celula;
-  $('#vistas').hidden = celula;
+  const antes = modo, celula = novo === 'celulas' || novo === 'inicio';
+  vestirTela(novo, etapaNova);
   try {
     if (celula) {
       const jaAberta = modo === novo && etapa === etapaNova && atual;
-      modo = novo; etapa = etapaNova; nivel = null;
+      modo = novo; etapa = novo === 'inicio' ? 0 : etapaNova; nivel = null;
       const c = dados.cenas[etapa], id = c.id;
+      if (novo === 'celulas') ultima[abaDe(novo, etapa)] = etapa;
       if (jaAberta && atual.zoom) { nivel = atual.zoom.zona; return irPara(nivelNovo); }
       let m = modelos[id];
       if (!m) { const r = { espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
-      desenharEtapas(); medirTitulo(); ajustar(); mostrar(m);
-      vista('frente', true);
+      if (novo === 'inicio') { m.ocultas.clear(); reserva = 0; } else { desenharEtapas(); medirTitulo(); }
+      ajustar(); mostrar(m);
+      deFrente(0);
       if (nivelNovo) irPara(nivelNovo);
     } else {
       if (!modelos[novo]) { if (atual) cena.remove(atual.grupo); atual = null; redesenhar(); $('#aviso').textContent = 'Abrindo o modelo…'; modelos[novo] = await corpo(novo); }
       if (senha !== pedidoModelo) return;
       modo = novo; nivel = null;
-      medirTitulo(); ajustar(); mostrar(modelos[novo]); desenharCamadas();
-      if (inicial || eraCelula) vista('frente', true); // entre feminino e masculino o ponto de vista fica
+      desenharCamadas(modelos[novo]); medirTitulo(); ajustar(); mostrar(modelos[novo]);
+      if (antes !== 'feminino' && antes !== 'masculino') deFrente(0); // entre feminino e masculino o ponto de vista fica
     }
   } catch (erro) {
     console.error(erro);
@@ -382,10 +406,7 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null, inicial = 
 }
 /** Leva a câmera até uma parte de dentro, ou de volta ao todo, na mesma imagem. */
 function irPara(id, fim = null) {
-  if (!id) {
-    const d = distancia(), [az, el] = VISTAS.frente;
-    return voar(new THREE.Vector3(), new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(d), 1300, fim);
-  }
+  if (!id) { deFrente(1300); if (voo) voo.fim = fim; return; }
   if (voo) passoDoVoo(1); // termina a viagem anterior antes de sair para outra
   const { alvo, dir, d } = atual.zoom.destino(id, camera.position.clone().sub(giro.target));
   voar(alvo, alvo.clone().addScaledVector(dir, d), 1500, fim);
@@ -401,45 +422,106 @@ function desenharCaminho() {
     return b;
   }));
 }
+/** Nas cenas com zoom, a lista de partes muda no caminho. A barra já abre com a altura da maior lista, para a imagem não pular no meio da pinça. */
+function reservarPartes() {
+  const caixa = $('#partes'), listas = [dados.cenas[etapa], ...Object.entries(dados.niveis).filter(([n]) => raizDe(n) === etapa).map(([, c]) => c)];
+  caixa.style.minHeight = '';
+  if (listas.length < 2) return;
+  let maior = 0;
+  for (const c of listas) { caixa.replaceChildren(...c.partes.map(botaoDaParte)); maior = Math.max(maior, caixa.offsetHeight); }
+  caixa.style.minHeight = `${maior}px`;
+}
+function botaoDaParte(id) {
+  const p = document.createElement('button'), cor = document.createElement('i');
+  cor.style.background = dados.estruturas[id].cor;
+  p.append(cor, dados.estruturas[id].nome.replace(/ \(.*\)$/, '')); // o nome completo está na ficha
+  p.dataset.chave = id; p.setAttribute('aria-pressed', escolha?.chave === id);
+  p.onclick = () => escolher(id);
+  return p;
+}
 /** Título e lista de partes acompanham o lugar em que a câmera está. */
 function desenharTitulo() {
   const c = nivel ? dados.niveis[nivel] : dados.cenas[etapa];
   $('#titulo-cena strong').textContent = c.nome; $('#titulo-cena span').textContent = c.quando;
   $('#titulo-cena em').textContent = c.dica ?? ''; desenharCaminho();
-  $('#partes').scrollLeft = 0;
-  $('#partes').replaceChildren(...c.partes.map((id) => {
-    const p = document.createElement('button'), cor = document.createElement('i');
-    cor.style.background = dados.estruturas[id].cor;
-    p.append(cor, dados.estruturas[id].nome); p.dataset.chave = id; p.setAttribute('aria-pressed', escolha?.chave === id);
-    p.onclick = () => escolher(id);
-    return p;
-  }));
+  $('#partes').replaceChildren(...c.partes.map(botaoDaParte));
 }
 function desenharEtapas() {
-  desenharTitulo();
-  $('#trilha').replaceChildren(...dados.cenas.map((x, i) => {
-    const b = document.createElement('button');
-    b.textContent = x.nome; b.onclick = () => abrirModo('celulas', { etapaNova: i });
+  reservarPartes(); desenharTitulo();
+  const aba = abaDe('celulas', etapa), so = dados.cenas.map((x, i) => [x, i]).filter(([, i]) => abaDe('celulas', i) === aba);
+  $('#etapas').classList.toggle('nomes', so.length < 4 || (innerWidth >= 900 && innerHeight > 560)); // no celular, oito etapas viram desenhos e só a aberta mostra o nome
+  $('#etapas').replaceChildren(...so.map(([x, i]) => {
+    const b = document.createElement('button'), nome = document.createElement('span');
+    nome.textContent = x.nome; b.innerHTML = ICONES[x.id]; b.append(nome); b.title = x.nome; b.dataset.etapa = i;
+    b.onclick = () => abrirModo('celulas', { etapaNova: i });
     if (i === etapa) b.setAttribute('aria-current', 'step');
     return b;
   }));
-  const b = $('#trilha').children[etapa], t = $('#trilha');
-  t.scrollLeft = b.offsetLeft - t.offsetLeft - (t.clientWidth - b.offsetWidth) / 2;
-  $('#anterior').disabled = !etapa; $('#proxima').disabled = etapa === dados.cenas.length - 1;
 }
-for (const b of document.querySelectorAll('nav button')) b.onclick = () => { if (b.dataset.modo !== modo || !atual) abrirModo(b.dataset.modo); };
-$('#anterior').onclick = () => abrirModo('celulas', { etapaNova: etapa - 1 });
-$('#proxima').onclick = () => abrirModo('celulas', { etapaNova: etapa + 1 });
+/** Tocar de novo na aba aberta volta ao enquadramento inicial. */
+function abrirAba(aba) {
+  const m = aba in ultima ? 'celulas' : aba;
+  if (atual && modo === m && abaDe(modo, etapa) === aba) { fechar(false); return irPara(null); }
+  abrirModo(m, m === 'celulas' ? { etapaNova: ultima[aba] } : {});
+}
+for (const b of document.querySelectorAll('[data-aba]')) b.onclick = () => abrirAba(b.dataset.aba);
+$('#ir-inicio').onclick = () => abrirModo('inicio');
+
+// ---------- nave ----------
+const bateu = new THREE.Raycaster();
+/** Primeiro obstáculo sólido. Membrana não segura a nave: dá para entrar na célula. */
+function obstaculo(pos, dir, tudo = false) {
+  bateu.set(pos, dir);
+  for (const h of bateu.intersectObjects(atual.pecas.filter((m) => m.visible && (tudo || !m.material.userData.membrana)), false)) {
+    if (h.object.userData.furo?.(h) || !h.face) continue;
+    const normal = h.face.normal.clone();
+    if (h.instanceId !== undefined) { const mt = new THREE.Matrix4(); h.object.getMatrixAt(h.instanceId, mt); normal.transformDirection(mt); }
+    normal.transformDirection(h.object.matrixWorld);
+    if (normal.dot(dir) > 0) normal.negate();
+    return { d: h.distance, normal };
+  }
+  return null;
+}
+/** Nas cenas sem zoom contínuo, o ritmo vem do tamanho da cena. */
+function radarSimples(pos, frente) {
+  const d = Math.max(atual.raio * 0.4, pos.length() - atual.raio * 0.6);
+  return { alvo: pos.clone().addScaledVector(frente, d), d };
+}
+const nave = criarNave({ camera, tela, cena, raio: obstaculo, avisar: redesenhar, sair: () => pousar(), radar: (p, f) => (atual.zoom?.radar ?? radarSimples)(p, f) });
+/** Troca as peças pequenas repetidas pela forma mais redonda enquanto a nave está ligada. */
+function dePerto(sim) {
+  for (const m of atual.pecas) { const g = sim ? m.geometry.userData.deperto : m.geometry.userData.delonge; if (g) { if (sim) g.userData.delonge = m.geometry; m.geometry = g; } }
+}
+function decolar() {
+  if (voo) { passoDoVoo(1); voo = null; }
+  fechar(false); frear(); giro.enabled = false;
+  document.body.classList.add('nave'); dePerto(true);
+  $('#faixa').hidden = $('footer').hidden = $('#entrar-nave').hidden = $('#mostrar-tudo').hidden = true;
+  nave.ligar({ limite: distancia() * 1.1, tamanho: atual.zoom ? 0 : atual.raio * 0.8, minimo: atual.zoom?.minimo ?? (atual.zoom ? 0.03 : atual.raio * 0.045), escala: camera.position.distanceTo(giro.target) });
+  ajustar();
+}
+/** Sair da nave leva a câmera de volta ao todo, endireitando a imagem no caminho. */
+function pousar(voltar = true) {
+  if (!nave.ligada) return;
+  const frente = camera.getWorldDirection(new THREE.Vector3());
+  giro.target.copy(camera.position).addScaledVector(frente, Math.max(giro.minDistance * 1.5, Math.min(giro.maxDistance, nave.escala)));
+  camera.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  nave.desligar(); dePerto(false); fechar(false); document.body.classList.remove('nave');
+  vestirTela(modo, etapa); pintar(); ajustar();
+  if (voltar) irPara(null); else camera.up.set(0, 1, 0);
+}
+$('#entrar-nave').onclick = decolar;
+addEventListener('resize', () => { if (modo === 'celulas') desenharEtapas(); });
 
 // ---------- busca e sobre ----------
 const simples = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const raizDe = (n) => { while (dados.niveis[n]) n = dados.niveis[n].pai; return dados.cenas.findIndex((c) => c.id === n); };
 const LISTA = [
   ...['feminino', 'masculino'].map((m) => [m, m === 'feminino' ? 'Feminino' : 'Masculino', Object.keys(dados.estruturas).filter((id) => dados.modelos[m].includes(id)).map((id) => ({ id, modo: m }))]),
-  ['celulas', 'Células e embrião', [...new Map([
+  ...((itens) => [['gametas', 'Gametas'], ['desenvolvimento', 'Desenvolvimento']].map(([aba, nome]) => [aba, nome, itens.filter((x) => abaDe('celulas', x.etapa) === aba)]))([...new Map([
     ...dados.cenas.flatMap((c, i) => c.partes.map((id) => [id, { id, modo: 'celulas', etapa: i, nivel: null }])),
     ...Object.entries(dados.niveis).flatMap(([n, c]) => c.partes.map((id) => [id, { id, modo: 'celulas', etapa: raizDe(n), nivel: n }])),
-  ].reverse()).values()].reverse()],
+  ].reverse()).values()].reverse()),
 ];
 /** Lugar do zoom em que a parte aparece na etapa aberta. Vale o lugar atual, se ela já está nele. */
 function lugarDe(id) {
@@ -470,9 +552,10 @@ function buscar() {
   $('#achados').replaceChildren(...(blocos.length ? blocos : [Object.assign(document.createElement('p'), { textContent: 'Nenhuma estrutura com esse nome neste protótipo.' })]));
 }
 $('#termo').oninput = buscar;
-$('#abrir-busca').onclick = () => { $('#termo').value = ''; buscar(); $('#busca').showModal(); };
+for (const b of document.querySelectorAll('.abre-busca')) b.onclick = () => { $('#termo').value = ''; buscar(); $('#busca').showModal(); };
 $('#fontes').replaceChildren(...Object.values(dados.fontes).sort((a, b) => a.titulo.localeCompare(b.titulo)).map((f) => { const li = document.createElement('li'); li.append(ligacao(f)); return li; }));
 $('#abrir-sobre').onclick = () => $('#sobre').showModal();
+$('#abrir-ajuda').onclick = () => $('#ajuda').showModal();
 for (const d of document.querySelectorAll('dialog')) d.onclick = (e) => { if (e.target === d) d.close(); };
 
 // ---------- zoom contínuo ----------
@@ -507,7 +590,7 @@ function ancorar({ x, y }) {
 function acompanharZoom() {
   const d = camera.position.distanceTo(giro.target), antes = distAntes;
   distAntes = d;
-  if (voo || modo !== 'celulas' || !atual || !foco || !antes || Math.abs(d / antes - 1) < 1e-4) return;
+  if (voo || nave.ligada || modo !== 'celulas' || !atual || !foco || !antes || Math.abs(d / antes - 1) < 1e-4) return;
   const mover = (v) => { giro.target.add(v); camera.position.add(v); redesenhar(); };
   if (d < antes) {
     ancora ??= { p: ancorar(foco) };
@@ -526,28 +609,33 @@ function etiqueta() {
   el.hidden = !escolha;
   if (!escolha) return;
   proj.copy(escolha.ponto).project(camera);
+  if (nave.ligada && (proj.z > 1 || Math.abs(proj.x) > 1.1 || Math.abs(proj.y) > 1.1)) { el.hidden = true; return; } // ficou para trás no voo
   const x = (proj.x + 1) / 2 * tela.clientWidth, y = (1 - proj.y) / 2 * tela.clientHeight;
   el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   const s = el.lastElementChild, meia = s.offsetWidth / 2 + 8; // o nome não sai da tela
   s.style.left = `${Math.max(meia - x, Math.min(0, tela.clientWidth - meia - x)).toFixed(1)}px`;
   s.style.bottom = y < s.offsetHeight + 24 ? 'auto' : ''; s.style.top = y < s.offsetHeight + 24 ? '16px' : '';
 }
-let depois = null, nearAntes = 0;
+let depois = null, nearAntes = 0, tAntes = 0;
 render.setAnimationLoop((t) => {
+  const dt = Math.min(0.05, (t - tAntes) / 1000); tAntes = t;
   if (voo) {
     const k = voo.ms ? Math.min(1, (performance.now() - voo.t0) / voo.ms) : 1, s = k * k * (3 - 2 * k);
     passoDoVoo(s);
     if (k === 1) { const { fim, p1, a1 } = voo; camera.position.copy(p1); giro.target.copy(a1); voo = null; depois = fim; }
     redesenhar();
   }
-  giro.update(); acompanharZoom();
-  camera.near = atual?.zoom ? Math.max(0.0006, camera.position.distanceTo(giro.target) * 0.08) : 0.05;
+  if (!voo && !nave.ligada && camera.up.y < 1) { camera.up.lerp(new THREE.Vector3(0, 1, 0), 0.2).normalize(); if (camera.up.y > 0.99999) camera.up.set(0, 1, 0); redesenhar(); } // um toque interrompeu a volta da nave
+  if (nave.ligada) giro.target.copy(nave.passo(dt).alvo); else { giro.update(dt); acompanharZoom(); }
+  const campo = nave.ligada ? CAMPO_NAVE : CAMPO;
+  if (camera.fov !== campo) { camera.fov = calmo.matches || Math.abs(camera.fov - campo) < 0.1 ? campo : camera.fov + (campo - camera.fov) * (1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); redesenhar(); }
+  camera.near = nave.ligada ? Math.max(0.0006, Math.min(nave.escala, camera.position.distanceTo(giro.target)) * 0.08) : atual?.zoom ? Math.max(0.0006, camera.position.distanceTo(giro.target) * 0.08) : 0.05;
   if (camera.near !== nearAntes) { nearAntes = camera.near; camera.updateProjectionMatrix(); }
   if (atual?.animar && !calmo.matches && atual.animar(t / 1000) !== false) redesenhar();
   if (atual?.zoom) {
     const { mudou, trocou } = atual.zoom.atualizar(camera, giro.target, calmo.matches ? 1 : 0.16);
     if (trocou) pintar(); else if (mudou) redesenhar();
-    if (atual.zoom.zona !== nivel && !voo) { nivel = atual.zoom.zona; desenharTitulo(); }
+    if (atual.zoom.zona !== nivel && !voo && modo === 'celulas') { nivel = atual.zoom.zona; desenharTitulo(); }
   }
   $('#titulo-cena').classList.toggle('perto', Boolean(atual?.zoom) && camera.position.distanceTo(giro.target) < distancia() * 0.75);
   if (depois && !voo) { const f = depois; depois = null; f(); }
@@ -559,6 +647,6 @@ render.setAnimationLoop((t) => {
 tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); $('#aviso').textContent = 'O 3D parou. Feche e abra o atlas de novo.'; });
 
 ajustar();
-await abrirModo('feminino', { inicial: true });
+await abrirModo('inicio');
 // para os testes automáticos
-window.atlas = { dados, render, escolher, abrirModo, camera, giro, get atual() { return atual; }, get escolha() { return escolha; }, get modo() { return modo; }, get nivel() { return nivel; }, tocado };
+window.atlas = { dados, render, escolher, abrirModo, camera, giro, get atual() { return atual; }, get escolha() { return escolha; }, get modo() { return modo; }, get nivel() { return nivel; }, get voando() { return Boolean(voo); }, tocado, nave };

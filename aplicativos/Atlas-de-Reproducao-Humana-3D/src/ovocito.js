@@ -17,19 +17,26 @@ const polar = (r, a, z = 0) => V(Math.sin(a) * r, Math.cos(a) * r, z); // no pla
 const noEixoZ = (a) => new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), a);
 
 /** Muitas peças pequenas: longe, forma simples para todas; perto do centro da tela, só as próximas, em forma média ou fina. */
+const PROXIMAS = 60, NO_VOO = 400; // na nave: quantas com a forma fina e quantas com a média
 function campo(id, itens, mat, longe, [media, fina], maximo) {
   const nada = new THREE.Matrix4().makeScale(0, 0, 0), bola = new THREE.Sphere(V(0, 0, 0), 1.1);
   const criar = (geo, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.userData.id = id; m.frustumCulled = false; m.boundingSphere = bola; return m; };
-  const a = longe && criar(longe, itens.length), b = criar(media, maximo);
-  b.count = 0;
+  const a = longe && criar(longe, itens.length), b = criar(media, maximo), c = longe && maximo > 100 && criar(fina, PROXIMAS);
+  b.count = 0; if (c) c.count = 0; // c: as mais próximas da nave
   if (a) itens.forEach((x, i) => { a.setMatrixAt(i, x.m); if (x.cor) a.setColorAt(i, x.cor); });
-  if (itens[0].cor) for (let i = 0; i < maximo; i++) b.setColorAt(i, itens[0].cor);
+  if (itens[0].cor) for (let i = 0; i < maximo; i++) { b.setColorAt(i, itens[0].cor); if (i < PROXIMAS) c?.setColorAt(i, itens[0].cor); }
   let fora = []; // peças que saíram da forma simples
   return {
-    pecas: a ? [a, b] : [b],
-    atualizar(p, raio, bemPerto, sem, bemLonge = false) {
+    pecas: [a, b, c].filter(Boolean),
+    atualizar(p, raio, bemPerto, sem, bemLonge = false, horizonte = false) {
+      let nc = 0, bemRaio = 0;
+      if (horizonte && raio > 0 && a) { // na nave: forma boa nas mais próximas, até o limite, e a simples só ao fundo
+        const ds = Float32Array.from(itens, (x) => x.p.distanceToSquared(p)).sort();
+        raio = Math.sqrt(ds[Math.min(maximo, NO_VOO, ds.length) - 1]); bemPerto = false;
+        if (c) bemRaio = ds[Math.min(PROXIMAS, ds.length) - 1];
+      }
       b.geometry = bemPerto ? fina : media;
-      if (a) a.count = raio > 0 ? 0 : bemLonge ? Math.ceil(itens.length / 2) : itens.length;
+      if (a) a.count = raio > 0 && !horizonte ? 0 : bemLonge ? Math.ceil(itens.length / 2) : itens.length;
       if (a) for (const i of fora) a.setMatrixAt(i, itens[i].m);
       fora = [];
       let n = 0;
@@ -37,10 +44,12 @@ function campo(id, itens, mat, longe, [media, fina], maximo) {
         const x = itens[i];
         if (sem?.has(i)) { fora.push(i); continue; }
         if (raio <= 0 || Math.abs(x.p.x - p.x) > raio || x.p.distanceToSquared(p) > raio * raio) continue;
+        if (nc < PROXIMAS && x.p.distanceToSquared(p) <= bemRaio) { c.setMatrixAt(nc, x.m); if (x.cor) c.setColorAt(nc, x.cor); nc++; fora.push(i); continue; }
         b.setMatrixAt(n, x.m); if (x.cor) b.setColorAt(n, x.cor);
         n++; fora.push(i);
       }
       b.count = n; b.instanceMatrix.needsUpdate = true; if (b.instanceColor) b.instanceColor.needsUpdate = true;
+      if (c) { c.count = nc; c.instanceMatrix.needsUpdate = true; if (c.instanceColor) c.instanceColor.needsUpdate = true; }
       if (a) { for (const i of fora) a.setMatrixAt(i, nada); a.instanceMatrix.needsUpdate = true; }
     },
   };
@@ -201,7 +210,7 @@ export function criarOvocito() {
     fechado.value = 1 - abre.value;
     const aberto = abre.value > 0;
     trocou = existe(dentro, aberto) || trocou;
-    const foco = h ? base.worldToLocal(alvoL.copy(h)) : null, raio = d * 0.25 * Math.hypot(1, camera.aspect) * 1.25;
+    const foco = h ? base.worldToLocal(alvoL.copy(h)) : null, larga = camera.fov > 32, raio = d * Math.tan(camera.fov * Math.PI / 360) * Math.hypot(1, camera.aspect) * 1.25; // na nave a visão é larga e alcança o horizonte
     trocou = existe([corona], !(aberto && foco && d < 1.2 && foco.length() + raio < 1.02)) || trocou;
     trocou = existe([grosso], abre.value < 1) || trocou;
     trocou = existe([f.children[1], f.children[3]], d < 2.4) || trocou; // feixes presos aos cromossomos e cinetocoros: pequenos demais de longe
@@ -225,12 +234,12 @@ export function criarOvocito() {
 
     // forma fina só perto do centro da tela; refaz quando a câmera anda o bastante
     if (aberto) {
-      const perto = foco && d < 1.1 ? raio * 1.25 : 0, passo = Math.max(1e-4, perto * 0.16), fino = d < 0.24, usadas = vagas.map((v) => v.qual);
-      const marca = perto ? `${Math.round(foco.x / passo)},${Math.round(foco.y / passo)},${Math.round(Math.log(perto) * 6)},${fino},${d < 0.7},${usadas}` : `longe${usadas}${d > 1.3}`;
+      const perto = foco && d < (larga ? 2 : 1.1) ? raio * 1.25 : 0, passo = Math.max(larga ? 0.02 : 1e-4, perto * 0.16), fino = d < 0.24, bem = d < 0.7 || larga, usadas = vagas.map((v) => v.qual);
+      const marca = perto ? `${Math.round(foco.x / passo)},${Math.round(foco.y / passo)},${Math.round(Math.log(perto) * 6)},${fino},${d < 0.7},${larga},${usadas}` : `longe${usadas}${d > 1.3}`;
       if (marca !== feito) {
         feito = marca; mudou = true;
         const f0 = foco ?? V(0, 0, 0), sem = new Set(usadas.filter((i) => i >= 0));
-        cMito.atualizar(f0, d < 0.7 ? perto : 0, fino, sem, d > 1.3); cRet.atualizar(f0, perto && perto + 0.02, fino); cVes.atualizar(f0, perto, fino); cGra.atualizar(f0, d < 0.7 ? perto : 0, fino); cVil.atualizar(f0, perto, fino);
+        cMito.atualizar(f0, bem ? perto : 0, fino, sem, d > 1.3, larga); cRet.atualizar(f0, perto && perto + 0.02, fino); cVes.atualizar(f0, larga && perto ? 3 : perto, fino && !larga); cGra.atualizar(f0, bem ? perto : 0, fino, null, false, larga); cVil.atualizar(f0, perto, fino);
       }
     }
     zona = !foco || abre.value < 0.5 ? null : vagas.some((v) => v.some.value > 0.5) ? 'ov_mito' : d > 1.1 ? null : foco.distanceTo(eixoFuso) < 0.125 ? 'ov_fuso_perto' : 'ov_interior';
@@ -251,8 +260,18 @@ export function criarOvocito() {
     }
     return null;
   }
+  /** Para a nave: o ponto da face do corte à frente e abaixo dela, para o interior continuar aberto mesmo olhando para o horizonte. */
+  function radar(pos, frente) {
+    const h = pos.dot(n);
+    if (!abre.value || h <= 0) { const d = pos.length(); return { alvo: V(0, 0, 0), d: Math.max(0.05, d), guia: true }; }
+    const pe = pos.clone().addScaledVector(n, -h), ao = frente.clone().addScaledVector(n, -frente.dot(n)), desce = -frente.dot(n);
+    const anda = Math.min(2.2 * h, desce > 0.05 ? h * ao.length() / desce : Infinity);
+    if (ao.lengthSq() > 1e-6) pe.addScaledVector(ao.normalize(), anda);
+    if (pe.length() > 1) pe.setLength(1);
+    return { alvo: pe, d: pe.distanceTo(pos), guia: true, piso: pos.clone().addScaledVector(n, -h).length() < 1.02 ? { d: h, normal: n } : null };
+  }
   return {
-    grupo: g, atualizar, destino, minimo: 0.009, get zona() { return zona; },
+    grupo: g, atualizar, destino, radar, minimo: 0.009, get zona() { return zona; },
     /** O gesto de aproximar mira a face do corte, mesmo antes de ela abrir. */
     mira(o, dir) { if (!abre.value) virar(dir.clone().negate()); return naFace(o, dir); },
   };

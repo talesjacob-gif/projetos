@@ -218,28 +218,31 @@ export function criarEspermatozoide() {
     base.updateMatrixWorld(true);
     base.worldToLocal(foco.copy(alvo)); base.worldToLocal(olho.copy(camera.position));
     // altura do eixo mais perto do centro da tela
-    const vista = tmp.copy(foco).sub(olho).normalize().clone(); let yf = 0, melhor = Infinity;
-    for (let y = 0.7; y > Y1 - CAUDA; y -= 0.02) { const p = tmp.set(eixo(y), y, 0).sub(olho), a = p.angleTo(vista); if (a < melhor) { melhor = a; yf = y; } }
-    const noMeio = yf < Y0 + 0.05 && yf > Y1, naCauda = yf <= Y1, perto = melhor < 0.3;
+    const vista = tmp.copy(foco).sub(olho).normalize().clone(); let yf = 0, melhor = Infinity, longeDoEixo = Infinity;
+    for (let y = 0.7; y > Y1 - CAUDA; y -= 0.02) { const p = tmp.set(eixo(y), y, 0).sub(olho), a = p.angleTo(vista); if (a < melhor) { melhor = a; yf = y; longeDoEixo = Math.sin(Math.min(a, 1.57)) * p.length(); } }
+    const noMeio = yf < Y0 + 0.05 && yf > Y1, naCauda = yf <= Y1, perto = melhor < 0.3 || longeDoEixo < 0.17; // de muito perto, a borda do tubo fica longe do eixo em ângulo, mas ainda é ele
     let mudou = false, trocou = false;
 
     // peça intermediária: a janela fica num lugar fixo e abre para o lado da câmera
-    const aM = noMeio && perto ? suave(3.4, 2.0, d) : 0;
+    // de perto, mirar uma mitocôndria recompõe a bainha, para ela abrir inteira; mirar as fibras mantém a janela
+    const pm = meio.worldToLocal(tmp.copy(alvo)).clone(), om = meio.worldToLocal(tmp.copy(camera.position)).clone();
+    const naBainha = d < 1.1 && Math.hypot(pm.x, pm.z) > R - r * 1.25;
+    const aM = noMeio && perto && !naBainha ? suave(3.4, 2.0, d) : 0;
     if (aM && !jm.membrana.abre.value) abrirPara(jm, tmp2.set(olho.x, olho.z).normalize());
     for (const j of Object.values(jm)) mudou = andar(j.abre, aM, k) || mudou;
     trocou = existe(nucleoM, d < 3.4) || trocou; trocou = existe([miolo], d >= 3.4) || trocou;
 
     // a mitocôndria mais perto do centro da tela abre
     const aMi = noMeio && perto ? suave(1.05, 0.55, d) : 0;
-    const pm = meio.worldToLocal(tmp.copy(alvo)).clone(), om = meio.worldToLocal(tmp.copy(camera.position)).clone();
+    const janela = jm.bainha.abre.value > 0.5;
     let qual = -1, dist = Infinity; const atualV = vagas.find((v) => v.quer);
     lugares.forEach((l, i) => {
       const c = polar(R, l.a, l.y), nrm = polar(1, l.a), ate = om.clone().sub(c).normalize();
-      if (nrm.dot(ate) < 0.3 || (Math.abs(l.y - yJ) < jm.bainha.meia.value + 0.5 && c.x * jm.bainha.dir.value.x + c.z * jm.bainha.dir.value.y > -0.3)) return;
+      if (nrm.dot(ate) < 0.3 || (janela && Math.abs(l.y - yJ) < jm.bainha.meia.value + 0.5 && c.x * jm.bainha.dir.value.x + c.z * jm.bainha.dir.value.y > -0.3)) return;
       let x = c.distanceTo(pm); if (atualV?.qual === i) x *= 0.62; // só troca quando outra está bem mais perto
       if (x < dist) { dist = x; qual = i; }
     });
-    const naJanelaM = Math.abs(pm.y - yJ) < jm.bainha.meia.value * 0.95 && om.x * jm.bainha.dir.value.x + om.z * jm.bainha.dir.value.y > 0;
+    const naJanelaM = janela && Math.abs(pm.y - yJ) < jm.bainha.meia.value * 0.95 && om.x * jm.bainha.dir.value.x + om.z * jm.bainha.dir.value.y > 0;
     if (!aMi || naJanelaM || dist > 1.6) qual = -1;
     for (const v of vagas) v.quer = v.qual === qual && qual >= 0 ? aMi : 0;
     if (qual >= 0 && !vagas.some((v) => v.qual === qual)) {
@@ -284,8 +287,19 @@ export function criarEspermatozoide() {
     }
     return null;
   }
+  /** Para a nave: o ponto do corpo do espermatozoide mais perto dela, um pouco adiante de para onde ela olha. */
+  function radar(pos, frente) {
+    base.updateMatrixWorld(true);
+    const p = base.worldToLocal(pos.clone()), o = base.worldToLocal(pos.clone().add(frente)).sub(p).normalize(), lim = (y) => Math.min(0.6, Math.max(Y1 - CAUDA, y));
+    const y0 = lim(p.y), r0 = p.distanceTo(V(eixo(y0), y0, 0)), y = lim(y0 + o.y * r0 * 0.8), c = V(eixo(y), y, 0);
+    const lado = p.clone().sub(c).setY(0), casca = y > Y1 && y < Y0 ? R * KM : y <= Y1 ? RC * KC : 0, m = meio.worldToLocal(pos.clone()); // na peça intermediária, a superfície
+    const naAbertura = y > Y1 && y < Y0 && naJanela(jm.fibras, m.x, m.y, m.z) && lado.length() < casca * 1.8; // a nave entrou pela janela
+    if (lado.length() > casca && !naAbertura) c.add(lado.setLength(casca));
+    const alvo = base.localToWorld(c);
+    return { alvo, d: alvo.distanceTo(pos), guia: true };
+  }
   return {
-    grupo: g, atualizar, destino, get zona() { return zona; },
+    grupo: g, atualizar, destino, radar, get zona() { return zona; },
     animar(t) { const dt = Math.min(0.05, t - antes); antes = t; if (vel < 0.001) return false; fase += dt * vel; ondular(); return true; },
   };
 }

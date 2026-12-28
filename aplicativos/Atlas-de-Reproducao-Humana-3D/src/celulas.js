@@ -111,7 +111,8 @@ function citoplasma(id, r, ocupado = () => false) {
     postos.push({ p, e });
     graos.push(new THREE.Matrix4().compose(p, new THREE.Quaternion(), V(e, e, e)));
   }
-  g.add(varias(id, new THREE.IcosahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: '#ffd9c4', roughness: 0.7 }), graos));
+  const grao = new THREE.IcosahedronGeometry(1, 0); grao.userData.deperto = new THREE.IcosahedronGeometry(1, 1); // a nave chega bem perto
+  g.add(varias(id, grao, new THREE.MeshStandardMaterial({ color: '#ffd9c4', roughness: 0.7 }), graos));
   return g;
 }
 function fuso(id) {
