@@ -208,7 +208,7 @@ function escolher(chave, ponto) {
   const pecas = atual.pecas.filter((m) => eDa(m, chave)), m = pecas[0], id = dados.estruturas[chave] ? chave : m.userData.id, e = dados.estruturas[id];
   atual.ocultas.delete(chave);
   if (atual.camadas && !atual.camadas.has(e.camada)) { atual.camadas.add(e.camada); desenharCamadas(); }
-  if (!escolha) { isolado = false; cameraAntes = { p: camera.position.clone(), a: giro.target.clone() }; }
+  if (!escolha) { isolado = false; cameraAntes = { p: (voo?.p1 ?? camera.position).clone(), a: (voo?.a1 ?? giro.target).clone() }; }
   escolha = { chave, id, lado: m.userData.lado, pecas, ponto: (ponto ?? pontoDe(pecas)).clone() };
   $('#etiqueta span').textContent = nomeCompleto(escolha);
   $('#ficha h2').textContent = e.nome;
@@ -218,6 +218,7 @@ function escolher(chave, ponto) {
   t.replaceChildren(...e.campos.flatMap((c) => {
     const h = document.createElement('h3'), p = document.createElement('p');
     h.textContent = c.titulo; p.textContent = c.texto;
+    if (c.estado) h.append(Object.assign(document.createElement('span'), { className: 'estado', textContent: c.estado }));
     if (!c.fontes.length) return [h, p];
     const f = document.createElement('p');
     f.className = 'fonte';
@@ -237,7 +238,6 @@ function mostrarPonto() {
   const v = escolha.ponto.clone().project(camera), y = 1 - 2 * (areaLivre().a / tela.clientHeight);
   if (Math.abs(v.x) < 0.8 && v.y < 0.85 && v.y > y + 0.08) return;
   const d = camera.position.clone().sub(giro.target);
-  if (cameraAntes) cameraAntes.mexeu = true;
   voar(escolha.ponto.clone(), escolha.ponto.clone().add(d), 500);
 }
 function ligacao(f) {
@@ -295,7 +295,9 @@ function fechar(voltar = true) {
   $('#ficha').hidden = true;
   for (const b of document.querySelectorAll('#partes button')) b.setAttribute('aria-pressed', false);
   ajustar(); pintar();
-  if (voltar && cameraAntes?.mexeu) voar(cameraAntes.a, cameraAntes.p);
+  // girar, aproximar ou viajar com a ficha aberta não muda o ponto de vista de antes: fechar volta a ele
+  const saiu = cameraAntes && Math.max(camera.position.distanceTo(cameraAntes.p), giro.target.distanceTo(cameraAntes.a)) > camera.position.distanceTo(giro.target) * 1e-3;
+  if (voltar && (saiu || voo)) voar(cameraAntes.a, cameraAntes.p);
   cameraAntes = null;
 }
 
@@ -309,7 +311,6 @@ $('#aproximar').onclick = () => {
   const e = c.getBoundingSphere(new THREE.Sphere()), dir = camera.position.clone().sub(giro.target).normalize();
   let d = Math.max(giro.minDistance, distancia() * (Math.max(e.radius, atual.zoom ? 0.002 : 0.12) * 1.5) / atual.raio);
   if (atual.zoom) { d = Math.min(d, camera.position.distanceTo(giro.target) * 0.6); if (e.radius > d * 0.3) e.center.copy(escolha.ponto); } // peça comprida: aproxima do ponto marcado
-  if (cameraAntes) cameraAntes.mexeu = true;
   d = Math.max(d, giro.minDistance);
   voar(e.center.clone(), e.center.clone().addScaledVector(dir, d));
 };

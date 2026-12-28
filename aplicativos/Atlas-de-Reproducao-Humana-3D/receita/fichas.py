@@ -76,6 +76,25 @@ FONTES = {
     "ovFuso": ("Error-prone chromosome-mediated spindle assembly favors chromosome segregation defects in human oocytes. PMC", P + "PMC4477045/"),
     "ovMito": ("The impact of mitochondrial function/dysfunction on IVF and new treatment possibilities for infertility. PMC", P + "PMC4297407/"),
     "ovDialogo": ("Mammalian cumulus-oocyte complex communication: a dialog through long and short distance messaging. PMC", P + "PMC9107539/"),
+    "ossosV": ("Anatomy, Bony Pelvis and Lower Limb: Pelvis Bones. StatPearls", N + "NBK545204/"),
+    "anelP": ("Pelvic Ring Injuries. StatPearls", N + "NBK544330/"),
+    "inerOsso": ("Mechanisms of bone pain: Progress in research from bench to bedside. PMC", P + "PMC9170780/"),
+    "sacro": ("Anatomy, Back, Sacral Vertebrae. StatPearls", N + "NBK551653/"),
+    "coccix": ("Anatomy, Back, Coccygeal Vertebrae. StatPearls", N + "NBK549870/"),
+    "pelve": ("Anatomy, Abdomen and Pelvis, Pelvis. StatPearls", N + "NBK482258/"),
+    "sacroFr": ("Sacral fractures: issues, challenges, solutions. PMC", P + "PMC7265089/"),
+    "esplanc": ("Anatomy, Back, Splanchnic Nerve. StatPearls", N + "NBK549856/"),
+    "uteroIn": ("Advanced Insights into Human Uterine Innervation. PMC", P + "PMC10932059/"),
+    "genitof": ("Anatomy, Abdomen and Pelvis: Genitofemoral Nerve. StatPearls", N + "NBK430733/"),
+    "ligOv": ("Laparoscopic uteroovarian ligament truncation and uterosacral oophoropexy for idiopathic recurrent ovarian torsion. PMC", P + "PMC5415195/"),
+    "retorcao": ("How can the risk of ovarian retorsion be reduced? PMC", P + "PMC6031141/"),
+    "dorEsc": ("Anatomy and physiology of chronic scrotal pain. PMC", P + "PMC5503924/"),
+    "denerv": ("Microsurgical Testicular Denervation for the Treatment of Chronic Testicular Pain. PMC", P + "PMC2694241/"),
+    "bulboesp": ("Applied Anatomy of Bulbospongiosus Muscle: a Narrative Review. PMC", P + "PMC12974980/"),
+    "erecaoR": ("Physiology of Penile Erection and Pathophysiology of Erectile Dysfunction. PMC", P + "PMC1351051/"),
+    "uretraH": ("Histology, Male Urethra. StatPearls", N + "NBK542238/"),
+    "caPenis": ("Penile Cancer and Penile Intraepithelial Neoplasia. StatPearls", N + "NBK499930/"),
+    "balanite": ("Balanitis. StatPearls", N + "NBK537143/"),
     "receptiv": ("Endometrial Receptivity. StatPearls", N + "NBK587449/"),
 }
 
@@ -83,9 +102,16 @@ FUN, VAS, INE, CLI, NOTA = "Função", "Vascularização", "Inervação", "Corre
 E = {}
 
 
+NAO_APLICA, PENDENTE = "Não se aplica", "Pendente"
+
+
 def ficha(ident, nome, latim, ingles, camada, cor, *campos):
+    """Cada campo: título, texto, fontes e, se for o caso, o estado: NAO_APLICA ou PENDENTE."""
     E[ident] = dict(nome=nome, latim=latim, ingles=ingles, camada=camada, cor=cor,
-                    campos=[dict(titulo=t, texto=x, fontes=f.split()) for t, x, f in campos])
+                    campos=[dict(titulo=t, texto=x, fontes=f.split(), **(dict(estado=e[0]) if e else {})) for t, x, f, *e in campos])
+
+
+VASO = (VAS, "Esta ficha é de uma artéria. A origem e o que ela irriga estão em Função.", "", NAO_APLICA)
 
 
 UT_VAS = "Artéria uterina, principal, com contribuição da artéria ovariana. Na parede, ela se divide em arqueadas e radiais; no endométrio, em basais e espirais."
@@ -109,6 +135,7 @@ ficha("colo_utero", "Colo do útero", "Cervix uteri", "Uterine cervix", "orgaos"
 ficha("corno_uterino", "Corno do útero", "Cornu uteri", "Uterine horn (cornu)", "orgaos", "#cf7269",
       (FUN, "Ângulo lateral superior do útero, onde a tuba entra na parede uterina. É também onde se prende o ligamento redondo.", "tuba redondo"),
       (VAS, "Região em que ramos das artérias uterina e ovariana se comunicam.", "tuba"),
+      (INE, "A mesma do útero, do qual o corno faz parte. " + UT_INE, "uteroF"),
       (CLI, "A gestação intersticial está associada a hemoperitônio e a hemorragia com risco de vida.", "ectopica"))
 ficha("vagina", "Vagina", "Vagina", "Vagina", "orgaos", "#e0a099",
       (FUN, "Tubo fibromuscular que vai do vestíbulo da vulva ao colo do útero.", "genF"),
@@ -141,14 +168,18 @@ ficha("ovario", "Ovário", "Ovarium", "Ovary", "orgaos", "#ead2b4",
 ficha("ligamento_ovario", "Ligamento útero-ovárico", "Ligamentum ovarii proprium", "Ovarian ligament", "vasos", "#e9d9c6",
       (FUN, "Liga o ovário à face lateral do útero.", "largo"),
       (VAS, "Segundo o StatPearls, não contém vasos sanguíneos.", "largo"),
-      (INE, "Conduz o nervo ovariano superior até o ovário.", "ovario"))
+      (INE, "Conduz o nervo ovariano superior até o ovário.", "ovario"),
+      (CLI, "O ligamento alongado é apontado como possível causa de torção ovariana recorrente. Encurtá-lo por plicatura é uma das técnicas descritas para reduzir a recidiva.", "ligOv retorcao"))
 ficha("ligamento_redondo", "Ligamento redondo do útero", "Ligamentum teres uteri", "Round ligament of uterus", "vasos", "#e6cfb8",
       (FUN, "Vai do corno do útero ao anel inguinal profundo, atravessa o canal inguinal e termina nos lábios maiores e no monte do púbis. É remanescente do gubernáculo.", "redondo"),
       (VAS, "Artéria de Sampson. A origem varia entre as fontes: artéria uterina ou epigástrica inferior e ilíaca externa.", "redondo sampson"),
+      (INE, "Falta fonte que descreva as fibras próprias do ligamento. O que está descrito é a relação: o ramo genital do nervo genitofemoral corre ao lado dele.", "genitof", PENDENTE),
       (CLI, "A ligadura inadequada da artéria de Sampson em cirurgia de hérnia inguinal pode causar hemorragia pós-operatória.", "sampson"),
       (NOTA, "O acervo de origem traz os nomes direito e esquerdo invertidos nesta peça. Aqui o lado vem da posição no corpo.", ""))
 ficha("arteria_uterina", "Artéria uterina", "Arteria uterina", "Uterine artery", "vasos", "#c8202f",
       (FUN, "Principal irrigação do útero. Vem da artéria ilíaca interna e chega pelo ligamento cardinal.", "utero largo"),
+      VASO,
+      (INE, "Fibras simpáticas na parede do vaso, entre as camadas média e adventícia. A ação é principalmente vasoconstritora e regula o fluxo.", "uteroIn"),
       (CLI, "O ureter passa por baixo da artéria uterina, a regra da “água sob a ponte”. O cruzamento fica a cerca de 1 cm lateral ao óstio interno, ponto de risco na histerectomia.", "largo artUt ureter"),
       (NOTA, "Só o trecho próximo ao útero está representado. O ureter não aparece neste protótipo.", ""))
 BX_INE = "Simpática de T10 a L2 e parassimpática de S2 a S4, pelo plexo pélvico."
@@ -157,15 +188,26 @@ ficha("bexiga_f", "Bexiga urinária", "Vesica urinaria", "Urinary bladder", "viz
       (VAS, "Parte superior: artéria vesical superior. Parte inferior, na mulher: artéria vaginal.", "bexiga"),
       (INE, BX_INE, "traumaGU"),
       (CLI, "Fica à frente do útero, separada dele pela escavação vesicouterina, relação importante na cirurgia pélvica.", "pelveF traumaGU"))
+OS_INE = "No osso humano, o periósteo é a parte com mais fibras nervosas, sensitivas e autônomas. Falta fonte que diga quais nervos chegam a "
+QUADRIL = [
+    (VAS, "Ramos das artérias ilíacas interna e externa.", "ossosV"),
+    (INE, OS_INE + "cada parte deste osso.", "inerOsso", PENDENTE),
+    (CLI, "Nas fraturas do anel pélvico, o plexo venoso é fonte comum de sangramento, em cerca de 80% dos casos. O hematoma retroperitoneal pode chegar a 4 litros.", "anelP")]
+SA_INE = OS_INE + "este osso. Os nervos S1 a S4 apenas passam por ele, pelos quatro pares de forames sacrais, e S5 sai pelo hiato sacral."
+SA_CLI = "O risco de lesão neurológica na fratura do sacro cresce em direção à linha média: cerca de 6% na asa, 28% nos forames e 56% no canal sacral, onde pode haver síndrome da cauda equina."
+RT_INE = "Simpática pelos nervos esplâncnicos lombares, de L1 e L2. Parassimpática pelos nervos esplâncnicos pélvicos, de S2 a S4, que também conduzem a sensação de distensão."
 RT_VAS = "Artéria retal superior, continuação da mesentérica inferior; retal média, da ilíaca interna; e retal inferior, da pudenda interna."
 ficha("reto_f", "Reto", "Rectum", "Rectum", "vizinhos", "#b98a78",
       (FUN, "Segmento final do intestino grosso antes do canal anal. Na mulher, fica atrás do útero e da vagina.", "reto genF"),
-      (VAS, RT_VAS, "reto"),
+      (VAS, RT_VAS, "reto"), (INE, RT_INE, "reto esplanc"),
       (CLI, "Entre o útero e o reto está a escavação retouterina (fundo de saco de Douglas).", "genF"))
 ficha("osso_quadril_f", "Osso do quadril", "Os coxae", "Hip bone", "ossos", "#e8dcc3",
-      (FUN, "Formado pelo ílio, ísquio e púbis. Com o sacro e o cóccix, forma a pelve óssea que contém os órgãos reprodutores.", "ossos"))
+      (FUN, "Formado pelo ílio, ísquio e púbis. Com o sacro e o cóccix, forma a pelve óssea que contém os órgãos reprodutores.", "ossos"), *QUADRIL)
 ficha("sacro_f", "Sacro e cóccix", "Os sacrum et os coccygis", "Sacrum and coccyx", "ossos", "#e2d4b8",
-      (FUN, "Parede posterior da pelve óssea.", "ossos"))
+      (FUN, "Parede posterior da pelve óssea.", "ossos"),
+      (VAS, "Artérias sacrais laterais, ramos da ilíaca interna, e sacral mediana, ramo da aorta. Irrigam também o cóccix.", "sacro coccix"),
+      (INE, SA_INE, "inerOsso sacro", PENDENTE),
+      (CLI, SA_CLI + " No cóccix, queda ou parto podem causar subluxação ou fratura e levar à coccidínia.", "sacroFr pelve"))
 
 ficha("testiculo", "Testículo", "Testis", "Testis", "orgaos", "#ead6c2",
       (FUN, "Gônada masculina. Produz os espermatozoides e a testosterona.", "fisioM"),
@@ -175,6 +217,7 @@ ficha("testiculo", "Testículo", "Testis", "Testis", "orgaos", "#ead6c2",
 ficha("epididimo", "Epidídimo", "Epididymis", "Epididymis", "orgaos", "#cf9a6b",
       (FUN, "Tubo enovelado na borda posterior do testículo, com cabeça, corpo e cauda. Nele os espermatozoides amadurecem e ganham motilidade, em cerca de 12 dias, e ficam guardados na cauda.", "testis fisioM"),
       (VAS, "Artéria testicular, com contribuição das artérias deferencial e cremastérica.", "escroto"),
+      (INE, "Nervos espermáticos superiores, dos plexos renal e intermesentérico; médios, do plexo hipogástrico superior; e inferiores, do plexo pélvico.", "dorEsc"),
       (CLI, "Na epididimite, a dor à palpação fica nas faces posterior e superior do testículo. É preciso diferenciá-la da torção testicular.", "epidid"),
       (NOTA, "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados pelo Estúdio, e o lado direito é o espelho do esquerdo.", ""))
 ficha("ducto_deferente", "Ducto deferente", "Ductus deferens", "Vas deferens", "orgaos", "#e3caa2",
@@ -194,6 +237,7 @@ ficha("prostata", "Próstata", "Prostata", "Prostate", "orgaos", "#b45a5f",
       (CLI, "A maioria dos cânceres surge na zona periférica. A hiperplasia benigna costuma surgir na zona de transição. A glândula fica à frente do reto, por onde é examinada ao toque.", "prostImg prostata reto"))
 ficha("uretra", "Uretra masculina", "Urethra masculina", "Male urethra", "orgaos", "#f0d58e",
       (FUN, "Conduz urina e sêmen. Tem as partes prostática, membranosa, bulbar e peniana.", "genM"),
+      (VAS, "Artérias vesical inferior, bulbouretral e pudenda interna.", "uretraH"),
       (INE, "O esfíncter externo, na parte membranosa, é controlado pelo nervo pudendo (S2 a S4).", "perineo"),
       (CLI, "A uretra bulbar é o local mais comum de estenose, por cateterismo ou por queda a cavaleiro. A parte membranosa é vulnerável nas fraturas da pelve.", "sonda"))
 ficha("corpo_cavernoso", "Corpos cavernosos do pênis", "Corpora cavernosa penis", "Corpora cavernosa", "orgaos", "#b8605c",
@@ -204,13 +248,16 @@ ficha("corpo_cavernoso", "Corpos cavernosos do pênis", "Corpora cavernosa penis
 ficha("corpo_esponjoso", "Corpo esponjoso do pênis", "Corpus spongiosum penis", "Corpus spongiosum", "orgaos", "#ca8480",
       (FUN, "Câmara erétil ventral, que envolve a uretra e se alarga na glande.", "penis"),
       (VAS, "Ramos da artéria pudenda interna. A artéria do bulbo irriga o bulbo, a uretra e a glândula bulbouretral.", "penis"),
+      (INE, "Ramos finos dos nervos perineais, vindos do pudendo, entram no corpo esponjoso na junção com o músculo bulboesponjoso. As fibras autônomas chegam pelos nervos cavernosos.", "bulboesp erecaoR"),
       (CLI, "Na ereção, a pressão no corpo esponjoso é cerca de um terço da dos corpos cavernosos, porque a túnica albugínea ali é mais fraca e elástica.", "erecao"))
 ficha("glande", "Glande do pênis", "Glans penis", "Glans penis", "orgaos", "#d58f8b",
       (FUN, "Expansão distal do corpo esponjoso.", "penis"),
       (VAS, "Artéria dorsal do pênis.", "erecao"),
-      (INE, "Nervo dorsal do pênis, ramo do nervo pudendo (S2 a S4).", "penis"))
+      (INE, "Nervo dorsal do pênis, ramo do nervo pudendo (S2 a S4).", "penis"),
+      (CLI, "Glande, sulco coronal e prepúcio são os locais comuns de lesão no câncer de pênis, que costuma aparecer como úlcera ou nódulo indolor. Balanite que não responde ao tratamento pede biópsia.", "caPenis balanite"))
 ficha("arteria_testicular", "Artéria testicular", "Arteria testicularis", "Testicular artery", "vasos", "#c8202f",
       (FUN, "Nasce na aorta abdominal, logo abaixo das artérias renais, e irriga o testículo.", "testis"),
+      VASO, (INE, "Fibras simpáticas acompanham a artéria até o testículo.", "denerv dorEsc"),
       (CLI, "As artérias cremastérica e do ducto deferente podem manter a irrigação do testículo quando a artéria testicular é lesada ou ligada.", "testis"))
 ficha("bexiga_m", "Bexiga urinária", "Vesica urinaria", "Urinary bladder", "vizinhos", "#d8b46a",
       (FUN, "Armazena e elimina a urina. O estímulo parassimpático contrai o detrusor e relaxa o esfíncter interno.", "bexigaF"),
@@ -219,11 +266,14 @@ ficha("bexiga_m", "Bexiga urinária", "Vesica urinaria", "Urinary bladder", "viz
       (CLI, "O aumento do lobo mediano da próstata, logo abaixo, pode comprimir a uretra e dificultar o cateterismo.", "sonda"))
 ficha("reto_m", "Reto", "Rectum", "Rectum", "vizinhos", "#b98a78",
       (FUN, "Segmento final do intestino grosso antes do canal anal. No homem, fica atrás da bexiga, das vesículas seminais e da próstata.", "reto"),
-      (VAS, RT_VAS, "reto"),
+      (VAS, RT_VAS, "reto"), (INE, RT_INE, "reto esplanc"),
       (CLI, "Essa relação permite palpar a próstata pelo toque retal.", "reto"))
 ficha("osso_quadril_m", "Osso do quadril", "Os coxae", "Hip bone", "ossos", "#e8dcc3",
-      (FUN, "Formado pelo ílio, ísquio e púbis. Com o sacro e o cóccix, forma a pelve óssea.", "ossos"))
-ficha("sacro_m", "Sacro", "Os sacrum", "Sacrum", "ossos", "#e2d4b8", (FUN, "Parede posterior da pelve óssea.", "ossos"))
+      (FUN, "Formado pelo ílio, ísquio e púbis. Com o sacro e o cóccix, forma a pelve óssea.", "ossos"), *QUADRIL)
+ficha("sacro_m", "Sacro", "Os sacrum", "Sacrum", "ossos", "#e2d4b8",
+      (FUN, "Parede posterior da pelve óssea.", "ossos"),
+      (VAS, "Artérias sacrais laterais, ramos da ilíaca interna, e sacral mediana, ramo da aorta.", "sacro coccix"),
+      (INE, SA_INE, "inerOsso sacro", PENDENTE), (CLI, SA_CLI, "sacroFr"))
 
 O, D, Q = "O que é", "Dimensão", "Quando"
 C = "celulas"
@@ -439,8 +489,12 @@ CENAS = [
 ]
 
 for i, e in E.items():
+    if e["camada"] != C:  # no corpo, as quatro seções da ficha aprovada são obrigatórias, nesta ordem
+        titulos = [c["titulo"] for c in e["campos"] if c["titulo"] != NOTA]
+        assert titulos == [FUN, VAS, INE, CLI], f"{i}: seções {titulos}"
     for c in e["campos"]:
-        assert c["titulo"] == NOTA or c["fontes"], f"{i}: {c['titulo']} sem fonte"
+        assert c["titulo"] == NOTA or c["fontes"] or c.get("estado"), f"{i}: {c['titulo']} sem fonte"
+        assert c.get("estado") in (None, NAO_APLICA, PENDENTE), f"{i}: estado desconhecido"
         for f in c["fontes"]:
             assert f in FONTES, f"{i}: fonte desconhecida {f}"
 for partes in [c[3] for c in CENAS] + [n[4] for n in NIVEIS.values()]:
@@ -456,6 +510,7 @@ MODELOS = {m: pecas(m) for m in ("feminino", "masculino")}
 assert set(MODELOS["feminino"] + MODELOS["masculino"]) == {i for i, e in E.items() if e["camada"] != C}
 usadas = {f for e in E.values() for c in e["campos"] for f in c["fontes"]}
 print(len(E), "estruturas,", len(usadas), "fontes; sem uso:", sorted(set(FONTES) - usadas))
+print("Pendentes:", ", ".join(f"{i} ({c['titulo']})" for i, e in E.items() for c in e["campos"] if c.get("estado") == PENDENTE))
 destino = Path(__file__).resolve().parent.parent / "dados" / "fichas.json"
 destino.write_text(json.dumps(dict(
     fontes={k: dict(titulo=t, link=u) for k, (t, u) in FONTES.items() if k in usadas},

@@ -280,6 +280,82 @@
    "titulo": "Mammalian cumulus-oocyte complex communication: a dialog through long and short distance messaging. PMC",
    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107539/"
   },
+  "ossosV": {
+   "titulo": "Anatomy, Bony Pelvis and Lower Limb: Pelvis Bones. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK545204/"
+  },
+  "anelP": {
+   "titulo": "Pelvic Ring Injuries. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK544330/"
+  },
+  "inerOsso": {
+   "titulo": "Mechanisms of bone pain: Progress in research from bench to bedside. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9170780/"
+  },
+  "sacro": {
+   "titulo": "Anatomy, Back, Sacral Vertebrae. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK551653/"
+  },
+  "coccix": {
+   "titulo": "Anatomy, Back, Coccygeal Vertebrae. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK549870/"
+  },
+  "pelve": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Pelvis. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK482258/"
+  },
+  "sacroFr": {
+   "titulo": "Sacral fractures: issues, challenges, solutions. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7265089/"
+  },
+  "esplanc": {
+   "titulo": "Anatomy, Back, Splanchnic Nerve. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK549856/"
+  },
+  "uteroIn": {
+   "titulo": "Advanced Insights into Human Uterine Innervation. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10932059/"
+  },
+  "genitof": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Genitofemoral Nerve. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK430733/"
+  },
+  "ligOv": {
+   "titulo": "Laparoscopic uteroovarian ligament truncation and uterosacral oophoropexy for idiopathic recurrent ovarian torsion. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5415195/"
+  },
+  "retorcao": {
+   "titulo": "How can the risk of ovarian retorsion be reduced? PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6031141/"
+  },
+  "dorEsc": {
+   "titulo": "Anatomy and physiology of chronic scrotal pain. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5503924/"
+  },
+  "denerv": {
+   "titulo": "Microsurgical Testicular Denervation for the Treatment of Chronic Testicular Pain. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2694241/"
+  },
+  "bulboesp": {
+   "titulo": "Applied Anatomy of Bulbospongiosus Muscle: a Narrative Review. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12974980/"
+  },
+  "erecaoR": {
+   "titulo": "Physiology of Penile Erection and Pathophysiology of Erectile Dysfunction. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1351051/"
+  },
+  "uretraH": {
+   "titulo": "Histology, Male Urethra. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK542238/"
+  },
+  "caPenis": {
+   "titulo": "Penile Cancer and Penile Intraepithelial Neoplasia. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK499930/"
+  },
+  "balanite": {
+   "titulo": "Balanitis. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK537143/"
+  },
   "receptiv": {
    "titulo": "Endometrial Receptivity. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK587449/"
@@ -456,6 +532,13 @@
      "texto": "Região em que ramos das artérias uterina e ovariana se comunicam.",
      "fontes": [
       "tuba"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "A mesma do útero, do qual o corno faz parte. Plexo uterovaginal, formado a partir do plexo hipogástrico inferior (simpático), e nervos esplâncnicos pélvicos de S2 a S4 (parassimpático).",
+     "fontes": [
+      "uteroF"
      ]
     },
     {
@@ -721,6 +804,14 @@
      "fontes": [
       "ovario"
      ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O ligamento alongado é apontado como possível causa de torção ovariana recorrente. Encurtá-lo por plicatura é uma das técnicas descritas para reduzir a recidiva.",
+     "fontes": [
+      "ligOv",
+      "retorcao"
+     ]
     }
    ]
   },
@@ -745,6 +836,14 @@
       "redondo",
       "sampson"
      ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Falta fonte que descreva as fibras próprias do ligamento. O que está descrito é a relação: o ramo genital do nervo genitofemoral corre ao lado dele.",
+     "fontes": [
+      "genitof"
+     ],
+     "estado": "Pendente"
     },
     {
      "titulo": "Correlação clínica",
@@ -773,6 +872,19 @@
      "fontes": [
       "utero",
       "largo"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Esta ficha é de uma artéria. A origem e o que ela irriga estão em Função.",
+     "fontes": [],
+     "estado": "Não se aplica"
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Fibras simpáticas na parede do vaso, entre as camadas média e adventícia. A ação é principalmente vasoconstritora e regula o fluxo.",
+     "fontes": [
+      "uteroIn"
      ]
     },
     {
@@ -852,6 +964,14 @@
      ]
     },
     {
+     "titulo": "Inervação",
+     "texto": "Simpática pelos nervos esplâncnicos lombares, de L1 e L2. Parassimpática pelos nervos esplâncnicos pélvicos, de S2 a S4, que também conduzem a sensação de distensão.",
+     "fontes": [
+      "reto",
+      "esplanc"
+     ]
+    },
+    {
      "titulo": "Correlação clínica",
      "texto": "Entre o útero e o reto está a escavação retouterina (fundo de saco de Douglas).",
      "fontes": [
@@ -873,6 +993,28 @@
      "fontes": [
       "ossos"
      ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Ramos das artérias ilíacas interna e externa.",
+     "fontes": [
+      "ossosV"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "No osso humano, o periósteo é a parte com mais fibras nervosas, sensitivas e autônomas. Falta fonte que diga quais nervos chegam a cada parte deste osso.",
+     "fontes": [
+      "inerOsso"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Nas fraturas do anel pélvico, o plexo venoso é fonte comum de sangramento, em cerca de 80% dos casos. O hematoma retroperitoneal pode chegar a 4 litros.",
+     "fontes": [
+      "anelP"
+     ]
     }
    ]
   },
@@ -888,6 +1030,31 @@
      "texto": "Parede posterior da pelve óssea.",
      "fontes": [
       "ossos"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artérias sacrais laterais, ramos da ilíaca interna, e sacral mediana, ramo da aorta. Irrigam também o cóccix.",
+     "fontes": [
+      "sacro",
+      "coccix"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "No osso humano, o periósteo é a parte com mais fibras nervosas, sensitivas e autônomas. Falta fonte que diga quais nervos chegam a este osso. Os nervos S1 a S4 apenas passam por ele, pelos quatro pares de forames sacrais, e S5 sai pelo hiato sacral.",
+     "fontes": [
+      "inerOsso",
+      "sacro"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O risco de lesão neurológica na fratura do sacro cresce em direção à linha média: cerca de 6% na asa, 28% nos forames e 56% no canal sacral, onde pode haver síndrome da cauda equina. No cóccix, queda ou parto podem causar subluxação ou fratura e levar à coccidínia.",
+     "fontes": [
+      "sacroFr",
+      "pelve"
      ]
     }
    ]
@@ -952,6 +1119,13 @@
      "texto": "Artéria testicular, com contribuição das artérias deferencial e cremastérica.",
      "fontes": [
       "escroto"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Nervos espermáticos superiores, dos plexos renal e intermesentérico; médios, do plexo hipogástrico superior; e inferiores, do plexo pélvico.",
+     "fontes": [
+      "dorEsc"
      ]
     },
     {
@@ -1098,6 +1272,13 @@
      ]
     },
     {
+     "titulo": "Vascularização",
+     "texto": "Artérias vesical inferior, bulbouretral e pudenda interna.",
+     "fontes": [
+      "uretraH"
+     ]
+    },
+    {
      "titulo": "Inervação",
      "texto": "O esfíncter externo, na parte membranosa, é controlado pelo nervo pudendo (S2 a S4).",
      "fontes": [
@@ -1172,6 +1353,14 @@
      ]
     },
     {
+     "titulo": "Inervação",
+     "texto": "Ramos finos dos nervos perineais, vindos do pudendo, entram no corpo esponjoso na junção com o músculo bulboesponjoso. As fibras autônomas chegam pelos nervos cavernosos.",
+     "fontes": [
+      "bulboesp",
+      "erecaoR"
+     ]
+    },
+    {
      "titulo": "Correlação clínica",
      "texto": "Na ereção, a pressão no corpo esponjoso é cerca de um terço da dos corpos cavernosos, porque a túnica albugínea ali é mais fraca e elástica.",
      "fontes": [
@@ -1207,6 +1396,14 @@
      "fontes": [
       "penis"
      ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Glande, sulco coronal e prepúcio são os locais comuns de lesão no câncer de pênis, que costuma aparecer como úlcera ou nódulo indolor. Balanite que não responde ao tratamento pede biópsia.",
+     "fontes": [
+      "caPenis",
+      "balanite"
+     ]
     }
    ]
   },
@@ -1222,6 +1419,20 @@
      "texto": "Nasce na aorta abdominal, logo abaixo das artérias renais, e irriga o testículo.",
      "fontes": [
       "testis"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Esta ficha é de uma artéria. A origem e o que ela irriga estão em Função.",
+     "fontes": [],
+     "estado": "Não se aplica"
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Fibras simpáticas acompanham a artéria até o testículo.",
+     "fontes": [
+      "denerv",
+      "dorEsc"
      ]
     },
     {
@@ -1292,6 +1503,14 @@
      ]
     },
     {
+     "titulo": "Inervação",
+     "texto": "Simpática pelos nervos esplâncnicos lombares, de L1 e L2. Parassimpática pelos nervos esplâncnicos pélvicos, de S2 a S4, que também conduzem a sensação de distensão.",
+     "fontes": [
+      "reto",
+      "esplanc"
+     ]
+    },
+    {
      "titulo": "Correlação clínica",
      "texto": "Essa relação permite palpar a próstata pelo toque retal.",
      "fontes": [
@@ -1313,6 +1532,28 @@
      "fontes": [
       "ossos"
      ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Ramos das artérias ilíacas interna e externa.",
+     "fontes": [
+      "ossosV"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "No osso humano, o periósteo é a parte com mais fibras nervosas, sensitivas e autônomas. Falta fonte que diga quais nervos chegam a cada parte deste osso.",
+     "fontes": [
+      "inerOsso"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Nas fraturas do anel pélvico, o plexo venoso é fonte comum de sangramento, em cerca de 80% dos casos. O hematoma retroperitoneal pode chegar a 4 litros.",
+     "fontes": [
+      "anelP"
+     ]
     }
    ]
   },
@@ -1328,6 +1569,30 @@
      "texto": "Parede posterior da pelve óssea.",
      "fontes": [
       "ossos"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artérias sacrais laterais, ramos da ilíaca interna, e sacral mediana, ramo da aorta.",
+     "fontes": [
+      "sacro",
+      "coccix"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "No osso humano, o periósteo é a parte com mais fibras nervosas, sensitivas e autônomas. Falta fonte que diga quais nervos chegam a este osso. Os nervos S1 a S4 apenas passam por ele, pelos quatro pares de forames sacrais, e S5 sai pelo hiato sacral.",
+     "fontes": [
+      "inerOsso",
+      "sacro"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O risco de lesão neurológica na fratura do sacro cresce em direção à linha média: cerca de 6% na asa, 28% nos forames e 56% no canal sacral, onde pode haver síndrome da cauda equina.",
+     "fontes": [
+      "sacroFr"
      ]
     }
    ]

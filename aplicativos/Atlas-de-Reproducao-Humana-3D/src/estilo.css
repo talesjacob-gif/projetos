@@ -52,12 +52,13 @@ footer{padding:8px 0 12px;display:grid;gap:8px}
 h2{font-size:22px;font-weight:800;line-height:1.15;margin:0}
 .outros{margin:4px 0 0;color:var(--fraco);font-size:15px}
 .outros i{color:var(--ouro)}
-.acoes{display:flex;gap:8px;padding:10px 20px;overflow-x:auto;scrollbar-width:none}
+.acoes{flex:none;display:flex;gap:8px;padding:10px 20px;overflow-x:auto;scrollbar-width:none}
 .acoes button{color:var(--tinta)}
 #entrar{background:var(--menta);border-color:var(--menta);color:#06231c}
 .acoes button[aria-pressed=true]{background:var(--menta);border-color:var(--menta);color:#06231c}
 .texto{overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px;-webkit-overflow-scrolling:touch}
 .texto h3{font-size:16px;font-weight:800;margin:14px 0 2px;color:var(--menta)}
+.texto h3 .estado{margin-left:8px;padding:2px 8px;border:1px solid var(--fraco);border-radius:999px;font-size:13px;font-weight:600;color:var(--fraco);white-space:nowrap}
 .texto p{margin:0 0 6px;max-width:68ch}
 .texto a{color:var(--ouro);text-underline-offset:3px}
 .texto .fonte{font-size:14px;color:var(--fraco)}

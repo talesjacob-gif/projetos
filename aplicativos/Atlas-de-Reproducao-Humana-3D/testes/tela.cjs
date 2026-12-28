@@ -26,7 +26,7 @@ const srv = http.createServer((q, s) => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const { defaultBrowserType, ...iphone } = devices['iPhone 14'];
   const ctx = await b.newContext({ ...iphone, reducedMotion: 'reduce' }), p = await ctx.newPage(), erros = [];
-  p.setDefaultTimeout(20000);
+  p.setDefaultTimeout(60000); // folga para máquina lenta: o desenho aqui é por software
   p.on('pageerror', (e) => erros.push(e.message));
   p.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
   const foto = async (n) => saida && p.screenshot({ path: path.join(saida, `${n}.png`) });
@@ -38,6 +38,9 @@ const srv = http.createServer((q, s) => {
     await p.waitForFunction(() => window.atlas?.modo === 'feminino'); await quadro();
     if (parte('corpo')) {
     await foto('01-feminino');
+    ok(await p.evaluate(async () => { const i = document.querySelector('link[rel=icon]'); return Boolean(i) && (await fetch(i.href)).ok; }), 'o ícone da página está declarado e existe');
+    const faltam = await p.evaluate(() => Object.values(atlas.dados.estruturas).filter((e) => e.camada !== 'celulas' && ['Função', 'Vascularização', 'Inervação', 'Correlação clínica'].some((s) => !e.campos.some((c) => c.titulo === s && c.texto && (c.fontes.length || c.estado)))).map((e) => e.nome));
+    ok(!faltam.length, `toda ficha do corpo tem as quatro seções, com fonte ou com o estado declarado ${faltam.join(', ')}`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nada passa da largura da tela');
     const alvos = await p.evaluate(() => [...document.querySelectorAll('button')].filter((x) => x.offsetParent && (x.offsetHeight < 44 || x.offsetWidth < 44)).map((x) => x.textContent || x.ariaLabel));
     ok(!alvos.length, `botões com 44 px ou mais ${alvos.join(', ')}`);
@@ -77,11 +80,33 @@ const srv = http.createServer((q, s) => {
     ok(await p.evaluate(() => atlas.escolha?.id) === 'fundo_utero', `tocar no fundo do útero abre a ficha dele (${await p.evaluate(() => atlas.escolha?.id)})`);
     await foto('03-ficha');
     ok(await p.evaluate(() => { const e = document.querySelector('#etiqueta i').getBoundingClientRect(), f = document.querySelector('#ficha').getBoundingClientRect(); return e.bottom <= f.top && e.top > 0; }), 'a estrutura tocada fica visível acima da ficha');
+    ok(await p.evaluate(() => { const a = document.querySelector('.acoes').getBoundingClientRect(), b = document.querySelector('#aproximar').getBoundingClientRect(); return b.height >= 44 && b.bottom <= a.bottom; }), 'os botões da ficha aparecem inteiros');
     await p.click('#isolar'); await quadro(); await foto('04-isolar');
     await p.click('#aproximar'); await p.waitForTimeout(200); await foto('05-aproximar');
     ok(await lugar() !== antes, 'aproximar muda a câmera');
     await p.click('#fechar-ficha'); await p.waitForTimeout(200);
     ok(await lugar() === antes, 'fechar a ficha volta ao mesmo ponto de vista');
+    // girar e aproximar com os dedos, de ficha aberta: fechar devolve posição e alvo da câmera
+    const cdp = await ctx.newCDPSession(p), vista = () => p.evaluate(() => [...atlas.camera.position.toArray(), ...atlas.giro.target.toArray()]);
+    const gesto = async (dedos) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: dedos(0) });
+      for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: dedos(i / 8) }); await quadro(); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await quadro();
+    };
+    const x0 = c.x + c.width / 2, y0 = c.y + 130;
+    const GESTOS = { arrasto: [(k) => [{ x: x0 - 60 + 130 * k, y: y0 + 25 * k, id: 1 }]], pinça: [(k) => [{ x: x0 - 40 - 60 * k, y: y0, id: 1 }, { x: x0 + 40 + 60 * k, y: y0 + 20 * k, id: 2 }]] };
+    GESTOS['arrasto e pinça'] = [...GESTOS.arrasto, ...GESTOS.pinça];
+    for (const [nome, lista] of Object.entries(GESTOS)) for (const como of ['X', 'Esc']) {
+      await p.click('[data-vista=frente]'); await p.waitForTimeout(200);
+      const v0 = await vista();
+      await p.click('#abrir-busca'); await p.fill('#termo', 'fundo do utero'); await p.click('#achados button'); await p.waitForFunction(() => atlas.escolha?.id === 'fundo_utero'); await quadro();
+      for (const g of lista) await gesto(g);
+      const v1 = await vista(), aberta = await p.evaluate(() => atlas.escolha?.id === 'fundo_utero');
+      if (como === 'X') await p.click('#fechar-ficha'); else await p.keyboard.press('Escape');
+      await p.waitForTimeout(500);
+      const v2 = await vista(), longe = (a, b) => Math.max(Math.hypot(...[0, 1, 2].map((i) => a[i] - b[i])), Math.hypot(...[3, 4, 5].map((i) => a[i] - b[i])));
+      ok(aberta && longe(v0, v1) > 0.2 && longe(v0, v2) < 0.002, `${nome} com a ficha aberta, fechar no ${como}: a câmera andou ${longe(v0, v1).toFixed(2)} e voltou a ${longe(v0, v2).toFixed(4)} do início`);
+    }
     await p.touchscreen.tap(c.x + 20, c.y + c.height - 8); await quadro();
     ok(await p.evaluate(() => !atlas.escolha), 'tocar fora não faz nada');
 
@@ -120,6 +145,10 @@ const srv = http.createServer((q, s) => {
       ok(!dif.length, `${cena.nome}: partes e modelo batem, ${await triangulos()} triângulos ${dif.join(', ')}`);
       const tortas = await p.evaluate(() => atlas.atual.pecas.filter((x) => { const n = x.geometry.attributes.normal, usados = x.geometry.index?.array ?? n.array.keys().take(n.count); for (const k of usados) if (!(Math.hypot(n.getX(k), n.getY(k), n.getZ(k)) > 0.9)) return true; return false; }).map((x) => x.userData.id));
       ok(!tortas.length, `${cena.nome}: superfície sem ponto preto ${[...new Set(tortas)].join(', ')}`);
+      if (i) { // o espermatozoide é um corpo só, com as peças encaixadas
+        const v = await p.evaluate(async () => (await import('/testes/volumes.js')).conferir(atlas.atual.pecas));
+        ok(v.pares > 5 && !v.ruins.length, `${cena.nome}: nenhum volume atravessa outro, ${v.pares} pares${v.corpusculos ? `, corpúsculos polares de ${v.corpusculos.map((x) => x.join(' a ')).join(' e de ')} (zona a partir de 0,88)` : ''} ${v.ruins.join('; ')}`);
+      }
       const q = await p.locator('#partes button').first(); await q.click(); await quadro();
       ok(await p.evaluate((x) => atlas.escolha?.id === x, cena.partes[0]), `${cena.nome}: tocar no nome da parte abre a ficha`);
       if (i === 1) await foto('19-ficha-celula');

@@ -83,20 +83,25 @@ export function criarOvocito() {
   const cortada = (m, grupo, f = som) => { m.userData.furo = f; g.add(marcar(m, grupo)); return m; };
 
   // ----- por fora -----
-  const s = sorteio(2), celulas = [];
+  const s = sorteio(2), celulas = [], juntas = [];
   for (const camada of [0, 1]) for (const d of direcoes(camada ? 250 : 210)) { // corona, com uma janela na frente
     if (d.dot(V(0.18, 0.12, 0.98)) > 0.42) continue;
-    const e = 0.066 + s() * 0.016;
-    celulas.push(apontar(d.clone().add(V(s() - 0.5, s() - 0.5, s() - 0.5).multiplyScalar(0.09)).normalize(), 1.1 + camada * 0.17 + s() * 0.03, V(e, e * 1.6, e)));
+    let e = 0.066 + s() * 0.016;
+    const dir = d.clone().add(V(s() - 0.5, s() - 0.5, s() - 0.5).multiplyScalar(0.09)).normalize(), p = dir.clone().multiplyScalar(1.005 + e * 1.6 + camada * 0.17 + s() * 0.025);
+    // a célula encolhe até caber entre as vizinhas, sem atravessar nenhuma
+    const bate = (q) => { const v = q.p.clone().sub(p), y = v.dot(dir), x2 = Math.max(0, v.lengthSq() - y * y), l = e + q.e; return x2 / (l * l) + (y * y) / (2.56 * l * l) < 1.08; };
+    while (juntas.some(bate)) e *= 0.96;
+    juntas.push({ p, e }); celulas.push(apontar(dir, p.length(), V(e, e * 1.6, e)));
   }
   const corona = cortada(varias('ov_corona', new THREE.SphereGeometry(1, 8, 6), tecido('#f2c879', { escala: 3, corte }), celulas), null, somInteira);
   cortada(peca('ov_zona', new THREE.SphereGeometry(1, 48, 32), membrana('#bfe6ee', { centro: 0.05, borda: 0.95, curva: 2.4, corte })));
   cortada(peca('ov_zona', new THREE.SphereGeometry(ZI, 48, 32), membrana('#d9f4f7', { centro: 0, borda: 0.5, curva: 4, corte })));
   cortada(peca('ov_citoplasma', new THREE.SphereGeometry(R, 60, 40), membrana('#f3a88e', { centro: 0.42, borda: 1, curva: 1.3, corte })));
-  const graos = [];
+  const graos = [], postos = [];
   while (graos.length < 420) {
     const p = V(s() * 2 - 1, s() * 2 - 1, s() * 2 - 1), l = p.length(), e = 0.008 + s() * 0.012;
-    if (l < 0.93 && l > 0.25) graos.push(new THREE.Matrix4().compose(p.multiplyScalar(R), RETO, V(e, e, e)));
+    if (l > 0.93 || l < 0.25 || postos.some((q) => q.p.distanceTo(p.clone().multiplyScalar(R)) < q.e + e)) continue;
+    postos.push({ p: p.multiplyScalar(R), e }); graos.push(new THREE.Matrix4().compose(p, RETO, V(e, e, e)));
   }
   const grosso = cortada(varias('ov_citoplasma', new THREE.IcosahedronGeometry(1, 0), tecido('#ffd9c4', { escala: 2, corte }), graos), null, somInteira);
   const f = fuso(); f.position.copy(EIXO).multiplyScalar(FUSO); f.quaternion.setFromUnitVectors(V(0, 1, 0), EIXO); g.add(f);

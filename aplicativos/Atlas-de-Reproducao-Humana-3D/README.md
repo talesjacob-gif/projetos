@@ -17,7 +17,7 @@ Página estática, sem instalação e sem compilar. Na pasta do aplicativo:
 python3 -m http.server 8000
 ```
 
-Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela.cjs [pasta das capturas]`.
+Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela.cjs [pasta das capturas]`. Ele inclui `testes/volumes.js`, que confere se algum volume das células e do embrião atravessa outro.
 
 ## Onde fica cada coisa
 
@@ -26,7 +26,7 @@ Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela
 | `src/` | Tela, câmera, materiais e os modelos de células, feitos por código |
 | `modelos/` | Os dois corpos, em GLB, gerados pela receita |
 | `dados/fichas.json` | Textos e fontes, gerados pela receita. Não editar à mão |
-| `receita/fichas.py` | Onde os textos e as fontes são editados. Falha se um campo clínico ficar sem fonte |
+| `receita/fichas.py` | Onde os textos e as fontes são editados. Falha se um campo clínico ficar sem fonte ou se uma ficha do corpo não tiver as quatro seções. O que não se aplica ou está pendente precisa ser declarado |
 | `receita/preparar_modelos.py` | Baixa as peças dos acervos e monta os modelos. Pede `numpy scipy trimesh fast-simplification rtree scikit-image` |
 | `receita/pasta_de_teste.py` | Monta a pasta do link privado de teste |
 | `bibliotecas/three/` | three.js 0.180 |
