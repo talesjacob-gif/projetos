@@ -6,7 +6,7 @@ Atlas de consulta para profissional de saúde. Mostra o sistema reprodutor femin
 
 - Um dedo gira, dois dedos aproximam, um toque na estrutura abre a ficha.
 - A ficha traz função, vascularização, inervação e correlação clínica, cada campo com a fonte. Fechar volta ao mesmo ponto de vista.
-- No espermatozoide, o zoom é contínuo, na mesma imagem: aproximar abre a peça intermediária, a mitocôndria e a cauda no lugar em que elas estão. Afastar fecha. O botão Ver por dentro, na ficha, leva a câmera até a parte.
+- No espermatozoide e no ovócito, o zoom é contínuo, na mesma imagem. No primeiro, abrem a peça intermediária, a mitocôndria e a cauda. No segundo, a metade da frente se abre e mostra o fuso, os grânulos corticais, as microvilosidades e as mitocôndrias. Afastar fecha. O botão Ver por dentro, na ficha, leva a câmera até a parte.
 - Aproximar, Isolar e Ocultar ficam na ficha. As camadas ficam embaixo. A lupa busca por nome em português, latim ou inglês.
 
 ## Como rodar

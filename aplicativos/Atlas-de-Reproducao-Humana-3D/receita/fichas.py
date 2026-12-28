@@ -70,6 +70,12 @@ FONTES = {
     "albMito": ("The Mitochondrion. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26894/"),
     "coopMito": ("Mitochondria. The Cell, 2ª ed. NCBI Bookshelf", N + "NBK9896/"),
     "oxfos": ("Biochemistry, Oxidative Phosphorylation. StatPearls", N + "NBK553192/"),
+    "ovUltra": ("Cytoplasmic maturation in human oocytes: an ultrastructural study. PMC", P + "PMC7786262/"),
+    "ovMiv": ("Ultrastructure of in vitro Matured Human Oocytes. PMC", P + "PMC3955526/"),
+    "ovVit": ("Ultrastructural characteristics of human oocytes vitrified before and after in vitro maturation. PMC", P + "PMC5593089/"),
+    "ovFuso": ("Error-prone chromosome-mediated spindle assembly favors chromosome segregation defects in human oocytes. PMC", P + "PMC4477045/"),
+    "ovMito": ("The impact of mitochondrial function/dysfunction on IVF and new treatment possibilities for infertility. PMC", P + "PMC4297407/"),
+    "ovDialogo": ("Mammalian cumulus-oocyte complex communication: a dialog through long and short distance messaging. PMC", P + "PMC9107539/"),
     "receptiv": ("Endometrial Receptivity. StatPearls", N + "NBK587449/"),
 }
 
@@ -238,7 +244,8 @@ ficha("sp_cauda", "Cauda (flagelo)", "Flagellum", "Tail (flagellum)", C, "#a9cfe
       (NOTA, "No aplicativo, a cauda foi encurtada para caber na tela.", ""))
 ficha("ov_corona", "Corona radiata", "Corona radiata", "Corona radiata", C, "#f2c879",
       (O, "Camada mais interna das células do cumulus. Fica em contato direto com o ovócito por projeções que atravessam a zona pelúcida.", "cumulus"),
-      (NOTA, "Parte das células foi retirada da frente para mostrar o interior.", ""))
+      (D, "Com a retomada da meiose, essas projeções se recolhem.", "ovDialogo"),
+      (NOTA, "Parte das células foi retirada da frente para mostrar o interior. As projeções não foram desenhadas.", ""))
 ficha("ov_zona", "Zona pelúcida", "Zona pellucida", "Zona pellucida", C, "#bfe6ee",
       (O, "Camada protetora que envolve o ovócito e o embrião inicial. É onde o espermatozoide se liga de forma específica para a espécie.", "albEgg albFec"),
       (CLI, "Depois da entrada de um espermatozoide, a reação cortical a torna impermeável e evita a polispermia. O blastocisto precisa sair dela para se implantar.", "fecund sem1"))
@@ -249,6 +256,47 @@ ficha("ov_citoplasma", "Ovócito secundário", "Ovocytus secundarius", "Secondar
 ficha("ov_fuso", "Fuso da metáfase II", "Fusus divisionis", "Metaphase II spindle", C, "#9b7fd1",
       (O, "Microtúbulos com os cromossomos alinhados, à espera da fecundação.", "albEgg cumulus"),
       (CLI, "A perda de coesão entre as cromátides com a idade materna é um mecanismo provável do aumento de aneuploidias.", "coesao"))
+ficha("ov_perivitelino", "Espaço perivitelino", "Spatium perivitellinum", "Perivitelline space", C, "#9fd8d0",
+      (O, "Vão entre a zona pelúcida e a membrana do ovócito. Forma-se na maturação, quando o ovócito encolhe um pouco e as projeções das células do cumulus se recolhem.", "ovDialogo"),
+      (FUN, "Recebe o conteúdo dos grânulos corticais logo depois da fecundação.", "ovMiv"),
+      (NOTA, "Foi desenhado mais largo, para dar lugar ao corpúsculo polar.", ""))
+ficha("ov_oolema", "Membrana do ovócito (oolema)", "Oolemma", "Oolemma", C, "#ffd0b0",
+      (O, "Membrana plasmática do ovócito, coberta de microvilosidades.", "ovMiv ovUltra"),
+      (FUN, "É com ela que a membrana do espermatozoide se funde na fecundação.", "albFec"),
+      (NOTA, "A espessura foi aumentada para aparecer.", ""))
+ficha("ov_microvilos", "Microvilosidades", "Microvilli", "Microvilli", C, "#ffc3a6",
+      (O, "Projeções finas da membrana do ovócito para o espaço perivitelino.", "ovMiv"),
+      (D, "Um estudo contou perto de 15 a cada 10 µm de superfície. Em ovócitos humanos, elas aparecem também sobre o fuso.", "ovVit ovUltra"),
+      (CLI, "A distribuição inadequada das microvilosidades contribui para falhas de fecundação, porque prejudica a fusão com o espermatozoide.", "ovVit"))
+ficha("ov_granulos", "Grânulos corticais", "Granula corticalia", "Cortical granules", C, "#6b2f5c",
+      (O, "Vesículas densas, enfileiradas logo abaixo da membrana do ovócito.", "ovMiv ovUltra"),
+      (D, "De 0,3 a 0,4 µm de diâmetro.", "ovUltra"),
+      (FUN, "Na fecundação, liberam o conteúdo no espaço perivitelino. Isso muda a zona pelúcida e bloqueia a entrada de outros espermatozoides.", "ovMiv"))
+ficha("ov_mitocondrias", "Mitocôndrias do ovócito", "Mitochondria", "Oocyte mitochondria", C, "#f07f5f",
+      (O, "São redondas ou ovais, com poucas cristas, em arco ou transversais. Ficam espalhadas pelo citoplasma, menos na área do fuso.", "ovMiv ovUltra"),
+      (D, "De 0,3 a 0,7 µm, com média perto de 0,45 µm.", "ovUltra"),
+      (FUN, "Produzem ATP e participam do equilíbrio do cálcio. Na maioria dos mamíferos, porém, o ovócito tira a maior parte do ATP de outras vias, como a glicólise.", "ovMito"),
+      (CLI, "Falhas das mitocôndrias se associam a alterações do fuso meiótico.", "ovMito"),
+      (NOTA, "O tamanho segue a escala da célula. A quantidade foi reduzida.", ""))
+ficha("ov_reticulo", "Retículo endoplasmático liso", "Reticulum endoplasmicum nongranulosum", "Smooth endoplasmic reticulum", C, "#86a4e6",
+      (O, "Aparece em novelos de túbulos e em vesículas, com mitocôndrias em volta. Os novelos maiores são comuns na periferia do ovócito maduro.", "ovUltra ovMiv"),
+      (D, "Os conjuntos menores têm perto de 1,8 µm, e os maiores, perto de 2,8 µm.", "ovUltra"),
+      (FUN, "É a principal reserva de cálcio da célula. Com as mitocôndrias, pode regular o cálcio e o ATP na fecundação.", "ovUltra ovMiv"),
+      (NOTA, "Os túbulos foram engrossados para aparecer.", ""))
+ficha("fu_microtubulos", "Microtúbulos do fuso", "Microtubuli fusi", "Spindle microtubules", C, "#cbb8ff",
+      (O, "Feixes frouxos em forma de barril, perto da membrana e perpendiculares a ela.", "ovFuso ovUltra"),
+      (D, "No ovócito humano não há centríolos nos polos do fuso.", "ovUltra ovFuso"),
+      (CLI, "Na primeira divisão da meiose, o fuso humano leva perto de 16 horas para se montar e é instável. Isso favorece erros na separação dos cromossomos.", "ovFuso"),
+      (NOTA, "Cada tubo desenhado representa um feixe de microtúbulos.", ""))
+ficha("fu_cromossomos", "Cromossomos em metáfase II", "Chromosomata", "Metaphase II chromosomes", C, "#7a4fd0",
+      (O, "Cada um tem duas cromátides-irmãs unidas. Ficam alinhados na placa, no meio do fuso.", "ovUltra"),
+      (D, "São 23 cromossomos no ovócito secundário.", "gametoF"),
+      (CLI, "A perda de coesão entre as cromátides com a idade materna é um mecanismo provável do aumento de aneuploidias.", "coesao"),
+      (NOTA, "Os tamanhos são ilustrativos e não identificam cada cromossomo.", ""))
+ficha("fu_cinetocoros", "Cinetocoros", "Kinetochori", "Kinetochores", C, "#ffd166",
+      (O, "Pontos dos cromossomos em que os microtúbulos do fuso se prendem.", "ovFuso"),
+      (CLI, "Num estudo da primeira divisão da meiose em ovócitos humanos, perto de 20% deles seguiam presos aos dois polos do fuso, o que favorece erros de separação.", "ovFuso"),
+      (NOTA, "Foram aumentados para aparecer.", ""))
 ficha("ov_polar1", "Primeiro corpúsculo polar", "Corpusculum polare primum", "First polar body", C, "#e79a8c",
       (O, "Célula pequena formada quando o ovócito conclui a primeira divisão meiótica. Não tem função reprodutiva e degenera.", "albEgg gametoF"),
       (CLI, "Sua análise já foi usada para rastrear aneuploidias, mas um corpúsculo normal não garante um ovócito normal.", "aneu"))
@@ -365,8 +413,14 @@ NIVEIS = {
                     ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
     "sp_principal": ("Peça principal da cauda", "44 a 50 µm de comprimento", "espermatozoide", "sp_cauda",
                      ["ax_dineina", "ax_pares", "ax_centrais", "ax_raios", "mp_fibras", "ax_bainha", "nv_membrana"], ""),
+    "ov_interior": ("Interior do ovócito", "Mitocôndrias de 0,3 a 0,7 µm", "ovocito", "ov_citoplasma",
+                    ["ov_mitocondrias", "ov_reticulo", "ov_granulos", "ov_oolema", "ov_microvilos", "ov_perivitelino", "ov_zona"], ""),
+    "ov_fuso_perto": ("Fuso da metáfase II", "Os cromossomos à espera da fecundação", "ovocito", "ov_fuso",
+                      ["fu_cromossomos", "fu_cinetocoros", "fu_microtubulos"], ""),
+    "ov_mito": ("Mitocôndria do ovócito", "Redonda, com poucas cristas", "ov_interior", "ov_mitocondrias",
+                ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
 }
-DICAS = {"espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
+DICAS = {"ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
 for k, n in NIVEIS.items():
     assert n[2] in NIVEIS or n[2] in [x for x in DICAS], n[2]
     E[n[3]]["dentro"] = k

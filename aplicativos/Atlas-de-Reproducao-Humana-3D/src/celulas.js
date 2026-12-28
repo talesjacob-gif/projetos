@@ -10,7 +10,7 @@ export function sorteio(s) {
   return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 /** n direções bem espalhadas pela esfera. */
-function direcoes(n) {
+export function direcoes(n) {
   return Array.from({ length: n }, (_, i) => {
     const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963;
     return V(Math.cos(a) * r, y, Math.sin(a) * r);
@@ -23,7 +23,7 @@ export function peca(id, geo, mat, pos) {
   return m;
 }
 /** Esfera com superfície levemente irregular. */
-function bolha(r, irregular = 0.02, detalhe = 14, semente = 1) {
+export function bolha(r, irregular = 0.02, detalhe = 14, semente = 1) {
   const g = new THREE.IcosahedronGeometry(1, detalhe).toNonIndexed(), p = g.attributes.position, n = V(0, 0, 0);
   const onda = (q) => irregular * (Math.sin(q.x * 3.1 + semente) + Math.sin(q.y * 3.7 + semente * 2.3) + Math.sin(q.z * 3.3 + semente * 4.1) + 0.5 * Math.sin((q.x + q.y) * 7 + semente)) / 2;
   const normal = new Float32Array(p.count * 3), a = V(0, 0, 0), b = V(0, 0, 0), t = V(0, 0, 0), c = V(0, 0, 0);
@@ -47,7 +47,7 @@ export function varias(id, geo, mat, matrizes) {
   return m;
 }
 /** Matriz de uma peça apontada para fora, na direção dada. */
-function apontar(dir, raio, escala, giro = 0) {
+export function apontar(dir, raio, escala, giro = 0) {
   const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), dir).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), giro));
   return new THREE.Matrix4().compose(dir.clone().multiplyScalar(raio), q, escala);
 }
@@ -134,20 +134,6 @@ function blastomeros(posicoes, r) {
 }
 
 const CENAS = {
-  ovocito() {
-    const g = new THREE.Group(), s = sorteio(2), cel = [];
-    g.add(citoplasma('ov_citoplasma', 0.76), zona());
-    const f = fuso('ov_fuso'); f.position.set(0.24, 0.5, 0.24); f.quaternion.setFromUnitVectors(V(0, 1, 0), V(0.35, 0.8, 0.35).normalize()); g.add(f);
-    g.add(...polares(['ov_polar1'], V(0.36, 0.74, 0.32)));
-    // corona radiata: células alongadas em volta, com uma janela na frente
-    for (const camada of [0, 1]) for (const d of direcoes(camada ? 250 : 210)) {
-      if (d.dot(V(0.18, 0.12, 0.98)) > 0.42) continue;
-      const e = 0.066 + s() * 0.016;
-      cel.push(apontar(d.clone().add(V(s() - 0.5, s() - 0.5, s() - 0.5).multiplyScalar(0.09)).normalize(), 1.1 + camada * 0.17 + s() * 0.03, V(e, e * 1.6, e)));
-    }
-    g.add(varias('ov_corona', new THREE.SphereGeometry(1, 10, 6), tecido('#f2c879', { escala: 3 }), cel));
-    return { grupo: g };
-  },
   fecundacao() {
     const g = new THREE.Group(), ond = [], s = sorteio(12);
     g.add(citoplasma('ov_citoplasma', 0.76), zona());

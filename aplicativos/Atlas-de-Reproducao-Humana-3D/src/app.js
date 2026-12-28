@@ -5,6 +5,7 @@ import { RoomEnvironment } from '../bibliotecas/three/environments/RoomEnvironme
 import { tecido } from './materiais.js';
 import { criarCena } from './celulas.js';
 import { criarEspermatozoide } from './espermatozoide.js';
+import { criarOvocito } from './ovocito.js';
 
 const $ = (s) => document.querySelector(s);
 const dados = await (await fetch('dados/fichas.json')).json();
@@ -270,6 +271,14 @@ function pontoPerto(pecas) {
   for (const m of pecas.some((x) => !x.userData.fora) ? pecas.filter((x) => !x.userData.fora) : pecas) {
     m.updateWorldMatrix(true, false);
     const p = m.geometry.attributes.position, passo = Math.max(1, Math.floor(p.count / (m.isInstancedMesh ? 12 : 900)));
+    if (!m.isInstancedMesh && p.count < 6000) { // peça comprida tem poucos vértices: vale qualquer ponto das faces
+      const ix = m.geometry.index, n = ix ? ix.count : p.count, t = new THREE.Triangle(), c = m.worldToLocal(frente.clone());
+      for (let i = 0; i < n; i += 3) {
+        t.setFromAttributeAndIndices(p, ...[0, 1, 2].map((k) => (ix ? ix.getX(i + k) : i + k)));
+        const q = t.closestPointToPoint(c, v).applyMatrix4(m.matrixWorld).distanceToSquared(frente);
+        if (q < d && !m.userData.furo?.({ point: v, object: m })) { d = q; melhor.copy(v); }
+      }
+    }
     for (let k = 0; k < (m.isInstancedMesh ? m.count : 1); k++) {
       if (m.isInstancedMesh) { m.getMatrixAt(k, mt); if (!mt.elements[0] && !mt.elements[1] && !mt.elements[2]) continue; mt.premultiply(m.matrixWorld); } else mt.copy(m.matrixWorld);
       for (let i = 0; i < p.count; i += passo) {
@@ -298,7 +307,7 @@ $('#aproximar').onclick = () => {
   const c = new THREE.Box3();
   escolha.pecas.forEach((m) => c.expandByObject(m));
   const e = c.getBoundingSphere(new THREE.Sphere()), dir = camera.position.clone().sub(giro.target).normalize();
-  let d = Math.max(giro.minDistance, distancia() * (Math.max(e.radius, atual.zoom ? 0.01 : 0.12) * 1.5) / atual.raio);
+  let d = Math.max(giro.minDistance, distancia() * (Math.max(e.radius, atual.zoom ? 0.002 : 0.12) * 1.5) / atual.raio);
   if (atual.zoom) { d = Math.min(d, camera.position.distanceTo(giro.target) * 0.6); if (e.radius > d * 0.3) e.center.copy(escolha.ponto); } // peça comprida: aproxima do ponto marcado
   if (cameraAntes) cameraAntes.mexeu = true;
   d = Math.max(d, giro.minDistance);
@@ -328,7 +337,7 @@ function mostrar(modelo) {
   cena.add(atual.grupo);
   atual.grupo.updateMatrixWorld(true);
   const d = distancia();
-  giro.minDistance = atual.zoom ? 0.045 : d * 0.12; giro.maxDistance = d * 2.2;
+  giro.minDistance = atual.zoom ? atual.zoom.minimo ?? 0.045 : d * 0.12; giro.maxDistance = d * 2.2;
   $('#aviso').textContent = '';
   pintar();
 }
@@ -354,7 +363,7 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null, inicial = 
       const c = dados.cenas[etapa], id = c.id;
       if (jaAberta && atual.zoom) { nivel = atual.zoom.zona; return irPara(nivelNovo); }
       let m = modelos[id];
-      if (!m) { const r = id === 'espermatozoide' ? criarEspermatozoide() : criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
+      if (!m) { const r = { espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
       desenharEtapas(); medirTitulo(); ajustar(); mostrar(m);
       vista('frente', true);
       if (nivelNovo) irPara(nivelNovo);
@@ -431,6 +440,12 @@ const LISTA = [
     ...Object.entries(dados.niveis).flatMap(([n, c]) => c.partes.map((id) => [id, { id, modo: 'celulas', etapa: raizDe(n), nivel: n }])),
   ].reverse()).values()].reverse()],
 ];
+/** Lugar do zoom em que a parte aparece na etapa aberta. Vale o lugar atual, se ela já está nele. */
+function lugarDe(id) {
+  if (nivel && dados.niveis[nivel].partes.includes(id)) return nivel;
+  if (dados.cenas[etapa].partes.includes(id)) return null;
+  return Object.keys(dados.niveis).find((n) => raizDe(n) === etapa && dados.niveis[n].partes.includes(id)) ?? null;
+}
 function buscar() {
   const q = simples($('#termo').value.trim());
   const blocos = LISTA.flatMap(([, titulo, itens]) => {
@@ -445,7 +460,8 @@ function buscar() {
         const abrir = () => { const m = atual?.pecas.find(tem); if (m && modo === x.modo) escolher(m.userData.grupo === x.id ? x.id : m.userData.chave); };
         fechar(false);
         if (modo !== x.modo || !atual || (x.modo === 'celulas' && !atual.pecas.some(tem))) await abrirModo(x.modo, { etapaNova: x.etapa });
-        if (atual?.zoom && nivel !== x.nivel) irPara(x.nivel, abrir); else abrir();
+        const lugar = atual?.zoom && lugarDe(x.id);
+        if (atual?.zoom && nivel !== lugar) irPara(lugar, abrir); else abrir();
       };
       return b;
     })];
@@ -470,10 +486,17 @@ tela.addEventListener('pointermove', (e) => {
 });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (dedos.delete(e.pointerId) && dedos.size < 2) foco = ancora = null; });
 tela.addEventListener('wheel', (e) => { voo = null; foco = { x: e.clientX, y: e.clientY }; clearTimeout(solto); solto = setTimeout(() => { foco = ancora = null; }, 260); }, { passive: true });
+function miraDoZoom(x, y) {
+  if (!atual.zoom?.mira) return null;
+  const r = tela.getBoundingClientRect();
+  raio.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera);
+  const point = atual.zoom.mira(raio.ray.origin, raio.ray.direction);
+  return point && { point };
+}
 /** O ponto do modelo sob o gesto, com folga, porque o dedo não é preciso. A câmera passa a olhar nessa profundidade. */
 function ancorar({ x, y }) {
-  let h = null;
-  for (const r of [0, 10, 22, 36]) { for (let i = 0; i < (r ? 8 : 1) && !h; i++) h = tocado(x + Math.cos(i * Math.PI / 4) * r, y + Math.sin(i * Math.PI / 4) * r); if (h) break; }
+  let h = miraDoZoom(x, y);
+  if (!h) for (const r of [0, 10, 22, 36]) { for (let i = 0; i < (r ? 8 : 1) && !h; i++) h = tocado(x + Math.cos(i * Math.PI / 4) * r, y + Math.sin(i * Math.PI / 4) * r); if (h) break; }
   if (!h) return null;
   const olhar = giro.target.clone().sub(camera.position).normalize(), fundo = h.point.clone().sub(camera.position).dot(olhar);
   giro.target.copy(camera.position).addScaledVector(olhar, fundo);
@@ -517,7 +540,7 @@ render.setAnimationLoop((t) => {
     redesenhar();
   }
   giro.update(); acompanharZoom();
-  camera.near = atual?.zoom ? Math.max(0.002, camera.position.distanceTo(giro.target) * 0.08) : 0.05;
+  camera.near = atual?.zoom ? Math.max(0.0006, camera.position.distanceTo(giro.target) * 0.08) : 0.05;
   if (camera.near !== nearAntes) { nearAntes = camera.near; camera.updateProjectionMatrix(); }
   if (atual?.animar && !calmo.matches && atual.animar(t / 1000) !== false) redesenhar();
   if (atual?.zoom) {

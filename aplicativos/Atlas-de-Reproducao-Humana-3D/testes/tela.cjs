@@ -1,15 +1,15 @@
 // Abre o atlas num navegador real, em tamanho de iPhone, e confere os usos principais.
-// Uso: node testes/tela.cjs [pasta para as capturas]. Roda três partes ao mesmo tempo: corpo, células e zoom.
+// Uso: node testes/tela.cjs [pasta para as capturas]. Roda quatro partes ao mesmo tempo: corpo, células, zoom do espermatozoide e zoom do ovócito.
 // Uma parte só: PARTE=zoom node testes/tela.cjs
 const { chromium, devices } = require('playwright');
 const { spawn } = require('child_process');
 if (!process.env.PARTE) {
-  const PARTES = ['corpo', 'celulas', 'zoom'];
+  const PARTES = ['corpo', 'celulas', 'zoom', 'ovocito'];
   return Promise.all(PARTES.map((PARTE) => new Promise((r) => {
     let t = ''; const f = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, PARTE } });
     f.stdout.on('data', (d) => { t += d; }); f.stderr.on('data', (d) => { t += d; });
     f.on('close', (c) => { console.log(`== ${PARTE}\n${t}`); r(c); });
-  }))).then((c) => { console.log(c.some(Boolean) ? 'Há falhas' : 'As três partes passaram'); process.exit(c.some(Boolean) ? 1 : 0); });
+  }))).then((c) => { console.log(c.some(Boolean) ? 'Há falhas' : 'As quatro partes passaram'); process.exit(c.some(Boolean) ? 1 : 0); });
 }
 const parte = (x) => process.env.PARTE === x;
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -127,20 +127,20 @@ const srv = http.createServer((q, s) => {
       if (i < n - 1) await p.click('#proxima');
     }
     }
-    if (parte('zoom')) {
+    if (parte('zoom') || parte('ovocito')) {
     await p.click('nav [data-modo=celulas]'); await quadro();
     // zoom contínuo dentro do espermatozoide: a mesma imagem, do todo até o interior da mitocôndria
     const nivel = () => p.evaluate(() => atlas.nivel);
     const esperar = (x) => p.waitForFunction((y) => atlas.nivel === y, x).then(quadro);
     const dist = () => p.evaluate(() => atlas.camera.position.distanceTo(atlas.giro.target));
-    const naTela = (ids) => p.evaluate((x) => { // um ponto bem dentro da parte, o mais perto do meio do palco
+    const naTela = (ids, folga = 3) => p.evaluate(([x, folga]) => { // um ponto bem dentro da parte, o mais perto do meio do palco
       const r = document.querySelector('#palco').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.55; let m = null, d = 1e9;
       for (let y = r.top + 6; y < r.bottom; y += 6) for (let k = r.left + 6; k < r.right; k += 6) {
         const q = Math.hypot(k - cx, y - cy); if (q >= d) continue;
-        if ([[0, 0], [3, 0], [-3, 0]].every(([a, b]) => { const u = atlas.tocado(k + a, y + b)?.object.userData; return u && (x.includes(u.id) || x.includes(u.grupo)); })) { d = q; m = [k, y]; }
+        if ([[0, 0], [folga, 0], [-folga, 0]].every(([a, b]) => { const u = atlas.tocado(k + a, y + b)?.object.userData; return u && (x.includes(u.id) || x.includes(u.grupo)); })) { d = q; m = [k, y]; }
       }
       return m;
-    }, ids);
+    }, [ids, folga]);
     const cdp = await ctx.newCDPSession(p);
     const niveis = [];
     const pinca = async ([x, y], de, ate) => {
@@ -149,10 +149,12 @@ const srv = http.createServer((q, s) => {
       for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: dedos(de * (ate / de) ** (i / 12)) }); await quadro(); passos.push(await dist()); niveis.push(await nivel()); }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await quadro(); return passos;
     };
-    await p.click('#trilha button:has-text("Espermatozoide")'); await quadro();
+    const ET = parte('zoom') ? 0 : 1, raiz = await p.evaluate((i) => atlas.dados.cenas[i].id, ET);
+    await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), ET); await quadro();
     const grupo = await p.evaluate(() => atlas.atual.grupo.uuid), mesma = () => p.evaluate((x) => atlas.atual.grupo.uuid === x, grupo);
-    for (const [id, c] of Object.entries(await p.evaluate(() => atlas.dados.niveis))) {
-      await p.evaluate((x) => atlas.abrirModo('celulas', { etapaNova: 0, nivelNovo: x }), id); await esperar(id); await quadro();
+    const niveisDela = (await p.evaluate((x) => { const n = atlas.dados.niveis, sobe = (k) => (n[k] ? sobe(n[k].pai) : k); return Object.entries(n).filter(([k]) => sobe(k) === x); }, raiz));
+    for (const [id, c] of niveisDela) {
+      await p.evaluate(([x, e]) => atlas.abrirModo('celulas', { etapaNova: e, nivelNovo: x }), [id, ET]); await esperar(id); await quadro();
       await foto(`30-${id}`);
       const r = await p.evaluate((partes) => {
         const vivas = atlas.atual.pecas.filter((x) => !x.userData.fora), tem = new Set(vivas.map((x) => x.userData.id)), ruins = [];
@@ -168,6 +170,7 @@ const srv = http.createServer((q, s) => {
       }
       ok(!ruins.length, `${c.nome}: cada parte abre a ficha e fica visível acima dela ${ruins.join(', ')}`);
     }
+    if (parte('zoom')) {
     await p.click('#caminho button'); await esperar(null);
     ok(await p.isHidden('#caminho'), 'o caminho no alto volta ao espermatozoide inteiro');
     const longe = await dist();
@@ -199,6 +202,41 @@ const srv = http.createServer((q, s) => {
     await foto('32-cristas'); await p.click('#fechar-ficha');
     await p.click('#proxima'); await quadro();
     ok(await p.evaluate(() => atlas.nivel === null && document.querySelector('#titulo-cena strong').textContent === atlas.dados.cenas[1].nome), 'próxima etapa vai ao ovócito');
+    }
+    if (parte('ovocito')) {
+      await p.click('#caminho button'); await esperar(null);
+      const longe = await dist(), palco = await p.locator('#palco').boundingBox(), centro = [palco.x + palco.width / 2, palco.y + palco.height / 2];
+      ok(await p.evaluate(() => atlas.atual.pecas.filter((m) => ['ov_mitocondrias', 'mi_cristas', 'ov_microvilos'].includes(m.userData.id)).every((m) => m.userData.fora)), 'de longe, o interior fica guardado');
+      await foto('40-ovocito');
+      for (const [chave, onde] of [['ov_fuso', 'ov_fuso_perto'], ['ov_citoplasma', 'ov_interior']]) {
+        await p.evaluate((x) => atlas.escolher(x), chave); await p.click('#entrar'); await esperar(onde);
+        ok(await p.evaluate(() => !atlas.escolha) && await mesma(), `Ver por dentro leva a ${onde}, na mesma imagem`);
+        await p.click('#caminho button'); await esperar(null);
+      }
+      // pinça a partir do ovócito fechado; depois sempre sobre uma mitocôndria
+      const passos = [], g = await p.evaluate(() => { const r = document.querySelector('#palco').getBoundingClientRect(), v = atlas.giro.target.clone().project(atlas.camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; });
+      let gestos = 0; niveis.length = 0;
+      for (; gestos < 10 && await nivel() !== 'ov_mito'; gestos++) { const a = await nivel() ? await naTela(['ov_mitocondrias'], 1) : g; passos.push(...await pinca(a ?? centro, 45, 150)); await quadro(); await foto(`41-ovocito-pinca-${gestos}`); }
+      ok(niveis.includes('ov_interior') && await nivel() === 'ov_mito' && await mesma(), `a pinça vai do ovócito inteiro à mitocôndria na mesma imagem, em ${gestos} gestos`);
+      ok(passos.every((x, i) => !i || x <= passos[i - 1] * 1.06), 'a distância só diminui');
+      ok(await naTela(['mi_cristas', 'mi_matriz', 'mi_interna']) !== null, 'o interior da mitocôndria aparece na tela');
+      for (let i = 0; i < 9 && await dist() < longe * 0.9; i++) await pinca(centro, 170, 40);
+      ok(await nivel() === null && await p.evaluate(() => atlas.giro.target.length()) < 0.05 && await p.evaluate(() => atlas.atual.pecas.filter((m) => m.userData.id === 'ov_mitocondrias').every((m) => m.userData.fora)), 'afastar fecha tudo e devolve o ovócito ao centro');
+      await p.click('#abrir-busca'); await p.fill('#termo', 'cristas'); await p.click('#achados button'); await p.waitForFunction(() => atlas.escolha); await quadro(); await quadro();
+      ok(await p.evaluate(() => atlas.escolha.id) === 'mi_cristas' && await nivel() === 'ov_mito' && await mesma(), 'a busca acha as cristas na mitocôndria do próprio ovócito');
+      await p.click('#fechar-ficha');
+      await p.click('#abrir-busca'); await p.fill('#termo', 'axonema'); await p.click('#achados button'); await p.waitForFunction(() => atlas.escolha); await quadro();
+      ok(await p.evaluate(() => atlas.escolha.id) === 'mp_axonema' && await nivel() === 'sp_meio', 'a busca vai do ovócito ao interior do espermatozoide');
+      await p.click('#fechar-ficha'); await quadro();
+      // de todos os lados, aproximar abre o corte de frente para a câmera
+      await p.evaluate(() => atlas.abrirModo('celulas', { etapaNova: 1 })); await quadro();
+      for (const [x, y, z] of [[1, 0.1, 0], [0, 0.1, -1], [-1, 0.1, 0.2]]) {
+        await p.evaluate(() => atlas.abrirModo('celulas', { etapaNova: 1 })); await quadro();
+        await p.evaluate(([x, y, z]) => atlas.camera.position.set(x, y, z).normalize().multiplyScalar(2.8), [x, y, z]); await quadro(); await quadro();
+        ok(await naTela(['ov_citoplasma', 'ov_mitocondrias']) !== null && await p.evaluate(() => atlas.atual.pecas.some((m) => m.userData.id === 'ov_mitocondrias' && !m.userData.fora)), `o corte abre de frente para a câmera em ${[x, y, z]}`);
+        await foto(`42-lado-${x}`);
+      }
+    }
     }
     await p.click('#abrir-sobre'); await foto('20-sobre');
     ok((await p.textContent('#sobre')).includes('BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International'), 'a citação exigida pela licença aparece');

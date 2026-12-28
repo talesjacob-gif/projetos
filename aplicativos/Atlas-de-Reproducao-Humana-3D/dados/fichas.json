@@ -256,6 +256,30 @@
    "titulo": "Biochemistry, Oxidative Phosphorylation. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK553192/"
   },
+  "ovUltra": {
+   "titulo": "Cytoplasmic maturation in human oocytes: an ultrastructural study. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7786262/"
+  },
+  "ovMiv": {
+   "titulo": "Ultrastructure of in vitro Matured Human Oocytes. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3955526/"
+  },
+  "ovVit": {
+   "titulo": "Ultrastructural characteristics of human oocytes vitrified before and after in vitro maturation. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5593089/"
+  },
+  "ovFuso": {
+   "titulo": "Error-prone chromosome-mediated spindle assembly favors chromosome segregation defects in human oocytes. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4477045/"
+  },
+  "ovMito": {
+   "titulo": "The impact of mitochondrial function/dysfunction on IVF and new treatment possibilities for infertility. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4297407/"
+  },
+  "ovDialogo": {
+   "titulo": "Mammalian cumulus-oocyte complex communication: a dialog through long and short distance messaging. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107539/"
+  },
   "receptiv": {
    "titulo": "Endometrial Receptivity. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK587449/"
@@ -1438,8 +1462,15 @@
      ]
     },
     {
+     "titulo": "Dimensão",
+     "texto": "Com a retomada da meiose, essas projeções se recolhem.",
+     "fontes": [
+      "ovDialogo"
+     ]
+    },
+    {
      "titulo": "Sobre este modelo",
-     "texto": "Parte das células foi retirada da frente para mostrar o interior.",
+     "texto": "Parte das células foi retirada da frente para mostrar o interior. As projeções não foram desenhadas.",
      "fontes": []
     }
    ]
@@ -1499,7 +1530,8 @@
       "aneu"
      ]
     }
-   ]
+   ],
+   "dentro": "ov_interior"
   },
   "ov_fuso": {
    "nome": "Fuso da metáfase II",
@@ -1522,6 +1554,307 @@
      "fontes": [
       "coesao"
      ]
+    }
+   ],
+   "dentro": "ov_fuso_perto"
+  },
+  "ov_perivitelino": {
+   "nome": "Espaço perivitelino",
+   "latim": "Spatium perivitellinum",
+   "ingles": "Perivitelline space",
+   "camada": "celulas",
+   "cor": "#9fd8d0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vão entre a zona pelúcida e a membrana do ovócito. Forma-se na maturação, quando o ovócito encolhe um pouco e as projeções das células do cumulus se recolhem.",
+     "fontes": [
+      "ovDialogo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Recebe o conteúdo dos grânulos corticais logo depois da fecundação.",
+     "fontes": [
+      "ovMiv"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foi desenhado mais largo, para dar lugar ao corpúsculo polar.",
+     "fontes": []
+    }
+   ]
+  },
+  "ov_oolema": {
+   "nome": "Membrana do ovócito (oolema)",
+   "latim": "Oolemma",
+   "ingles": "Oolemma",
+   "camada": "celulas",
+   "cor": "#ffd0b0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Membrana plasmática do ovócito, coberta de microvilosidades.",
+     "fontes": [
+      "ovMiv",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "É com ela que a membrana do espermatozoide se funde na fecundação.",
+     "fontes": [
+      "albFec"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "A espessura foi aumentada para aparecer.",
+     "fontes": []
+    }
+   ]
+  },
+  "ov_microvilos": {
+   "nome": "Microvilosidades",
+   "latim": "Microvilli",
+   "ingles": "Microvilli",
+   "camada": "celulas",
+   "cor": "#ffc3a6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Projeções finas da membrana do ovócito para o espaço perivitelino.",
+     "fontes": [
+      "ovMiv"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Um estudo contou perto de 15 a cada 10 µm de superfície. Em ovócitos humanos, elas aparecem também sobre o fuso.",
+     "fontes": [
+      "ovVit",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A distribuição inadequada das microvilosidades contribui para falhas de fecundação, porque prejudica a fusão com o espermatozoide.",
+     "fontes": [
+      "ovVit"
+     ]
+    }
+   ]
+  },
+  "ov_granulos": {
+   "nome": "Grânulos corticais",
+   "latim": "Granula corticalia",
+   "ingles": "Cortical granules",
+   "camada": "celulas",
+   "cor": "#6b2f5c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vesículas densas, enfileiradas logo abaixo da membrana do ovócito.",
+     "fontes": [
+      "ovMiv",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "De 0,3 a 0,4 µm de diâmetro.",
+     "fontes": [
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Na fecundação, liberam o conteúdo no espaço perivitelino. Isso muda a zona pelúcida e bloqueia a entrada de outros espermatozoides.",
+     "fontes": [
+      "ovMiv"
+     ]
+    }
+   ]
+  },
+  "ov_mitocondrias": {
+   "nome": "Mitocôndrias do ovócito",
+   "latim": "Mitochondria",
+   "ingles": "Oocyte mitochondria",
+   "camada": "celulas",
+   "cor": "#f07f5f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "São redondas ou ovais, com poucas cristas, em arco ou transversais. Ficam espalhadas pelo citoplasma, menos na área do fuso.",
+     "fontes": [
+      "ovMiv",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "De 0,3 a 0,7 µm, com média perto de 0,45 µm.",
+     "fontes": [
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Produzem ATP e participam do equilíbrio do cálcio. Na maioria dos mamíferos, porém, o ovócito tira a maior parte do ATP de outras vias, como a glicólise.",
+     "fontes": [
+      "ovMito"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Falhas das mitocôndrias se associam a alterações do fuso meiótico.",
+     "fontes": [
+      "ovMito"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "O tamanho segue a escala da célula. A quantidade foi reduzida.",
+     "fontes": []
+    }
+   ],
+   "dentro": "ov_mito"
+  },
+  "ov_reticulo": {
+   "nome": "Retículo endoplasmático liso",
+   "latim": "Reticulum endoplasmicum nongranulosum",
+   "ingles": "Smooth endoplasmic reticulum",
+   "camada": "celulas",
+   "cor": "#86a4e6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Aparece em novelos de túbulos e em vesículas, com mitocôndrias em volta. Os novelos maiores são comuns na periferia do ovócito maduro.",
+     "fontes": [
+      "ovUltra",
+      "ovMiv"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Os conjuntos menores têm perto de 1,8 µm, e os maiores, perto de 2,8 µm.",
+     "fontes": [
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "É a principal reserva de cálcio da célula. Com as mitocôndrias, pode regular o cálcio e o ATP na fecundação.",
+     "fontes": [
+      "ovUltra",
+      "ovMiv"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os túbulos foram engrossados para aparecer.",
+     "fontes": []
+    }
+   ]
+  },
+  "fu_microtubulos": {
+   "nome": "Microtúbulos do fuso",
+   "latim": "Microtubuli fusi",
+   "ingles": "Spindle microtubules",
+   "camada": "celulas",
+   "cor": "#cbb8ff",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Feixes frouxos em forma de barril, perto da membrana e perpendiculares a ela.",
+     "fontes": [
+      "ovFuso",
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "No ovócito humano não há centríolos nos polos do fuso.",
+     "fontes": [
+      "ovUltra",
+      "ovFuso"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na primeira divisão da meiose, o fuso humano leva perto de 16 horas para se montar e é instável. Isso favorece erros na separação dos cromossomos.",
+     "fontes": [
+      "ovFuso"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Cada tubo desenhado representa um feixe de microtúbulos.",
+     "fontes": []
+    }
+   ]
+  },
+  "fu_cromossomos": {
+   "nome": "Cromossomos em metáfase II",
+   "latim": "Chromosomata",
+   "ingles": "Metaphase II chromosomes",
+   "camada": "celulas",
+   "cor": "#7a4fd0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Cada um tem duas cromátides-irmãs unidas. Ficam alinhados na placa, no meio do fuso.",
+     "fontes": [
+      "ovUltra"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "São 23 cromossomos no ovócito secundário.",
+     "fontes": [
+      "gametoF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A perda de coesão entre as cromátides com a idade materna é um mecanismo provável do aumento de aneuploidias.",
+     "fontes": [
+      "coesao"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os tamanhos são ilustrativos e não identificam cada cromossomo.",
+     "fontes": []
+    }
+   ]
+  },
+  "fu_cinetocoros": {
+   "nome": "Cinetocoros",
+   "latim": "Kinetochori",
+   "ingles": "Kinetochores",
+   "camada": "celulas",
+   "cor": "#ffd166",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Pontos dos cromossomos em que os microtúbulos do fuso se prendem.",
+     "fontes": [
+      "ovFuso"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Num estudo da primeira divisão da meiose em ovócitos humanos, perto de 20% deles seguiam presos aos dois polos do fuso, o que favorece erros de separação.",
+     "fontes": [
+      "ovFuso"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foram aumentados para aparecer.",
+     "fontes": []
     }
    ]
   },
@@ -2397,7 +2730,7 @@
     "ov_fuso",
     "ov_polar1"
    ],
-   "dica": ""
+   "dica": "Aproxime o ovócito ou o fuso para ver por dentro"
   },
   {
    "id": "fecundacao",
@@ -2535,6 +2868,47 @@
     "mp_fibras",
     "ax_bainha",
     "nv_membrana"
+   ],
+   "dica": ""
+  },
+  "ov_interior": {
+   "nome": "Interior do ovócito",
+   "quando": "Mitocôndrias de 0,3 a 0,7 µm",
+   "pai": "ovocito",
+   "partes": [
+    "ov_mitocondrias",
+    "ov_reticulo",
+    "ov_granulos",
+    "ov_oolema",
+    "ov_microvilos",
+    "ov_perivitelino",
+    "ov_zona"
+   ],
+   "dica": ""
+  },
+  "ov_fuso_perto": {
+   "nome": "Fuso da metáfase II",
+   "quando": "Os cromossomos à espera da fecundação",
+   "pai": "ovocito",
+   "partes": [
+    "fu_cromossomos",
+    "fu_cinetocoros",
+    "fu_microtubulos"
+   ],
+   "dica": ""
+  },
+  "ov_mito": {
+   "nome": "Mitocôndria do ovócito",
+   "quando": "Redonda, com poucas cristas",
+   "pai": "ov_interior",
+   "partes": [
+    "mi_externa",
+    "mi_espaco",
+    "mi_interna",
+    "mi_cristas",
+    "mi_atp",
+    "mi_matriz",
+    "mi_dna"
    ],
    "dica": ""
   }
