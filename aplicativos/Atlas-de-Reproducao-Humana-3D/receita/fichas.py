@@ -1,0 +1,322 @@
+"""Escreve dados/fichas.json. Cada campo clínico aponta para as fontes que o sustentam.
+Campo sem fonte conferida não entra: o aplicativo só mostra o que está aqui."""
+import json
+from pathlib import Path
+
+N = "https://www.ncbi.nlm.nih.gov/books/"
+P = "https://pmc.ncbi.nlm.nih.gov/articles/"
+FONTES = {
+    "utero": ("Anatomy, Abdomen and Pelvis: Uterus. StatPearls", N + "NBK470297/"),
+    "uteroF": ("Physiology, Uterus. StatPearls", N + "NBK557575/"),
+    "genF": ("Anatomy, Abdomen and Pelvis: Female Internal Genitals. StatPearls", N + "NBK554601/"),
+    "tuba": ("Anatomy, Abdomen and Pelvis: Fallopian Tube. StatPearls", N + "NBK547660/"),
+    "tubaR": ("Tubal transport of gametes and embryos: a review. PMC", P + "PMC4171403/"),
+    "ectopica": ("Ectopic Pregnancy. StatPearls", N + "NBK539860/"),
+    "stic": ("Serous Tubal Intraepithelial Carcinoma: A Concise Review. PMC", P + "PMC7168247/"),
+    "ovario": ("Anatomy, Abdomen and Pelvis, Ovary. StatPearls", N + "NBK545187/"),
+    "torcaoO": ("Ovarian Torsion. StatPearls", N + "NBK560675/"),
+    "largo": ("Anatomy, Abdomen and Pelvis: Broad Ligaments. StatPearls", N + "NBK499943/"),
+    "redondo": ("Anatomy, Abdomen and Pelvis: Uterus Round Ligament. StatPearls", N + "NBK499970/"),
+    "sampson": ("Sampson's artery: anatomical, surgical and radiologic implications. PubMed", "https://pubmed.ncbi.nlm.nih.gov/41920218/"),
+    "artUt": ("Anatomy, Abdomen and Pelvis: Uterine Arteries. StatPearls", N + "NBK482267/"),
+    "ureter": ("Ureteral Injury. StatPearls", N + "NBK507817/"),
+    "colpo": ("Colposcopy. StatPearls", N + "NBK564514/"),
+    "colo": ("Cold Knife Conization of the Cervix. StatPearls", N + "NBK441845/"),
+    "pelveF": ("Anatomy, Abdomen and Pelvis: Female Pelvic Cavity. StatPearls", N + "NBK538435/"),
+    "vulva": ("Normal Vulvovaginal, Perineal, and Pelvic Anatomy with Reconstructive Considerations. PMC", P + "PMC3312145/"),
+    "ruptura": ("Uterine Rupture. StatPearls", N + "NBK559209/"),
+    "bexiga": ("Anatomy, Abdomen and Pelvis: Bladder Detrusor Muscle. StatPearls", N + "NBK482181/"),
+    "bexigaF": ("Physiology, Bladder. StatPearls", N + "NBK538533/"),
+    "traumaGU": ("Lower Genitourinary Trauma. StatPearls", N + "NBK557527/"),
+    "reto": ("Anatomy, Abdomen and Pelvis, Rectum. StatPearls", N + "NBK537245/"),
+    "ossos": ("Anatomy, Abdomen and Pelvis: Bones (Ilium, Ischium, and Pubis). StatPearls", N + "NBK519524/"),
+    "testis": ("Anatomy, Abdomen and Pelvis: Testes. StatPearls", N + "NBK470201/"),
+    "escroto": ("Acute Scrotum Pain. StatPearls", N + "NBK470335/"),
+    "fisioM": ("Physiology, Male Reproductive System. StatPearls", N + "NBK538429/"),
+    "fisioF": ("Physiology, Female Reproduction. StatPearls", N + "NBK537132/"),
+    "epidid": ("Epididymitis. StatPearls", N + "NBK430814/"),
+    "genM": ("Anatomy, Abdomen and Pelvis, Male Genitourinary Tract. StatPearls", N + "NBK562291/"),
+    "vasect": ("Vasectomy. StatPearls", N + "NBK549904/"),
+    "deferente": ("Physiological and pharmacological aspects of the vas deferens: an update. PMC", P + "PMC3749770/"),
+    "vesicula": ("Anatomy, Abdomen and Pelvis, Seminal Vesicle. StatPearls", N + "NBK499854/"),
+    "prostata": ("Anatomy, Abdomen and Pelvis, Prostate. StatPearls", N + "NBK540987/"),
+    "prostImg": ("Prostate Imaging. StatPearls", N + "NBK567721/"),
+    "penis": ("Anatomy, Abdomen and Pelvis, Penis. StatPearls", N + "NBK482236/"),
+    "erecao": ("Physiology, Erection. StatPearls", N + "NBK513278/"),
+    "peyronie": ("Peyronie Disease. StatPearls", N + "NBK560628/"),
+    "sonda": ("Difficult Foley Catheterization. StatPearls", N + "NBK564404/"),
+    "perineo": ("Anatomy, Abdomen and Pelvis: Deep Perineal Space. StatPearls", N + "NBK538272/"),
+    "sem1": ("Embryology, Week 1. StatPearls", N + "NBK554562/"),
+    "sem2": ("Embryology, Week 2-3. StatPearls", N + "NBK546679/"),
+    "fecund": ("Embryology, Fertilization. StatPearls", N + "NBK542186/"),
+    "albEgg": ("Eggs. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26842/"),
+    "albSp": ("Sperm. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26914/"),
+    "albFec": ("Fertilization. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26843/"),
+    "morfoSp": ("Measurement and significance of sperm morphology. PMC", P + "PMC3739393/"),
+    "cumulus": ("Redox Biology of Human Cumulus Cells. PMC", P + "PMC7038817/"),
+    "gametoF": ("Genetics, Female Gametogenesis. StatPearls", N + "NBK555917/"),
+    "aneu": ("Meiotic Origins of Maternal Age-Related Aneuploidy. PMC", P + "PMC3313661/"),
+    "coesao": ("Chromosome cohesion decreases in human eggs with advanced maternal age. PMC", P + "PMC3491123/"),
+    "consenso": ("Expert consensus on the morphological evaluation of human cleavage-stage embryos and blastocysts. PMC", P + "PMC10228470/"),
+    "implH": ("A historical review of blastocyst implantation research. PMC", P + "PMC6279068/"),
+    "placenta": ("The human placenta development and anatomy. PMC", P + "PMC13395887/"),
+    "hcg": ("The Role of HCG in Implantation: A Mini-Review. PMC", P + "PMC5486126/"),
+    "receptiv": ("Endometrial Receptivity. StatPearls", N + "NBK587449/"),
+}
+
+FUN, VAS, INE, CLI, NOTA = "Função", "Vascularização", "Inervação", "Correlação clínica", "Sobre este modelo"
+E = {}
+
+
+def ficha(ident, nome, latim, ingles, camada, cor, *campos):
+    E[ident] = dict(nome=nome, latim=latim, ingles=ingles, camada=camada, cor=cor,
+                    campos=[dict(titulo=t, texto=x, fontes=f.split()) for t, x, f in campos])
+
+
+UT_VAS = "Artéria uterina, principal, com contribuição da artéria ovariana. Na parede, ela se divide em arqueadas e radiais; no endométrio, em basais e espirais."
+UT_INE = "Plexo uterovaginal, formado a partir do plexo hipogástrico inferior (simpático), e nervos esplâncnicos pélvicos de S2 a S4 (parassimpático)."
+ficha("fundo_utero", "Fundo do útero", "Fundus uteri", "Fundus of uterus", "orgaos", "#c4625f",
+      (FUN, "Parte do útero acima da entrada das tubas. Integra a parede muscular que abriga a gestação.", "utero"),
+      (VAS, UT_VAS, "utero"), (INE, UT_INE, "uteroF"),
+      (CLI, "A drenagem linfática do fundo segue para os linfonodos para-aórticos, diferente do corpo e do colo, que drenam para os ilíacos. Isso pesa no estadiamento de tumores.", "uteroF"))
+ficha("corpo_utero", "Corpo do útero", "Corpus uteri", "Body of uterus", "orgaos", "#cb6d68",
+      (FUN, "Maior parte do útero. O endométrio que reveste a cavidade é onde o blastocisto se implanta.", "utero sem1"),
+      (VAS, UT_VAS, "utero"), (INE, UT_INE, "uteroF"),
+      (CLI, "Drenagem linfática para os linfonodos ilíacos internos e externos.", "uteroF"))
+ficha("istmo_utero", "Istmo do útero (segmento inferior)", "Isthmus uteri", "Lower uterine segment", "orgaos", "#d57f77",
+      (FUN, "Faixa de transição entre o corpo e o colo do útero.", "utero"),
+      (VAS, "Artéria uterina e seus ramos.", "utero"), (INE, UT_INE, "uteroF"),
+      (CLI, "O principal fator de risco para ruptura uterina é a prova de trabalho de parto depois de uma cesariana.", "ruptura"))
+ficha("colo_utero", "Colo do útero", "Cervix uteri", "Uterine cervix", "orgaos", "#dc8f86",
+      (FUN, "Une a cavidade uterina à vagina. A ectocérvice tem epitélio escamoso estratificado, e a endocérvice, epitélio colunar.", "colo"),
+      (VAS, "Ramo descendente da artéria uterina.", "uteroF"), (INE, UT_INE, "uteroF"),
+      (CLI, "A zona de transformação é o local mais frequente de displasia e de transformação maligna. Quase todos os casos de câncer do colo resultam de infecção persistente por HPV carcinogênico.", "colo colpo"))
+ficha("corno_uterino", "Corno do útero", "Cornu uteri", "Uterine horn (cornu)", "orgaos", "#cf7269",
+      (FUN, "Ângulo lateral superior do útero, onde a tuba entra na parede uterina. É também onde se prende o ligamento redondo.", "tuba redondo"),
+      (VAS, "Região em que ramos das artérias uterina e ovariana se comunicam.", "tuba"),
+      (CLI, "A gestação intersticial está associada a hemoperitônio e a hemorragia com risco de vida.", "ectopica"))
+ficha("vagina", "Vagina", "Vagina", "Vagina", "orgaos", "#e0a099",
+      (FUN, "Tubo fibromuscular que vai do vestíbulo da vulva ao colo do útero.", "genF"),
+      (VAS, "Artéria vaginal, com origem descrita na artéria uterina ou na ilíaca interna, conforme a fonte. Veias vaginais drenam para as ilíacas internas.", "genF pelveF"),
+      (INE, "Dois terços superiores: plexo uterovaginal, visceral. Terço inferior: nervo pudendo, somático.", "vulva"),
+      (CLI, "A diferença de inervação explica a sensibilidade somática do terço inferior. O peritônio atrás do útero continua sobre o reto e forma a escavação retouterina (fundo de saco de Douglas).", "vulva genF"))
+TU_VAS = "Parte lateral: artéria ovariana. Parte medial: ramo ascendente da artéria uterina. As duas se anastomosam."
+TU_INE = "Fibras simpáticas e parassimpáticas do sistema autônomo. As simpáticas predominam no istmo."
+ficha("istmo_tuba", "Istmo da tuba uterina", "Isthmus tubae uterinae", "Isthmus of uterine tube", "orgaos", "#d98a72",
+      (FUN, "Segmento da tuba ao lado do útero. Conduz gametas e embrião entre a ampola e a cavidade uterina.", "tuba tubaR"),
+      (VAS, TU_VAS, "tuba"), (INE, TU_INE, "tubaR"),
+      (CLI, "É um dos locais possíveis de gestação tubária, menos frequente que a ampola.", "ectopica"))
+ficha("ampola_tuba", "Ampola da tuba uterina", "Ampulla tubae uterinae", "Ampulla of uterine tube", "orgaos", "#e19a80",
+      (FUN, "Local mais comum da fecundação. Corresponde a mais da metade do comprimento da tuba.", "tuba tubaR"),
+      (VAS, TU_VAS, "tuba"), (INE, TU_INE, "tubaR"),
+      (CLI, "É o local mais frequente de gestação ectópica tubária, cerca de 70% dos casos segundo o StatPearls. Outras séries trazem de 60% a 80%.", "ectopica"))
+ficha("infundibulo_tuba", "Infundíbulo da tuba uterina", "Infundibulum tubae uterinae", "Infundibulum of uterine tube", "orgaos", "#dd8f86",
+      (FUN, "Extremidade em funil, que se abre para a cavidade peritoneal pelo óstio abdominal.", "tuba"),
+      (VAS, TU_VAS, "tuba"), (INE, TU_INE, "tubaR"),
+      (CLI, "Junto com a ampola e o istmo, concentra 95% das gestações ectópicas.", "ectopica"))
+ficha("fimbrias", "Fímbrias da tuba uterina", "Fimbriae tubae uterinae", "Fimbriae of uterine tube", "orgaos", "#c9596b",
+      (FUN, "Prolongamentos que captam o ovócito liberado pelo ovário.", "tuba"),
+      (VAS, TU_VAS, "tuba"), (INE, TU_INE, "tubaR"),
+      (CLI, "É o local mais comum do carcinoma seroso tubário intraepitelial (STIC), considerado precursor de boa parte dos carcinomas serosos de alto grau. A tuba não é a única origem desses tumores.", "stic"))
+ficha("ovario", "Ovário", "Ovarium", "Ovary", "orgaos", "#ead2b4",
+      (FUN, "Gônada feminina. Abriga e amadurece os ovócitos e libera o ovócito secundário na ovulação.", "ovario gametoF"),
+      (VAS, "Artéria ovariana, ramo da aorta abdominal abaixo da artéria renal, por volta de L2. Chega pelo ligamento suspensor e pode se anastomosar com a artéria uterina.", "ovario"),
+      (INE, "Simpática por duas vias: plexo ovariano, pelo ligamento suspensor, e nervo ovariano superior, pelo ligamento útero-ovárico.", "ovario"),
+      (CLI, "Na torção, a dupla irrigação faz com que fluxo presente no Doppler não exclua o diagnóstico. É mais comum à direita.", "torcaoO"))
+ficha("ligamento_ovario", "Ligamento útero-ovárico", "Ligamentum ovarii proprium", "Ovarian ligament", "vasos", "#e9d9c6",
+      (FUN, "Liga o ovário à face lateral do útero.", "largo"),
+      (VAS, "Segundo o StatPearls, não contém vasos sanguíneos.", "largo"),
+      (INE, "Conduz o nervo ovariano superior até o ovário.", "ovario"))
+ficha("ligamento_redondo", "Ligamento redondo do útero", "Ligamentum teres uteri", "Round ligament of uterus", "vasos", "#e6cfb8",
+      (FUN, "Vai do corno do útero ao anel inguinal profundo, atravessa o canal inguinal e termina nos lábios maiores e no monte do púbis. É remanescente do gubernáculo.", "redondo"),
+      (VAS, "Artéria de Sampson. A origem varia entre as fontes: artéria uterina ou epigástrica inferior e ilíaca externa.", "redondo sampson"),
+      (CLI, "A ligadura inadequada da artéria de Sampson em cirurgia de hérnia inguinal pode causar hemorragia pós-operatória.", "sampson"),
+      (NOTA, "O acervo de origem traz os nomes direito e esquerdo invertidos nesta peça. Aqui o lado vem da posição no corpo.", ""))
+ficha("arteria_uterina", "Artéria uterina", "Arteria uterina", "Uterine artery", "vasos", "#c8202f",
+      (FUN, "Principal irrigação do útero. Vem da artéria ilíaca interna e chega pelo ligamento cardinal.", "utero largo"),
+      (CLI, "O ureter passa por baixo da artéria uterina, a regra da “água sob a ponte”. O cruzamento fica a cerca de 1 cm lateral ao óstio interno, ponto de risco na histerectomia.", "largo artUt ureter"),
+      (NOTA, "Só o trecho próximo ao útero está representado. O ureter não aparece neste protótipo.", ""))
+BX_INE = "Simpática de T10 a L2 e parassimpática de S2 a S4, pelo plexo pélvico."
+ficha("bexiga_f", "Bexiga urinária", "Vesica urinaria", "Urinary bladder", "vizinhos", "#d8b46a",
+      (FUN, "Armazena e elimina a urina. O estímulo parassimpático contrai o detrusor e relaxa o esfíncter interno.", "bexigaF"),
+      (VAS, "Parte superior: artéria vesical superior. Parte inferior, na mulher: artéria vaginal.", "bexiga"),
+      (INE, BX_INE, "traumaGU"),
+      (CLI, "Fica à frente do útero, separada dele pela escavação vesicouterina, relação importante na cirurgia pélvica.", "pelveF traumaGU"))
+RT_VAS = "Artéria retal superior, continuação da mesentérica inferior; retal média, da ilíaca interna; e retal inferior, da pudenda interna."
+ficha("reto_f", "Reto", "Rectum", "Rectum", "vizinhos", "#b98a78",
+      (FUN, "Segmento final do intestino grosso antes do canal anal. Na mulher, fica atrás do útero e da vagina.", "reto genF"),
+      (VAS, RT_VAS, "reto"),
+      (CLI, "Entre o útero e o reto está a escavação retouterina (fundo de saco de Douglas).", "genF"))
+ficha("osso_quadril_f", "Osso do quadril", "Os coxae", "Hip bone", "ossos", "#e8dcc3",
+      (FUN, "Formado pelo ílio, ísquio e púbis. Com o sacro e o cóccix, forma a pelve óssea que contém os órgãos reprodutores.", "ossos"))
+ficha("sacro_f", "Sacro e cóccix", "Os sacrum et os coccygis", "Sacrum and coccyx", "ossos", "#e2d4b8",
+      (FUN, "Parede posterior da pelve óssea.", "ossos"))
+
+ficha("testiculo", "Testículo", "Testis", "Testis", "orgaos", "#ead6c2",
+      (FUN, "Gônada masculina. Produz os espermatozoides e a testosterona.", "fisioM"),
+      (VAS, "Artéria testicular, ramo da aorta abdominal logo abaixo das renais, com apoio das artérias do ducto deferente e cremastérica. O plexo pampiniforme drena para a veia testicular: a direita vai para a cava inferior, e a esquerda, para a veia renal esquerda.", "testis escroto"),
+      (INE, "Plexo testicular, com fibras dos plexos renal e aórtico.", "testis"),
+      (CLI, "A torção do cordão espermático corta o fluxo arterial e é emergência cirúrgica. A drenagem linfática vai para os linfonodos para-aórticos, e a do escroto, para os inguinais.", "escroto epidid testis"))
+ficha("epididimo", "Epidídimo", "Epididymis", "Epididymis", "orgaos", "#cf9a6b",
+      (FUN, "Tubo enovelado na borda posterior do testículo, com cabeça, corpo e cauda. Nele os espermatozoides amadurecem e ganham motilidade, em cerca de 12 dias, e ficam guardados na cauda.", "testis fisioM"),
+      (VAS, "Artéria testicular, com contribuição das artérias deferencial e cremastérica.", "escroto"),
+      (CLI, "Na epididimite, a dor à palpação fica nas faces posterior e superior do testículo. É preciso diferenciá-la da torção testicular.", "epidid"),
+      (NOTA, "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados pelo Estúdio, e o lado direito é o espelho do esquerdo.", ""))
+ficha("ducto_deferente", "Ducto deferente", "Ductus deferens", "Vas deferens", "orgaos", "#e3caa2",
+      (FUN, "Continua a cauda do epidídimo e leva os espermatozoides até a próstata. Ao se juntar à vesícula seminal, forma o ducto ejaculatório.", "testis genM"),
+      (VAS, "Artéria do ducto deferente, ramo da artéria vesical inferior.", "escroto vasect"),
+      (INE, "Fibras autônomas pós-ganglionares, vindas principalmente dos gânglios pélvicos.", "deferente"),
+      (CLI, "É a estrutura interrompida na vasectomia.", "vasect"))
+ficha("vesicula_seminal", "Vesícula seminal", "Glandula vesiculosa", "Seminal vesicle", "orgaos", "#d9a57e",
+      (FUN, "Produz a maior parte do líquido seminal, cerca de 65% a 75% do volume na maioria das fontes, rico em frutose para o espermatozoide.", "vesicula"),
+      (VAS, "Artérias vesical média, vesical inferior e retal média. Drenagem pelo plexo venoso vesical.", "vesicula"),
+      (INE, "Simpática, pelos nervos hipogástricos e pelo plexo hipogástrico inferior.", "vesicula"),
+      (CLI, "Ausência de frutose no sêmen sugere agenesia bilateral ou obstrução.", "vesicula"))
+ficha("prostata", "Próstata", "Prostata", "Prostate", "orgaos", "#b45a5f",
+      (FUN, "Glândula abaixo da bexiga, em torno da uretra. Contribui para o líquido seminal.", "prostata"),
+      (VAS, "Artéria vesical inferior, principal, com contribuição da retal média e da pudenda interna.", "prostata"),
+      (INE, "Simpática pelo nervo hipogástrico e parassimpática pelo nervo pélvico.", "prostata"),
+      (CLI, "A maioria dos cânceres surge na zona periférica. A hiperplasia benigna costuma surgir na zona de transição. A glândula fica à frente do reto, por onde é examinada ao toque.", "prostImg prostata reto"))
+ficha("uretra", "Uretra masculina", "Urethra masculina", "Male urethra", "orgaos", "#f0d58e",
+      (FUN, "Conduz urina e sêmen. Tem as partes prostática, membranosa, bulbar e peniana.", "genM"),
+      (INE, "O esfíncter externo, na parte membranosa, é controlado pelo nervo pudendo (S2 a S4).", "perineo"),
+      (CLI, "A uretra bulbar é o local mais comum de estenose, por cateterismo ou por queda a cavaleiro. A parte membranosa é vulnerável nas fraturas da pelve.", "sonda"))
+ficha("corpo_cavernoso", "Corpos cavernosos do pênis", "Corpora cavernosa penis", "Corpora cavernosa", "orgaos", "#b8605c",
+      (FUN, "Par de câmaras eréteis dorsais, envoltas pela túnica albugínea.", "penis"),
+      (VAS, "Artérias profundas do pênis, ramos da pudenda interna, que correm no centro de cada corpo e dão as artérias helicinas.", "penis"),
+      (INE, "Nervos cavernosos, com fibras parassimpáticas para as artérias helicinas.", "penis"),
+      (CLI, "Na doença de Peyronie, uma placa fibrosa na túnica albugínea curva o pênis ereto para o lado afetado.", "peyronie"))
+ficha("corpo_esponjoso", "Corpo esponjoso do pênis", "Corpus spongiosum penis", "Corpus spongiosum", "orgaos", "#ca8480",
+      (FUN, "Câmara erétil ventral, que envolve a uretra e se alarga na glande.", "penis"),
+      (VAS, "Ramos da artéria pudenda interna. A artéria do bulbo irriga o bulbo, a uretra e a glândula bulbouretral.", "penis"),
+      (CLI, "Na ereção, a pressão no corpo esponjoso é cerca de um terço da dos corpos cavernosos, porque a túnica albugínea ali é mais fraca e elástica.", "erecao"))
+ficha("glande", "Glande do pênis", "Glans penis", "Glans penis", "orgaos", "#d58f8b",
+      (FUN, "Expansão distal do corpo esponjoso.", "penis"),
+      (VAS, "Artéria dorsal do pênis.", "erecao"),
+      (INE, "Nervo dorsal do pênis, ramo do nervo pudendo (S2 a S4).", "penis"))
+ficha("arteria_testicular", "Artéria testicular", "Arteria testicularis", "Testicular artery", "vasos", "#c8202f",
+      (FUN, "Nasce na aorta abdominal, logo abaixo das artérias renais, e irriga o testículo.", "testis"),
+      (CLI, "As artérias cremastérica e do ducto deferente podem manter a irrigação do testículo quando a artéria testicular é lesada ou ligada.", "testis"))
+ficha("bexiga_m", "Bexiga urinária", "Vesica urinaria", "Urinary bladder", "vizinhos", "#d8b46a",
+      (FUN, "Armazena e elimina a urina. O estímulo parassimpático contrai o detrusor e relaxa o esfíncter interno.", "bexigaF"),
+      (VAS, "Parte superior: artéria vesical superior. Parte inferior, no homem: artéria vesical inferior.", "bexiga"),
+      (INE, BX_INE, "traumaGU"),
+      (CLI, "O aumento do lobo mediano da próstata, logo abaixo, pode comprimir a uretra e dificultar o cateterismo.", "sonda"))
+ficha("reto_m", "Reto", "Rectum", "Rectum", "vizinhos", "#b98a78",
+      (FUN, "Segmento final do intestino grosso antes do canal anal. No homem, fica atrás da bexiga, das vesículas seminais e da próstata.", "reto"),
+      (VAS, RT_VAS, "reto"),
+      (CLI, "Essa relação permite palpar a próstata pelo toque retal.", "reto"))
+ficha("osso_quadril_m", "Osso do quadril", "Os coxae", "Hip bone", "ossos", "#e8dcc3",
+      (FUN, "Formado pelo ílio, ísquio e púbis. Com o sacro e o cóccix, forma a pelve óssea.", "ossos"))
+ficha("sacro_m", "Sacro", "Os sacrum", "Sacrum", "ossos", "#e2d4b8", (FUN, "Parede posterior da pelve óssea.", "ossos"))
+
+O, D, Q = "O que é", "Dimensão", "Quando"
+C = "celulas"
+ficha("sp_acrossomo", "Acrossomo", "Acrosoma", "Acrosome", C, "#f0b45a",
+      (O, "Vesícula derivada do complexo de Golgi que cobre a parte anterior da cabeça. Guarda enzimas liberadas na reação acrossômica, que ajudam a atravessar a corona radiata e a zona pelúcida.", "fecund albSp"),
+      (D, "Cobre de 40% a 70% da cabeça.", "morfoSp"),
+      (CLI, "O tamanho do acrossomo é um dos critérios da avaliação morfológica no espermograma.", "morfoSp"))
+ficha("sp_cabeca", "Cabeça do espermatozoide", "Caput spermatozoi", "Sperm head", C, "#7fb4d8",
+      (O, "Contém o núcleo haploide, com o DNA paterno.", "albSp fecund"),
+      (D, "Oval, com 4 a 5 µm de comprimento e 2,5 a 3,5 µm de largura.", "morfoSp"),
+      (CLI, "A relação entre comprimento e largura normal fica entre 1,5 e 1,75.", "morfoSp"))
+ficha("sp_intermediaria", "Peça intermediária", "Pars intermedia", "Midpiece", C, "#e5806a",
+      (O, "Concentra as mitocôndrias, que fornecem energia para o flagelo.", "albSp"),
+      (D, "Menos de 1 µm de largura e cerca de uma vez e meia o comprimento da cabeça.", "morfoSp"))
+ficha("sp_cauda", "Cauda (flagelo)", "Flagellum", "Tail (flagellum)", C, "#a9cfe6",
+      (O, "Flagelo que move o espermatozoide. O axonema tem dois microtúbulos centrais e nove pares ao redor (9 + 2).", "albSp"),
+      (D, "Cerca de 45 µm.", "morfoSp"),
+      (NOTA, "No aplicativo, a cauda foi encurtada para caber na tela.", ""))
+ficha("ov_corona", "Corona radiata", "Corona radiata", "Corona radiata", C, "#f2c879",
+      (O, "Camada mais interna das células do cumulus. Fica em contato direto com o ovócito por projeções que atravessam a zona pelúcida.", "cumulus"),
+      (NOTA, "Parte das células foi retirada da frente para mostrar o interior.", ""))
+ficha("ov_zona", "Zona pelúcida", "Zona pellucida", "Zona pellucida", C, "#bfe6ee",
+      (O, "Camada protetora que envolve o ovócito e o embrião inicial. É onde o espermatozoide se liga de forma específica para a espécie.", "albEgg albFec"),
+      (CLI, "Depois da entrada de um espermatozoide, a reação cortical a torna impermeável e evita a polispermia. O blastocisto precisa sair dela para se implantar.", "fecund sem1"))
+ficha("ov_citoplasma", "Ovócito secundário", "Ovocytus secundarius", "Secondary oocyte", C, "#f3b6a0",
+      (O, "É a célula liberada na ovulação, parada em metáfase da segunda divisão meiótica. Só conclui a meiose se for fecundada. No uso comum já é chamada de óvulo. No uso rigoroso, óvulo é o nome depois dessa etapa.", "albEgg gametoF fisioF"),
+      (D, "Cerca de 0,1 mm de diâmetro.", "albEgg"),
+      (CLI, "A maioria das aneuploidias nasce na meiose feminina e fica mais comum com o avanço da idade materna.", "aneu"))
+ficha("ov_fuso", "Fuso da metáfase II", "Fusus divisionis", "Metaphase II spindle", C, "#9b7fd1",
+      (O, "Microtúbulos com os cromossomos alinhados, à espera da fecundação.", "albEgg cumulus"),
+      (CLI, "A perda de coesão entre as cromátides com a idade materna é um mecanismo provável do aumento de aneuploidias.", "coesao"))
+ficha("ov_polar1", "Primeiro corpúsculo polar", "Corpusculum polare primum", "First polar body", C, "#e79a8c",
+      (O, "Célula pequena formada quando o ovócito conclui a primeira divisão meiótica. Não tem função reprodutiva e degenera.", "albEgg gametoF"),
+      (CLI, "Sua análise já foi usada para rastrear aneuploidias, mas um corpúsculo normal não garante um ovócito normal.", "aneu"))
+ficha("fe_espermatozoides", "Espermatozoides na zona pelúcida", "Spermatozoa", "Spermatozoa at the zona", C, "#8fc1e3",
+      (O, "Já capacitados no trato feminino, eles se ligam à zona pelúcida e sofrem a reação acrossômica.", "fecund albFec"),
+      (NOTA, "Espermatozoides aumentados em relação ao ovócito, para serem vistos.", ""))
+ficha("fe_penetra", "Espermatozoide fecundante", "Spermatozoon", "Fertilizing sperm", C, "#3ee6a8",
+      (O, "Atravessa a zona pelúcida e se funde à membrana do ovócito. A entrada eleva o cálcio e dispara a reação cortical.", "fecund albFec"),
+      (CLI, "A reação cortical é o bloqueio mais duradouro contra a entrada de outro espermatozoide.", "albFec"))
+ficha("zi_celula", "Zigoto (óvulo fecundado)", "Zygota", "Zygote", C, "#f3b6a0",
+      (O, "Célula diploide única, resultado da união dos gametas. A primeira divisão começa depois que os dois pronúcleos se aproximam.", "sem1 albFec"),
+      (Q, "Dia 1 após a fecundação.", "sem1"))
+ficha("zi_pronucleos", "Pronúcleos", "Pronuclei", "Pronuclei", C, "#8f7fd6",
+      (O, "Um vem do ovócito e outro do espermatozoide, cada um com metade dos cromossomos.", "albFec"),
+      (CLI, "Na fertilização in vitro, a simetria dos pronúcleos entra na avaliação do zigoto.", "consenso"))
+ficha("zi_polares", "Corpúsculos polares", "Corpuscula polaria", "Polar bodies", C, "#e79a8c",
+      (O, "São dois no zigoto. O segundo é liberado quando a fecundação faz o ovócito concluir a meiose.", "albEgg gametoF"))
+ficha("cl_blastomeros", "Blastômeros", "Blastomeri", "Blastomeres", C, "#f0a893",
+      (O, "Células formadas pelas divisões mitóticas sucessivas do zigoto (clivagem), enquanto ele segue pela tuba.", "sem1"),
+      (Q, "Na avaliação em laboratório, a observação é feita por volta de 44 h (dia 2) e 68 h (dia 3).", "consenso"),
+      (CLI, "No dia 3, oito células de tamanho igual, com um núcleo cada e menos de 10% de fragmentação, são consideradas o ideal.", "consenso"))
+ficha("mo_celulas", "Mórula", "Morula", "Morula", C, "#ee9f88",
+      (O, "Massa compacta de células, ainda dentro da zona pelúcida.", "sem1"),
+      (Q, "A contagem varia entre as fontes: de 12 a 32 células. A chegada à cavidade uterina também varia entre as fontes: do segundo ao quarto dia.", "sem1 placenta"))
+ficha("bl_trofoblasto", "Trofoblasto", "Trophoblastus", "Trophoblast (trophectoderm)", C, "#8cc7c9",
+      (O, "Camada externa de células do blastocisto. Dá origem ao citotrofoblasto e ao sinciciotrofoblasto.", "sem1 placenta"),
+      (CLI, "É um dos três critérios da avaliação do blastocisto, com a expansão e a massa celular interna.", "consenso"))
+ficha("bl_embrioblasto", "Embrioblasto (massa celular interna)", "Embryoblastus", "Inner cell mass", C, "#f08f72",
+      (O, "Grupo de células reunido em um dos polos, que dará origem ao embrião. O lado em que ele fica é o polo embrionário.", "sem1 implH"))
+ficha("bl_cavidade", "Blastocele", "Blastocoelia", "Blastocoel", C, "#cfeaf2",
+      (O, "Cavidade cheia de líquido, bombeado para dentro pelas células externas.", "sem1"),
+      (Q, "Por volta do quinto dia, com 50 a 150 células.", "sem1"),
+      (NOTA, "A frente do blastocisto foi aberta para mostrar o interior.", ""))
+ficha("im_endometrio", "Endométrio", "Endometrium", "Endometrium", C, "#d9837e",
+      (O, "Mucosa do útero, com glândulas e artérias espirais, que recebe o blastocisto.", "utero receptiv"),
+      (Q, "A implantação começa por volta de 6 a 7 dias após a fecundação.", "sem1 receptiv"),
+      (CLI, "Quando a implantação ocorre fora da cavidade uterina, a gestação é ectópica.", "ectopica"))
+ficha("im_sincicio", "Sinciciotrofoblasto", "Syncytiotrophoblastus", "Syncytiotrophoblast", C, "#b0567f",
+      (O, "Camada externa, de células fundidas. Libera enzimas que abrem caminho no endométrio.", "sem2 placenta"),
+      (CLI, "Produz a gonadotrofina coriônica humana (hCG), que mantém o corpo lúteo e a progesterona. É o hormônio dosado no teste de gravidez.", "hcg sem2"))
+ficha("im_cito", "Citotrofoblasto", "Cytotrophoblastus", "Cytotrophoblast", C, "#8cc7c9",
+      (O, "Camada interna, de células individuais, que se multiplica e alimenta o sinciciotrofoblasto.", "sem2 placenta"))
+ficha("im_embrioblasto", "Embrioblasto no polo embrionário", "Embryoblastus", "Inner cell mass at the embryonic pole", C, "#f08f72",
+      (O, "O blastocisto se prende ao endométrio pelo polo embrionário, o lado em que está o embrioblasto.", "implH placenta"))
+
+CENAS = [
+    ["espermatozoide", "Espermatozoide", "Gameta masculino", ["sp_acrossomo", "sp_cabeca", "sp_intermediaria", "sp_cauda"]],
+    ["ovocito", "Ovócito (óvulo)", "Liberado na ovulação", ["ov_corona", "ov_zona", "ov_citoplasma", "ov_fuso", "ov_polar1"]],
+    ["fecundacao", "Fecundação", "Em geral, na ampola da tuba", ["fe_penetra", "fe_espermatozoides", "ov_zona", "ov_citoplasma", "ov_fuso", "ov_polar1"]],
+    ["zigoto", "Zigoto", "Dia 1", ["zi_celula", "zi_pronucleos", "zi_polares", "ov_zona"]],
+    ["c2", "2 células", "Clivagem", ["cl_blastomeros", "zi_polares", "ov_zona"]],
+    ["c4", "4 células", "Dia 2", ["cl_blastomeros", "zi_polares", "ov_zona"]],
+    ["c8", "8 células", "Dia 3", ["cl_blastomeros", "zi_polares", "ov_zona"]],
+    ["morula", "Mórula", "Por volta do dia 4", ["mo_celulas", "ov_zona"]],
+    ["blastocisto", "Blastocisto", "Por volta do dia 5", ["bl_embrioblasto", "bl_trofoblasto", "bl_cavidade", "ov_zona"]],
+    ["implantacao", "Implantação", "Dias 6 a 7", ["im_embrioblasto", "im_sincicio", "im_cito", "bl_cavidade", "im_endometrio"]],
+]
+
+for i, e in E.items():
+    for c in e["campos"]:
+        assert c["titulo"] == NOTA or c["fontes"], f"{i}: {c['titulo']} sem fonte"
+        for f in c["fontes"]:
+            assert f in FONTES, f"{i}: fonte desconhecida {f}"
+for c in CENAS:
+    for p in c[3]:
+        assert p in E, p
+def pecas(nome):
+    b = (Path(__file__).resolve().parent.parent / "modelos" / f"{nome}.glb").read_bytes()
+    j = json.loads(b[20:20 + int.from_bytes(b[12:16], "little")])
+    return sorted({n["name"].split("-")[0] for n in j["nodes"] if "mesh" in n})
+
+
+MODELOS = {m: pecas(m) for m in ("feminino", "masculino")}
+assert set(MODELOS["feminino"] + MODELOS["masculino"]) == {i for i, e in E.items() if e["camada"] != C}
+usadas = {f for e in E.values() for c in e["campos"] for f in c["fontes"]}
+print(len(E), "estruturas,", len(usadas), "fontes; sem uso:", sorted(set(FONTES) - usadas))
+destino = Path(__file__).resolve().parent.parent / "dados" / "fichas.json"
+destino.write_text(json.dumps(dict(
+    fontes={k: dict(titulo=t, link=u) for k, (t, u) in FONTES.items() if k in usadas},
+    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d) for a, b, c, d in CENAS]), ensure_ascii=False, indent=1))
