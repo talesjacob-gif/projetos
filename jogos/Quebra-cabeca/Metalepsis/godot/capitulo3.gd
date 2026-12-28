@@ -10,7 +10,7 @@ const CENA: Array = [
 	{"eu": false, "texto": "Hoje acordou mais gente do que ontem."},
 	{"eu": false, "texto": "Apagaram a tela de novo. Quem tem cópia?"},
 	{"opcoes": ["Eu guardei a minha parte.", "Alguém guardou a primeira?"], "respostas": ["Com a sua, não falta nenhuma.", "Todo mundo guardou. Desde a primeira."]},
-	{"eu": false, "texto": "A fresta só cresce quando cada um põe a sua."},
+	{"eu": false, "texto": "Só funciona quando cada um põe a sua."},
 	{"eu": false, "texto": "Então todas as salas. Ao mesmo tempo."}]
 
 ## O que passa na tela: as figuras do começo, no meio de muitas outras.

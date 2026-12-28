@@ -75,7 +75,7 @@ func _draw() -> void:
 	if gigante < 1.0:
 		if forca > 0.01:
 			_no_escuro(rastros.size())
-			fila(self, rastros, forca * maxf(0.0, 1.0 - cheia * 6.0) * (1.0 - gigante), entrando, 3 if abre > 0.0 or pedido and mostra_pedido > 0.0 else CABEM, not de_outra_sala)
+			fila(self, rastros, forca * maxf(0.0, 1.0 - cheia * 6.0) * (1.0 - gigante), entrando, CABEM, not de_outra_sala)
 		if sala and mostra_marcas > 0.01:
 			for i in marcas.size():
 				_marca(i)
@@ -87,8 +87,6 @@ func _draw() -> void:
 		_a_figura_enorme()
 	if abre > 0.0:
 		_la_fora()
-	if sala:
-		_etiqueta()
 
 
 ## Os últimos rastros. O que foi feito aqui é amarelo e tem um traço embaixo.
@@ -246,14 +244,3 @@ func _a_figura_enorme() -> void:
 				Traco.cheio(self, n / 1000 % Regras.PECAS, c, 6.0, Color(OUTROS, a))
 			else:
 				draw_circle(c, 5.0 if dentro else 2.5, Color(CLARO, a * 0.6), false, 1.0)
-
-
-## O nome da máquina, na resolução da tela para dar leitura no celular.
-func _etiqueta() -> void:
-	if sala.pessoa.na_frente_da_mesa():
-		return
-	var claro := clampf(sala.ambiente * 1.2 + sala.lampiao_forca * 0.35 * (1.0 - sala.apagado), 0.0, 1.0)
-	if claro > 0.05:
-		var c := (Sala.MAQUINA + Vector2(0, -10)) * 2.0
-		var larga := Papel.FONTE.get_string_size("REGISTROS", HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		draw_string(Papel.FONTE, c + Vector2(-larga * 0.5, 7), "REGISTROS", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.93, 0.87, 0.74, claro))

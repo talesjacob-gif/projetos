@@ -113,16 +113,14 @@ static func de(d: Dictionary) -> Pedido:
 const MEIO := Vector2(270, 336)
 
 
-## Onde fica cada lugar. O meio fica livre, porque é ali que a fresta se abre.
+## Onde fica cada lugar. Um espaço a mais separa um grupo do outro.
 func onde(i: int) -> Vector2:
 	var n := lugares.size()
 	if n <= 6:
-		var metade := floori(n / 2.0)
-		var k := i - metade
-		return MEIO + Vector2(k * 56.0 + 58.0 if k >= 0 else (k + 1) * 56.0 - 58.0, 0)
+		var de_ponta_a_ponta := (n - 1) * 56.0 + (adiantam.size() - 1) * 24.0
+		return MEIO + Vector2(i * 56.0 + lugares[i].grupo * 24.0 - de_ponta_a_ponta * 0.5, 0)
 	var colunas := floori(n / 3.0)
-	var c := i % colunas - floori(colunas / 2.0)
-	return MEIO + Vector2(c * 26.0 + 44.0 if c >= 0 else (c + 1) * 26.0 - 44.0, (floori(i / float(colunas)) - 1) * 21.0)
+	return MEIO + Vector2((i % colunas - (colunas - 1) * 0.5) * 30.0, (floori(i / float(colunas)) - 1) * 21.0)
 
 
 func raio() -> float:

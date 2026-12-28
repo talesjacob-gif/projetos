@@ -142,6 +142,21 @@ def clique(f, d=0.5):
     return s
 
 
+def impressora():
+    """Uma linha saindo na máquina: motor curto e agulhas batendo depressa. Tem o seu próprio sorteio."""
+    d = 0.42
+    t = tempo(d)
+    s = np.sin(2 * np.pi * 118 * t) * np.sin(np.pi * t / d) * 0.12
+    chiado = np.random.default_rng(129).normal(size=t.size)
+    for k in range(9):
+        i = int((0.02 + k * 0.038) * TAXA)
+        q = np.arange(t.size - i) / TAXA
+        s[i:] += (chiado[i:] * 0.35 + np.sin(2 * np.pi * (1500 if k % 2 else 1240) * q)) * np.exp(-q * 190)
+    fim = int(0.37 * TAXA)
+    s[fim:] += bate(230, d, 60)[:t.size - fim] * 0.8
+    gravar("impressora", s * np.minimum((d - t) / 0.02, 1), 0.24)
+
+
 def risco():
     """Um rastro entrando na tela."""
     s = np.zeros(int(0.5 * TAXA))
@@ -244,6 +259,7 @@ if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     efeitos()
     risco()
+    impressora()
     varrer()
     notas()
     musica()

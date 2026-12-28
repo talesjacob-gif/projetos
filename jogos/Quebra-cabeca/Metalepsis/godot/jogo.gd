@@ -23,9 +23,7 @@ const SEGURAR_TETO := 2.5
 const CAIXA_DA_FALA := Rect2(34, 388, 472, 80)
 const TONS: Array[float] = [1.0, 1.19, 0.84, 1.09, 0.93]  # as vozes dos outros
 ## O que ele pensa quando cada uma das três primeiras luzes acende. Só confirma o que o jogador fez.
-const ENTENDEU: Array[String] = ["A mesma figura. E a luz acendeu.", "A de fora gira as de dentro.", "Uma, e logo depois a outra."]
-## A fresta na tela cresce a cada ajuda: a da quarta luz e as quatro do capítulo 2.
-const FRESTA: Array[float] = [0.03, 0.05, 0.075, 0.095, 0.115]
+const ENTENDEU: Array[String] = ["A mesma figura. E a luz acendeu.", "A de fora gira as de dentro.", "Primeiro uma, depois a outra."]
 
 var fase := Fase.DORMINDO
 var capitulo := 1
@@ -63,6 +61,7 @@ var tentativas := 0
 var erros := 0  # tentativas seguidas sem nada de novo
 var dica := 0  # de 0 a DICA_MAXIMA
 var lados_vistos: Dictionary[int, bool] = {}
+var fez_a_primeira := false  # a primeira figura da terceira luz: a metade dela fica acesa até a segunda
 var memoria := Memoria.new()
 var calado := 0.0  # tempo desde que algo apareceu na tela
 var alheio_em := 0.0
@@ -158,6 +157,8 @@ func _process(delta: float) -> void:
 	_os_outros(delta)
 	_mostrar_dica(delta)
 	_segurar_teto(delta)
+	var pode_tocar := fase in [Fase.SALA, Fase.QUARTA] and not bloqueado and placa_forca < 0.6
+	sala.destaque = move_toward(sala.destaque, 0.0 if not pode_tocar else 1.0 if parado > 5.0 else 0.5, delta * 1.2)
 	sala.atualizar(delta)
 	var tela_ligada := fase in [Fase.SALA, Fase.QUARTA, Fase.AFASTAR, Fase.CONVERSA] or (capitulo > 1 and fase == Fase.ENTRE)
 	memoria.forca = move_toward(memoria.forca, (1.0 - placa_forca) if tela_ligada else 0.0, delta * 1.4)
@@ -206,7 +207,7 @@ func _repouso(i: int) -> Vector2:
 
 ## Na terceira luz, a primeira figura já foi escrita e a segunda ainda não.
 func _espera_a_segunda() -> bool:
-	return capitulo == 1 and _luz_da_vez() == 2 and memoria.ultima() == Regras.TERCEIRA_ANTES
+	return capitulo == 1 and _luz_da_vez() == 2 and fez_a_primeira
 
 
 # ------------------------------------------------------------------ dicas
@@ -216,7 +217,7 @@ func _o_que_falta() -> Array[Vector2i]:
 	if memoria.pedido:
 		return memoria.pedido.falta_a_minha()
 	if capitulo == 1 and fase == Fase.SALA and _luz_da_vez() in [0, 1, 2]:
-		return Regras.falta_escrever(_luz_da_vez(), memoria.ultima())
+		return Regras.falta_escrever(_luz_da_vez(), fez_a_primeira)
 	return []
 
 
@@ -655,7 +656,6 @@ func _despertar_de_novo() -> void:
 	calado = 0.0
 	_novo_pedido()
 	fase = Fase.SALA
-	balao.pensar("A fresta continua ali.")
 	_suave(self, "placa_forca", 0.0, 1.2)
 	_salvar()
 
@@ -695,7 +695,9 @@ func _puxar() -> void:
 	_suave(sala, "alavanca", 0.0, 0.5)
 	var figura := Regras.figura(sala.encaixes, sala.giros)
 	var mesa := {"encaixes": sala.encaixes.duplicate(), "giros": sala.giros.duplicate()}
-	var antes := memoria.ultima()
+	var luz := _luz_da_vez()
+	var ja_fez := fez_a_primeira
+	fez_a_primeira = ja_fez or (luz == 2 and figura == Regras.TERCEIRA_ANTES)
 	memoria.escrever(figura, true)
 	calado = 0.0
 	sons.tocar("risco", -5.0)
@@ -703,7 +705,7 @@ func _puxar() -> void:
 	var progresso := false
 	var nova := -1
 	for i in memoria.marcas.size():
-		var m := Regras.metades(i, antes, figura)
+		var m := Regras.metades(i, ja_fez, figura)
 		if sala.acesas[i]:
 			sala.brilho[i] = Vector2(1.25, 1.25)
 			sons.tocar("luz%d" % (i + 1), -9.0)
@@ -715,10 +717,11 @@ func _puxar() -> void:
 			_meia_luz(i, m)
 			for lado in 2:
 				var chave := i * 2 + lado
-				if m[lado] and i == _luz_da_vez() and not lados_vistos.has(chave):
+				if m[lado] and i == luz and not lados_vistos.has(chave):
 					lados_vistos[chave] = true
 					progresso = true
-		resultado.append([m[0] or sala.acesas[i], m[1] or sala.acesas[i]])
+		var fica := _lados_acesos(i)
+		resultado.append([m[0] or fica[0], m[1] or fica[1]])
 		await _espera(TEMPO_LUZ)
 	if memoria.pedido:
 		progresso = _responder(figura)
@@ -764,7 +767,8 @@ func _responder(figura: Array[Vector2i]) -> bool:
 
 ## Acende por um instante as metades que o rastro alcançou.
 func _meia_luz(i: int, m: Array[bool]) -> void:
-	sala.brilho[i] = Vector2(0.95 if m[0] else 0.0, 0.95 if m[1] else 0.0)
+	var fica := _repouso(i)
+	sala.brilho[i] = Vector2(0.95 if m[0] else fica.x, 0.95 if m[1] else fica.y)
 	if m[0] or m[1]:
 		segura_luz[i] = 0.9
 		sons.tocar("luz%d" % (i + 1), -5.0)
@@ -913,7 +917,7 @@ func _enquadrar(ponto: Vector2, escala: float, duracao: float) -> void:
 	_suave(mundo, "position", TELA * 0.5 - (ponto - TELA * 0.5) * escala, duracao)
 
 
-## Todos os lugares foram ocupados. A luz acende, e a fresta cresce.
+## Todos os lugares foram ocupados. A luz acende.
 func _pedido_completo(ajudaram := false) -> void:
 	bloqueado = true
 	papel.mostrar(false)
@@ -930,7 +934,6 @@ func _pedido_completo(ajudaram := false) -> void:
 		return
 	await _espera(1.2)
 	balao.pensar(Capitulo2.ENTENDEU[luz])
-	_abrir_a_fresta(luz + 1)
 	if luz == 3:
 		_acabou_o_capitulo_2()
 		return
@@ -942,18 +945,10 @@ func _pedido_completo(ajudaram := false) -> void:
 	_salvar()
 
 
-func _abrir_a_fresta(qual: int) -> void:
-	sala.falha = 1.0
-	sons.tocar("varrer", -4.0)
-	_suave(memoria, "abre", FRESTA[qual], 1.2)
-
-
 func _acendeu_a_quarta(ajudaram: bool) -> void:
 	await _espera(1.4)
 	balao.pensar("Eu só tinha uma. Alguém pôs a outra." if ajudaram else "Sozinho eu não conseguia.", 3.2)
-	await _espera(3.6)
-	_abrir_a_fresta(0)
-	await _espera(1.8)
+	await _espera(4.0)
 	balao.pensar("Tem alguém aí.", 2.6)
 	await _espera(3.0)
 	fase = Fase.AFASTAR
@@ -1069,7 +1064,6 @@ func _nova_sala(mesa: Array[int], x: float) -> Sala:
 		s.giro_visto[id] = s.giros[id] * PI * 0.5
 		if mesa.has(id):
 			s.pecas[id] = Sala.ENCAIXES[mesa.find(id)]
-			s.tamanho[id] = Sala.ESCALAS[mesa.find(id)]
 	for i in 4:  # a quarta luz é de todos: acendeu em todas as salas
 		s.acesas[i] = true
 		s.brilho[i] = Vector2.ONE * 0.86
@@ -1160,20 +1154,21 @@ func _recomecar() -> void:
 	papel.registros = []
 	sala.linhas = 0
 	lados_vistos.clear()
+	fez_a_primeira = false
 	tentativas = 0
 	_esquecer_dica()
 	bloqueado = false
 	parado = 0.0
 
 
-## As quatro luzes acenderam com a ajuda de todos, e a fresta está maior. O capítulo 2 acaba aqui.
+## As quatro luzes acenderam com a ajuda de todos. O capítulo 2 acaba aqui.
 func _acabou_o_capitulo_2() -> void:
 	fase = Fase.ENTRE
 	_largar_a_outra()
 	_guardar_capitulo(3)
 	sons.tema_para(-30.0, 2.5)
 	await _espera(4.2)
-	balao.pensar("Se a tela abrir, é com todo mundo.", 3.6)
+	balao.pensar("Sozinho não dá. Juntos, dá.", 3.6)
 	await _espera(4.4)
 	_cortar_a_luz()
 	await _espera(1.6)
@@ -1185,7 +1180,6 @@ func _acabou_o_capitulo_2() -> void:
 func _passar_o_tempo() -> void:
 	memoria.pedido = null
 	memoria.rastros.clear()
-	_suave(memoria, "abre", 0.0, 0.6)
 	salto = 2.0
 	letreiro_modo = "salto"
 	sons.tema_para(-2.0, 3.0)
@@ -1217,7 +1211,6 @@ func _comecar_capitulo_3() -> void:
 	capitulo = 3
 	_recomecar()
 	memoria.cheia = 1.0
-	memoria.abre = 0.0
 	salto = Capitulo3.TENTATIVA
 
 
@@ -1297,7 +1290,7 @@ func _escolher_resposta(textos: Array) -> int:
 	escolhida = -1
 	await _espera(0.3)
 	opcoes = textos
-	sons.tocar("papel", 2.0)
+	sons.tocar("pegar")
 	while escolhida < 0:
 		await get_tree().process_frame
 	opcoes = []
@@ -1379,7 +1372,6 @@ func _comecar_capitulo_2() -> void:
 	capitulo = 2
 	sorteio.acaso.randomize()
 	memoria.marcas = []
-	memoria.abre = FRESTA[0]
 
 
 ## Atalhos de teste: o endereço terminado em #capitulo2 abre na tentativa nº 2, em #capitulo3 abre
@@ -1400,7 +1392,7 @@ func _papel_riscou() -> void:
 		papel.registros.pop_front()
 	sala.linhas = papel.registros.size()
 	sala.papel_novo = 1.0
-	sons.tocar("papel")
+	sons.tocar("impressora")
 
 
 func _salvar() -> void:
@@ -1418,6 +1410,7 @@ func _salvar() -> void:
 	c.set_value("jogo", "registros", papel.registros)
 	c.set_value("jogo", "tentativas", tentativas)
 	c.set_value("jogo", "alheios", alheios)
+	c.set_value("jogo", "fez_a_primeira", fez_a_primeira)
 	c.set_value("jogo", "rastros", memoria.rastros)
 	c.set_value("jogo", "pedido", memoria.pedido.guardar() if memoria.pedido else {})
 	c.set_value("jogo", "estranhou", estranhou.keys())
@@ -1452,8 +1445,7 @@ func _carregar() -> void:
 	memoria.rastros.assign(c.get_value("jogo", "rastros"))
 	memoria.pedido = Pedido.de(c.get_value("jogo", "pedido"))
 	memoria.luz_do_pedido = _luz_da_vez()
-	if capitulo == 2:
-		memoria.abre = FRESTA[_quantas_acesas()]
+	fez_a_primeira = c.get_value("jogo", "fez_a_primeira", false)
 	alheio_em = 12.0
 	for q: String in c.get_value("jogo", "estranhou"):
 		estranhou[q] = true

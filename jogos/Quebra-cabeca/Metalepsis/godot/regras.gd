@@ -58,25 +58,25 @@ static func giram_juntas(id: int, encaixes: Array[int]) -> Array[int]:
 	return juntas
 
 
-## Quais metades da luz acendem quando `agora` é escrita logo depois de `antes`.
-static func metades(luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> Array[bool]:
+## Quais metades da luz acendem com esta figura. Na terceira, a segunda figura só vale depois da primeira.
+static func metades(luz: int, fez_a_primeira: bool, agora: Array[Vector2i]) -> Array[bool]:
 	var m: Array = DA_PRIMEIRA_TENTATIVA[luz]
 	if luz < 2:
 		if agora.is_empty():
 			return [false, false]
 		return [agora[0] == m[0][0], agora.slice(1) == m[0].slice(1)]
-	return [agora == m[0] or (antes == m[0] and agora == m[1]), agora == m[1]]
+	return [agora == m[0] or (fez_a_primeira and agora == m[1]), agora == m[1]]
 
 
-static func completa(luz: int, antes: Array[Vector2i], agora: Array[Vector2i]) -> bool:
-	var m := metades(luz, antes, agora)
+static func completa(luz: int, fez_a_primeira: bool, agora: Array[Vector2i]) -> bool:
+	var m := metades(luz, fez_a_primeira, agora)
 	return m[0] and m[1]
 
 
-## A figura que ajuda agora na luz da vez: na terceira, depende do que acabou de ser escrito.
-static func falta_escrever(luz: int, ultima: Array[Vector2i]) -> Array[Vector2i]:
+## A figura que ajuda agora na luz da vez: na terceira, a segunda vem depois da primeira.
+static func falta_escrever(luz: int, fez_a_primeira: bool) -> Array[Vector2i]:
 	var m: Array = DA_PRIMEIRA_TENTATIVA[luz]
-	return figura_de(m[1] if m.size() == 2 and ultima == m[0] else m[0])
+	return figura_de(m[1] if m.size() == 2 and fez_a_primeira else m[0])
 
 
 ## Como montar uma figura: {encaixes, giros}.

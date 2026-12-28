@@ -4,23 +4,16 @@
 
 ## O que mudou
 
-Tales jogou a versão anterior, não conseguiu terminar o capítulo 2 e apontou os defeitos um a um. Agora a comunicação é uma só, do começo ao fim: **lugar vazio é pedido, peça é resposta.**
+Tales jogou de novo e pediu seis ajustes.
 
 | O que Tales apontou | O que foi feito |
 | --- | --- |
-| "O que são registros?" e o papel já vinha escrito | "REGISTROS" está na impressora. O papel começa em branco em toda tentativa e ganha uma linha por puxada da alavanca |
-| O cabo estava cortado | Um fio só, da alavanca até o painel |
-| Não dava para saber de onde sai o símbolo grande, o médio e o pequeno | Encaixes de três tamanhos. A peça muda de tamanho ao entrar e aparece assim na tela |
-| Os textos confundiam ou pareciam alguém ensinando | Antes do acerto, só sinais visuais. Depois dele, um pensamento curto confirma |
-| Na terceira luz, deduzir que é uma figura e logo depois a outra | A primeira deixa meia luz acesa, e a marca da segunda pisca |
-| "Como que os outros têm peças diferentes?" | Todas as salas têm as mesmas cinco peças, uma de cada. A quarta luz pede duas iguais |
-| Uma cor para cada pessoa não fazia sentido | Duas cores: amarelo é o que é dele, azul é o que veio de fora |
-| Decifrar palavras era complicado | Saiu. O capítulo 2 são quatro pedidos na tela de todos, cada um precisando de mais gente |
-| Eles precisam cooperar para achar a saída | Cada pedido completo abre mais uma fresta na tela. Ninguém consegue sozinho |
-| Pular no tempo e mostrar a comunicação já pronta | O número da tentativa dispara até 4.812, a tela enche de conversas e aparece uma figura enorme, em que só falta a peça dele |
-| Não conseguiu terminar | A dica fica mais forte com erros ou tempo parado, até mostrar qual peça vai em qual lugar |
-
-Saíram a estrela, a intromissão na terceira luz, a frase secreta, os nomes dos presos e a repetição de dias no capítulo 2. O filme da Terra continua guardado para o resto do capítulo 3.
+| É estranho a peça crescer ou diminuir no encaixe | A peça fica sempre do mesmo tamanho. A moldura do encaixe mostra o tamanho do símbolo: uma volta, pequeno; duas, médio; três, grande |
+| Os objetos tocáveis precisam de um leve destaque | Contorno claro nas peças, alavanca, luminária, impressora e papel, um pouco mais forte depois de 5 segundos parado |
+| Tirar o nome da impressora | "Registros" fica só no papel aberto |
+| Pegar o papel e imprimir faziam o mesmo barulho | A impressora ganhou um som próprio |
+| O jogo quebrou na terceira luz | Nenhuma trava apareceu nos testes. O defeito encontrado foi outro: um erro depois da primeira figura apagava a metade já acesa. Agora ela fica acesa até a segunda. A peça que sobra na mão também saiu da frente dos encaixes |
+| Remover a fresta | Saiu dos capítulos 1 e 2, com as falas que a citavam. A tela só vai se abrir no resto do capítulo 3 |
 
 ## Conferência
 
@@ -39,6 +32,7 @@ godot --headless -s teste_percurso.gd -- capitulo_1   # ou ajuda_antes, repetir,
 | Formas: todas as combinações, em todos os giros | Nenhuma encosta na borda da que a envolve |
 | Quatorze partidas simuladas, dos três capítulos, da pausa, dos controles e do filme da Terra | 0 falhas |
 | Jogar sem saber nada, seguindo só as dicas | Os capítulos 1 e 2 terminam |
+| Terceira luz | Mais de 1.700 gestos ao acaso, também durante a puxada, sem erro nem trava. Errar no meio, fechar e reabrir não apagam a metade acesa |
 | Avançar sem entender | Repetir a alavanca não acende nada novo. No capítulo 1, 60 mesas ao acaso não passam da primeira luz |
 | Fechar e reabrir em cada etapa | A partida continua igual, também sem internet |
 | Alcance do braço | A mão chega a todas as peças, encaixes, alavanca e luminária sem o braço mudar de tamanho |
@@ -52,7 +46,7 @@ Sem derrota: não há relógio nem limite de puxadas. Não há controle de volum
 
 Para testar só o segundo capítulo no navegador, termine o endereço com `#capitulo2`. Com `#capitulo3`, ele abre depois do salto. Com `#terra`, o jogo vai direto ao filme.
 
-![A quarta luz pede duas peças iguais; a fila em que só falta a dele; dezenas de peças e a fresta maior; a figura enorme](provas/percurso.png)
+![A quarta luz pede duas peças iguais; a fila em que só falta a dele; dezenas de peças; a figura enorme](provas/percurso.png)
 
 ## Biblioteca aplicada
 

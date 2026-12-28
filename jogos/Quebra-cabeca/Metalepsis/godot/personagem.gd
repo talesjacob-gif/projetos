@@ -79,9 +79,9 @@ func ombro() -> Vector2:
 	return position + corpo + Vector2(8.0 if mao.x > position.x else -8.0, -OMBRO)
 
 
-## Onde fica a peça que sobrou, na mão que não está trabalhando.
+## Onde fica a peça que sobrou, na mão que não está trabalhando. Quando ele se abaixa, ela continua acima da mesa.
 func mao_livre() -> Vector2:
-	return position + corpo + Vector2(lado_carga * 22.0, -45.0)
+	return position + Vector2(corpo.x + lado_carga * 22.0, minf(corpo.y, 0.0) - 48.0)
 
 
 ## A mão já está no ponto pedido?

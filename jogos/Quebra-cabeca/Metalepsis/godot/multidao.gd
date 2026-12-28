@@ -118,7 +118,6 @@ func _process(delta: float) -> void:
 			m.pedido = memoria.pedido
 			m.mostra_pedido = memoria.mostra_pedido
 			m.mostra_marcas = memoria.mostra_marcas
-			m.abre = memoria.abre
 			m.relogio = memoria.relogio
 			m.queue_redraw()
 	if brilhos.visible:

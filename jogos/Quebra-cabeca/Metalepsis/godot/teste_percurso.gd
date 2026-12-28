@@ -152,6 +152,18 @@ func ate_a_quarta() -> void:
 	await espera(3.0)
 	confere(jogo.sala.brilho[2].x > 0.8 and jogo.sala.brilho[2].y < 0.1, "a primeira deixa meia luz acesa")
 	confere(jogo.memoria.pisca_marca == Vector2i(2, 1) and jogo.memoria.pisca_quanto > 0.8, "e a marca da segunda pisca")
+	# Errar no meio não apaga o que ele já conseguiu
+	await fazer(Regras.PRIMEIRA)
+	await fazer(Regras.figura_de([Vector2i(4, 0)]))
+	await espera(2.0)
+	confere(jogo.sala.brilho[2].x > 0.8 and jogo.papel.registros[-1].luzes[2] == [true, false] and jogo.memoria.pisca_marca == Vector2i(2, 1), "errar no meio não apaga a metade acesa")
+	jogo._salvar()
+	jogo.queue_free()
+	await process_frame
+	await abrir()
+	await tocar(Vector2(135, 300))
+	await espera(3.0)
+	confere(jogo.sala.brilho[2].x > 0.8, "nem fechar e reabrir")
 	await fazer(Regras.TERCEIRA_AGORA)
 	confere(jogo.sala.acesas[2] and jogo.fase == 3, "luz 3 acende e começa a quarta")
 
@@ -233,7 +245,6 @@ func a_quarta_luz() -> void:
 		await ate(func() -> bool: return dono(2) == Pedido.Dono.EU, 8.0)
 		confere(not jogo.memoria.pedido.completo(1), "a dele ocupa um lugar, e falta outro igual")
 	confere(await ate(func() -> bool: return jogo.sala.acesas[3], 20.0), "alguém completa, e a quarta luz acende")
-	confere(await ate(func() -> bool: return jogo.memoria.abre > 0.02, 10.0), "surge uma fresta na tela")
 	confere(await ate(func() -> bool: return jogo.fase == 5, 12.0), "a câmera começa a se afastar")
 	confere(await ate(func() -> bool: return jogo.vizinha.encaixes[2] == Regras.QUADRADO, 12.0) and not jogo.multidao.parada, "a pessoa ao lado põe a peça dela, à vista do jogador")
 	confere(await ate(func() -> bool: return jogo.memoria.pedido.tudo(), 8.0) and not jogo.multidao.parada, "e o pedido se completa em todas as telas")
@@ -395,7 +406,7 @@ func conferir_maos() -> void:
 	await por(4, 1)
 	confere(jogo.sala.na_mao == 0 and jogo.sala.encaixes == ([-1, 4, 3] as Array[int]), "a peça que sobrou fica na mão")
 	await espera(1.0)
-	confere(absf(jogo.sala.tamanho[3] - Sala.ESCALAS[2]) < 0.05 and absf(jogo.sala.tamanho[4] - Sala.ESCALAS[1]) < 0.05 and absf(jogo.sala.tamanho[0] - 1.0) < 0.05, "a peça fica do tamanho do encaixe")
+	confere(jogo.sala.pecas[0].y < 286.0, "a peça que sobrou fica acima dos encaixes")
 	confere(jogo.sala.pecas[0].distance_to(jogo.sala.pessoa.mao_livre()) < 3.0, "e acompanha a mão dele")
 	await puxar()
 	confere(jogo.sala.na_mao == 0, "puxar a alavanca não derruba a peça")
@@ -452,19 +463,17 @@ func novo_pedido(luz: int) -> Pedido:
 	return jogo.memoria.pedido
 
 
-func ate_acender(luz: int, fresta: float) -> void:
+func ate_acender(luz: int) -> void:
 	confere(await ate(func() -> bool: return jogo.sala.acesas[luz], 25.0), "a luz %d acende" % (luz + 1))
-	confere(await ate(func() -> bool: return jogo.memoria.abre >= jogo.FRESTA[luz + 1] - 0.001, 6.0) and jogo.FRESTA[luz + 1] > fresta, "e a fresta cresce")
 
 
 func capitulo_2() -> void:
 	await abrir_capitulo(2)
-	confere(jogo.memoria.abre == jogo.FRESTA[0], "a fresta da primeira tentativa continua ali")
 	var p := await novo_pedido(0)
 	await espera(20.0)
 	confere(p.quanto() == 0.0, "quatro lugares: ninguém começa por ele")
 	await responder(p.lugares[0].p)
-	await ate_acender(0, jogo.FRESTA[0])
+	await ate_acender(0)
 	confere(p.lugares.map(func(l: Dictionary) -> int: return l.dono).count(Pedido.Dono.OUTRO) == 3, "três peças de outras salas")
 	p = await novo_pedido(1)
 	confere(await ate(func() -> bool: return p.dos_outros() < 0, 20.0) and p.quanto() > 0.8, "cinco já puseram, e esperam a dele")
@@ -473,17 +482,17 @@ func capitulo_2() -> void:
 	confere(not p.tudo(), "a errada não entra")
 	await espera(10.0)
 	await responder(certa)
-	await ate_acender(1, jogo.FRESTA[1])
+	await ate_acender(1)
 	p = await novo_pedido(2)
 	for g in 3:
 		await ate(func() -> bool: return p.dos_outros() < 0, 20.0)
 		confere(p.lugares[g * 2].dono == (Pedido.Dono.VAGO if g == 1 else Pedido.Dono.OUTRO), ["eles pedem", "ele pede", "eles pedem de novo"][g])
 		await responder(p.lugares[g * 2].p)
-	await ate_acender(2, jogo.FRESTA[2])
+	await ate_acender(2)
 	p = await novo_pedido(3)
 	confere(p.lugares.size() == 36, "dezenas de lugares")
 	await responder(p.lugares[1].p)
-	await ate_acender(3, jogo.FRESTA[3])
+	await ate_acender(3)
 	confere(p.lugares.map(func(l: Dictionary) -> int: return l.dono).count(Pedido.Dono.EU) == 1, "uma é dele, e o resto é dos outros")
 	confere(await ate(func() -> bool: return jogo.letreiro_modo == "salto" and jogo.salto > 4000.0, 40.0), "o número da tentativa dispara")
 	confere(await ate(func() -> bool: return jogo.capitulo == 3 and roundi(jogo.salto) == 4812 and jogo.memoria.cheia >= 1.0, 12.0), "até a nº 4.812, com a tela cheia")
@@ -493,11 +502,11 @@ func reabrir_o_2() -> void:
 	await abrir_capitulo(2)
 	var p := await novo_pedido(0)
 	await responder(p.lugares[0].p)
-	await ate_acender(0, jogo.FRESTA[0])
+	await ate_acender(0)
 	p = await novo_pedido(1)
 	await ate(func() -> bool: return p.dos_outros() < 0, 20.0)
 	await fechar_e_abrir("com cinco peças na fila")
-	confere(jogo.capitulo == 2 and jogo.memoria.abre == jogo.FRESTA[1], "a fresta continua do mesmo tamanho")
+	confere(jogo.capitulo == 2 and jogo.sala.acesas[0], "a primeira luz continua acesa")
 	await tocar(Vector2(135, 300))
 	await espera(1.0)
 	await responder(jogo.memoria.pedido.falta_a_minha()[0])

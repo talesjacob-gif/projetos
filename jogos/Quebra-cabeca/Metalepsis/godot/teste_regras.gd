@@ -13,7 +13,6 @@ func confere(certo: bool, o_que: String) -> void:
 func _init() -> void:
 	var mesas := 0
 	var vistas := {}
-	var nada: Array[Vector2i] = []
 	var marcas := Regras.DA_PRIMEIRA_TENTATIVA
 	var servem := {"1": 0, "2": 0, "3 antes": 0, "3 agora": 0}
 	var um_lado := [0, 0]
@@ -32,10 +31,10 @@ func _init() -> void:
 					var f := Regras.figura(e, g)
 					vistas[f] = true
 					for luz in 2:
-						var m := Regras.metades(luz, nada, f)
+						var m := Regras.metades(luz, false, f)
 						um_lado[luz] += 1 if m[0] != m[1] else 0
-					servem["1"] += int(Regras.completa(0, nada, f))
-					servem["2"] += int(Regras.completa(1, nada, f))
+					servem["1"] += int(Regras.completa(0, false, f))
+					servem["2"] += int(Regras.completa(1, false, f))
 					servem["3 antes"] += int(f == marcas[2][0])
 					servem["3 agora"] += int(f == marcas[2][1])
 					if not f.is_empty() and Regras.mesa_de(f).encaixes != e:
@@ -61,7 +60,7 @@ func _init() -> void:
 		confere(servem[q] == 1, "luz %s: só uma mesa serve" % q)
 	for rastro: Array in Memoria.DE_ANTES:
 		for luz in [1, 2]:
-			confere(Regras.metades(luz, nada, Regras.figura_de(rastro)) == ([false, false] as Array[bool]), "o que aparece na tela não acende a luz %d daqui" % [luz + 1])
+			confere(Regras.metades(luz, true, Regras.figura_de(rastro)) == ([false, false] as Array[bool]), "o que aparece na tela não acende a luz %d daqui" % [luz + 1])
 	conferir_pedidos()
 	# Nenhuma forma encosta na borda da que a envolve
 	var menor_folga := 1.0
@@ -129,8 +128,8 @@ func conferir_pedidos() -> void:
 			for i in n:
 				var r := p.raio()
 				var o := p.onde(i)
-				if not Memoria.VIDRO.grow(4.0).encloses(Rect2(o - Vector2(r, r), Vector2(r, r) * 2.0)) or absf(o.x - 270.0) - r < 202.0 * 0.14:
-					erros["cabe na tela, longe da fresta"] = [n, i]
+				if not Memoria.VIDRO.grow(4.0).encloses(Rect2(o - Vector2(r, r), Vector2(r, r) * 2.0)) or i > 0 and p.onde(i - 1).distance_to(o) < r * 2.0:
+					erros["cabe na tela, sem encostar no vizinho"] = [n, i]
 	confere(erros.is_empty(), "%d pedidos: ninguém completa sozinho, os outros esperam a dele, e todos terminam %s" % [quantos, erros])
 	confere(tamanhos.keys() == [4, 6, 36], "de quatro lugares até dezenas: %s" % [tamanhos.keys()])
 	var p := Pedido.da_quarta_luz()
