@@ -130,7 +130,8 @@ func _physics_process(delta: float) -> void:
     if lance == 0.0 or not acerto:
         mosca.voar(delta, pontos)
     mosca.visible = estado in [Estado.ENSINO, Estado.PARTIDA] and not (acerto and lance > 0.0 and lance < ATAQUE * 0.61)
-    avatar.reagir(alvo if lance > 0 else mosca.position, tempo, festa > 0.0 or estado == Estado.VITORIA, delta)
+    var mirando := estado == Estado.PARTIDA or lance > 0.0
+    avatar.reagir(alvo if lance > 0 else mosca.position, tempo, festa > 0.0 or estado == Estado.VITORIA, delta, mirando)
     traco.queue_redraw()
     painel.queue_redraw()
 

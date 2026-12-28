@@ -1,6 +1,6 @@
 extends Node3D
 
-const ALTURA := 2.53
+const ALTURA := 1.34
 const SUAVIDADE := 9.0
 const FASES := [1.0, 2.0, 3.0, -1.0, -2.0]
 var camera := Camera3D.new()
@@ -12,16 +12,33 @@ var base: Basis
 var rosto: MeshInstance3D
 var boca: MeshInstance3D
 var sorriso := 0.0
-var curioso := 0.0
 var direcao := Vector2.ZERO
 
-func sol(posicao: Vector3, cor: Color, potencia: float) -> void:
-    var luz := DirectionalLight3D.new()
-    add_child(luz)
-    luz.position = posicao
-    luz.look_at(Vector3.ZERO)
-    luz.light_color = cor
-    luz.light_energy = potencia
+func material_v91(original: StandardMaterial3D, parte: String) -> ShaderMaterial:
+    var m := ShaderMaterial.new()
+    m.shader = preload("res://acabamento.gdshader")
+    var nome := original.resource_name
+    if nome.begins_with("Escamas"):
+        var pequenas := "pequenas" in nome
+        m.set_shader_parameter("densidade", 60.0 if pequenas else 41.0)
+        m.set_shader_parameter("relevo", 0.048 if pequenas else 0.107)
+        m.set_shader_parameter("rosto", parte == "Rosto")
+        m.set_shader_parameter("rugosidade", 0.48 if pequenas else 0.495)
+        m.set_shader_parameter("reflexo", 0.48 if pequenas else 0.34)
+    elif nome.begins_with("Olhos"):
+        m.set_shader_parameter("olho", true)
+        m.set_shader_parameter("rugosidade", 0.42)
+        m.set_shader_parameter("reflexo", 0.24)
+    else:
+        m.set_shader_parameter("rugosidade", original.roughness)
+        m.set_shader_parameter("reflexo", 0.64)
+        if nome.begins_with("Sorriso"):
+            m.set_shader_parameter("pigmento", Vector3(0.270498, 0.104616, 0.030713))
+        elif "céu" in nome:
+            m.set_shader_parameter("brilho", Vector3(0.002142, 0.009244, 0.014818))
+        elif "janela" in nome:
+            m.set_shader_parameter("brilho", Vector3(0.533728, 0.272871, 0.069206))
+    return m
 
 func _ready() -> void:
     var modelo: Node3D = preload("res://modelos/pasqualin.glb").instantiate()
@@ -31,9 +48,7 @@ func _ready() -> void:
         for i in parte.mesh.get_surface_count():
             var material: StandardMaterial3D = parte.get_active_material(i)
             if material:
-                material.vertex_color_use_as_albedo = true
-                material.roughness = 0.45 if material.resource_name.begins_with("Olhos") else 0.57
-                material.metallic_specular = 0.17
+                parte.set_surface_override_material(i, material_v91(material, parte.name))
     rosto = modelo.find_child("Rosto")
     boca = modelo.find_child("Boca")
     cabeca = rosto.get_parent()
@@ -46,44 +61,47 @@ func _ready() -> void:
             palpebras.append(modelo.find_child("Palpebra_" + parte + "_" + lado))
     add_child(camera)
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-    camera.size = 7.16
-    camera.position = Vector3(-0.025, ALTURA + 1.0, 10)
-    camera.look_at(Vector3(-0.025, ALTURA, 0))
-    var ambiente := Environment.new()
-    ambiente.background_mode = Environment.BG_COLOR
-    ambiente.background_color = Color("376b44")
-    ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    ambiente.ambient_light_color = Color("fff1cf")
-    ambiente.ambient_light_energy = 0.58
-    camera.environment = ambiente
-    sol(Vector3(4, 3.65, 1.8), Color("fff2ac"), 1.08)
-    sol(Vector3(-3, 1.65, -4.7), Color("fff4c2"), 1.25)
-    sol(Vector3(-3, 1, 3), Color("fff6e4"), 0.45)
-    var foco := OmniLight3D.new()
-    foco.position = Vector3(0.45, 1.89, 2.79)
-    foco.omni_range = 1.5
-    foco.light_color = Color("ffed75")
-    foco.light_energy = 0.55
-    add_child(foco)
+    camera.size = 3.36
+    camera.near = 6.0
+    camera.far = 14.0
+    camera.position = Vector3(-0.026, ALTURA + sin(0.1) * 10.0, cos(0.1) * 10.0)
+    camera.look_at(Vector3(-0.026, ALTURA, 0))
+    var luz := DirectionalLight3D.new()
+    add_child(luz)
+    luz.position = Vector3(4, 3.65, 1.8)
+    luz.look_at(Vector3.ZERO)
+    luz.shadow_enabled = true
+    luz.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+    luz.directional_shadow_max_distance = 13.0
+    luz.shadow_bias = 0.11
+    luz.shadow_normal_bias = 1.65
 
 func ponta() -> Vector2:
-    return camera.unproject_position(boca.to_global(Vector3(0.0, -0.08, 1.263)))
+    var palco: SubViewportContainer = get_viewport().get_parent()
+    return palco.get_global_transform() * camera.unproject_position(boca.to_global(Vector3(0.0, -0.08, 1.263)))
 
-func reagir(alvo: Vector2, t: float, feliz: bool, delta: float) -> void:
+func reagir(alvo: Vector2, t: float, feliz: bool, delta: float, mirando: bool = true) -> void:
     var k := 1.0 - exp(-SUAVIDADE * delta)
-    var mira := Vector2(clampf((alvo.x - 180.0) / 180.0, -1.0, 1.0), clampf((520.0 - alvo.y) / 260.0, -1.0, 1.0))
+    # Começar com a V9.1 desconfiada. Durante a caça as pupilas guiam a cabeça.
+    var mira := Vector2.ZERO
+    if mirando:
+        mira.x = clampf((alvo.x - 180.0) / 180.0, -1.0, 1.0)
+        mira.y = clampf((520.0 - alvo.y) / 260.0, -1.0, 1.0)
     direcao = direcao.lerp(mira, k)
     sorriso = lerpf(sorriso, float(feliz), k)
-    curioso = lerpf(curioso, 0.68 * (1.0 - sorriso), k)
-    cabeca.basis = base * Basis(Vector3.UP, direcao.x * 0.095) * Basis(Vector3.RIGHT, -0.065 * direcao.y + sin(t * 2.5) * 0.009)
+    cabeca.basis = base * Basis(Vector3.UP, direcao.x * 0.065) * Basis(Vector3.RIGHT, -0.042 * direcao.y)
+    var lateral := direcao.x * 0.31 - 0.16 * direcao.y
     for i in olhos.size():
-        olhos[i].basis = origens[i] * Basis(Vector3.UP, -0.25 + 0.34 * direcao.x) * Basis(Vector3.RIGHT, -0.22 * direcao.y)
-    rosto.set_blend_shape_value(rosto.find_blend_shape_by_name("Sorriso"), sorriso)
-    rosto.set_blend_shape_value(rosto.find_blend_shape_by_name("Curioso"), curioso)
-    boca.set_blend_shape_value(0, sorriso)
+        olhos[i].basis = origens[i] * Basis(Vector3.UP, lateral) * Basis(Vector3.RIGHT, -0.16 * direcao.y)
     var fecho := smoothstep(0.0, 1.0, maxf(0.0, 1.0 - absf(fmod(t, 4.4) - 3.6) / 0.16))
+    expressao(sorriso, 0.0, fecho)
+
+func expressao(alegria: float, curiosidade: float, fecho: float) -> void:
+    rosto.set_blend_shape_value(rosto.find_blend_shape_by_name("Sorriso"), alegria)
+    rosto.set_blend_shape_value(rosto.find_blend_shape_by_name("Curioso"), curiosidade)
+    boca.set_blend_shape_value(0, alegria)
     for p in palpebras:
-        var inicio := (1.02 * sorriso if "inferior" in p.name else 0.0) - 2.0 * curioso
+        var inicio := (1.02 * alegria if "inferior" in p.name else 0.0) - 2.0 * curiosidade
         var passo := lerpf(inicio, 3.0, fecho)
         for j in FASES.size():
             p.set_blend_shape_value(j, maxf(0.0, 1.0 - absf(passo - FASES[j])))

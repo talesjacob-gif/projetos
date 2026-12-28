@@ -38,6 +38,10 @@ func iniciar() -> void:
     jogo = current_scene
     await create_timer(0.35).timeout
     print("Alvo ",jogo.mosca.position," boca ",jogo.avatar.ponta())
+    assert(jogo.avatar.direcao.is_zero_approx())
+    assert(is_zero_approx(jogo.avatar.sorriso))
+    var boca: Vector2 = jogo.avatar.ponta()
+    assert(boca.distance_to(Vector2(197, 506)) < 3.0)
     await foto("inicio")
     tocar(Vector2(195,400))
     await create_timer(0.48).timeout
@@ -49,6 +53,8 @@ func iniciar() -> void:
         assert(jogo.pontos == i + 1)
         if i == 0:
             await create_timer(0.13).timeout
+            assert(not jogo.avatar.direcao.is_zero_approx())
+            assert(jogo.avatar.sorriso > 0.0)
             await foto("captura")
         await create_timer(0.48).timeout
         if i == 1:
