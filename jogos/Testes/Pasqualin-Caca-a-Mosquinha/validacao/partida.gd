@@ -43,7 +43,7 @@ func iniciar() -> void:
     await create_timer(0.48).timeout
     assert(jogo.pontos == 0 and jogo.restante == 30)
     for i in 5:
-        tocar(jogo.mosca.position)
+        tocar(jogo.mosca.position, 12345+i)
         tocar(jogo.mosca.position, 1)
         tocar(jogo.mosca.position)
         assert(jogo.pontos == i + 1)
@@ -52,25 +52,30 @@ func iniciar() -> void:
             await foto("captura")
         await create_timer(0.48).timeout
         if i == 1:
-            tocar(jogo.PAUSA.get_center())
+            tocar(jogo.PAUSA.get_center(), 7)
             var t: float = jogo.restante
             await create_timer(0.14).timeout
             assert(jogo.estado == jogo.Estado.PAUSADO and jogo.restante == t)
-            tocar(jogo.ACAO.get_center())
+            tocar(jogo.ACAO.get_center(), 12345)
+            assert(jogo.estado == jogo.Estado.PARTIDA)
+            jogo.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+            await create_timer(0.15).timeout
+            assert(jogo.estado == jogo.Estado.PAUSADO and jogo.restante == t)
+            tocar(jogo.ACAO.get_center(), 7)
     assert(jogo.estado == jogo.Estado.VITORIA)
     await foto("vitoria")
-    tocar(jogo.ACAO.get_center())
+    tocar(jogo.ACAO.get_center(), 7)
     await scene_changed
     jogo = current_scene
     assert(jogo.pontos == 0)
-    tocar(jogo.SOM.get_center())
+    tocar(jogo.SOM.get_center(), 12345)
     assert(not jogo.som)
     tocar(jogo.mosca.position)
     jogo.restante = 0.2
     await create_timer(0.42).timeout
     assert(jogo.estado == jogo.Estado.FIM and jogo.pontos == 1)
     await foto("fim")
-    tocar(jogo.ACAO.get_center())
+    tocar(jogo.ACAO.get_center(), 7)
     await scene_changed
     assert(current_scene.pontos == 0 and not current_scene.som)
     print("OK toque, erro, multitoque, pausa, vitória, som, derrota e reinícios")

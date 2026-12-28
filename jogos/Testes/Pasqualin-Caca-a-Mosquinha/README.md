@@ -14,6 +14,6 @@ Toque na mosquinha dourada. A primeira captura inicia os 30 segundos para chegar
 
 ## Repetir o teste
 
-Abra `godot/project.godot` no Godot 4.8 com renderizador Compatibilidade. A partir desta pasta, rode `godot --headless --path godot --import` e `godot --headless --path godot --script "$PWD/validacao/partida.gd"`. Para conferir também a pele e salvar as imagens, use uma tela gráfica, tire `--headless` da segunda chamada e defina `CAPTURAS` com uma pasta existente. O teste encurta o relógio no caso de derrota.
+Abra `godot/project.godot` no Godot 4.8 com renderizador Compatibilidade. A partir desta pasta, rode `godot --headless --path godot --import` e `godot --headless --path godot --script "$PWD/validacao/partida.gd"`. Para conferir também a pele e salvar as imagens, use uma tela gráfica, tire `--headless` da segunda chamada e defina `CAPTURAS` com uma pasta existente. O teste usa identificadores de toque 0, 7 e 12345, verifica a perda de foco e encurta o relógio no caso de derrota.
 
 A prévia Web é gerada pela automação do Estúdio. No Safari, use Compartilhar e Adicionar à Tela de Início. Teste o tamanho do alvo, a pausa ao sair, a retomada, o áudio e a fluidez em um iPhone físico antes de publicar.

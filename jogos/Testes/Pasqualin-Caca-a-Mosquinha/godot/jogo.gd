@@ -4,9 +4,9 @@ const META := 5
 const DURACAO := 30.0
 const ALCANCE := 36.0
 const ATAQUE := 0.39
-const PAUSA := Rect2(307, 33, 60, 60)
-const SOM := Rect2(23, 33, 60, 60)
-const ACAO := Rect2(53, 692, 284, 62)
+const PAUSA := Rect2(297, 23, 80, 80)
+const SOM := Rect2(13, 23, 80, 80)
+const ACAO := Rect2(53, 683, 284, 80)
 const VERDE := Color("0a322b")
 const OURO := Color("ffdb74")
 const BRANCO := Color("fffdf1")
@@ -21,6 +21,8 @@ var alvo := Vector2.ZERO
 var acerto := false
 var festa := 0.0
 var som := true
+var visibilidade: JavaScriptObject
+var dedos: Dictionary = {}
 var lingua := AudioStreamPlayer.new()
 var captura := AudioStreamPlayer.new()
 @onready var fundo: Node2D = $Fundo/Folhas
@@ -40,6 +42,18 @@ func _ready() -> void:
         efeito.volume_db = -7.0
         add_child(efeito)
     mosca.voar(0.0, 0)
+    if OS.has_feature("web"):
+        visibilidade = JavaScriptBridge.create_callback(_ocultar)
+        JavaScriptBridge.get_interface("document").addEventListener("visibilitychange", visibilidade)
+
+func _ocultar(_args: Array) -> void:
+    if JavaScriptBridge.get_interface("document").hidden:
+        dedos.clear()
+        pausar()
+
+func _exit_tree() -> void:
+    if visibilidade:
+        JavaScriptBridge.get_interface("document").removeEventListener("visibilitychange", visibilidade)
 
 func pausar() -> void:
     if estado in [Estado.ENSINO, Estado.PARTIDA]:
@@ -52,11 +66,19 @@ func pausar() -> void:
 func _notification(aviso: int) -> void:
     if aviso == NOTIFICATION_APPLICATION_PAUSED or aviso == NOTIFICATION_APPLICATION_FOCUS_OUT:
         if is_node_ready():
+            dedos.clear()
             pausar()
 
 func _input(evento: InputEvent) -> void:
-    if evento is InputEventScreenTouch and evento.pressed and evento.index == 0:
-        tocar(evento.position)
+    if evento is InputEventScreenTouch:
+        # O identificador vem do navegador e pode mudar entre dois toques.
+        if not evento.pressed or evento.canceled:
+            dedos.erase(evento.index)
+        else:
+            var primeiro := dedos.is_empty()
+            dedos[evento.index] = true
+            if primeiro:
+                tocar(evento.position)
     elif evento is InputEventMouseButton and evento.pressed and evento.button_index == MOUSE_BUTTON_LEFT:
         tocar(evento.position)
 
@@ -124,7 +146,7 @@ func ataque() -> void:
         traco.draw_polyline(linha, Color("882c38"), 9, true)
         traco.draw_polyline(linha, Color("ff7c73"), 6, true)
         traco.draw_circle(linha[-1], 8, Color("ff958d"))
-    if acerto and festa > 0.0 and festa < 0.61:
+    if estado == Estado.PARTIDA and acerto and festa > 0.0 and festa < 0.61:
         var k := 1.0 - festa / 0.61
         for i in 10:
             var p := alvo + Vector2.from_angle(i * TAU / 10.0) * (17 + 47 * k)
