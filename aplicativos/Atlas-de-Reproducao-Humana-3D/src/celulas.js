@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { tecido, membrana } from './materiais.js';
 
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /** Sorteio com semente: o desenho é igual toda vez que abre. */
-function sorteio(s) {
+export function sorteio(s) {
   return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 /** n direções bem espalhadas pela esfera. */
@@ -16,7 +16,7 @@ function direcoes(n) {
     return V(Math.cos(a) * r, y, Math.sin(a) * r);
   });
 }
-function peca(id, geo, mat, pos) {
+export function peca(id, geo, mat, pos) {
   const m = new THREE.Mesh(geo, mat);
   m.userData.id = id;
   if (pos) m.position.copy(pos);
@@ -39,7 +39,7 @@ function bolha(r, irregular = 0.02, detalhe = 14, semente = 1) {
   g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
   return g;
 }
-function varias(id, geo, mat, matrizes) {
+export function varias(id, geo, mat, matrizes) {
   const m = new THREE.InstancedMesh(geo, mat, matrizes.length);
   matrizes.forEach((x, i) => m.setMatrixAt(i, x));
   m.userData.id = id;

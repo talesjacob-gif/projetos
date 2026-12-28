@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Modelo feminino | Human Reference Atlas, 3D Reference Organs (HuBMAP): [united-female v1.10](https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/assets/3d-vh-f-united.glb) e [pelvis-female v1.3](https://cdn.humanatlas.io/digital-objects/ref-organ/pelvis-female/v1.3/assets/3d-vh-f-pelvis.glb) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Só as peças usadas, reduzidas e recoloridas. O acervo traz os nomes direito e esquerdo dos ligamentos redondos trocados; aqui o lado vem da posição |
 | Modelo masculino | [BodyParts3D 4.0](https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Só as peças usadas, suavizadas, reduzidas e recoloridas. O acervo só tem a cabeça do epidídimo; o corpo e a cauda foram modelados pelo Estúdio, e o lado direito é o espelho do esquerdo |
-| Células, embrião e implantação | Estúdio, por código | Do projeto | Modelos esquemáticos |
+| Células, embrião, implantação e níveis menores | Estúdio, por código | Do projeto | Modelos esquemáticos |
 | three.js 0.180 | [threejs.org](https://threejs.org) | [MIT](bibliotecas/three/LICENSE) | Sem mudança |
 
 Citação exigida: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.

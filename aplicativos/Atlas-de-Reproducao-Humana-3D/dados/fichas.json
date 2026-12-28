@@ -220,6 +220,42 @@
    "titulo": "The Role of HCG in Implantation: A Mini-Review. PMC",
    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5486126/"
   },
+  "flagelo": {
+   "titulo": "Morphological and Molecular Bases of Male Infertility: A Closer Look at Sperm Flagellum. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9956255/"
+  },
+  "flagCli": {
+   "titulo": "Clinical detection, diagnosis and treatment of morphological abnormalities of sperm flagella. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9679630/"
+  },
+  "ultraSp": {
+   "titulo": "Comparative analysis of mammalian sperm ultrastructure. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6696699/"
+  },
+  "mitoHer": {
+   "titulo": "Regulation of Mitochondrial Genome Inheritance by Autophagy and Ubiquitin-Proteasome System. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4083708/"
+  },
+  "dcp": {
+   "titulo": "Primary Ciliary Dysfunction. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK448201/"
+  },
+  "dcpM": {
+   "titulo": "Diagnostics and Management of Male Infertility in Primary Ciliary Dyskinesia. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8467018/"
+  },
+  "albMito": {
+   "titulo": "The Mitochondrion. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK26894/"
+  },
+  "coopMito": {
+   "titulo": "Mitochondria. The Cell, 2ª ed. NCBI Bookshelf",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK9896/"
+  },
+  "oxfos": {
+   "titulo": "Biochemistry, Oxidative Phosphorylation. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK553192/"
+  },
   "receptiv": {
    "titulo": "Endometrial Receptivity. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK587449/"
@@ -1355,7 +1391,8 @@
       "morfoSp"
      ]
     }
-   ]
+   ],
+   "dentro": "sp_meio"
   },
   "sp_cauda": {
    "nome": "Cauda (flagelo)",
@@ -1383,7 +1420,8 @@
      "texto": "No aplicativo, a cauda foi encurtada para caber na tela.",
      "fontes": []
     }
-   ]
+   ],
+   "dentro": "sp_principal"
   },
   "ov_corona": {
    "nome": "Corona radiata",
@@ -1834,6 +1872,467 @@
      ]
     }
    ]
+  },
+  "nv_membrana": {
+   "nome": "Membrana plasmática",
+   "latim": "Membrana cellularis",
+   "ingles": "Plasma membrane",
+   "camada": "celulas",
+   "cor": "#bfe6ee",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Envolve o flagelo por fora, na peça intermediária e na peça principal.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foi aberta em degrau para mostrar o interior.",
+     "fontes": []
+    }
+   ]
+  },
+  "mp_mitocondrias": {
+   "nome": "Bainha mitocondrial",
+   "latim": "Vagina mitochondrialis",
+   "ingles": "Mitochondrial sheath",
+   "camada": "celulas",
+   "cor": "#ee8f78",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Mitocôndrias alongadas, enroladas em hélice em volta das fibras densas externas.",
+     "fontes": [
+      "flagelo",
+      "ultraSp"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Uma revisão descreve quatro hélices de 11 a 15 voltas, com duas mitocôndrias por volta em média. Outro estudo estima de 10 a 12 voltas no espermatozoide humano.",
+     "fontes": [
+      "flagelo",
+      "ultraSp"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Produz ATP pela fosforilação oxidativa. Ainda se discute se ela é a principal fonte de energia do movimento ou se é a glicólise, na bainha fibrosa.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Amostras com astenozoospermia têm mais defeitos nas mitocôndrias, nas fibras densas e no axonema.",
+     "fontes": [
+      "ultraSp"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "O número de voltas foi reduzido para caber no trecho desenhado.",
+     "fontes": []
+    }
+   ],
+   "dentro": "mitocondria"
+  },
+  "mp_fibras": {
+   "nome": "Fibras densas externas",
+   "latim": "Fibrae densae externae",
+   "ingles": "Outer dense fibers",
+   "camada": "celulas",
+   "cor": "#d9a15c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Nove fibras, uma por fora de cada par de microtúbulos do axonema. Vão da peça intermediária à peça principal.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Na peça principal, as fibras 3 e 8 dão lugar às colunas da bainha fibrosa.",
+     "fontes": [
+      "flagCli",
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Proteínas dessas fibras costumam estar reduzidas em amostras com astenozoospermia.",
+     "fontes": [
+      "flagelo"
+     ]
+    }
+   ]
+  },
+  "mp_axonema": {
+   "nome": "Axonema",
+   "latim": "Axonema",
+   "ingles": "Axoneme",
+   "camada": "celulas",
+   "cor": "#5fb7d6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Eixo do flagelo, presente em toda a extensão da cauda. Tem nove pares de microtúbulos em volta de dois microtúbulos centrais (9 + 2).",
+     "fontes": [
+      "flagelo",
+      "albSp"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os braços e os raios do axonema aparecem no corte da peça principal da cauda.",
+     "fontes": []
+    }
+   ]
+  },
+  "mp_anulo": {
+   "nome": "Ânulo",
+   "latim": "Annulus",
+   "ingles": "Annulus (Jensen's ring)",
+   "camada": "celulas",
+   "cor": "#7f8fd0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Anel de septinas no fim da bainha mitocondrial. Separa a peça intermediária da peça principal.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na displasia da bainha fibrosa, o ânulo costuma estar ausente, e a bainha invade a peça intermediária.",
+     "fontes": [
+      "flagelo"
+     ]
+    }
+   ]
+  },
+  "ax_pares": {
+   "nome": "Pares de microtúbulos",
+   "latim": "Microtubuli peripherici",
+   "ingles": "Peripheral doublets",
+   "camada": "celulas",
+   "cor": "#5fb7d6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Nove pares, cada um com um microtúbulo A, completo, e um microtúbulo B, incompleto, preso a ele.",
+     "fontes": [
+      "flagelo",
+      "albSp"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "O deslizamento de um par sobre o vizinho curva a cauda.",
+     "fontes": [
+      "flagelo",
+      "albSp"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As pontes de nexina entre os pares não foram desenhadas.",
+     "fontes": []
+    }
+   ]
+  },
+  "ax_centrais": {
+   "nome": "Par central",
+   "latim": "Microtubuli centrales",
+   "ingles": "Central pair",
+   "camada": "celulas",
+   "cor": "#f0c45c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Dois microtúbulos completos no centro do axonema, envolvidos por uma bainha fibrilar fina.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Com os raios, participa da regulação dos braços de dineína.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "A bainha fibrilar não foi desenhada.",
+     "fontes": []
+    }
+   ]
+  },
+  "ax_dineina": {
+   "nome": "Braços de dineína",
+   "latim": "Brachia dyneini",
+   "ingles": "Dynein arms",
+   "camada": "celulas",
+   "cor": "#d2558f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Duas fileiras de proteínas motoras, a externa e a interna, presas ao microtúbulo A.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Gastam ATP para puxar o microtúbulo B do par vizinho. É esse deslizamento que move a cauda.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na discinesia ciliar primária, a falta desses braços costuma deixar os espermatozoides imóveis e causar infertilidade. O quadro varia com o gene afetado.",
+     "fontes": [
+      "dcp",
+      "dcpM"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As duas fileiras foram desenhadas com o mesmo espaçamento. No axonema real, ele é diferente em cada uma.",
+     "fontes": []
+    }
+   ]
+  },
+  "ax_raios": {
+   "nome": "Raios do axonema",
+   "latim": "Radii axonematis",
+   "ingles": "Radial spokes",
+   "camada": "celulas",
+   "cor": "#b9d8c4",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Hastes em forma de T que saem do microtúbulo A em direção ao par central.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Podem transmitir sinais entre o par central e os braços de dineína.",
+     "fontes": [
+      "flagelo"
+     ]
+    }
+   ]
+  },
+  "ax_bainha": {
+   "nome": "Bainha fibrosa",
+   "latim": "Vagina fibrosa",
+   "ingles": "Fibrous sheath",
+   "camada": "celulas",
+   "cor": "#8aa3c9",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Duas colunas ao longo da cauda, ligadas por costelas em meia-volta. Substitui a bainha mitocondrial na peça principal.",
+     "fontes": [
+      "flagelo",
+      "flagCli"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Ancora as enzimas da glicólise, que fornecem energia para o movimento.",
+     "fontes": [
+      "flagelo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na displasia da bainha fibrosa, ela é espessa e desorganizada. Alterações da bainha se associam a falta de motilidade e infertilidade.",
+     "fontes": [
+      "flagelo"
+     ]
+    }
+   ]
+  },
+  "mi_externa": {
+   "nome": "Membrana externa",
+   "latim": "Membrana mitochondrialis externa",
+   "ingles": "Outer membrane",
+   "camada": "celulas",
+   "cor": "#e07d6a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Uma das duas membranas da mitocôndria. Separa a organela do citosol.",
+     "fontes": [
+      "albMito",
+      "coopMito"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho geral de uma mitocôndria aberta ao meio. No espermatozoide ela é alongada e curva, em volta da cauda.",
+     "fontes": []
+    }
+   ]
+  },
+  "mi_espaco": {
+   "nome": "Espaço intermembranas",
+   "latim": "Spatium intermembranosum",
+   "ingles": "Intermembrane space",
+   "camada": "celulas",
+   "cor": "#8d4650",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vão estreito entre a membrana externa e a interna. Continua dentro das cristas.",
+     "fontes": [
+      "albMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Recebe os prótons bombeados para fora da matriz. A volta deles move a ATP sintase.",
+     "fontes": [
+      "albMito",
+      "oxfos"
+     ]
+    }
+   ]
+  },
+  "mi_interna": {
+   "nome": "Membrana interna",
+   "latim": "Membrana mitochondrialis interna",
+   "ingles": "Inner membrane",
+   "camada": "celulas",
+   "cor": "#f0b27c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Envolve a matriz. É impermeável à maioria dos íons e das moléculas pequenas.",
+     "fontes": [
+      "coopMito",
+      "albMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Abriga a cadeia respiratória e a ATP sintase.",
+     "fontes": [
+      "albMito",
+      "oxfos"
+     ]
+    }
+   ]
+  },
+  "mi_cristas": {
+   "nome": "Cristas mitocondriais",
+   "latim": "Cristae mitochondriales",
+   "ingles": "Cristae",
+   "camada": "celulas",
+   "cor": "#f0b27c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Dobras da membrana interna que entram na matriz.",
+     "fontes": [
+      "coopMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Aumentam a área da membrana em que o ATP é produzido.",
+     "fontes": [
+      "albMito",
+      "coopMito"
+     ]
+    }
+   ]
+  },
+  "mi_atp": {
+   "nome": "ATP sintase",
+   "latim": "ATP synthasis",
+   "ingles": "ATP synthase",
+   "camada": "celulas",
+   "cor": "#3fc7a0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Enzima presa à membrana interna, com a cabeça voltada para a matriz.",
+     "fontes": [
+      "albMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Usa a passagem de prótons para a matriz para produzir ATP, mais de 100 moléculas por segundo.",
+     "fontes": [
+      "albMito"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foi desenhada maior do que seria nesta escala.",
+     "fontes": []
+    }
+   ]
+  },
+  "mi_matriz": {
+   "nome": "Matriz mitocondrial",
+   "latim": "Matrix mitochondrialis",
+   "ingles": "Mitochondrial matrix",
+   "camada": "celulas",
+   "cor": "#ffe2c8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Espaço interno da mitocôndria. Contém o DNA mitocondrial, ribossomos e enzimas.",
+     "fontes": [
+      "oxfos",
+      "coopMito"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Onde ocorre o ciclo do ácido cítrico.",
+     "fontes": [
+      "albMito",
+      "oxfos"
+     ]
+    }
+   ]
+  },
+  "mi_dna": {
+   "nome": "DNA mitocondrial",
+   "latim": "DNA mitochondriale",
+   "ingles": "Mitochondrial DNA",
+   "camada": "celulas",
+   "cor": "#8f7fe6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "DNA circular próprio da mitocôndria, separado do DNA do núcleo.",
+     "fontes": [
+      "coopMito"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A herança é materna. As mitocôndrias do espermatozoide entram no ovócito, mas são eliminadas no embrião.",
+     "fontes": [
+      "mitoHer"
+     ]
+    }
+   ]
   }
  },
  "modelos": {
@@ -1884,7 +2383,8 @@
     "sp_cabeca",
     "sp_intermediaria",
     "sp_cauda"
-   ]
+   ],
+   "dica": "Aproxime a peça intermediária ou a cauda para ver por dentro"
   },
   {
    "id": "ovocito",
@@ -1896,7 +2396,8 @@
     "ov_citoplasma",
     "ov_fuso",
     "ov_polar1"
-   ]
+   ],
+   "dica": ""
   },
   {
    "id": "fecundacao",
@@ -1909,7 +2410,8 @@
     "ov_citoplasma",
     "ov_fuso",
     "ov_polar1"
-   ]
+   ],
+   "dica": ""
   },
   {
    "id": "zigoto",
@@ -1920,7 +2422,8 @@
     "zi_pronucleos",
     "zi_polares",
     "ov_zona"
-   ]
+   ],
+   "dica": ""
   },
   {
    "id": "c2",
@@ -1930,7 +2433,8 @@
     "cl_blastomeros",
     "zi_polares",
     "ov_zona"
-   ]
+   ],
+   "dica": ""
   },
   {
    "id": "c4",
@@ -1940,7 +2444,8 @@
     "cl_blastomeros",
     "zi_polares",
     "ov_zona"
-   ]
+   ],
+   "dica": ""
   },
   {
    "id": "c8",
@@ -1950,7 +2455,8 @@
     "cl_blastomeros",
     "zi_polares",
     "ov_zona"
-   ]
+   ],
+   "dica": ""
   },
   {
    "id": "morula",
@@ -1959,7 +2465,8 @@
    "partes": [
     "mo_celulas",
     "ov_zona"
-   ]
+   ],
+   "dica": ""
   },
   {
    "id": "blastocisto",
@@ -1970,7 +2477,8 @@
     "bl_trofoblasto",
     "bl_cavidade",
     "ov_zona"
-   ]
+   ],
+   "dica": ""
   },
   {
    "id": "implantacao",
@@ -1982,7 +2490,53 @@
     "im_cito",
     "bl_cavidade",
     "im_endometrio"
-   ]
+   ],
+   "dica": ""
   }
- ]
+ ],
+ "niveis": {
+  "sp_meio": {
+   "nome": "Peça intermediária",
+   "quando": "Em corte · menos de 1 µm de largura",
+   "pai": "espermatozoide",
+   "partes": [
+    "mp_mitocondrias",
+    "mp_fibras",
+    "mp_axonema",
+    "mp_anulo",
+    "nv_membrana"
+   ],
+   "dica": "Aproxime uma mitocôndria para ver por dentro"
+  },
+  "mitocondria": {
+   "nome": "Mitocôndria",
+   "quando": "Aberta ao meio · em geral, 0,5 a 1 µm de diâmetro",
+   "pai": "sp_meio",
+   "partes": [
+    "mi_externa",
+    "mi_espaco",
+    "mi_interna",
+    "mi_cristas",
+    "mi_atp",
+    "mi_matriz",
+    "mi_dna"
+   ],
+   "dica": ""
+  },
+  "sp_principal": {
+   "nome": "Peça principal da cauda",
+   "quando": "Em corte · 44 a 50 µm de comprimento",
+   "pai": "espermatozoide",
+   "partes": [
+    "ax_dineina",
+    "ax_pares",
+    "ax_centrais",
+    "ax_raios",
+    "mp_fibras",
+    "ax_bainha",
+    "nv_membrana"
+   ],
+   "dica": ""
+  }
+ }
 }

@@ -6,6 +6,7 @@ Atlas de consulta para profissional de saúde. Mostra o sistema reprodutor femin
 
 - Um dedo gira, dois dedos aproximam, um toque na estrutura abre a ficha.
 - A ficha traz função, vascularização, inervação e correlação clínica, cada campo com a fonte. Fechar volta ao mesmo ponto de vista.
+- No espermatozoide, aproximar a peça intermediária ou a cauda entra no nível menor, até o interior da mitocôndria. Afastar volta. O botão Ver por dentro, na ficha, faz o mesmo.
 - Aproximar, Isolar e Ocultar ficam na ficha. As camadas ficam embaixo. A lupa busca por nome em português, latim ou inglês.
 
 ## Como rodar

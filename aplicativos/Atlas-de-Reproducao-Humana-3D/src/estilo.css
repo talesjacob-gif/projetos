@@ -24,6 +24,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #titulo-cena{position:absolute;left:16px;top:12px;pointer-events:none}
 #titulo-cena strong{display:block;font-size:26px;font-weight:800;line-height:1.1}
 #titulo-cena span{color:var(--ouro);font-size:15px}
+#titulo-cena em{display:block;font-style:normal;font-size:14px;color:var(--fraco);max-width:330px;line-height:1.3;margin-top:4px}
+#caminho{display:flex;flex-wrap:wrap;margin:-8px 0 0 -8px;pointer-events:auto}
+#caminho button{padding:0 8px;font-size:15px;font-weight:600;color:var(--menta)}
+#caminho button::after{content:"›";margin-left:12px;color:var(--fraco)}
 #vistas{position:absolute;right:8px;top:8px;display:grid;background:color-mix(in srgb,var(--painel) 80%,transparent);border-radius:14px}
 #vistas button{font-size:14px;font-weight:600;padding:0 12px}
 #mostrar-tudo{position:absolute;left:16px;bottom:12px;background:var(--ouro);color:#06231c;font-weight:700;font-size:15px}
@@ -46,8 +50,9 @@ footer{padding:8px 0 12px;display:grid;gap:8px}
 h2{font-size:22px;font-weight:800;line-height:1.15;margin:0}
 .outros{margin:4px 0 0;color:var(--fraco);font-size:15px}
 .outros i{color:var(--ouro)}
-.acoes{display:flex;gap:8px;padding:10px 20px}
+.acoes{display:flex;gap:8px;padding:10px 20px;overflow-x:auto;scrollbar-width:none}
 .acoes button{color:var(--tinta)}
+#entrar{background:var(--menta);border-color:var(--menta);color:#06231c}
 .acoes button[aria-pressed=true]{background:var(--menta);border-color:var(--menta);color:#06231c}
 .texto{overflow-y:auto;overscroll-behavior:contain;padding:0 20px 24px;-webkit-overflow-scrolling:touch}
 .texto h3{font-size:16px;font-weight:800;margin:14px 0 2px;color:var(--menta)}

@@ -61,6 +61,15 @@ FONTES = {
     "implH": ("A historical review of blastocyst implantation research. PMC", P + "PMC6279068/"),
     "placenta": ("The human placenta development and anatomy. PMC", P + "PMC13395887/"),
     "hcg": ("The Role of HCG in Implantation: A Mini-Review. PMC", P + "PMC5486126/"),
+    "flagelo": ("Morphological and Molecular Bases of Male Infertility: A Closer Look at Sperm Flagellum. PMC", P + "PMC9956255/"),
+    "flagCli": ("Clinical detection, diagnosis and treatment of morphological abnormalities of sperm flagella. PMC", P + "PMC9679630/"),
+    "ultraSp": ("Comparative analysis of mammalian sperm ultrastructure. PMC", P + "PMC6696699/"),
+    "mitoHer": ("Regulation of Mitochondrial Genome Inheritance by Autophagy and Ubiquitin-Proteasome System. PMC", P + "PMC4083708/"),
+    "dcp": ("Primary Ciliary Dysfunction. StatPearls", N + "NBK448201/"),
+    "dcpM": ("Diagnostics and Management of Male Infertility in Primary Ciliary Dyskinesia. PMC", P + "PMC8467018/"),
+    "albMito": ("The Mitochondrion. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26894/"),
+    "coopMito": ("Mitochondria. The Cell, 2ª ed. NCBI Bookshelf", N + "NBK9896/"),
+    "oxfos": ("Biochemistry, Oxidative Phosphorylation. StatPearls", N + "NBK553192/"),
     "receptiv": ("Endometrial Receptivity. StatPearls", N + "NBK587449/"),
 }
 
@@ -285,6 +294,83 @@ ficha("im_cito", "Citotrofoblasto", "Cytotrophoblastus", "Cytotrophoblast", C, "
 ficha("im_embrioblasto", "Embrioblasto no polo embrionário", "Embryoblastus", "Inner cell mass at the embryonic pole", C, "#f08f72",
       (O, "O blastocisto se prende ao endométrio pelo polo embrionário, o lado em que está o embrioblasto.", "implH placenta"))
 
+# níveis menores, dentro do espermatozoide
+ficha("nv_membrana", "Membrana plasmática", "Membrana cellularis", "Plasma membrane", C, "#bfe6ee",
+      (O, "Envolve o flagelo por fora, na peça intermediária e na peça principal.", "flagelo"),
+      (NOTA, "Foi aberta em degrau para mostrar o interior.", ""))
+ficha("mp_mitocondrias", "Bainha mitocondrial", "Vagina mitochondrialis", "Mitochondrial sheath", C, "#ee8f78",
+      (O, "Mitocôndrias alongadas, enroladas em hélice em volta das fibras densas externas.", "flagelo ultraSp"),
+      (D, "Uma revisão descreve quatro hélices de 11 a 15 voltas, com duas mitocôndrias por volta em média. Outro estudo estima de 10 a 12 voltas no espermatozoide humano.", "flagelo ultraSp"),
+      (FUN, "Produz ATP pela fosforilação oxidativa. Ainda se discute se ela é a principal fonte de energia do movimento ou se é a glicólise, na bainha fibrosa.", "flagelo"),
+      (CLI, "Amostras com astenozoospermia têm mais defeitos nas mitocôndrias, nas fibras densas e no axonema.", "ultraSp"),
+      (NOTA, "O número de voltas foi reduzido para caber no trecho desenhado.", ""))
+ficha("mp_fibras", "Fibras densas externas", "Fibrae densae externae", "Outer dense fibers", C, "#d9a15c",
+      (O, "Nove fibras, uma por fora de cada par de microtúbulos do axonema. Vão da peça intermediária à peça principal.", "flagelo"),
+      (D, "Na peça principal, as fibras 3 e 8 dão lugar às colunas da bainha fibrosa.", "flagCli flagelo"),
+      (CLI, "Proteínas dessas fibras costumam estar reduzidas em amostras com astenozoospermia.", "flagelo"))
+ficha("mp_axonema", "Axonema", "Axonema", "Axoneme", C, "#5fb7d6",
+      (O, "Eixo do flagelo, presente em toda a extensão da cauda. Tem nove pares de microtúbulos em volta de dois microtúbulos centrais (9 + 2).", "flagelo albSp"),
+      (NOTA, "Os braços e os raios do axonema aparecem no corte da peça principal da cauda.", ""))
+ficha("mp_anulo", "Ânulo", "Annulus", "Annulus (Jensen's ring)", C, "#7f8fd0",
+      (O, "Anel de septinas no fim da bainha mitocondrial. Separa a peça intermediária da peça principal.", "flagelo"),
+      (CLI, "Na displasia da bainha fibrosa, o ânulo costuma estar ausente, e a bainha invade a peça intermediária.", "flagelo"))
+ficha("ax_pares", "Pares de microtúbulos", "Microtubuli peripherici", "Peripheral doublets", C, "#5fb7d6",
+      (O, "Nove pares, cada um com um microtúbulo A, completo, e um microtúbulo B, incompleto, preso a ele.", "flagelo albSp"),
+      (FUN, "O deslizamento de um par sobre o vizinho curva a cauda.", "flagelo albSp"),
+      (NOTA, "As pontes de nexina entre os pares não foram desenhadas.", ""))
+ficha("ax_centrais", "Par central", "Microtubuli centrales", "Central pair", C, "#f0c45c",
+      (O, "Dois microtúbulos completos no centro do axonema, envolvidos por uma bainha fibrilar fina.", "flagelo"),
+      (FUN, "Com os raios, participa da regulação dos braços de dineína.", "flagelo"),
+      (NOTA, "A bainha fibrilar não foi desenhada.", ""))
+ficha("ax_dineina", "Braços de dineína", "Brachia dyneini", "Dynein arms", C, "#d2558f",
+      (O, "Duas fileiras de proteínas motoras, a externa e a interna, presas ao microtúbulo A.", "flagelo"),
+      (FUN, "Gastam ATP para puxar o microtúbulo B do par vizinho. É esse deslizamento que move a cauda.", "flagelo"),
+      (CLI, "Na discinesia ciliar primária, a falta desses braços costuma deixar os espermatozoides imóveis e causar infertilidade. O quadro varia com o gene afetado.", "dcp dcpM"),
+      (NOTA, "As duas fileiras foram desenhadas com o mesmo espaçamento. No axonema real, ele é diferente em cada uma.", ""))
+ficha("ax_raios", "Raios do axonema", "Radii axonematis", "Radial spokes", C, "#b9d8c4",
+      (O, "Hastes em forma de T que saem do microtúbulo A em direção ao par central.", "flagelo"),
+      (FUN, "Podem transmitir sinais entre o par central e os braços de dineína.", "flagelo"))
+ficha("ax_bainha", "Bainha fibrosa", "Vagina fibrosa", "Fibrous sheath", C, "#8aa3c9",
+      (O, "Duas colunas ao longo da cauda, ligadas por costelas em meia-volta. Substitui a bainha mitocondrial na peça principal.", "flagelo flagCli"),
+      (FUN, "Ancora as enzimas da glicólise, que fornecem energia para o movimento.", "flagelo"),
+      (CLI, "Na displasia da bainha fibrosa, ela é espessa e desorganizada. Alterações da bainha se associam a falta de motilidade e infertilidade.", "flagelo"))
+ficha("mi_externa", "Membrana externa", "Membrana mitochondrialis externa", "Outer membrane", C, "#e07d6a",
+      (O, "Uma das duas membranas da mitocôndria. Separa a organela do citosol.", "albMito coopMito"),
+      (NOTA, "Desenho geral de uma mitocôndria aberta ao meio. No espermatozoide ela é alongada e curva, em volta da cauda.", ""))
+ficha("mi_espaco", "Espaço intermembranas", "Spatium intermembranosum", "Intermembrane space", C, "#8d4650",
+      (O, "Vão estreito entre a membrana externa e a interna. Continua dentro das cristas.", "albMito"),
+      (FUN, "Recebe os prótons bombeados para fora da matriz. A volta deles move a ATP sintase.", "albMito oxfos"))
+ficha("mi_interna", "Membrana interna", "Membrana mitochondrialis interna", "Inner membrane", C, "#f0b27c",
+      (O, "Envolve a matriz. É impermeável à maioria dos íons e das moléculas pequenas.", "coopMito albMito"),
+      (FUN, "Abriga a cadeia respiratória e a ATP sintase.", "albMito oxfos"))
+ficha("mi_cristas", "Cristas mitocondriais", "Cristae mitochondriales", "Cristae", C, "#f0b27c",
+      (O, "Dobras da membrana interna que entram na matriz.", "coopMito"),
+      (FUN, "Aumentam a área da membrana em que o ATP é produzido.", "albMito coopMito"))
+ficha("mi_atp", "ATP sintase", "ATP synthasis", "ATP synthase", C, "#3fc7a0",
+      (O, "Enzima presa à membrana interna, com a cabeça voltada para a matriz.", "albMito"),
+      (FUN, "Usa a passagem de prótons para a matriz para produzir ATP, mais de 100 moléculas por segundo.", "albMito"),
+      (NOTA, "Foi desenhada maior do que seria nesta escala.", ""))
+ficha("mi_matriz", "Matriz mitocondrial", "Matrix mitochondrialis", "Mitochondrial matrix", C, "#ffe2c8",
+      (O, "Espaço interno da mitocôndria. Contém o DNA mitocondrial, ribossomos e enzimas.", "oxfos coopMito"),
+      (FUN, "Onde ocorre o ciclo do ácido cítrico.", "albMito oxfos"))
+ficha("mi_dna", "DNA mitocondrial", "DNA mitochondriale", "Mitochondrial DNA", C, "#8f7fe6",
+      (O, "DNA circular próprio da mitocôndria, separado do DNA do núcleo.", "coopMito"),
+      (CLI, "A herança é materna. As mitocôndrias do espermatozoide entram no ovócito, mas são eliminadas no embrião.", "mitoHer"))
+
+# id: nome, legenda, nível de cima, peça por onde se entra, partes, dica
+NIVEIS = {
+    "sp_meio": ("Peça intermediária", "Em corte · menos de 1 µm de largura", "espermatozoide", "sp_intermediaria",
+                ["mp_mitocondrias", "mp_fibras", "mp_axonema", "mp_anulo", "nv_membrana"], "Aproxime uma mitocôndria para ver por dentro"),
+    "mitocondria": ("Mitocôndria", "Aberta ao meio · em geral, 0,5 a 1 µm de diâmetro", "sp_meio", "mp_mitocondrias",
+                    ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
+    "sp_principal": ("Peça principal da cauda", "Em corte · 44 a 50 µm de comprimento", "espermatozoide", "sp_cauda",
+                     ["ax_dineina", "ax_pares", "ax_centrais", "ax_raios", "mp_fibras", "ax_bainha", "nv_membrana"], ""),
+}
+DICAS = {"espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
+for k, n in NIVEIS.items():
+    assert n[2] in NIVEIS or n[2] in [x for x in DICAS], n[2]
+    E[n[3]]["dentro"] = k
+
 CENAS = [
     ["espermatozoide", "Espermatozoide", "Gameta masculino", ["sp_acrossomo", "sp_cabeca", "sp_intermediaria", "sp_cauda"]],
     ["ovocito", "Ovócito (óvulo)", "Liberado na ovulação", ["ov_corona", "ov_zona", "ov_citoplasma", "ov_fuso", "ov_polar1"]],
@@ -303,8 +389,8 @@ for i, e in E.items():
         assert c["titulo"] == NOTA or c["fontes"], f"{i}: {c['titulo']} sem fonte"
         for f in c["fontes"]:
             assert f in FONTES, f"{i}: fonte desconhecida {f}"
-for c in CENAS:
-    for p in c[3]:
+for partes in [c[3] for c in CENAS] + [n[4] for n in NIVEIS.values()]:
+    for p in partes:
         assert p in E, p
 def pecas(nome):
     b = (Path(__file__).resolve().parent.parent / "modelos" / f"{nome}.glb").read_bytes()
@@ -319,4 +405,5 @@ print(len(E), "estruturas,", len(usadas), "fontes; sem uso:", sorted(set(FONTES)
 destino = Path(__file__).resolve().parent.parent / "dados" / "fichas.json"
 destino.write_text(json.dumps(dict(
     fontes={k: dict(titulo=t, link=u) for k, (t, u) in FONTES.items() if k in usadas},
-    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d) for a, b, c, d in CENAS]), ensure_ascii=False, indent=1))
+    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d, dica=DICAS.get(a, "")) for a, b, c, d in CENAS],
+    niveis={k: dict(nome=a, quando=b, pai=c, partes=e, dica=f) for k, (a, b, c, _, e, f) in NIVEIS.items()}), ensure_ascii=False, indent=1))
