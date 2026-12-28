@@ -1,0 +1,26 @@
+name: Conferir links da distribuição
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/links-projetos]
+    paths: ['.github/workflows/conferir-links.yml']
+permissions:
+  contents: read
+jobs:
+  conferir:
+    if: github.repository_id == '1507707017' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: central
+      - uses: actions/checkout@v4
+        with:
+          repository: talesjacob-gif/estudio-play
+          ref: gh-pages
+          path: legado
+          persist-credentials: false
+      - name: Verificar vitrine, jogos, prévias e recursos antigos
+        run: python3 central/conferir.py estudio-play legado
