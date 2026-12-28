@@ -51,6 +51,17 @@ FONTES = {
     "albEgg": ("Eggs. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26842/"),
     "albSp": ("Sperm. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26914/"),
     "albFec": ("Fertilization. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf", N + "NBK26843/"),
+    "citoT": ("Functional cytology of the human testis. PubMed", "https://pubmed.ncbi.nlm.nih.gov/1616444/"),
+    "sscH": ("Spermatogonial stem cells and spermatogenesis in mice, monkeys and men. PMC", P + "PMC6010318/"),
+    "espDur": ("Spermatogenesis in man: an estimate of its duration. PubMed", "https://pubmed.ncbi.nlm.nih.gov/13953583/"),
+    "espRna": ("Decoding the Spermatogenesis Program: New Insights from Transcriptomic Analyses. PMC", P + "PMC10722372/"),
+    "tubMed": ("Long-term effect of vasectomy on spermatogenesis in men: a morphometric study. PMC", P + "PMC3739648/"),
+    "scos": ("Sertoli cells-only syndrome: current clinical approaches and ongoing research trends. PMC", P + "PMC12757265/"),
+    "scoBar": ("Aberrant gene expression by Sertoli cells in infertile men with Sertoli cell-only syndrome. PMC", P + "PMC6508736/"),
+    "noa": ("Nonobstructive azoospermia: an etiologic review. PMC", P + "PMC12112933/"),
+    "peritub": ("Insights into replicative senescence of human testicular peritubular cells. PMC", P + "PMC6803627/"),
+    "peritubC": ("The Molecular Signature of Human Testicular Peritubular Cells Revealed by Single-Cell Analysis. PMC", P + "PMC9688777/"),
+    "reinke": ("Reinke crystals: Hallmarks of adult Leydig cells in humans. PubMed", "https://pubmed.ncbi.nlm.nih.gov/35661438/"),
     "morfoSp": ("Measurement and significance of sperm morphology. PMC", P + "PMC3739393/"),
     "cumulus": ("Redox Biology of Human Cumulus Cells. PMC", P + "PMC7038817/"),
     "gametoF": ("Genetics, Female Gametogenesis. StatPearls", N + "NBK555917/"),
@@ -460,6 +471,43 @@ ficha("mi_dna", "DNA mitocondrial", "DNA mitochondriale", "Mitochondrial DNA", C
       (O, "DNA circular próprio da mitocôndria, separado do DNA do núcleo.", "coopMito"),
       (CLI, "A herança é materna. Um estudo de 2023 não encontrou DNA mitocondrial íntegro no espermatozoide humano. As mitocôndrias dele entram no ovócito, mas são eliminadas no embrião.", "dnaSp mitoHer"))
 
+ficha("ts_parede", "Células peritubulares", "Cellulae myoideae peritubulares", "Peritubular myoid cells", C, "#b5545c",
+      (O, "Células contráteis, parecidas com as do músculo liso. No homem, formam várias camadas em volta do túbulo, com matriz extracelular entre elas.", "peritub peritubC"),
+      (D, "O túbulo mede cerca de 180 µm de diâmetro. Num estudo com 43 homens de 50 a 74 anos, os valores foram de 151 a 221 µm.", "tubMed"),
+      (FUN, "Transportam os espermatozoides e participam do ambiente que mantém as células-tronco.", "peritub"),
+      (CLI, "Em homens com espermatogênese prejudicada, a parede do túbulo pode ficar fibrosa e acumular células do sistema imune.", "peritub peritubC"))
+ficha("ts_sertoli", "Células de Sertoli", "Epitheliocyti sustentantes", "Sertoli cells", C, "#e2bf97",
+      (O, "Vão da base do túbulo até a luz e envolvem as células germinativas.", "citoT"),
+      (FUN, "Dão sustentação física, proteção imunológica e fatores de crescimento às células germinativas.", "citoT scos"),
+      (CLI, "Na síndrome de células de Sertoli isoladas, o túbulo não tem células germinativas. O diagnóstico definitivo depende de biópsia. Uma revisão a encontra em 26 a 57% dos casos de azoospermia não obstrutiva.", "scos"),
+      (NOTA, "Desenhadas como blocos em volta do túbulo, para o corte ficar legível. Os limites reais são muito mais irregulares.", ""))
+ficha("ts_barreira", "Barreira hematotesticular", "", "Blood-testis barrier", C, "#f2d64b",
+      (O, "Junções entre células de Sertoli vizinhas. Separam o compartimento da base, onde ficam as espermatogônias, do compartimento voltado para a luz.", "scoBar"),
+      (FUN, "Cria dentro do túbulo o ambiente de que a espermatogênese precisa.", "scoBar"),
+      (CLI, "Num estudo, homens com síndrome de células de Sertoli isoladas não tinham uma barreira funcional.", "scoBar"),
+      (NOTA, "Foi desenhada muito mais espessa do que é.", ""))
+ficha("ts_gonia", "Espermatogônias", "Spermatogonia", "Spermatogonia", C, "#cf5f8f",
+      (O, "Células germinativas apoiadas na membrana basal ou perto dela. As do tipo A, escuras ou claras, são indiferenciadas. As do tipo B já iniciaram a diferenciação.", "sscH"),
+      (FUN, "Dividem-se por mitose, mantêm a reserva e dão origem aos espermatócitos.", "sscH"),
+      (Q, "Uma estimativa clássica calcula 64 dias para toda a espermatogênese. Fontes mais recentes citam 74 dias.", "espDur espRna"),
+      (CLI, "Quimioterapia e radiação podem destruir a espermatogênese. No modelo clássico, as espermatogônias A escuras são a reserva que a recompõe, mas o papel delas ainda é discutido.", "sscH"),
+      (NOTA, "Os tipos A e B não foram diferenciados no desenho.", ""))
+ficha("ts_citos", "Espermatócitos primários", "Spermatocyti primarii", "Primary spermatocytes", C, "#8c74d8",
+      (O, "Células que entraram na meiose. A primeira divisão forma os espermatócitos secundários, e a segunda, as espermátides redondas.", "sscH"),
+      (CLI, "Na parada de maturação, a formação para antes do espermatozoide. Num estudo com 276 homens com azoospermia não obstrutiva, foi o padrão da biópsia em 29%.", "noa"),
+      (NOTA, "Os espermatócitos secundários não foram desenhados.", ""))
+ficha("ts_espermatides", "Espermátides", "Spermatidia", "Spermatids", C, "#58b4dc",
+      (O, "Células que resultam da meiose. As redondas se alongam e se transformam em espermatozoides, sem nova divisão. Essa etapa é a espermiogênese.", "sscH espRna"),
+      (Q, "Depois de uma marcação do DNA em testículo humano, as espermátides imaturas marcadas apareceram em 32 dias.", "espDur"),
+      (NOTA, "As redondas estão no meio da parede, e as alongadas, junto à luz.", ""))
+ficha("ts_espermatozoides", "Espermatozoides na luz do túbulo", "Spermatozoa", "Spermatozoa in the lumen", C, "#f3e2b0",
+      (O, "Espermatozoides recém-formados, soltos na luz. Ainda passam pelo epidídimo, onde amadurecem e ganham motilidade.", "testis fisioM"),
+      (NOTA, "Desenhados maiores do que seriam nesta escala, com a cauda encurtada.", ""))
+ficha("ts_leydig", "Células de Leydig", "Endocrinocyti interstitiales", "Leydig cells", C, "#e6a13c",
+      (O, "Ficam no tecido frouxo entre os túbulos. Cristais de Reinke são característicos das células de Leydig adultas humanas.", "citoT reinke"),
+      (FUN, "Produzem testosterona.", "reinke"),
+      (NOTA, "Os cristais de Reinke não foram desenhados.", ""))
+
 # lugares do zoom contínuo. id: nome, legenda, lugar de cima, parte que leva até ele, partes, dica
 NIVEIS = {
     "sp_meio": ("Peça intermediária", "Menos de 1 µm de largura", "espermatozoide", "sp_intermediaria",
@@ -475,12 +523,22 @@ NIVEIS = {
     "ov_mito": ("Mitocôndria do ovócito", "Redonda, com poucas cristas", "ov_interior", "ov_mitocondrias",
                 ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
 }
-DICAS = {"ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
+DICAS = {"tubulo": "Toque num espermatozoide e mergulhe nele", "ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
 for k, n in NIVEIS.items():
     assert n[2] in NIVEIS or n[2] in [x for x in DICAS], n[2]
     E[n[3]]["dentro"] = k
 
+# de que órgão do corpo sai cada mergulho. id do órgão: corpo, nome curto, lado do marcador, primeira cena
+LUGARES = {
+    "testiculo": ("masculino", "Testículo", "E", "tubulo"),
+    "epididimo": ("masculino", "Epidídimo", "D", "espermatozoide"),
+    "ovario": ("feminino", "Ovário", "D", "ovocito"),
+    "ampola_tuba": ("feminino", "Tuba uterina", "E", "fecundacao"),
+    "corpo_utero": ("feminino", "Útero", None, "blastocisto"),
+}
+ORGAO = dict(tubulo="testiculo", espermatozoide="epididimo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero")  # as outras ficam na tuba
 CENAS = [
+    ["tubulo", "Túbulo seminífero", "Cerca de 180 µm de diâmetro", ["ts_gonia", "ts_citos", "ts_espermatides", "ts_espermatozoides", "ts_sertoli", "ts_barreira", "ts_parede", "ts_leydig"]],
     ["espermatozoide", "Espermatozoide", "Gameta masculino", ["sp_acrossomo", "sp_cabeca", "sp_intermediaria", "sp_cauda"]],
     ["ovocito", "Ovócito (óvulo)", "Liberado na ovulação", ["ov_corona", "ov_zona", "ov_citoplasma", "ov_fuso", "ov_polar1"]],
     ["fecundacao", "Fecundação", "Em geral, na ampola da tuba", ["fe_penetra", "fe_espermatozoides", "ov_zona", "ov_citoplasma", "ov_fuso", "ov_polar1"]],
@@ -493,6 +551,9 @@ CENAS = [
     ["implantacao", "Implantação", "Dias 6 a 7", ["im_embrioblasto", "im_sincicio", "im_cito", "bl_cavidade", "im_endometrio"]],
 ]
 
+E["ts_espermatozoides"]["mergulho"] = "espermatozoide"
+for i, l in LUGARES.items():
+    E[i]["mergulho"] = l[3]
 for i, e in E.items():
     if e["camada"] != C:  # no corpo, as quatro seções da ficha aprovada são obrigatórias, nesta ordem
         titulos = [c["titulo"] for c in e["campos"] if c["titulo"] != NOTA]
@@ -519,5 +580,6 @@ print("Pendentes:", ", ".join(f"{i} ({c['titulo']})" for i, e in E.items() for c
 destino = Path(__file__).resolve().parent.parent / "dados" / "fichas.json"
 destino.write_text(json.dumps(dict(
     fontes={k: dict(titulo=t, link=u) for k, (t, u) in FONTES.items() if k in usadas},
-    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d, dica=DICAS.get(a, "")) for a, b, c, d in CENAS],
+    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d, dica=DICAS.get(a, ""), orgao=ORGAO.get(a, "ampola_tuba")) for a, b, c, d in CENAS],
+    lugares={k: dict(corpo=a, nome=b, lado=c, cena=d) for k, (a, b, c, d) in LUGARES.items()},
     niveis={k: dict(nome=a, quando=b, pai=c, partes=e, dica=f) for k, (a, b, c, _, e, f) in NIVEIS.items()}), ensure_ascii=False, indent=1))

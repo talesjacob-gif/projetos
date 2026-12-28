@@ -6,9 +6,11 @@ import { tecido } from './materiais.js';
 import { criarCena } from './celulas.js';
 import { criarEspermatozoide } from './espermatozoide.js';
 import { criarOvocito } from './ovocito.js';
+import { criarTubulo } from './tubulo.js';
 import { criarViagem } from './viagem.js';
 import { criarPrumo } from './prumo.js';
 import { criarNave } from './nave.js';
+import { tocarVu } from './som.js';
 import { ICONES } from './icones.js';
 
 const $ = (s) => document.querySelector(s);
@@ -152,10 +154,10 @@ function areaLivre() {
   return { l: w, a: Math.max(80, h - s), dx: 0, dy: Math.min(s, h - 80) / 2 };
 }
 let voo = null;
-function voar(alvo, posicao, ms = 420, fim = null) {
+function voar(alvo, posicao, ms = 420, fim = null, ritmo = (k) => k * k * (3 - 2 * k)) {
   if (calmo.matches) ms = 0;
   frear();
-  voo = { cima: camera.up.y < 0.9999 ? camera.up.clone() : null, t0: performance.now(), ms, a0: giro.target.clone(), p0: camera.position.clone(), a1: alvo, p1: posicao, fim };
+  voo = { cima: camera.up.y < 0.9999 ? camera.up.clone() : null, t0: performance.now(), ms, a0: giro.target.clone(), p0: camera.position.clone(), a1: alvo, p1: posicao, fim, ritmo };
   redesenhar();
 }
 /** A distância muda em proporção constante e o alvo acompanha: o zoom parece um só movimento, do todo até a organela. */
@@ -230,7 +232,7 @@ function escolher(chave, ponto) {
   $('#etiqueta span').textContent = nomeCompleto(escolha);
   $('#ficha h2').textContent = e.nome;
   const outros = $('#ficha .outros');
-  outros.replaceChildren(Object.assign(document.createElement('i'), { textContent: e.latim, lang: 'la' }), ` · ${e.ingles}${escolha.lado ? ` · lado ${escolha.lado === 'E' ? 'esquerdo' : 'direito'}` : ''}`);
+  outros.replaceChildren(...(e.latim ? [Object.assign(document.createElement('i'), { textContent: e.latim, lang: 'la' }), ' · '] : []), `${e.ingles}${escolha.lado ? ` · lado ${escolha.lado === 'E' ? 'esquerdo' : 'direito'}` : ''}`);
   const t = $('#ficha .texto');
   t.replaceChildren(...e.campos.flatMap((c) => {
     const h = document.createElement('h3'), p = document.createElement('p');
@@ -243,7 +245,8 @@ function escolher(chave, ponto) {
     return [h, p, f];
   }));
   $('#isolar').setAttribute('aria-pressed', isolado);
-  $('#entrar').hidden = !atual.zoom || !e.dentro || e.dentro === nivel;
+  $('#entrar').textContent = e.mergulho ? 'Mergulhar' : 'Ver por dentro';
+  $('#entrar').hidden = !e.mergulho && (!atual.zoom || !e.dentro || e.dentro === nivel);
   $('#ficha').hidden = nave.ligada; // voando, só o nome
   t.scrollTop = 0;
   for (const b of document.querySelectorAll('#partes button')) b.setAttribute('aria-pressed', b.dataset.chave === chave);
@@ -318,7 +321,11 @@ function fechar(voltar = true) {
   cameraAntes = null;
 }
 
-$('#entrar').onclick = () => { const id = dados.estruturas[escolha.id].dentro; fechar(false); irPara(id); };
+$('#entrar').onclick = () => {
+  const { mergulho, dentro } = dados.estruturas[escolha.id], ponto = escolha.ponto.clone();
+  fechar(false);
+  if (mergulho) mergulhar(mergulho, ponto); else irPara(dentro);
+};
 $('#fechar-ficha').onclick = () => fechar();
 $('#isolar').onclick = () => { isolado = !isolado; $('#isolar').setAttribute('aria-pressed', isolado); pintar(); };
 $('#ocultar').onclick = () => { atual.ocultas.add(escolha.chave); fechar(false); pintar(); };
@@ -366,20 +373,22 @@ function frear() {
   camera.position.copy(p); giro.target.copy(a); giro.update();
 }
 // raio que a câmera precisa enquadrar, quando foge do padrão
-const GAMETAS = 2; // as duas primeiras cenas são os gametas; as outras, o desenvolvimento
-const RAIOS = { implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
-const abaDe = (m, e) => (m === 'celulas' ? (e < GAMETAS ? 'gametas' : 'desenvolvimento') : m);
-const ultima = { gametas: 0, desenvolvimento: GAMETAS }; // a etapa em que cada aba ficou
+const RAIOS = { tubulo: 1.42, implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
+let deOnde = null; // a cena de onde se mergulhou, quando não foi do corpo
+const lugarDaCena = (e) => dados.lugares[dados.cenas[e].orgao];
+const abaDe = (m, e) => (m === 'celulas' ? lugarDaCena(e).corpo : m); // toda cena microscópica pertence a um dos corpos
 /** Troca o que está à volta do palco: tela inicial, corpo ou células. */
 function vestirTela(novo, etapaNova) {
-  const celula = novo === 'celulas', casa = novo === 'inicio', aba = abaDe(novo, etapaNova), micro = aba === 'gametas' || aba === 'desenvolvimento';
+  const celula = novo === 'celulas', casa = novo === 'inicio', aba = abaDe(novo, etapaNova);
   $('#inicio').hidden = !casa; $('#faixa').hidden = $('footer').hidden = casa;
-  for (const b of document.querySelectorAll('nav button')) { b.hidden = (b.dataset.aba === 'gametas' || b.dataset.aba === 'desenvolvimento') !== micro; b.setAttribute('aria-pressed', b.dataset.aba === aba); }
+  for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.aba === aba);
   $('#camadas').hidden = celula; $('#etapas').hidden = $('#partes').hidden = $('#titulo-cena').hidden = $('#entrar-nave').hidden = !celula;
   $('#mostrar-tudo').hidden = $('#ligar-gravidade').hidden = true;
   giro.enabled = !casa;
+  if (casa || celula) { marcas = []; $('#marcas').replaceChildren(); }
 }
 async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
+  deOnde = null;
   const senha = ++pedidoModelo;
   if (nave.ligada) pousar(false);
   fechar(false); frear();
@@ -394,10 +403,9 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
       const jaAberta = modo === novo && etapa === etapaNova && atual;
       modo = novo; etapa = etapaNova; nivel = null;
       const c = dados.cenas[etapa], id = c.id;
-      ultima[abaDe(novo, etapa)] = etapa;
       if (jaAberta && atual.zoom) { nivel = atual.zoom.zona; return irPara(nivelNovo); }
       let m = modelos[id];
-      if (!m) { const r = { espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
+      if (!m) { const r = { tubulo: criarTubulo, espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
       desenharEtapas(); medirTitulo();
       ajustar(); mostrar(m);
       deFrente(0);
@@ -408,6 +416,7 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
       modo = novo; nivel = null;
       desenharCamadas(modelos[novo]); medirTitulo(); ajustar(); mostrar(modelos[novo]);
       if (antes !== 'feminino' && antes !== 'masculino') deFrente(0); // entre feminino e masculino o ponto de vista fica
+      if (!mergulhando) desenharMarcas();
     }
   } catch (erro) {
     console.error(erro);
@@ -424,7 +433,11 @@ function irPara(id, fim = null) {
 function desenharCaminho() {
   const volta = [];
   for (let id = nivel; id; id = dados.niveis[id]?.pai) volta.unshift(id);
-  $('#caminho').hidden = !nivel;
+  if (!nivel) { // na cena inteira, o caminho é a subida para o órgão
+    const b = document.createElement('button');
+    b.className = 'subir'; b.textContent = deOnde === null ? lugarDaCena(etapa).nome : dados.cenas[deOnde].nome; b.ariaLabel = `Subir para: ${b.textContent}`; b.onclick = () => emergir();
+    return $('#caminho').replaceChildren(b);
+  }
   $('#caminho').replaceChildren(...volta.slice(0, -1).map((id) => {
     const b = document.createElement('button');
     b.textContent = (dados.niveis[id] ?? dados.cenas.find((x) => x.id === id)).nome;
@@ -468,14 +481,99 @@ function desenharEtapas() {
     return b;
   }));
 }
-/** Tocar de novo na aba aberta volta ao enquadramento inicial. */
+/** Tocar de novo na aba aberta volta ao corpo inteiro. */
 function abrirAba(aba) {
-  const m = aba in ultima ? 'celulas' : aba;
-  if (atual && modo === m && abaDe(modo, etapa) === aba) { fechar(false); return irPara(null); }
-  abrirModo(m, m === 'celulas' ? { etapaNova: ultima[aba] } : {});
+  if (mergulhando) return;
+  if (atual && modo === aba) { fechar(false); return irPara(null); }
+  if (modo === 'celulas' && abaDe(modo, etapa) === aba) return emergir();
+  abrirModo(aba);
+}
+
+// ---------- mergulho: do órgão à célula e de volta ----------
+const entra = (k) => k ** 2.6, sai = (k) => 1 - (1 - k) ** 2.6;
+const viajar = (alvo, posicao, ms, ritmo) => new Promise((r) => voar(alvo, posicao, ms, r, ritmo));
+const quadros = (n) => new Promise((r) => { const f = () => (n-- ? requestAnimationFrame(f) : r()); f(); });
+let mergulhando = false;
+/** Avança (ou recua) até a cena sumir atrás do véu, troca de escala e chega na próxima no mesmo embalo. `chegada` devolve de onde a câmera parte na cena nova. */
+async function atravessar({ alvo, posicao, cor, subindo, abrir, chegada }) {
+  if (mergulhando) return;
+  mergulhando = true;
+  const veu = $('#mergulho'), parar = calmo.matches;
+  veu.style.setProperty('--cor', `#${new THREE.Color(cor).multiplyScalar(0.42).getHexString()}`);
+  veu.hidden = false; veu.className = subindo ? 'sobe' : 'desce';
+  try {
+    if (!parar) {
+      tocarVu(subindo);
+      giro.minDistance = 0; giro.maxDistance = Infinity;
+      requestAnimationFrame(() => veu.classList.add('cobre'));
+      await viajar(alvo, posicao, 850, entra);
+    }
+    await abrir();
+    if (voo) { // a chegada parte de longe (descendo) ou de dentro do órgão (subindo)
+      const { p1, a1 } = voo, { minDistance, maxDistance } = giro, de = chegada?.(p1, a1);
+      voo = null; giro.target.copy(a1); camera.position.copy(p1);
+      if (de && !parar) {
+        giro.minDistance = 0; giro.maxDistance = Infinity;
+        camera.position.copy(de.posicao); giro.target.copy(de.alvo); redesenhar();
+        await quadros(3); // a cena nova é montada atrás do véu
+        veu.classList.remove('cobre');
+        await viajar(a1, p1, 950, sai);
+        Object.assign(giro, { minDistance, maxDistance });
+      } else redesenhar();
+    }
+  } finally { veu.hidden = true; veu.className = ''; mergulhando = false; desenharMarcas(); }
+}
+function mergulhar(cenaNova, ponto) {
+  const dir = camera.position.clone().sub(giro.target).normalize(), id = escolha?.id, cor = dados.estruturas[id ?? dados.cenas.find((c) => c.id === cenaNova).orgao].cor;
+  const antes = modo === 'celulas' ? etapa : null;
+  return atravessar({
+    alvo: ponto.clone(), posicao: ponto.clone().addScaledVector(dir, atual.raio * 0.07), cor,
+    abrir: async () => { await abrirModo('celulas', { etapaNova: dados.cenas.findIndex((c) => c.id === cenaNova) }); deOnde = antes; desenharCaminho(); },
+    chegada: (p1, a1) => ({ alvo: a1.clone(), posicao: p1.clone().sub(a1).multiplyScalar(5).add(a1) }),
+  });
+}
+/** Sobe um degrau: da célula para o órgão, ou para a cena de onde se mergulhou. */
+function emergir() {
+  const { orgao, id: daqui } = dados.cenas[etapa], cenaDeCima = deOnde, { corpo: nome, lado } = dados.lugares[orgao];
+  fechar(false);
+  return atravessar({
+    alvo: giro.target.clone(), posicao: camera.position.clone().sub(giro.target).multiplyScalar(5).add(giro.target), cor: dados.estruturas[orgao].cor, subindo: true,
+    abrir: () => (cenaDeCima === null ? abrirModo(nome) : abrirModo('celulas', { etapaNova: cenaDeCima })),
+    chegada: (p1, a1) => { const p = pontoDe(cenaDeCima === null ? pecasDoLugar(orgao, lado) : atual.pecas.filter((m) => dados.estruturas[m.userData.id].mergulho === daqui)); return { alvo: p, posicao: p1.clone().sub(a1).normalize().multiplyScalar(0.09).add(p) }; },
+  });
+}
+const pecasDoLugar = (id, lado) => { const t = atual.pecas.filter((m) => m.userData.id === id); return lado ? t.filter((m) => m.userData.lado === lado) : t; };
+/** Marcas dos órgãos que têm uma cena microscópica: o botão fica ao lado, ligado ao órgão por uma linha. Afastamento em pixels. */
+const AO_LADO = { testiculo: [92, 34], epididimo: [-92, 6], ovario: [-22, 104], ampola_tuba: [22, 104], corpo_utero: [0, -148] };
+let marcas = [];
+function desenharMarcas() {
+  marcas = [];
+  if (modo === 'feminino' || modo === 'masculino') marcas = Object.entries(dados.lugares).filter(([, l]) => l.corpo === modo).map(([id, l]) => {
+    const b = document.createElement('button'), linha = document.createElement('i'), nome = document.createElement('span'), c = dados.cenas.find((x) => x.id === l.cena), pecas = pecasDoLugar(id, l.lado);
+    nome.textContent = c.nome.replace(/ \(.*\)$/, ''); b.innerHTML = ICONES[l.cena]; b.append(nome); b.dataset.mergulho = l.cena; b.ariaLabel = `Mergulhar: ${l.nome}, ${nome.textContent}`;
+    const ponto = atual.marcas?.[id] ?? pontoDe(pecas).clone(); (atual.marcas ??= {})[id] = ponto;
+    b.onclick = () => mergulhar(l.cena, ponto);
+    b.classList.toggle('ao-lado', AO_LADO[id][1] < 0);
+    return { b, linha, ponto, pecas, ao: AO_LADO[id] };
+  });
+  $('#marcas').replaceChildren(...marcas.flatMap((m) => [m.linha, m.b]));
+  redesenhar();
+}
+function moverMarcas() {
+  const some = !atual || Boolean(escolha) || mergulhando, w = tela.clientWidth, h = tela.clientHeight;
+  $('#marcas').hidden = some || !marcas.length;
+  if (some) return;
+  for (const { b, linha, ponto, pecas, ao } of marcas) {
+    proj.copy(ponto).project(camera);
+    b.hidden = linha.hidden = proj.z > 1 || Math.abs(proj.x) > 1.05 || Math.abs(proj.y) > 1.05 || !pecas.some(visivel);
+    const x = (proj.x + 1) / 2 * w, y = (1 - proj.y) / 2 * h, escala = Math.min(1.9, Math.max(0.62, h / 560)); // acompanha o tamanho do corpo na tela
+    const bx = Math.min(w - 76, Math.max(62, x + ao[0] * Math.max(1, escala))), by = Math.min(h - 50, Math.max(26, y + ao[1] * escala));
+    b.style.transform = `translate(${bx.toFixed(1)}px,${by.toFixed(1)}px)`;
+    linha.style.cssText = `width:${Math.max(0, Math.hypot(bx - x, by - y) - 22).toFixed(1)}px;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${Math.atan2(by - y, bx - x).toFixed(4)}rad)`;
+  }
 }
 for (const b of document.querySelectorAll('[data-aba]')) b.onclick = () => abrirAba(b.dataset.aba);
-$('#ir-inicio').onclick = () => abrirModo('inicio');
+$('#ir-inicio').onclick = () => { if (!mergulhando) abrirModo('inicio'); };
 
 // ---------- gravidade, na tela inicial ----------
 let pedeSensor = false;
@@ -540,7 +638,7 @@ const simples = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const raizDe = (n) => { while (dados.niveis[n]) n = dados.niveis[n].pai; return dados.cenas.findIndex((c) => c.id === n); };
 const LISTA = [
   ...['feminino', 'masculino'].map((m) => [m, m === 'feminino' ? 'Feminino' : 'Masculino', Object.keys(dados.estruturas).filter((id) => dados.modelos[m].includes(id)).map((id) => ({ id, modo: m }))]),
-  ...((itens) => [['gametas', 'Gametas'], ['desenvolvimento', 'Desenvolvimento']].map(([aba, nome]) => [aba, nome, itens.filter((x) => abaDe('celulas', x.etapa) === aba)]))([...new Map([
+  ...((itens) => [['masculino', 'Masculino, no microscópio'], ['feminino', 'Feminino, no microscópio']].map(([aba, nome]) => [aba, nome, itens.filter((x) => abaDe('celulas', x.etapa) === aba)]))([...new Map([
     ...dados.cenas.flatMap((c, i) => c.partes.map((id) => [id, { id, modo: 'celulas', etapa: i, nivel: null }])),
     ...Object.entries(dados.niveis).flatMap(([n, c]) => c.partes.map((id) => [id, { id, modo: 'celulas', etapa: raizDe(n), nivel: n }])),
   ].reverse()).values()].reverse()),
@@ -642,7 +740,7 @@ let tombo = 0, depois = null, nearAntes = 0, tAntes = 0;
 render.setAnimationLoop((t) => {
   const dt = Math.min(0.05, (t - tAntes) / 1000); tAntes = t;
   if (voo) {
-    const k = voo.ms ? Math.min(1, (performance.now() - voo.t0) / voo.ms) : 1, s = k * k * (3 - 2 * k);
+    const k = voo.ms ? Math.min(1, (performance.now() - voo.t0) / voo.ms) : 1, s = voo.ritmo(k);
     passoDoVoo(s);
     if (k === 1) { const { fim, p1, a1 } = voo; camera.position.copy(p1); giro.target.copy(a1); voo = null; depois = fim; }
     redesenhar();
@@ -660,16 +758,16 @@ render.setAnimationLoop((t) => {
     if (trocou) pintar(); else if (mudou) redesenhar();
     if (atual.zoom.zona !== nivel && !voo && modo === 'celulas') { nivel = atual.zoom.zona; desenharTitulo(); }
   }
-  $('#titulo-cena').classList.toggle('perto', Boolean(atual?.zoom) && camera.position.distanceTo(giro.target) < distancia() * 0.75);
+  $('#titulo-cena').classList.toggle('perto', modo === 'celulas' && Boolean(atual) && camera.position.distanceTo(giro.target) < distancia() * 0.75);
   if (depois && !voo) { const f = depois; depois = null; f(); }
   if (!pedido) return;
   pedido = false;
   render.render(cena, camera);
-  etiqueta();
+  etiqueta(); moverMarcas();
 });
 tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); $('#aviso').textContent = 'O 3D parou. Feche e abra o atlas de novo.'; });
 
 ajustar();
 await abrirModo('inicio');
 // para os testes automáticos
-window.atlas = { dados, render, escolher, abrirModo, camera, giro, get atual() { return atual; }, get escolha() { return escolha; }, get modo() { return modo; }, get nivel() { return nivel; }, get voando() { return Boolean(voo); }, tocado, nave };
+window.atlas = { dados, render, escolher, abrirModo, camera, giro, get atual() { return atual; }, get escolha() { return escolha; }, get modo() { return modo; }, get nivel() { return nivel; }, get voando() { return Boolean(voo) || mergulhando; }, tocado, nave };

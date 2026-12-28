@@ -1,15 +1,15 @@
 // Abre o atlas num navegador real, em tamanho de iPhone, e confere os usos principais.
-// Uso: node testes/tela.cjs [pasta para as capturas]. Roda cinco partes ao mesmo tempo: corpo, células, zoom do espermatozoide, zoom do ovócito e nave.
+// Uso: node testes/tela.cjs [pasta para as capturas]. Roda seis partes ao mesmo tempo: corpo, mergulho, células, zoom do espermatozoide, zoom do ovócito e nave.
 // Uma parte só: PARTE=zoom node testes/tela.cjs
 const { chromium, devices } = require('playwright');
 const { spawn } = require('child_process');
 if (!process.env.PARTE) {
-  const PARTES = ['corpo', 'celulas', 'zoom', 'ovocito', 'nave'];
+  const PARTES = ['corpo', 'mergulho', 'celulas', 'zoom', 'ovocito', 'nave'];
   return Promise.all(PARTES.map((PARTE) => new Promise((r) => {
     let t = ''; const f = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, PARTE } });
     f.stdout.on('data', (d) => { t += d; }); f.stderr.on('data', (d) => { t += d; });
     f.on('close', (c) => { console.log(`== ${PARTE}\n${t}`); r(c); });
-  }))).then((c) => { console.log(c.some(Boolean) ? 'Há falhas' : 'As cinco partes passaram'); process.exit(c.some(Boolean) ? 1 : 0); });
+  }))).then((c) => { console.log(c.some(Boolean) ? 'Há falhas' : 'As seis partes passaram'); process.exit(c.some(Boolean) ? 1 : 0); });
 }
 const parte = (x) => process.env.PARTE === x;
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -37,6 +37,7 @@ const srv = http.createServer((q, s) => {
     await p.goto(`http://localhost:${srv.address().port}/`);
     await p.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual); await quadro();
     const aba = (a) => p.evaluate((x) => [...document.querySelectorAll(`[data-aba=${x}]`)].find((b) => b.offsetParent).click(), a);
+    const I = await p.evaluate(() => Object.fromEntries(atlas.dados.cenas.map((c, i) => [c.id, i]))); // posição de cada cena
     // tudo à vista na barra de baixo: nada rola para o lado, nenhum nome cortado
     const barra = () => p.evaluate(() => {
       const ruins = [], f = document.querySelector('footer').getBoundingClientRect();
@@ -52,7 +53,7 @@ const srv = http.createServer((q, s) => {
     if (parte('corpo')) {
     await foto('00-inicio');
     ok(await p.evaluate(() => ['body', '#sobre'].map((x) => getComputedStyle(document.querySelector(x)).backgroundColor)[0] === 'rgb(0, 0, 0)' && atlas.atual.grupo.parent.background.getHex() === 0), 'o fundo da página e do 3D é preto');
-    ok(await p.evaluate(() => { const g = [...document.querySelectorAll('.portas > div')].map((d) => [...d.children].map((x) => x.textContent).join()); return g.join('|'); }) === 'Macroscópico,Feminino,Masculino|Microscópico,Gametas,Desenvolvimento', 'a tela inicial tem Macroscópico e Microscópico, com as quatro entradas');
+    ok(await p.evaluate(() => [...document.querySelectorAll('.portas button')].map((x) => x.textContent).join()) === 'Feminino,Masculino', 'a tela inicial tem duas entradas: Feminino e Masculino');
     ok(!/Células e embrião/.test(await p.evaluate(() => [...document.querySelectorAll('button, h2, h3')].map((x) => x.textContent).join())), 'o nome Células e embrião saiu dos botões e títulos');
     { // o espermatozoide sobe sempre: cabeça acima do colo, colo acima da cauda, de pé ou deitado
       const nada = (q) => q.evaluate(() => {
@@ -73,8 +74,9 @@ const srv = http.createServer((q, s) => {
       await p2.waitForTimeout(300); ok(await p2.isHidden('#ligar-gravidade'), 'sem pedido de permissão, o botão da gravidade não aparece');
       // gravidade: beta e gama do aparelho -> para onde a cabeça aponta na tela
       for (const [nome, beta, gama, x, y] of [['em pé', 90, 0, 0, -1], ['borda direita para cima', 0, -90, 1, 0], ['borda esquerda para cima', 0, 90, -1, 0], ['de cabeça para baixo', -90, 0, 0, 1]]) {
-        await p2.evaluate(([beta, gamma]) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta, gamma })), [beta, gama]); await p2.waitForTimeout(1600);
-        const n = await nada(p2), dx = n.ponta[0] - n.cauda[0], dy = n.ponta[1] - n.cauda[1], l = Math.hypot(dx, dy);
+        await p2.evaluate(([beta, gamma]) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta, gamma })), [beta, gama]);
+        let n, dx, dy, l; // espera a volta terminar: em máquina lenta ela demora mais
+        for (let i = 0; i < 12; i++) { await p2.waitForTimeout(500); n = await nada(p2); dx = n.ponta[0] - n.cauda[0]; dy = n.ponta[1] - n.cauda[1]; l = Math.hypot(dx, dy); if (i > 1 && (dx * x + dy * y) / l > 0.97) break; }
         ok((dx * x + dy * y) / l > 0.93 && n.ponta[0] > 0 && n.ponta[0] < n.w && n.ponta[1] > 0 && n.ponta[1] < n.h, `gravidade, ${nome}: a cabeça aponta para o alto de verdade`);
       }
       await p2.evaluate(() => { Object.defineProperty(window, 'orientation', { configurable: true, get: () => 90 }); dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 0, gamma: -90 })); });
@@ -203,8 +205,59 @@ const srv = http.createServer((q, s) => {
     await quadro(); await foto('08-epididimo'); await p.click('#fechar-ficha');
 
     }
+    if (parte('mergulho')) {
+      // cada órgão com cena própria tem uma marca, que entra no microscópio e volta pelo nome do órgão
+      const lugares = await p.evaluate(() => Object.entries(atlas.dados.lugares)), chegou = (m) => p.waitForFunction((x) => atlas.modo === x && atlas.atual && !atlas.voando, m).then(quadro);
+      for (const tela of [p.viewportSize(), { width: 750, height: 340 }, { width: 1280, height: 800 }]) {
+        await p.setViewportSize(tela);
+        for (const m of ['feminino', 'masculino']) {
+          await p.evaluate((x) => atlas.abrirModo(x), m); await chegou(m);
+          const r = await p.evaluate(() => {
+            const t = document.querySelector('#palco').getBoundingClientRect(), b = [...document.querySelectorAll('#marcas button')].map((x) => ({ id: x.dataset.mergulho, r: x.getBoundingClientRect(), n: x.querySelector('span').getBoundingClientRect() }));
+            const cruza = (a, c) => a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom, ruins = [];
+            for (const x of b) {
+              if (x.r.width < 43.9 || x.r.height < 43.9 || Math.min(x.r.left, x.n.left) < t.left || Math.max(x.r.right, x.n.right) > t.right || x.r.top < t.top || Math.max(x.r.bottom, x.n.bottom) > t.bottom) ruins.push(`${x.id} fora ${[x.r.left, x.r.top, x.n.right, x.n.bottom, t.right, t.bottom].map(Math.round)}`);
+              for (const y of b) if (x !== y && (cruza(x.r, y.r) || cruza(x.n, y.r) || cruza(x.n, y.n))) ruins.push(`${x.id} sobre ${y.id}`);
+              if (document.elementFromPoint(x.r.left + 22, x.r.top + 22)?.closest('button')?.dataset.mergulho !== x.id) ruins.push(`${x.id} coberto`);
+            }
+            return { n: b.length, ruins };
+          });
+          ok(r.n === lugares.filter(([, l]) => l.corpo === m).length && !r.ruins.length, `${m} em ${tela.width}x${tela.height}: ${r.n} marcas à vista, sem uma cobrir a outra ${r.ruins.join('; ')}`);
+          await foto(`60-${m}-${tela.width}`);
+        }
+      }
+      await p.setViewportSize(iphone.viewport);
+      for (const [id, l] of lugares) {
+        await p.evaluate((x) => atlas.abrirModo(x), l.corpo); await chegou(l.corpo);
+        await p.click(`[data-mergulho=${l.cena}]`); await chegou('celulas');
+        const r = await p.evaluate(() => ({ t: document.querySelector('#titulo-cena strong').textContent, c: document.querySelector('#caminho').textContent, a: document.querySelector('nav [aria-pressed=true]').dataset.aba, d: atlas.giro.maxDistance }));
+        ok(r.t === await p.evaluate((i) => atlas.dados.cenas[i].nome, I[l.cena]) && r.c === l.nome && r.a === l.corpo && Number.isFinite(r.d), `${l.nome}: a marca mergulha em ${r.t}`);
+        await p.click('#caminho .subir'); await chegou(l.corpo);
+        ok(await p.isVisible('#marcas button') && await p.isHidden('#mergulho'), `${l.nome}: subir volta ao corpo, com as marcas`);
+        await p.evaluate(([i, lado]) => atlas.escolher(atlas.atual.pecas.find((m) => m.userData.id === i && (!lado || m.userData.lado === lado)).userData.chave), [id, l.lado]);
+        ok(await p.isHidden('#marcas') && await p.textContent('#entrar') === 'Mergulhar', `${l.nome}: a ficha oferece o mergulho e guarda as marcas`);
+        await p.click('#entrar'); await chegou('celulas'); ok(await p.evaluate(() => document.querySelector('#titulo-cena strong').textContent) === r.t, `${l.nome}: o botão da ficha leva à mesma cena`);
+      }
+      // do túbulo ao espermatozoide e de volta, um degrau por vez
+      await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), I.tubulo); await chegou('celulas');
+      ok(await triangulos() < 60000, `túbulo seminífero: ${await triangulos()} triângulos`);
+      await p.evaluate(() => atlas.escolher('ts_espermatozoides')); await p.click('#entrar'); await chegou('celulas');
+      ok(await p.textContent('#titulo-cena strong') === 'Espermatozoide' && await p.textContent('#caminho') === 'Túbulo seminífero', 'o espermatozoide do túbulo abre o espermatozoide inteiro, e o caminho lembra de onde veio');
+      await p.click('#caminho .subir'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Túbulo seminífero' && await p.textContent('#caminho') === 'Testículo', 'subir volta ao túbulo');
+      await p.click('#caminho .subir'); await chegou('masculino'); ok(true, 'e subir de novo volta ao corpo');
+      // com movimento: a viagem termina no lugar certo e o toque duplo não quebra
+      const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), q = await c2.newPage(); q.setDefaultTimeout(60000); q.on('pageerror', (e) => erros.push(e.message)); q.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
+      const la = (m) => q.waitForFunction((x) => atlas.modo === x && atlas.atual && !atlas.voando, m), onde = () => q.evaluate(() => [atlas.camera.position.distanceTo(atlas.giro.target), atlas.giro.target.length()]);
+      await q.goto(p.url()); await q.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual); await q.evaluate(() => atlas.abrirModo('masculino')); await la('masculino'); const d0 = await onde();
+      await q.evaluate(() => { const x = document.querySelector('[data-mergulho=tubulo]'); x.click(); x.click(); document.querySelector('nav [data-aba=feminino]').click(); });
+      await q.waitForTimeout(500); ok(await q.isVisible('#mergulho') && await q.isHidden('#marcas'), 'durante o mergulho, o véu aparece e as marcas somem'); await la('celulas'); await q.waitForTimeout(300);
+      const d1 = await onde(); ok(await q.evaluate(() => document.querySelector('#titulo-cena strong').textContent) === 'Túbulo seminífero' && d1[0] > 1 && d1[0] < 12 && d1[1] < 0.05 && await q.isHidden('#mergulho'), `com movimento, a chegada enquadra o túbulo inteiro ${d1.map((x) => x.toFixed(2))}`);
+      await q.click('#caminho .subir'); await la('masculino'); await q.waitForTimeout(300); const d2 = await onde();
+      ok(Math.abs(d0[0] - d2[0]) < 0.02 && d2[1] < 0.02 && await q.isVisible('#marcas button'), `subir termina no corpo inteiro, no enquadramento inicial ${d2.map((x) => x.toFixed(2))}`);
+      await c2.close();
+    }
     if (parte('celulas')) {
-    await aba('gametas');
+    await p.evaluate(() => atlas.abrirModo('celulas', { etapaNova: 0 }));
     const n = await p.evaluate(() => atlas.dados.cenas.length);
     for (let i = 0; i < n; i++) {
       const cena = await p.evaluate((x) => atlas.dados.cenas[x], i);
@@ -214,21 +267,20 @@ const srv = http.createServer((q, s) => {
       ok(!dif.length, `${cena.nome}: partes e modelo batem, ${await triangulos()} triângulos ${dif.join(', ')}`);
       const tortas = await p.evaluate(() => atlas.atual.pecas.filter((x) => { const n = x.geometry.attributes.normal, usados = x.geometry.index?.array ?? n.array.keys().take(n.count); for (const k of usados) if (!(Math.hypot(n.getX(k), n.getY(k), n.getZ(k)) > 0.9)) return true; return false; }).map((x) => x.userData.id));
       ok(!tortas.length, `${cena.nome}: superfície sem ponto preto ${[...new Set(tortas)].join(', ')}`);
-      if (i) { // o espermatozoide é um corpo só, com as peças encaixadas
+      if (cena.id !== 'espermatozoide') { // o espermatozoide é um corpo só, com as peças encaixadas
         const v = await p.evaluate(async () => (await import('/testes/volumes.js')).conferir(atlas.atual.pecas));
         ok(v.pares > 5 && !v.ruins.length, `${cena.nome}: nenhum volume atravessa outro, ${v.pares} pares${v.corpusculos ? `, corpúsculos polares de ${v.corpusculos.map((x) => x.join(' a ')).join(' e de ')} (zona a partir de 0,88)` : ''} ${v.ruins.join('; ')}`);
       }
       ok((await p.textContent('#titulo-cena strong')).includes(cena.nome), `${cena.nome}: o nome está no título`);
-      const r = await barra(); ok(!r.ruins.length && r.parte < 0.21, `${cena.nome}: partes e etapas à vista, em ${(r.parte * 100).toFixed(0)}% da altura ${r.ruins.join('; ')}`);
+      const r = await barra(); ok(!r.ruins.length && r.parte < (cena.partes.length > 6 ? 0.27 : 0.21), `${cena.nome}: partes e etapas à vista, em ${(r.parte * 100).toFixed(0)}% da altura ${r.ruins.join('; ')}`);
       const q = await p.locator('#partes button').first(); await q.click(); await quadro();
       ok(await p.evaluate((x) => atlas.escolha?.id === x, cena.partes[0]), `${cena.nome}: tocar no nome da parte abre a ficha`);
-      if (i === 1) await foto('19-ficha-celula');
+      if (cena.id === 'ovocito') await foto('19-ficha-celula');
       await p.click('#fechar-ficha');
-      if (i === 1) await aba('desenvolvimento'); else if (i < n - 1) await p.click(`#etapas [data-etapa="${i + 1}"]`);
+      if (i < n - 1) { if (await p.$(`#etapas [data-etapa="${i + 1}"]`)) await p.click(`#etapas [data-etapa="${i + 1}"]`); else await p.evaluate((x) => atlas.abrirModo('celulas', { etapaNova: x }), i + 1); }
     }
     }
     if (parte('zoom') || parte('ovocito')) {
-    await aba('gametas'); await quadro();
     // zoom contínuo dentro do espermatozoide: a mesma imagem, do todo até o interior da mitocôndria
     const nivel = () => p.evaluate(() => atlas.nivel);
     const esperar = (x) => p.waitForFunction((y) => atlas.nivel === y, x).then(quadro);
@@ -249,7 +301,7 @@ const srv = http.createServer((q, s) => {
       for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: dedos(de * (ate / de) ** (i / 12)) }); await quadro(); passos.push(await dist()); niveis.push(await nivel()); alturas.add(await p.evaluate(() => document.querySelector('#palco').clientHeight)); }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await quadro(); return passos;
     };
-    const ET = parte('zoom') ? 0 : 1, raiz = await p.evaluate((i) => atlas.dados.cenas[i].id, ET);
+    const ET = parte('zoom') ? I.espermatozoide : I.ovocito, raiz = await p.evaluate((i) => atlas.dados.cenas[i].id, ET);
     await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), ET); await quadro();
     const grupo = await p.evaluate(() => atlas.atual.grupo.uuid), mesma = () => p.evaluate((x) => atlas.atual.grupo.uuid === x, grupo);
     const niveisDela = (await p.evaluate((x) => { const n = atlas.dados.niveis, sobe = (k) => (n[k] ? sobe(n[k].pai) : k); return Object.entries(n).filter(([k]) => sobe(k) === x); }, raiz));
@@ -273,7 +325,7 @@ const srv = http.createServer((q, s) => {
     }
     if (parte('zoom')) {
     await p.click('#caminho button'); await esperar(null);
-    ok(await p.isHidden('#caminho'), 'o caminho no alto volta ao espermatozoide inteiro');
+    ok(await p.textContent('#caminho') === 'Epidídimo', 'o caminho no alto volta ao espermatozoide inteiro e passa a apontar para o órgão');
     const longe = await dist();
     await p.evaluate(() => atlas.escolher('sp_cauda')); await p.click('#entrar'); await esperar('sp_principal');
     ok(await p.evaluate(() => !atlas.escolha) && await mesma(), 'o botão Ver por dentro leva à cauda, na mesma imagem');
@@ -293,8 +345,7 @@ const srv = http.createServer((q, s) => {
     for (let i = 0; i < 6 && await nivel(); i++) await pinca(centro, 170, 40);
     await pinca(centro, 170, 40);
     ok(await nivel() === null && await p.evaluate(() => atlas.giro.target.length()) < 0.05, 'afastar fecha tudo e devolve o espermatozoide ao centro');
-    await p.click('#caminho button', { timeout: 500 }).catch(() => {});
-    await p.evaluate(() => atlas.abrirModo('celulas', { etapaNova: 0 })); await quadro(); await quadro();
+    await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), ET); await quadro(); await quadro();
     ok(Math.abs(await dist() - longe) < 0.05, 'tocar em Espermatozoide volta ao enquadramento inicial');
     await p.waitForTimeout(300); const alvoCauda = await naTela(['sp_cauda']); await p.mouse.move(...alvoCauda);
     for (let i = 0; i < 60 && await nivel() !== 'sp_principal'; i++) { await p.mouse.wheel(0, -160); await quadro(); }
@@ -304,9 +355,9 @@ const srv = http.createServer((q, s) => {
     ok(await p.evaluate(() => atlas.escolha.id) === 'mi_cristas' && await nivel() === 'mitocondria', 'a busca viaja até as cristas da mitocôndria');
     await foto('32-cristas'); await p.click('#fechar-ficha');
     const caixas = () => p.evaluate(() => [...document.querySelectorAll('#etapas button')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }).join(' ')), antes = await caixas();
-    await p.click('#etapas [data-etapa="1"]'); await quadro();
-    ok(antes === await caixas() && new Set(antes.split(' ').map((c) => c.split(',')[2])).size === 1, `trocar entre espermatozoide e ovócito não muda o tamanho dos botões ${antes}`);
-    ok(await p.evaluate(() => atlas.nivel === null && document.querySelector('#titulo-cena strong').textContent === atlas.dados.cenas[1].nome), 'tocar em Ovócito embaixo leva a ele');
+    await p.click(`#etapas [data-etapa="${I.tubulo}"]`); await quadro();
+    ok(antes === await caixas() && new Set(antes.split(' ').map((c) => c.split(',')[2])).size === 1, `trocar de etapa não muda o tamanho dos botões ${antes}`);
+    ok(await p.evaluate((i) => atlas.nivel === null && document.querySelector('#titulo-cena strong').textContent === atlas.dados.cenas[i].nome, I.tubulo), 'tocar em Túbulo seminífero embaixo leva a ele');
     }
     if (parte('ovocito')) {
       await p.click('#caminho button'); await esperar(null);
@@ -335,9 +386,9 @@ const srv = http.createServer((q, s) => {
       ok(await p.evaluate(() => atlas.escolha.id) === 'mp_axonema' && await nivel() === 'sp_meio', 'a busca vai do ovócito ao interior do espermatozoide');
       await p.click('#fechar-ficha'); await quadro();
       // de todos os lados, aproximar abre o corte de frente para a câmera
-      await p.evaluate(() => atlas.abrirModo('celulas', { etapaNova: 1 })); await quadro();
+      await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), ET); await quadro();
       for (const [x, y, z] of [[1, 0.1, 0], [0, 0.1, -1], [-1, 0.1, 0.2]]) {
-        await p.evaluate(() => atlas.abrirModo('celulas', { etapaNova: 1 })); await quadro();
+        await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), ET); await quadro();
         await p.evaluate(([x, y, z]) => atlas.camera.position.set(x, y, z).normalize().multiplyScalar(2.8), [x, y, z]); await quadro(); await quadro();
         ok(await naTela(['ov_citoplasma', 'ov_mitocondrias']) !== null && await p.evaluate(() => atlas.atual.pecas.some((m) => m.userData.id === 'ov_mitocondrias' && !m.userData.fora)), `o corte abre de frente para a câmera em ${[x, y, z]}`);
         await foto(`42-lado-${x}`);
@@ -351,7 +402,7 @@ const srv = http.createServer((q, s) => {
       const meio = async (s) => { const r = await p.locator(s).boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
       const segurar = async (s, ms, dx = 0, dy = 0) => { const c = await meio(s); await toque('touchStart', [{ ...c, id: 1 }]); if (dx || dy) await toque('touchMove', [{ x: c.x + dx, y: c.y + dy, id: 1 }]); await espera(ms); const r = await n(); await toque('touchEnd', []); await quadro(); return r; };
       const cena = async (e) => { await p.evaluate((x) => atlas.abrirModo('celulas', { etapaNova: x }), e); await quadro(); };
-      await aba('desenvolvimento'); await quadro();
+      await cena(I.fecundacao);
       ok(await p.isVisible('#entrar-nave') && await p.isHidden('#manche') && await p.isHidden('#propulsores'), 'no microscópico há o botão da nave, e os controles só existem com ela ligada');
       const inteiro = await n();
       await p.click('#entrar-nave'); await quadro(); await foto('50-nave');
@@ -389,7 +440,7 @@ const srv = http.createServer((q, s) => {
       // voo longo, passo a passo: membrana deixa passar, tecido segura, o interior abre e o rumo se acha
       const voar = (codigo, passos, dt = 1 / 60) => p.evaluate(async ([c, k, dt]) => { if (c) dispatchEvent(new KeyboardEvent('keydown', { code: c })); let menor = 1e9; for (let i = 0; i < k; i += 10) { await new Promise((r) => requestAnimationFrame(r)); for (let j = 0; j < 10; j++) { atlas.nave.passo(dt); menor = Math.min(menor, atlas.camera.position.length()); } } if (c) dispatchEvent(new KeyboardEvent('keyup', { code: c })); return menor; }, [codigo, passos, dt]);
       const mirar = (x, y, z) => p.evaluate(([x, y, z]) => { const c = atlas.camera, m = c.matrixWorld.clone().lookAt(c.position, c.position.clone().set(x, y, z), c.up); c.quaternion.setFromRotationMatrix(m); }, [x, y, z]);
-      await cena(6); await p.click('#entrar-nave'); const fundo = await voar('KeyW', 180);
+      await cena(I.c8); await p.click('#entrar-nave'); const fundo = await voar('KeyW', 180);
       ok(fundo < 0.6, 'nas 8 células, a nave atravessa a membrana e entra no embrião');
       await foto('51-dentro-8-celulas');
       await p.evaluate(() => { atlas.camera.position.set(0, 0, 6); atlas.camera.quaternion.set(0, 1, 0, 0); }); await voar('KeyX', 60); await espera(200); await quadro();
@@ -397,17 +448,17 @@ const srv = http.createServer((q, s) => {
       await p.click('#nave-norte'); await voar('', 150);
       ok(await p.evaluate(() => { const c = atlas.camera; return c.position.clone().negate().normalize().dot(c.getWorldDirection(c.position.clone())); }) > 0.98 && await p.isHidden('#nave-norte'), 'a seta vira a nave para o modelo e some');
       await voar('KeyS', 700); const lim = (await n()).p; ok(Math.hypot(...lim) < 14, `a nave não se perde: o limite segura a ${Math.hypot(...lim).toFixed(1)} do centro`);
-      await cena(9); await p.click('#entrar-nave'); await p.evaluate(() => atlas.camera.position.set(-1.1, 1.6, 0.1)); await mirar(-1.1, -2, 0); await quadro(); await voar('KeyW', 120);
+      await cena(I.implantacao); await p.click('#entrar-nave'); await p.evaluate(() => atlas.camera.position.set(-1.1, 1.6, 0.1)); await mirar(-1.1, -2, 0); await quadro(); await voar('KeyW', 120);
       const chao = await p.evaluate(() => { const m = atlas.atual.pecas.filter((x) => x.userData.id === 'im_endometrio'); let t = -9; for (const x of m) { x.geometry.computeBoundingBox(); t = Math.max(t, x.geometry.boundingBox.clone().applyMatrix4(x.matrixWorld).max.y); } return [atlas.camera.position.y, t]; });
       ok(chao[0] > chao[1] - 0.35, `o endométrio segura a nave (altura ${chao[0].toFixed(2)}, topo do tecido ${chao[1].toFixed(2)})`);
-      await cena(1); await p.click('#entrar-nave'); await voar('KeyW', 130); const dentro = await p.evaluate(() => atlas.nivel);
+      await cena(I.ovocito); await p.click('#entrar-nave'); await voar('KeyW', 130); const dentro = await p.evaluate(() => atlas.nivel);
       await voar('KeyX', 40); await p.evaluate(() => atlas.camera.rotateX(1.05)); await quadro(); await voar('KeyW', 50);
       ok(['ov_interior', 'ov_mito'].includes(dentro) && ['ov_interior', 'ov_mito'].includes(await p.evaluate(() => atlas.nivel)), 'no ovócito, o interior abre e continua aberto voando rente, com a vista no horizonte');
       ok(await triangulos() < 160000, `voando rente no ovócito: ${await triangulos()} triângulos`); await foto('52-rente-ovocito');
       const alvo = await p.evaluate(() => { const r = document.querySelector('#palco').getBoundingClientRect(); for (let y = 130; y < 480; y += 12) for (let x = 40; x < 350; x += 12) if (document.elementFromPoint(x, y)?.id === 'palco' && atlas.tocado(x + r.left, y)) return [x, y]; });
       await p.touchscreen.tap(...alvo); await quadro(); ok(await p.evaluate(() => Boolean(atlas.escolha)) && await p.isVisible('#etiqueta span') && await p.isHidden('#ficha'), 'tocar numa estrutura voando mostra só o nome dela');
       await p.keyboard.press('Escape'); await quadro(); ok(!(await n()).ligada, 'Esc também sai da nave');
-      await cena(0); await p.click('#entrar-nave'); await p.evaluate(() => { const m = atlas.atual.pecas.find((x) => x.userData.id === 'sp_cabeca'), c = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox); window.cabeca = c.getCenter(m.position.clone()).applyMatrix4(m.matrixWorld); }); const cab = await p.evaluate(() => cabeca.toArray()); await mirar(...cab); await voar('KeyW', 200);
+      await cena(I.espermatozoide); await p.click('#entrar-nave'); await p.evaluate(() => { const m = atlas.atual.pecas.find((x) => x.userData.id === 'sp_cabeca'), c = m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox); window.cabeca = c.getCenter(m.position.clone()).applyMatrix4(m.matrixWorld); }); const cab = await p.evaluate(() => cabeca.toArray()); await mirar(...cab); await voar('KeyW', 200);
       const falta = longe((await n()).p, cab); ok(falta > 0.15 && falta < 1.2, `a cabeça do espermatozoide segura a nave, a ${falta.toFixed(2)} do centro dela`); await foto('53-cabeca');
       await p.evaluate(() => atlas.abrirModo('inicio')); await quadro(); ok(!(await n()).ligada && await p.isHidden('#nave') && await p.evaluate(() => atlas.camera.up.y === 1), 'trocar de tela com a nave ligada desliga tudo');
     }

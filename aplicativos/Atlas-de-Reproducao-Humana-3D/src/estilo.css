@@ -33,6 +33,26 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #caminho{display:flex;flex-wrap:wrap;margin:-8px 0 -10px -8px;pointer-events:auto}
 #caminho button{padding:0 8px;font-size:14px;font-weight:600;color:var(--azul)}
 #caminho button::after{content:"›";margin-left:10px;color:var(--fraco)}
+#caminho .subir::after{content:none}
+#caminho .subir::before{content:"‹";margin-right:6px}
+
+/* marcas do mergulho, sobre os órgãos */
+#marcas button{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;padding:0;border-radius:50%;display:grid;place-items:center;background:#05121fd9;border:2px solid var(--azul);color:var(--azul)}
+#marcas i{position:absolute;left:0;top:-1px;height:2px;background:var(--azul);transform-origin:0 1px;pointer-events:none}
+#marcas i::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--azul)}
+#marcas svg{width:24px;height:24px;stroke-width:1.6}
+#marcas span{position:absolute;top:44px;left:50%;translate:-50%;padding:0 6px;border-radius:6px;background:#000a;color:var(--tinta);font-size:13px;font-weight:600;line-height:20px;white-space:nowrap}
+#marcas .ao-lado span{top:10px;left:48px;translate:none}
+
+/* véu do mergulho: esconde a troca de escala */
+#mergulho{position:fixed;inset:0;z-index:4;overflow:hidden;touch-action:none}
+#mergulho::before,#mergulho i{content:"";position:absolute;inset:-60%}
+#mergulho::before{background:radial-gradient(circle,var(--cor),#000 62%);opacity:0;transition:opacity .42s ease-out}
+#mergulho.cobre::before{opacity:1;transition:opacity .42s ease-in .42s}
+#mergulho i{opacity:0;background:repeating-conic-gradient(#fff0 0 5deg,#ffffff24 6deg,#fff0 7deg 11deg,#ffffff14 12deg,#fff0 13deg 17deg);-webkit-mask:radial-gradient(circle,#0000 12%,#000 45%);mask:radial-gradient(circle,#0000 12%,#000 45%);animation:vu 1.8s ease-in-out}
+#mergulho.sobe i{animation-direction:reverse}
+@keyframes vu{0%{opacity:0;transform:scale(.7)}45%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+
 #mostrar-tudo,#entrar-nave{position:absolute;bottom:8px;font-size:14px;font-weight:600;background:#1d2226;border-radius:99px}
 #mostrar-tudo{left:12px}
 #entrar-nave{right:12px;display:flex;align-items:center;gap:6px;padding:0 16px 0 12px}
@@ -60,8 +80,7 @@ footer{grid-area:barra;padding:0 6px 4px}
 #inicio::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#000c,#0009 16%,#0000 32%,#0000 50%,#000b 68%,#000d)}
 h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0 0 auto;max-width:9em;text-wrap:balance}
 .portas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.portas h2{font-size:14px;font-weight:600;color:var(--fraco);margin:0 0 6px 2px}
-.portas button{width:100%;min-height:60px;margin-bottom:8px;padding:0 14px;text-align:left;font-size:17px;font-weight:600;background:#1b2024e6;border-radius:14px}
+.portas button{width:100%;min-height:68px;margin-bottom:8px;padding:0 14px;text-align:center;font-size:18px;font-weight:600;background:#1b2024e6;border-radius:14px}
 .portas button:active{background:#2b3137}
 .atalhos{display:flex;justify-content:space-between;margin:0 -8px}
 .atalhos button{padding:0 10px;font-size:15px;color:var(--azul)}
@@ -146,7 +165,7 @@ input{flex:1;font:inherit;height:48px;padding:0 14px;border-radius:10px;border:1
   #camadas,#partes,#etapas{margin:0;width:100%}
   #etapas{flex-wrap:wrap}
   #etapas.nomes button{flex:1 0 100%}
-  #etapas:not(.nomes) button{flex:1 0 24%}
+  #etapas:not(.nomes) button{flex:1 0 19%}
 }
 @media(max-height:560px) and (max-width:899px){#ficha{inset:0 0 0 auto;width:46%;max-height:none;border-radius:20px 0 0 20px}}
 @media(max-width:899px){body:has(#ficha:not([hidden])) #titulo-cena{visibility:hidden}}

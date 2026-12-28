@@ -180,6 +180,50 @@
    "titulo": "Fertilization. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK26843/"
   },
+  "citoT": {
+   "titulo": "Functional cytology of the human testis. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/1616444/"
+  },
+  "sscH": {
+   "titulo": "Spermatogonial stem cells and spermatogenesis in mice, monkeys and men. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6010318/"
+  },
+  "espDur": {
+   "titulo": "Spermatogenesis in man: an estimate of its duration. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/13953583/"
+  },
+  "espRna": {
+   "titulo": "Decoding the Spermatogenesis Program: New Insights from Transcriptomic Analyses. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10722372/"
+  },
+  "tubMed": {
+   "titulo": "Long-term effect of vasectomy on spermatogenesis in men: a morphometric study. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3739648/"
+  },
+  "scos": {
+   "titulo": "Sertoli cells-only syndrome: current clinical approaches and ongoing research trends. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12757265/"
+  },
+  "scoBar": {
+   "titulo": "Aberrant gene expression by Sertoli cells in infertile men with Sertoli cell-only syndrome. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6508736/"
+  },
+  "noa": {
+   "titulo": "Nonobstructive azoospermia: an etiologic review. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12112933/"
+  },
+  "peritub": {
+   "titulo": "Insights into replicative senescence of human testicular peritubular cells. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6803627/"
+  },
+  "peritubC": {
+   "titulo": "The Molecular Signature of Human Testicular Peritubular Cells Revealed by Single-Cell Analysis. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9688777/"
+  },
+  "reinke": {
+   "titulo": "Reinke crystals: Hallmarks of adult Leydig cells in humans. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/35661438/"
+  },
   "morfoSp": {
    "titulo": "Measurement and significance of sperm morphology. PMC",
    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3739393/"
@@ -455,7 +499,8 @@
       "uteroF"
      ]
     }
-   ]
+   ],
+   "mergulho": "blastocisto"
   },
   "istmo_utero": {
    "nome": "Istmo do útero (segmento inferior)",
@@ -686,7 +731,8 @@
       "ectopica"
      ]
     }
-   ]
+   ],
+   "mergulho": "fecundacao"
   },
   "infundibulo_tuba": {
    "nome": "Infundíbulo da tuba uterina",
@@ -798,7 +844,8 @@
       "torcaoO"
      ]
     }
-   ]
+   ],
+   "mergulho": "ovocito"
   },
   "ligamento_ovario": {
    "nome": "Ligamento útero-ovárico",
@@ -1121,7 +1168,8 @@
       "testis"
      ]
     }
-   ]
+   ],
+   "mergulho": "tubulo"
   },
   "epididimo": {
    "nome": "Epidídimo",
@@ -1164,7 +1212,8 @@
      "texto": "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados para este atlas, e o lado direito é o espelho do esquerdo.",
      "fontes": []
     }
-   ]
+   ],
+   "mergulho": "espermatozoide"
   },
   "ducto_deferente": {
    "nome": "Ducto deferente",
@@ -2962,6 +3011,268 @@
      ]
     }
    ]
+  },
+  "ts_parede": {
+   "nome": "Células peritubulares",
+   "latim": "Cellulae myoideae peritubulares",
+   "ingles": "Peritubular myoid cells",
+   "camada": "celulas",
+   "cor": "#b5545c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células contráteis, parecidas com as do músculo liso. No homem, formam várias camadas em volta do túbulo, com matriz extracelular entre elas.",
+     "fontes": [
+      "peritub",
+      "peritubC"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "O túbulo mede cerca de 180 µm de diâmetro. Num estudo com 43 homens de 50 a 74 anos, os valores foram de 151 a 221 µm.",
+     "fontes": [
+      "tubMed"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Transportam os espermatozoides e participam do ambiente que mantém as células-tronco.",
+     "fontes": [
+      "peritub"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Em homens com espermatogênese prejudicada, a parede do túbulo pode ficar fibrosa e acumular células do sistema imune.",
+     "fontes": [
+      "peritub",
+      "peritubC"
+     ]
+    }
+   ]
+  },
+  "ts_sertoli": {
+   "nome": "Células de Sertoli",
+   "latim": "Epitheliocyti sustentantes",
+   "ingles": "Sertoli cells",
+   "camada": "celulas",
+   "cor": "#e2bf97",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vão da base do túbulo até a luz e envolvem as células germinativas.",
+     "fontes": [
+      "citoT"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Dão sustentação física, proteção imunológica e fatores de crescimento às células germinativas.",
+     "fontes": [
+      "citoT",
+      "scos"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na síndrome de células de Sertoli isoladas, o túbulo não tem células germinativas. O diagnóstico definitivo depende de biópsia. Uma revisão a encontra em 26 a 57% dos casos de azoospermia não obstrutiva.",
+     "fontes": [
+      "scos"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhadas como blocos em volta do túbulo, para o corte ficar legível. Os limites reais são muito mais irregulares.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_barreira": {
+   "nome": "Barreira hematotesticular",
+   "latim": "",
+   "ingles": "Blood-testis barrier",
+   "camada": "celulas",
+   "cor": "#f2d64b",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Junções entre células de Sertoli vizinhas. Separam o compartimento da base, onde ficam as espermatogônias, do compartimento voltado para a luz.",
+     "fontes": [
+      "scoBar"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Cria dentro do túbulo o ambiente de que a espermatogênese precisa.",
+     "fontes": [
+      "scoBar"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Num estudo, homens com síndrome de células de Sertoli isoladas não tinham uma barreira funcional.",
+     "fontes": [
+      "scoBar"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foi desenhada muito mais espessa do que é.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_gonia": {
+   "nome": "Espermatogônias",
+   "latim": "Spermatogonia",
+   "ingles": "Spermatogonia",
+   "camada": "celulas",
+   "cor": "#cf5f8f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células germinativas apoiadas na membrana basal ou perto dela. As do tipo A, escuras ou claras, são indiferenciadas. As do tipo B já iniciaram a diferenciação.",
+     "fontes": [
+      "sscH"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Dividem-se por mitose, mantêm a reserva e dão origem aos espermatócitos.",
+     "fontes": [
+      "sscH"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Uma estimativa clássica calcula 64 dias para toda a espermatogênese. Fontes mais recentes citam 74 dias.",
+     "fontes": [
+      "espDur",
+      "espRna"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Quimioterapia e radiação podem destruir a espermatogênese. No modelo clássico, as espermatogônias A escuras são a reserva que a recompõe, mas o papel delas ainda é discutido.",
+     "fontes": [
+      "sscH"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os tipos A e B não foram diferenciados no desenho.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_citos": {
+   "nome": "Espermatócitos primários",
+   "latim": "Spermatocyti primarii",
+   "ingles": "Primary spermatocytes",
+   "camada": "celulas",
+   "cor": "#8c74d8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células que entraram na meiose. A primeira divisão forma os espermatócitos secundários, e a segunda, as espermátides redondas.",
+     "fontes": [
+      "sscH"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na parada de maturação, a formação para antes do espermatozoide. Num estudo com 276 homens com azoospermia não obstrutiva, foi o padrão da biópsia em 29%.",
+     "fontes": [
+      "noa"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os espermatócitos secundários não foram desenhados.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_espermatides": {
+   "nome": "Espermátides",
+   "latim": "Spermatidia",
+   "ingles": "Spermatids",
+   "camada": "celulas",
+   "cor": "#58b4dc",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células que resultam da meiose. As redondas se alongam e se transformam em espermatozoides, sem nova divisão. Essa etapa é a espermiogênese.",
+     "fontes": [
+      "sscH",
+      "espRna"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Depois de uma marcação do DNA em testículo humano, as espermátides imaturas marcadas apareceram em 32 dias.",
+     "fontes": [
+      "espDur"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As redondas estão no meio da parede, e as alongadas, junto à luz.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_espermatozoides": {
+   "nome": "Espermatozoides na luz do túbulo",
+   "latim": "Spermatozoa",
+   "ingles": "Spermatozoa in the lumen",
+   "camada": "celulas",
+   "cor": "#f3e2b0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Espermatozoides recém-formados, soltos na luz. Ainda passam pelo epidídimo, onde amadurecem e ganham motilidade.",
+     "fontes": [
+      "testis",
+      "fisioM"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados maiores do que seriam nesta escala, com a cauda encurtada.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "espermatozoide"
+  },
+  "ts_leydig": {
+   "nome": "Células de Leydig",
+   "latim": "Endocrinocyti interstitiales",
+   "ingles": "Leydig cells",
+   "camada": "celulas",
+   "cor": "#e6a13c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Ficam no tecido frouxo entre os túbulos. Cristais de Reinke são característicos das células de Leydig adultas humanas.",
+     "fontes": [
+      "citoT",
+      "reinke"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Produzem testosterona.",
+     "fontes": [
+      "reinke"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os cristais de Reinke não foram desenhados.",
+     "fontes": []
+    }
+   ]
   }
  },
  "modelos": {
@@ -3004,6 +3315,23 @@
  },
  "cenas": [
   {
+   "id": "tubulo",
+   "nome": "Túbulo seminífero",
+   "quando": "Cerca de 180 µm de diâmetro",
+   "partes": [
+    "ts_gonia",
+    "ts_citos",
+    "ts_espermatides",
+    "ts_espermatozoides",
+    "ts_sertoli",
+    "ts_barreira",
+    "ts_parede",
+    "ts_leydig"
+   ],
+   "dica": "Toque num espermatozoide e mergulhe nele",
+   "orgao": "testiculo"
+  },
+  {
    "id": "espermatozoide",
    "nome": "Espermatozoide",
    "quando": "Gameta masculino",
@@ -3013,7 +3341,8 @@
     "sp_intermediaria",
     "sp_cauda"
    ],
-   "dica": "Aproxime a peça intermediária ou a cauda para ver por dentro"
+   "dica": "Aproxime a peça intermediária ou a cauda para ver por dentro",
+   "orgao": "epididimo"
   },
   {
    "id": "ovocito",
@@ -3026,7 +3355,8 @@
     "ov_fuso",
     "ov_polar1"
    ],
-   "dica": "Aproxime o ovócito ou o fuso para ver por dentro"
+   "dica": "Aproxime o ovócito ou o fuso para ver por dentro",
+   "orgao": "ovario"
   },
   {
    "id": "fecundacao",
@@ -3040,7 +3370,8 @@
     "ov_fuso",
     "ov_polar1"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "zigoto",
@@ -3052,7 +3383,8 @@
     "zi_polares",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "c2",
@@ -3063,7 +3395,8 @@
     "zi_polares",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "c4",
@@ -3074,7 +3407,8 @@
     "zi_polares",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "c8",
@@ -3085,7 +3419,8 @@
     "zi_polares",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "morula",
@@ -3095,7 +3430,8 @@
     "mo_celulas",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "blastocisto",
@@ -3107,7 +3443,8 @@
     "bl_cavidade",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "corpo_utero"
   },
   {
    "id": "implantacao",
@@ -3120,9 +3457,42 @@
     "bl_cavidade",
     "im_endometrio"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "corpo_utero"
   }
  ],
+ "lugares": {
+  "testiculo": {
+   "corpo": "masculino",
+   "nome": "Testículo",
+   "lado": "E",
+   "cena": "tubulo"
+  },
+  "epididimo": {
+   "corpo": "masculino",
+   "nome": "Epidídimo",
+   "lado": "D",
+   "cena": "espermatozoide"
+  },
+  "ovario": {
+   "corpo": "feminino",
+   "nome": "Ovário",
+   "lado": "D",
+   "cena": "ovocito"
+  },
+  "ampola_tuba": {
+   "corpo": "feminino",
+   "nome": "Tuba uterina",
+   "lado": "E",
+   "cena": "fecundacao"
+  },
+  "corpo_utero": {
+   "corpo": "feminino",
+   "nome": "Útero",
+   "lado": null,
+   "cena": "blastocisto"
+  }
+ },
  "niveis": {
   "sp_meio": {
    "nome": "Peça intermediária",

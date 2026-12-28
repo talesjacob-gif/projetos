@@ -1,7 +1,8 @@
-// Desenho pequeno de cada etapa, para as oito caberem lado a lado no celular.
+// Desenho pequeno de cada etapa, para todas caberem lado a lado no celular.
 const d = (x) => `<svg viewBox="0 0 24 24" aria-hidden="true">${x}</svg>`;
 export const ICONES = {
   espermatozoide: d('<ellipse cx="17" cy="7" rx="3.6" ry="2.6" transform="rotate(-45 17 7)"/><path d="M14.5 9.5c-2 2-1 3.5-3.5 5s-2.5 3-4 4-2.5.5-3.5 2"/>'),
+  tubulo: d('<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="3.4"/><circle cx="18.5" cy="12" r="1.5"/><circle cx="16.6" cy="16.6" r="1.5"/><circle cx="12" cy="18.5" r="1.5"/><circle cx="7.4" cy="16.6" r="1.5"/><circle cx="5.5" cy="12" r="1.5"/><circle cx="7.4" cy="7.4" r="1.5"/><circle cx="12" cy="5.5" r="1.5"/><circle cx="16.6" cy="7.4" r="1.5"/>'),
   ovocito: d('<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.2"/>'),
   fecundacao: d('<circle cx="13.8" cy="13.8" r="7.4"/><path d="M2.5 3.5c1.5 0 1.5 1.5 3 2"/><circle cx="7.6" cy="7.6" r="2" fill="currentColor" stroke="none"/>'),
   zigoto: d('<circle cx="12" cy="12" r="9.5"/><circle cx="9.4" cy="12" r="2.1"/><circle cx="14.6" cy="12" r="2.1"/>'),
