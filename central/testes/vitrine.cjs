@@ -20,6 +20,13 @@ async function testar(base) {
     })
     const catalogo = await (await p.request.get(base + 'catalogo.json')).json()
     await p.goto(base)
+    await p.getByRole('button',{name:'Aplicativos',exact:true}).click()
+    await p.locator('#sections a.play').first().waitFor()
+    for(const link of await p.locator('#sections a.play').all()){
+      assert.equal(await link.textContent(),'ABRIR')
+      assert.equal((await p.request.get(new URL(await link.getAttribute('href'),base).href)).status(),200)
+    }
+    await p.getByRole('button',{name:'Jogos',exact:true}).click()
     const links = p.locator('#sections a.play')
     await p.waitForFunction(n => document.querySelectorAll('#sections a.play').length === n, catalogo.length)
     const caminhos = await links.evaluateAll(itens => itens.map(a => a.href))

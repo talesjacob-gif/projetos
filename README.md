@@ -11,7 +11,7 @@ O Muse cuida da direção criativa, o Codex desenvolve e o Claude revisa e mant�
 
 Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes (que representam a categoria do respectivo jogo) contida dentro da pasta jogos deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
 
-**Aplicativos** é a categoria dos projetos que não são jogos: testes de aplicativo, automações e ferramentas. Cada aplicativo fica em pasta própria em `aplicativos/<Nome-do-aplicativo>`, fora da pasta `jogos/`. Por isso ele não entra na vitrine, que continua só de jogos: não criar `vitrine.json` nem `capa.svg` para aplicativo. O pedido usa a mesma ficha dos jogos, com a categoria Aplicativos e a seção Reprova se; onde um campo não se aplica, escrever "Não tem". Aplicativo não é obrigatoriamente feito no Godot: a tecnologia e a forma de testar são definidas na ficha.
+**Aplicativos** é a categoria dos projetos que não são jogos: testes de aplicativo, automações e ferramentas. Cada aplicativo fica em pasta própria em `aplicativos/<Nome-do-aplicativo>`, fora da pasta `jogos/`. Aplicativos web podem ser cadastrados na [Vitrine](VITRINE.md) pelo arquivo `aplicativos.json`. O pedido usa a mesma ficha dos jogos, com a categoria Aplicativos e a seção Reprova se; onde um campo não se aplica, escrever "Não tem". Aplicativo não é obrigatoriamente feito no Godot: a tecnologia e a forma de testar são definidas na ficha.
 
 A pasta [planos-para-o-futuro-so-consulta](planos-para-o-futuro-so-consulta) guarda planos para o futuro e serve só para consulta do Tales. Nada nela é pedido nem regra: não ler nem aplicar ao produzir um jogo, a não ser que o Tales peça.
 

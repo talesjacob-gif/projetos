@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        O título é o nome do jogo ou do aplicativo, e também o nome da pasta dele neste repositório. Aplicativo usa a categoria Aplicativos, fica em `aplicativos/<Nome>`, fora da vitrine, e não é obrigatoriamente feito no Godot: a tecnologia e o teste são definidos na ficha. Preencha todos os campos. Se não se aplica, escreva "Não tem".
+        O título é o nome do jogo ou do aplicativo, e também o nome da pasta dele neste repositório. Aplicativo usa a categoria Aplicativos, fica em `aplicativos/<Nome>`, pode entrar na Vitrine se tiver versão web e não é obrigatoriamente feito no Godot: a tecnologia e o teste são definidos na ficha. Preencha todos os campos. Se não se aplica, escreva "Não tem".
 
         **O pedido tem que ficar com a cara do [modelo da ficha](https://github.com/talesjacob-gif/projetos/tree/main/.github/modelo-da-ficha), com imagens e fácil de revisar no celular.**
 
@@ -158,7 +158,7 @@ body:
         5. Entregue num pull request, com o projeto Godot na pasta do jogo. A primeira linha da descrição é Closes # com o número desta issue. Se foi a automação do GitHub que chamou você, só salve o trabalho: ela abre o pull request.
         6. **Só terminou quando o link para jogar no navegador estiver nos comentários desta issue.** A automação gera e posta esse link depois do pull request. Confira se chegou e se o jogo abre. Se não chegou, comente aqui o que faltou.
         7. Antes de entregar, confira a lista **Reprova se** desta ficha e declare, item por item, que passou. Se um item reprovar, corrija antes de entregar ao Tales.
-        8. **Em aplicativo (categoria Aplicativos):** os itens de Godot e link para jogar só valem se esta ficha disser. Vale a entrega definida nesta ficha, na pasta `aplicativos/<Nome>`, sem entrar na vitrine.
+        8. **Em aplicativo (categoria Aplicativos):** os itens de Godot e link para jogar só valem se esta ficha disser. Vale a entrega definida nesta ficha, na pasta `aplicativos/<Nome>`. Para incluir a versão web na Vitrine, siga VITRINE.md.
     validations:
       required: true
   - type: checkboxes

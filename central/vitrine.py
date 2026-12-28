@@ -6,7 +6,7 @@ import re
 
 from publicar import git, pacote
 
-RAIZ = ("index.html", "manifest.webmanifest", "icon.png", "apple-touch-icon.png", "logo.svg",
+RAIZ = ("index.html", "aplicativos.json", "capas/atlas.svg", "manifest.webmanifest", "icon.png", "apple-touch-icon.png", "logo.svg",
         "capas/destaque.svg", "capas/fagulha.svg", "capas/o-faroleiro-de-vela-alta.svg",
         "capas/farol-de-ecos.svg", "capas/o-faroleiro-godot.svg", "capas/pastor-de-nuvens.svg",
         "capas/pipa-no-vento.svg", "capas/pontes-de-sombra.svg", "capas/trilha-dos-vagalumes.svg",
@@ -54,6 +54,21 @@ def montar(versao, raiz):
         arquivo = raiz / nome
         arquivo.parent.mkdir(parents=True, exist_ok=True)
         arquivo.write_bytes(dados)
+
+    for app in json.loads(ler("aplicativos.json")):
+        nome = app["pasta"]
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", nome) or nome == "Laboratorio-de-Avatares-3D":
+            raise ValueError("Aplicativo inválido")
+        base = "aplicativos/" + nome + "/"
+        if bool(app["prototipo"]) != (base + "PROTOTIPO.md" in entradas):
+            raise ValueError("Confira a indicação de protótipo de " + nome)
+        gravar(base + "index.html", ler(base + "index.html"))
+        for item in entradas:
+            if item.startswith(base) and re.fullmatch(
+                r"logo[.]svg|(?:src|bibliotecas|dados|modelos)/[\w./-]+(?:[.](?:js|css|json|glb)|LICENSE)",
+                item[len(base):],
+            ):
+                gravar(item, ler(item))
 
     catalogo = []
     for nome in sorted(entradas):

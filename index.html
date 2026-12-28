@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Estúdio Tales</title>
+<title>Vitrine</title>
 <meta name="theme-color" content="#06231c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Estúdio Tales">
+<meta name="apple-mobile-web-app-title" content="Vitrine">
 <link rel="apple-touch-icon" href="logo.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -79,8 +79,8 @@ nav.tabs button.on{color:var(--mint-dark)}
   <header>
     <img class="logo" src="logo.svg" alt="Logo do Estúdio Tales">
     <div>
-      <h1>Estúdio Tales</h1>
-      <div class="sub">Jogos e histórias para brincar</div>
+      <h1>Vitrine</h1>
+      <div class="sub">Jogos e aplicativos do Estúdio Tales</div>
     </div>
     <div class="avatar" aria-hidden="true">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v1H4z"/></svg>
@@ -90,7 +90,7 @@ nav.tabs button.on{color:var(--mint-dark)}
   <main id="tab-jogos">
     <label class="searchbar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-      <input id="search-top" type="search" placeholder="Buscar jogos" autocomplete="off">
+      <input id="search-top" type="search" placeholder="Buscar jogos e aplicativos" autocomplete="off">
     </label>
 
     <section class="banner">
@@ -111,7 +111,7 @@ nav.tabs button.on{color:var(--mint-dark)}
   <main id="tab-busca" class="hidden">
     <label class="searchbar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-      <input id="search-busca" type="search" placeholder="Buscar jogos" autocomplete="off">
+      <input id="search-busca" type="search" placeholder="Buscar jogos e aplicativos" autocomplete="off">
     </label>
     <div id="busca-results"></div>
   </main>
@@ -120,8 +120,8 @@ nav.tabs button.on{color:var(--mint-dark)}
     <div class="profile">
       <img src="logo.svg" alt="Logo do Estúdio Tales">
       <h2>Estúdio Tales</h2>
-      <p>Jogos e histórias para brincar,<br>feitos um de cada vez, com capricho.</p>
-      <div class="count"><b id="profile-count">–</b><span>jogos na vitrine</span></div>
+      <p>Jogos e aplicativos do Estúdio Tales,<br>feitos um de cada vez, com capricho.</p>
+      <div class="count"><b id="profile-count">–</b><span>itens na Vitrine</span></div>
     </div>
   </main>
 </div>
@@ -130,7 +130,7 @@ nav.tabs button.on{color:var(--mint-dark)}
   <div class="inner">
     <button id="btn-jogos" class="on" onclick="showTab('jogos')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h4M8 7v4M15.5 10h.01M18 8h.01"/><path d="M7.3 5h9.4a5 5 0 0 1 4.9 6.2l-.7 3.6a3 3 0 0 1-5.3 1.4L14.2 15H9.8l-1.4 1.2a3 3 0 0 1-5.3-1.4l-.7-3.6A5 5 0 0 1 7.3 5z"/></svg>
-      Jogos
+      Vitrine
     </button>
     <button id="btn-busca" onclick="showTab('busca')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
@@ -146,6 +146,7 @@ nav.tabs button.on{color:var(--mint-dark)}
 
 <script>
 const CATS = [
+  ["apps","Aplicativos"],
   ["Acao","Ação"],["Aventura-e-RPG","Aventura e RPG"],["Casual-e-Simulacao","Casual e Simulação"],
   ["Esporte-e-Corrida","Esporte e Corrida"],["Estrategia-e-Tabuleiro","Estratégia e Tabuleiro"],
   ["Quebra-cabeca","Quebra-cabeça"],["Testes","Testes"]
@@ -188,7 +189,7 @@ function row(g){
     <img class="cover" src="${esc(g.cover)}" alt="Capa de ${esc(g.name)}" loading="lazy">
     <div class="info"><div class="name">${esc(g.name)}</div>
     <div class="cat">${esc(g.tag)}</div><div class="phrase">${esc(g.phrase)}</div></div>
-    <div class="actions"><a class="play" href="${esc(g.href)}">JOGAR</a>
+    <div class="actions"><a class="play" href="${esc(g.href)}">${g.cat==="apps"?"ABRIR":"JOGAR"}</a>
     <button class="share" type="button" data-cat="${esc(g.cat)}" data-folder="${esc(g.folder)}" onclick="shareGame(this)" aria-label="Compartilhar ${esc(g.name)}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg>
       Compartilhar</button></div></div>`;
@@ -215,7 +216,7 @@ async function shareGame(btn){
   const g=games.find(x=>x.cat===btn.dataset.cat && x.folder===btn.dataset.folder);
   if(!g) return;
   const url=new URL(g.href,document.baseURI).href;
-  const text="Joga o "+g.name+": "+url;
+  const text=(g.cat==="apps"?"Abra o aplicativo ":"Joga o ")+g.name+": "+url;
   if(navigator.share){
     try{ await navigator.share({title:g.name,text}); return; }
     catch(e){ if(e && e.name==="AbortError") return; }
@@ -225,24 +226,25 @@ async function shareGame(btn){
 function render(){
   const present = CATS.filter(([id])=>games.some(g=>g.cat===id));
   document.getElementById("chips").innerHTML =
-    [["todas","Todos"],...present].map(([id,label])=>
+    [["todas","Todos"],["jogos","Jogos"],...present].map(([id,label])=>
       `<button class="chip ${activeCat===id?"on":""}" onclick="setCat('${id}')">${label}</button>`).join("");
   const q = norm(query.trim());
   const match = g => !q || norm(g.name+" "+g.tag).includes(q);
+  document.querySelector(".banner").hidden=activeCat!=="todas"||!!q;
   let html = "";
   for(const [id,label] of present){
-    if(activeCat!=="todas" && activeCat!==id) continue;
+    if(activeCat!=="todas" && activeCat!==id && !(activeCat==="jogos" && id!=="apps")) continue;
     const list = games.filter(g=>g.cat===id && match(g));
     if(!list.length) continue;
-    html += `<div class="section-head"><h2>${activeCat==="todas"&&id!=="Testes"?"Jogos":label}</h2><span>Ver tudo</span></div>` + list.map(row).join("");
+    html += `<div class="section-head"><h2>${label}</h2><span>${list.length}</span></div>` + list.map(row).join("");
   }
   document.getElementById("sections").innerHTML =
-    html || `<div class="empty">Nenhum jogo encontrado.<br>Tente outro nome.</div>`;
+    html || `<div class="empty">Nenhum item encontrado.<br>Tente outro nome.</div>`;
   const found = games.filter(match);
   document.getElementById("busca-results").innerHTML = q
     ? (found.length ? `<div class="section-head"><h2>Resultados</h2></div>`+found.map(row).join("")
-                    : `<div class="empty">Nenhum jogo com esse nome.</div>`)
-    : `<div class="section-head"><h2>Todos os jogos</h2></div>` + games.map(row).join("");
+                    : `<div class="empty">Nenhum item com esse nome.</div>`)
+    : `<div class="section-head"><h2>Jogos e aplicativos</h2></div>` + games.map(row).join("");
   document.getElementById("profile-count").textContent = games.length;
 }
 function setCat(id){activeCat=id;render()}
@@ -276,6 +278,15 @@ async function enrich(list){
   }));
 }
 enrich(games).then(render);
+fetch("aplicativos.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(lista=>{
+  const apps=lista.filter(a=>/^[A-Za-z0-9_-]+$/.test(a.pasta)&&typeof a.nome==="string").map(a=>({
+    cat:"apps",folder:a.pasta,name:a.nome,phrase:a.frase||"",
+    tag:a.prototipo?"Aplicativo • Protótipo":"Aplicativo",
+    cover:/^[a-z0-9-]+[.](svg|png|jpg)$/.test(a.capa)?"capas/"+a.capa:"logo.svg",
+    href:"aplicativos/"+encodeURIComponent(a.pasta)+"/"
+  }));
+  games=[...apps,...games];render();
+}).catch(()=>{/* os jogos continuam disponíveis */});
 (async()=>{
   try{
     const r = await fetch("catalogo.json",{cache:"no-cache"});
@@ -287,7 +298,7 @@ enrich(games).then(render);
         const ia=order.indexOf(a.key), ib=order.indexOf(b.key);
         return (ia<0?99:ia)-(ib<0?99:ib);
       });
-      games = found; render(); enrich(games).then(render);
+      games = [...games.filter(g=>g.cat==="apps"),...found]; render(); enrich(found).then(render);
     }
   }catch(e){/* mantém a lista de reserva */}
 })();

@@ -89,6 +89,13 @@ class Play(unittest.TestCase):
             self.assertEqual((r / "testes/preservar").read_text(), "ok")
             self.assertNotIn("api.github.com", (r / "index.html").read_text())
             esperados = {*vitrine.RAIZ, ".nojekyll", "catalogo.json", "testes/preservar"}
+            for app in json.loads((r / "aplicativos.json").read_text()):
+                pasta = r / "aplicativos" / app["pasta"]
+                self.assertTrue((pasta / "index.html").is_file())
+                self.assertTrue((r / "capas" / app["capa"]).is_file())
+                self.assertFalse((pasta / "receita").exists())
+                self.assertFalse((pasta / "testes").exists())
+                esperados.update(str(p.relative_to(r)) for p in pasta.rglob("*") if p.is_file())
             for cat, nome in json.loads((r / "catalogo.json").read_text()):
                 pasta = f"jogos/{cat}/{nome}"
                 self.assertFalse(Path(pasta, "PROTOTIPO.md").exists())

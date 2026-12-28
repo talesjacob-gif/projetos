@@ -1,7 +1,7 @@
 {
-  "name": "Estúdio Tales",
-  "short_name": "Estúdio Tales",
-  "description": "Jogos e histórias para brincar",
+  "name": "Vitrine",
+  "short_name": "Vitrine",
+  "description": "Jogos e aplicativos do Estúdio Tales",
   "lang": "pt-BR",
   "start_url": ".",
   "scope": ".",
