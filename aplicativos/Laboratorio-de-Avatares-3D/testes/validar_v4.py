@@ -1,4 +1,4 @@
-"""Confere o Blender, os controladores faciais e o GLB da V4, V4.1 ou V4.2 com bpy 5.3.1."""
+"""Confere o Blender, os controladores faciais e o GLB da V4, V4.1, V4.2 ou V4.3 com bpy 5.3.1."""
 import json
 import math
 import struct
@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 
 versao_modelo = sys.argv[1] if len(sys.argv)>1 else 'v4'
-assert versao_modelo in ('v4','v4.1','v4.2')
+assert versao_modelo in ('v4','v4.1','v4.2','v4.3')
 pasta = Path(__file__).resolve().parents[1] / 'pasqualin' / versao_modelo
 bpy.ops.wm.open_mainfile(filepath=str(pasta / 'Pasqualin.blend'))
 objetos = bpy.context.scene.objects
@@ -21,7 +21,7 @@ rosto = next(o for o in malhas if o.name.startswith('CabeçaViva'))
 boca = next(o for o in malhas if o.name.startswith('Boca'))
 assert len(rosto.data.vertices) > 100000
 
-if versao_modelo in ('v4.1','v4.2'):
+if versao_modelo in ('v4.1','v4.2','v4.3'):
     # As coordenadas do globo são locais ao controle da cabeça da V3.
     assert (cabeca.location - Vector((-93/250,-180/250,425/250))).length<1e-5
     for lado, centro in [('E',(-124,-135,74)),('D',(125,-125,83))]:
@@ -29,7 +29,7 @@ if versao_modelo in ('v4.1','v4.2'):
         assert (giro.location * 250 - Vector(centro)).length<.001
         assert giro.parent == cabeca
 
-if versao_modelo=='v4.2':
+if versao_modelo in ('v4.2','v4.3'):
     # Os dois reflexos usam cor graduada e giram com o olho.
     for lado in ('E','D'):
         luzes=[o for o in malhas if o.parent==objetos['Olhar.'+lado] and o.name.startswith('Brilho')]
@@ -41,6 +41,34 @@ if versao_modelo=='v4.2':
         sup=objetos['Pálpebra superior.'+lado].data.shape_keys.key_blocks['Piscar3']
         inf=objetos['Pálpebra inferior.'+lado].data.shape_keys.key_blocks['Piscar3']
         assert all((sup.data[i].co-inf.data[i].co).length<.008 for i in range(55))
+
+if versao_modelo=='v4.3':
+    # Conferir se as duas cristas fazem parte da mesma superfície que o nariz.
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+    bm=bmesh.new()
+    bm.from_mesh(rosto.data)
+    bm.faces.ensure_lookup_table()
+    superficie=BVHTree.FromBMesh(bm)
+    pontos=[]
+    for sinal in (-1,1):
+        for x,z in [(34,12),(35,40),(35,69),(38,95),(48,128),(67,150),(85,165),(115,179),(140,182),(163,172)]:
+            pos,_,i,_=superficie.ray_cast(Vector((sinal*x/250,-1.3,z/250)),Vector((0,1,0)))
+            assert pos is not None
+            pontos.append(bm.faces[i].verts[0])
+    fila=[pontos[0]]
+    fila[0].tag=True
+    for v in fila:
+        for aresta in v.link_edges:
+            outro=aresta.other_vert(v)
+            if not outro.tag:
+                outro.tag=True
+                fila.append(outro)
+    assert all(v.tag for v in pontos)
+    assert not any(o.name.startswith('Supercílio.') for o in objetos)
+    print('Focinho e supercílios unidos em',len(fila),'vértices')
+    bm.free()
+    del superficie
 
 def chaves(obj):
     return obj.data.shape_keys.key_blocks

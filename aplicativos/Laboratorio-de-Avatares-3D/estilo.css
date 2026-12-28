@@ -100,12 +100,13 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
 /* Os dois quadros usam a mesma janela da imagem quadrada, sem esticar o rosto. */
 #comparar.olhos .anterior{bottom:50%}
 #comparar.olhos .novo{top:50%}
-#comparar.olhos img{inset:-62% auto auto -17%;width:162%;height:auto}
+#comparar.olhos img{inset:-36% auto auto -6.5%;width:140%;height:auto}
+#comparar.argila img{inset:-23% auto auto 0;width:100%}
 #comparar.olhos::after{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:white}
 #comparar.olhos span{font-size:13px;left:9px;top:9px;padding:4px 10px}
 #comparar.olhos #atual{left:9px;right:auto;top:calc(50% + 9px)}
 #recorte{display:flex;align-items:center;background:#eff4f2;border-radius:28px;padding:3px}
-#recorte button{font-size:14px}
+#recorte button{font-size:14px;padding:0 10px}
 #baseComparacao{flex-wrap:wrap}
 #baseVersao{font-size:15px;min-width:130px}
 .escolha button{padding:0 8px}
@@ -114,11 +115,11 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
   .faixa h2{font-size:22px}
   .escolha{gap:0;padding:2px}
 }
-@media(max-width:432px){
+@media(max-width:540px),(min-width:791px) and (max-width:1000px){
   .faixa{flex-direction:column;align-items:flex-start}
   .escolha{width:100%}
-  .escolha button{flex:1}
+  .escolha button{flex:1;min-width:0;padding:0 3px;font-size:clamp(12px,3.5vw,15px)}
   #baseComparacao{gap:6px}
-  #recorte button{padding:0 10px}
+  #recorte button{padding:0 9px}
   #baseVersao{min-width:114px;padding:8px}
 }

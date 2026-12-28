@@ -1,10 +1,15 @@
 // Escamas em espaço local para manter o relevo preso à pele durante o piscar.
 export function acabamento(objeto,versao) {
-  objeto.traverse(({material:m})=>{
+  // A pele usa o mesmo material em partes distintas. A máscara do
+  // supercílio só deve atuar na cabeça e nas coordenadas do rosto.
+  const rosto=versao==='v43' ? objeto.getObjectByName('Rosto') : null
+  if(rosto && !rosto.material.userData.relevo)rosto.material=rosto.material.clone()
+  objeto.traverse(parte=>{
+    const m=parte.material
     if (!m || m.userData.relevo) return
     // As fontes direcionais da tela criavam um terceiro ponto branco na esclera.
-    // Dispersar essa luz preserva os dois reflexos modelados da V4.2.
-    if (versao==='v42' && m.name.startsWith('Olhos')) {
+    // Dispersar essa luz preserva os dois reflexos modelados a partir da V4.2.
+    if ((versao==='v42'||versao==='v43') && m.name.startsWith('Olhos')) {
       m.roughness=.42
       m.clearcoatRoughness=.36
       m.clearcoat=.06
@@ -14,7 +19,8 @@ export function acabamento(objeto,versao) {
     m.userData.relevo=true
     const v4=versao==='v4'
     m.roughness=v4 ? .5 : .43
-    m.customProgramCacheKey=()=>v4 ? 'v4' : 'v3'
+    const arcos=parte===rosto
+    m.customProgramCacheKey=()=>arcos ? 'arcos' : v4 ? 'v4' : 'v3'
     m.onBeforeCompile = programa => {
       const fina=m.name.includes('pequenas')
       programa.uniforms.densidade = {value:v4 ? (fina ? 56 : 42) : (fina ? 52 : 37)}
@@ -50,6 +56,13 @@ export function acabamento(objeto,versao) {
         vec3 aP=cross(py,normal), bP=cross(normal,px);
         float detP=dot(px,aP);
         float pesoP=1.-smoothstep(.31*limiteEscama,limiteEscama,length(fwidth(grade)));
+        ${arcos ? `
+        // A exportação glTF converte (x,y,z) do Blender em (x,z,-y).
+        vec3 local=repouso*250.;
+        float raio=length(vec2(abs(local.x)-124.,(local.y-80.)*.89));
+        float d=(raio-93.)/39.;
+        float mascara=exp(-d*d)*smoothstep(25.,102.,local.y)*smoothstep(73.,145.,local.z);
+        pesoP*=1.-.71*mascara;` : ''}
         vec3 deslocP=dFdx(pele)*aP+dFdy(pele)*bP;
         normal=normalize(normal-pesoP*relevo/densidade*sign(detP)*deslocP/max(abs(detP),1e-10));
         diffuseColor.rgb*=mix(1.,.86+.22*pele,pesoP);

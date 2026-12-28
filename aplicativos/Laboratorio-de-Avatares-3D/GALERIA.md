@@ -6,6 +6,26 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V4.3 · Das narinas aos supercílios
+
+Na comparação em argila, siga o arco desde cada narina até o alto da órbita. A V4.2 aparece em cima e a V4.3 embaixo.
+
+[![Supercílios em argila na V4.2 e na V4.3](testes/telas/v4.3/relevo.png)](testes/telas/v4.3/argila.png)
+
+Na comparação em cores, a arte original aparece em cima e a V4.3 embaixo.
+
+[![Arte original em cima e V4.3 embaixo](testes/telas/v4.3/olhos.png)](testes/telas/v4.3/olhos-original.png)
+
+[Referência completa](pasqualin/referencia.png) · [Comparar com a V4.2](testes/telas/v4.3/evolucao.png) · [Pose inteira da V4.3](pasqualin/v4.3/Pasqualin.png)
+
+| [Desconfiado](pasqualin/v4.3/desconfiado.png) | [Curioso](pasqualin/v4.3/curioso.png) | [Sorriso](pasqualin/v4.3/sorriso.png) |
+| --- | --- | --- |
+| ![Olhar de lado](pasqualin/v4.3/desconfiado.png) | ![Olhos abertos](pasqualin/v4.3/curioso.png) | ![Sorriso de canto](pasqualin/v4.3/sorriso.png) |
+
+[Rosto em 3D no celular](testes/telas/v4.3/rosto.png) · [Argila](pasqualin/v4.3/argila.png) · [Frente](pasqualin/v4.3/vista0.png) · [Perfil](pasqualin/v4.3/vista1.png) · [Costas](pasqualin/v4.3/vista2.png)
+
+[Blender V4.3](pasqualin/v4.3/Pasqualin.blend) · [GLB V4.3](pasqualin/v4.3/Pasqualin.glb) · [Receita](pasqualin/v4.3/pasqualin.py)
+
 ### Pasqualin · V4.2 · Pálpebras e reflexos
 
 A arte original aparece em cima. Observe a linha da pálpebra sobre a íris à esquerda e os dois pontos de luz no olho à direita.

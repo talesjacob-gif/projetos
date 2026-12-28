@@ -6,11 +6,11 @@ const modos = ['modelo','imagens','comparacao']
 const paineis = ['mundo','galeria','comparar']
 const fotos = ['Pasqualin','vista0','vista1','vista2']
 const rotulos = ['Pose principal','Frente','Perfil','Costas']
-const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2'}
+const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3'}
 const versoes = Object.keys(nomes)
-const comPoses = v => ['v4','v41','v42'].includes(v)
+const comPoses = v => ['v4','v41','v42','v43'].includes(v)
 const nomeVersao = v => nomes[v]
-let compararOlhos = true
+let recorte = 'recorteOlhos'
 const poses = ['desconfiado','curioso','sorriso']
 const detalhes = [...poses,'argila']
 const legendas = ['Desconfiado','Curioso','Sorriso','Argila']
@@ -29,7 +29,9 @@ function pasta(v=versao) { return './pasqualin/'+nomeVersao(v).toLowerCase()+'/'
 function pressao(id, ativo) { el(id).setAttribute('aria-pressed',String(ativo)) }
 function dica() {
   el('dica').textContent = modo==='comparacao' ?
-    (compararOlhos ? 'Compare a curva das pálpebras e os reflexos dos olhos.' : 'Deslize a divisória para comparar os detalhes.') :
+    (recorte==='inteiro' ? 'Deslize a divisória para comparar os detalhes.' :
+     recorte==='argila' ? 'Sem a textura, observe onde o arco se une ao focinho.' :
+     'Acompanhe o relevo das narinas até o alto dos olhos.') :
     modo==='imagens' ? (falhou ? '3D indisponível aqui. Navegue pelas imagens.' : 'Use as setas para ver os outros ângulos.') :
     seguir ? 'Mova o dedo para guiar o olhar.' : 'Arraste para girar. Use dois dedos para ampliar.'
 }
@@ -194,37 +196,49 @@ function selecionar(m){
   if(m==='modelo') abrir()
   if(m==='imagens') galeria(foto)
   el('baseComparacao').hidden=m!=='comparacao'
-  if(m==='comparacao'){
-    el('depois').src=pasta()+'Pasqualin.png'
-    comparar()
-  }
-  dica()
+  if(m==='comparacao')comparar()
+  else dica()
 }
 function comparar(){
   const base=el('baseVersao')
-  if(base.value===versao)base.value=versao==='v3'?'v2':'arte'
-  for(const opt of base.options)opt.disabled=opt.value===versao
+  el('argila').hidden=!comPoses(versao)
+  if(recorte==='argila' && !comPoses(versao))recorte='recorteOlhos'
+  const argila=recorte==='argila', detalhe=recorte!=='inteiro'
+  for(const opt of base.options)opt.disabled=opt.value===versao || (argila&&!comPoses(opt.value))
+  if(argila){
+    // A referência é uma pintura. Usar a versão anterior quando falta o render em argila.
+    if(!comPoses(base.value)||base.value===versao){
+      const anterior={v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
+      base.value=anterior[versao]
+    }
+  }else if(base.value===versao)base.value=versao==='v3'?'v2':'arte'
   const arte=base.value==='arte'
-  el('antes').src=arte?'pasqualin/referencia.png':pasta(base.value)+'Pasqualin.png'
+  const arquivo=argila?'argila.png':'Pasqualin.png'
+  el('antes').src=arte?'pasqualin/referencia.png':pasta(base.value)+arquivo
+  el('depois').src=pasta()+arquivo
   el('rotuloBase').textContent=arte?'Original':nomeVersao(base.value)
-  el('antes').alt=el('rotuloBase').textContent
-  el('depois').alt='Pasqualin '+nomeVersao(versao)
-  enquadrar(compararOlhos)
-}
-function enquadrar(olhos){
-  compararOlhos=olhos
-  pressao('recorteOlhos',olhos);pressao('inteiro',!olhos)
-  el('comparar').classList.toggle('olhos',olhos)
-  el('divisao').hidden=el('corte').hidden=olhos
+  const material=argila?' em argila':''
+  el('antes').alt=el('rotuloBase').textContent+material
+  el('depois').alt='Pasqualin '+nomeVersao(versao)+material
+  for(const id of recortes)pressao(id,recorte===id)
+  el('comparar').classList.toggle('olhos',detalhe)
+  el('comparar').classList.toggle('argila',argila)
+  el('divisao').hidden=el('corte').hidden=detalhe
   dica()
 }
-el('recorteOlhos').onclick=()=>enquadrar(true)
-el('inteiro').onclick=()=>enquadrar(false)
+const recortes=['recorteOlhos','argila','inteiro']
+let baseColorida='arte'
+for(const id of recortes)el(id).onclick=()=>{
+  if(id==='argila' && recorte!=='argila')baseColorida=el('baseVersao').value
+  if(id!=='argila' && recorte==='argila')el('baseVersao').value=baseColorida
+  recorte=id
+  comparar()
+}
 el('baseVersao').onchange=comparar
 function mudar(v){
   versao=v
   if(foto>=fotos.length)foto=0
-  if(v==='v41'||v==='v42')el('baseVersao').value='arte'
+  if(v==='v41'||v==='v42'||v==='v43')el('baseVersao').value='arte'
   else if(v==='v4')el('baseVersao').value='v3'
   for(const id of versoes){
     pressao(id,id===v)
@@ -296,5 +310,6 @@ canvas.onkeydown=e=>{
 }
 canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
-if(location.hash==='#olhos')modo='comparacao'
-mudar('v42')
+if(location.hash==='#olhos' || location.hash==='#relevo')modo='comparacao'
+if(location.hash==='#relevo')recorte='argila'
+mudar('v43')
