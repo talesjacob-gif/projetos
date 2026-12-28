@@ -31,11 +31,11 @@ with sync_playwright() as p:
     atalho.tap()
     page.wait_for_selector('#angulos', timeout=25000)
     assert page.locator('#carregando').is_hidden()
-    assert page.locator('#v9').get_attribute('aria-pressed')=='true'
+    assert page.locator('#v91').get_attribute('aria-pressed')=='true'
     assert page.locator('#tela').is_visible()
     page.go_back()
     page.wait_for_selector('.acervo a')
-    print('Oficina → Laboratório de Avatares 3D → V9 → Oficina OK')
+    print('Oficina → Laboratório de Avatares 3D → V9.1 → Oficina OK')
     page.locator('.acervo a[href$="#pinguim"]').tap()
     page.wait_for_selector('#animacao',timeout=25000)
     page.wait_for_selector('#clipes', timeout=25000)
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     page.locator('#abrir').tap()
     page.wait_for_selector('#angulos', timeout=25000)
     assert page.locator('#carregando').is_hidden()
-    assert page.locator('#v9').get_attribute('aria-pressed')=='true'
+    assert page.locator('#v91').get_attribute('aria-pressed')=='true'
     assert page.locator('#tela').is_visible()
     # Uma Central sem o aplicativo local ainda pode abrir a revisão pública do catálogo.
     def sem_catalogo(route):

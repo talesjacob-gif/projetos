@@ -2,7 +2,7 @@
 export function acabamento(objeto,versao) {
   // A pele usa o mesmo material em partes distintas. A máscara do
   // supercílio só deve atuar na cabeça e nas coordenadas do rosto.
-  const v8=versao==='v8'||versao==='v9'
+  const v8=versao==='v8'||versao==='v9'||versao==='v91'
   const comRecorte=versao==='v7'||v8
   const escalaAtual=versao==='v6'||comRecorte
   const arredondadas=versao==='v5'||escalaAtual
@@ -72,7 +72,12 @@ export function acabamento(objeto,versao) {
         vec2 q=(ponte.xy-vec2(12.,98.))/vec2(81.,106.);
         float faixa=exp(-dot(q,q))*smoothstep(140.,191.,ponte.z)*smoothstep(-12.,34.,ponte.y);
         vec2 fluxo=vec2(.39*(ponte.y-96.)-.14*ponte.x,.18*(ponte.x-5.)+.08*(ponte.y-85.));
-        grade.xy+=fluxo*(densidade/250.)*faixa;` : ''}
+        grade.xy+=fluxo*(densidade/250.)*faixa;
+        ${versao==='v91' ? `
+        // Reflexo difuso na encosta da ponte, preservando o brilho do lábio.
+        vec2 encosta=vec2((ponte.x-14.-.29*ponte.y)/26.,(ponte.y-62.)/94.);
+        float fosco=exp(-dot(encosta,encosta))*smoothstep(155.,227.,ponte.z);
+        roughnessFactor+=.19*fosco;` : ''}` : ''}
         float pele=alturaPele(grade);
         vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
         vec3 aP=cross(py,normal), bP=cross(normal,px);

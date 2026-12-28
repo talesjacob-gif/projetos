@@ -6,6 +6,22 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V9.1 · Luz do focinho e acabamento da nuca
+
+Em cada comparação, a V9 aparece em cima e a V9.1 embaixo. Toque na imagem para ampliar.
+
+| [Luz no focinho](testes/telas/v9.1/luz.png) | [Da coroa à nuca](testes/telas/v9.1/nuca.png) |
+| --- | --- |
+| [![Detalhe das narinas e do lábio](testes/telas/v9.1/luz.png)](testes/telas/v9.1/luz.png) | [![Escamas da crista sobre a nuca](testes/telas/v9.1/nuca.png)](testes/telas/v9.1/nuca.png) |
+
+[Retrato da V9.1](pasqualin/v9.1/Pasqualin.png) · [Arte original](pasqualin/referencia.png) · [Vista traseira](pasqualin/v9.1/vista2.png) · [Perfil esquerdo](pasqualin/v9.1/perfil1.png) · [Perfil direito](pasqualin/v9.1/perfil0.png) · [Como abrir no celular](README.md#conferir-pelo-celular)
+
+| [Desconfiado](pasqualin/v9.1/desconfiado.png) | [Curioso](pasqualin/v9.1/curioso.png) | [Sorriso](pasqualin/v9.1/sorriso.png) |
+| --- | --- | --- |
+| ![Olhar do Pasqualin](pasqualin/v9.1/desconfiado.png) | ![Curioso](pasqualin/v9.1/curioso.png) | ![Sorriso](pasqualin/v9.1/sorriso.png) |
+
+[Arte e render](testes/telas/v9.1/ponte.png) · [Rosto em 3D](testes/telas/v9.1/rosto.png) · [Costas em 3D](testes/telas/v9.1/costas.png) · [V9 e V9.1 em argila](testes/telas/v9.1/relevo.png)
+
 ### Pasqualin · V9 · Anatomia em 360°
 
 A V8 aparece em cima e a V9 embaixo. Nas duas, a cabeça está alinhada ao tronco, com os olhos voltados para os lados. As câmeras usam a mesma escala.

@@ -142,7 +142,7 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
 #galeria img{object-fit:contain}
 #angulos{display:flex;gap:2px;padding:3px;background:#eff4f2;border-radius:28px;margin:10px 0}
 #angulos button{flex:auto;font-size:clamp(12px,3.4vw,15px);padding:0 3px}
-#perfis,#inverter{border:1px solid #c6d6cf;border-radius:14px;padding:0 10px;font-size:14px}
+#recorteNuca,#perfis,#inverter{border:1px solid #c6d6cf;border-radius:14px;padding:0 10px;font-size:14px}
 @media(max-width:410px){
   .escolha button{font-size:clamp(10px,2.83vw,12px);padding:0}
 }
@@ -154,3 +154,8 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
   main .escolha{flex-wrap:wrap;border-radius:22px}
   main .escolha button{flex:1 0 13%;min-width:40px;font-size:14px}
 }
+
+/* Mesma câmera traseira e janela de 500 × 312,5 nas duas versões. */
+#comparar.nuca img{inset:-4% auto auto -64%;width:168%;height:auto}
+/* Na comparação com a V9, aproximar a ponte e as duas narinas. */
+#comparar.luz img{inset:-123% auto auto -83%;width:270%;height:auto}

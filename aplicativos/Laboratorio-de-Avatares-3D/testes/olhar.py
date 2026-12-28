@@ -112,3 +112,7 @@ v9=medir('v9')
 assert max(v9)<3, v9
 bordas_v9=comparar('V9',referencia,contornos('v9/Pasqualin.png'))
 assert max(bordas_v9[1],bordas_v9[4])<1, bordas_v9
+v91=medir('v9.1')
+assert max(v91)<3, v91
+bordas_v91=comparar('V9.1',referencia,contornos('v9.1/Pasqualin.png'))
+assert max(bordas_v91[1],bordas_v91[4])<1, bordas_v91

@@ -35,7 +35,8 @@
 <button id="v6" aria-pressed="false">V6</button>
 <button id="v7" aria-pressed="false">V7</button>
 <button id="v8" aria-pressed="false">V8</button>
-<button id="v9" aria-pressed="true">V9</button>
+<button id="v9" aria-pressed="false">V9</button>
+<button id="v91" aria-pressed="true">V9.1</button>
 </div>
 </div>
 <div id="visor">
@@ -50,12 +51,13 @@
     <button id="argila" aria-pressed="false">Argila</button>
     <button id="inteiro" aria-pressed="false">Corpo</button>
   </div>
+  <button id="recorteNuca" aria-pressed="false" hidden>Nuca</button>
   <button id="perfis" aria-pressed="false" hidden>Perfis</button>
   <button id="inverter" hidden>Outro lado ↔</button>
   <select id="baseVersao" aria-label="Comparar com">
   <option value="arte">Arte original</option><option value="v1">V1</option>
   <option value="v2">V2</option><option value="v3">V3</option><option value="v4">V4</option>
-  <option value="v41">V4.1</option><option value="v42">V4.2</option><option value="v43">V4.3</option><option value="v44">V4.4</option><option value="v5">V5</option><option value="v6">V6</option><option value="v7">V7</option><option value="v8">V8</option><option value="v9">V9</option>
+  <option value="v41">V4.1</option><option value="v42">V4.2</option><option value="v43">V4.3</option><option value="v44">V4.4</option><option value="v5">V5</option><option value="v6">V6</option><option value="v7">V7</option><option value="v8">V8</option><option value="v9">V9</option><option value="v91">V9.1</option>
   </select>
   <button id="dupla" hidden aria-controls="comparar" aria-pressed="false">Lado a lado</button>
 </div>
@@ -72,6 +74,7 @@
     <button id="seguir" aria-pressed="false">Seguir o dedo</button>
   </div>
   <h3>Evolução</h3>
+  <div class="marco" id="etapa91"><strong>V9.1</strong><div><h4>Do focinho à nuca</h4><p>Em Comparar, escolha Focinho e selecione V9 para conferir a luz sobre as narinas e a boca. Toque em Nuca para acompanhar a passagem da crista para o pescoço.</p></div></div>
   <div class="marco" id="etapa9"><strong>V9</strong><div><h4>O Pasqualin de todos os lados</h4><p>Toque em Perfil para alinhar a cabeça ao corpo. Arraste para girar e use Pose para voltar ao olhar de lado. Em Comparar, escolha Perfis para conferir a V8 e a V9 na mesma escala.</p></div></div>
   <div class="marco" id="etapa8"><strong>V8</strong><div><h4>Do supercílio às narinas</h4><p>Em Comparar, toque em Nariz e arraste a divisória para ver a curva da ponte, as pintas e a borda das narinas.</p></div></div>
   <div class="marco" id="etapa7"><strong>V7</strong><div><h4>Pálpebras, coroa e focinho</h4><p>As dobras sob os olhos acompanham a piscada. Em Comparar, toque em Coroa para ver o perfil das escamas ou em Focinho para conferir a luz sobre a boca.</p></div></div>
@@ -86,7 +89,7 @@
   <div class="marco" id="etapa2"><strong>V2</strong><div><h4>Olhar e expressão</h4><p>As pálpebras fecham em três etapas. Os olhos acompanham o toque e a base da cauda ficou mais arredondada.</p></div></div>
   <div class="marco" id="etapa1"><strong>V1</strong><div><h4>Primeiro modelo</h4><p>Pose estática, crista, cauda em espiral e cores pintadas nos vértices.</p></div></div>
   <div id="arquivos">
-    <h3>Arquivos <span id="versao">V9</span></h3>
+    <h3>Arquivos <span id="versao">V9.1</span></h3>
     <a id="blend" download>Blender 5.3.1 <span>.blend ↓</span></a>
     <a id="glb" download>Modelo 3D <span>.glb ↓</span></a>
     <a id="receita" download>Receita do Blender <span>.py ↓</span></a>
