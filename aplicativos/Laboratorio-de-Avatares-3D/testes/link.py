@@ -115,6 +115,16 @@ with sync_playwright() as p:
     assert page.locator('#abrirFase').get_attribute('href')==jogo
     page.evaluate('Promise.all(Array.from(document.images, img=>img.decode()))')
     print('Revisão por HTTPS',page.url)
+    page.goto(base+'movimentos.html#pasqualin/observar')
+    abrir_aviso()
+    page.wait_for_selector('[data-nome=capturar]',timeout=50000)
+    page.locator('[data-nome=capturar]').tap()
+    assert page.locator('#gestos button').count()==6
+    print('Movimentos por HTTPS',page.url)
+    page.locator('[data-id=character]').tap()
+    page.wait_for_selector('[data-nome=walk]',timeout=35000)
+    assert page.locator('#modeloKit option').count()==15
+    print('Kenney por HTTPS',page.url)
     assert jogo.startswith('https://rawcdn.githack.com/talesjacob-gif/projetos/')
     largura,altura=PERFIS['pasqualin']['jogo']['viewport']
     page.set_viewport_size({'width':largura,'height':altura})

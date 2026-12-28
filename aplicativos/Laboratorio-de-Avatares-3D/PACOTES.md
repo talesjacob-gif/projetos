@@ -1,5 +1,11 @@
 # Modelos 3D para reaproveitar
 
+## Arquivos disponíveis
+
+O Estúdio já tem [15 modelos da Kenney](../../biblioteca/exemplos/plataforma_3d/models) do Starter Kit 3D Platformer. Para girar, testar as animações e baixar cada GLB com textura, abra **Acervo → Biblioteca 3D → Kenney**. Consulte o [guia da biblioteca](movimentos/README.md) e a [licença](movimentos/kenney/README.md).
+
+## Coleções externas
+
 Estes seis pacotes usam [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br). É possível copiar, modificar e redistribuir os modelos, inclusive em jogos comerciais, sem obrigação de crédito. Cada link aponta para a versão consultada. A licença indicada cobre os arquivos oferecidos naquele pacote. Verifique separadamente extras pagos, marcas e material de terceiros.
 
 | Coleção | O que vale testar | Licença |

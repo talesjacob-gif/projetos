@@ -60,6 +60,12 @@ Mude uma variável por tentativa, na mesma câmera. Sempre salve antes, depois e
 
 O [roteiro do Laboratório](../aplicativos/Laboratorio-de-Avatares-3D/README.md#conferir-o-personagem-no-jogo) descreve a comparação do Pasqualin. Para outro personagem, escolha a própria câmera, as expressões e as áreas de interesse.
 
+## Movimentos reutilizáveis
+
+Na [Biblioteca 3D](../aplicativos/Laboratorio-de-Avatares-3D/movimentos/README.md), veja o gesto em velocidade normal e a ¼×. Confira a preparação, a parte que inicia o movimento, o atraso das extremidades e a volta ao repouso. Observe os pés em relação ao chão. Verifique se o olho chega ao alvo antes da cabeça e se a mandíbula acompanha a língua.
+
+Um clipe pode seguir junto com o personagem no GLB. Para levar o gesto a outra espécie, use as curvas de tempo como referência e associe os controles à nova anatomia. Confira a compatibilidade dos ossos, dos nomes e dos limites. Teste a transição entre repouso e ação, a interrupção por toque, a pausa e a retomada. Registre separadamente os movimentos disponíveis no laboratório e os já integrados no jogo.
+
 ## Biblioteca de componentes
 
 | Recurso | Ponto de partida | O que recalibrar |

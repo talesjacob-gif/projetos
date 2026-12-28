@@ -145,6 +145,7 @@ function abrir(id, copia){
   el('glb').hidden=!perfil?.modelo
   el('original').hidden=el('arte').hidden=!item
   el('giro').hidden=!perfil
+  el('movimentos').href='movimentos.html'+(id==='pinguim'?'#pinguim':'')
   el('compararJogo').hidden=el('jogar').hidden=id!=='pasqualin'
   if(item)el('original').href=origem(item.fonte)
   if(perfil){

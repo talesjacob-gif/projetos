@@ -1,5 +1,9 @@
 # Laboratório de Avatares 3D
 
+## Biblioteca 3D e movimentos
+
+Em **Acervo → Biblioteca 3D**, teste a [V10 do Pasqualin](pasqualin/v10), os clipes do Pinguim C e os 15 modelos da Kenney. Veja o [guia de movimentos e downloads](movimentos/README.md). O seletor de versões do visor e a partida continuam na V9.1 aprovada. A V10 tem uma prévia própria em `movimentos.html#pasqualin`.
+
 ## Central de personagens
 
 [Guia de produção](../../biblioteca/AVATARES-3D.md) · [Ficha do Pasqualin](../../biblioteca/referencias/06-projetos/pasqualin.md) · [Caça à Mosquinha](https://github.com/talesjacob-gif/projetos/issues/150)

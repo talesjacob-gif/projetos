@@ -19,22 +19,7 @@ export async function carregar3D(canvas) {
   const camera = new OrthographicCamera(-0.375, 0.375, 0.756, -0.044, 0.1, 5)
   camera.position.z = 2
   mundo.add(scene)
-  let sombras
-  scene.traverse((obj) => {
-    if (!obj.isMesh) return
-    const { name, map } = obj.material
-    obj.material.dispose()
-    obj.material = new MeshBasicMaterial({
-      name,
-      map,
-      transparent: true,
-      vertexColors: true,
-      alphaTest: 0.015,
-    })
-    if (name === 'Tronco') sombras = sombrear(obj.material, scene)
-    obj.renderOrder = name === 'Tronco' ? 0 : 1
-    obj.frustumCulled = false
-  })
+  const sombras = prepararFilhote(scene)
   const mixer = new AnimationMixer(scene)
   const clipes = new Map(animations.map((clip) => [clip.name, mixer.clipAction(clip)]))
   const cranio = scene.getObjectByName('Cabeca')
@@ -133,4 +118,24 @@ function sombrear(peito, scene) {
       )
   }
   return (vista) => juntas.forEach((j, i) => j.getWorldPosition(pontos[i]).applyMatrix4(vista))
+}
+
+export function prepararFilhote(scene) {
+  let sombras
+  scene.traverse((obj) => {
+    if (!obj.isMesh) return
+    const { name, map } = obj.material
+    obj.material.dispose()
+    obj.material = new MeshBasicMaterial({
+      name,
+      map,
+      transparent: true,
+      vertexColors: true,
+      alphaTest: 0.015,
+    })
+    if (name === 'Tronco') sombras = sombrear(obj.material, scene)
+    obj.renderOrder = name === 'Tronco' ? 0 : 1
+    obj.frustumCulled = false
+  })
+  return sombras
 }
