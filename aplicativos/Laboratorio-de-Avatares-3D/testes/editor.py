@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 import sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 LAB = Path(__file__).resolve().parents[1]
 
@@ -35,7 +35,7 @@ def conferir_editor(browser, url, destino):
     aguardar()
     page.locator('#escala').fill('123')
     page.locator('#salvar').tap()
-    page.wait_for_function("document.querySelector('#estado').innerText.includes('salva neste')")
+    expect(page.locator('#estado')).to_contain_text('salva neste')
     page.reload()
     aguardar()
     assert page.locator('#escala').input_value()=='123'
@@ -43,7 +43,7 @@ def conferir_editor(browser, url, destino):
     page.locator('#dna').fill('Olhos da Pipa')
     page.locator('#etapa0').check()
     page.locator('#salvar').tap()
-    page.wait_for_function("document.querySelectorAll('#historico button').length===2")
+    expect(page.locator('#historico button')).to_have_count(2)
     page.locator('[aria-controls=versoes]').tap()
     with page.expect_download() as d: page.locator('#json').tap()
     arquivo=d.value.path()
@@ -53,9 +53,9 @@ def conferir_editor(browser, url, destino):
     page.locator('#arquivo').set_input_files(LAB/'icon.png')
     aguardar()
     page.locator('#salvar').tap()
-    page.wait_for_function("document.querySelector('#estado').innerText.includes('salva neste')")
+    expect(page.locator('#estado')).to_contain_text('salva neste')
     page.locator('#entrada').set_input_files(arquivo)
-    page.wait_for_function("document.querySelector('#dna').value==='Olhos da Pipa'")
+    expect(page.locator('#dna')).to_have_value('Olhos da Pipa')
     assert page.locator('#etapa0').is_checked()
     aguardar()
     with page.expect_download() as d:page.locator('#png').tap()
@@ -70,7 +70,7 @@ def conferir_editor(browser, url, destino):
         if botao=='#editarPose':page.locator('#sorriso').tap()
         page.locator(botao).tap()
         aguardar()
-        page.wait_for_function("document.querySelector('#estado').innerText.includes('ainda')")
+        expect(page.locator('#estado')).to_contain_text('ainda')
         foto(botao[1:])
     page.goto(url+'qualidade.html')
     page.wait_for_selector('#vistas img')

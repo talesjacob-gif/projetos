@@ -48,3 +48,7 @@ textarea{min-height:90px;resize:vertical;font-weight:400}
 #vistas img,#imagens img{margin-bottom:4px;border-radius:10px}
 #imagens{grid-template-columns:1fr 1fr}
 #editar{padding:0 10px}
+@media(max-width:370px){
+  .meta{gap:0 6px;font-size:13px}
+  .meta span{max-width:49%}
+}

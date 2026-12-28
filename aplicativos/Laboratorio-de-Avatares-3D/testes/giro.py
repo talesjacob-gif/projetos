@@ -48,7 +48,7 @@ def conferir(navegador, url, pasta):
         pagina.on('pageerror', lambda e: falhas.append(str(e)))
         pagina.goto(url.rstrip('/') + '/' + dados['visor'])
         pagina.wait_for_selector('#angulos', timeout=45000)
-        if pagina.locator('#pausa').is_visible():
+        if pagina.locator('#pausa').is_visible() and pagina.locator('#pausa').inner_text()=='Pausar':
             pagina.locator('#pausa').tap()
         pagina.locator('#frente').tap()
         pagina.add_style_tag(content='.palco{border-radius:0!important} #mundo button,#zoom{visibility:hidden}')

@@ -104,6 +104,7 @@ with sync_playwright() as p:
     page.goto(base+'editor.html#pasqualin')
     abrir_aviso()
     page.wait_for_selector('#png:enabled',timeout=45000)
+    page.wait_for_selector('#personagem option[value=pasqualin]',state='attached')
     assert page.locator('#personagem option').count()>=33
     print('Editor por HTTPS',page.url)
     jogo=page.locator('#jogar').get_attribute('href')
