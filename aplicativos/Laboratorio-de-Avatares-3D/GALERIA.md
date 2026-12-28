@@ -6,6 +6,26 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V6 · Silhueta e olhar
+
+| [Arte original](pasqualin/referencia.png) | [V6](pasqualin/v6/Pasqualin.png) |
+| --- | --- |
+| ![Referência do Estúdio](pasqualin/referencia.png) | ![Pose do Blender](pasqualin/v6/Pasqualin.png) |
+
+Aproxime o rosto para comparar a pálpebra inferior, a linha dos supercílios e a base da coroa. A arte aparece em cima e a V6 embaixo.
+
+[![Olhar do Pasqualin na referência e na V6](testes/telas/v6/olhos.png)](testes/telas/v6/olhos.png)
+
+[Olhos na V5 e na V6](testes/telas/v6/evolucao.png) · [Focinho e arte original](testes/telas/v6/focinho.png) · [Focinho na V5 e na V6](testes/telas/v6/focinho-v5.png) · [Comparação em argila](testes/telas/v6/relevo.png)
+
+| [Desconfiado](pasqualin/v6/desconfiado.png) | [Curioso](pasqualin/v6/curioso.png) | [Sorriso](pasqualin/v6/sorriso.png) |
+| --- | --- | --- |
+| ![Olhar de lado](pasqualin/v6/desconfiado.png) | ![Olhos abertos](pasqualin/v6/curioso.png) | ![Sorriso de canto](pasqualin/v6/sorriso.png) |
+
+[Rosto em 3D no celular](testes/telas/v6/rosto.png) · [Argila](pasqualin/v6/argila.png) · [Frente](pasqualin/v6/vista0.png) · [Perfil](pasqualin/v6/vista1.png) · [Costas](pasqualin/v6/vista2.png)
+
+[Blender V6](pasqualin/v6/Pasqualin.blend) · [GLB V6](pasqualin/v6/Pasqualin.glb) · [Receita](pasqualin/v6/pasqualin.py)
+
 ### Pasqualin · V5 · Escamas e focinho
 
 A arte original aparece em cima e a V5 embaixo. Compare a altura das narinas, as placas sobre a boca e a transição da pele para as pálpebras.

@@ -91,3 +91,11 @@ anterior=comparar('V4.1',referencia,contornos('v4.1/Pasqualin.png'))
 nova=comparar('V4.2',referencia,contornos('v4.2/Pasqualin.png'))
 assert all(n<a for n,a in zip(nova,anterior))
 assert all(n<a for n,a in zip(medir('v4.2'),agora))
+
+# Medir os centros e as duas margens de cada pálpebra na mesma escala.
+# A área do reflexo azul depende também da luz e da cor do material.
+medir('v5')
+v6=medir('v6')
+assert max(v6)<3, v6
+comparar('V5',referencia,contornos('v5/Pasqualin.png'))
+comparar('V6',referencia,contornos('v6/Pasqualin.png'))

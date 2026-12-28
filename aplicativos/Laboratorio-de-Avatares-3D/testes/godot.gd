@@ -12,7 +12,7 @@ func _initialize():
   total += objeto.mesh.get_faces().size()/3
   alvos += objeto.mesh.get_blend_shape_count()
  print("Triângulos ",total," • Alvos ",alvos)
- assert((total in [39678,42464] and alvos == 12) or (total in [47279,48112,49456,49606] and alvos == 23) or (total == 36174 and alvos == 0))
+ assert((total in [39678,42464] and alvos == 12) or (total in [47279,48112,49456,49606,49834] and alvos == 23) or (total == 36174 and alvos == 0))
  var saida = GLTFState.new()
  assert(leitor.append_from_scene(raiz,saida)==OK)
  assert(leitor.write_to_filesystem(saida,"user://teste-pasqualin.glb")==OK)

@@ -2,8 +2,9 @@
 export function acabamento(objeto,versao) {
   // A pele usa o mesmo material em partes distintas. A máscara do
   // supercílio só deve atuar na cabeça e nas coordenadas do rosto.
-  const v5=versao==='v5'
-  const comArcos=versao==='v43'||versao==='v44'||v5
+  const v6=versao==='v6'
+  const arredondadas=versao==='v5'||v6
+  const comArcos=versao==='v43'||versao==='v44'||arredondadas
   const rosto=comArcos ? objeto.getObjectByName('Rosto') : null
   if(rosto && !rosto.material.userData.relevo)rosto.material=rosto.material.clone()
   objeto.traverse(parte=>{
@@ -21,16 +22,16 @@ export function acabamento(objeto,versao) {
     m.userData.relevo=true
     const v4=versao==='v4'
     const fina=m.name.includes('pequenas')
-    m.roughness=v5 ? (fina ? .57 : .46) : v4 ? .5 : .43
+    m.roughness=arredondadas ? (fina ? .57 : .46) : v4 ? .5 : .43
     const arcos=parte===rosto
-    const coroa=arcos && (versao==='v44'||v5)
+    const coroa=arcos && (versao==='v44'||arredondadas)
     const chave=coroa ? 'coroa' : arcos ? 'arcos' : v4 ? 'v4' : 'v3'
-    m.customProgramCacheKey=()=>v5 ? chave+'-v5' : chave
+    m.customProgramCacheKey=()=>arredondadas ? chave+'-'+versao : chave
     m.onBeforeCompile = programa => {
-      programa.uniforms.densidade = {value:v5 ? (fina ? 60 : 40) : v4 ? (fina ? 56 : 42) : (fina ? 52 : 37)}
-      programa.uniforms.relevo = {value:v5 ? (fina ? .048 : .096) : v4 ? .064 : versao==='v44' ? (fina ? .07 : .103) : .14}
+      programa.uniforms.densidade = {value:arredondadas ? (fina ? 60 : v6 ? 41 : 40) : v4 ? (fina ? 56 : 42) : (fina ? 52 : 37)}
+      programa.uniforms.relevo = {value:arredondadas ? (fina ? .048 : v6 ? .107 : .096) : v4 ? .064 : versao==='v44' ? (fina ? .07 : .103) : .14}
       // Atenuar o contraste das células menores que dois pixels na tela.
-      programa.uniforms.limiteEscama = {value:v5 ? 1.08 : v4 ? .72 : 1.35}
+      programa.uniforms.limiteEscama = {value:arredondadas ? 1.08 : v4 ? .72 : 1.35}
       programa.vertexShader='varying vec3 repouso;\n'+programa.vertexShader.replace(
         '#include <begin_vertex>','#include <begin_vertex>\nrepouso=position;')
       programa.fragmentShader=`
@@ -42,7 +43,7 @@ export function acabamento(objeto,versao) {
           return fract((p.xxy+p.yxx)*p.zyx);
         }
         float alturaPele(vec3 p) {
-          ${v5 ? 'p+=.23*sin(1.4*p.yzx+.7*sin(p.zxy));' : ''}
+          ${arredondadas ? 'p+=.23*sin(1.4*p.yzx+.7*sin(p.zxy));' : ''}
           vec3 base=floor(p),f=fract(p)-.5;
           float d=5.,e=5.;
           for(int i=-1;i<=1;i++) for(int j=-1;j<=1;j++) for(int k=-1;k<=1;k++){
@@ -51,7 +52,7 @@ export function acabamento(objeto,versao) {
             float r=dot(b,b);
             e=min(e,max(r,d));d=min(d,r);
           }
-          ${v5 ? `
+          ${arredondadas ? `
           // O centro arredondado de cada escama se une ao da vizinha
           // com a mesma transição suave usada no material do Blender.
           float vizinha=max(.26-(sqrt(e)-sqrt(d)),0.);
@@ -76,7 +77,7 @@ export function acabamento(objeto,versao) {
         ${coroa ? `
         float eixo=(local.x+20.-local.z*.17)/75.;
         float topo=smoothstep(164.,254.,local.y)*exp(-eixo*eixo);
-        ${v5 ? `
+        ${arredondadas ? `
         float linha=(local.y+19.)/14.;
         float labios=exp(-linha*linha)*smoothstep(125.,196.,local.z);
         float queixo=1.-smoothstep(-78.,-29.,local.y);
@@ -84,7 +85,7 @@ export function acabamento(objeto,versao) {
         pesoP*=1.-.71*mascara;` : ''}
         vec3 deslocP=dFdx(pele)*aP+dFdy(pele)*bP;
         normal=normalize(normal-pesoP*relevo/densidade*sign(detP)*deslocP/max(abs(detP),1e-10));
-        diffuseColor.rgb*=mix(1.,${v5 ? '.93+.12*pele' : '.86+.22*pele'},pesoP);
+        diffuseColor.rgb*=mix(1.,${arredondadas ? '.93+.12*pele' : '.86+.22*pele'},pesoP);
       `)
     }
   })

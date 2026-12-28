@@ -15,10 +15,11 @@ header{background:var(--verde);color:white;padding:calc(16px + env(safe-area-ins
 h1{font-size:21px;margin-top:3px}
 .topo a{margin-left:auto;border:1px solid #ffffff42}
 main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(285px,1fr);gap:6%;padding:32px 0 calc(42px + env(safe-area-inset-bottom))}
-.faixa{justify-content:space-between;margin-bottom:16px}
+.faixa{flex-direction:column;align-items:flex-start;margin-bottom:16px}
 h2{font-size:36px;color:var(--verde)}
 .escolha,nav{background:#eff4f2;display:flex;border-radius:29px;padding:3px;gap:2px}
-.escolha button{padding:0 19px}
+.escolha{width:100%}
+.escolha button{flex:1 1 auto;min-width:0;padding:0 1px;font-size:clamp(11px,3.42vw,15px)}
 [aria-pressed=true]{background:var(--verde);color:white}
 .palco{position:relative;aspect-ratio:1;isolation:isolate;overflow:hidden;border-radius:26px;background:radial-gradient(ellipse at 45% 38%,#fdfadd,#d4deb2 64%,#b8c693)}
 .palco section,.palco canvas,.palco img,#corte{position:absolute;width:100%;height:100%;inset:0}
@@ -28,6 +29,7 @@ h2{font-size:36px;color:var(--verde)}
 .palco button,#zoom{background:#fffffff2;border-radius:24px;color:var(--verde);box-shadow:0 2px 12px #06231c10}
 #zoom,#reset,#legenda,#galeria button,#comparar span{position:absolute}
 #zoom{bottom:12px;right:12px;display:flex}
+#foco[aria-pressed=false] + #zoom{flex-direction:column-reverse;right:10px}
 #zoom button{background:none;box-shadow:none;font-weight:500;font-size:23px}
 #reset{bottom:12px;left:12px}
 #galeria button{top:50%;transform:translateY(-50%);font-size:28px}
@@ -36,12 +38,12 @@ h2{font-size:36px;color:var(--verde)}
 #legenda,#carregando{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap}
 #carregando{bottom:46%}
 #comparar{--meio:50%}
-#comparar span{left:14px;top:14px}
-#comparar #atual{left:auto;right:14px}
+#comparar span{left:8px;top:8px;padding:4px 8px;font-size:12px}
+#comparar #atual{left:auto;right:8px}
 #comparar .quadro{position:absolute;inset:0;overflow:hidden}
 #comparar:not(.olhos) .anterior{clip-path:inset(0 calc(100% - var(--meio)) 0 0)}
 #divisao{position:absolute;top:0;bottom:0;left:var(--meio);width:3px;background:white}
-#divisao b{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;color:var(--verde);font-size:22px;display:grid;place-items:center;width:44px;height:44px}
+#divisao b{position:absolute;top:75%;transform:translate(-50%,-50%);border-radius:50%;background:white;color:var(--verde);font-size:22px;display:grid;place-items:center;width:44px;height:44px}
 #corte{margin:0;opacity:0;cursor:ew-resize;touch-action:none}
 #comparar:focus-within{outline:3px solid var(--acento);outline-offset:-3px}
 nav{margin:15px 0 8px}nav button{flex:auto}
@@ -83,8 +85,7 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
 
 #baseComparacao{display:flex;gap:10px;align-items:center;justify-content:center;margin:10px auto;font-weight:600}
 #baseVersao{font:inherit;min-height:44px;border:1px solid #c6d6cf;color:var(--verde);background:white;border-radius:14px;padding:8px 12px}
-.escolha button{padding:0 12px}
-@media(max-width:360px){.faixa h2{font-size:23px}.faixa{gap:6px}.escolha button{padding:0 7px}}
+@media(max-width:360px){.faixa h2{font-size:23px}.faixa{gap:6px}}
 
 #poses{display:flex;gap:3px;padding:4px;margin-bottom:10px;border-radius:24px;background:#eff4f2}
 #poses button{flex:1;padding:0 10px;font-size:14px}
@@ -105,7 +106,6 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
 #comparar.focinho img{inset:-88% auto auto -24%;width:176%}
 #comparar.argila img{inset:0 auto auto 0;width:100%}
 #comparar.olhos::after{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:white}
-#comparar.olhos span{font-size:12px;left:8px;top:8px;padding:4px 8px}
 #comparar.olhos #atual{left:8px;right:auto;top:calc(50% + 8px)}
 #comparar.focinho #rotuloBase{top:auto;bottom:calc(50% + 8px)}
 #comparar.focinho #atual{top:auto;bottom:8px}
@@ -113,16 +113,12 @@ h4{font-size:17px;letter-spacing:-.02em;margin-bottom:4px}
 #recorte button{font-size:14px;padding:0 10px}
 #baseComparacao{flex-wrap:wrap}
 #baseVersao{font-size:15px;min-width:130px}
-.escolha button{padding:0 8px}
 @media(max-width:480px){
   .faixa{gap:6px}
   .faixa h2{font-size:22px}
   .escolha{gap:0;padding:2px}
 }
 @media(max-width:651px),(min-width:791px) and (max-width:1150px){
-  .faixa{flex-direction:column;align-items:flex-start}
-  .escolha{width:100%}
-  .escolha button{flex:1;min-width:0;padding:0 1px;font-size:clamp(11px,3.42vw,15px)}
   #baseComparacao{gap:6px}
   #recorte button{padding:0 clamp(6px,2vw,10px)}
   #baseVersao{min-width:114px;padding:8px}
