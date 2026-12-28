@@ -1,4 +1,4 @@
-name: Enviar jogos ao Estúdio Play
+name: Atualizar vitrine e prévias
 on:
   workflow_dispatch:
   workflow_run:
@@ -6,96 +6,51 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ['jogos/**', 'capas/**', 'index.html', 'manifest.webmanifest', 'icon.png', 'apple-touch-icon.png', 'logo.svg']
+    paths: ['jogos/**']
 
 permissions:
-  contents: read
-  issues: write
+  contents: write
+  issues: read
   pull-requests: read
+  pages: write
 
 concurrency:
-  group: publicar-estudio-play
+  group: distribuicao-projetos
   cancel-in-progress: false
 
 jobs:
   publicar:
     if: >-
       github.repository_id == '1507707017' && github.repository_owner_id == '370084813' &&
-      github.ref == 'refs/heads/main' &&
-      (github.event.repository.private || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main' && !github.event.repository.private &&
       (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
       (github.event_name != 'workflow_dispatch' || github.actor == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # Scripts de main. Nenhum checkout ou execução de código do PR com o segredo.
       - uses: actions/checkout@v4
         with:
           ref: main
-          path: fonte
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Conferir acesso ao Play
-        id: acesso
-        env:
-          CONFIGURADO: ${{ secrets.ESTUDIO_PLAY != '' }}
-          PRIVADO: ${{ github.event.repository.private }}
-        run: |
-          if [ "$CONFIGURADO" = true ]; then
-            echo "enviar=sim" >> "$GITHUB_OUTPUT"
-          elif [ "$PRIVADO" = true ]; then
-            echo "::error::Configure ESTUDIO_PLAY na origem antes de publicar."
-            exit 1
-          else
-            echo "::warning::Simulação sem ESTUDIO_PLAY. Nenhum arquivo será enviado."
-          fi
-      - uses: actions/checkout@v4
-        with:
-          repository: talesjacob-gif/estudio-play
-          ref: gh-pages
-          token: ${{ secrets.ESTUDIO_PLAY || github.token }}
-          path: web
-      - name: Validar os pacotes e montar a vitrine
-        working-directory: fonte
+          fetch-depth: 2
+      - name: Atualizar somente catálogo, prévias e índice
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 central/vitrine.py ../web
-          python3 central/entregas.py preparar ../web "$RUNNER_TEMP/controle.json"
-      - name: Validar sem publicar
-        if: steps.acesso.outputs.enviar != 'sim'
-        working-directory: fonte
-        run: |
-          python3 -m unittest discover -s central/testes
-          node central/testes/projetos.test.mjs
-          git -C ../web status --short
-      - name: Publicar apenas os arquivos do site
-        if: steps.acesso.outputs.enviar == 'sim'
-        working-directory: web
-        run: |
-          set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- .nojekyll index.html logo.svg capas catalogo.json icon.png apple-touch-icon.png manifest.webmanifest jogos testes
+          python3 -B central/entregas.py
+          git add -- catalogo.json previas.json testes
           if ! git diff --cached --quiet; then
-            git commit -m 'Atualizar versões jogáveis do Estúdio Play'
-            git push origin HEAD:gh-pages
-          else
-            git push --dry-run origin HEAD:gh-pages
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Atualizar catálogo e prévias de jogos'
+            # Nunca forçar o envio se outra entrega já tiver avançado a main.
+            git push origin HEAD:main
           fi
-      - name: Conferir o site e enviar links às respectivas issues
-        if: steps.acesso.outputs.enviar == 'sim'
-        working-directory: fonte
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          python3 central/entregas.py anunciar ../web "$RUNNER_TEMP/controle.json"
-          for tentativa in {1..20}; do
-            if curl -fsS --max-time 20 https://talesjacob-gif.github.io/estudio-play/catalogo.json | cmp - ../web/catalogo.json; then
-              exit 0
-            fi
-            sleep 10
-          done
-          exit 1
+          # Um push com o token temporário não dispara o Pages automaticamente.
+          sha=$(git rev-parse HEAD)
+          estado=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit,.status] | join(" ")')
+          if [[ "$estado" != "$sha built" && "$estado" != "$sha building" && "$estado" != "$sha queued" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
+      - name: Conferir a publicação sem credenciais
+        run: python3 -B central/conferir.py --atualizacao

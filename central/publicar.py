@@ -49,7 +49,7 @@ def pacote(versao, pasta):
     return itens
 
 
-def preparar(itens, raiz):
+def preparar(itens, raiz, *, isolado=True):
     resumo = hashlib.sha256()
     for nome, dados in sorted(itens.items()):
         resumo.update(nome.encode() + hashlib.sha256(dados).digest())
@@ -68,7 +68,8 @@ def preparar(itens, raiz):
         destino.mkdir(parents=True)
         for nome, dados in itens.items():
             (destino / nome).write_bytes(dados)
-    (raiz / ".nojekyll").touch()
+    if isolado:
+        (raiz / ".nojekyll").touch()
     return f"testes/{codigo}"
 
 
@@ -90,5 +91,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     rota = preparar(pacote(args.versao, args.pasta), args.destino)
     if args.conferir:
-        verificar(args.destino / rota, "https://talesjacob-gif.github.io/estudio-play/" + rota)
+        verificar(args.destino / rota, "https://talesjacob-gif.github.io/projetos/" + rota)
     print(rota)

@@ -53,7 +53,7 @@ const selecionar = (previas) => agrupar([jogo, jogoPr, editor], previas).projeto
 
 test('Prefere a prévia publicada, mesmo se houver link da equipe no histórico', () => {
   const p = selecionar({ 112: entrega })
-  assert.equal(p.jogo, 'https://talesjacob-gif.github.io/estudio-play/testes/' + entrega.codigo + '/')
+  assert.equal(p.jogo, 'https://talesjacob-gif.github.io/projetos/testes/' + entrega.codigo + '/')
   assert.equal(p.previa.versao, sha)
   assert.equal(p.pendente, undefined)
 })
@@ -89,7 +89,7 @@ test('A confirmação privada do bot substitui a prévia antiga sem expor o pedi
   const consultar = (c, previas = {}) =>
     agrupar([{ ...jogo, comments: [...jogo.comments, c] }, jogoPr], previas, true).projetos[0]
   assert.equal(consultar(comentario, { 112: entrega }).previa.aviso, 92)
-  assert.equal(consultar(comentario).jogo, 'https://talesjacob-gif.github.io/estudio-play/testes/' + codigo + '/')
+  assert.equal(consultar(comentario).jogo, 'https://talesjacob-gif.github.io/projetos/testes/' + codigo + '/')
   assert.equal(consultar({ ...comentario, login: 'visitante' }).jogo, undefined)
   assert.equal(consultar({ ...comentario, body: comentario.body.replace('pr=113', 'pr=114') }).jogo, undefined)
   assert.equal(consultar({ ...comentario, body: 'https://github.com/' + repo + '/blob/' + sha + '/1.jpg' }).capa, sha + '/1.jpg')

@@ -1,23 +1,22 @@
-"""Processa avisos do Godot em projetos. O Play recebe apenas os arquivos jogáveis."""
-import argparse
+"""Atualiza o catálogo e adiciona exportações públicas sem executar código dos PRs."""
 import json
 from pathlib import Path
 import re
 import subprocess
-import time
+from tempfile import TemporaryDirectory
 from urllib.parse import unquote
 
-from publicar import pacote, preparar, verificar
-from vitrine import limite
+from publicar import git, pacote, preparar
+from vitrine import limite, montar
 
 ORIGEM = 1507707017
-SITE = "https://talesjacob-gif.github.io/estudio-play/"
-MARCA = re.compile(r"<!-- estudio-play pr=(\d+) versao=([a-f0-9]{40}) pasta=(jogos/[^/\s]+/[^/\s]+) -->")
 BOT = "github-actions[bot]"
+AVISO = re.compile(r"https://raw\.githack\.com/talesjacob-gif/projetos/"
+                   r"([a-f0-9]{40})/(jogos/[^/\s]+/[^/\s]+)/index\.html(?=$|[\s)])")
 
 
-def api(caminho, *args):
-    return json.loads(subprocess.check_output(["gh", "api", f"repositories/{ORIGEM}/{caminho}", *args]))
+def api(caminho):
+    return json.loads(subprocess.check_output(["gh", "api", f"repositories/{ORIGEM}/{caminho}"]))
 
 
 def paginas(caminho):
@@ -29,75 +28,67 @@ def paginas(caminho):
     raise ValueError("Lista incompleta.")
 
 
-def entrega(pr):
+def entrega(pr, confirmadas):
     if (pr["draft"] or pr["state"] != "open" or pr["base"]["ref"] != "main"
             or (pr["head"]["repo"] or {}).get("id") != ORIGEM):
         return
-    pedido = re.fullmatch(r"Closes\s+#([1-9]\d*)", (pr["body"] or "").split("\n")[0].strip(), re.I)
+    pedido = re.fullmatch(r"Closes\s+#([1-9]\d*)", (pr["body"] or "").partition("\n")[0].strip(), re.I)
     if not pedido:
         return
     n = pedido[1]
+    sha = pr["head"]["sha"]
+    anterior = confirmadas.get(n, {})
+    if anterior.get("versao") == sha and anterior.get("pr") == pr["number"]:
+        return
     issue = api(f"issues/{n}")
     if issue["state"] != "open" or "pull_request" in issue:
         return
-    comentarios = [c for c in paginas(f"issues/{n}/comments") if c["user"]["login"] == BOT]
-    for c in reversed(comentarios):
-        for numero, sha, caminho in MARCA.findall(c["body"]):
+    for c in reversed(list(paginas(f"issues/{n}/comments"))):
+        autor = c["user"] or {}
+        if (autor.get("login") != BOT or autor.get("id") != 41898282
+                or c["id"] <= anterior.get("aviso", 0)):
+            continue
+        for versao, caminho in AVISO.findall(c["body"] or ""):
             pasta = unquote(caminho)
-            if (int(numero) != pr["number"] or pr["head"]["sha"] != sha or ".." in pasta
-                    or not re.fullmatch(r"jogos/[\w-]+/[\w-][\w .-]*", pasta)
+            if (versao != sha or ".." in pasta or not re.fullmatch(r"jogos/[\w-]+/[\w-][\w .-]*", pasta)
                     or pasta.split("/")[-1] != issue["title"]):
                 continue
-            marca = f"<!-- play-ok pr={numero} versao={sha} aviso={c['id']} -->"
-            if any(marca in x["body"] for x in comentarios):
+            if not any(item["sha"] == sha for item in paginas(f"pulls/{pr['number']}/commits")):
                 return
-            if not any(item["sha"] == sha for item in paginas(f"pulls/{numero}/commits")):
-                return
-            return dict(issue=n, pr=pr["number"], sha=sha, pasta=pasta, marca=marca)
+            return n, pasta, dict(aviso=c["id"], pr=pr["number"], versao=sha)
 
 
-def montar(raiz):
-    pendentes = []
-    limite(raiz)
-    for pr in paginas("pulls"):
-        item = entrega(pr)
-        if item:
-            rota = preparar(pacote(item["sha"], item["pasta"]), raiz)
-            pendentes.append(dict(item, rota=rota))
-    limite(raiz)
-    return pendentes
-
-
-def anunciar(raiz, item):
-    url = SITE + item["rota"]
-    for tentativa in range(18):
-        try:
-            verificar(raiz / item["rota"], url)
-            break
-        except (OSError, ValueError):
-            if tentativa == 17:
-                raise
-            time.sleep(10)
-    # Uma nova exportação, o fechamento da issue ou um merge podem ter ocorrido.
-    atual = entrega(api(f"pulls/{item['pr']}"))
-    if not atual or atual["marca"] != item["marca"] or atual["issue"] != item["issue"]:
+def incluir(pr, raiz, confirmadas):
+    item = entrega(pr, confirmadas)
+    if not item:
         return
-    texto = f"{item['marca']}\n[**Jogar prévia no Estúdio Play**]({url}/) · versão {item['sha'][:7]}"
-    api(f"issues/{item['issue']}/comments", "-f", "body=" + texto)
+    n, pasta, dados = item
+    # Apenas os objetos Git da ponta confirmada. Nunca faça checkout da branch de um jogo.
+    git("fetch", "--no-tags", "--depth=1", "origin", f"refs/pull/{int(pr['number'])}/head")
+    if git("rev-parse", "FETCH_HEAD").decode().strip() != dados["versao"]:
+        return
+    itens = pacote(dados["versao"], pasta)
+    if entrega(api(f"pulls/{pr['number']}"), confirmadas) != item:
+        return
+    rota = preparar(itens, raiz, isolado=False)
+    confirmadas[n] = dict(dados, codigo=rota.split("/")[1])
+
+
+def atualizar(raiz):
+    indice = raiz / "previas.json"
+    catalogo = raiz / "catalogo.json"
+    if indice.is_symlink() or catalogo.is_symlink():
+        raise ValueError("Índice inválido.")
+    with TemporaryDirectory() as d:
+        montar(git("rev-parse", "HEAD").decode().strip(), Path(d))
+        catalogo.write_bytes(Path(d, "catalogo.json").read_bytes())
+    confirmadas = json.loads(indice.read_text())
+    for pr in paginas("pulls"):
+        incluir(pr, raiz, confirmadas)
+    indice.write_text(json.dumps(confirmadas, ensure_ascii=False, indent=2) + "\n")
+    # Calcula o limite sobre o site completo, incluindo as prévias históricas.
+    limite(raiz)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("etapa", choices=["preparar", "anunciar"])
-    parser.add_argument("raiz", type=Path)
-    parser.add_argument("controle", type=Path)
-    args = parser.parse_args()
-    if args.controle.resolve().is_relative_to(args.raiz.resolve()):
-        raise ValueError("Controle privado dentro do site.")
-    if args.etapa == "preparar":
-        itens = montar(args.raiz)
-        args.controle.write_text(json.dumps(itens))
-        print(f"{len(itens)} prévia(s) para conferir.")
-    else:
-        for item in json.loads(args.controle.read_text()):
-            anunciar(args.raiz, item)
+    atualizar(Path("."))

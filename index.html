@@ -214,7 +214,7 @@ async function copyLink(url){
 async function shareGame(btn){
   const g=games.find(x=>x.cat===btn.dataset.cat && x.folder===btn.dataset.folder);
   if(!g) return;
-  const url=new URL(g.href,"https://talesjacob-gif.github.io/estudio-play/").href;
+  const url=new URL(g.href,document.baseURI).href;
   const text="Joga o "+g.name+": "+url;
   if(navigator.share){
     try{ await navigator.share({title:g.name,text}); return; }
@@ -278,7 +278,7 @@ async function enrich(list){
 enrich(games).then(render);
 (async()=>{
   try{
-    const r = await fetch("https://talesjacob-gif.github.io/estudio-play/catalogo.json",{cache:"no-cache"});
+    const r = await fetch("catalogo.json",{cache:"no-cache"});
     if(!r.ok) return;
     const found = (await r.json()).map(([cat,folder])=>makeGame(cat,folder));
     if(found.length){
