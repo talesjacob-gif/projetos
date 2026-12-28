@@ -2,8 +2,9 @@
 export function acabamento(objeto,versao) {
   // A pele usa o mesmo material em partes distintas. A máscara do
   // supercílio só deve atuar na cabeça e nas coordenadas do rosto.
-  const v6=versao==='v6'
-  const arredondadas=versao==='v5'||v6
+  const v7=versao==='v7'
+  const escalaAtual=versao==='v6'||v7
+  const arredondadas=versao==='v5'||escalaAtual
   const comArcos=versao==='v43'||versao==='v44'||arredondadas
   const rosto=comArcos ? objeto.getObjectByName('Rosto') : null
   if(rosto && !rosto.material.userData.relevo)rosto.material=rosto.material.clone()
@@ -16,20 +17,21 @@ export function acabamento(objeto,versao) {
       m.roughness=.42
       m.clearcoatRoughness=.36
       m.clearcoat=.06
-      m.specularIntensity=.38
+      m.specularIntensity=v7 ? .24 : .38
     }
     if (!m.name.startsWith('Escamas')) return
     m.userData.relevo=true
     const v4=versao==='v4'
     const fina=m.name.includes('pequenas')
-    m.roughness=arredondadas ? (fina ? .57 : .46) : v4 ? .5 : .43
+    m.roughness=v7 ? (fina ? .48 : .495) : arredondadas ? (fina ? .57 : .46) : v4 ? .5 : .43
+    if(v7 && !fina)m.specularIntensity=.34
     const arcos=parte===rosto
     const coroa=arcos && (versao==='v44'||arredondadas)
     const chave=coroa ? 'coroa' : arcos ? 'arcos' : v4 ? 'v4' : 'v3'
     m.customProgramCacheKey=()=>arredondadas ? chave+'-'+versao : chave
     m.onBeforeCompile = programa => {
-      programa.uniforms.densidade = {value:arredondadas ? (fina ? 60 : v6 ? 41 : 40) : v4 ? (fina ? 56 : 42) : (fina ? 52 : 37)}
-      programa.uniforms.relevo = {value:arredondadas ? (fina ? .048 : v6 ? .107 : .096) : v4 ? .064 : versao==='v44' ? (fina ? .07 : .103) : .14}
+      programa.uniforms.densidade = {value:arredondadas ? (fina ? 60 : escalaAtual ? 41 : 40) : v4 ? (fina ? 56 : 42) : (fina ? 52 : 37)}
+      programa.uniforms.relevo = {value:arredondadas ? (fina ? .048 : escalaAtual ? .107 : .096) : v4 ? .064 : versao==='v44' ? (fina ? .07 : .103) : .14}
       // Atenuar o contraste das células menores que dois pixels na tela.
       programa.uniforms.limiteEscama = {value:arredondadas ? 1.08 : v4 ? .72 : 1.35}
       programa.vertexShader='varying vec3 repouso;\n'+programa.vertexShader.replace(
@@ -78,10 +80,10 @@ export function acabamento(objeto,versao) {
         float eixo=(local.x+20.-local.z*.17)/75.;
         float topo=smoothstep(164.,254.,local.y)*exp(-eixo*eixo);
         ${arredondadas ? `
-        float linha=(local.y+19.)/14.;
+        float linha=${v7 ? '(local.y+22.)/21.' : '(local.y+19.)/14.'};
         float labios=exp(-linha*linha)*smoothstep(125.,196.,local.z);
         float queixo=1.-smoothstep(-78.,-29.,local.y);
-        mascara=max(max(.78*mascara,.53*topo),max(.97*labios,.79*queixo));` : 'mascara=max(mascara,.70*topo);'}` : ''}
+        mascara=${v7 ? 'max(max(.76*mascara,.135*topo),max(.96*labios,.63*queixo))' : 'max(max(.78*mascara,.53*topo),max(.97*labios,.79*queixo))'};` : 'mascara=max(mascara,.70*topo);'}` : ''}
         pesoP*=1.-.71*mascara;` : ''}
         vec3 deslocP=dFdx(pele)*aP+dFdy(pele)*bP;
         normal=normalize(normal-pesoP*relevo/densidade*sign(detP)*deslocP/max(abs(detP),1e-10));

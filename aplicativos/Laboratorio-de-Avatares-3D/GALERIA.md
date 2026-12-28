@@ -6,6 +6,31 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V7 · Pálpebras, coroa e focinho
+
+| [Arte original](pasqualin/referencia.png) | [V7](pasqualin/v7/Pasqualin.png) |
+| --- | --- |
+| ![Referência do Estúdio](pasqualin/referencia.png) | ![Pose do Blender](pasqualin/v7/Pasqualin.png) |
+
+A arte está em cima e a V7 embaixo. Observe o canto externo do olho maior e siga os dois vincos sob o olho menor.
+
+[![Olhos na arte e no render da V7](testes/telas/v7/olhos.png)](testes/telas/v7/olhos.png)
+
+| Detalhe | Arte original e V7 | V6 e V7 |
+| --- | --- | --- |
+| Pálpebras | [Olhos](testes/telas/v7/olhos.png) | [Evolução](testes/telas/v7/evolucao.png) |
+| Coroa | [Linha das escamas](testes/telas/v7/coroa.png) | [Evolução](testes/telas/v7/coroa-v6.png) |
+| Focinho | [Iluminação](testes/telas/v7/focinho.png) | [Evolução](testes/telas/v7/focinho-v6.png) |
+| Volume | [Pose inteira](testes/telas/v7/corpo.png) | [Argila](testes/telas/v7/relevo.png) |
+
+| [Desconfiado](pasqualin/v7/desconfiado.png) | [Curioso](pasqualin/v7/curioso.png) | [Sorriso](pasqualin/v7/sorriso.png) |
+| --- | --- | --- |
+| ![Olhar de lado](pasqualin/v7/desconfiado.png) | ![Olhos abertos](pasqualin/v7/curioso.png) | ![Sorriso de canto](pasqualin/v7/sorriso.png) |
+
+[Rosto em 3D no celular](testes/telas/v7/rosto.png) · [Argila](pasqualin/v7/argila.png) · [Frente](pasqualin/v7/vista0.png) · [Perfil](pasqualin/v7/vista1.png) · [Costas](pasqualin/v7/vista2.png)
+
+[Blender V7](pasqualin/v7/Pasqualin.blend) · [GLB V7](pasqualin/v7/Pasqualin.glb) · [Receita](pasqualin/v7/pasqualin.py)
+
 ### Pasqualin · V6 · Silhueta e olhar
 
 | [Arte original](pasqualin/referencia.png) | [V6](pasqualin/v6/Pasqualin.png) |

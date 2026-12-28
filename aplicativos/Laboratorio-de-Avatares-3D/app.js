@@ -6,9 +6,10 @@ const modos = ['modelo','imagens','comparacao']
 const paineis = ['mundo','galeria','comparar']
 const fotos = ['Pasqualin','vista0','vista1','vista2']
 const rotulos = ['Pose principal','Frente','Perfil','Costas']
-const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4',v5:'V5',v6:'V6'}
+const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4',v5:'V5',v6:'V6',v7:'V7'}
 const versoes = Object.keys(nomes)
-const comPoses = v => ['v4','v41','v42','v43','v44','v5','v6'].includes(v)
+const comSombra = v => v==='v6'||v==='v7'
+const comPoses = v => ['v4','v41','v42','v43','v44','v5','v6','v7'].includes(v)
 const nomeVersao = v => nomes[v]
 let recorte = 'recorteOlhos'
 const poses = ['desconfiado','curioso','sorriso']
@@ -31,8 +32,9 @@ function dica() {
   el('dica').textContent = modo==='comparacao' ?
     (recorte==='inteiro' ? 'Deslize a divisória para comparar os detalhes.' :
      recorte==='argila' ? 'Observe o perfil da coroa e o volume dos supercílios.' :
-     recorte==='recorteFocinho' ? 'Observe as narinas e as escamas na borda da boca.' :
-     'Compare a coroa, os supercílios e as pálpebras.') :
+     recorte==='recorteCoroa' ? 'Siga a linha das escamas da nuca até a testa.' :
+     recorte==='recorteFocinho' ? 'Compare a luz sobre as narinas e a borda da boca.' :
+     'Observe a curva e as dobras das pálpebras inferiores.') :
     modo==='imagens' ? (falhou ? '3D indisponível aqui. Navegue pelas imagens.' : 'Use as setas para ver os outros ângulos.') :
     seguir ? 'Mova o dedo para guiar o olhar.' : 'Arraste para girar. Use dois dedos para ampliar.'
 }
@@ -56,7 +58,7 @@ function iniciar3D(T) {
     return l
   }
   const principal=sol(4,4,2,2.55,0xfff4cb)
-  // Um único mapa de sombra para o relevo da V6. A câmera da luz
+  // Um único mapa de sombra para o relevo da V6 e da V7. A câmera da luz
   // envolve o personagem mesmo ao abrir as pálpebras.
   principal.shadow.mapSize.set(1024,1024)
   Object.assign(principal.shadow.camera,{left:-1.85,right:1.85,bottom:-1.85,top:1.85,near:2,far:9})
@@ -65,7 +67,13 @@ function iniciar3D(T) {
   principal.shadow.bias=-.00035
   const recorteLuz=sol(-3,3,-3,2.3,0xfff1bf)
   const janela=sol(-3,1,3,.7,0xf2fcff)
-  motor={render,cena,camera,luz,principal,recorteLuz,janela,loader:new T.GLTFLoader()}
+  // No celular o recorte do focinho usa uma fonte pontual de curto alcance.
+  // A sombra continua a cargo apenas da luz principal.
+  const focinho=new T.Light(0xffed75,.76)
+  Object.assign(focinho,{type:'PointLight',isPointLight:true,distance:1.13,decay:2,visible:false})
+  focinho.position.set(.61,.45,2.12)
+  cena.add(focinho)
+  motor={render,cena,camera,luz,principal,recorteLuz,janela,focinho,loader:new T.GLTFLoader()}
   new ResizeObserver(redimensionar).observe(el('mundo'))
 }
 function redimensionar(){
@@ -78,16 +86,16 @@ function desenhar(){
   if (!modelo || modo!=='modelo') return
   const {camera,cena,render}=motor
   // No detalhe, o giro continua centrado na cabeça em qualquer ângulo.
-  // As câmeras 01 e 05 da V6 enxergam 3,36 e 2,32 unidades de largura.
-  const v6=versao==='v6'
-  const d=(v6 ? (foco ? 1.16 : 1.68) : (foco ? 1.24 : 1.78))/zoom
+  // As câmeras 01 e 05 da V6 e da V7 enxergam 3,36 e 2,32 unidades de largura.
+  const enquadrar=comSombra(versao)
+  const d=(enquadrar ? (foco ? 1.16 : 1.68) : (foco ? 1.24 : 1.78))/zoom
   camera.left=-d;camera.right=d;camera.top=d;camera.bottom=-d
   camera.position.set(10*Math.sin(angulo)*Math.cos(altura),10*Math.sin(altura),10*Math.cos(angulo)*Math.cos(altura))
   if(foco){
-    const centroY=v6 ? .37 : .42
+    const centroY=enquadrar ? .37 : .42
     camera.position.x-=.366;camera.position.y+=centroY;camera.position.z+=.72
     camera.lookAt(-.366,centroY,.72)
-  }else if(v6){
+  }else if(enquadrar){
     camera.position.x-=.026;camera.position.y-=.04
     camera.lookAt(-.026,-.04,0)
   }else{
@@ -96,7 +104,7 @@ function desenhar(){
   }
   camera.updateProjectionMatrix()
   const base=el('sombra').style
-  base.top=(50+(v6 ? 39.6 : 36.1)*zoom*Math.cos(altura))+'%'
+  base.top=(50+(enquadrar ? 39.6 : 36.1)*zoom*Math.cos(altura))+'%'
   base.width=74*zoom+'%';base.height=11*zoom+'%'
   base.opacity=foco ? 0 : limite(1-Math.abs(altura-.1)*3,0,1)
   render.render(cena,camera)
@@ -182,21 +190,22 @@ async function abrir(){
     modelo=arquivo.scene;modelo.position.y=-1.38
     // Luz quente na lateral das escamas. Restaurar a iluminação de
     // cada versão inclusive ao reabrir uma cena que já está em memória.
-    const v6=chave==='v6', luzQuente=chave==='v5'||v6
-    motor.render.shadowMap.enabled=v6
-    motor.principal.castShadow=v6
-    if(v6)modelo.traverse(o=>{
+    const sombra=comSombra(chave), luzQuente=chave==='v5'||sombra
+    motor.focinho.visible=chave==='v7'
+    motor.render.shadowMap.enabled=sombra
+    motor.principal.castShadow=sombra
+    if(sombra)modelo.traverse(o=>{
       if(o.isMesh)o.receiveShadow=o.castShadow=true
     })
-    motor.luz.color.setHex(v6 ? 0xffecba : 0xfffcee)
-    motor.janela.color.setHex(v6 ? 0xfff6e4 : 0xf2fcff)
-    motor.janela.intensity=v6 ? .84 : .7
-    motor.principal.color.setHex(v6 ? 0xffefad : 0xfff4cb)
-    motor.recorteLuz.position.set(-3,v6 ? 1.65 : 3,v6 ? -4.7 : -3)
-    motor.luz.intensity=chave==='v4' ? 1.13 : v6 ? 1.22 : luzQuente ? 1.02 : .95
-    motor.principal.intensity=v6 ? 3.84 : luzQuente ? 3.58 : 2.55
-    motor.principal.position.set(4,v6 ? 3.65 : luzQuente ? 3.15 : 4,v6 ? 1.8 : luzQuente ? 2.5 : 2)
-    motor.recorteLuz.intensity=v6 ? 2.34 : luzQuente ? 3.05 : 2.3
+    motor.luz.color.setHex(sombra ? 0xffecba : 0xfffcee)
+    motor.janela.color.setHex(sombra ? 0xfff6e4 : 0xf2fcff)
+    motor.janela.intensity=sombra ? .84 : .7
+    motor.principal.color.setHex(chave==='v7' ? 0xffec90 : sombra ? 0xffefad : 0xfff4cb)
+    motor.recorteLuz.position.set(-3,sombra ? 1.65 : 3,sombra ? -4.7 : -3)
+    motor.luz.intensity=chave==='v4' ? 1.13 : sombra ? 1.22 : luzQuente ? 1.02 : .95
+    motor.principal.intensity=sombra ? 3.84 : luzQuente ? 3.58 : 2.55
+    motor.principal.position.set(4,sombra ? 3.65 : luzQuente ? 3.15 : 4,sombra ? 1.8 : luzQuente ? 2.5 : 2)
+    motor.recorteLuz.intensity=sombra ? 2.34 : luzQuente ? 3.05 : 2.3
     if(chave==='v3' || comPoses(chave)) acabamento(modelo,chave)
     if(chave!=='v1'){
       for(const lado of ['E','D']){
@@ -239,7 +248,7 @@ function comparar(){
   if(argila){
     // A referência é uma pintura. Usar a versão anterior quando falta o render em argila.
     if(!comPoses(base.value)||base.value===versao){
-      const anterior={v6:'v5',v5:'v44',v44:'v43',v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
+      const anterior={v7:'v6',v6:'v5',v5:'v44',v44:'v43',v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
       base.value=anterior[versao]
     }
   }else if(base.value===versao)base.value=versao==='v3'?'v2':'arte'
@@ -254,11 +263,12 @@ function comparar(){
   for(const id of recortes)pressao(id,recorte===id)
   el('comparar').classList.toggle('olhos',detalhe)
   el('comparar').classList.toggle('argila',argila)
+  el('comparar').classList.toggle('coroa',recorte==='recorteCoroa')
   el('comparar').classList.toggle('focinho',recorte==='recorteFocinho')
   el('divisao').hidden=el('corte').hidden=detalhe
   dica()
 }
-const recortes=['recorteOlhos','recorteFocinho','argila','inteiro']
+const recortes=['recorteOlhos','recorteCoroa','recorteFocinho','argila','inteiro']
 let baseColorida='arte'
 for(const id of recortes)el(id).onclick=()=>{
   if(id==='argila' && recorte!=='argila')baseColorida=el('baseVersao').value
@@ -343,11 +353,11 @@ canvas.onkeydown=e=>{
 canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
 const comparacoes = new Map([
-  ['#olhos','recorteOlhos'], ['#focinho','recorteFocinho'],
+  ['#olhos','recorteOlhos'], ['#coroa','recorteCoroa'], ['#focinho','recorteFocinho'],
   ['#relevo','argila'], ['#corpo','inteiro']
 ])
 if(comparacoes.has(location.hash)){
   modo='comparacao'
   recorte=comparacoes.get(location.hash)
 }
-mudar('v6')
+mudar('v7')

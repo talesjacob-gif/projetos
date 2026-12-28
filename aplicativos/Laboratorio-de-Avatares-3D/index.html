@@ -32,7 +32,8 @@
 <button id="v43" aria-pressed="false">V4.3</button>
 <button id="v44" aria-pressed="false">V4.4</button>
 <button id="v5" aria-pressed="false">V5</button>
-<button id="v6" aria-pressed="true">V6</button>
+<button id="v6" aria-pressed="false">V6</button>
+<button id="v7" aria-pressed="true">V7</button>
 </div>
 </div>
 <div class="palco">
@@ -46,7 +47,7 @@
   <section id="comparar" hidden>
     <div class="quadro novo"><img id="depois" alt="Render do Pasqualin"></div>
     <div class="quadro anterior"><img id="antes" src="pasqualin/referencia.png" alt="Arte de referência do Estúdio" loading="lazy"></div>
-    <span id="rotuloBase">Original</span><span id="atual">V6</span>
+    <span id="rotuloBase">Original</span><span id="atual">V7</span>
     <div id="divisao"><b>‹ ›</b></div>
     <input type="range" aria-label="Divisão entre a referência e o render" min="0" max="100" value="50" id="corte">
   </section>
@@ -59,6 +60,7 @@
 <div id="baseComparacao" hidden>
   <div id="recorte" role="group" aria-label="Enquadramento da comparação">
     <button id="recorteOlhos" aria-pressed="true">Olhos</button>
+    <button id="recorteCoroa" aria-pressed="false">Coroa</button>
     <button id="recorteFocinho" aria-pressed="false">Focinho</button>
     <button id="argila" aria-pressed="false">Argila</button>
     <button id="inteiro" aria-pressed="false">Corpo</button>
@@ -66,7 +68,7 @@
   <select id="baseVersao" aria-label="Comparar com">
   <option value="arte">Arte original</option><option value="v1">V1</option>
   <option value="v2">V2</option><option value="v3">V3</option><option value="v4">V4</option>
-  <option value="v41">V4.1</option><option value="v42">V4.2</option><option value="v43">V4.3</option><option value="v44">V4.4</option><option value="v5">V5</option><option value="v6">V6</option>
+  <option value="v41">V4.1</option><option value="v42">V4.2</option><option value="v43">V4.3</option><option value="v44">V4.4</option><option value="v5">V5</option><option value="v6">V6</option><option value="v7">V7</option>
   </select>
 </div>
 <p id="dica" aria-live="polite"></p>
@@ -82,6 +84,7 @@
     <button id="seguir" aria-pressed="false">Seguir o dedo</button>
   </div>
   <h3>Evolução</h3>
+  <div class="marco" id="etapa7"><strong>V7</strong><div><h4>Pálpebras, coroa e focinho</h4><p>As dobras sob os olhos acompanham a piscada. Em Comparar, toque em Coroa para ver o perfil das escamas ou em Focinho para conferir a luz sobre a boca.</p></div></div>
   <div class="marco" id="etapa6"><strong>V6</strong><div><h4>Silhueta e olhar</h4><p>A pálpebra inferior acompanha o globo e a coroa se une à testa. Em Comparar, escolha Corpo e deslize a divisória sobre o queixo, os dedos e a espiral da cauda.</p></div></div>
   <div class="marco" id="etapa5"><strong>V5</strong><div><h4>Escamas e focinho</h4><p>As escamas ficaram arredondadas e mais finas nas pálpebras. Os supercílios acompanham a testa. Em Comparar, toque em Focinho para ver a altura das narinas e as pequenas placas que seguem a curva da boca.</p></div></div>
   <div class="marco" id="etapa44"><strong>V4.4</strong><div><h4>Coroa e pálpebras</h4><p>A coroa se alarga sobre a testa e os dentes dos supercílios ficaram mais baixos e arredondados. À direita da imagem, observe a curva da pálpebra inferior desde o focinho até a íris.</p></div></div>
@@ -93,7 +96,7 @@
   <div class="marco" id="etapa2"><strong>V2</strong><div><h4>Olhar e expressão</h4><p>As pálpebras fecham em três etapas. Os olhos acompanham o toque e a base da cauda ficou mais arredondada.</p></div></div>
   <div class="marco" id="etapa1"><strong>V1</strong><div><h4>Primeiro modelo</h4><p>Pose estática, crista, cauda em espiral e cores pintadas nos vértices.</p></div></div>
   <div id="arquivos">
-    <h3>Arquivos <span id="versao">V6</span></h3>
+    <h3>Arquivos <span id="versao">V7</span></h3>
     <a id="blend" download>Blender 5.3.1 <span>.blend ↓</span></a>
     <a id="glb" download>Modelo 3D <span>.glb ↓</span></a>
     <a id="receita" download>Receita do Blender <span>.py ↓</span></a>
