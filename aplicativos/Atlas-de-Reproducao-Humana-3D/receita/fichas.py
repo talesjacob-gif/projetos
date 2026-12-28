@@ -61,6 +61,9 @@ FONTES = {
     "wolffR": ("Regulation of Wolffian duct development. PubMed", "https://pubmed.ncbi.nlm.nih.gov/17077643/"),
     "eferE": ("Estrogens and development of the rete testis, efferent ductules, epididymis and vas deferens. PMC", P + "PMC8026493/"),
     "mrkh": ("Malformations in a cohort of 284 women with Mayer-Rokitansky-Küster-Hauser syndrome. PMC", P + "PMC3489887/"),
+    "superf": ("External surface anatomy of the postfolding human embryo. PMC", P + "PMC8602026/"),
+    "opt": ("3 dimensional modelling of early human brain development using optical projection tomography. PMC", P + "PMC514604/"),
+    "crista": ("Early Gonadal Development and Sex Determination in Mammal. PMC", P + "PMC9323860/"),
     "ooc": ("Making a good egg: human oocyte health, aging, and in vitro development. PMC", P + "PMC10625843/"),
     "apend": ("Clinico-histopathologic presentation of a child with torsion of the epididymal appendage. PMC", P + "PMC12337970/"),
     "gartner": ("A Rare Case of Posterior Vaginal Wall Gartner's Duct Cyst Mimicking as Genital Prolapse. PMC", P + "PMC9754739/"),
@@ -524,6 +527,7 @@ ficha("ts_leydig", "Células de Leydig", "Endocrinocyti interstitiales", "Leydig
 FEM, MAS, ORI = "No feminino", "No masculino", "Origem no embrião"
 ESQ = "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas."
 ficha("em_gonada", "Gônada (em formação)", "", "Developing gonad", C, "#f0c057",
+      ("Onde fica", "Na parede de trás da cavidade abdominal, encostada no mesonefro, o rim provisório do embrião. São duas, uma de cada lado.", "insl crista"),
       (O, "Até cerca de seis semanas é igual nos dois sexos e pode seguir para testículo ou para ovário.", "amhD xxM"),
       (FEM, "Sem o gene SRY, a gônada segue para ovário. As células germinativas começam a meiose entre 11 e 12 semanas.", "xxM ooc"),
       (MAS, "O gene SRY age por volta da 7ª semana. As células de Sertoli formam cordões, e as de Leydig começam a produzir andrógenos entre a 8ª e a 9ª semana.", "amhD xxM"),
@@ -566,6 +570,23 @@ ficha("em_prostata", "Brotos da próstata", "", "Prostatic buds", C, "#d98a4a",
 ficha("em_vesicula", "Vesícula seminal (em formação)", "", "Developing seminal vesicle", C, "#3f78c9",
       (O, "Nasce do ducto de Wolff. No adulto, junta-se ao ducto deferente e forma o ducto ejaculatório.", "wolffR prostF"),
       (NOTA, "Nenhuma fonte lida dá a semana em que ela surge. O desenho a mostra a partir da 11ª. " + ESQ, ""))
+DES = "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias."
+ficha("em_corpo", "Embrião inteiro", "Embryo", "Whole embryo", C, "#e6ab93",
+      (D, "Com seis semanas, mede cerca de 11 mm da cabeça às nádegas.", "frtA"),
+      (O, "O corpo é curvo, com a cabeça dobrada sobre o peito. As mãos são placas, já com os raios dos dedos, e ainda há cauda.", "superf"),
+      (NOTA, DES, ""))
+ficha("em_coracao", "Coração (no embrião)", "Cor", "Heart, embryonic", C, "#c04a44",
+      (O, "Forma uma saliência grande e lisa na frente do corpo, abaixo da face.", "superf"),
+      (NOTA, DES, ""))
+ficha("em_figado", "Fígado (no embrião)", "Hepar", "Liver, embryonic", C, "#9a4a3e",
+      (O, "Já se reconhece no embrião de cerca de 41 dias.", "opt"),
+      (NOTA, DES, ""))
+ficha("em_intestino", "Intestino (no embrião)", "Intestinum", "Gut, embryonic", C, "#e0a58c",
+      (O, "Parte da alça do intestino fica dentro do cordão umbilical nesta fase. É uma etapa normal.", "superf"),
+      (NOTA, DES, ""))
+ficha("em_coluna", "Coluna e medula (no embrião)", "Columna vertebralis et medulla spinalis", "Spine and spinal cord, embryonic", C, "#e6e2cf",
+      (O, "As vértebras em formação e os gânglios ao lado da medula já são visíveis com cerca de 41 dias.", "opt"),
+      (NOTA, DES + " Os ductos e as gônadas ficam na frente dela, um conjunto de cada lado.", ""))
 ficha("jo_primordiais", "Folículos primordiais", "Folliculi ovarici primordiales", "Primordial follicles", C, "#f0a48d",
       (O, "Cada um é um ovócito parado na meiose, envolvido por células da granulosa. São a reserva do ovário, formada antes do nascimento.", "ooc"),
       (D, "Ao fim da gestação, cada menina tem de 500 mil a 1 milhão. Só cerca de 0,1% chega a ovular.", "ooc"),
@@ -617,7 +638,7 @@ NIVEIS = {
     "ov_mito": ("Mitocôndria do ovócito", "Redonda, com poucas cristas", "ov_interior", "ov_mitocondrias",
                 ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
 }
-DICAS = {"tubulo": "Toque num espermatozoide e mergulhe nele", "ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
+DICAS = {"tubulo": "Toque em Isolar para estudar só o espermatozoide", "ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
 for k, n in NIVEIS.items():
     assert n[2] in NIVEIS or n[2] in [x for x in DICAS], n[2]
     E[n[3]]["dentro"] = k
@@ -625,12 +646,11 @@ for k, n in NIVEIS.items():
 # de que órgão do corpo sai cada mergulho. id do órgão: corpo, nome curto, lado do marcador, primeira cena
 LUGARES = {
     "testiculo": ("masculino", "Testículo", "E", "tubulo"),
-    "epididimo": ("masculino", "Epidídimo", "D", "espermatozoide"),
     "ovario": ("feminino", "Ovário", "D", "ovocito"),
     "ampola_tuba": ("feminino", "Tuba uterina", "E", "fecundacao"),
     "corpo_utero": ("feminino", "Útero", None, "blastocisto"),
 }
-ORGAO = dict(tubulo="testiculo", espermatozoide="epididimo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero")  # as outras ficam na tuba
+ORGAO = dict(tubulo="testiculo", espermatozoide="testiculo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero")  # as outras ficam na tuba
 CENAS = [
     ["tubulo", "Túbulo seminífero", "Cerca de 180 µm de diâmetro", ["ts_gonia", "ts_citos", "ts_espermatides", "ts_espermatozoides", "ts_sertoli", "ts_barreira", "ts_parede", "ts_leydig"]],
     ["espermatozoide", "Espermatozoide", "Gameta masculino", ["sp_acrossomo", "sp_cabeca", "sp_intermediaria", "sp_cauda"]],
@@ -649,6 +669,10 @@ CENAS = [
 ]
 # linha do tempo: o texto de cada semana, com as mesmas fontes das fichas
 IGUAL = "Igual nos dois sexos: uma gônada e dois pares de ductos"
+PAI = {"espermatozoide": "tubulo"}  # cena que só se abre de dentro de outra
+# antes da semana 6 na barra: o embrião inteiro e as camadas até os órgãos sexuais. Não são semanas, são degraus de aproximação
+ONDE = {4: "O embrião inteiro, com cerca de 11 mm", 4.7: "Por dentro: na frente, coração, fígado e intestino", 5.25: "Atrás deles, junto da coluna: gônadas e ductos"}
+CAMADAS_EMBRIAO = ["em_corpo", "em_coracao", "em_figado", "em_intestino", "em_coluna", "em_gonada", "em_wolff"]
 SEMANAS = {
     "formacao_f": {6: IGUAL, 7: "Os ductos de Müller crescem para baixo", 8: "Os ductos de Müller começam a se unir no meio", 9: "O septo entre os dois some e fica um canal só", 10: "O canal do útero está formado, e Wolff regride", 12: "Müller formou as tubas, em cima, e o útero, no meio"},
     "formacao_m": {6: IGUAL, 7: "O gene SRY leva a gônada a virar testículo", 8: "Um hormônio do testículo faz Müller regredir", 9: "Müller regride; a testosterona mantém Wolff", 10: "De Müller só restam as pontas; surge a próstata", 12: "Wolff forma epidídimo, deferente e vesícula seminal"},
@@ -669,7 +693,7 @@ for i, e in E.items():
         assert c.get("estado") in (None, NAO_APLICA, PENDENTE), f"{i}: estado desconhecido"
         for f in c["fontes"]:
             assert f in FONTES, f"{i}: fonte desconhecida {f}"
-for partes in [c[3] for c in CENAS] + [n[4] for n in NIVEIS.values()]:
+for partes in [CAMADAS_EMBRIAO] + [c[3] for c in CENAS] + [n[4] for n in NIVEIS.values()]:
     for p in partes:
         assert p in E, p
 def pecas(nome):
@@ -686,6 +710,6 @@ print("Pendentes:", ", ".join(f"{i} ({c['titulo']})" for i, e in E.items() for c
 destino = Path(__file__).resolve().parent.parent / "dados" / "fichas.json"
 destino.write_text(json.dumps(dict(
     fontes={k: dict(titulo=t, link=u) for k, (t, u) in FONTES.items() if k in usadas},
-    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d, dica=DICAS.get(a, ""), **(dict(corpo={"f": "feminino", "m": "masculino"}[a[-1]], semanas=SEMANAS[a]) if a in SEMANAS else dict(corpo="feminino", dias=list(DIAS.items())) if a == "filme" else dict(orgao=ORGAO.get(a, "ampola_tuba")))) for a, b, c, d in CENAS],
+    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d, dica=DICAS.get(a, ""), **(dict(corpo={"f": "feminino", "m": "masculino"}[a[-1]], semanas=SEMANAS[a], onde=list(ONDE.items()), antes=CAMADAS_EMBRIAO) if a in SEMANAS else dict(corpo="feminino", dias=list(DIAS.items())) if a == "filme" else dict(orgao=ORGAO.get(a, "ampola_tuba"), **(dict(pai=PAI[a]) if a in PAI else {})))) for a, b, c, d in CENAS],
     lugares={k: dict(corpo=a, nome=b, lado=c, cena=d) for k, (a, b, c, d) in LUGARES.items()},
     niveis={k: dict(nome=a, quando=b, pai=c, partes=e, dica=f) for k, (a, b, c, _, e, f) in NIVEIS.items()}), ensure_ascii=False, indent=1))

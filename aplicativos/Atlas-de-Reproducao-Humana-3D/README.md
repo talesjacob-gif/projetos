@@ -5,9 +5,10 @@ Atlas de consulta para profissional de saúde. A tela inicial tem duas entradas,
 ## Como usar
 
 - Um dedo gira, dois dedos aproximam, um toque na estrutura abre a ficha. Tocar de novo na aba aberta volta ao enquadramento inicial.
-- Os círculos azuis sobre os órgãos mergulham no microscópico: testículo (túbulo seminífero), epidídimo (espermatozoide), ovário (ovócito), tuba (fecundação) e útero (blastocisto). O nome no alto à esquerda sobe um degrau. O aparelho só desenha a etapa aberta.
-- Na tela inicial, Da ovulação à implantação abre um filme de cerca de 25 segundos: o folículo, a ovulação, a fecundação, as divisões e a implantação, numa imagem contínua. A barra vai a qualquer dia, tocar numa estrutura pausa e abre a ficha, e o mapa pequeno mostra o lugar no corpo.
-- No corpo, Formação no embrião mostra como os órgãos internos se formam, da semana 6 à 12. A outra aba mostra o outro sexo na mesma semana. A ficha do órgão adulto leva à estrutura que o originou, e a da estrutura leva ao órgão.
+- Os círculos azuis sobre os órgãos mergulham no microscópico: testículo (túbulo seminífero), ovário (ovócito), tuba (fecundação) e útero (blastocisto). O nome no alto à esquerda sobe um degrau. O aparelho só desenha a etapa aberta.
+- No ovócito e nas etapas do embrião, a linha do tempo fica embaixo dos desenhos das etapas. O botão ao lado toca um filme de cerca de 25 segundos: o folículo, a ovulação, a fecundação, as divisões e a implantação, numa imagem contínua. A barra vai a qualquer dia, o desenho da etapa acende conforme o filme anda, tocar numa estrutura pausa e abre a ficha, e o mapa pequeno mostra o lugar no corpo.
+- No túbulo seminífero, Isolar tira tudo em volta e abre só o espermatozoide.
+- No corpo, Formação no embrião começa pelo embrião inteiro, abre as camadas até as gônadas e os ductos, e mostra como eles seguem para menino ou menina, da semana 6 à 12. A outra aba mostra o outro sexo na mesma semana. A ficha do órgão adulto leva à estrutura que o originou, e a da estrutura leva ao órgão.
 - A ficha traz função, vascularização, inervação e correlação clínica, cada campo com a fonte. Fechar volta ao mesmo ponto de vista.
 - No espermatozoide e no ovócito, o zoom é contínuo, na mesma imagem. No primeiro, abrem a peça intermediária, a mitocôndria e a cauda. No segundo, a metade da frente se abre e mostra o fuso, os grânulos corticais, as microvilosidades e as mitocôndrias. Afastar fecha. O botão Ver por dentro, na ficha, leva a câmera até a parte.
 - Aproximar, Isolar e Ocultar ficam na ficha. As camadas, partes e etapas ficam embaixo, todas à vista. A lupa busca por nome em português, latim ou inglês.
@@ -33,10 +34,11 @@ Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela
 | Pasta | Conteúdo |
 |---|---|
 | `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `viagem.js` é a cena da tela inicial, `prumo.js` lê a inclinação do aparelho para ela, `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio. `tubulo.js` é o túbulo seminífero, `formacao.js`, a formação dos órgãos no embrião, e `filme.js`, o filme da ovulação à implantação. O mergulho fica em `app.js` |
-| `modelos/` | Os dois corpos, em GLB, gerados pela receita |
+| `modelos/` | Os dois corpos e o embrião, em GLB, gerados pela receita |
 | `dados/fichas.json` | Textos e fontes, gerados pela receita. Não editar à mão |
 | `receita/fichas.py` | Onde os textos e as fontes são editados, e onde se diz de que órgão sai cada cena (`LUGARES` e `ORGAO`), os textos das linhas do tempo (`SEMANAS` e `DIAS`) e a ligação entre embrião e adulto (`ADULTO` e `ORIGEM`). Falha se um campo clínico ficar sem fonte ou se uma ficha do corpo não tiver as quatro seções. O que não se aplica ou está pendente precisa ser declarado |
 | `receita/preparar_modelos.py` | Baixa as peças dos acervos e monta os modelos. Pede `numpy scipy trimesh fast-simplification rtree scikit-image` |
+| `receita/embriao.py` | Modela o embrião da 6ª semana, por fora e por dentro, e grava `modelos/embriao.glb` |
 | `receita/pasta_de_teste.py` | Monta a pasta do link privado de teste |
 | `bibliotecas/three/` | three.js 0.180 |
 

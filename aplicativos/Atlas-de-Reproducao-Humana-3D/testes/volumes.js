@@ -12,6 +12,7 @@ const JUNTAS = [
 const UNIDAS = new Set(['em_gonada', 'em_wolff', 'em_muller', 'em_mesonefro', 'em_gubernaculo', 'em_canal', 'em_seio', 'em_prostata', 'em_vesicula', 'ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_espermatozoides', 'ts_sertoli', 'ts_parede', 'ts_leydig', 'fe_penetra', 'fe_espermatozoides', 'im_endometrio', 'im_sincicio', 'ov_fuso', 'fu_microtubulos']); // partes do mesmo corpo
 /** Quem pode estar inteiro dentro de quem. */
 const DENTRO = [
+  ...['em_gonada', 'em_wolff', 'em_muller', 'em_mesonefro', 'em_gubernaculo', 'em_seio', 'em_canal', 'em_coracao', 'em_figado', 'em_intestino', 'em_coluna'].map((x) => [x, 'em_corpo']),
   ['zi_pronucleos', 'zi_celula'], ['zi_celula', 'zi_celula'], ['zi_pronucleos', 'zi_pronucleos'],
   ['cl_blastomeros', 'cl_blastomeros'], ['ov_fuso', 'ov_citoplasma'], ['fu_microtubulos', 'ov_citoplasma'], ['fu_cromossomos', 'ov_citoplasma'], ['fu_cinetocoros', 'ov_citoplasma'], ['ov_citoplasma', 'ov_citoplasma'],
 ];

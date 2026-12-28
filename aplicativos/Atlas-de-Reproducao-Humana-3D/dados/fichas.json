@@ -220,6 +220,18 @@
    "titulo": "Malformations in a cohort of 284 women with Mayer-Rokitansky-Küster-Hauser syndrome. PMC",
    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3489887/"
   },
+  "superf": {
+   "titulo": "External surface anatomy of the postfolding human embryo. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8602026/"
+  },
+  "opt": {
+   "titulo": "3 dimensional modelling of early human brain development using optical projection tomography. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC514604/"
+  },
+  "crista": {
+   "titulo": "Early Gonadal Development and Sex Determination in Mammal. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9323860/"
+  },
   "ooc": {
    "titulo": "Making a good egg: human oocyte health, aging, and in vitro development. PMC",
    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10625843/"
@@ -1416,8 +1428,7 @@
    "origem": {
     "id": "em_wolff",
     "semana": 12
-   },
-   "mergulho": "espermatozoide"
+   }
   },
   "ducto_deferente": {
    "nome": "Ducto deferente",
@@ -3544,6 +3555,14 @@
    "cor": "#f0c057",
    "campos": [
     {
+     "titulo": "Onde fica",
+     "texto": "Na parede de trás da cavidade abdominal, encostada no mesonefro, o rim provisório do embrião. São duas, uma de cada lado.",
+     "fontes": [
+      "insl",
+      "crista"
+     ]
+    },
+    {
      "titulo": "O que é",
      "texto": "Até cerca de seis semanas é igual nos dois sexos e pode seguir para testículo ou para ovário.",
      "fontes": [
@@ -3884,6 +3903,118 @@
     "masculino": "vesicula_seminal"
    }
   },
+  "em_corpo": {
+   "nome": "Embrião inteiro",
+   "latim": "Embryo",
+   "ingles": "Whole embryo",
+   "camada": "celulas",
+   "cor": "#e6ab93",
+   "campos": [
+    {
+     "titulo": "Dimensão",
+     "texto": "Com seis semanas, mede cerca de 11 mm da cabeça às nádegas.",
+     "fontes": [
+      "frtA"
+     ]
+    },
+    {
+     "titulo": "O que é",
+     "texto": "O corpo é curvo, com a cabeça dobrada sobre o peito. As mãos são placas, já com os raios dos dedos, e ainda há cauda.",
+     "fontes": [
+      "superf"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_coracao": {
+   "nome": "Coração (no embrião)",
+   "latim": "Cor",
+   "ingles": "Heart, embryonic",
+   "camada": "celulas",
+   "cor": "#c04a44",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Forma uma saliência grande e lisa na frente do corpo, abaixo da face.",
+     "fontes": [
+      "superf"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_figado": {
+   "nome": "Fígado (no embrião)",
+   "latim": "Hepar",
+   "ingles": "Liver, embryonic",
+   "camada": "celulas",
+   "cor": "#9a4a3e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Já se reconhece no embrião de cerca de 41 dias.",
+     "fontes": [
+      "opt"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_intestino": {
+   "nome": "Intestino (no embrião)",
+   "latim": "Intestinum",
+   "ingles": "Gut, embryonic",
+   "camada": "celulas",
+   "cor": "#e0a58c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Parte da alça do intestino fica dentro do cordão umbilical nesta fase. É uma etapa normal.",
+     "fontes": [
+      "superf"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_coluna": {
+   "nome": "Coluna e medula (no embrião)",
+   "latim": "Columna vertebralis et medulla spinalis",
+   "ingles": "Spine and spinal cord, embryonic",
+   "camada": "celulas",
+   "cor": "#e6e2cf",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "As vértebras em formação e os gânglios ao lado da medula já são visíveis com cerca de 41 dias.",
+     "fontes": [
+      "opt"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias. Os ductos e as gônadas ficam na frente dela, um conjunto de cada lado.",
+     "fontes": []
+    }
+   ]
+  },
   "jo_primordiais": {
    "nome": "Folículos primordiais",
    "latim": "Folliculi ovarici primordiales",
@@ -4016,7 +4147,7 @@
     "ts_parede",
     "ts_leydig"
    ],
-   "dica": "Toque num espermatozoide e mergulhe nele",
+   "dica": "Toque em Isolar para estudar só o espermatozoide",
    "orgao": "testiculo"
   },
   {
@@ -4030,7 +4161,8 @@
     "sp_cauda"
    ],
    "dica": "Aproxime a peça intermediária ou a cauda para ver por dentro",
-   "orgao": "epididimo"
+   "orgao": "testiculo",
+   "pai": "tubulo"
   },
   {
    "id": "ovocito",
@@ -4170,7 +4302,30 @@
     "9": "O septo entre os dois some e fica um canal só",
     "10": "O canal do útero está formado, e Wolff regride",
     "12": "Müller formou as tubas, em cima, e o útero, no meio"
-   }
+   },
+   "onde": [
+    [
+     4,
+     "O embrião inteiro, com cerca de 11 mm"
+    ],
+    [
+     4.7,
+     "Por dentro: na frente, coração, fígado e intestino"
+    ],
+    [
+     5.25,
+     "Atrás deles, junto da coluna: gônadas e ductos"
+    ]
+   ],
+   "antes": [
+    "em_corpo",
+    "em_coracao",
+    "em_figado",
+    "em_intestino",
+    "em_coluna",
+    "em_gonada",
+    "em_wolff"
+   ]
   },
   {
    "id": "formacao_m",
@@ -4195,7 +4350,30 @@
     "9": "Müller regride; a testosterona mantém Wolff",
     "10": "De Müller só restam as pontas; surge a próstata",
     "12": "Wolff forma epidídimo, deferente e vesícula seminal"
-   }
+   },
+   "onde": [
+    [
+     4,
+     "O embrião inteiro, com cerca de 11 mm"
+    ],
+    [
+     4.7,
+     "Por dentro: na frente, coração, fígado e intestino"
+    ],
+    [
+     5.25,
+     "Atrás deles, junto da coluna: gônadas e ductos"
+    ]
+   ],
+   "antes": [
+    "em_corpo",
+    "em_coracao",
+    "em_figado",
+    "em_intestino",
+    "em_coluna",
+    "em_gonada",
+    "em_wolff"
+   ]
   },
   {
    "id": "filme",
@@ -4289,12 +4467,6 @@
    "nome": "Testículo",
    "lado": "E",
    "cena": "tubulo"
-  },
-  "epididimo": {
-   "corpo": "masculino",
-   "nome": "Epidídimo",
-   "lado": "D",
-   "cena": "espermatozoide"
   },
   "ovario": {
    "corpo": "feminino",

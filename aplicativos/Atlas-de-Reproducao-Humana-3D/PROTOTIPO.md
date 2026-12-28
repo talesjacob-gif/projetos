@@ -8,11 +8,11 @@ Este aplicativo está em protótipo. Ele para aqui até o Tales testar no iPhone
 - Mergulho do corpo à célula, por etapas, a partir de cinco órgãos, com efeito de passagem e som. Subir volta ao órgão de origem.
 - Túbulo seminífero em corte, espermatozoide, ovócito e 8 etapas do desenvolvimento, da fecundação à implantação.
 - Filme da ovulação à implantação, em linha do tempo, com cerca de 25 segundos.
-- Formação das gônadas e dos ductos internos no embrião, da semana 6 à 12, nos dois sexos, ligada aos órgãos do adulto.
+- Embrião inteiro da 6ª semana, com as camadas até os órgãos sexuais, e formação das gônadas e dos ductos internos, da semana 6 à 12, nos dois sexos, ligada aos órgãos do adulto.
 - Tela inicial com um espermatozoide nadando dentro da tuba uterina, sempre para o alto de verdade, pelo sensor de inclinação do celular, tema próprio com fundo preto e barra de baixo sem rolagem.
 - Nave para voar entre as células, com embalo, freio, som e botão para desligar o som.
 - Zoom contínuo no espermatozoide e no ovócito, na mesma imagem, até o interior da mitocôndria, da cauda e do fuso.
-- 101 estruturas com ficha e 119 fontes.
+- 106 estruturas com ficha e 122 fontes.
 
 ## O que falta conferir
 

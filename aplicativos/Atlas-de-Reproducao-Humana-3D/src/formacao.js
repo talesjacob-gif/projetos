@@ -1,7 +1,7 @@
 // Formação dos órgãos internos no embrião, da semana 6 à 12, na mesma imagem. Modelo esquemático feito por código, visto de frente.
 // Na semana 6 os dois sexos são iguais. Cada ducto é um tubo que muda de caminho e de espessura conforme a semana.
 import * as THREE from 'three';
-import { tecido } from './materiais.js';
+import { tecido, membrana } from './materiais.js';
 import { V, peca, varias } from './celulas.js';
 
 const SEMANAS = [6, 8, 10, 12], ALTO = 0.22; // o desenho sobe um pouco, para ficar no centro da tela
@@ -65,7 +65,22 @@ const GONADA = { // centro, tamanho e giro
   masculino: [[0.42, 0.36, 0.06, 0.1, 0.3, 0.1, -0.06], [0.42, 0.3, 0.06, 0.14, 0.25, 0.13, -0.04], [0.47, 0.13, 0.06, 0.16, 0.23, 0.14, 0], [0.52, -0.1, 0.05, 0.165, 0.23, 0.15, 0.06]],
 };
 
-export function criarFormacao(sexo) {
+// Abertura: o embrião inteiro, as camadas de dentro e, por fim, só os órgãos sexuais, na mesma imagem.
+const NO_EMBRIAO = { em_corpo: '#e6ab93', em_coracao: '#c04a44', em_figado: '#9a4a3e', em_intestino: '#e0a58c', em_coluna: '#e6e2cf' };
+/** `malhas` são as peças de modelos/embriao.glb, já na mesma medida dos ductos. */
+function abertura(malhas, novo) {
+  const pecas = malhas.map((x) => { const m = tecido(NO_EMBRIAO[x.name], { escala: 3, relevo: 0.012 }); m.vertexColors = Boolean(x.geometry.attributes.color); return novo(peca(x.name, x.geometry, m)); });
+  const casca = novo(peca('em_corpo', malhas.find((x) => x.name === 'em_corpo').geometry, membrana('#f0c4b0', { centro: 0.07, borda: 0.62, curva: 1.9 })));
+  casca.renderOrder = 3;
+  const alfa = (m, a) => { m.userData.alfa = a; m.userData.fora = a < 0.01; m.visible = !m.userData.fora; };
+  return (t) => {
+    const abre = entre(4.3, 4.75, t);
+    for (const m of pecas) alfa(m, m.userData.id === 'em_corpo' ? 1 - abre : m.userData.id === 'em_coluna' ? 1 - entre(5.55, 5.95, t) : 1 - entre(4.95, 5.3, t));
+    alfa(casca, abre * (1 - entre(5.5, 5.95, t)));
+  };
+}
+
+export function criarFormacao(sexo, malhas) {
   const g = new THREE.Group(), f = sexo === 'feminino', tudo = [];
   g.position.y = ALTO;
   const novo = (m, ...r) => { g.add(m); tudo.push(m); return r.length ? [m, ...r] : m; };
@@ -84,9 +99,17 @@ export function criarFormacao(sexo) {
   novo(peca('em_seio', seio, cor.seio, V(0, 0, 0.15)));
   const brotos = !f && novo(varias('em_prostata', new THREE.CapsuleGeometry(1, 2.4, 4, 9), cor.prostata, Array.from({ length: 18 }, () => new THREE.Matrix4())));
 
+  const camadas = abertura(malhas, novo), giroX = new THREE.Quaternion(), X = V(1, 0, 0), Y = V(0, 1, 0), MEIO = V(0, 0.68, 1.05);
   const eixoZ = V(0, 0, 1), q = new THREE.Quaternion(), c = V(0, 0, 0);
-  /** Refaz tudo para a semana t, de 6 a 12. */
-  function semana(t) {
+  /** Refaz tudo para a semana t, de 6 a 12. De 4 a 6 é a aproximação, do embrião inteiro, de lado, até os órgãos, de frente. */
+  let feita = null;
+  function semana(quando) {
+    const perto = entre(5.05, 6, quando), k = mix(Math.log(0.36), 0, perto), t = Math.max(6, quando);
+    camadas(quando); g.scale.setScalar(Math.exp(k));
+    g.quaternion.setFromAxisAngle(Y, mix(-1.02, 0, entre(4.75, 5.9, quando))).multiply(giroX.setFromAxisAngle(X, mix(-0.3, 0, perto)));
+    g.position.copy(MEIO).multiplyScalar(-Math.exp(k) * (1 - perto)).applyQuaternion(g.quaternion); g.position.y += ALTO * perto;
+    if (feita === t) return g.updateMatrixWorld(true); // na aproximação, os ductos ficam como na semana 6
+    feita = t;
     const some = f ? entre(7.8, 11.6, t) : entre(7.6, 9.9, t); // o ducto que regride perde espessura aos poucos, em falhas
     const falhas = (u, k) => Math.max(0, 1 - some * (1.6 + 0.6 * Math.sin(u * 31 + k)));
     for (const { l, gonada, wolff, muller, meso, guber, vesicula } of lados) {
@@ -124,5 +147,5 @@ export function criarFormacao(sexo) {
     g.updateMatrixWorld(true);
   }
   semana(6);
-  return { grupo: g, semana, quando: { em_mesonefro: f ? 7 : 8, em_canal: 10, em_wolff: 8, em_prostata: 12, em_vesicula: 12 } };
+  return { grupo: g, semana, quando: { em_corpo: 4, em_coracao: 4.8, em_figado: 4.8, em_intestino: 4.8, em_coluna: 5.35, em_mesonefro: f ? 7 : 8, em_canal: 10, em_wolff: 8, em_prostata: 12, em_vesicula: 12 } };
 }

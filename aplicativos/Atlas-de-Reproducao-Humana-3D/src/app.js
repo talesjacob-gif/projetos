@@ -45,12 +45,17 @@ const redesenhar = () => { pedido = true; };
 giro.addEventListener('change', redesenhar);
 
 // ---------- estado ----------
-let semana = 6, dia = -1, tocando = false; // linhas do tempo. A semana da formação vale para os dois sexos: trocar de aba compara
+let semana = 4, dia = -1, tocando = false; // linhas do tempo. A semana da formação vale para os dois sexos: trocar de aba compara
 const eTempo = (c) => Boolean(c.semanas || c.dias);
 /** Formação e filme usam a mesma barra. `ritmo` é quanto do tempo passa por segundo. */
-const linhaDoTempo = () => (dados.cenas[etapa].dias
-  ? { de: -1, ate: 7, valor: dia, marcas: ['', '0', '1', '2', '3', '4', '5', '6', '7'], paradas: dados.cenas[etapa].dias.map(([d]) => d).concat(7), ritmo: dia < 0.5 ? 0.17 : 0.4, tocar: 'Ver o filme, da ovulação à implantação', nome: 'Dia desde a fecundação' }
-  : { de: 6, ate: 12, valor: semana, marcas: ['6', '8', '10', '12'], paradas: [6, 8, 10, 12], ritmo: 0.85, tocar: 'Ver a formação da semana 6 à 12', nome: 'Semana' });
+const FILME = dados.cenas.findIndex((c) => c.dias);
+/** Etapas do embrião na barra do filme: o dia em que cada uma começa e o dia mostrado quando ela é aberta. */
+const FASES = { ovocito: [-1, -1], fecundacao: [-0.15, 0.12], zigoto: [0.45, 0.9], c2: [1.4, 1.75], c4: [2, 2.4], c8: [3, 3.4], morula: [4, 4.5], blastocisto: [5, 5.45], implantacao: [6.12, 7] };
+const linhaDoTempo = () => (!dados.cenas[etapa].semanas
+  ? { de: -1, ate: 7, valor: dia, marcas: ['Dia', '0', '1', '2', '3', '4', '5', '6', '7'], paradas: dados.cenas[FILME].dias.map(([d]) => d).concat(7), ritmo: dia < 0.5 ? 0.17 : 0.4, tocar: 'Ver o filme, da ovulação à implantação', nome: 'Dia desde a fecundação' }
+  : { de: 4, ate: 12, valor: semana, marcas: ['Onde', '', '6', '', '8', '', '10', '', '12'], paradas: [4, 4.8, 5.35, 6, 7, 8, 9, 10, 12], ritmo: semana < 6 ? 0.36 : 0.8, tocar: 'Ver onde ficam e como se formam, até a semana 12', nome: 'Semana' });
+const noInteiro = () => Boolean(dados.cenas[etapa].semanas) && semana < 5.95; // ainda na aproximação, do embrião inteiro aos órgãos
+let pararEm = null; // a abertura toca sozinha até a semana 6 e espera
 const modelos = {};           // modo -> { grupo, pecas, camadas, ocultas, animar }
 let modo = null, atual = null, etapa = 0, nivel = null, escolha = null, isolado = false, cameraAntes = null, pedidoModelo = 0;
 
@@ -61,18 +66,19 @@ const visivel = (m) => !m.userData.fora && !atual.ocultas.has(m.userData.chave) 
 function pintar() {
   if (!atual) return;
   for (const m of atual.pecas) {
-    const sel = escolha && eDa(m, escolha.chave), some = isolado && escolha && !sel;
+    const sel = escolha && eDa(m, escolha.chave), some = isolado && escolha && !sel, alfa = m.userData.alfa ?? 1;
     m.visible = !m.userData.fora && (visivel(m) || Boolean(sel));
     const mat = m.material;
     if (mat.userData.membrana) {
       mat.uniforms.realce.value = sel ? 1 : 0;
-      mat.uniforms.opacidade.value = some ? 0.15 : 1;
+      mat.uniforms.opacidade.value = (some ? 0.15 : 1) * alfa;
     } else {
       mat.emissive.set(sel ? '#2f8fff' : '#000');
       mat.emissiveIntensity = sel ? 0.42 : 0;
-      if (mat.transparent !== some) { mat.transparent = some; mat.needsUpdate = true; }
-      mat.opacity = some ? 0.1 : 1;
-      mat.depthWrite = !some;
+      const vaza = some || alfa < 0.99;
+      if (mat.transparent !== vaza) { mat.transparent = vaza; mat.needsUpdate = true; }
+      mat.opacity = (some ? 0.1 : 1) * alfa;
+      mat.depthWrite = !vaza || (!some && alfa > 0.5);
     }
   }
   $('#mostrar-tudo').hidden = !atual.ocultas.size;
@@ -134,6 +140,14 @@ async function corpo(nome) {
   grupo.scale.setScalar(k);
   grupo.position.copy(meio).multiplyScalar(-k);
   return registrar(grupo, { camadas: new Set(nome === 'feminino' ? ['orgaos', 'vizinhos', 'vasos'] : ['orgaos', 'vizinhos']), raio: 1.3 });
+}
+
+/** Embrião inteiro da 6ª semana, com os órgãos da frente e a coluna. Serve aos dois sexos. */
+let embriao = null;
+async function abrirEmbriao() {
+  const { scene } = await new GLTFLoader().parseAsync(await baixar('embriao'), ''), malhas = [];
+  scene.traverse((m) => m.isMesh && malhas.push(m));
+  return malhas;
 }
 
 // ---------- câmera ----------
@@ -233,7 +247,8 @@ const nomeNoZoom = (m) => (m.userData.grupo && !nivel ? m.userData.grupo : m.use
 
 function escolher(chave, ponto) {
   if (atual.semana) { tocando = false; escreverSemana(); }
-  if (atual.semana && atual.pecas.every((m) => !eDa(m, chave) || m.userData.fora)) porSemana(atual.quando[chave] ?? 6); // vai à semana em que ela existe
+  const { antes } = modo === 'celulas' ? dados.cenas[etapa] : {};
+  if (atual.semana && (atual.pecas.every((m) => !eDa(m, chave) || m.userData.fora) || (antes && semana < 5.3 && !(chave in atual.quando && atual.quando[chave] < 6)))) porSemana(atual.quando[chave] ?? 6); // vai à semana em que ela existe
   const pecas = atual.pecas.filter((m) => eDa(m, chave) && !(atual.semana && m.userData.fora)), m = pecas[0], id = dados.estruturas[chave] ? chave : m.userData.id, e = dados.estruturas[id];
   atual.ocultas.delete(chave);
   if (atual.camadas && !atual.camadas.has(e.camada)) { atual.camadas.add(e.camada); desenharCamadas(); }
@@ -257,7 +272,7 @@ function escolher(chave, ponto) {
   }));
   $('#isolar').setAttribute('aria-pressed', isolado);
   const adulto = noAdulto(e);
-  $('#entrar').textContent = adulto ? 'No adulto' : e.mergulho ? 'Mergulhar' : 'Ver por dentro';
+  $('#entrar').textContent = adulto ? 'No adulto' : e.mergulho ? (modo === 'celulas' ? 'Estudar isolado' : 'Mergulhar') : 'Ver por dentro';
   $('#entrar').hidden = !e.mergulho && !adulto && (!atual.zoom || !e.dentro || e.dentro === nivel);
   $('#ficha').hidden = nave.ligada; // voando, só o nome
   t.scrollTop = 0;
@@ -391,6 +406,9 @@ const lugarDaCena = (e) => { const c = dados.cenas[e]; return eTempo(c) ? { corp
 const cenaDaFormacao = (corpo) => dados.cenas.findIndex((c) => c.semanas && c.corpo === corpo);
 const noAdulto = (e) => (modo === 'celulas' && dados.cenas[etapa].semanas && e.adulto?.[dados.cenas[etapa].corpo]) || null;
 const abaDe = (m, e) => (m === 'celulas' ? lugarDaCena(e).corpo : m); // toda cena microscópica pertence a um dos corpos
+/** Etapas da mesma fileira. A cena que se abre de dentro de outra, como o espermatozoide, não tem botão próprio. */
+const irmas = (e) => (dados.cenas[e].semanas ? [] : dados.cenas.map((x, i) => [x, i]).filter(([x, i]) => !eTempo(x) && !x.pai && abaDe('celulas', i) === abaDe('celulas', e)));
+const paiDe = (e) => { const { pai } = dados.cenas[e]; return pai ? dados.cenas.findIndex((c) => c.id === pai) : null; };
 /** Troca o que está à volta do palco: tela inicial, corpo ou células. */
 function vestirTela(novo, etapaNova) {
   const celula = novo === 'celulas', casa = novo === 'inicio', aba = abaDe(novo, etapaNova);
@@ -398,14 +416,17 @@ function vestirTela(novo, etapaNova) {
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.aba === aba);
   $('#camadas').hidden = celula; $('#etapas').hidden = $('#partes').hidden = $('#titulo-cena').hidden = $('#entrar-nave').hidden = !celula;
   const tempo = celula && eTempo(dados.cenas[etapaNova]);
-  if (tempo) $('#etapas').hidden = $('#entrar-nave').hidden = true;
-  $('#semanas').hidden = !tempo; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-formacao').hidden = casa || celula; tocando = false;
+  const fase = celula && FASES[dados.cenas[etapaNova].id];
+  if (tempo) $('#entrar-nave').hidden = true;
+  if (celula && irmas(etapaNova).length < 2) $('#etapas').hidden = true;
+  if (fase) dia = fase[1];
+  $('#semanas').hidden = !tempo && !fase; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('formacao', Boolean(tempo && dados.cenas[etapaNova].semanas)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-formacao').hidden = casa || celula; tocando = false;
   $('#mostrar-tudo').hidden = $('#ligar-gravidade').hidden = true;
   giro.enabled = !casa;
   if (casa || celula) { marcas = []; $('#marcas').replaceChildren(); }
 }
 async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
-  deOnde = null;
+  deOnde = novo === 'celulas' ? paiDe(etapaNova) : null; pararEm = null;
   const senha = ++pedidoModelo;
   if (nave.ligada) pousar(false);
   fechar(false); frear();
@@ -417,18 +438,20 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
       mostrar(modelos.inicio ??= { pecas: [], ocultas: new Set(), raio: 1.75, ...criarViagem() });
       ajustar(); deFrente(0); mostrarSensor();
     } else if (celula) {
+      if (dados.cenas[etapaNova].semanas && !embriao) { $('#aviso').textContent = 'Abrindo o modelo…'; embriao = await abrirEmbriao(); if (senha !== pedidoModelo) return; }
       const jaAberta = modo === novo && etapa === etapaNova && atual;
       modo = novo; etapa = etapaNova; nivel = null;
       const c = dados.cenas[etapa], id = c.id;
       if (jaAberta && atual.zoom) { nivel = atual.zoom.zona; return irPara(nivelNovo); }
       let m = modelos[id];
-      if (!m && c.semanas) { const r = criarFormacao(c.corpo); m = modelos[id] = registrar(r.grupo, { semana: r.semana, quando: r.quando, raio: 1.24 }); }
+      if (!m && c.semanas) { const r = criarFormacao(c.corpo, embriao); m = modelos[id] = registrar(r.grupo, { semana: r.semana, quando: r.quando, raio: 1.24 }); }
       if (!m && c.dias) { const r = criarFilme(); m = modelos[id] = registrar(r.grupo, { semana: r.tempo, quando: r.quando, animar: r.animar, raio: 2.75 }); }
       if (!m) { const r = { tubulo: criarTubulo, espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
       desenharEtapas(); medirTitulo();
       ajustar(); mostrar(m);
       if (eTempo(c)) porSemana(linhaDoTempo().valor);
       deFrente(0);
+      if (!mergulhando) desenharMarcas();
       if (nivelNovo) irPara(nivelNovo);
     } else {
       if (!modelos[novo]) { if (atual) cena.remove(atual.grupo); atual = null; redesenhar(); $('#aviso').textContent = 'Abrindo o modelo…'; modelos[novo] = await corpo(novo); }
@@ -467,7 +490,7 @@ function desenharCaminho() {
 }
 /** Nas cenas com zoom, a lista de partes muda no caminho. A barra já abre com a altura da maior lista, para a imagem não pular no meio da pinça. */
 function reservarPartes() {
-  const caixa = $('#partes'), listas = [dados.cenas[etapa], ...Object.entries(dados.niveis).filter(([n]) => raizDe(n) === etapa).map(([, c]) => c)];
+  const caixa = $('#partes'), listas = [dados.cenas[etapa], ...(dados.cenas[etapa].antes ? [{ partes: dados.cenas[etapa].antes }] : []), ...Object.entries(dados.niveis).filter(([n]) => raizDe(n) === etapa).map(([, c]) => c)];
   caixa.style.minHeight = '';
   if (listas.length < 2) return;
   let maior = 0;
@@ -488,19 +511,17 @@ function desenharTitulo() {
   $('#titulo-cena strong').textContent = c.nome; $('#titulo-cena span').textContent = c.quando;
   $('#titulo-cena em').textContent = c.dica ?? ''; $('#titulo-cena em').style.minHeight = ''; desenharCaminho();
   delete $('#partes').dataset.lista; $('#partes').replaceChildren(...(c.dias ? [] : c.partes.map(botaoDaParte)));
+  if (c.semanas) partesDaFormacao();
 }
 function desenharEtapas() {
   reservarPartes(); desenharTitulo();
   if (eTempo(dados.cenas[etapa])) { // o texto muda com a semana: o título já reserva a altura do maior
     const em = $('#titulo-cena em'); let maior = 0;
-    for (const x of dados.cenas[etapa].dias?.map(([, y]) => y) ?? Object.values(dados.cenas[etapa].semanas)) { em.textContent = x; maior = Math.max(maior, em.offsetHeight); }
+    for (const x of dados.cenas[etapa].dias?.map(([, y]) => y) ?? [...Object.values(dados.cenas[etapa].semanas), ...dados.cenas[etapa].onde.map(([, y]) => y)]) { em.textContent = x; maior = Math.max(maior, em.offsetHeight); }
     em.style.minHeight = `${maior}px`;
-    const l = linhaDoTempo(), r = $('#semana'); r.min = l.de; r.max = l.ate; r.step = 0.02; r.ariaLabel = l.nome;
-    $('#semanas p').replaceChildren(...l.marcas.map((x) => Object.assign(document.createElement('span'), { textContent: x })));
-    escreverSemana();
-    return;
+    if (dados.cenas[etapa].semanas) return prepararBarra();
   }
-  const aba = abaDe('celulas', etapa), so = dados.cenas.map((x, i) => [x, i]).filter(([x, i]) => !eTempo(x) && abaDe('celulas', i) === aba);
+  const so = irmas(etapa);
   $('#etapas').classList.toggle('nomes', so.length < 4 || (innerWidth >= 900 && innerHeight > 560)); // no celular, oito etapas viram desenhos; o nome da aberta está no título
   $('#etapas').replaceChildren(...so.map(([x, i]) => {
     const b = document.createElement('button'), nome = document.createElement('span');
@@ -509,6 +530,12 @@ function desenharEtapas() {
     if (i === etapa) b.setAttribute('aria-current', 'step');
     return b;
   }));
+  if (dados.cenas[etapa].dias || FASES[dados.cenas[etapa].id]) prepararBarra();
+}
+function prepararBarra() {
+  const l = linhaDoTempo(), r = $('#semana'); r.min = l.de; r.max = l.ate; r.step = 0.02; r.ariaLabel = l.nome;
+  $('#semanas p').replaceChildren(...l.marcas.map((x) => Object.assign(document.createElement('span'), { textContent: x })));
+  escreverSemana();
 }
 /** Tocar de novo na aba aberta volta ao corpo inteiro. */
 function abrirAba(aba) {
@@ -521,22 +548,27 @@ function abrirAba(aba) {
 
 // ---------- linha do tempo da formação ----------
 function escreverSemana() {
-  const { semanas: s, dias } = dados.cenas[etapa]; if (!s && !dias) return;
+  const { semanas: s } = dados.cenas[etapa], { dias } = s ? {} : dados.cenas[FILME], filme = etapa === FILME;
   const l = linhaDoTempo();
   let quando, texto;
   if (dias) { quando = dia < -0.02 ? 'Antes da fecundação' : `Dia ${Math.max(0, Math.floor(dia + 0.011))}`; texto = dias.filter(([d]) => d <= dia + 0.011).at(-1)[1]; } else {
-    quando = `Semana ${Math.round(semana)}`; texto = s[Object.keys(s).map(Number).reduce((a, b) => (Math.abs(b - semana) < Math.abs(a - semana) - 1e-6 ? b : a))];
+    if (noInteiro()) { quando = 'Onde fica'; texto = dados.cenas[etapa].onde.filter(([d]) => d <= semana + 0.011).at(-1)[1]; } else { quando = `Semana ${Math.round(semana)}`; texto = s[Object.keys(s).map(Number).reduce((a, b) => (Math.abs(b - semana) < Math.abs(a - semana) - 1e-6 ? b : a))]; }
+    partesDaFormacao();
   }
-  $('#titulo-cena span').textContent = quando;
-  if ($('#titulo-cena em').textContent !== texto) $('#titulo-cena em').textContent = texto;
+  if (s || filme) $('#titulo-cena span').textContent = quando;
+  if ((s || filme) && $('#titulo-cena em').textContent !== texto) $('#titulo-cena em').textContent = texto;
   $('#semana').value = l.valor; $('#semana').setAttribute('aria-valuetext', `${quando}. ${texto}`);
   $('#semana').style.setProperty('--ate', `${((l.valor - l.de) / (l.ate - l.de)) * 100}%`);
   $('#tocar').setAttribute('aria-pressed', tocando); $('#tocar').ariaLabel = tocando ? 'Pausar' : l.tocar;
-  if (dias) { moverMapa(); partesDoMomento(); }
+  if (filme) {
+    moverMapa(); partesDoMomento();
+    const agora = Object.keys(FASES).filter((id) => FASES[id][0] <= dia + 0.011).at(-1); // o desenho da etapa acende conforme o filme anda
+    for (const b of document.querySelectorAll('#etapas button')) if (dados.cenas[b.dataset.etapa].id === agora) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  }
 }
 function porSemana(v) {
   const { de, ate } = linhaDoTempo(), novo = Math.min(ate, Math.max(de, v));
-  if (dados.cenas[etapa].dias) dia = novo; else semana = novo;
+  if (etapa === FILME) dia = novo; else semana = novo;
   atual.semana(novo); escreverSemana();
   if (escolha) { // a etiqueta acompanha a estrutura; se ela sumiu, a ficha fecha
     escolha.pecas = atual.pecas.filter((m) => eDa(m, escolha.chave) && !m.userData.fora);
@@ -544,13 +576,37 @@ function porSemana(v) {
   }
   pintar();
 }
-$('#semana').oninput = (e) => { tocando = false; porSemana(Number(e.target.value)); };
-$('#tocar').onclick = () => {
+/** Mexer na barra numa etapa parada abre o filme naquele dia. */
+let abrindoFilme = null;
+async function abrirFilme() {
+  $('#aviso').textContent = 'Abrindo o filme…'; await new Promise((r) => setTimeout(r, 40)); // o aviso aparece antes da montagem
+  const quando = dia; await abrirModo('celulas', { etapaNova: FILME }); porSemana(quando);
+}
+$('#semana').oninput = async (e) => {
+  tocando = false; const v = Number(e.target.value);
+  if (atual?.semana) return porSemana(v);
+  dia = v; escreverSemana();
+  abrindoFilme ??= abrirFilme().finally(() => { abrindoFilme = null; }); // enquanto abre, vale a última posição do dedo
+};
+$('#tocar').onclick = async () => {
+  if (!atual?.semana) { // na etapa parada: abre o filme a partir dela
+    if (abrindoFilme) return;
+    if (dia >= 7) dia = -1;
+    await (abrindoFilme = abrirFilme().finally(() => { abrindoFilme = null; }));
+    if (!calmo.matches && etapa === FILME && modo === 'celulas') { tocando = true; escreverSemana(); }
+    return;
+  }
   const { valor, de, ate, paradas } = linhaDoTempo();
   if (calmo.matches) return porSemana(valor >= ate - 1e-6 ? de : paradas.find((x) => x > valor + 0.011)); // sem animação: uma etapa por toque
   if (!tocando && valor >= ate) porSemana(de);
-  tocando = !tocando; escreverSemana();
+  tocando = !tocando; pararEm = null; escreverSemana();
 };
+/** Na formação, a lista mostra primeiro as camadas do embrião e, dali em diante, os órgãos em formação. */
+function partesDaFormacao() {
+  const c = dados.cenas[etapa], caixa = $('#partes'), lista = noInteiro() ? c.antes : c.partes;
+  if (caixa.dataset.lista === lista.join()) return;
+  caixa.dataset.lista = lista.join(); caixa.replaceChildren(...lista.map(botaoDaParte));
+}
 /** No filme, a lista mostra só o que está em cena, até quatro partes, sempre na mesma altura. */
 function partesDoMomento() {
   if (!atual?.semana) return;
@@ -566,11 +622,13 @@ function moverMapa() {
   const p = c.getPointAtLength(c.getTotalLength() * (x + (y - x) * Math.min(1, (dia - a) / (b - a))));
   $('#mapa circle').setAttribute('cx', p.x); $('#mapa circle').setAttribute('cy', p.y);
 }
-$('#ver-filme').onclick = async () => {
-  dia = -1; $('#aviso').textContent = 'Abrindo o filme…'; await new Promise((r) => setTimeout(r, 40)); // o aviso aparece antes da montagem
-  await abrirModo('celulas', { etapaNova: dados.cenas.findIndex((c) => c.dias) }); if (!calmo.matches) { tocando = true; escreverSemana(); } };
 const centroDoCorpo = () => new THREE.Vector3(0, 0, 0);
-$('#ver-formacao').onclick = () => { fechar(false); mergulhar(dados.cenas[cenaDaFormacao(modo)].id, centroDoCorpo()); };
+$('#ver-formacao').onclick = async () => {
+  if (mergulhando) return;
+  const cenaNova = dados.cenas[cenaDaFormacao(modo)].id;
+  fechar(false); semana = 4; await mergulhar(cenaNova, centroDoCorpo());
+  if (!calmo.matches && atual?.semana && dados.cenas[etapa].id === cenaNova && semana === 4) { tocando = true; pararEm = 6; escreverSemana(); }
+};
 /** Da ficha do órgão adulto à estrutura do embrião que o formou. */
 async function verOrigem() {
   if (mergulhando) return;
@@ -617,11 +675,34 @@ async function atravessar({ alvo, posicao, cor, subindo, abrir, chegada }) {
 function mergulhar(cenaNova, ponto) {
   const dir = camera.position.clone().sub(giro.target).normalize(), id = escolha?.id, cor = dados.estruturas[id ?? dados.cenas.find((c) => c.id === cenaNova).orgao]?.cor ?? '#c98a7a';
   const antes = modo === 'celulas' ? etapa : null;
+  if (paiDe(dados.cenas.findIndex((c) => c.id === cenaNova)) === antes && antes !== null) return isolar(cenaNova, ponto, dir);
   return atravessar({
     alvo: ponto.clone(), posicao: ponto.clone().addScaledVector(dir, atual.raio * 0.07), cor,
-    abrir: async () => { await abrirModo('celulas', { etapaNova: dados.cenas.findIndex((c) => c.id === cenaNova) }); deOnde = antes; desenharCaminho(); },
+    abrir: async () => { await abrirModo('celulas', { etapaNova: dados.cenas.findIndex((c) => c.id === cenaNova) }); if (antes !== null) deOnde = antes; desenharCaminho(); },
     chegada: (p1, a1) => ({ alvo: a1.clone(), posicao: p1.clone().sub(a1).multiplyScalar(5).add(a1) }),
   });
+}
+/** Isolamento: tudo em volta some, só a célula escolhida fica, e ela abre sozinha na tela. */
+async function isolar(cenaNova, ponto, dir) {
+  if (mergulhando) return;
+  mergulhando = true; redesenhar();
+  const modelo = atual, dela = (m) => dados.estruturas[m.userData.id].mergulho === cenaNova, longe = (g) => new THREE.Box3().setFromObject(g).distanceToPoint(ponto);
+  const grupos = [...new Set(modelo.pecas.filter(dela).map((m) => m.parent))].sort((a, b) => longe(a) - longe(b)), fica = grupos[0], meio = new THREE.Box3().setFromObject(fica).getCenter(new THREE.Vector3());
+  const alfa = (a) => { for (const m of modelo.pecas) if (m.parent !== fica) { m.userData.alfa = a; m.userData.fora = a < 0.01; } pintar(); };
+  const antes = etapa;
+  if (!calmo.matches) {
+    const t0 = performance.now();
+    voar(meio, meio.clone().addScaledVector(dir, modelo.raio * 0.75), 900);
+    for (let k = 0; k < 1;) { k = Math.min(1, (performance.now() - t0) / 800); alfa(1 - k); await quadros(1); }
+    while (voo) await quadros(1);
+  }
+  mergulhando = false;
+  await atravessar({
+    alvo: meio.clone(), posicao: meio.clone().addScaledVector(dir, modelo.raio * 0.4), cor: '#000',
+    abrir: async () => { await abrirModo('celulas', { etapaNova: dados.cenas.findIndex((c) => c.id === cenaNova) }); deOnde = antes; desenharCaminho(); },
+    chegada: (p1, a1) => ({ alvo: a1.clone(), posicao: p1.clone().sub(a1).multiplyScalar(1.6).add(a1) }),
+  });
+  for (const m of modelo.pecas) { delete m.userData.alfa; m.userData.fora = false; } // o túbulo volta inteiro quando se sobe
 }
 /** Sobe um degrau: da célula para o órgão, ou para a cena de onde se mergulhou. `destino` é um órgão a mostrar na chegada. */
 async function emergir(destino = null) {
@@ -638,7 +719,7 @@ async function emergir(destino = null) {
 }
 const pecasDoLugar = (id, lado) => { const t = atual.pecas.filter((m) => m.userData.id === id); return lado ? t.filter((m) => m.userData.lado === lado) : t; };
 /** Marcas dos órgãos que têm uma cena microscópica: o botão fica ao lado, ligado ao órgão por uma linha. Afastamento em pixels. */
-const AO_LADO = { testiculo: [92, 34], epididimo: [-92, 6], ovario: [-22, 104], ampola_tuba: [22, 104], corpo_utero: [0, -148] };
+const AO_LADO = { testiculo: [92, 34], ovario: [-22, 104], ampola_tuba: [22, 104], corpo_utero: [0, -148] };
 let marcas = [];
 function desenharMarcas() {
   marcas = [];
@@ -650,12 +731,19 @@ function desenharMarcas() {
     b.classList.toggle('ao-lado', AO_LADO[id][1] < 0);
     return { b, linha, ponto, pecas, ao: AO_LADO[id] };
   });
-  $('#ver-formacao').hidden = !marcas.length;
+  const c = modo === 'celulas' && dados.cenas[etapa], filha = c && dados.cenas.find((x) => x.pai === c.id);
+  if (filha) {
+    const b = document.createElement('button'), linha = document.createElement('i'), nome = document.createElement('span'), pecas = atual.pecas.filter((m) => dados.estruturas[m.userData.id].mergulho === filha.id), ponto = pontoDe(pecas).clone();
+    nome.textContent = 'Isolar'; b.innerHTML = ICONES[filha.id]; b.append(nome); b.dataset.mergulho = filha.id; b.ariaLabel = `Isolar: ${filha.nome}`; b.className = 'ao-lado';
+    b.onclick = () => mergulhar(filha.id, ponto);
+    marcas = [{ b, linha, ponto, pecas, ao: [44, -118] }];
+  }
+  $('#ver-formacao').hidden = !marcas.length || modo === 'celulas';
   $('#marcas').replaceChildren(...marcas.flatMap((m) => [m.linha, m.b]));
   redesenhar();
 }
 function moverMarcas() {
-  const some = !atual || Boolean(escolha) || mergulhando, w = tela.clientWidth, h = tela.clientHeight;
+  const some = !atual || Boolean(escolha) || mergulhando || nave.ligada, w = tela.clientWidth, h = tela.clientHeight;
   $('#marcas').hidden = some || !marcas.length;
   if (some) return;
   for (const { b, linha, ponto, pecas, ao } of marcas) {
@@ -734,7 +822,7 @@ const raizDe = (n) => { while (dados.niveis[n]) n = dados.niveis[n].pai; return 
 const LISTA = [
   ...['feminino', 'masculino'].map((m) => [m, m === 'feminino' ? 'Feminino' : 'Masculino', Object.keys(dados.estruturas).filter((id) => dados.modelos[m].includes(id)).map((id) => ({ id, modo: m }))]),
   ...((itens) => [['masculino', 'Masculino, no microscópio'], ['feminino', 'Feminino, no microscópio'], ['formacao', 'Formação no embrião']].map(([aba, nome]) => [aba, nome, itens.filter((x) => (eTempo(dados.cenas[x.etapa]) && !x.id.startsWith('jo_') ? 'formacao' : abaDe('celulas', x.etapa)) === aba)]))([...new Map([
-    ...dados.cenas.flatMap((c, i) => c.partes.filter((id) => !c.dias || id.startsWith('jo_')).map((id) => [id, { id, modo: 'celulas', etapa: i, nivel: null }])),
+    ...dados.cenas.flatMap((c, i) => [...c.partes, ...(c.antes ?? [])].filter((id) => !c.dias || id.startsWith('jo_')).map((id) => [id, { id, modo: 'celulas', etapa: i, nivel: null }])),
     ...Object.entries(dados.niveis).flatMap(([n, c]) => c.partes.map((id) => [id, { id, modo: 'celulas', etapa: raizDe(n), nivel: n }])),
   ].reverse()).values()].reverse()),
 ];
@@ -847,7 +935,7 @@ render.setAnimationLoop((t) => {
   if (camera.fov !== campo) { camera.fov = calmo.matches || Math.abs(camera.fov - campo) < 0.1 ? campo : camera.fov + (campo - camera.fov) * (1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); redesenhar(); }
   camera.near = nave.ligada ? Math.max(0.0006, Math.min(nave.escala, camera.position.distanceTo(giro.target)) * 0.08) : atual?.zoom ? Math.max(0.0006, camera.position.distanceTo(giro.target) * 0.08) : 0.05;
   if (camera.near !== nearAntes) { nearAntes = camera.near; camera.updateProjectionMatrix(); }
-  if (tocando && atual?.semana) { const { valor, ate, ritmo } = linhaDoTempo(), novo = valor + dt * ritmo; if (novo >= ate) tocando = false; porSemana(novo); }
+  if (tocando && atual?.semana) { const { valor, ate, ritmo } = linhaDoTempo(), fim = pararEm ?? ate, novo = Math.min(fim, valor + dt * ritmo); if (novo >= fim) { tocando = false; pararEm = null; } porSemana(novo); }
   if (atual?.animar && !calmo.matches && atual.animar(t / 1000) !== false) redesenhar();
   if (atual?.zoom) {
     const { mudou, trocou } = atual.zoom.atualizar(camera, giro.target, calmo.matches ? 1 : 0.16);

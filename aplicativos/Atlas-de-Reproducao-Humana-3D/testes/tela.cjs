@@ -244,8 +244,12 @@ const srv = http.createServer((q, s) => {
       ok(await triangulos() < 60000, `túbulo seminífero: ${await triangulos()} triângulos`);
       await p.evaluate(() => atlas.escolher('ts_espermatozoides')); await p.click('#entrar'); await chegou('celulas');
       ok(await p.textContent('#titulo-cena strong') === 'Espermatozoide' && await p.textContent('#caminho') === 'Túbulo seminífero', 'o espermatozoide do túbulo abre o espermatozoide inteiro, e o caminho lembra de onde veio');
+      ok(await p.isHidden('#etapas'), 'o espermatozoide não tem entrada própria embaixo');
+      await p.click('#caminho .subir'); await chegou('celulas');
+      ok(await p.evaluate(() => atlas.atual.pecas.every((m) => m.visible && !m.userData.fora && m.material.opacity === 1)), 'o túbulo volta inteiro depois do isolamento');
+      await p.click('#marcas [data-mergulho=espermatozoide]'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Espermatozoide' && await p.isHidden('#marcas'), 'a marca Isolar, no túbulo, abre só o espermatozoide');
       await p.click('#caminho .subir'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Túbulo seminífero' && await p.textContent('#caminho') === 'Testículo', 'subir volta ao túbulo');
-      await p.click('#caminho .subir'); await chegou('masculino'); ok(true, 'e subir de novo volta ao corpo');
+      await p.click('#caminho .subir'); await chegou('masculino'); ok(await p.locator('#marcas button').count() === 1, 'e subir de novo volta ao corpo, com uma só entrada para o microscópio');
       // com movimento: a viagem termina no lugar certo e o toque duplo não quebra
       const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), q = await c2.newPage(); q.setDefaultTimeout(60000); q.on('pageerror', (e) => erros.push(e.message)); q.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
       const la = (m) => q.waitForFunction((x) => atlas.modo === x && atlas.atual && !atlas.voando, m), onde = () => q.evaluate(() => [atlas.camera.position.distanceTo(atlas.giro.target), atlas.giro.target.length()]);
@@ -265,6 +269,19 @@ const srv = http.createServer((q, s) => {
       for (const m of ['feminino', 'masculino']) {
         await p.evaluate((x) => atlas.abrirModo(x), m); await chegou(m); await p.click('#ver-formacao'); await chegou('celulas');
         ok((await titulo()).t === `Formação ${m === 'feminino' ? 'feminina' : 'masculina'}` && await p.isHidden('#etapas') && await p.isHidden('#entrar-nave') && await p.isVisible('#semana'), `${m}: o botão do corpo abre a linha do tempo`);
+        { // abertura: do embrião inteiro aos órgãos, na mesma imagem
+          const olhar = () => p.evaluate(() => ({ v: [...new Set(atlas.atual.pecas.filter((x) => x.visible).map((x) => x.userData.id))], b: [...document.querySelectorAll('#partes button')].map((x) => x.dataset.chave), c: atlas.camera.position.toArray().map((n) => n.toFixed(3)).join() }));
+          const em = async (t) => { await p.evaluate((x) => atlas.porSemana(x), t); await quadro(); await foto(`69-${m}-${t.toFixed(2)}`); altos.add((await titulo()).alto); return { ...await olhar(), ...await titulo() }; };
+          const a = await titulo(), pele = await em(4), dentro = await em(4.8), atras = await em(5.45), seis = await em(6);
+          ok(a.semana === 4 && pele.s === 'Onde fica' && pele.b.join() === dentro.b.join() && pele.b.includes('em_corpo') && !seis.b.includes('em_corpo'), `${m}: abre no embrião inteiro, com as camadas na lista`);
+          ok(['em_coracao', 'em_figado', 'em_intestino'].every((x) => dentro.v.includes(x) && !atras.v.includes(x)) && atras.v.includes('em_coluna') && atras.v.includes('em_corpo') && !seis.v.some((x) => ['em_corpo', 'em_coluna', 'em_figado'].includes(x)) && new Set([pele.c, dentro.c, atras.c, seis.c]).size === 1, `${m}: as camadas saem da frente uma a uma e sobram os órgãos`);
+          const fora = await p.evaluate(async () => { // tudo o que é de dentro cabe dentro do embrião
+            const T = await import('three'), g = atlas.atual.pecas, corpo = new T.Mesh(g.find((x) => x.userData.id === 'em_corpo').geometry, new T.MeshBasicMaterial({ side: T.DoubleSide })), r = new T.Raycaster(), v = new T.Vector3(), ruins = {};
+            for (const x of g) { if (x.userData.id === 'em_corpo' || x.isInstancedMesh || (x.userData.fora && !['em_coracao', 'em_figado', 'em_intestino', 'em_coluna'].includes(x.userData.id))) continue; const q = x.geometry.attributes.position, ix = x.geometry.index.array; let n = 0, k = 0; for (let i = 0; i < ix.length; i += Math.max(3, Math.floor(ix.length / 60))) { v.fromBufferAttribute(q, ix[i]); if (x.position.lengthSq() || x.scale.x !== 1) { x.updateMatrix(); v.applyMatrix4(x.matrix); } r.set(v, new T.Vector3(0.31, 0.17, 0.93).normalize()); n++; if (r.intersectObject(corpo).length % 2 === 0) k++; } if (k / n > 0.04) ruins[x.userData.id] = `${k} de ${n}`; }
+            return ruins; });
+          ok(!Object.keys(fora).length, `${m}: órgãos e ductos cabem dentro do embrião ${JSON.stringify(fora)}`);
+          for (const id of pele.b) { await p.evaluate(() => atlas.porSemana(4)); await p.click(`#partes button[data-chave=${id}]`); await quadro(); const q = await p.evaluate(() => ({ id: atlas.escolha?.id, vivo: atlas.escolha?.pecas.some((x) => x.visible), s: atlas.semana })); ok(q.id === id && q.vivo && (['em_gonada', 'em_wolff'].includes(id) ? q.s >= 6 : q.s < 6), `${m}: ${id} abre a ficha na camada em que aparece (${q.s})`); await p.click('#fechar-ficha'); await quadro(); }
+        }
         for (let t = 6; t <= 12; t += 0.5) {
           await p.evaluate((x) => atlas.porSemana(x), t); await quadro(); altos.add((await titulo()).alto);
           const v = await p.evaluate(async () => (await import('/testes/volumes.js')).conferir(atlas.atual.pecas));
@@ -298,19 +315,21 @@ const srv = http.createServer((q, s) => {
       await p.evaluate(() => { document.querySelector('#fechar-ficha').click(); atlas.abrirModo('celulas', { etapaNova: atlas.dados.cenas.findIndex((c) => c.id === 'formacao_f') }); }); await chegou('celulas'); await p.evaluate(() => atlas.porSemana(9)); await aba('masculino'); await chegou('celulas');
       { const t = await titulo(); ok(t.t === 'Formação masculina' && t.semana === 9 && t.s === 'Semana 9', 'a aba Masculino mostra o outro sexo na mesma semana'); }
       const cx = await p.locator('#semana').boundingBox(); await p.touchscreen.tap(cx.x + cx.width - 14, cx.y + cx.height / 2); await quadro(); ok((await titulo()).semana > 11.8, 'tocar no fim da linha do tempo vai à semana 12');
-      await p.click('#tocar'); ok((await titulo()).semana === 6, 'com movimento reduzido, o botão anda uma etapa por toque');
+      await p.click('#tocar'); ok((await titulo()).semana === 4, 'com movimento reduzido, o botão anda uma etapa por toque');
       await aba('masculino'); await chegou('masculino'); ok(await p.isVisible('#ver-formacao'), 'tocar na aba aberta sobe ao corpo');
       await p.click('#abrir-busca'); await p.fill('#termo', 'paramesonefrico'); await p.click('#achados button'); await chegou('celulas'); ok(await p.evaluate(() => atlas.escolha?.id) === 'em_muller', 'a busca acha o ducto paramesonéfrico'); await foto('71-ficha'); await p.click('#fechar-ficha');
       const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), q = await c2.newPage(); q.setDefaultTimeout(60000); q.on('pageerror', (e) => erros.push(e.message));
       await q.goto(p.url()); await q.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual); await q.evaluate(() => atlas.abrirModo('celulas', { etapaNova: atlas.dados.cenas.findIndex((c) => c.id === 'formacao_m') })); await q.waitForFunction(() => atlas.atual.semana);
-      await q.click('#tocar'); const ss = []; for (let i = 0; i < 40 && (ss.at(-1) ?? 0) < 12; i++) { await q.waitForTimeout(500); ss.push(await q.evaluate(() => atlas.semana)); }
-      ok(ss.at(-1) === 12 && ss.every((x, i) => !i || x >= ss[i - 1]) && ss.some((x) => x > 7 && x < 11) && await q.getAttribute('#tocar', 'aria-pressed') === 'false', 'o botão mostra a formação da semana 6 à 12 e para no fim'); await c2.close();
+      await q.click('#tocar'); const ss = []; for (let i = 0; i < 90 && (ss.at(-1) ?? 0) < 12; i++) { await q.waitForTimeout(500); ss.push(await q.evaluate(() => atlas.semana)); }
+      ok(ss.at(-1) === 12 && ss.every((x, i) => !i || x >= ss[i - 1]) && ss.some((x) => x > 7 && x < 11) && await q.getAttribute('#tocar', 'aria-pressed') === 'false', `o botão vai do embrião inteiro à semana 12 e para no fim ${ss.length}`); await c2.close();
     }
     if (parte('filme')) {
       const chegou = (m) => p.waitForFunction((x) => atlas.modo === x && atlas.atual && !atlas.voando, m).then(quadro);
       const ver = () => p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), t = r('#titulo-cena'), m = r('#mapa'), c = r('#palco'); return { nome: document.querySelector('#titulo-cena strong').textContent, quando: document.querySelector('#titulo-cena span').textContent, em: document.querySelector('#titulo-cena em').textContent, alto: t.height, palco: c.height, partes: [...document.querySelectorAll('#partes button')].map((b) => b.dataset.chave), mapa: m.width > 80 && m.right <= c.right + 1 && m.bottom <= c.bottom + 1 && m.top > t.bottom, dia: atlas.dia, tri: atlas.render.info.render.triangles }; });
-      await p.click('#ver-filme'); await chegou('celulas');
-      { const v = await ver(); ok(v.nome === 'Os primeiros dias' && v.quando === 'Antes da fecundação' && v.dia === -1 && v.mapa && await p.isVisible('#semana') && await p.isHidden('#etapas') && await p.isHidden('#entrar-nave'), 'a tela inicial abre o filme no começo, com a barra e o mapa'); }
+      await p.evaluate(() => atlas.abrirModo('feminino')); await chegou('feminino'); await p.click('[data-mergulho=ovocito]'); await chegou('celulas');
+      ok(await p.isVisible('#semana') && await p.isVisible('#tocar') && await p.isVisible('#etapas') && (await ver()).nome.startsWith('Ovócito'), 'a linha do tempo está na tela do ovócito, com as etapas'); await foto('79-ovocito');
+      await p.click('#tocar'); await p.waitForFunction(() => atlas.atual?.semana); await quadro();
+      { const v = await ver(); ok(v.nome === 'Os primeiros dias' && v.quando === 'Antes da fecundação' && v.dia === -1 && v.mapa && await p.isVisible('#semana') && await p.isVisible('#etapas') && await p.isHidden('#entrar-nave'), 'o botão do ovócito abre o filme no começo, com a barra, as etapas e o mapa'); }
       const devia = [[-1, 'Antes', 'jo_primordiais'], [-0.6, 'Antes', 'jo_foliculo'], [-0.3, 'Antes', 'ov_corona'], [0.2, 'Dia 0', 'fe_penetra'], [0.6, 'Dia 0', 'zi_pronucleos'], [1.7, 'Dia 1', 'cl_blastomeros'], [2.5, 'Dia 2', 'cl_blastomeros'], [3.5, 'Dia 3', 'cl_blastomeros'], [4.5, 'Dia 4', 'mo_celulas'], [5.5, 'Dia 5', 'bl_embrioblasto'], [6.05, 'Dia 6', 'bl_trofoblasto'], [7, 'Dia 7', 'im_sincicio']], alturas = new Set(), titulos = new Set(), textos = new Set(); let tri = 0;
       for (const [t, q, id] of devia) {
         await p.evaluate((x) => atlas.porSemana(x), t); await quadro(); await quadro(); const v = await ver(); alturas.add(v.palco); titulos.add(v.alto); textos.add(v.em); tri = Math.max(tri, v.tri);
@@ -319,6 +338,17 @@ const srv = http.createServer((q, s) => {
       { const r = await p.evaluate((ts) => { const ruins = new Set(), tem = new Set(); for (const t of ts) { atlas.porSemana(t); for (const x of atlas.atual.pecas) { if (x.userData.fora) continue; tem.add(x.userData.id); const n = x.geometry.attributes.normal; for (const k of x.geometry.index?.array ?? n.array.keys().take(n.count)) if (!(Math.hypot(n.getX(k), n.getY(k), n.getZ(k)) > 0.5)) { ruins.add(`${x.userData.id} em ${t}`); break; } } } const l = atlas.dados.cenas.find((c) => c.dias).partes; return [...ruins, ...l.filter((x) => !tem.has(x)).map((x) => `falta ${x}`), ...[...tem].filter((x) => !l.includes(x)).map((x) => `sobra ${x}`)]; }, devia.map((x) => x[0])); ok(!r.length, `partes e modelo batem, superfície sem ponto preto ${r.join(', ')}`); }
       ok(textos.size >= 10 && alturas.size === 1 && titulos.size === 1, `a imagem e o título não mudam de tamanho durante o filme ${[...alturas]} ${[...titulos]}`);
       ok(tri < 130000, `no máximo ${tri} triângulos`);
+      { // o desenho da etapa acende conforme o filme anda; tocar nele abre a etapa, e a barra volta ao filme
+        const acesas = await p.evaluate(() => [-0.8, 0.2, 1, 1.7, 2.5, 3.5, 4.5, 5.5, 6.8].map((t) => { atlas.porSemana(t); return [...document.querySelectorAll('#etapas [aria-current]')].map((b) => atlas.dados.cenas[b.dataset.etapa].id).join('+'); }).join());
+        ok(acesas === 'ovocito,fecundacao,zigoto,c2,c4,c8,morula,blastocisto,implantacao', `etapa acesa no filme: ${acesas}`);
+        const etapas = await p.locator('#etapas button').count();
+        for (let i = 0; i < etapas; i++) {
+          await p.locator('#etapas button').nth(i).click(); await quadro(); const v = await ver(), r = await barra();
+          ok(await p.evaluate(() => !atlas.atual.semana) && await p.isVisible('#semana') && !r.ruins.length, `${v.nome}: a linha do tempo está na etapa, no dia ${v.dia} ${r.ruins.join('; ')}`);
+          const c = await p.locator('#semana').boundingBox(); await p.touchscreen.tap(c.x + c.width * 0.6, c.y + c.height / 2); await p.waitForFunction(() => atlas.atual?.semana && atlas.dia > 3 && atlas.dia < 4.5); await quadro();
+          if (i === etapas - 1) ok(true, 'tocar na barra, em cada etapa, abre o filme naquele dia');
+        }
+      }
       // número de células em cada fase
       const celulas = await p.evaluate(() => [1.9, 2.9, 3.9].map((t) => { atlas.porSemana(t); return atlas.atual.pecas.filter((m) => m.visible && m.userData.id === 'cl_blastomeros').length / 2; }));
       ok(celulas.join() === '2,4,8', `divisões: ${celulas} células`);
@@ -331,7 +361,7 @@ const srv = http.createServer((q, s) => {
       await p.click('#abrir-busca'); await p.fill('#termo', 'foliculos primordiais'); await p.click('#achados button'); await chegou('celulas'); ok(await p.evaluate(() => atlas.escolha?.id) === 'jo_primordiais', 'a busca acha os folículos primordiais no filme'); await p.click('#fechar-ficha');
       await aba('feminino'); await chegou('feminino'); ok(await p.isVisible('#ver-formacao'), 'a aba Feminino sobe ao corpo');
       const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), q = await c2.newPage(); q.setDefaultTimeout(60000); q.on('pageerror', (e) => erros.push(e.message));
-      await q.goto(p.url()); await q.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual); await q.click('#ver-filme'); await q.waitForFunction(() => atlas.atual?.semana && atlas.tocando);
+      await q.goto(p.url()); await q.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual); await q.evaluate(() => atlas.abrirModo('celulas', { etapaNova: atlas.dados.cenas.findIndex((c) => c.id === 'ovocito') })); await q.click('#tocar'); await q.waitForFunction(() => atlas.atual?.semana && atlas.tocando);
       const d0 = await q.evaluate(() => atlas.dia); await q.waitForFunction((x) => atlas.dia > x + 0.15, d0); ok(true, 'o filme começa sozinho');
       await q.evaluate(() => atlas.escolher('jo_foliculo')); const d1 = await q.evaluate(() => atlas.dia); await q.waitForTimeout(600); ok(await q.evaluate(() => atlas.dia) === d1, 'tocar numa estrutura pausa o filme'); await q.click('#fechar-ficha');
       await q.evaluate(() => atlas.porSemana(6.7)); await q.click('#tocar'); await q.waitForFunction(() => atlas.dia === 7 && !atlas.tocando); ok(true, 'o filme para no dia 7');
@@ -345,7 +375,7 @@ const srv = http.createServer((q, s) => {
       if (cena.dias) continue; // o filme tem a sua parte de teste
       await p.waitForFunction((t) => document.querySelector('#titulo-cena strong').textContent === t, cena.nome); await quadro();
       await foto(`1${i}-${cena.id}`);
-      const dif = await p.evaluate((partes) => { const tem = new Set(atlas.atual.pecas.map((x) => x.userData.grupo ?? x.userData.id)); return [...partes.filter((x) => !tem.has(x)), ...[...tem].filter((x) => !partes.includes(x)).map((x) => `sobra ${x}`)]; }, cena.partes);
+      const dif = await p.evaluate((partes) => { const tem = new Set(atlas.atual.pecas.map((x) => x.userData.grupo ?? x.userData.id)); return [...partes.filter((x) => !tem.has(x)), ...[...tem].filter((x) => !partes.includes(x)).map((x) => `sobra ${x}`)]; }, [...new Set([...cena.partes, ...(cena.antes ?? [])])]);
       ok(!dif.length, `${cena.nome}: partes e modelo batem, ${await triangulos()} triângulos ${dif.join(', ')}`);
       const tortas = await p.evaluate(() => atlas.atual.pecas.filter((x) => { const n = x.geometry.attributes.normal, usados = x.geometry.index?.array ?? n.array.keys().take(n.count); for (const k of usados) if (!(Math.hypot(n.getX(k), n.getY(k), n.getZ(k)) > 0.9)) return true; return false; }).map((x) => x.userData.id));
       ok(!tortas.length, `${cena.nome}: superfície sem ponto preto ${[...new Set(tortas)].join(', ')}`);
@@ -354,9 +384,9 @@ const srv = http.createServer((q, s) => {
         ok(v.pares > 5 && !v.ruins.length, `${cena.nome}: nenhum volume atravessa outro, ${v.pares} pares${v.corpusculos ? `, corpúsculos polares de ${v.corpusculos.map((x) => x.join(' a ')).join(' e de ')} (zona a partir de 0,88)` : ''} ${v.ruins.join('; ')}`);
       }
       ok((await p.textContent('#titulo-cena strong')).includes(cena.nome), `${cena.nome}: o nome está no título`);
-      const r = await barra(); ok(!r.ruins.length && r.parte < (cena.partes.length > 6 ? 0.27 : 0.21), `${cena.nome}: partes e etapas à vista, em ${(r.parte * 100).toFixed(0)}% da altura ${r.ruins.join('; ')}`);
+      const r = await barra(); ok(!r.ruins.length && r.parte < (cena.dias || cena.id === 'tubulo' || cena.pai ? 0.27 : 0.31), `${cena.nome}: partes e etapas à vista, em ${(r.parte * 100).toFixed(0)}% da altura ${r.ruins.join('; ')}`);
       const q = await p.locator('#partes button').first(); await q.click(); await quadro();
-      ok(await p.evaluate((x) => atlas.escolha?.id === x, cena.partes[0]), `${cena.nome}: tocar no nome da parte abre a ficha`);
+      ok(await p.evaluate((x) => atlas.escolha?.id === x, (cena.antes ?? cena.partes)[0]), `${cena.nome}: tocar no nome da parte abre a ficha`);
       if (cena.id === 'ovocito') await foto('19-ficha-celula');
       await p.click('#fechar-ficha');
       if (i < n - 1) { if (await p.$(`#etapas [data-etapa="${i + 1}"]`)) await p.click(`#etapas [data-etapa="${i + 1}"]`); else await p.evaluate((x) => atlas.abrirModo('celulas', { etapaNova: x }), i + 1); }
@@ -396,7 +426,7 @@ const srv = http.createServer((q, s) => {
         return { falta: partes.filter((x) => !tem.has(x)), ruins: [...new Set(ruins)] };
       }, c.partes);
       ok(!r.falta.length && !r.ruins.length, `${c.nome}: partes e superfície, ${await triangulos()} triângulos ${JSON.stringify(r)}`);
-      const rb = await barra(); ok(!rb.ruins.length && rb.parte < 0.21, `${c.nome}: partes à vista, em ${(rb.parte * 100).toFixed(0)}% da altura ${rb.ruins.join('; ')}`);
+      const rb = await barra(); ok(!rb.ruins.length && rb.parte < (raiz === 'ovocito' ? 0.31 : 0.21), `${c.nome}: partes à vista, em ${(rb.parte * 100).toFixed(0)}% da altura ${rb.ruins.join('; ')}`);
       const ruins = [];
       for (const x of c.partes) {
         await p.click(`#partes button[data-chave=${x}]`); await quadro(); await quadro();
@@ -407,7 +437,7 @@ const srv = http.createServer((q, s) => {
     }
     if (parte('zoom')) {
     await p.click('#caminho button'); await esperar(null);
-    ok(await p.textContent('#caminho') === 'Epidídimo', 'o caminho no alto volta ao espermatozoide inteiro e passa a apontar para o órgão');
+    ok(await p.textContent('#caminho') === 'Túbulo seminífero', 'o caminho no alto volta ao espermatozoide inteiro e passa a apontar para o túbulo');
     const longe = await dist();
     await p.evaluate(() => atlas.escolher('sp_cauda')); await p.click('#entrar'); await esperar('sp_principal');
     ok(await p.evaluate(() => !atlas.escolha) && await mesma(), 'o botão Ver por dentro leva à cauda, na mesma imagem');
@@ -437,9 +467,10 @@ const srv = http.createServer((q, s) => {
     ok(await p.evaluate(() => atlas.escolha.id) === 'mi_cristas' && await nivel() === 'mitocondria', 'a busca viaja até as cristas da mitocôndria');
     await foto('32-cristas'); await p.click('#fechar-ficha');
     const caixas = () => p.evaluate(() => [...document.querySelectorAll('#etapas button')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }).join(' ')), antes = await caixas();
-    await p.click(`#etapas [data-etapa="${I.tubulo}"]`); await quadro();
-    ok(antes === await caixas() && new Set(antes.split(' ').map((c) => c.split(',')[2])).size === 1, `trocar de etapa não muda o tamanho dos botões ${antes}`);
-    ok(await p.evaluate((i) => atlas.nivel === null && document.querySelector('#titulo-cena strong').textContent === atlas.dados.cenas[i].nome, I.tubulo), 'tocar em Túbulo seminífero embaixo leva a ele');
+    ok(await p.isHidden('#etapas'), 'no espermatozoide não há fileira de etapas'); await p.click('#caminho button'); await p.waitForFunction(() => !atlas.voando); await quadro();
+    { const t = async (i) => { await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), i); await quadro(); return caixas(); }, a = await t(I.ovocito), c = await t(I.morula);
+    ok(a === c && new Set(a.split(' ').map((x) => x.split(',')[2])).size === 1, `trocar de etapa não muda o tamanho dos botões ${a}`); await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), I.tubulo); await quadro(); }
+    ok(await p.evaluate((i) => atlas.nivel === null && document.querySelector('#titulo-cena strong').textContent === atlas.dados.cenas[i].nome, I.tubulo), 'o túbulo abre inteiro depois do espermatozoide');
     }
     if (parte('ovocito')) {
       await p.click('#caminho button'); await esperar(null);
