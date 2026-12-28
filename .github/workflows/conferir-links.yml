@@ -21,6 +21,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - id: migracao
+        run: |
+          if git diff --name-only --diff-filter=A HEAD^ HEAD -- previas.json | grep -qx previas.json; then
+            echo "inicial=sim" >> "$GITHUB_OUTPUT"
+          fi
       - name: Obter referência histórica para a conferência da migração
         if: inputs.legado || steps.migracao.outputs.inicial == 'sim'
         uses: actions/checkout@v4
