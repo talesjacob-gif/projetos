@@ -28,7 +28,8 @@ with sync_playwright() as p:
     abrir_aviso()
     page.wait_for_selector('#v9',timeout=20000)
     assert page.locator('#v9').get_attribute('aria-pressed')=='true'
-    page.wait_for_selector('#carregando',state='hidden',timeout=60000)
+    page.wait_for_selector('#angulos',timeout=60000)
+    assert page.locator('#carregando').is_hidden()
     assert page.locator('#tela').is_visible()
     for vista in ('perfil0','costas','perfil1','frente','retrato'):
         page.locator('#'+vista).tap()
@@ -76,6 +77,19 @@ with sync_playwright() as p:
     abrir_aviso()
     page.wait_for_selector('#grade button',timeout=40000)
     print('Acervo',page.locator('#grade button').count())
+    page.locator('#grade button').filter(has_text='Pinguim').tap()
+    page.wait_for_selector('#clipes',timeout=60000)
+    assert page.locator('#animacao').is_visible()
+    assert page.locator('#ve').get_attribute('aria-pressed')=='true'
+    page.locator('#costas').tap()
+    assert page.locator('#costas').get_attribute('aria-pressed')=='true'
+    page.locator('#frente').tap()
+    page.locator('#vc').tap()
+    page.wait_for_selector('#clipes',timeout=60000)
+    assert page.locator('#modeloC').is_visible()
+    page.locator('#fechar').tap()
+    page.wait_for_selector('#ficha',state='hidden')
+    print('Pinguim E e C acessíveis por HTTPS',base+'acervo.html#pinguim')
     page.locator('#grade button').first.tap()
     page.locator('#abrir').tap()
     abrir_aviso()

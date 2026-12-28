@@ -38,6 +38,7 @@ Para testar a interação, sirva a pasta do Laboratório por HTTP local. Em outr
 ```sh
 python testes/catalogo.py
 python testes/pinguim.py http://127.0.0.1:3000/
+python testes/expressoes.py http://127.0.0.1:3000/
 python testes/celular.py http://127.0.0.1:3000/
 ```
 

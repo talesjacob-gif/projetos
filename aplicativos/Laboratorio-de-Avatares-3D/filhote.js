@@ -1,5 +1,5 @@
 import { montarVisor } from './visualizador.js'
-import { nomes } from './pinguim/web/expressoes.js'
+import { nomes, intervalo } from './pinguim/web/expressoes.js'
 
 const el = (id) => document.getElementById(id)
 const pressionar = (id, ativo) => el(id).setAttribute('aria-pressed', String(ativo))
@@ -57,17 +57,17 @@ export function criarPinguim() {
   telas.c.id = 'modeloC'
   telas.e.after(telas.c)
   for (const [nome, tela] of Object.entries(telas)) {
-    tela.onwebglcontextlost = (e) => {
+    tela.addEventListener('webglcontextlost', (e) => {
       e.preventDefault()
       modelos.delete(nome)
       if (versao === nome) {
         ativo = null
         if (aberto && modo === 'modelo') alternativa()
       }
-    }
-    tela.onwebglcontextrestored = () => {
+    })
+    tela.addEventListener('webglcontextrestored', () => {
       if (aberto && versao === nome && erro) selecionar('modelo')
-    }
+    })
   }
   new ResizeObserver(solicitar).observe(el('mundo'))
   for (const nome of nomes) {
@@ -89,7 +89,7 @@ export function criarPinguim() {
   }
   function enviarPausa(parar) {
     pausa = parar
-    ultimo = null
+    ultimo = !parar && gesto === 'serie' ? performance.now() : null
     el('pausa').textContent = pausa ? 'Continuar' : 'Pausar'
     solicitar()
   }
@@ -155,11 +155,14 @@ export function criarPinguim() {
     if (!quadro && aberto && modo === 'modelo' && ativo && !document.hidden)
       quadro = requestAnimationFrame(animar)
   }
-  function animar(agora) {
+  function animar() {
     quadro = 0
     if (!aberto || !ativo || modo !== 'modelo' || document.hidden) return
-    const dt =
-      pausa || ultimo === null ? 0 : Math.min(gesto === 'serie' ? 1 : 0.12, (agora - ultimo) / 1000)
+    // A sessão cronometrada acompanha o tempo ativo mesmo ao perder quadros.
+    // Na animação livre, limitar o salto para conservar os apoios da marcha.
+    const agora = performance.now()
+    const limite = gesto === 'serie' ? intervalo * nomes.length : 0.12
+    const dt = pausa || ultimo === null ? 0 : Math.min(limite, (agora - ultimo) / 1000)
     ultimo = agora
     ativo.avancar(dt, olhar)
     ativo.render(visor.vista)
