@@ -21,9 +21,25 @@
 <section>
   <div class="linha"><select id="escolha" aria-label="Personagem"></select><a id="editar">Editar</a></div>
   <div class="linha meta"><span id="versao"></span><a id="abrir">Girar em 3D</a></div>
+  <nav id="modoVista" aria-label="Revisão" hidden>
+    <button aria-controls="painelGiro" aria-pressed="true">Giro 360°</button>
+    <button aria-controls="painelJogo" aria-pressed="false">No jogo</button>
+  </nav>
+  <div id="painelGiro">
   <div id="destaque"><img id="grande" alt=""><button id="voltar" aria-label="Ângulo anterior">‹</button><button id="avancar" aria-label="Próximo ângulo">›</button></div>
   <div id="vistas" role="group" aria-label="Oito vistas do modelo"></div>
   <p>Selecione um ângulo para ampliar a captura do visor.</p>
+  </div>
+  <div id="painelJogo" hidden>
+    <div id="prova"></div>
+    <div id="versoesJogo" role="group" aria-label="Comparar retrato">
+      <button data-captura="referencia">Laboratório</button>
+      <button data-captura="antes">Anterior</button>
+      <button data-captura="fase">Jogo atual</button>
+    </div>
+    <p id="descricaoJogo" aria-live="polite"></p>
+    <div class="acoes-estudio"><a id="abrirFase"></a></div>
+  </div>
 </section>
 <section>
   <h2>O que preservar</h2>

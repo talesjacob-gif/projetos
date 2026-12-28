@@ -14,6 +14,7 @@ const marcos = [
   'Expressões e anatomia revisadas',
   'Materiais e luz conferidos com a arte',
   'Visor, jogo e celular físico validados',
+  'Materiais, luz, reflexos e expressão iguais no visor e no jogo exportado',
 ]
 const campos = ['nome', 'dna', 'anatomia', 'decisao']
 const padrao = {escala:100, brilho:100, saturacao:100, angulo:0, x:0, y:0, fundo:'#e5eee1', transparente:false}
@@ -144,7 +145,7 @@ function abrir(id, copia){
   el('glb').hidden=!perfil?.modelo
   el('original').hidden=el('arte').hidden=!item
   el('giro').hidden=!perfil
-  el('jogar').hidden=id!=='pasqualin'
+  el('compararJogo').hidden=el('jogar').hidden=id!=='pasqualin'
   if(item)el('original').href=origem(item.fonte)
   if(perfil){
     el('modelo').href=perfil.visor

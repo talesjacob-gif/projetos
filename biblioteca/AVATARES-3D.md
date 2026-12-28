@@ -48,6 +48,18 @@ Mude uma variável por tentativa, na mesma câmera. Sempre salve antes, depois e
 4. Quem produz corrige falhas técnicas antes de apresentar. Encaminhe ao diretor uma decisão artística por vez, com imagens comparáveis. Exemplo de pergunta útil para um filhote é se a marcha rápida ainda comunica fragilidade.
 5. Preserve a pasta da versão aprovada, o arquivo do Blender, a receita, o GLB, os controles, as referências permitidas e as capturas. Fixe o modelo no jogo por versão e verifique sua integridade. A próxima alteração começa em cópia. Registre o aprendizado e a razão de manter ou reverter a mudança.
 
+## Fidelidade entre visor e jogo
+
+**Todo personagem precisa conservar a aparência aprovada na versão jogável exportada.** Só marque a entrega como pronta depois de conferir materiais, iluminação, reflexos e expressão na cena que o jogador abre. O mesmo GLB pode produzir resultados diferentes. O visor pode gerar a pele, posicionar as luzes e acionar as pálpebras por código.
+
+1. **Fixe a referência.** Registre o modelo, a revisão do código, a câmera, o enquadramento e o tamanho da tela. Capture o visor aprovado em repouso e nas duas reações mais importantes. Identifique as áreas que definem o personagem. Para o Pasqualin, confira cada olho, o focinho e a coroa.
+2. **Reproduza a pose no motor.** Congele o tempo, o alvo do olhar e os pesos das expressões. Compare as imagens na mesma escala. Se a silhueta mudar, alinhe a câmera e as articulações primeiro. Confira cor dos vértices, relevo, rugosidade, reflexos, direção e alcance das luzes, sombras, exposição e conversão de cores. Verifique se o brilho dos olhos vem da malha, do material ou da iluminação antes de acrescentar outro.
+3. **Meça e olhe.** Defina limites para o corpo e para cada área crítica, com base em diferenças visíveis daquele personagem. Guarde um exemplo aprovado e um defeito conhecido. O teste deve aceitar o primeiro e detectar o segundo. Alterações de expressão e recortes incorretos impedem a aprovação mesmo com média baixa. Para mudar a referência ou os limites, registre a decisão artística com imagens.
+4. **Abra a exportação no endereço de entrega.** Capture a primeira tela antes do toque e confira uma ação completa, a reação e a volta ao repouso. Observe a luz do cenário e a interface sobre o rosto. Teste novamente depois de otimizar o jogo. Registre separadamente o navegador simulado e o desempenho no aparelho físico.
+5. **Guarde a prova na ficha.** Vincule as capturas do visor e da fase, a versão anterior, o endereço do jogo, os resultados por região e o teste reproduzível. Se alguma região reprovar, isole a causa, corrija e repita a comparação antes de divulgar a versão como final.
+
+O [roteiro do Laboratório](../aplicativos/Laboratorio-de-Avatares-3D/README.md#conferir-o-personagem-no-jogo) descreve a comparação do Pasqualin. Para outro personagem, escolha a própria câmera, as expressões e as áreas de interesse.
+
 ## Biblioteca de componentes
 
 | Recurso | Ponto de partida | O que recalibrar |

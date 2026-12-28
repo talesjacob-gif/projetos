@@ -52,3 +52,10 @@ textarea{min-height:90px;resize:vertical;font-weight:400}
   .meta{gap:0 6px;font-size:13px}
   .meta span{max-width:49%}
 }
+.oficina #modoVista{margin:2px 0 14px}
+#prova{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:1;margin:auto;width:min(100%,45svh);background:radial-gradient(ellipse at 45% 38%,#fdfadd,#d4deb2 64%,#b8c693)}
+#prova img{position:absolute;top:0;left:0;aspect-ratio:auto;width:100%;max-width:none;border-radius:0}
+#versoesJogo{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
+#versoesJogo button{flex:1;padding:0 7px;border:1px solid var(--linha);font-size:clamp(13px,3vw,15px)}
+#versoesJogo [aria-pressed=true]{background:var(--verde);color:white}
+#descricaoJogo{min-height:3lh}

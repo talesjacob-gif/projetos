@@ -1,5 +1,6 @@
 """Teste de leitura da versão pública pelo endereço de revisão do Estúdio."""
 import sys
+from fidelidade import PERFIS, validar_exportacao
 from playwright.sync_api import sync_playwright
 
 base=sys.argv[1]
@@ -108,16 +109,20 @@ with sync_playwright() as p:
     assert page.locator('#personagem option').count()>=33
     print('Editor por HTTPS',page.url)
     jogo=page.locator('#jogar').get_attribute('href')
-    page.locator('#giro').tap()
+    page.locator('#compararJogo').tap()
     abrir_aviso()
-    page.wait_for_selector('#vistas img')
+    page.wait_for_selector('#prova img:visible')
+    assert page.locator('#abrirFase').get_attribute('href')==jogo
     page.evaluate('Promise.all(Array.from(document.images, img=>img.decode()))')
     print('Revisão por HTTPS',page.url)
     assert jogo.startswith('https://rawcdn.githack.com/talesjacob-gif/projetos/')
+    largura,altura=PERFIS['pasqualin']['jogo']['viewport']
+    page.set_viewport_size({'width':largura,'height':altura})
     page.goto(jogo,timeout=60000)
     abrir_aviso(jogo)
     page.wait_for_selector('#canvas',timeout=40000)
     page.wait_for_selector('#status',state='detached',timeout=90000)
     assert 'Mosquinha' in page.title()
+    validar_exportacao(page,'pasqualin')
     print('Jogo por HTTPS',page.url)
     navegador.close()

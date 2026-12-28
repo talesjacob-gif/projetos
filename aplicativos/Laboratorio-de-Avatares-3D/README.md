@@ -12,6 +12,29 @@ No visor 3D do Pasqualin ou do Pinguim, gire o modelo, escolha uma expressão e 
 
 [<img src="qualidade/editor.png" width="205" alt="Editor">](qualidade/editor.png) [<img src="qualidade/editarPose.png" width="205" alt="Pose do Pasqualin">](qualidade/editarPose.png) [<img src="qualidade/editarPinguim.png" width="205" alt="Pose do Pinguim">](qualidade/editarPinguim.png) [<img src="qualidade/giro-pasqualin.png" width="205" alt="Giro em oito ângulos">](qualidade/giro-pasqualin.png)
 
+## Conferir o personagem no jogo
+
+Na ficha do Pasqualin, toque em **Comparar com o jogo**. Em **No jogo**, alterne entre **Laboratório**, **Anterior** e **Jogo atual**. As duas últimas imagens são recortes das telas de abertura. A versão anterior já acompanhava a mosca. Na atual, observe o olhar desconfiado, o relevo da pele e a sombra sob o queixo. Toque em **Jogar Caça à Mosquinha** para testar a mira e o sorriso.
+
+Para comparar três expressões com a mesma câmera, abra a pasta do [jogo no GitHub](https://github.com/talesjacob-gif/projetos/tree/4d6d5b3eda6e5ab686209af7a6d7a83d5913f3dc/jogos/Testes/Pasqualin-Caca-a-Mosquinha) em uma cópia local. Com Godot 4 e uma sessão gráfica, execute na pasta que contém `godot/` e `validacao/`.
+
+```sh
+mkdir -p /tmp/avatares
+godot --headless --path godot --import
+CAPTURAS=/tmp/avatares godot --path godot --script "$PWD/validacao/retrato.gd"
+```
+
+Na pasta deste Laboratório, sirva o aplicativo com `python3 -m http.server 8000 --bind 127.0.0.1`. Em outro terminal, na mesma pasta, use Python 3, Playwright e Chromium.
+
+```sh
+python3 testes/retrato_jogo.py http://127.0.0.1:8000/ /tmp/avatares --comparar
+python3 testes/editor.py http://127.0.0.1:8000/
+```
+
+O primeiro teste compara **Desconfiado**, **Curioso** e **Sorriso**. O segundo verifica o painel e exige que a imagem antiga reprove e que a nova passe. Na revisão pública, `testes/link.py` abre o jogo pelo link do editor e mede a cena Web em 390 × 780. São permitidas até três capturas para evitar uma piscada.
+
+Em [personagens.json](personagens.json), cada região usa `[x inicial, y inicial, x final, y final, limite]` nas coordenadas do visor de 732 × 732. O [teste](testes/fidelidade.py) calcula a diferença absoluta média por canal RGB de 0 a 255 nos pixels opacos da referência. Os limites do Pasqualin são 10 no corpo, 14 em cada olho e 12 no focinho e na coroa. Para outro personagem, registre os próprios recortes e limites e adapte a captura das poses e a abertura da fase. Confira a expressão visualmente e registre o teste físico em separado.
+
 ## Controle de qualidade
 
 O [cadastro 3D](personagens.json) indica a V9.1 final do Pasqualin, os arquivos editáveis e os recursos do Pinguim E. A V9.1 tem [Blender](pasqualin/v9.1/Pasqualin.blend), [GLB](pasqualin/v9.1/Pasqualin.glb) e [receita](pasqualin/v9.1/pasqualin.py). O GLB contém o olhar, pálpebras, sorriso e curiosidade, sem esqueleto de caminhada. A fase do Godot usa uma cópia verificada do GLB.

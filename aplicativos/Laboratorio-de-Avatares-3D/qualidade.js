@@ -15,9 +15,53 @@ function escolher(n){
   el('grande').alt=vistas[indice]
   Array.from(el('vistas').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===indice)))
 }
+const imagensJogo = {
+  referencia: 'Retrato do visor 3D. Compare a abertura dos olhos, o relevo das escamas e a luz sobre o focinho.',
+  antes: 'Primeira versão da fase. O olhar já seguia a mosca e a pele tinha menos relevo.',
+  fase: 'A fase começa com o olhar desconfiado da V9.1. Os olhos seguem a mosquinha durante a partida.',
+}
+function exibirCaptura(chave){
+  for(const b of el('versoesJogo').children)b.setAttribute('aria-pressed',String(b.dataset.captura===chave))
+  for(const img of el('prova').children)img.hidden=img.dataset.captura!==chave
+  el('descricaoJogo').textContent=imagensJogo[chave]
+}
+function prepararJogo(perfil){
+  el('modoVista').hidden=!perfil
+  el('prova').replaceChildren()
+  if(!perfil)return
+  el('abrirFase').href=jogo
+  el('abrirFase').textContent='Jogar '+perfil.nome
+  for(const b of el('versoesJogo').children){
+    const chave=b.dataset.captura
+    b.hidden=!perfil[chave]
+    if(b.hidden)continue
+    const imagem=new Image()
+    imagem.alt=b.textContent+' · '+perfil.nome
+    imagem.dataset.captura=chave
+    imagem.src=perfil[chave]
+    const corte=chave==='fase'?perfil.recorte:chave==='antes'?perfil.recorteAnterior:null
+    if(corte){
+      const [x,y,w]=corte
+      imagem.style.width=perfil.viewport[0]/w*100+'%'
+      imagem.style.left=-x/w*100+'%'
+      imagem.style.top=-y/w*100+'%'
+    }
+    el('prova').append(imagem)
+    b.onclick=()=>exibirCaptura(chave)
+  }
+  exibirCaptura('fase')
+}
+function modo(mostrarJogo){
+  el('painelGiro').hidden=mostrarJogo
+  el('painelJogo').hidden=!mostrarJogo
+  for(const b of el('modoVista').children)b.setAttribute('aria-pressed',String(!el(b.getAttribute('aria-controls')).hidden))
+  history.replaceState(null,'',location.pathname+(mostrarJogo?'?modo=jogo':'')+'#'+seletor.value)
+}
+for(const b of el('modoVista').children)b.onclick=()=>modo(b.getAttribute('aria-controls')==='painelJogo')
 function abrir(){
   const id=seletor.value, i=dados[id]
-  history.replaceState(null,'','#'+id)
+  prepararJogo(i.jogo)
+  modo(Boolean(i.jogo && new URLSearchParams(location.search).get('modo')==='jogo'))
   el('versao').textContent=i.versao+' · '+i.estado+' · 8 ângulos'
   el('abrir').href=i.visor
   el('editar').href='editor.html#'+id

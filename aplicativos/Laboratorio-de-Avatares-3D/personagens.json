@@ -12,7 +12,23 @@
     "blender": "pasqualin/v9.1/Pasqualin.blend",
     "dna": "Olhar de lado, arco contínuo das narinas à crista, papo claro, pintas e cauda em espiral.",
     "anatomia": "Verificar o focinho de perfil, a passagem da coroa para a nuca e a oposição dos dedos. Manter as pálpebras inferiores apoiadas nos globos.",
-    "expressoes": ["desconfiado","curioso","sorriso"]
+    "expressoes": ["desconfiado","curioso","sorriso"],
+    "jogo": {
+      "nome": "Caça à Mosquinha",
+      "viewport": [390, 780],
+      "recorte": [12, 333, 366, 366],
+      "referencia": "qualidade/pasqualin-visor.png",
+      "fase": "qualidade/pasqualin-jogo.png",
+      "antes": "qualidade/pasqualin-jogo-anterior.png",
+      "recorteAnterior": [12, 365, 366, 366],
+      "regioes": {
+        "corpo": [0, 0, 732, 732, 10],
+        "olho E": [119, 190, 286, 365, 14],
+        "olho D": [378, 134, 503, 303, 14],
+        "focinho": [276, 212, 422, 377, 12],
+        "coroa": [130, 54, 401, 173, 12]
+      }
+    }
   },
   "pinguim": {
     "versao": "E",

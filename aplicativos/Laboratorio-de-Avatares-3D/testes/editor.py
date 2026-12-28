@@ -1,5 +1,6 @@
 """Verifica o editor em celular simulado, incluindo ida e volta de uma ficha."""
 from pathlib import Path
+from fidelidade import validar_referencias
 import json
 import sys
 from playwright.sync_api import sync_playwright, expect
@@ -79,6 +80,17 @@ def conferir_editor(browser, url, destino):
         page.evaluate('Promise.all(Array.from(document.images,i=>i.decode()))')
         assert page.locator('#vistas img').count()==8
         foto('giro-'+nome)
+        if nome=='pasqualin':
+            page.locator('[aria-controls=painelJogo]').tap()
+            for chave in ('referencia','antes','fase'):
+                page.locator(f'button[data-captura={chave}]').tap()
+                expect(page.locator(f'#prova img[data-captura={chave}]')).to_be_visible()
+                assert page.locator('#prova img:visible').count()==1
+            foto('jogo-pasqualin')
+            page.locator('[aria-controls=painelGiro]').tap()
+        else:
+            assert page.locator('#modoVista').is_hidden()
+    validar_referencias(page)
     page.close()
     assert not erros,erros
     print('Editor OK · catálogo, versões, arquivos, poses 3D e giro')
