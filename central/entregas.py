@@ -10,6 +10,7 @@ from publicar import git, pacote, preparar
 from vitrine import limite, montar
 
 ORIGEM = 1507707017
+LABORATORIO = "aplicativos/Laboratorio-de-Avatares-3D"
 BOT = "github-actions[bot]"
 AVISO = re.compile(r"https://raw\.githack\.com/talesjacob-gif/projetos/"
                    r"([a-f0-9]{40})/(jogos/[^/\s]+/[^/\s]+)/index\.html(?=$|[\s)])")
@@ -87,7 +88,11 @@ def atualizar(raiz):
         incluir(pr, raiz, confirmadas)
     indice.write_text(json.dumps(confirmadas, ensure_ascii=False, indent=2) + "\n")
     # Calcula o limite sobre o site completo, incluindo as prévias históricas.
-    limite(raiz)
+    # O Pages não inclui a pasta de modelos. Se a configuração mudar, contar tudo.
+    config = (raiz / "_config.yml").read_text().splitlines()
+    regras = [linha.strip() for linha in config if linha.strip() and not linha.lstrip().startswith("#")]
+    excluir = (LABORATORIO,) if regras == ["exclude:", "- " + LABORATORIO] else ()
+    limite(raiz, excluir=excluir)
 
 
 if __name__ == "__main__":

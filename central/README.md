@@ -32,6 +32,8 @@ O Pages usa a raiz da branch `main` de `projetos`. Os jogos publicados continuam
 - Se a revisão mudar durante a geração, repita o fluxo em main. A publicação preserva as branches de trabalho. O histórico de mensagens e links do Godot nas issues continua disponível.
 - [Conferir links](../.github/workflows/conferir-links.yml) confere conteúdo, MIME do WebAssembly e endereços de pastas. A opção de legado também compara os caminhos do antigo Estúdio Play. Conserve o site antigo enquanto houver endereços distribuídos que dependam dele.
 
+O `_config.yml` do Pages mantém o Laboratório de Avatares 3D fora do site de jogos. Os arquivos editáveis permanecem no Git. A Central e os links da revisão no GitHub continuam usando os originais.
+
 Nesta fase, o repositório público utiliza executores padrão gratuitos. Antes de mudar a visibilidade ou a hospedagem, reavalie custos e migre os endereços existentes. A exportação isolada de `central/vitrine.py` continua disponível para uma futura distribuição separada.
 
 ## Verificação local
