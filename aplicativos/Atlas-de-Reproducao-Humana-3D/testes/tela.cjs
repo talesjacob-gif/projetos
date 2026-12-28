@@ -44,7 +44,7 @@ const srv = http.createServer((q, s) => {
       for (const b of document.querySelectorAll('footer button')) {
         if (!b.offsetParent) continue;
         const r = b.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b);
-        const c = t.getBoundingClientRect(), so = b.dataset.etapa && !b.ariaCurrent;
+        const c = t.getBoundingClientRect(), so = b.closest('#etapas:not(.nomes)'); // só o desenho: o nome da etapa aberta fica no título
         if (r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight || r.height < (b.parentNode.id === 'partes' ? 40 : 44) || r.width < (b.dataset.etapa ? 34 : 44) || (!so && (c.width > r.width + 0.5 || c.height > r.height + 0.5))) ruins.push(`${b.textContent} ${r.width | 0}x${r.height | 0}`);
       }
       return { ruins, parte: f.height / innerHeight };
@@ -66,10 +66,35 @@ const srv = http.createServer((q, s) => {
       ok(reto(p0) && livre(p0) && p0.fim === p1.fim, `na tela inicial, a cabeça fica livre entre o nome e as entradas e aponta para cima; com movimento reduzido, fica parado ${JSON.stringify(p0.ponta.map(Math.round))}`);
       ok(p0.tri < 50000, `tela inicial: ${p0.tri} triângulos`);
       const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), p2 = await c2.newPage(), vistos = []; p2.setDefaultTimeout(60000); p2.on('pageerror', (e) => erros.push(e.message)); p2.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
+      await p2.addInitScript(() => { delete DeviceOrientationEvent.requestPermission; });
       await p2.goto(p.url()); await p2.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual);
       const deitado = { width: 750, height: 340 }, de_pe = p2.viewportSize();
       for (const v of [de_pe, deitado, de_pe]) { await p2.setViewportSize(v); for (let i = 0; i < 4; i++) { await p2.waitForTimeout(450); vistos.push(await nada(p2)); } }
+      await p2.waitForTimeout(300); ok(await p2.isHidden('#ligar-gravidade'), 'sem pedido de permissão, o botão da gravidade não aparece');
+      // gravidade: beta e gama do aparelho -> para onde a cabeça aponta na tela
+      for (const [nome, beta, gama, x, y] of [['em pé', 90, 0, 0, -1], ['borda direita para cima', 0, -90, 1, 0], ['borda esquerda para cima', 0, 90, -1, 0], ['de cabeça para baixo', -90, 0, 0, 1]]) {
+        await p2.evaluate(([beta, gamma]) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta, gamma })), [beta, gama]); await p2.waitForTimeout(1600);
+        const n = await nada(p2), dx = n.ponta[0] - n.cauda[0], dy = n.ponta[1] - n.cauda[1], l = Math.hypot(dx, dy);
+        ok((dx * x + dy * y) / l > 0.93 && n.ponta[0] > 0 && n.ponta[0] < n.w && n.ponta[1] > 0 && n.ponta[1] < n.h, `gravidade, ${nome}: a cabeça aponta para o alto de verdade`);
+      }
+      await p2.evaluate(() => { Object.defineProperty(window, 'orientation', { configurable: true, get: () => 90 }); dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 0, gamma: -90 })); });
+      await p2.setViewportSize(deitado); await p2.waitForTimeout(1600); const virou = await nada(p2);
+      ok(reto(virou) && livre(virou), 'gravidade com a tela também girada: a cabeça continua para cima e livre');
       await c2.close();
+      for (const caso of ['prompt', 'unavailable', 'iphone']) { // pedido do sensor: no link, dentro de um aplicativo que bloqueia, e direto no iPhone
+        const c3 = await b.newContext(iphone), p3 = await c3.newPage(); p3.setDefaultTimeout(60000); p3.on('pageerror', (e) => erros.push(e.message));
+        await p3.addInitScript((caso) => {
+          window.pedidos = [];
+          if (caso === 'iphone') DeviceOrientationEvent.requestPermission = async () => { pedidos.push('aparelho'); return 'granted'; };
+          else { delete DeviceOrientationEvent.requestPermission; let e = caso; window.claude = { use: async () => ({ state: async () => e, request: async (x) => { pedidos.push(x[0]); e = 'granted'; } }) }; }
+        }, caso);
+        await p3.goto(p.url()); await p3.waitForSelector('#ligar-gravidade:not([hidden])');
+        const livreDoNome = await p3.evaluate(() => { const a = document.querySelector('#ligar-gravidade').getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(document.querySelector('h1')); return a.height >= 44 && [...r.getClientRects()].every((q) => q.right <= a.left || q.left >= a.right || q.bottom <= a.top || q.top >= a.bottom); });
+        await p3.click('#ligar-gravidade'); await p3.waitForTimeout(300);
+        const r = await p3.evaluate(() => ({ pedidos: pedidos.join(), some: document.querySelector('#ligar-gravidade').hidden, aviso: document.querySelector('#aviso').textContent }));
+        ok(livreDoNome && (caso === 'unavailable' ? !r.pedidos && r.aviso.includes('navegador do celular') : r.some && !r.aviso && r.pedidos === (caso === 'iphone' ? 'aparelho' : 'motion')), `botão Ligar gravidade, caso ${caso} ${JSON.stringify(r)}`);
+        await p3.screenshot({ path: `${saida}/04-gravidade-${caso}.png` }); await c3.close();
+      }
       ok(vistos.every((x) => reto(x) && livre(x)), `virando o celular, ele continua nadando para cima ${vistos.filter((x) => !reto(x) || !livre(x)).map((x) => JSON.stringify(x))}`);
       ok(new Set(vistos.map((x) => x.fim.toFixed(4))).size > 8, 'a cauda bate o tempo todo');
     }
@@ -193,6 +218,7 @@ const srv = http.createServer((q, s) => {
         const v = await p.evaluate(async () => (await import('/testes/volumes.js')).conferir(atlas.atual.pecas));
         ok(v.pares > 5 && !v.ruins.length, `${cena.nome}: nenhum volume atravessa outro, ${v.pares} pares${v.corpusculos ? `, corpúsculos polares de ${v.corpusculos.map((x) => x.join(' a ')).join(' e de ')} (zona a partir de 0,88)` : ''} ${v.ruins.join('; ')}`);
       }
+      ok((await p.textContent('#titulo-cena strong')).includes(cena.nome), `${cena.nome}: o nome está no título`);
       const r = await barra(); ok(!r.ruins.length && r.parte < 0.21, `${cena.nome}: partes e etapas à vista, em ${(r.parte * 100).toFixed(0)}% da altura ${r.ruins.join('; ')}`);
       const q = await p.locator('#partes button').first(); await q.click(); await quadro();
       ok(await p.evaluate((x) => atlas.escolha?.id === x, cena.partes[0]), `${cena.nome}: tocar no nome da parte abre a ficha`);
@@ -277,7 +303,9 @@ const srv = http.createServer((q, s) => {
     await p.click('#abrir-busca'); await p.fill('#termo', 'cristas'); await p.click('#achados button'); await p.waitForFunction(() => atlas.escolha); await quadro(); await quadro();
     ok(await p.evaluate(() => atlas.escolha.id) === 'mi_cristas' && await nivel() === 'mitocondria', 'a busca viaja até as cristas da mitocôndria');
     await foto('32-cristas'); await p.click('#fechar-ficha');
+    const caixas = () => p.evaluate(() => [...document.querySelectorAll('#etapas button')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }).join(' ')), antes = await caixas();
     await p.click('#etapas [data-etapa="1"]'); await quadro();
+    ok(antes === await caixas() && new Set(antes.split(' ').map((c) => c.split(',')[2])).size === 1, `trocar entre espermatozoide e ovócito não muda o tamanho dos botões ${antes}`);
     ok(await p.evaluate(() => atlas.nivel === null && document.querySelector('#titulo-cena strong').textContent === atlas.dados.cenas[1].nome), 'tocar em Ovócito embaixo leva a ele');
     }
     if (parte('ovocito')) {

@@ -51,8 +51,8 @@ footer{grid-area:barra;padding:0 6px 4px}
 #etapas{flex-wrap:nowrap;border-top:1px solid #22272b;padding-top:2px}
 #etapas button{flex:1 1 0;min-width:34px;padding:0;color:var(--fraco);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600;white-space:nowrap}
 #etapas svg{width:26px;height:26px;stroke-width:1.5;flex:none}
-#etapas button[aria-current=step]{flex:0 0 auto;padding:0 8px 0 4px;color:var(--escuro);background:var(--azul)}
-#etapas:not(.nomes) button:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#etapas button[aria-current=step]{color:var(--escuro);background:var(--azul)} /* só a cor muda: o tamanho é o mesmo, aberta ou não */
+#etapas:not(.nomes) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* início */
 #inicio{position:absolute;inset:0;display:flex;flex-direction:column;padding:26px 20px 14px;max-width:620px;margin:auto}
@@ -66,6 +66,10 @@ h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:
 .atalhos{display:flex;justify-content:space-between;margin:0 -8px}
 .atalhos button{padding:0 10px;font-size:15px;color:var(--azul)}
 #inicio p{margin:0;font-size:13px;line-height:1.35;color:var(--fraco)}
+
+#ligar-gravidade{position:absolute;z-index:1;top:20px;right:14px;display:flex;align-items:center;gap:6px;padding:0 14px 0 10px;font-size:14px;font-weight:600;background:#1b2024e6;border-radius:99px}
+#ligar-gravidade svg{width:20px;height:20px}
+#aviso.recado{inset:auto 14px 14px auto;z-index:2;width:min(362px,calc(100% - 28px));padding:12px 14px;text-align:left;font-size:14px;color:var(--tinta);background:#1b2024;border-radius:14px}
 
 /* nave */
 #nave{position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -141,7 +145,8 @@ input{flex:1;font:inherit;height:48px;padding:0 14px;border-radius:10px;border:1
   footer{overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end}
   #camadas,#partes,#etapas{margin:0;width:100%}
   #etapas{flex-wrap:wrap}
-  #etapas.nomes button{flex:1 0 auto;padding:0 8px 0 4px}
+  #etapas.nomes button{flex:1 0 100%}
+  #etapas:not(.nomes) button{flex:1 0 24%}
 }
 @media(max-height:560px) and (max-width:899px){#ficha{inset:0 0 0 auto;width:46%;max-height:none;border-radius:20px 0 0 20px}}
 @media(max-width:899px){body:has(#ficha:not([hidden])) #titulo-cena{visibility:hidden}}

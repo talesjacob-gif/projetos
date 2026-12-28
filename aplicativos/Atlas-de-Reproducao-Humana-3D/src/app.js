@@ -7,6 +7,7 @@ import { criarCena } from './celulas.js';
 import { criarEspermatozoide } from './espermatozoide.js';
 import { criarOvocito } from './ovocito.js';
 import { criarViagem } from './viagem.js';
+import { criarPrumo } from './prumo.js';
 import { criarNave } from './nave.js';
 import { ICONES } from './icones.js';
 
@@ -375,7 +376,7 @@ function vestirTela(novo, etapaNova) {
   $('#inicio').hidden = !casa; $('#faixa').hidden = $('footer').hidden = casa;
   for (const b of document.querySelectorAll('nav button')) { b.hidden = (b.dataset.aba === 'gametas' || b.dataset.aba === 'desenvolvimento') !== micro; b.setAttribute('aria-pressed', b.dataset.aba === aba); }
   $('#camadas').hidden = celula; $('#etapas').hidden = $('#partes').hidden = $('#titulo-cena').hidden = $('#entrar-nave').hidden = !celula;
-  $('#mostrar-tudo').hidden = true;
+  $('#mostrar-tudo').hidden = $('#ligar-gravidade').hidden = true;
   giro.enabled = !casa;
 }
 async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
@@ -388,7 +389,7 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
     if (novo === 'inicio') {
       modo = novo; nivel = null; reserva = 0;
       mostrar(modelos.inicio ??= { pecas: [], ocultas: new Set(), raio: 1.75, ...criarViagem() });
-      ajustar(); deFrente(0);
+      ajustar(); deFrente(0); mostrarSensor();
     } else if (celula) {
       const jaAberta = modo === novo && etapa === etapaNova && atual;
       modo = novo; etapa = etapaNova; nivel = null;
@@ -458,7 +459,7 @@ function desenharTitulo() {
 function desenharEtapas() {
   reservarPartes(); desenharTitulo();
   const aba = abaDe('celulas', etapa), so = dados.cenas.map((x, i) => [x, i]).filter(([, i]) => abaDe('celulas', i) === aba);
-  $('#etapas').classList.toggle('nomes', so.length < 4 || (innerWidth >= 900 && innerHeight > 560)); // no celular, oito etapas viram desenhos e só a aberta mostra o nome
+  $('#etapas').classList.toggle('nomes', so.length < 4 || (innerWidth >= 900 && innerHeight > 560)); // no celular, oito etapas viram desenhos; o nome da aberta está no título
   $('#etapas').replaceChildren(...so.map(([x, i]) => {
     const b = document.createElement('button'), nome = document.createElement('span');
     nome.textContent = x.nome; b.innerHTML = ICONES[x.id]; b.append(nome); b.title = x.nome; b.dataset.etapa = i;
@@ -475,6 +476,18 @@ function abrirAba(aba) {
 }
 for (const b of document.querySelectorAll('[data-aba]')) b.onclick = () => abrirAba(b.dataset.aba);
 $('#ir-inicio').onclick = () => abrirModo('inicio');
+
+// ---------- gravidade, na tela inicial ----------
+let pedeSensor = false;
+const mostrarSensor = () => { $('#ligar-gravidade').hidden = !(pedeSensor && modo === 'inicio'); };
+const prumo = criarPrumo((sim) => { pedeSensor = sim; mostrarSensor(); });
+$('#ligar-gravidade').onclick = async () => {
+  const veio = await prumo.pedir().catch(() => 'negado');
+  if (veio === 'ligado') { pedeSensor = false; mostrarSensor(); return; }
+  $('#aviso').textContent = veio === 'bloqueado' ? 'Este aplicativo não libera o sensor de movimento. Abra o link no navegador do celular.' : 'O sensor de movimento não foi permitido.';
+  $('#aviso').classList.add('recado');
+  setTimeout(() => { $('#aviso').classList.remove('recado'); if (modo === 'inicio') $('#aviso').textContent = ''; }, 6000);
+};
 
 // ---------- nave ----------
 const bateu = new THREE.Raycaster();
@@ -625,7 +638,7 @@ function etiqueta() {
   s.style.left = `${Math.max(meia - x, Math.min(0, tela.clientWidth - meia - x)).toFixed(1)}px`;
   s.style.bottom = y < s.offsetHeight + 24 ? 'auto' : ''; s.style.top = y < s.offsetHeight + 24 ? '16px' : '';
 }
-let depois = null, nearAntes = 0, tAntes = 0;
+let tombo = 0, depois = null, nearAntes = 0, tAntes = 0;
 render.setAnimationLoop((t) => {
   const dt = Math.min(0.05, (t - tAntes) / 1000); tAntes = t;
   if (voo) {
@@ -636,6 +649,7 @@ render.setAnimationLoop((t) => {
   }
   if (!voo && !nave.ligada && camera.up.y < 1) { camera.up.lerp(new THREE.Vector3(0, 1, 0), 0.2).normalize(); if (camera.up.y > 0.99999) camera.up.set(0, 1, 0); redesenhar(); } // um toque interrompeu a volta da nave
   if (nave.ligada) giro.target.copy(nave.passo(dt).alvo); else { giro.update(dt); acompanharZoom(); }
+  if (modo === 'inicio' && atual?.olho) { const a = prumo.angulo(dt); if (a) { camera.rotateZ(a); if (Math.abs(a - tombo) > 1e-4) redesenhar(); } tombo = a; } // a cena toda fica no prumo: ele nada para o alto de verdade
   const campo = nave.ligada ? CAMPO_NAVE : atual?.campo ?? CAMPO;
   if (camera.fov !== campo) { camera.fov = calmo.matches || Math.abs(camera.fov - campo) < 0.1 ? campo : camera.fov + (campo - camera.fov) * (1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); redesenhar(); }
   camera.near = nave.ligada ? Math.max(0.0006, Math.min(nave.escala, camera.position.distanceTo(giro.target)) * 0.08) : atual?.zoom ? Math.max(0.0006, camera.position.distanceTo(giro.target) * 0.08) : 0.05;

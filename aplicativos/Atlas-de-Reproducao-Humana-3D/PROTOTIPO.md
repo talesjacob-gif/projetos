@@ -6,7 +6,7 @@ Este aplicativo está em protótipo. Ele para aqui até o Tales testar no iPhone
 
 - Feminino com 27 peças e masculino com 20, com camadas, ficha, busca e isolar.
 - Gametas (espermatozoide e ovócito) e Desenvolvimento em 8 etapas, da fecundação à implantação.
-- Tela inicial com um espermatozoide nadando para cima dentro da tuba uterina, tema próprio com fundo preto e barra de baixo sem rolagem.
+- Tela inicial com um espermatozoide nadando dentro da tuba uterina, sempre para o alto de verdade, pelo sensor de inclinação do celular, tema próprio com fundo preto e barra de baixo sem rolagem.
 - Nave para voar entre as células, com embalo, freio, som e botão para desligar o som.
 - Zoom contínuo no espermatozoide e no ovócito, na mesma imagem, até o interior da mitocôndria, da cauda e do fuso.
 - 81 estruturas com ficha e 95 fontes.
@@ -22,6 +22,5 @@ Este aplicativo está em protótipo. Ele para aqui até o Tales testar no iPhone
 - Pele, músculos, nervos, ureteres e genitália externa feminina.
 - Fisiologia animada, que vem depois da aprovação do protótipo.
 - Gestação semana a semana.
-- Seguir a inclinação do aparelho com o giro de tela travado. Hoje o espermatozoide da tela inicial fica sempre de pé quando a tela gira.
 - Zoom contínuo no testículo, ovário, tuba e útero.
 - Parte de tecidos, entre o macroscópico e o microscópico. É ideia para depois.

@@ -29,7 +29,7 @@ Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `viagem.js` é a cena da tela inicial, `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio |
+| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `viagem.js` é a cena da tela inicial, `prumo.js` lê a inclinação do aparelho para ela, `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio |
 | `modelos/` | Os dois corpos, em GLB, gerados pela receita |
 | `dados/fichas.json` | Textos e fontes, gerados pela receita. Não editar à mão |
 | `receita/fichas.py` | Onde os textos e as fontes são editados. Falha se um campo clínico ficar sem fonte ou se uma ficha do corpo não tiver as quatro seções. O que não se aplica ou está pendente precisa ser declarado |
