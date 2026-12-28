@@ -6,16 +6,19 @@ const modos = ['modelo','imagens','comparacao']
 const paineis = ['mundo','galeria','comparar']
 const fotos = ['Pasqualin','vista0','vista1','vista2']
 const rotulos = ['Pose principal','Frente','Perfil','Costas']
-const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4',v5:'V5',v6:'V6',v7:'V7',v8:'V8'}
+const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4',v5:'V5',v6:'V6',v7:'V7',v8:'V8',v9:'V9'}
 const versoes = Object.keys(nomes)
-const comRecorte = v => v==='v7'||v==='v8'
+const comRecorte = v => v==='v7'||v==='v8'||v==='v9'
 const comSombra = v => v==='v6'||comRecorte(v)
-const comPoses = v => ['v4','v41','v42','v43','v44','v5','v6','v7','v8'].includes(v)
+const comPoses = v => ['v4','v41','v42','v43','v44','v5','v6','v7','v8','v9'].includes(v)
 const nomeVersao = v => nomes[v]
 let recorte = 'recorteOlhos', ladoALado = false
 const poses = ['desconfiado','curioso','sorriso']
 const detalhes = [...poses,'argila']
 const legendas = ['Desconfiado','Curioso','Sorriso','Argila']
+let perfil=0, olhosLaterais=false
+const vistas={retrato:0,perfil0:69,costas:159,perfil1:-111,frente:-21}
+const rad=graus=>graus*Math.PI/180
 const reduzir = matchMedia('(prefers-reduced-motion: reduce)')
 const cache = new Map()
 let foco = false, pose = poses[0], sorriso = 0, curioso = 0
@@ -31,7 +34,8 @@ function pasta(v=versao) { return './pasqualin/'+nomeVersao(v).toLowerCase()+'/'
 function pressao(id, ativo) { el(id).setAttribute('aria-pressed',String(ativo)) }
 function dica() {
   el('dica').textContent = modo==='comparacao' ?
-    (recorte==='inteiro' ? 'Deslize a divisória para comparar os detalhes.' :
+    (recorte==='perfis' ? 'V8 em cima e V9 embaixo, na mesma escala. Toque em Outro lado para inverter.' :
+     recorte==='inteiro' ? 'Deslize a divisória para comparar os detalhes.' :
      recorte==='argila' ? 'Observe o perfil da coroa e o volume dos supercílios.' :
      recorte==='recorteCoroa' ? 'Siga a linha das escamas da nuca até a testa.' :
      recorte==='recorteNariz' ? (ladoALado ? 'Compare as escamas que descem até as narinas.' :
@@ -42,9 +46,11 @@ function dica() {
     seguir ? 'Mova o dedo para guiar o olhar.' : 'Arraste para girar. Use dois dedos para ampliar.'
 }
 function galeria(indice) {
-  const lista=comPoses(versao) ? [...fotos,...detalhes] : fotos
+  const lista=versao==='v9' ? [...fotos,'perfil0','perfil1',...detalhes] :
+    comPoses(versao) ? [...fotos,...detalhes] : fotos
   foto=(indice+lista.length)%lista.length
-  const nome=rotulos[foto] || legendas[foto-fotos.length]
+  const nomes=versao==='v9' ? [...rotulos,'Perfil ←','Perfil →',...legendas] : [...rotulos,...legendas]
+  const nome=nomes[foto]
   el('foto').src=pasta()+lista[foto]+'.png'
   el('foto').alt='Pasqualin · '+nome
   el('legenda').textContent=nome+' · '+(foto+1)+'/'+lista.length
@@ -91,23 +97,34 @@ function desenhar(){
   // No detalhe, o giro continua centrado na cabeça em qualquer ângulo.
   // As câmeras 01 e 05 a partir da V6 enxergam 3,36 e 2,32 unidades de largura.
   const enquadrar=comSombra(versao)
-  const d=(enquadrar ? (foco ? 1.16 : 1.68) : (foco ? 1.24 : 1.78))/zoom
+  // De perfil o nariz e a cauda ocupam mais espaço. A câmera
+  // acompanha a rotação sem cortar as extremidades da V9.
+  const v9=versao==='v9'
+  const lateral=Math.abs(Math.sin(angulo))
+  const vertical=Math.abs(Math.sin(altura))
+  const escala=v9 ? (foco ? 1.19+.38*Math.max(lateral,vertical) :
+    Math.max(1.68+1.04*Math.pow(lateral,.75),1.55+1.18*vertical)) :
+    enquadrar ? (foco ? 1.16 : 1.68) : (foco ? 1.24 : 1.78)
+  const d=escala/zoom
   camera.left=-d;camera.right=d;camera.top=d;camera.bottom=-d
   camera.position.set(10*Math.sin(angulo)*Math.cos(altura),10*Math.sin(altura),10*Math.cos(angulo)*Math.cos(altura))
   if(foco){
-    const centroY=enquadrar ? .37 : .42
-    camera.position.x-=.366;camera.position.y+=centroY;camera.position.z+=.72
-    camera.lookAt(-.366,centroY,.72)
+    const centroY=v9 ? .394 : enquadrar ? .37 : .42
+    const centroZ=v9 ? .952 : .72
+    camera.position.x-=.366;camera.position.y+=centroY;camera.position.z+=centroZ
+    camera.lookAt(-.366,centroY,centroZ)
   }else if(enquadrar){
     camera.position.x-=.026;camera.position.y-=.04
-    camera.lookAt(-.026,-.04,0)
+    const centroZ=v9 ? -.06*lateral : 0
+    camera.position.z+=centroZ
+    camera.lookAt(-.026,-.04,centroZ)
   }else{
     camera.lookAt(0,0,0)
     camera.top-=.095;camera.bottom-=.095
   }
   camera.updateProjectionMatrix()
   const base=el('sombra').style
-  base.top=(50+(enquadrar ? 39.6 : 36.1)*zoom*Math.cos(altura))+'%'
+  base.top=(50+(v9 ? 66.5/escala : enquadrar ? 39.6 : 36.1)*zoom*Math.cos(altura))+'%'
   base.width=74*zoom+'%';base.height=11*zoom+'%'
   base.opacity=foco ? 0 : limite(1-Math.abs(altura-.1)*3,0,1)
   render.render(cena,camera)
@@ -123,6 +140,10 @@ function expressao(fecho) {
   for(const lado of ['E','D']){
     const olho=modelo.getObjectByName('Olhar_'+lado)
     olho.quaternion.copy(olho.userData.inicial)
+    if(versao==='v9'&&olhosLaterais){
+      olho.rotation.set(0,rad(lado==='E'?-51:51),0)
+      olho.rotateX(rad(lado==='E'?1:2.05))
+    }
     olho.rotateY(olhoX);olho.rotateX(olhoY)
     for(const parte of ['superior','inferior']){
       const p=modelo.getObjectByName('Palpebra_'+parte+'_'+lado)
@@ -170,8 +191,26 @@ function focar(ativo){
   pressao('foco',foco)
   desenhar()
 }
+function escolherVista(id){
+  if(!modelo||versao!=='v9')return
+  const alinhado=id!=='retrato'
+  olhosLaterais=alinhado && id!=='frente'
+  const cabeca=modelo.getObjectByName('Olhar_E').parent
+  cabeca.quaternion.copy(cabeca.userData.retrato)
+  if(alinhado)cabeca.rotation.set(0,rad(-21),0)
+  angulo=rad(vistas[id]);altura=alinhado ? .081 : .10
+  zoom=1;seguir=false;pressao('seguir',false)
+  olhoX=olhoY=alvoX=alvoY=0
+  for(const key of Object.keys(vistas))pressao(key,key===id)
+  expressao(0);desenhar();dica()
+}
+for(const id of Object.keys(vistas))el(id).onclick=()=>escolherVista(id)
+function soltarVista(){
+  if(versao==='v9')for(const key of Object.keys(vistas))pressao(key,false)
+}
 function restaurar(){
   sorriso=curioso=0
+  escolherVista('retrato')
   escolherPose(poses[0])
   focar(false)
   angulo=0;altura=.10;zoom=1;olhoX=olhoY=alvoX=alvoY=pisca=0
@@ -179,6 +218,7 @@ function restaurar(){
 }
 async function abrir(){
   const atual=++carga, chave=versao
+  el('angulos').hidden=true
   el('carregando').hidden=false
   for(const id of ['piscar','seguir','foco',...poses]) el(id).disabled=true
   try{
@@ -195,6 +235,7 @@ async function abrir(){
     // cada versão inclusive ao reabrir uma cena que já está em memória.
     const sombra=comSombra(chave), luzQuente=chave==='v5'||sombra
     motor.focinho.visible=comRecorte(chave)
+    motor.focinho.position.set(...(chave==='v9'?[.55,.46,2.65]:[.61,.45,2.12]))
     motor.render.shadowMap.enabled=sombra
     motor.principal.castShadow=sombra
     if(sombra)modelo.traverse(o=>{
@@ -216,9 +257,18 @@ async function abrir(){
         o.userData.inicial??=o.quaternion.clone()
       }
     }
+    if(chave==='v9'){
+      const cabeca=modelo.getObjectByName('Olhar_E').parent
+      cabeca.userData.retrato??=cabeca.quaternion.clone()
+      el('angulos').hidden=false
+    }
     motor.cena.add(modelo)
     el('carregando').hidden=true
     restaurar();redimensionar()
+    if(chave==='v9' && vistaInicial){
+      escolherVista(vistaInicial)
+      vistaInicial=null
+    }
     for(const id of ['piscar','seguir','foco',...poses]) el(id).disabled=false
     agendar()
   } catch(e) {
@@ -234,6 +284,7 @@ function selecionar(m){
   if(modelo){motor.cena.remove(modelo);modelo=null}
   seguir=false
   modos.forEach((id,i)=>{pressao(id,id===modo);el(paineis[i]).hidden=id!==modo})
+  el('angulos').hidden=true
   el('poses').hidden=modo!=='modelo'||!comPoses(versao)
   el('expressao').hidden=modo!=='modelo'||versao==='v1'
   if(m==='modelo') abrir()
@@ -246,22 +297,35 @@ function comparar(){
   const base=el('baseVersao')
   el('argila').hidden=!comPoses(versao)
   if(recorte==='argila' && !comPoses(versao))recorte='recorteOlhos'
+  el('perfis').hidden=versao!=='v9'
+  if(recorte==='perfis' && versao!=='v9')recorte='recorteOlhos'
+  const lateral=recorte==='perfis'
+  el('inverter').hidden=!lateral
+  base.hidden=lateral
+  el('comparar').classList.toggle('lateral',lateral)
+  el('comparar').classList.toggle('inverso',lateral&&perfil===1)
   const argila=recorte==='argila', nariz=recorte==='recorteNariz'
   const detalhe=recorte!=='inteiro'&&!nariz
   for(const opt of base.options)opt.disabled=opt.value===versao || (argila&&!comPoses(opt.value))
   if(argila){
     // A referência é uma pintura. Usar a versão anterior quando falta o render em argila.
     if(!comPoses(base.value)||base.value===versao){
-      const anterior={v8:'v7',v7:'v6',v6:'v5',v5:'v44',v44:'v43',v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
+      const anterior={v9:'v8',v8:'v7',v7:'v6',v6:'v5',v5:'v44',v44:'v43',v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
       base.value=anterior[versao]
     }
   }else if(base.value===versao)base.value=versao==='v3'?'v2':'arte'
   const arte=base.value==='arte'
   const arquivo=argila?'argila.png':'Pasqualin.png'
-  el('antes').src=arte?'pasqualin/referencia.png':pasta(base.value)+arquivo
-  el('depois').src=pasta()+arquivo
-  el('rotuloBase').textContent=arte?'Original':nomeVersao(base.value)
-  const material=argila?' em argila':''
+  if(lateral){
+    el('antes').src=pasta()+'v8-perfil'+perfil+'.png'
+    el('depois').src=pasta()+'perfil'+perfil+'.png'
+    el('rotuloBase').textContent='V8'
+  }else{
+    el('antes').src=arte?'pasqualin/referencia.png':pasta(base.value)+arquivo
+    el('depois').src=pasta()+arquivo
+    el('rotuloBase').textContent=arte?'Original':nomeVersao(base.value)
+  }
+  const material=lateral ? (perfil ? ' de perfil, olhando à direita' : ' de perfil, olhando à esquerda') : argila?' em argila':''
   el('antes').alt=el('rotuloBase').textContent+material
   el('depois').alt='Pasqualin '+nomeVersao(versao)+material
   for(const id of recortes)pressao(id,recorte===id)
@@ -276,7 +340,7 @@ function comparar(){
   el('divisao').hidden=el('corte').hidden=detalhe||(nariz&&ladoALado)
   dica()
 }
-const recortes=['recorteOlhos','recorteCoroa','recorteNariz','recorteFocinho','argila','inteiro']
+const recortes=['recorteOlhos','recorteCoroa','recorteNariz','recorteFocinho','argila','inteiro','perfis']
 let baseColorida='arte'
 for(const id of recortes)el(id).onclick=()=>{
   if(id==='argila' && recorte!=='argila')baseColorida=el('baseVersao').value
@@ -284,6 +348,7 @@ for(const id of recortes)el(id).onclick=()=>{
   recorte=id
   comparar()
 }
+el('inverter').onclick=()=>{perfil=1-perfil;comparar()}
 el('baseVersao').onchange=comparar
 el('dupla').onclick=()=>{
   ladoALado=!ladoALado
@@ -314,6 +379,7 @@ el('foco').onclick=()=>focar(!foco)
 for(const id of poses)el(id).onclick=()=>escolherPose(id)
 el('seguir').onclick=()=>{
   const ativo=!seguir
+  if(ativo)escolherVista('retrato')
   angulo=0;altura=.1;olhoX=olhoY=alvoX=alvoY=0;seguir=ativo
   pressao('seguir',ativo);dica()
   if(ativo){alvoX=-.29;alvoY=.04}
@@ -347,6 +413,7 @@ canvas.onpointermove=e=>{
   }
   if(seguir)mirar(e)
   else{
+    soltarVista()
     angulo-=(e.x-a.x)*5/canvas.clientWidth
     altura=limite(altura+(e.y-a.y)*4/canvas.clientHeight,-1.48,1.48)
     desenhar()
@@ -358,6 +425,7 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();ampliar(Math.exp(-e.delta
 canvas.onkeydown=e=>{
   if(!e.key.startsWith('Arrow'))return
   e.preventDefault()
+  soltarVista()
   angulo+=({ArrowRight:.15,ArrowLeft:-.15}[e.key]||0)
   altura=limite(altura+({ArrowDown:-.12,ArrowUp:.12}[e.key]||0),-1.48,1.48)
   desenhar()
@@ -365,11 +433,12 @@ canvas.onkeydown=e=>{
 canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
 const comparacoes = new Map([
-  ['#olhos','recorteOlhos'], ['#coroa','recorteCoroa'], ['#focinho','recorteFocinho'],
+  ['#perfil','perfis'], ['#olhos','recorteOlhos'], ['#coroa','recorteCoroa'], ['#focinho','recorteFocinho'],
   ['#nariz','recorteNariz'], ['#relevo','argila'], ['#corpo','inteiro']
 ])
 if(comparacoes.has(location.hash)){
   modo='comparacao'
   recorte=comparacoes.get(location.hash)
 }
-mudar('v8')
+let vistaInicial=location.hash==='#giro'?'perfil0':null
+mudar('v9')

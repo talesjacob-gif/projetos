@@ -2,7 +2,7 @@
 export function acabamento(objeto,versao) {
   // A pele usa o mesmo material em partes distintas. A máscara do
   // supercílio só deve atuar na cabeça e nas coordenadas do rosto.
-  const v8=versao==='v8'
+  const v8=versao==='v8'||versao==='v9'
   const comRecorte=versao==='v7'||v8
   const escalaAtual=versao==='v6'||comRecorte
   const arredondadas=versao==='v5'||escalaAtual

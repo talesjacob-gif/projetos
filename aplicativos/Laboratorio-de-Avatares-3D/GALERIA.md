@@ -6,6 +6,20 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V9 · Anatomia em 360°
+
+A V8 aparece em cima e a V9 embaixo. Nas duas, a cabeça está alinhada ao tronco, com os olhos voltados para os lados. As câmeras usam a mesma escala.
+
+[![Comparação lateral do Pasqualin, da V8 para a V9](testes/telas/v9/lateral0.png)](testes/telas/v9/lateral0.png)
+
+[Outro lado](testes/telas/v9/lateral1.png) · [V9 de costas](pasqualin/v9/vista2.png) · [V9 na pose do Estúdio](pasqualin/v9/Pasqualin.png) · [Arte original](pasqualin/referencia.png) · [Como abrir no celular](README.md#conferir-pelo-celular)
+
+| [Desconfiado](pasqualin/v9/desconfiado.png) | [Curioso](pasqualin/v9/curioso.png) | [Sorriso](pasqualin/v9/sorriso.png) |
+| --- | --- | --- |
+| ![Desconfiado](pasqualin/v9/desconfiado.png) | ![Curioso](pasqualin/v9/curioso.png) | ![Sorriso](pasqualin/v9/sorriso.png) |
+
+[Olhos e arte](testes/telas/v9/olhos.png) · [Nariz e arte](testes/telas/v9/ponte.png) · [V8 e V9 em argila](testes/telas/v9/relevo.png) · [No visualizador 3D](testes/telas/v9/perfil1.png)
+
 ### Pasqualin · V8 · Do supercílio às narinas
 
 A arte original está à esquerda. Na V8, siga as pintas até a narina maior e veja como as escamas viram na direção da boca.

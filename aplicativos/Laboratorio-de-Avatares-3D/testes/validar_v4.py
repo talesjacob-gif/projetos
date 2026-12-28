@@ -1,4 +1,4 @@
-"""Confere o Blender, os controladores faciais e o GLB da V4, V4.1, V4.2, V4.3, V4.4, V5, V6, V7 ou V8 com bpy 5.3.1."""
+"""Confere o Blender, os controladores faciais e o GLB da V4, V4.1, V4.2, V4.3, V4.4, V5, V6, V7, V8 ou V9 com bpy 5.3.1."""
 import json
 import math
 import struct
@@ -9,27 +9,29 @@ import bpy
 from mathutils import Vector
 
 versao_modelo = sys.argv[1] if len(sys.argv)>1 else 'v4'
-assert versao_modelo in ('v4','v4.1','v4.2','v4.3','v4.4','v5','v6','v7','v8')
+assert versao_modelo in ('v4','v4.1','v4.2','v4.3','v4.4','v5','v6','v7','v8','v9')
 pasta = Path(__file__).resolve().parents[1] / 'pasqualin' / versao_modelo
 bpy.ops.wm.open_mainfile(filepath=str(pasta / 'Pasqualin.blend'))
 objetos = bpy.context.scene.objects
 cabeca = objetos['Cabeça  |  inclinar']
 malhas = [o for o in objetos if o.type == 'MESH' and not o.hide_get()]
-assert len(malhas) == 34
+v9 = versao_modelo == 'v9'
+assert len(malhas) == (42 if v9 else 34),len(malhas)
 assert all(not o.data.validate() for o in malhas)
 rosto = next(o for o in malhas if o.name.startswith('CabeçaViva'))
 boca = next(o for o in malhas if o.name.startswith('Boca'))
 assert len(rosto.data.vertices) > 100000
 
-if versao_modelo in ('v4.1','v4.2','v4.3','v4.4','v5','v6','v7','v8'):
+if versao_modelo in ('v4.1','v4.2','v4.3','v4.4','v5','v6','v7','v8','v9'):
     # As coordenadas do globo são locais ao controle da cabeça da V3.
-    assert (cabeca.location - Vector((-93/250,-180/250,425/250))).length<1e-5
+    centro = (-93,-238,430.8725) if v9 else (-93,-180,425)
+    assert (cabeca.location*250 - Vector(centro)).length<.001
     for lado, centro in [('E',(-124,-135,74)),('D',(125,-125,83))]:
         giro = objetos['Olhar.'+lado]
         assert (giro.location * 250 - Vector(centro)).length<.001
         assert giro.parent == cabeca
 
-if versao_modelo in ('v4.2','v4.3','v4.4','v5','v6','v7','v8'):
+if versao_modelo in ('v4.2','v4.3','v4.4','v5','v6','v7','v8','v9'):
     # Os dois reflexos usam cor graduada e giram com o olho.
     for lado in ('E','D'):
         luzes=[o for o in malhas if o.parent==objetos['Olhar.'+lado] and o.name.startswith('Brilho')]
@@ -42,7 +44,7 @@ if versao_modelo in ('v4.2','v4.3','v4.4','v5','v6','v7','v8'):
         inf=objetos['Pálpebra inferior.'+lado].data.shape_keys.key_blocks['Piscar3']
         assert all((sup.data[i].co-inf.data[i].co).length<.008 for i in range(55))
 
-if versao_modelo in ('v4.3','v4.4','v5','v6','v7','v8'):
+if versao_modelo in ('v4.3','v4.4','v5','v6','v7','v8','v9'):
     # Conferir se as duas cristas fazem parte da mesma superfície que o nariz.
     import bmesh
     from mathutils.bvhtree import BVHTree
@@ -53,15 +55,21 @@ if versao_modelo in ('v4.3','v4.4','v5','v6','v7','v8'):
     pontos=[]
     for sinal in (-1,1):
         raiz=[(34,12),(35,40),(35,69)]
-        if versao_modelo in ('v5','v6','v7','v8'):
+        if versao_modelo in ('v5','v6','v7','v8','v9'):
             raiz=[(34+sinal*28,31),(35+sinal*19,48),(35+sinal*8,69)]
         for x,z in raiz+[(38,95),(48,128),(67,150),(85,165),(115,179),(140,182),(163,172)]:
-            pos,_,i,_=superficie.ray_cast(Vector((sinal*x/250,-1.3,z/250)),Vector((0,1,0)))
+            pos,_,i,_=superficie.ray_cast(Vector((sinal*x/250,-2.0,z/250)),Vector((0,1,0)))
             assert pos is not None
             pontos.append(bm.faces[i].verts[0])
-    if versao_modelo in ('v4.4','v5','v6','v7','v8'):
+    if versao_modelo in ('v4.4','v5','v6','v7','v8','v9'):
         # A coroa, da testa até a nuca, integra a mesma malha dos arcos.
-        for x,y,z_min in [(0,-120,220),(-20,-25,260),(-32,42,270),(-44,102,258),(-57,144,238)]:
+        crista=[(0,-120,220),(-20,-25,260),(-32,42,270),(-44,102,258),(-57,144,238)]
+        if v9:
+            crista=[(-4,-120,220),(-11,-25,260),(-13,52,270),(-23,130,275),(-43,184,267),(-63,212,235)]
+            ponta=min((v.co for v in bm.verts),key=lambda v:v.y)*250
+            topo=max((v.co for v in bm.verts),key=lambda v:v.z)*250
+            assert ponta.y<-315 and abs(ponta.z)<20 and topo.y>100,(ponta,topo)
+        for x,y,z_min in crista:
             pos,_,i,_=superficie.ray_cast(Vector((x/250,y/250,1.4)),Vector((0,0,-1)))
             assert pos is not None and pos.z*250>z_min,(x,y,pos)
             pontos.append(bm.faces[i].verts[0])
@@ -79,7 +87,7 @@ if versao_modelo in ('v4.3','v4.4','v5','v6','v7','v8'):
     bm.free()
     del superficie
 
-if versao_modelo in ('v4.4','v5','v6','v7','v8'):
+if versao_modelo in ('v4.4','v5','v6','v7','v8','v9'):
     # A borda visível do olho à direita na imagem contorna o globo
     # sem um degrau no canto nasal, quando vista pela câmera original.
     from bpy_extras.object_utils import world_to_camera_view
@@ -96,7 +104,7 @@ if versao_modelo in ('v4.4','v5','v6','v7','v8'):
     assert maior_virada<14,maior_virada
     print('Maior mudança de direção no canto da pálpebra',round(maior_virada,1),'graus')
 
-if versao_modelo in ('v6','v7','v8'):
+if versao_modelo in ('v6','v7','v8','v9'):
     # Pés, dedos e tronco precisam permanecer conectados após a escultura.
     corpo=next(o for o in malhas if o.name.startswith('TroncoVivo'))
     bm=bmesh.new()
@@ -115,24 +123,46 @@ if versao_modelo in ('v6','v7','v8'):
     # A palma de cada pata toca o chão a menos de um voxel do plano z=0.
     sola=[(corpo.matrix_world@v.co)*250 for v in corpo.data.vertices if v.co.z<.025]
     assert min(p.z for p in sola)>-3
-    for x,y in ((245,-14),(470,-173),(374,343),(595,80)):
-        assert any(abs(p.x+426.5-x)<26 and abs(p.y-y)<30 and abs(p.z)<2.43 for p in sola)
-    # A câmera é a mesma usada nos retratos. Cada leque mostra três pontas distintas.
-    for pata in ('Dianteira.E','Dianteira.D','Traseira.E','Traseira.D'):
-        garras=[o for o in malhas if o.name.startswith('Garra') and o.name.endswith(pata)]
-        centros=[o.matrix_world@(sum((v.co for v in o.data.vertices),Vector())/len(o.data.vertices)) for o in garras]
-        xs=sorted(world_to_camera_view(cena,camera,c).x*840 for c in centros)
-        assert len(xs)==3 and min(b-a for a,b in zip(xs,xs[1:]))>35,(pata,xs)
-        print(pata,'abscissas das garras na pose',*[round(x) for x in xs])
+    if v9:
+        # No referencial do tronco, os grupos mediais e laterais se invertem
+        # entre as patas dianteiras e traseiras.
+        from itertools import combinations
+        local=objetos['Tronco'].matrix_world.inverted()
+        bases={'Dianteira.E':(-152,-126), 'Dianteira.D':(136,-271),
+               'Traseira.E':(-140,244), 'Traseira.D':(121,205)}
+        for pata,(x,y) in bases.items():
+            assert any(math.hypot(px-x,py-y)<35 and abs(pz)<2.43
+                       for px,py,pz in (local@p for p in sola)),pata
+            garras=[o for o in malhas if o.name.startswith('Garra') and o.name.endswith(pata)]
+            assert len(garras)==5
+            pontas=[]
+            for garra in garras:
+                pontos=[(local@garra.matrix_world@v.co)*250 for v in garra.data.vertices]
+                assert -3<min(p.z for p in pontos)<4
+                pontas.append((sum(pontos,Vector())/len(pontos)).to_2d())
+            distancia=min((a-b).length for a,b in combinations(pontas,2))
+            internas=sum(abs(p.x)<abs(x) for p in pontas)
+            assert internas==(3 if pata.startswith('Dianteira') else 2) and distancia>15,(pata,pontas)
+            print(pata,internas,'dedos internos e',5-internas,'externos')
+    else:
+        for x,y in ((245,-14),(470,-173),(374,343),(595,80)):
+            assert any(abs(p.x+426.5-x)<26 and abs(p.y-y)<30 and abs(p.z)<2.43 for p in sola)
+        # A câmera é a mesma usada nos retratos. Cada leque mostra três pontas distintas.
+        for pata in ('Dianteira.E','Dianteira.D','Traseira.E','Traseira.D'):
+            garras=[o for o in malhas if o.name.startswith('Garra') and o.name.endswith(pata)]
+            centros=[o.matrix_world@(sum((v.co for v in o.data.vertices),Vector())/len(o.data.vertices)) for o in garras]
+            xs=sorted(world_to_camera_view(cena,camera,c).x*840 for c in centros)
+            assert len(xs)==3 and min(b-a for a,b in zip(xs,xs[1:]))>35,(pata,xs)
+            print(pata,'abscissas das garras na pose',*[round(x) for x in xs])
 
-if versao_modelo in ('v5','v6','v7','v8'):
+if versao_modelo in ('v5','v6','v7','v8','v9'):
     # A câmera 01 usa o enquadramento da arte original de 840 × 840.
     # Medir o centro das regiões escuras das narinas, em pixels da arte.
     pigmento=rosto.data.color_attributes['Pigmento'].data
-    for x,alvo in [(-6,(387,353)),(62,(452,338))]:
+    for x,alvo in [(-22 if v9 else -6,(387,353)),(42 if v9 else 62,(452,338))]:
         pontos=[v.co for v in rosto.data.vertices if abs(v.co.x*250-x)<13
                 and v.co.y<-.78 and .04<v.co.z<.165 and pigmento[v.index].color[1]<.2]
-        assert len(pontos)>5
+        assert len(pontos)>5,(x,len(pontos))
         centro=rosto.matrix_world@(sum(pontos,Vector())/len(pontos))
         projetado=world_to_camera_view(cena,camera,centro)
         pixel=Vector((840*projetado.x,840*(1-projetado.y)))
@@ -144,7 +174,7 @@ if versao_modelo in ('v5','v6','v7','v8'):
             assert pos.domain=='POINT' and len(pos.data)==len(o.data.vertices)
             assert (pos.data[0].vector-o.data.vertices[0].co).length<1e-6
 
-if versao_modelo == 'v8':
+if versao_modelo in ('v8','v9'):
     # O material calcula a direção das escamas na malha em repouso.
     import numpy as np
     fluxo = rosto.data.attributes['Fluxo']
