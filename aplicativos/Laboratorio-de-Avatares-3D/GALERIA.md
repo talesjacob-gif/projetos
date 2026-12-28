@@ -6,6 +6,26 @@ Toque nas imagens para ampliar. Esta galeria abre no GitHub pelo celular. No apl
 
 ## Personagens do editor
 
+### Pasqualin · V4.4 · Coroa e pálpebras
+
+A arte original aparece em cima. Compare a largura da coroa e siga a curva da pálpebra inferior do olho à direita da imagem.
+
+[![Arte original em cima e V4.4 embaixo](testes/telas/v4.4/olhos.png)](testes/telas/v4.4/olhos-original.png)
+
+Em argila, observe o topo da cabeça e o perfil dos dentes dos supercílios. A V4.3 aparece em cima e a V4.4 embaixo.
+
+[![V4.3 e V4.4 em argila](testes/telas/v4.4/relevo.png)](testes/telas/v4.4/argila.png)
+
+[Referência completa](pasqualin/referencia.png) · [Comparar com a V4.3](testes/telas/v4.4/evolucao.png) · [Pose inteira da V4.4](pasqualin/v4.4/Pasqualin.png)
+
+| [Desconfiado](pasqualin/v4.4/desconfiado.png) | [Curioso](pasqualin/v4.4/curioso.png) | [Sorriso](pasqualin/v4.4/sorriso.png) |
+| --- | --- | --- |
+| ![Olhar de lado](pasqualin/v4.4/desconfiado.png) | ![Olhos abertos](pasqualin/v4.4/curioso.png) | ![Sorriso de canto](pasqualin/v4.4/sorriso.png) |
+
+[Rosto em 3D no celular](testes/telas/v4.4/rosto.png) · [Argila](pasqualin/v4.4/argila.png) · [Frente](pasqualin/v4.4/vista0.png) · [Perfil](pasqualin/v4.4/vista1.png) · [Costas](pasqualin/v4.4/vista2.png)
+
+[Blender V4.4](pasqualin/v4.4/Pasqualin.blend) · [GLB V4.4](pasqualin/v4.4/Pasqualin.glb) · [Receita](pasqualin/v4.4/pasqualin.py)
+
 ### Pasqualin · V4.3 · Das narinas aos supercílios
 
 Na comparação em argila, siga o arco desde cada narina até o alto da órbita. A V4.2 aparece em cima e a V4.3 embaixo.

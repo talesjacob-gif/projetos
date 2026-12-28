@@ -6,9 +6,9 @@ const modos = ['modelo','imagens','comparacao']
 const paineis = ['mundo','galeria','comparar']
 const fotos = ['Pasqualin','vista0','vista1','vista2']
 const rotulos = ['Pose principal','Frente','Perfil','Costas']
-const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3'}
+const nomes = {v1:'V1',v2:'V2',v3:'V3',v4:'V4',v41:'V4.1',v42:'V4.2',v43:'V4.3',v44:'V4.4'}
 const versoes = Object.keys(nomes)
-const comPoses = v => ['v4','v41','v42','v43'].includes(v)
+const comPoses = v => ['v4','v41','v42','v43','v44'].includes(v)
 const nomeVersao = v => nomes[v]
 let recorte = 'recorteOlhos'
 const poses = ['desconfiado','curioso','sorriso']
@@ -30,8 +30,8 @@ function pressao(id, ativo) { el(id).setAttribute('aria-pressed',String(ativo)) 
 function dica() {
   el('dica').textContent = modo==='comparacao' ?
     (recorte==='inteiro' ? 'Deslize a divisória para comparar os detalhes.' :
-     recorte==='argila' ? 'Sem a textura, observe onde o arco se une ao focinho.' :
-     'Acompanhe o relevo das narinas até o alto dos olhos.') :
+     recorte==='argila' ? 'Observe o perfil da coroa e o volume dos supercílios.' :
+     'Compare a coroa e a curva das pálpebras inferiores.') :
     modo==='imagens' ? (falhou ? '3D indisponível aqui. Navegue pelas imagens.' : 'Use as setas para ver os outros ângulos.') :
     seguir ? 'Mova o dedo para guiar o olhar.' : 'Arraste para girar. Use dois dedos para ampliar.'
 }
@@ -208,7 +208,7 @@ function comparar(){
   if(argila){
     // A referência é uma pintura. Usar a versão anterior quando falta o render em argila.
     if(!comPoses(base.value)||base.value===versao){
-      const anterior={v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
+      const anterior={v44:'v43',v43:'v42',v42:'v41',v41:'v4',v4:'v41'}
       base.value=anterior[versao]
     }
   }else if(base.value===versao)base.value=versao==='v3'?'v2':'arte'
@@ -238,7 +238,7 @@ el('baseVersao').onchange=comparar
 function mudar(v){
   versao=v
   if(foto>=fotos.length)foto=0
-  if(v==='v41'||v==='v42'||v==='v43')el('baseVersao').value='arte'
+  if(comPoses(v)&&v!=='v4')el('baseVersao').value='arte'
   else if(v==='v4')el('baseVersao').value='v3'
   for(const id of versoes){
     pressao(id,id===v)
@@ -312,4 +312,4 @@ canvas.addEventListener('webglcontextlost',alternativa)
 document.addEventListener('visibilitychange',agendar)
 if(location.hash==='#olhos' || location.hash==='#relevo')modo='comparacao'
 if(location.hash==='#relevo')recorte='argila'
-mudar('v43')
+mudar('v44')

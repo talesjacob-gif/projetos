@@ -21,7 +21,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(250)
         if saida:page.screenshot(path=str(saida/(nome+'.png')))
     page=abrir(390,844)
-    assert 'v4.3/' in page.locator('#blend').get_attribute('href')
+    assert 'v4.4/' in page.locator('#blend').get_attribute('href')
     capturar('inicio')
     page.locator('#foco').tap()
     assert page.locator('#foco').get_attribute('aria-pressed')=='true'
@@ -51,10 +51,10 @@ with sync_playwright() as p:
     capturar('olhos-original')
     page.locator('#argila').tap()
     page.evaluate('Promise.all(["antes","depois"].map(id=>document.getElementById(id).decode()))')
-    assert page.locator('#baseVersao').input_value()=='v42'
+    assert page.locator('#baseVersao').input_value()=='v43'
     assert page.locator('#baseVersao option[value="arte"]').is_disabled()
-    assert 'v4.2/argila.png' in page.locator('#antes').get_attribute('src')
-    assert 'v4.3/argila.png' in page.locator('#depois').get_attribute('src')
+    assert 'v4.3/argila.png' in page.locator('#antes').get_attribute('src')
+    assert 'v4.4/argila.png' in page.locator('#depois').get_attribute('src')
     capturar('argila')
     page.locator('#recorteOlhos').tap()
     assert page.locator('#baseVersao').input_value()=='arte'
@@ -62,12 +62,18 @@ with sync_playwright() as p:
     a=page.locator('#antes').bounding_box()
     b=page.locator('#depois').bounding_box()
     assert a['width']==b['width'] and a['height']==b['height']
+    # O topo da coroa e as dobras inferiores devem caber nos dois recortes.
+    quadro=page.locator('#comparar').bounding_box()
+    for foto,delta in ((a,0),(b,quadro['height']/2)):
+        topo=quadro['y']+delta
+        assert topo<foto['y']+foto['height']*60/840
+        assert topo+quadro['height']/2>foto['y']+foto['height']*420/840
     assert abs(b['y'] - a['y'] - page.locator('#comparar').bounding_box()['height']/2)<1
-    page.locator('#baseVersao').select_option('v42')
+    page.locator('#baseVersao').select_option('v43')
     page.locator('#antes').evaluate('img=>img.decode()')
-    assert 'v4.2/Pasqualin.png' in page.locator('#antes').get_attribute('src')
-    assert page.locator('#atual').inner_text()=='V4.3'
-    capturar('olhos-v42')
+    assert 'v4.3/Pasqualin.png' in page.locator('#antes').get_attribute('src')
+    assert page.locator('#atual').inner_text()=='V4.4'
+    capturar('olhos-v43')
     page.locator('#inteiro').tap()
     assert page.locator('#corte').is_visible()
     page.locator('#corte').fill('46')
@@ -87,6 +93,10 @@ with sync_playwright() as p:
     page.mouse.move(85,275);page.mouse.down();page.mouse.move(236,300,steps=6);page.mouse.up()
     page.locator('#mais').tap()
     capturar('giro')
+    page.locator('#v43').tap()
+    page.wait_for_selector('#carregando',state='hidden')
+    assert 'v4.3/' in page.locator('#blend').get_attribute('href')
+    assert page.locator('#poses').is_visible()
     page.locator('#v42').tap()
     page.wait_for_selector('#carregando',state='hidden')
     assert 'v4.2/' in page.locator('#blend').get_attribute('href')
@@ -123,7 +133,7 @@ with sync_playwright() as p:
     page.wait_for_selector('#carregando',state='hidden')
     assert page.locator('#expressao').is_visible()
     page.close()
-    for w,h in [(320,568),(430,932),(1366,900)]:
+    for w,h in [(320,568),(430,932),(541,844),(1366,900)]:
         page=abrir(w,h)
         capturar('largura'+str(w))
         page.locator('#comparacao').tap()
@@ -141,8 +151,8 @@ with sync_playwright() as p:
     assert page.evaluate('window.scrollY===0')
     if saida:page.locator('#comparar').screenshot(path=str(saida/'olhos.png'))
     assert not any('.glb' in pedido for pedido in pedidos)
-    assert 'v4.3/Pasqualin.png' in page.locator('#depois').get_attribute('src')
-    page.locator('#baseVersao').select_option('v42')
+    assert 'v4.4/Pasqualin.png' in page.locator('#depois').get_attribute('src')
+    page.locator('#baseVersao').select_option('v43')
     page.locator('#antes').evaluate('img=>img.decode()')
     if saida:page.locator('#comparar').screenshot(path=str(saida/'evolucao.png'))
     page.locator('#modelo').tap()
