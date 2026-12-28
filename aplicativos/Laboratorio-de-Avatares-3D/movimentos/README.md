@@ -9,7 +9,7 @@ No Laboratório, escolha **Acervo → Biblioteca 3D**. Use **Pasqualin**, **Ping
 | [Pasqualin V10](../pasqualin/v10) | Observação, respiração, captura, surpresa, frustração e comemoração | Teste de atuação do Estúdio. A [V9.1](../pasqualin/v9.1) continua sendo a matriz e a versão da partida. |
 | [Pinguim C](../acervo/pinguim.glb) | Respiração e olhar, vergonha, pulo | Os três clipes usam o esqueleto C. A marcha do [estudo E](../pinguim/web/movimento.js) tem controles próprios. |
 | [Kenney](kenney) | 15 modelos CC0 com a textura incorporada | O personagem tem repouso, caminhada e salto. A pose técnica `static` permanece no GLB. Os outros 14 arquivos são objetos ou peças de cenário. |
-| [Seis coleções CC0](../PACOTES.md) | Links para os pacotes originais e suas licenças | Importe as peças necessárias com a respectiva licença. |
+| [Seis coleções CC0](../colecoes) | 976 modelos de Kayquer e Kay Lousberg | Toque em **Explorar 6 coleções** para buscar, girar e baixar as peças. 459 têm animações. |
 | [Comportamento animal](https://github.com/talesjacob-gif/awesome-behavior-datasets) | Índice de gravações e dados de pesquisa | Use para estudar postura e ritmo. Confira a licença e os direitos de cada fonte antes de utilizar material no projeto. |
 
 ## Reutilizar um gesto

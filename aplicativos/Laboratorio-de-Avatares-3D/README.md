@@ -2,6 +2,8 @@
 
 ## Biblioteca 3D e movimentos
 
+Em **Coleções 3D**, explore [976 modelos CC0](colecoes), filtre os 459 com animação e baixe os GLBs. A galeria abre em `colecoes.html`.
+
 Em **Acervo → Biblioteca 3D**, teste a [V10 do Pasqualin](pasqualin/v10), os clipes do Pinguim C e os 15 modelos da Kenney. Veja o [guia de movimentos e downloads](movimentos/README.md). O seletor de versões do visor e a partida continuam na V9.1 aprovada. A V10 tem uma prévia própria em `movimentos.html#pasqualin`.
 
 ## Central de personagens

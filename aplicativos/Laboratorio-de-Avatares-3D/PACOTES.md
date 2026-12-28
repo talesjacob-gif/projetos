@@ -4,14 +4,16 @@
 
 O Estúdio já tem [15 modelos da Kenney](../../biblioteca/exemplos/plataforma_3d/models) do Starter Kit 3D Platformer. Para girar, testar as animações e baixar cada GLB com textura, abra **Acervo → Biblioteca 3D → Kenney**. Consulte o [guia da biblioteca](movimentos/README.md) e a [licença](movimentos/kenney/README.md).
 
-## Coleções externas
+## Seis coleções no Laboratório
+
+Em **Acervo → Coleções 3D**, explore [976 modelos locais](colecoes), incluindo 459 com animações. Cada ficha traz uma prévia 3D, a origem, a licença e o download do GLB. As 450 espécies da fauna têm também uma cópia estática.
 
 Estes seis pacotes usam [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.pt-br). É possível copiar, modificar e redistribuir os modelos, inclusive em jogos comerciais, sem obrigação de crédito. Cada link aponta para a versão consultada. A licença indicada cobre os arquivos oferecidos naquele pacote. Verifique separadamente extras pagos, marcas e material de terceiros.
 
 | Coleção | O que vale testar | Licença |
 | --- | --- | --- |
 | [Fauna brasileira · Kayquer](https://github.com/kayquer/kit-fauna-ameacada-lowpoly/tree/0089a7014da7c9a1f2d2867328cc1aeb24c37145) | Animais brasileiros em GLB, incluindo onça-pintada e anta. Até 800 triângulos por animal. | [CC0](https://github.com/kayquer/kit-fauna-ameacada-lowpoly/blob/0089a7014da7c9a1f2d2867328cc1aeb24c37145/LICENSE) |
-| [Aventureiros · KayKit](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47) | Quatro heróis com esqueleto, armas e animações. | [CC0](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt) |
+| [Aventureiros · KayKit](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47) | Cinco personagens, incluindo uma variante com capuz, e 27 equipamentos. | [CC0](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/672074b73ba276876a19e8816ecdc5241817ab47/LICENSE.txt) |
 | [Masmorras · KayKit](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/tree/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07) | Mais de 200 peças de cenário, com paredes, pisos, escadas e portas. | [CC0](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/LICENSE.txt) |
 | [Esqueletos · KayKit](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/tree/15b62b9bad122f72926c10fb14d622c73819fa54) | Quatro tipos de esqueletos com mais de 90 animações. | [CC0](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0/blob/15b62b9bad122f72926c10fb14d622c73819fa54/LICENSE.txt) |
 | [Mobiliário · KayKit](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/tree/96d5930a8dbdb363409bbc2d3341718b00e17c9c) | Mais de 50 modelos leves para ambientes internos. | [CC0](https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0/blob/96d5930a8dbdb363409bbc2d3341718b00e17c9c/LICENSE.txt) |

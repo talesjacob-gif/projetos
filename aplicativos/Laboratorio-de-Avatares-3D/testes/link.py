@@ -125,6 +125,17 @@ with sync_playwright() as p:
     page.wait_for_selector('[data-nome=walk]',timeout=35000)
     assert page.locator('#modeloKit option').count()==15
     print('Kenney por HTTPS',page.url)
+    from colecoes_3d import AMOSTRAS
+    page.locator('a.explorar').tap()
+    abrir_aviso()
+    page.wait_for_selector('.capas .tile',timeout=45000)
+    assert page.locator('.capas .tile').count()==6
+    for col,(id,n) in AMOSTRAS.items():
+        page.goto(base+'colecoes.html#'+col+'/'+id)
+        page.wait_for_selector(f'#baixar[href="colecoes/{col}/{id}.glb"]')
+        page.wait_for_selector('#camera',timeout=45000)
+        assert page.locator('#clipe option').count()==n
+        print('Coleção por HTTPS',page.url,n,'clipes')
     assert jogo.startswith('https://rawcdn.githack.com/talesjacob-gif/projetos/')
     largura,altura=PERFIS['pasqualin']['jogo']['viewport']
     page.set_viewport_size({'width':largura,'height':altura})

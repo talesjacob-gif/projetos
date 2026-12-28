@@ -1,4 +1,6 @@
 .biblioteca { display:grid; grid-template-columns:minmax(0,1.28fr) minmax(320px,1fr); gap:22px 5%; align-items:start }
+.explorar { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 12px; font-size:14px; font-weight:700; color:var(--verde); background:#e7f6ee; border-radius:14px }
+.explorar span { color:var(--acento) }
 #colecao { margin:0; max-width:540px; grid-column:1/-1 }
 #colecao button { flex:1; padding:0 5px }
 #visual, #escolhas { min-width:0 }

@@ -367,10 +367,12 @@ with sync_playwright() as p:
         page.locator('#foto').evaluate('img=>img.decode()')
     page.close()
     from biblioteca_3d import conferir_movimentos
+    from colecoes_3d import conferir_colecoes
     from editor import conferir_editor
     from giro import conferir
     conferir_editor(navegador,url,saida)
     conferir_movimentos(navegador,url,saida)
+    conferir_colecoes(navegador,url,saida)
     if saida:
         conferir(navegador,url,saida/'giro')
     navegador.close()
