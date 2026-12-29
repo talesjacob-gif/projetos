@@ -114,47 +114,7 @@ const DADOS={
    "nota": "Publicado antes do processo novo."
   },
   {
-   "nome": "README.md",
-   "tipo": "Jogo",
-   "etapa": null,
-   "situacao": "A fazer",
-   "link": null,
-   "nota": "Ainda sem versão para testar."
-  },
-  {
    "nome": "Limiar",
-   "tipo": "Jogo",
-   "etapa": null,
-   "situacao": "A fazer",
-   "link": null,
-   "nota": "Ainda sem versão para testar."
-  },
-  {
-   "nome": "README.md",
-   "tipo": "Jogo",
-   "etapa": null,
-   "situacao": "A fazer",
-   "link": null,
-   "nota": "Ainda sem versão para testar."
-  },
-  {
-   "nome": "README.md",
-   "tipo": "Jogo",
-   "etapa": null,
-   "situacao": "A fazer",
-   "link": null,
-   "nota": "Ainda sem versão para testar."
-  },
-  {
-   "nome": "README.md",
-   "tipo": "Jogo",
-   "etapa": null,
-   "situacao": "A fazer",
-   "link": null,
-   "nota": "Ainda sem versão para testar."
-  },
-  {
-   "nome": "README.md",
    "tipo": "Jogo",
    "etapa": null,
    "situacao": "A fazer",
@@ -168,22 +128,6 @@ const DADOS={
    "situacao": "Testando",
    "link": "https://talesjacob-gif.github.io/projetos/jogos/Quebra-cabeca/Metalepsis/",
    "nota": "Protótipo anterior ao processo novo."
-  },
-  {
-   "nome": "README.md",
-   "tipo": "Jogo",
-   "etapa": null,
-   "situacao": "A fazer",
-   "link": null,
-   "nota": "Ainda sem versão para testar."
-  },
-  {
-   "nome": "README.md",
-   "tipo": "Jogo",
-   "etapa": null,
-   "situacao": "A fazer",
-   "link": null,
-   "nota": "Ainda sem versão para testar."
   },
   {
    "nome": "Atlas de Reprodução Humana 3D",

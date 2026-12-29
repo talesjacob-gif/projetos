@@ -17,7 +17,7 @@ for ficha in sorted(glob.glob("jogos/*/*/vitrine.json")):
                      "etapa": None, "situacao": "Pronto", "link": SITE + pasta + "/",
                      "nota": "Publicado antes do processo novo."})
 for pasta in sorted(glob.glob("jogos/*/*")):
-    if os.path.exists(pasta + "/vitrine.json"):
+    if not os.path.isdir(pasta) or os.path.exists(pasta + "/vitrine.json"):
         continue
     proto = os.path.exists(pasta + "/PROTOTIPO.md")
     tem = os.path.exists(pasta + "/index.html")
