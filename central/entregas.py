@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
+import unicodedata
 from urllib.parse import unquote
 
 from publicar import git, pacote, preparar
@@ -14,6 +15,12 @@ LABORATORIO = "aplicativos/Laboratorio-de-Avatares-3D"
 BOT = "github-actions[bot]"
 AVISO = re.compile(r"https://raw\.githack\.com/talesjacob-gif/projetos/"
                    r"([a-f0-9]{40})/(jogos/[^/\s]+/[^/\s]+)/index\.html(?=$|[\s)])")
+
+
+def chave(nome):
+    # O título da issue pode ter espaço e acento. A pasta usa hífen.
+    simples = unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", simples).strip("-")
 
 
 def api(caminho):
@@ -42,7 +49,8 @@ def entrega(pr, confirmadas):
     if anterior.get("versao") == sha and anterior.get("pr") == pr["number"]:
         return
     issue = api(f"issues/{n}")
-    if issue["state"] != "open" or "pull_request" in issue:
+    # A issue pode estar fechada: a revisão de um jogo publicado continua no PR aberto.
+    if "pull_request" in issue:
         return
     for c in reversed(list(paginas(f"issues/{n}/comments"))):
         autor = c["user"] or {}
@@ -52,7 +60,7 @@ def entrega(pr, confirmadas):
         for versao, caminho in AVISO.findall(c["body"] or ""):
             pasta = unquote(caminho)
             if (versao != sha or ".." in pasta or not re.fullmatch(r"jogos/[\w-]+/[\w-][\w .-]*", pasta)
-                    or pasta.split("/")[-1] != issue["title"]):
+                    or chave(pasta.split("/")[-1]) != chave(issue["title"])):
                 continue
             if not any(item["sha"] == sha for item in paginas(f"pulls/{pr['number']}/commits")):
                 return

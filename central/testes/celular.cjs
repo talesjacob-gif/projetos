@@ -36,6 +36,13 @@ async function teste() {
           json: painel.issues.map((i) => ({ ...i, pull_request: i.pr, comments: 0 })),
           headers: { 'Access-Control-Allow-Origin': '*' },
         })
+      // Entregas vazias: este percurso confere as prévias e os pedidos.
+      const api = 'https://api.github.com/repos/talesjacob-gif/projetos/'
+      if (url === api + 'commits/main' || url.startsWith(api + 'git/trees/') || url.startsWith(api + 'pulls?'))
+        return r.fulfill({
+          json: url.includes('pulls?') ? [] : { sha: 'a'.repeat(40), tree: [], truncated: false },
+          headers: { 'Access-Control-Allow-Origin': '*' },
+        })
       return url.startsWith(base) ? r.continue() : r.abort()
     })
     for (const rota of [
