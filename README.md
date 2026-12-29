@@ -91,4 +91,4 @@ Sempre que o trabalho for concluído ou interrompido por qualquer motivo, quem p
 
 ## Vitrine
 
-O GitHub Pages de projetos publica a vitrine a partir do modelo `index.html`. Cada jogo se cadastra nela com uma ficha `vitrine.json` e uma `capa.svg` na própria pasta, sem editar a vitrine. Como funciona: [VITRINE.md](VITRINE.md). A logo, as cores e o estilo do Estúdio são fixos: [Identidade visual](biblioteca/IDENTIDADE.md), obrigatória para qualquer IA.
+O GitHub Pages de projetos publica a vitrine a partir do modelo `index.html`. Cada jogo se cadastra nela com uma ficha `vitrine.json` e uma `capa.svg` na própria pasta, sem editar a vitrine. Veja [VITRINE.md](VITRINE.md). A moldura da Vitrine segue a [marca do Estúdio](biblioteca/IDENTIDADE.md). A capa, o ícone e a interface de cada jogo seguem a [identidade visual do próprio jogo](biblioteca/ARTE.md#identidade-visual-de-cada-jogo).

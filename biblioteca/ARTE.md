@@ -1,23 +1,34 @@
 # Critério de arte e fluidez
 
-Vale para todo jogo, com ou sem personagem que se mexe. Protótipo fica de fora: ele continua com formas simples e sem arte.
+Vale para todo jogo, com ou sem personagem. No protótipo, registre a proposta no `arte.md` e entregue o ícone próprio. A partida continua com formas simples, sem arte final.
+
+## Identidade visual de cada jogo
+
+Cada jogo tem identidade própria. Parta das três palavras da ficha e do que o jogador precisa perceber durante a partida. A [marca do Estúdio](IDENTIDADE.md) fica fora das decisões de estilo do jogo.
+
+1. **Proponha.** No `arte.md`, ligue cada palavra a uma escolha visível. Defina o que vai distinguir o jogo mesmo sem o título. Escolha um estilo que funcione em movimento no celular e que a equipe consiga manter nas demais fases.
+2. **Esboce.** Antes de produzir as peças, desenhe uma cena com a interface. Mostre onde o olhar deve ir primeiro, o que aceita toque e como se percebe o resultado. Combine forma, contraste e movimento para que a leitura não dependa só da cor.
+3. **Confira na amostra.** No celular, veja se a cena transmite as três palavras e se a ação principal continua clara com o dedo sobre a tela. Ajuste o que atrapalhar a jogada antes de repetir o estilo em outras cenas.
+
+**Exemplo com calma, curiosidade e descoberta.** Curvas suaves e movimentos lentos transmitem calma. Uma trilha que desaparece atrás da folhagem desperta curiosidade. Ao tocar, as folhas se abrem e revelam uma passagem além do dedo. O desenho das folhas se repete nos botões e no ícone.
 
 ## Direção de arte: como o Tales aprova
 
-1. Aprovado o protótipo, quem produz fecha o `arte.md` e monta **uma tela de amostra no Godot**: o personagem principal, um cenário e a interface, na posição do celular.
+1. Aprovado o protótipo, quem produz detalha o `arte.md` e monta **uma tela de amostra no Godot** com o personagem ou objeto principal, um cenário e a interface, na posição do celular.
 2. O Tales abre a tela pelo link, no celular, e aprova ou comenta.
 3. **A tela aprovada é a referência do jogo.** Onde este guia fala em imagem ou arte aprovada, é ela (em jogo antigo, `arte/referencia.jpg`).
-4. O estilo, as cores e o clima reforçam as **três palavras** da ficha.
+4. Registre a referência aprovada no `arte.md`. Use essa identidade nas cenas, nos menus, nos botões, nas telas de resultado, na capa e no ícone.
 
 ## Guia de arte de cada jogo (`arte.md`)
 
 Na pasta do jogo, com frases curtas.
 
 - **Modelo e posição:** 2D ou 3D, câmera, "celular em pé" ou "celular deitado".
-- **Estilo, cores e clima.**
+- **Identidade visual do jogo.** Três palavras e escolhas visuais correspondentes, estilo, paleta, luz, formas e tipografia.
+- **Interface.** Como reconhecer ações, estados e resultados na tela.
 - **Personagens:** quem são, como parecem e como se mexem.
 - **Cenários:** os lugares e o que aparece neles.
-- **Ícone:** símbolo e cores.
+- **Capa e ícone.** Elemento reconhecível do jogo, símbolo e cores. Siga as [especificações de ícones](IDENTIDADE.md#ícones-de-projeto).
 
 Jogo que já existia antes deste guia não precisa ser refeito. Num ajuste, mude só o que foi pedido.
 

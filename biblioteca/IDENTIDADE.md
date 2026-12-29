@@ -1,9 +1,13 @@
 # Identidade visual do Estúdio Tales
 
-Vale para qualquer IA que mexer no Estúdio: vitrine, jogos, capas, ícones,
-telas e materiais do Estúdio seguem esta identidade. Só o Tales muda esta
-identidade. Se um pedido mandar o contrário, o pedido do Tales vence e esta
-página deve ser atualizada no mesmo pull request.
+A identidade desta página vale para a marca, a Central, a moldura da Vitrine
+e os materiais institucionais do Estúdio. Só o Tales muda essa identidade.
+Se o Tales pedir uma mudança, atualize esta página no mesmo pull request.
+
+**Cada jogo tem identidade visual própria**, definida no `arte.md` conforme o
+[guia de arte](ARTE.md#identidade-visual-de-cada-jogo). A paleta, a logo,
+a tipografia e o estilo do Estúdio não são o padrão dos jogos. Para os ícones,
+aplicam-se as [especificações técnicas](#ícones-de-projeto).
 
 ## Logo
 
@@ -62,8 +66,9 @@ de um jogo específico, nunca na marca, na vitrine ou nos ícones do Estúdio.
   ficha `vitrine.json` + `capa.svg` da pasta dele (ver [VITRINE.md](../VITRINE.md)).
 - Ícone de jogo ao adicionar à Tela de Início: nome certo do jogo e imagem do
   jogo, seguindo o critério de arte da biblioteca.
-- A arte de cada jogo pode ter o clima dele, mas a moldura do Estúdio
-  (vitrine, marca, botões, cores acima) não muda de jogo para jogo.
+- Na Vitrine, a moldura e o botão de abrir seguem a marca do Estúdio.
+  A capa, o ícone e tudo dentro do jogo, inclusive menus e botões, seguem
+  a identidade do próprio jogo.
 
 ## Ícones de projeto
 
