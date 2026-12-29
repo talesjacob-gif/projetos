@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3340b5">
+<title>Painel do Estúdio · amostra</title>
+<style>
+:root{--azul:#3340b5;--fundo-azul:#28338f;--ambar:#ffc857;--tinta:#141a3c;--cinza:#5a6180;--linha:#dde1ec;--papel:#fff;--mesa:#f3f5f9;--verde:#17693f}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.35 -apple-system,system-ui,sans-serif;color:var(--tinta);background:var(--mesa);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:left;min-height:44px;cursor:pointer}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+.miolo{max-width:560px;margin:auto;padding:0 18px}
+header{background:var(--azul);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 20px}
+h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.troca{display:grid;grid-template-columns:1fr 1fr;background:var(--fundo-azul);border-radius:14px;padding:4px;margin:16px 0 12px}
+.troca button{text-align:center;border-radius:11px;font-weight:600;color:#fff}
+.troca button[aria-pressed=true]{background:#fff;color:var(--azul)}
+/* Os quatro blocos do ícone são as quatro etapas. Âmbar é sempre "aqui, agora". */
+.blocos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bloco{background:var(--fundo-azul);border-radius:18px;padding:12px 14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
+.bloco b{font-size:32px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.bloco span{font-size:15px;font-weight:600}
+.bloco[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
+.grupos{display:flex;gap:8px;margin-top:8px}
+.grupos button{flex:1;text-align:center;border-radius:14px;background:var(--fundo-azul);font-size:15px;font-weight:600}
+.grupos button[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
+main{padding:18px 0 120px}
+h2{font-size:20px;font-weight:700;margin:4px 0 10px}
+.projeto{display:block;width:100%;background:var(--papel);border-radius:18px;padding:16px;margin-bottom:10px}
+.projeto strong{display:block;font-size:19px;margin-bottom:10px}
+.projeto p{margin:12px 0 0;color:var(--cinza);font-size:16px}
+.projeto p b{color:var(--tinta);font-weight:600}
+.trilha{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.trilha i{height:12px;border-radius:5px;border:2px solid #c3c9da}
+.trilha i.ok{background:var(--azul);border-color:var(--azul)}
+.trilha i.aqui{background:var(--ambar);border-color:var(--ambar)}
+.linhaJogo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px;border-bottom:1px solid var(--linha)}
+.painel{background:var(--papel);border-radius:18px;overflow:hidden}
+.painel>:last-child{border-bottom:0}
+.testar{color:var(--azul);font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.vazio{color:var(--cinza);padding:20px 4px}
+.volta{color:#fff;font-weight:600;margin-left:-4px}
+.etapas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:16px}
+.etapas button{background:var(--fundo-azul);border-radius:14px;padding:8px 6px;text-align:center;font-size:13px;font-weight:600;line-height:1.15;color:#fff}
+.etapas button b{display:block;font-size:20px;margin-bottom:2px}
+.etapas .aqui{background:var(--ambar);color:var(--tinta)}
+.etapas button[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.resumo{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.resumo span{color:var(--cinza);white-space:nowrap}
+summary{list-style:none;min-height:56px;display:grid;grid-template-columns:38px 1fr auto;gap:4px;align-items:center;padding:8px 16px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.sub{border-bottom:1px solid var(--linha)}
+.num{color:var(--cinza);font-variant-numeric:tabular-nums;font-size:16px}
+.sub>summary strong{font-weight:650}
+.estado{display:inline-flex;align-items:center;gap:7px;font-size:15px;color:var(--cinza);white-space:nowrap}
+.estado svg{width:20px;height:20px;flex:none}
+.estado.Pronto{color:var(--verde)}
+.item{padding:4px 16px 16px 58px}
+.item h3{font-size:16px;font-weight:600;margin:0 0 3px}
+.item p{margin:0 0 6px;color:var(--cinza);font-size:16px}
+.mudar{width:100%;text-align:center;color:var(--azul);font-weight:600;margin-top:14px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:1px solid var(--linha);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
+.barra .miolo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.barra span{font-size:15px;color:var(--cinza)}
+.salvar{background:var(--azul);color:#fff;font-weight:700;border-radius:14px;padding:12px 22px;white-space:nowrap}
+.salvar:disabled{background:#e3e6ef;color:var(--cinza)}
+</style>
+</head>
+<body>
+<header><div class="miolo" id="topo"></div></header>
+<main><div class="miolo" id="corpo"></div></main>
+<div class="barra" id="barra" hidden><div class="miolo"><span id="aviso"></span><button class="salvar" id="salvar">Salvar</button></div></div>
+<script>
+// Amostra de tela: mostra a identidade, não grava nada.
+const E=["Planejamento inicial","Pré-produção","Produção","Qualidade"],CURTO=["Planejamento","Pré-produção","Produção","Qualidade"];
+const JOGOS=["Balcão Nove","Damas","Dedo-de-Mago","Fagulha","Farol de Ecos","Molho de Chaves","O Faroleiro","O Faroleiro de Vela Alta","Pasqualin","Pastor de Nuvens","Pinguim","Pipa no Vento","Pontes de Sombra","Trilha dos Vagalumes"];
+const PRE=[["Função principal",[["O que o usuário faz mais vezes","Pronto","Ver em que etapa está cada projeto e planejar o que falta"],["O que acontece quando dá certo e quando dá errado","Pronto","Com tudo pronto, a etapa pode ser aprovada. Se falta item, ela não avança"]]],
+["Protótipos",[["Entrega: protótipo com link ou passo de teste","Pronto","Testado no iPhone"]]],
+["Dados e regras",[["O que é guardado, onde e quem acessa","Pronto","Na issue de cada projeto, no GitHub"],["O que acontece sem internet e no erro","Pronto","Fica no aparelho e é enviado depois"]]],
+["Telas e identidade visual",[["Identidade própria do aplicativo e ícone","Testando","Esta amostra"]]],
+["Som",[["Só se o aplicativo usar","Não tem",""]]],
+["Demo",[["O fluxo principal funcionando","A fazer",""]]]];
+const DES={"A fazer":'<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>',"Fazendo":'<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/>',"Testando":'<circle cx="10" cy="10" r="9" fill="#ffc857"/><path d="M8 6l6 4-6 4z" fill="#141a3c"/>',"Pronto":'<circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.7 2.7L14 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',"Não tem":'<path d="M5 10h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const estado=s=>`<span class="estado ${s.replace(" ","-")}"><svg viewBox="0 0 20 20" aria-hidden="true">${DES[s]}</svg>${s}</span>`;
+const resumo=it=>it.every(i=>i[1]==="Não tem")?"Não tem":it.every(i=>["Pronto","Não tem"].includes(i[1]))?"Pronto":it.find(i=>i[1]==="Testando")?"Testando":it.find(i=>i[1]!=="A fazer")?"Fazendo":"A fazer";
+const $=i=>document.getElementById(i);let tipo="Aplicativos",onde=1;
+function inicio(){
+  $("barra").hidden=true;const n=tipo==="Jogos"?[0,0,0,0,14,0]:[0,1,0,0,0,1],p=i=>`aria-pressed="${onde===i}" data-onde="${i}"`;
+  $("topo").innerHTML=`<h1>Painel do Estúdio</h1><div class="troca">${["Jogos","Aplicativos"].map(t=>`<button data-tipo="${t}" aria-pressed="${t===tipo}">${t}</button>`).join("")}</div>
+  <div class="blocos">${CURTO.map((e,i)=>`<button class="bloco" ${p(i)}><b>${n[i]}</b><span>${i+1}. ${e}</span></button>`).join("")}</div>
+  <div class="grupos"><button ${p(4)}>Prontos: ${n[4]}</button><button ${p(5)}>Sem etapa: ${n[5]}</button></div>`;
+  const nome=[...E,"Prontos","Sem etapa"][onde];let c=`<h2>${nome}</h2>`;
+  if(!n[onde])c+=`<p class="vazio">Nenhum ${tipo==="Jogos"?"jogo":"aplicativo"} aqui.</p>`;
+  else if(onde===4)c+=`<div class="painel">${JOGOS.map(j=>`<div class="linhaJogo"><span>${j}</span><span class="testar">Testar</span></div>`).join("")}</div>`;
+  else if(onde===5)c+=`<div class="projeto"><strong>Atlas de Reprodução Humana 3D</strong><div class="trilha"><i></i><i></i><i></i><i></i></div><p>Próximo passo: <b>escolher a etapa</b></p></div>`;
+  else c+=`<button class="projeto" id="abrir"><strong>Painel do Estúdio</strong><div class="trilha" role="img" aria-label="Etapa 2 de 4"><i class="ok"></i><i class="aqui"></i><i></i><i></i></div><p>Próximo passo: <b>você testar Telas e identidade visual</b></p></button>`;
+  $("corpo").innerHTML=c;if($("abrir"))$("abrir").onclick=()=>projeto(1);
+  document.querySelectorAll("[data-onde]").forEach(b=>b.onclick=()=>{onde=+b.dataset.onde;inicio()});
+  document.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=()=>{tipo=b.dataset.tipo;onde=tipo==="Jogos"?4:1;inicio()});
+}
+function projeto(e){
+  $("topo").innerHTML=`<button class="volta">‹ Projetos</button><h1>Painel do Estúdio</h1><div class="etapas">${CURTO.map((n,i)=>`<button class="${i===1?"aqui":""}" data-e="${i}" aria-pressed="${i===e}"><b>${i<1?"✓":i+1}</b>${n}</button>`).join("")}</div>`;
+  const prontas=PRE.filter(s=>["Pronto","Não tem"].includes(resumo(s[1]))).length;
+  $("corpo").innerHTML=e===1?`<div class="resumo"><h2>${E[e]}</h2><span>${prontas} de ${PRE.length} subetapas</span></div><div class="painel">${PRE.map(([n,it],i)=>`<details class="sub" ${resumo(it)==="Testando"?"open":""}><summary><span class="num">2.${i+1}</span><strong>${n}</strong>${estado(resumo(it))}</summary>${it.map(([a,s,t])=>`<div class="item"><h3>${a}</h3>${t?`<p>${t}</p>`:""}${estado(s)}</div>`).join("")}</details>`).join("")}</div><button class="mudar">Mudar a etapa do projeto</button>`
+   :`<h2>${E[e]}</h2><p class="vazio">Na amostra, só a Pré-produção está desenhada.</p>`;
+  $("barra").hidden=false;$("aviso").textContent="1 mudança não enviada";$("salvar").disabled=false;
+  $("salvar").onclick=()=>{$("aviso").textContent="Exemplo: nada foi gravado";$("salvar").disabled=true};
+  document.querySelector(".volta").onclick=()=>{inicio();scrollTo(0,0)};
+  document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>projeto(+b.dataset.e));scrollTo(0,0);
+}
+inicio();
+</script>
+</body>
+</html>
