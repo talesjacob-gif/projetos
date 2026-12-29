@@ -6,6 +6,24 @@
 - [Godot — Input examples (original)](fontes/godot/input_examples.rst): entradas e comandos, condicionado à versão do motor.
 - [Apple — Accessibility](https://developer.apple.com/documentation/accessibility/).
 
+## Partir do pedido e da demo
+
+- Ler o `demo.md`: o que o jogador faz, com quais gestos, e o que acontece quando erra.
+- Conferir as **três palavras** da ficha: o ritmo da resposta, o tamanho do gesto e o custo do erro reforçam cada uma.
+- Seguir a identidade do jogo no `arte.md` em menus, botões e avisos ([guia de arte](../ARTE.md)).
+
+## Interface na tela
+
+- Botões de ação ao alcance do polegar, na posição de celular definida no `arte.md`.
+- Área de toque de pelo menos 44 × 44 pontos, longe das bordas e áreas reservadas do sistema.
+- Durante a partida, fica visível só o que o jogador precisa para decidir: objetivo, estado e a próxima ação possível.
+- Cada botão mostra que foi tocado e quando não pode ser usado.
+- Sempre há como pausar, voltar e recomeçar, sem disparar ação por engano.
+
+## Ensinar o primeiro gesto
+
+A primeira fase ensina jogando: pouco texto, um gesto novo de cada vez e um lugar seguro para errar. Se quem joga pela primeira vez não descobre o que fazer, ajuste a cena antes de acrescentar explicação.
+
 ## Oficina
 Mapear toque, gesto, movimento, câmera, alcance e interação. Ajustar aceleração, desaceleração, zonas de tolerância, colisão e feedback; evitar que o comportamento dependa da taxa de atualização. Para cada ação importante descrever entrada, estado válido, efeito, confirmação, resultado e recuperação.
 
@@ -29,3 +47,8 @@ Quando há inércia, estime a velocidade pela distância ou pelo ângulo percorr
 | Tocar sem arrastar, cancelar ou sair do aplicativo | Conferir que nenhum comando antigo, assistência ou prêmio dispara ao voltar. |
 
 Repita no meio da partida depois que peças ou regras mudarem. Em ações de precisão, registre a margem real e se basta atravessá-la ou se o dedo precisa terminar nela. Defina a tolerância pelo objetivo do jogo antes da comparação.
+
+## Antes de entregar e aprovação
+
+1. Conferir o **Reprova se** da ficha, item por item.
+2. Enviar o link. O Tales joga no iPhone e aprova ou diz o que mudar: se entendeu sem explicação, se o toque responde como esperado e se os controles passam as três palavras.
