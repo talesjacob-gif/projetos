@@ -19,6 +19,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | Ao buscar referências, comparar uma gravação ou registrar um aprendizado | [Seis áreas e ficha de observação](REFERENCIAS.md) · [Pousos do filhote na neve](referencias/01-animais/README.md#filhote-acompanhando-um-adulto) · [Pinguim E, comparação dos ritmos e ensaio no iPhone](referencias/06-projetos/pinguim-e.md) |
 | Criar, revisar ou levar um avatar ao jogo | [Movimentos e modelos 3D](../aplicativos/Laboratorio-de-Avatares-3D/movimentos/README.md) · [Fidelidade entre visor e jogo](AVATARES-3D.md#fidelidade-entre-visor-e-jogo) · [Produção de avatares 3D](AVATARES-3D.md) · [Estudo do Pasqualin](referencias/06-projetos/pasqualin.md) |
 | Com objeto, cenário ou personagem em 3D | [Guia do Blender](BLENDER.md), antes de criar qualquer modelo; no protótipo, não |
+| Jogo com personagem | [Criação de personagens](guias/07-personagens.md) |
 | Publicar em loja | [Publicação](guias/06-publicacao-e-comercializacao.md) |
 
 A categoria e o tipo de história são respondidos na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Na categoria Aplicativos, os guias de jogo só valem no que a ficha pedir. Os jogos antigos, feitos em HTML, continuam em HTML quando receberem ajuste. Publicação em loja só vale quando o pedido falar dela.

@@ -17,6 +17,7 @@ Edição inicial • 23/12/2026. Complementa o [manual criativo](../MANUAL.md) e
 | Áudio, animação e efeitos | [04](04-audio-animacao-e-efeitos.md) |
 | Engenharia e desempenho | [05](05-programacao-e-desempenho.md) |
 | Publicação e comercialização | [06](06-publicacao-e-comercializacao.md) |
+| Criação de personagens | [07](07-personagens.md) |
 
 ## Materiais integrais disponíveis
 - [Godot — documentação original](fontes/godot/ORIGEM.md): organização de cenas, entradas, barramentos de áudio e otimização. CC BY 3.0, textos em inglês.
