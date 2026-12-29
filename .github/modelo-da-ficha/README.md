@@ -46,13 +46,17 @@ Curto
 | **Duração** | 10 minutos |
 | **Fica de fora** | Loja, moedas e placar |
 
+### Três palavras
+
+Aconchego, curiosidade e humor.
+
 ### Objetivo do pedido
 
 Testar se um jogo curto de atender clientes diverte no celular.
 
 ### História
 
-O robô foi esquecido ligado na padaria. Toda noite os fantasmas do bairro aparecem com fome, e ele descobre do que cada um sente saudade.
+História contada e linear. O robô quer matar a saudade dos clientes. Ele foi esquecido ligado na padaria. Toda noite os fantasmas do bairro aparecem com fome, e ele descobre do que cada um sente saudade.
 
 ### Personagens
 
@@ -76,6 +80,16 @@ Uma padaria pequena, vista de frente: balcão, forno aceso e uma janela. A janel
 | **3. Fim** | O sol nasce, e os fantasmas se despedem | Assiste e vê quantos ficaram felizes |
 
 **Se errar:** o fantasma devolve o pão e pede de novo.
+
+### Flow
+
+| Fase | O que o jogador já sabe | O que o jogo exige |
+| --- | --- | --- |
+| **1** | Nada ainda | Assar um pão |
+| **2** | Assar e entregar | Atender dois clientes |
+| **3** | Lidar com a fila | Atender antes do sol nascer |
+
+Objetivo de cada fase: esvaziar a fila. A resposta vem na hora, com som e reação do fantasma.
 
 ### Sons e música
 

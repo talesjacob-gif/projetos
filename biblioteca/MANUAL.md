@@ -127,12 +127,15 @@ Planeje o que acontece ao longo de cada partida, fase ou sessão e varie a inten
 | Transição | Dar sentido à próxima etapa ou concluir a experiência. |
 
 - Apresente uma dificuldade quando o jogador já dispõe das informações e habilidades necessárias para enfrentá-la.
+- Em cada fase ou momento, compare o que o jogador já sabe com o que o jogo exige. Ansiedade indica difícil demais; tédio indica fácil demais.
+- Dê um objetivo claro e uma resposta imediata a cada ação.
+- Confira se cada fase reforça as três palavras da ficha.
 - Alterne momentos de atividade intensa com períodos compatíveis de descanso, contemplação ou planejamento.
 - Distribua novidades ao longo do jogo e reutilize mecânicas conhecidas em situações diferentes.
 - Permita que erros ensinem algo e ofereça uma recuperação adequada ao gênero.
 - Observe repetições excessivas, esperas, picos inesperados de dificuldade e pontos de abandono. Ajuste espaços, duração, frequência e ordem dos acontecimentos.
 
-**Entrega:** mapa de fases ou sessões, indicando objetivo, novidade, intensidade, duração estimada e resultado de cada trecho.
+**Entrega:** mapa de fases ou sessões (ou de momentos, em jogo sem fases), indicando o que o jogador já sabe, o que o jogo exige, objetivo, novidade, intensidade, duração estimada e resultado de cada trecho.
 
 **Critério de qualidade:** a experiência apresenta evolução compreensível, variedade e momentos de destaque. O desafio e as pausas têm duração e intensidade adequadas ao público.
 
