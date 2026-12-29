@@ -86,7 +86,7 @@ let coluna,tipo="Jogo";
 function lista(){
   atual=null;avisar=()=>{};scrollTo(0,0);
   const doTipo=projetos.filter(p=>p.tipo===tipo);
-  if(coluna===undefined)coluna=[0,1,2,3,4,null].find(e=>doTipo.some(p=>p.etapa===e))??0;
+  if(coluna===undefined&&doTipo.length)coluna=[0,1,2,3,4,null].find(e=>doTipo.some(p=>p.etapa===e))??0;
   tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",aviso,"aviso"));
   const tipos=no("div",null,"linha");
   for(const [nome,v] of [["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){const b=botao(`${nome} (${projetos.filter(p=>p.tipo===v).length})`,()=>{tipo=v;coluna=undefined;lista()});b.style.flex="1";b.setAttribute("aria-pressed",tipo===v);tipos.append(b)}
@@ -95,7 +95,7 @@ function lista(){
   for(const [nome,e] of COLUNAS){const b=botao(`${nome} (${doTipo.filter(p=>p.etapa===e).length})`,()=>{coluna=e;lista()});b.setAttribute("aria-pressed",coluna===e);abas.append(b)}
   tela.append(abas);
   const vistos=doTipo.filter(p=>p.etapa===coluna);
-  if(!vistos.length)tela.append(no("p","Nenhum projeto aqui.","aviso"));
+  if(!vistos.length&&projetos.length)tela.append(no("p","Nenhum projeto aqui.","aviso"));
   for(const p of vistos){
     const c=botao("",()=>projeto(p,p.etapa===null?0:Math.min(p.etapa,3)),"cartao");
     c.append(no("strong",p.nome),no("small","Próximo passo: "+proximo(p)));
@@ -109,9 +109,12 @@ function caixaChave(){
   s.append(no("strong","Chave do GitHub"),no("small",chaveGH()?"guardada":"não informada"));
   if(!SEGURO){d.append(no("p","Este endereço é de teste: aqui o aplicativo só lê. A chave só pode ser digitada no endereço do Estúdio.","aviso"));return d}
   if(chaveGH()){d.append(botao("Apagar a chave deste aparelho",()=>{localStorage.removeItem(CHAVE_GH);lista()}));return d}
-  const c=no("input");c.type="password";c.autocomplete="off";c.placeholder="Cole a chave aqui";c.setAttribute("aria-label","Chave do GitHub");
-  d.append(no("p","Crie uma chave só para o repositório projetos, com permissão apenas para Issues.","aviso"),link("Criar a chave no GitHub","https://github.com/settings/personal-access-tokens/new","guia"),c,
-    botao("Guardar neste aparelho",()=>{if(c.value.trim()){localStorage.setItem(CHAVE_GH,c.value.trim());lista()}},"principal"));
+  d.append(campoChave(lista));return d;
+}
+function campoChave(depois){
+  const d=no("div"),c=no("input"),g=botao("Guardar neste aparelho",()=>{if(!c.value.trim()){c.focus();return}localStorage.setItem(CHAVE_GH,c.value.trim());depois()},"principal");
+  c.type="password";c.autocomplete="off";c.placeholder="Cole a chave aqui";c.setAttribute("aria-label","Chave do GitHub");g.style.marginTop="8px";
+  d.append(no("p","Crie uma chave só para o repositório projetos, com permissão apenas para Issues.","aviso"),link("Criar a chave no GitHub","https://github.com/settings/personal-access-tokens/new","guia"),c,g);
   return d;
 }
 function projeto(p,e,mesma){
@@ -119,7 +122,7 @@ function projeto(p,e,mesma){
   tela.replaceChildren(botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista()}),no("h1",p.nome),no("p",p.tipo,"aviso"));
   const onde=no("label","Este projeto está em"),sel=no("select");
   COLUNAS.forEach(([n,v])=>{const o=no("option",v===null?"Sem etapa":n);o.value=String(v);sel.append(o)});
-  sel.value=String(p.etapa);sel.style.width="100%";sel.onchange=()=>{p.etapa=sel.value==="null"?null:+sel.value;salvar();projeto(p,p.etapa===null?0:Math.min(p.etapa,3))};
+  sel.value=String(p.etapa);sel.style.width="100%";sel.onchange=()=>{const para=sel.selectedOptions[0].textContent;if(!confirm(`Mudar ${p.nome} para "${para}"?`)){sel.value=String(p.etapa);return}p.etapa=sel.value==="null"?null:+sel.value;salvar();projeto(p,p.etapa===null?0:Math.min(p.etapa,3))};
   onde.append(sel);tela.append(onde);
   const nuvem=no("div",null,"cartao"),estadoGH=no("small"),acao=botao("Salvar no GitHub",async()=>{
     acao.disabled=true;p.enviar=true;salvarAqui();estadoGH.textContent="Enviando…";
@@ -130,7 +133,12 @@ function projeto(p,e,mesma){
     }catch(x){mostrar("Não enviado, continua neste aparelho. "+(x instanceof TypeError?"Sem internet.":x.message))}
   },"principal");
   const mostrar=m=>{acao.disabled=!SEGURO||!p.pendente&&!!p.versao;estadoGH.textContent=m||(p.pendente?"Há mudanças não enviadas.":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR"):"Ainda não foi salvo no GitHub.")};
-  if(numeroIssue(p)){nuvem.append(estadoGH,no("br"),acao);mostrar();avisar=()=>mostrar()}
+  if(numeroIssue(p)){
+    nuvem.append(estadoGH);mostrar();avisar=()=>mostrar();
+    if(!SEGURO)nuvem.append(no("small","Endereço de teste: aqui não dá para salvar no GitHub."));
+    else if(chaveGH())nuvem.append(no("br"),acao);
+    else nuvem.append(no("strong","Para salvar no GitHub, falta a chave neste aparelho."),campoChave(()=>projeto(p,e,true)));
+  }
   else{nuvem.append(no("small","Este projeto não tem pedido aberto: o planejamento fica só neste aparelho."));avisar=()=>{}}
   tela.append(nuvem);
   const abas=no("div",null,"etapas");
