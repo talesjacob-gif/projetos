@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel do Estúdio</title>
+<link rel="apple-touch-icon" href="icone/icone-180.png">
+<link rel="icon" href="icone/icone-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:#f4f5fb;color:#1b1f3a;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:620px;margin:auto;padding:16px}
+h1{margin:8px 0 2px;font-size:26px}
+.aviso{margin:0 0 14px;color:#5b6085;font-size:14px}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+button,.botao{min-height:44px;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;background:#e4e6f4;color:#1b1f3a;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+button[aria-pressed=true],.principal{background:#3340b5;color:#fff}
+.cartao{background:#fff;border-radius:16px;padding:14px;margin:10px 0;display:flex;gap:10px;align-items:center}
+.abrir{flex:1;text-align:left;background:none;padding:0;display:block;white-space:normal}
+.abrir small{display:block;font-weight:400;color:#5b6085}
+.selo{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-top:6px}
+.A{background:#e6e7ee}.F{background:#fff0c2}.T{background:#ffd9c7}.P{background:#cdeedb}
+ol{list-style:none;padding:0}
+li{background:#fff;border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;gap:8px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+textarea{width:100%;min-height:88px;font:inherit;border-radius:12px;border:1px solid #c9cce3;padding:10px;margin-top:10px}
+#retorno{font-weight:600;margin-top:12px}
+</style>
+</head>
+<body>
+<main id="tela"></main>
+<script src="dados.js"></script>
+<script>
+const ETAPAS=["Planejamento inicial","Pré-produção","Produção","Qualidade"];
+const tela=document.getElementById("tela");
+let filtro="Todos";
+function no(marca,texto,classe){const e=document.createElement(marca);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
+const selo=s=>no("span",s,"selo "+s[0]);
+const etapa=p=>p.etapa===null?"Sem etapa registrada":ETAPAS[p.etapa];
+function botao(texto,acao,classe){const b=no("button",texto,classe);b.onclick=acao;return b}
+function link(texto,url,classe){const a=no("a",texto,"botao "+(classe||""));a.href=url;a.target="_blank";a.rel="noopener";return a}
+function lista(){
+  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",`Protótipo com dados de ${DADOS.data}. Não atualiza sozinho.`,"aviso"));
+  const f=no("div",null,"filtros");
+  for(const nome of ["Todos","Jogo","Aplicativo","Testando"]){
+    const b=botao(nome==="Jogo"?"Jogos":nome==="Aplicativo"?"Aplicativos":nome,()=>{filtro=nome;lista()});
+    b.setAttribute("aria-pressed",filtro===nome);f.append(b);
+  }
+  tela.append(f);
+  const vistos=DADOS.projetos.filter(p=>filtro==="Todos"||p.tipo===filtro||p.situacao===filtro);
+  const ordem=["Testando","Fazendo","A fazer","Pronto"];
+  vistos.sort((a,b)=>ordem.indexOf(a.situacao)-ordem.indexOf(b.situacao)||a.nome.localeCompare(b.nome));
+  for(const p of vistos){
+    const c=no("div",null,"cartao"),abrir=botao("",()=>ficha(p),"abrir");
+    abrir.append(no("strong",p.nome),no("small",`${p.tipo} · ${etapa(p)}`),selo(p.situacao));
+    c.append(abrir);
+    if(p.link)c.append(link("Testar",p.link,"principal"));
+    tela.append(c);
+  }
+}
+function ficha(p){
+  scrollTo(0,0);
+  tela.replaceChildren(botao("‹ Todos os projetos",lista),no("h1",p.nome),no("p",`${p.tipo} · ${p.nota}`,"aviso"),selo(p.situacao));
+  const o=no("ol");
+  ETAPAS.forEach((nome,i)=>{
+    const s=p.etapa===null?"Sem registro":i<p.etapa?"Pronto":i===p.etapa?p.situacao:"A fazer";
+    const li=no("li");li.append(no("span",`${i+1}. ${nome}`),p.etapa===null?no("small",s):selo(s));o.append(li);
+  });
+  tela.append(o);
+  const a=no("div",null,"acoes");
+  if(p.link)a.append(link("Testar",p.link,"principal"));
+  if(p.issue)a.append(link("Abrir o pedido",p.issue));
+  if(p.situacao==="Testando"){
+    const r=no("p");r.id="retorno";
+    const t=no("textarea");t.placeholder="O que mudar?";t.hidden=true;
+    a.append(botao("Aprovar",()=>r.textContent="Simulação: a aprovação ainda não é enviada."),
+             botao("Pedir mudança",()=>{if(t.hidden){t.hidden=false;t.focus()}else r.textContent=t.value.trim()?"Simulação: o pedido ainda não é enviado.":"Escreva o que mudar."}));
+    tela.append(a,t,r);
+  }else tela.append(a);
+}
+lista();
+</script>
+</body>
+</html>
