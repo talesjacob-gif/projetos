@@ -1,0 +1,16 @@
+# Ficha de Pré-produção
+
+Copie para um comentário na issue do projeto e mantenha atualizada. Situação: **a fazer, fazendo, testando ou pronto**. Parte que não se aplica: escrever "Não tem".
+
+**Link ou passo de teste:**
+
+| Parte | Situação | Prova ou observação |
+| --- | --- | --- |
+| Mecânica ou função principal | a fazer | |
+| Protótipo | a fazer | |
+| Mecânicas e sistemas, ou dados e regras | a fazer | |
+| Direção de arte e telas | a fazer | |
+| Direção de áudio, se houver som | a fazer | |
+| Demo | a fazer | |
+
+**Passagem:** protótipo e demo aprovados no iPhone abrem a Produção.
