@@ -22,7 +22,15 @@ button.cartao{display:block;width:100%;text-align:left}
 label{display:block;font-weight:600;margin-top:12px}
 input,textarea{width:100%;font:inherit;border-radius:12px;border:1px solid #c9cce3;padding:10px;margin-top:4px;background:#fff;color:inherit}
 textarea{min-height:76px}
-a.guia{display:inline-block;padding:10px 0}
+a.guia{display:block;padding:10px 0}
+details details,.cartao details{border-top:1px solid #e4e6f4}
+.cartao summary{min-height:44px;padding:11px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.cartao summary .selo{margin:0;white-space:nowrap}
+.cartao details[open]{padding-bottom:12px}
+.etapas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.bloco>summary strong{flex:1}.bloco>summary small{white-space:nowrap}
+.bloco>.item{margin-left:6px;padding-left:10px;border-left:3px solid #e4e6f4}
+.dentro{margin-left:16px}
 </style>
 </head>
 <body>
@@ -33,47 +41,37 @@ onerror=m=>alert("Algo falhou: "+m);
 const GUIAS="https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/";
 const ETAPAS=["Planejamento inicial","Pré-produção","Produção","Qualidade"];
 const SITUACOES=["A fazer","Fazendo","Testando","Pronto","Não tem"];
-// Cada parte: nome, o que fazer, guia, ferramenta. Vem dos processos da biblioteca.
-const P=(nome,fazer,guia,ferramenta)=>({nome,fazer,guia,ferramenta});
-const G5="guias/05-programacao-e-desempenho.md",G3="guias/03-jogabilidade-e-controles.md",G4="guias/04-audio-animacao-e-efeitos.md",G8="guias/08-aplicativos-telas-fluxo-e-dados.md";
-const CAMPOS={
- Jogo:[["Três palavras","Que definem a experiência"],["Flow","O que o jogador já sabe e o que o jogo exige, fase por fase"],["História","Quem é o personagem, onde está e o que quer; surge ou é contada"],["Reprova se","De 3 a 5 itens que fazem a entrega voltar"]],
- Aplicativo:[["Três palavras","Que definem a experiência"],["Usuário e problema","Quem vai usar, o que precisa resolver e como resolve hoje"],["Fluxo principal","Os passos até o resultado, com o menor número de toques"],["Reprova se","De 3 a 5 itens que fazem a entrega voltar"]]};
-const PARTES={
- Jogo:[[],
-  [P("Mecânica principal","O que o jogador faz o tempo todo, com qual gesto, no acerto e no erro",G5,"ficha"),P("Protótipo","Rápido, simples e descartável",G3,"Godot, com formas simples"),P("Mecânicas e sistemas","Espaço, objetos, ações, regras, habilidade e chance",G5,"ficha"),P("Direção de arte","Identidade visual do jogo","ARTE.md","tela de amostra no Godot"),P("Direção de áudio","Identidade sonora",G4,"sons livres e código"),P("Demo","Um pedaço do jogo pronto","GODOT.md","exportação do Godot")],
-  [P("Programação","O que foi definido na Pré-produção",G5,"Godot"),P("Personagens","Referência, teste no celular, até três rodadas","guias/07-personagens.md","2D: Godot. 3D: Blender"),P("Level design","Propósito de cada fase, marcos, ajustar e testar","MANUAL.md","editor de fases do Godot"),P("Visual","O estilo segue a experiência","ARTE.md","Godot, luz e efeitos"),P("Som","Responde às ações, avisa perigo, cria o clima",G4,"sons livres e código"),P("Interface","Menus, botões e informações",G3,"editor de interface do Godot"),P("Versão Beta","Fechamento","QUALIDADE.md","link para testar")],
-  [P("Entende sozinho","Quem nunca jogou entende","QUALIDADE.md","teste no iPhone"),P("Resposta às ações","Na tela e no som","QUALIDADE.md","teste no iPhone"),P("Resultado claro","Vitória e derrota","QUALIDADE.md","teste no iPhone"),P("Dificuldade","Cresce, mas dá para vencer","QUALIDADE.md","teste no iPhone"),P("Outra IA revisa","Quem cria não revisa","QUALIDADE.md","revisão"),P("Reprova se","Conferir item por item","QUALIDADE.md","ficha")]],
- Aplicativo:[[],
-  [P("Função principal","O que o usuário faz mais vezes, no certo e no erro",G8,"ficha"),P("Protótipo","Rápido, simples e descartável",G3,"telas simples"),P("Dados e regras","O que guarda, quem acessa, cálculos, sem internet, privacidade",G8,"ficha"),P("Telas e identidade","Identidade própria e ícone","ARTE.md","tela de amostra"),P("Som","Só se o aplicativo usar",G4,"sons livres e código"),P("Demo","O fluxo principal funcionando",G8,"link de teste")],
-  [P("Programação","Funções e dados definidos",G5,"tecnologia da ficha"),P("Interface","Telas, botões, formulários e avisos",G3,"editor de telas"),P("Versão Beta","Fechamento","QUALIDADE.md","link para testar")],
-  [P("Entende sozinho","Quem nunca usou entende","QUALIDADE.md","teste no iPhone"),P("Resposta às ações","Todo toque responde","QUALIDADE.md","teste no iPhone"),P("Erro claro","Dá para voltar","QUALIDADE.md","teste no iPhone"),P("Dados","Não se perdem nem duplicam","QUALIDADE.md","teste no iPhone"),P("Outra IA revisa","Quem cria não revisa","QUALIDADE.md","revisão"),P("Reprova se","Conferir item por item","QUALIDADE.md","ficha")]]};
-
-const CHAVE="painel-estudio-v2",tela=document.getElementById("tela");
+// Texto dos processos da biblioteca: etapa, partes e itens de cada parte.
+const PARTES={"Jogo":[[{"nome":"Três palavras que definem a experiência","grupo":"","guias":[],"ferramenta":"","itens":["Palavra 1","Palavra 2","Palavra 3"]},{"nome":"Flow","grupo":"","guias":[],"ferramenta":"","itens":["Equilíbrio entre o quanto o jogo exige e quanto o jogador sabe","Em cada fase ou momento: o que o jogador já sabe e o que o jogo exige","Ansiedade é difícil demais; tédio é fácil demais","Objetivo claro e resposta imediata","Cada fase reforça as três palavras"]},{"nome":"História","grupo":"","guias":[],"ferramenta":"","itens":["A que surge ou a que é contada","Se for contada: linear ou com escolhas","Com escolhas: limitar os caminhos e fazê-los se reencontrar","Resumo: quem é o personagem, onde está e o que quer","A história reforça as três palavras"]},{"nome":"Reprova se","grupo":"","guias":[],"ferramenta":"","itens":["De 3 a 5 itens que fazem a entrega voltar"]}],[{"nome":"Mecânica principal","grupo":"","guias":[],"ferramenta":"","itens":["O que o jogador faz o tempo todo, e com qual gesto","O que acontece no acerto e no erro"]},{"nome":"Protótipos","grupo":"","guias":[],"ferramenta":"Godot, com formas simples","itens":["Específico","Rápido","Barato e simples","Descartável","Entrega: protótipo pronto, com link, para o Tales testar","Aprovado o protótipo: segue para as Mecânicas e sistemas, a Direção de arte e a Direção de áudio"]},{"nome":"Mecânicas e sistemas","grupo":"","guias":[],"ferramenta":"","itens":["Espaço","Objetos, atributos e estados","Ações e reações","Regras","Habilidade","Chance"]},{"nome":"Direção de arte","grupo":"","guias":["arte"],"ferramenta":"tela de amostra no Godot","itens":["Definir a identidade visual do jogo, proposta já no protótipo"]},{"nome":"Direção de áudio","grupo":"","guias":["audio"],"ferramenta":"bibliotecas de sons livres e geradores por código","itens":["Definir a identidade sonora"]},{"nome":"Demo","grupo":"","guias":[],"ferramenta":"exportação automática do Godot, com link para jogar","itens":["Pedaço do jogo pronto"]}],[{"nome":"Programação das mecânicas e sistemas","grupo":"","guias":["prog"],"ferramenta":"Godot","itens":["Programar o que foi definido na Pré-produção"]},{"nome":"Personagens","grupo":"Conteúdo","guias":["pers"],"ferramenta":"2D: Godot, com peças e ossos. 3D: Blender","itens":["Pedir: descrever e mandar uma imagem de referência","Testar: ver o personagem se mexendo no celular","Aprovar ou dizer o que mudar (até três rodadas; depois, muda a abordagem)","A IA faz a base: modela, colore e anima","O Tales faz o ajuste fino no final"]},{"nome":"Level design","grupo":"Conteúdo","guias":["ritmo"],"ferramenta":"editor de fases do Godot","itens":["Cada fase precisa de um propósito","Pesquisar antes de desenhar","Escolher o formato da fase","Usar marcos","Cada fase única","Iteração (ajustar e testar)","A IA monta as fases; o Tales joga e diz o que mudar"]},{"nome":"Visual","grupo":"Conteúdo","guias":["arte"],"ferramenta":"Godot, para luz e efeitos","itens":["Bonito não é o mesmo que bom","O estilo segue a experiência","Desenhe antes de produzir"]},{"nome":"Som","grupo":"Conteúdo","guias":["audio"],"ferramenta":"sons livres (Kenney e Freesound CC0) e código; ElevenLabs (pago) em produções mais elaboradas","itens":["Responde às ações","Avisa perigo","Cria o clima","Chama a atenção sem olhar"]},{"nome":"Interface","grupo":"Conteúdo","guias":["arte","controles"],"ferramenta":"editor de interface do Godot","itens":["Menus, botões e informações na tela"]},{"nome":"Versão Beta","grupo":"Fechamento","guias":[],"ferramenta":"Central, em Testar agora","itens":["Versão Beta"]}],[{"nome":"Conferência","grupo":"","guias":["qualidade"],"ferramenta":"revisão por outra IA e teste no iPhone","itens":["Quem nunca jogou entende sozinho","Cada ação tem resposta, na tela e no som","Vitória e derrota ficam claras","A dificuldade cresce, mas dá para vencer","Teste no iPhone","Outra IA revisa","Conferir o Reprova se; se falhar, volta para a Produção"]}]],"Aplicativo":[[{"nome":"Três palavras que definem a experiência","grupo":"","guias":[],"ferramenta":"","itens":["Palavra 1","Palavra 2","Palavra 3"]},{"nome":"Usuário e problema","grupo":"","guias":[],"ferramenta":"","itens":["Quem vai usar","O que a pessoa precisa resolver","Como resolve hoje"]},{"nome":"Fluxo principal","grupo":"","guias":[],"ferramenta":"","itens":["Os passos até o resultado","O menor número de toques possível"]},{"nome":"Reprova se","grupo":"","guias":[],"ferramenta":"","itens":["De 3 a 5 itens que fazem a entrega voltar"]}],[{"nome":"Função principal","grupo":"","guias":[],"ferramenta":"","itens":["O que o usuário faz mais vezes","O que acontece quando dá certo e quando dá errado"]},{"nome":"Protótipos","grupo":"","guias":[],"ferramenta":"tecnologia definida na ficha, com telas simples","itens":["Específico","Rápido","Barato e simples","Descartável","Entrega: protótipo com link ou passo de teste, para o Tales testar"]},{"nome":"Dados e regras","grupo":"","guias":["telas"],"ferramenta":"","itens":["O que é guardado, onde e quem acessa","Cálculos e regras","O que acontece sem internet e no erro","Privacidade"]},{"nome":"Telas e identidade visual","grupo":"","guias":["arte"],"ferramenta":"tela de amostra na tecnologia da ficha","itens":["Identidade própria do aplicativo e ícone"]},{"nome":"Som (só se o aplicativo usar)","grupo":"","guias":["audio"],"ferramenta":"bibliotecas de sons livres e geradores por código","itens":["Som do aplicativo"]},{"nome":"Demo","grupo":"","guias":[],"ferramenta":"link ou passo de teste","itens":["O fluxo principal funcionando"]}],[{"nome":"Programação das funções e dados","grupo":"","guias":["prog"],"ferramenta":"tecnologia definida na ficha","itens":["Programar o que foi definido na Pré-produção"]},{"nome":"Interface","grupo":"","guias":["controles"],"ferramenta":"editor de telas da tecnologia escolhida","itens":["Telas, menus, botões e formulários","Textos e avisos claros"]},{"nome":"Versão Beta","grupo":"Fechamento","guias":[],"ferramenta":"Central, em Testar agora (versão web)","itens":["Versão Beta"]}],[{"nome":"Conferência","grupo":"","guias":["qualidade"],"ferramenta":"revisão por outra IA e teste no iPhone","itens":["Quem nunca usou entende sozinho","Cada ação tem resposta","O erro é claro e dá para voltar","Os dados não se perdem nem duplicam","Teste no iPhone","Outra IA revisa","Conferir o Reprova se; se falhar, volta para a Produção","Publicação em loja, só se o pedido falar"]}]]};
+const GUIA={arte:["Arte e fluidez","ARTE.md"],audio:["Áudio e animação","guias/04-audio-animacao-e-efeitos.md"],prog:["Programação","guias/05-programacao-e-desempenho.md"],pers:["Criação de personagens","guias/07-personagens.md"],ritmo:["Mapa de ritmo","MANUAL.md#6-o-ritmo--conduzir-a-experiência"],controles:["Jogabilidade e controles","guias/03-jogabilidade-e-controles.md"],telas:["Telas, fluxo e dados","guias/08-aplicativos-telas-fluxo-e-dados.md"],qualidade:["Tabela de qualidade","QUALIDADE.md"]};
+const CHAVE="painel-estudio-v3",tela=document.getElementById("tela");
 let guardado={};try{guardado=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){}
 // Os projetos vêm dos pedidos. No aparelho fica só o que foi planejado aqui.
-const projetos=DADOS.projetos.map(x=>{const g=guardado[x.tipo+":"+x.nome]||{};return {...x,etapa:g.etapa!==undefined?g.etapa:x.situacao==="Pronto"?4:x.etapa,plano:g.plano||{},partes:g.partes||{}}});
+const projetos=DADOS.projetos.map(x=>{const g=guardado[x.tipo+":"+x.nome]||{};return {...x,etapa:g.etapa!==undefined?g.etapa:x.situacao==="Pronto"?4:x.etapa,itens:g.itens||{}}});
 let falhou=false;
-function salvar(){for(const p of projetos)guardado[p.tipo+":"+p.nome]={etapa:p.etapa===null?undefined:p.etapa,plano:p.plano,partes:p.partes};
+function salvar(){for(const p of projetos)guardado[p.tipo+":"+p.nome]={etapa:p.etapa===null?undefined:p.etapa,itens:p.itens};
   try{localStorage.setItem(CHAVE,JSON.stringify(guardado));falhou=false}catch(e){if(!falhou)alert("Este navegador não está guardando. Saia do modo privado.");falhou=true}}
 function no(marca,texto,classe){const e=document.createElement(marca);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
 function botao(texto,acao,classe){const b=no("button",texto,classe);b.type="button";b.onclick=acao;return b}
 function link(texto,url,classe){const a=no("a",texto,classe);a.href=url;a.target="_blank";a.rel="noopener";return a}
 function campo(rotulo,ajuda,valor,aoMudar,marca){const l=no("label",rotulo),c=no(marca||"textarea");c.value=valor||"";c.placeholder=ajuda;c.oninput=()=>{aoMudar(c.value);salvar()};l.append(c);return l}
-const parte=(p,e,i)=>p.partes[e+"."+i]||(p.partes[e+"."+i]={situacao:"A fazer",nota:""});
-function pendentes(p,e){
-  if(e===0)return CAMPOS[p.tipo].filter(([n])=>!(p.plano[n]||"").trim()).length;
-  return PARTES[p.tipo][e].filter((_,i)=>!["Pronto","Não tem"].includes(parte(p,e,i).situacao)).length;
-}
+// Numera etapa.subetapa (e .parte dentro de um grupo), como no texto.
+function numerar(tipo,e){let n=0,m=0,g="";return PARTES[tipo][e].map(x=>{
+  if(!x.grupo){g="";return {x,num:`${e+1}.${++n}`}}
+  const novo=x.grupo!==g;if(novo){g=x.grupo;n++;m=0}
+  return {x,num:`${e+1}.${n}.${++m}`,grupo:novo?`${e+1}.${n} ${g}`:""}})}
+const item=(p,e,parte,nome)=>p.itens[[e,parte,nome].join("|")]||(p.itens[[e,parte,nome].join("|")]={situacao:"A fazer",nota:""});
+const feito=s=>s==="Pronto"||s==="Não tem";
+const feitos=(p,e,x)=>x.itens.filter(n=>feito(item(p,e,x.nome,n).situacao)).length;
+const pendentes=(p,e)=>PARTES[p.tipo][e].reduce((s,x)=>s+x.itens.length-feitos(p,e,x),0);
 const situacaoEtapa=(p,e)=>p.etapa===null?"Sem etapa definida":e<p.etapa?"Aprovada":e>p.etapa?"A fazer":pendentes(p,e)?"Em andamento":"Esperando sua aprovação";
 function proximo(p){
   if(p.etapa===null)return "Definir em que etapa está";
   if(p.etapa>3)return "Nada pendente";
-  const e=p.etapa,n=pendentes(p,e);
-  if(!n)return "Você aprovar: "+ETAPAS[e];
-  if(e===0)return "Preencher o pedido";
-  const i=PARTES[p.tipo][e].findIndex((_,i)=>!["Pronto","Não tem"].includes(parte(p,e,i).situacao)),s=parte(p,e,i).situacao,nome=PARTES[p.tipo][e][i].nome;
-  return s==="Testando"?"Você testar: "+nome:s+": "+nome;
+  const e=p.etapa;
+  if(!pendentes(p,e))return "Você aprovar: "+ETAPAS[e];
+  const x=PARTES[p.tipo][e].find(x=>feitos(p,e,x)<x.itens.length);
+  return x.itens.some(n=>item(p,e,x.nome,n).situacao==="Testando")?"Você testar: "+x.nome:x.nome;
 }
 const COLUNAS=[["1. Planejamento",0],["2. Pré-produção",1],["3. Produção",2],["4. Qualidade",3],["Prontos",4],["Sem etapa",null]];
 let coluna,tipo="Jogo";
@@ -92,7 +90,9 @@ function lista(){
   if(!vistos.length)tela.append(no("p","Nenhum projeto aqui.","aviso"));
   for(const p of vistos){
     const c=botao("",()=>projeto(p,p.etapa===null?0:Math.min(p.etapa,3)),"cartao");
-    c.append(no("strong",p.nome),no("small","Próximo passo: "+proximo(p)));tela.append(c);
+    c.append(no("strong",p.nome),no("small","Próximo passo: "+proximo(p)));
+    if(p.etapa!==null&&p.etapa<4)for(const {x,num,grupo} of numerar(p.tipo,p.etapa)){if(grupo)c.append(no("small",grupo));const l=no("small",`${num} ${x.nome}: ${feitos(p,p.etapa,x)} de ${x.itens.length}`);if(x.grupo)l.style.paddingLeft="16px";c.append(l)}
+    tela.append(c);
   }
 }
 function projeto(p,e){
@@ -102,7 +102,7 @@ function projeto(p,e){
   COLUNAS.forEach(([n,v])=>{const o=no("option",v===null?"Sem etapa":n);o.value=String(v);sel.append(o)});
   sel.value=String(p.etapa);sel.style.width="100%";sel.onchange=()=>{p.etapa=sel.value==="null"?null:+sel.value;salvar();projeto(p,p.etapa===null?0:Math.min(p.etapa,3))};
   onde.append(sel);tela.append(onde);
-  const abas=no("div",null,"linha");
+  const abas=no("div",null,"etapas");
   ETAPAS.forEach((n,i)=>{const b=botao(`${i+1}. ${n}`,()=>projeto(p,i));b.setAttribute("aria-pressed",i===e);abas.append(b)});
   tela.append(abas);
   const ficha=no("div",null,"cartao"),estado=no("strong"),falta=no("small");
@@ -110,21 +110,30 @@ function projeto(p,e){
   const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.etapa=e+1;salvar();if(e<3)projeto(p,e+1);else{tipo=p.tipo;coluna=4;lista()}},"principal");
   function atualizar(){
     const n=pendentes(p,e);estado.textContent=situacaoEtapa(p,e);
-    falta.textContent=p.etapa===null?"Escolha acima a etapa do projeto.":e<p.etapa?"Etapa concluída.":e>p.etapa?"Você já pode planejar. Aprovação só quando chegar aqui.":n?`Faltam ${n} ${e?"partes ficarem prontas":"campos"}.`:"Tudo preenchido.";
+    falta.textContent=p.etapa===null?"Escolha acima a etapa do projeto.":e<p.etapa?"Etapa concluída.":e>p.etapa?"Você já pode planejar. Aprovação só quando chegar aqui.":n?`Faltam ${n} itens ficarem prontos.`:"Tudo pronto.";
     aprovar.disabled=!!n;
   }
-  const corpo=no("fieldset");corpo.style.cssText="border:0;padding:0;margin:0;min-width:0";
-  if(e===0){
-    const c=no("div",null,"cartao");
-    for(const [n,a] of CAMPOS[p.tipo])c.append(campo(n,a,p.plano[n],v=>{p.plano[n]=v;atualizar()}));
-    corpo.append(c);
-  }else PARTES[p.tipo][e].forEach((x,i)=>{
-    const d=parte(p,e,i),c=no("div",null,"cartao");
-    c.append(no("strong",x.nome),no("small",x.fazer),no("small","Ferramenta: "+x.ferramenta),link("Abrir o guia",GUIAS+x.guia,"guia"));
-    const s=no("select");s.setAttribute("aria-label","Situação de "+x.nome);
-    for(const v of SITUACOES)s.append(no("option",v));s.value=d.situacao;s.onchange=()=>{d.situacao=s.value;salvar();atualizar()};
-    s.disabled=e!==p.etapa;c.append(campo("O que será feito","Escreva o plano desta parte",d.nota,v=>d.nota=v),no("label","Situação"),s);corpo.append(c);
-  });
+  const corpo=no("div");let aberta=false;
+  for(const {x,num,grupo} of numerar(p.tipo,e)){
+    if(grupo)corpo.append(no("h2",grupo));
+    const c=no("details",null,"cartao bloco"+(x.grupo?" dentro":"")),titulo=no("summary"),conta=no("small");
+    if(!aberta&&feitos(p,e,x)<x.itens.length)c.open=aberta=true;
+    const contar=()=>conta.textContent=`${feitos(p,e,x)} de ${x.itens.length} prontos`;
+    titulo.append(no("strong",`${num} ${x.nome}`),conta);c.append(titulo);
+    for(const g of x.guias)c.append(link("Guia: "+GUIA[g][0],GUIAS+GUIA[g][1],"guia"));
+    if(x.ferramenta)c.append(no("small","Ferramenta: "+x.ferramenta));
+    for(const [i,nome] of x.itens.entries()){
+      const d=item(p,e,x.nome,nome),det=no("details",null,"item"),sum=no("summary"),marca=no("span");
+      const pintar=()=>{marca.textContent=d.situacao;marca.className="selo "+(d.situacao==="Pronto"?"P":d.situacao==="Testando"?"T":d.situacao==="Fazendo"?"F":"A")};
+      sum.append(no("span",`${String.fromCharCode(97+i)}) ${nome}`),marca);
+      const s=no("select");s.setAttribute("aria-label","Situação de "+nome);
+      for(const v of SITUACOES)s.append(no("option",v));s.value=d.situacao;s.disabled=e!==p.etapa;
+      s.onchange=()=>{d.situacao=s.value;salvar();pintar();contar();atualizar()};
+      det.append(sum,campo("O que será feito","Escreva o plano",d.nota,v=>d.nota=v),no("label","Situação"),s);
+      pintar();c.append(det);
+    }
+    contar();corpo.append(c);
+  }
   tela.append(corpo);
   const acoes=no("div",null,"linha");
   if(p.link)acoes.append(link("Testar",p.link,"botao"));
