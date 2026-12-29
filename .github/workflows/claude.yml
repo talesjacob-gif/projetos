@@ -157,9 +157,9 @@ jobs:
               gh api --paginate "repos/$REPO/pulls/$PR/comments?per_page=100" --jq '.[] | select(.pull_request_review_id == '"$REVISAO"')
                 | "\n## \(.path), linha \(.line // .original_line // "?")\n\n" + (.body | gsub("<[^>]*>"; "") | gsub("!\\[(?<t>[^]]*)\\]\\([^)]*\\)"; "[\(.t)]"))'
             else
-              echo "O Tales escolheu a arte deste jogo, e isso é a ordem para produzir."
-              echo "Produza o jogo que a issue abaixo pede, usando nele a arte aprovada, que é a imagem arte/referencia.jpg da pasta dele, como manda o biblioteca/ARTE.md."
-              echo "Se o jogo já existir, mantenha o que funciona e leve o visual para essa imagem."
+              echo "O Tales chamou você para produzir este jogo: faça o que o comentário dele pede."
+              echo "Produza o jogo que a issue abaixo pede, seguindo o arte.md e, se houver, a imagem arte/referencia.jpg da pasta dele, como manda o biblioteca/ARTE.md."
+              echo "Se o jogo já existir, mantenha o que funciona."
               echo "Se a pasta do jogo tiver o arquivo PROTOTIPO.md, o Tales já aprovou o protótipo: complete o jogo em cima dele e apague esse arquivo."
               echo "Se ainda não houver protótipo nem jogo na pasta, faça só o protótipo e pare."
             fi

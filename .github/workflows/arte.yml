@@ -9,7 +9,7 @@ name: Arte
 #   /arte 2              escolhe a imagem 2 e guarda
 # A imagem sai em pé ou deitada conforme o arte.md do jogo disser "celular em pé" ou "celular deitado".
 # Tocar na caixinha de uma imagem faz o mesmo que escolher por escrito.
-# Tocar em aprovar, no aviso do protótipo, faz o mesmo que comentar /arte.
+# Aprovar o protótipo não gera imagens: só o comando /arte gera.
 # A escolhida vai para a pasta do jogo, em arte/referencia.jpg, e fica guardada. Escolher não
 # começa a produção: ela só começa quando o Tales mandar.
 on:
@@ -38,8 +38,7 @@ jobs:
       github.event.action == 'edited' &&
       github.event.sender.type == 'User' &&
       github.event.comment.user.login == 'github-actions[bot]' &&
-      (contains(github.event.comment.body, '<!-- arte commit=') ||
-      contains(github.event.comment.body, '<!-- prototipo -->'))))
+      contains(github.event.comment.body, '<!-- arte commit=')))
     concurrency:
       group: arte-${{ github.event.issue.number }}
       cancel-in-progress: false

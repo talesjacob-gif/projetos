@@ -47,7 +47,7 @@ Na pré-produção, a pasta do jogo ganha `arte.md` (visual, personagens, cenár
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-Antes de programar, o Tales escolhe a arte. **Abrir um pedido não gera imagens.** O botão de aprovar o protótipo e gerar imagens é uma autorização paga. Para pedir novas alternativas, comentar `/arte` na issue gera três imagens de como o jogo pode parecer, em pé ou deitadas conforme o `arte.md` disser "celular em pé" ou "celular deitado". O Tales toca na caixinha da imagem que quer, e ela fica guardada para o jogo. Escolher não começa a produção: ela só começa quando o Tales mandar. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI. Escolher uma não gasta nada. Só abra o pedido depois que o Tales aprovar a ficha e não comente `/arte` sem ele pedir.
+**Abrir um pedido ou aprovar o protótipo não gera imagens.** A arte segue o `arte.md` do jogo. Se o Tales quiser ver imagens, comentar `/arte` na issue gera três, em pé ou deitadas conforme o `arte.md`, e gasta o crédito da API da OpenAI. Ele toca na caixinha da que quer, e ela fica guardada. Comentar `/arte 2` escolhe a segunda, e `/arte 2` com um texto a refaz. Não comente `/arte` sem o Tales pedir.
 
 Como funciona o caminho de produção pelo Claude:
 
@@ -64,8 +64,8 @@ Como funciona o caminho de produção pelo Claude:
 **Todo jogo novo tem três paradas:**
 
 1. O Tales aprova a ficha antes de o pedido ser aberto.
-2. O `@claude` faz só um protótipo, com formas simples e sem arte. O Tales joga. Se a ideia principal funcionar, ele toca em aprovar no próprio aviso, e chegam as três imagens. Se quiser mudar algo, comenta começando com `Feedback`, e isso se repete até ele aprovar.
-3. O Tales toca em uma das imagens, e ela fica guardada. Quando ele mandar, marcando `@claude`, o Claude completa o jogo em cima do protótipo.
+2. O `@claude` faz só um protótipo, com formas simples e sem arte. O Tales joga. Se quiser mudar algo, comenta começando com `Feedback`, e isso se repete até ele aprovar.
+3. Quando ele mandar, marcando `@claude`, o Claude completa o jogo em cima do protótipo.
 
 No caminho do Claude, a rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
 
