@@ -1,6 +1,13 @@
 # Critério de arte e fluidez
 
-Vale para todo jogo com imagem aprovada pelo Tales ou com personagem que se mexe. Protótipo fica de fora: ele continua com formas simples e sem arte.
+Vale para todo jogo, com ou sem personagem que se mexe. Protótipo fica de fora: ele continua com formas simples e sem arte.
+
+## Direção de arte: como o Tales aprova
+
+1. Aprovado o protótipo, quem produz fecha o `arte.md` e monta **uma tela de amostra no Godot**: o personagem principal, um cenário e a interface, na posição do celular.
+2. O Tales abre a tela pelo link, no celular, e aprova ou comenta.
+3. **A tela aprovada é a referência do jogo.** Onde este guia fala em imagem ou arte aprovada, é ela (em jogo antigo, `arte/referencia.jpg`).
+4. O estilo, as cores e o clima reforçam as **três palavras** da ficha.
 
 ## Guia de arte de cada jogo (`arte.md`)
 

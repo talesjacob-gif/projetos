@@ -7,7 +7,15 @@
 - [Apple — Games, áudio e interação](https://developer.apple.com/games/get-started/).
 
 ## Guia de áudio de cada jogo (`audio.md`)
-Na pasta do jogo: a identidade sonora em uma frase, a música e o som de cada momento importante.
+Na pasta do jogo, com frases curtas:
+
+- **Identidade sonora:** uma frase, ligada às três palavras da ficha.
+- **Música:** onde toca e que sensação passa.
+- **Sons:** uma linha por momento (entrada, ação, acerto, erro, vitória, derrota) com o que se ouve.
+
+**Como fazer:** gerar os sons por código, como os [geradores do Balcão Nove](../../jogos/Aventura-e-RPG/Balcao-Nove/godot/ferramentas/gerar_sons.py), do [Metalepsis](../../jogos/Quebra-cabeca/Metalepsis/receitas/gerar_sons.py) e do [O Faroleiro](../../jogos/Testes/O-Faroleiro-Godot/godot/ferramentas/gerar_sons.gd).
+
+**Como o Tales aprova:** ele ouve pelo link, no celular, e aprova ou comenta. Cada música e som precisa reforçar as três palavras.
 
 ## Oficina
 Criar mapa audiovisual de eventos: entrada, interação, impactos, coleta, erros, vitória e derrota. Definir camadas de música, ambiente, efeitos e voz separadas. O áudio de uma ação deve coincidir com o evento visível que o jogador percebe, não com pontuação posterior, fim de animação ou outro evento indireto. Efeitos visuais devem diferenciar importância sem encobrir o jogo. Dar previsibilidade com antecipação, ação e recuperação, evitando atrasar o comando.

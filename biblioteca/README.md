@@ -15,7 +15,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | Testes | [Criação e diversão](guias/01-criacao-e-diversao.md), [Narrativa e arte](guias/02-narrativa-e-arte.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | História com escolhas | [Narrativa e arte](guias/02-narrativa-e-arte.md), [Guia do ink](guias/fontes/ink/WritingWithInk.md) |
 | Feito no Godot (todo jogo novo) | [Guia do Godot](GODOT.md), [Cenas](guias/fontes/godot/scene_organization.rst), [Entradas](guias/fontes/godot/input_examples.rst), [Áudio](guias/fontes/godot/audio_buses.rst), [Desempenho](guias/fontes/godot/general_optimization.rst); no [índice de exemplos](exemplos/README.md), só o que o jogo precisar |
-| Com imagem aprovada ou personagem que se mexe | [Arte e fluidez](ARTE.md); no protótipo, não |
+| Todo jogo | [Arte e fluidez](ARTE.md); no protótipo, não |
 | Ao buscar referências, comparar uma gravação ou registrar um aprendizado | [Seis áreas e ficha de observação](REFERENCIAS.md) · [Pousos do filhote na neve](referencias/01-animais/README.md#filhote-acompanhando-um-adulto) · [Pinguim E, comparação dos ritmos e ensaio no iPhone](referencias/06-projetos/pinguim-e.md) |
 | Criar, revisar ou levar um avatar ao jogo | [Movimentos e modelos 3D](../aplicativos/Laboratorio-de-Avatares-3D/movimentos/README.md) · [Fidelidade entre visor e jogo](AVATARES-3D.md#fidelidade-entre-visor-e-jogo) · [Produção de avatares 3D](AVATARES-3D.md) · [Estudo do Pasqualin](referencias/06-projetos/pasqualin.md) |
 | Com objeto, cenário ou personagem em 3D | [Guia do Blender](BLENDER.md), antes de criar qualquer modelo; no protótipo, não |
