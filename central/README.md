@@ -13,7 +13,6 @@ Com Python 3.11 ou mais recente e GitHub CLI autenticado, rode `python3 central/
 - Em **Em teste**, toque em **Jogar** ou **Abrir**. Na ficha do projeto, **Jogar prévia** e **Copiar link** usam o mesmo endereço. A versão indicada é a da exportação, que pode ser anterior ao último commit.
 - **Equipe** guarda rascunhos por projeto e canal. Compartilhar prepara o texto, os links e as decisões para um app escolhido no aparelho. Reunião é uma pauta manual. Decisões são o registro interno do diretor, sem aprovação, envio de trabalho ou merge automático.
 - **Oficina** lê o catálogo de ferramentas em `central/ferramentas.json`. No editor aberto pela Central, toque no nome do personagem e em **Guardar versão na Central**. A Oficina reabre versões sem substituir as anteriores. Salvar continua baixando o arquivo. A busca geral do editor consulta a versão principal pelo servidor da Central. A revisão integrada lê projetos da pasta personagens do editor em PRs abertos da cópia do servidor.
-- **Arte** compara as rodadas e prepara comandos. Confira na issue a rodada mais recente antes de colar. Texto adicional com número pede uma alteração paga. O simples número escolhe sem gerar. O custo indicado é qualitativo. **Financeiro** registra lançamentos manuais em reais, separados por projeto ou gerais.
 - A API do servidor nunca executa código retornado pelos modelos. Todo modelo pode errar. Somente uma alteração revista no GitHub modifica um jogo.
 
 ## Dados privados e integrações opcionais
@@ -23,7 +22,6 @@ Um usuário por servidor. SQLite, cache e cópias de segurança devem ficar fora
 Variáveis de ambiente opcionais, sempre no serviço e nunca no código ou navegador:
 
 - `ESTUDIO_GITHUB` permite sincronizar no servidor com token restrito a projetos, para ler conteúdo, issues e PRs. ↻ substitui a cópia apenas depois de uma consulta completa. O modo local com GitHub CLI também suporta a leitura autenticada.
-- `ESTUDIO_ARTE` é opcional e distinto. Com o token de leitura configurado, permite confirmar um comentário de arte. Restringir a escrita a issues de projetos. A conta precisa ser autorizada pela automação de arte. A geração usa os créditos do segredo que já está no GitHub. A confirmação publica o texto na issue. Se houver falha de rede, confira o histórico antes de repetir.
 - `ESTUDIO_MODELO_CLAUDE` e `ESTUDIO_CHAVE_CLAUDE` habilitam a API de mensagens da Anthropic. `ESTUDIO_MODELO_CODEX` e `ESTUDIO_CHAVE_CODEX` habilitam um modelo compatível com a API Responses da OpenAI. Cada envio pede confirmação e indica o modelo. Inclui até 12 mensagens anteriores do canal, o número do projeto e até oito decisões. Não importa sessões, assinaturas, acesso ao código ou agentes dos apps. Muse continua manual até validar a integração. Não há custo de modelo em modo rascunho.
 
 ## Publicação em projetos

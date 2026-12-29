@@ -150,18 +150,3 @@ def conversar(canal, mensagens, contexto):
     if not texto:
         raise ValueError("Sem resposta de texto.")
     return texto
-
-
-def conferir_comando(numero, item):
-    comando = item["comando"]
-    achado = re.fullmatch(r"/arte(?: ([1-3])(?= |$))?(?: (.{1,2000}))?", comando, re.S)
-    if not achado or re.search(r"@|^---", comando, re.M) or (not achado[1] and (achado[2] or "").isdigit()):
-        raise ValueError("Comando inválido.")
-    issue = github(f"issues/{numero}")
-    if (issue["state"] != "open" or "pull_request" in issue or issue["updated_at"] != item["atualizado"]
-            or not re.search(r"^### Categoria", issue["body"] or "", re.M)):
-        raise ValueError("Atualize o pedido.")
-    if achado[1]:
-        ref = github(f"git/ref/heads/arte/issue-{numero}")
-        if ref["object"]["sha"] != item["arte"]:
-            raise ValueError("As propostas mudaram.")

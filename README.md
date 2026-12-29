@@ -5,7 +5,7 @@ Pedidos, autorizações e produção dos jogos e aplicativos do Estúdio Tales.
 
 O Muse cuida da direção criativa, o Codex desenvolve e o Claude revisa e mantém o repositório. Tales escolhe o executor em cada pedido. Quem produz precisa de revisão independente. Para pedir só um parecer de leitura ao Claude, inicie o comentário na issue com `@claude review`. O caminho automatizado de produção pelo Claude descrito abaixo continua disponível quando Tales o escolher.
 
-**Fluxo de produção** · Aprovar ficha → abrir pedido → testar protótipo e aprovar arte, áudio e demo → autorizar artes → escolher referência → autorizar produção → revisar e testar → publicar com o aceite de Tales.
+**Fluxo de produção** · Aprovar ficha → abrir pedido → testar protótipo e aprovar arte, áudio e demo → autorizar produção → revisar e testar → publicar com o aceite de Tales.
 
 ![A esteira do Estúdio, da ficha aprovada ao jogo na vitrine](.github/esteira/esteira.png)
 
@@ -47,7 +47,7 @@ Na pré-produção, a pasta do jogo ganha `arte.md` (visual, personagens, cenár
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-**Abrir um pedido ou aprovar o protótipo não gera imagens.** A arte segue o `arte.md` do jogo. Se o Tales quiser ver imagens, comentar `/arte` na issue gera três, em pé ou deitadas conforme o `arte.md`, e gasta o crédito da API da OpenAI. Ele toca na caixinha da que quer, e ela fica guardada. Comentar `/arte 2` escolhe a segunda, e `/arte 2` com um texto a refaz. Não comente `/arte` sem o Tales pedir.
+A arte de cada jogo segue o `arte.md` da pasta dele.
 
 Como funciona o caminho de produção pelo Claude:
 
@@ -82,7 +82,7 @@ Sempre que o trabalho for concluído ou interrompido por qualquer motivo, quem p
 ## Decisões, gasto e segurança
 - Só o Tales decide: começar, pausar ou encerrar projeto, mudar as três palavras ou o Reprova se, gastar, publicar para fora, dar acesso e mudar regra. Silêncio não é aprovação. Autorização vale dentro do que foi combinado, sem pedir o mesmo voto duas vezes.
 - Produto primeiro: melhoria interna (oficina) não atrasa jogo ou aplicativo por decisão da equipe. Se puder atrasar, dizer qual produto, por quanto tempo e qual a alternativa, e esperar o Tales. Pedido de oficina responde essas duas perguntas na própria issue.
-- Sem autorização de gasto, gasto novo é zero — inclui `/arte`, créditos e assinaturas. Dizer o valor ou crédito antes de gastar.
+- Sem autorização de gasto, gasto novo é zero — inclui créditos e assinaturas. Dizer o valor ou crédito antes de gastar.
 - Na dúvida, seguir as partes seguras e reversíveis e registrar a hipótese; parar só na decisão que passa da autorização. Instruções conflitantes: vale a mais recente e específica do Tales; se persistir, preservar o estado atual e perguntar uma decisão só.
 - Fazer uma vez: antes de repetir envio ou produção, conferir se já aconteceu. Mudança mínima, sem mexer em outro projeto, guardando o caminho de volta.
 - Estado honesto: só dizer "em execução" ou "pronto" com prova; sem prova, dizer o que falta. Link de teste não é publicado; publicar é decisão do Tales.

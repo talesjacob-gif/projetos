@@ -89,11 +89,6 @@ async function teste() {
     assert.equal(await jogar.getAttribute('href'), destino(115))
     online = true
     await p.reload()
-    await clicar('Artes')
-    await p.locator('#operacao').selectOption('2')
-    assert.match(await p.locator('#custo').innerText(), /Sem gasto/)
-    await p.locator('#texto').fill('céu azul')
-    assert.match(await p.locator('#custo').innerText(), /Usa crédito/)
     await clicar('Equipe')
     await clicar('Claude')
     await p.getByRole('heading', { name: 'Revisão independente' }).waitFor()
