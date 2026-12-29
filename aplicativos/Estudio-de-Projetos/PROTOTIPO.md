@@ -6,6 +6,7 @@ Este aplicativo está em protótipo. Ele para aqui até o Tales comparar com o P
 
 Em `criacao/`, três salas com um jogo só, a Caça à Mosquinha: Game Design, Personagens e Cenários. O Tales vai dizer se agrada antes de fazer as outras.
 
+- As salas ficam lado a lado: Game Design na esquerda, Personagens no centro e Cenários na direita. Embaixo, o jogo que elas formam.
 - Cada sala mostra a peça de verdade, no lugar de textos sobre ela: a partida rodando, o Pasqualin em 3D e a mosquinha, a clareira em camadas.
 - Dá para mexer na peça, sentir na hora e abrir o jogo de verdade com as mudanças, ao lado de como ele é hoje.
 - Dá para comentar tocando no ponto da peça. Mudanças e comentários viram um pedido pronto para colar na issue do jogo.

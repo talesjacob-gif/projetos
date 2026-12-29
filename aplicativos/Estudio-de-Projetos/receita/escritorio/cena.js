@@ -87,7 +87,7 @@ function prepararMateriais() {
 
 // ---------- formas ----------
 export const quadros = [], gente = []
-class Sala {
+export class Sala {
   constructor(grupo, nome) { this.g = grupo; this.nome = nome }
   por(geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, pai = this.g) {
     const m = new T.Mesh(geo, mat)

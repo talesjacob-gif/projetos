@@ -1,7 +1,7 @@
 // Gera as imagens prontas do escritório, sem Blender nem serviço externo.
 // node gerar.cjs PASTA_DO_THREE SAIDA planta,arte,... PASSES ESCALA QUADROS
 // QUADROS > 0 gera só a sequência de movimento dos especialistas.
-// PAGINA=/criacao/salas.html usa a variação das salas de Criação.
+// PAGINA=/criacao/salas.html com o nome trio gera as três salas de Criação lado a lado.
 const http = require('http'), fs = require('fs'), path = require('path')
 const { chromium } = require('playwright')
 const [three, saida, oque, passes = '96', escala = '1', nq = '0'] = process.argv.slice(2), pagina = process.env.PAGINA || '/pagina.html'
@@ -28,12 +28,12 @@ const gravar = (nome, url) => fs.writeFileSync(path.join(saida, nome), Buffer.fr
     const r = await pg.evaluate(async ({ nome, passes, escala, nq }) => {
       window.rev ||= E.criarRevelador()
       const planta = nome === 'planta'
-      const L = planta ? 1290 : 1170, A = planta ? 1830 : 1080
+      const [L, A] = E.medida?.(nome) || (planta ? [1290, 1830] : [1170, 1080]), tudo = planta || nome === 'trio'
       const l = Math.round(L * escala), a = Math.round(A * escala)
       const cam = E.camera(planta ? null : nome, l / a)
       cam.updateMatrixWorld(); cam.updateProjectionMatrix()
       const [cx, cz] = planta ? [0, 0] : E.centro(E.SALAS.indexOf(nome))
-      const op = { cam, l, a, passes, alcance: planta ? 18 : 5, alvo: [cx, 0, cz], fundo: planta ? '#06231c' : '#0b2f25' }
+      const op = { cam, l, a, passes, alcance: planta ? 18 : tudo ? 7 : 5, alvo: [cx, 0, cz], fundo: planta ? '#06231c' : '#0b2f25' }
       if (nq) {
         // Recorte de cada especialista, em nq momentos do mesmo gesto.
         const m0 = E.montar({ t: 0, so: planta ? null : nome })
@@ -52,14 +52,14 @@ const gravar = (nome, url) => fs.writeFileSync(path.join(saida, nome), Buffer.fr
       }
       const m = E.montar({ t: 0, so: planta ? null : nome })
       const tela = await rev.revelar({ ...op, cena: m.cena })
-      const meus = m.quadros.filter((q) => planta || q.sala === nome)
+      const meus = m.quadros.filter((q) => tudo || q.sala === nome)
       const vis = rev.mascara({ cena: m.cena, cam, l, a })
       // Camada da frente: só o que passa diante das telas.
       const f = Object.assign(document.createElement('canvas'), { width: l, height: a }), x = f.getContext('2d')
       x.beginPath()
       const quadros = {}, coberto = {}
       for (const q of meus) {
-        const id = (planta ? q.sala + '.' : '') + q.id, p = E.projetar(q, cam, l, a)
+        const id = (tudo ? q.sala + '.' : '') + q.id, p = E.projetar(q, cam, l, a)
         quadros[id] = p.map(([u, v]) => [+(u / escala).toFixed(2), +(v / escala).toFixed(2)])
         p.forEach(([u, v], i) => (i ? x.lineTo(u, v) : x.moveTo(u, v))); x.closePath()
       }

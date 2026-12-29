@@ -33,7 +33,7 @@ O motor do Godot vem de `jogos/Testes/O-Faroleiro-Godot`, porque é o mesmo arqu
 cd aplicativos/Estudio-de-Projetos/criacao
 python3 receita/preparar_jogo.py PASTA_DO_JOGO SAIDA_NOVA GODOT_4.8   # refaz jogo/jogo.pck; ajuste o tamanho em jogo/index.html
 node receita/fotos.cjs                                                # fotos do Pasqualin
-PAGINA=/criacao/salas.html node ../receita/escritorio/gerar.cjs PASTA_DO_THREE SAIDA gamedesign,personagens,cenarios 96 1
+PAGINA=/criacao/salas.html node ../receita/escritorio/gerar.cjs PASTA_DO_THREE SAIDA trio 96 1 && python3 receita/trio.py SAIDA
 node testes/partida.mjs && node testes/navegador.cjs
 ```
 

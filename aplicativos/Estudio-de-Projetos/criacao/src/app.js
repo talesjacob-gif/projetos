@@ -3,7 +3,7 @@ import * as E from './estado.js'
 import * as P from './pecas.js'
 import { nova, lingua } from './partida.js'
 import { matriz } from '../../src/projecao.js'
-import QUADROS from '../salas/quadros.js'
+import QUADROS, { TAMANHO } from '../salas/quadros.js'
 import { ic } from '../../src/texto.js'
 
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), camada = $('#camada')
@@ -16,7 +16,7 @@ let palco = null // o que está vivo na tela: { fechar }
 let pecaAtual = 'pasqualin', separado = false, comentando = false
 
 // ---------- casca ----------
-const topo = (sala) => `<header id="topo">${sala ? `<a class="bola" href="#" aria-label="Voltar às três salas">${ic('volta')}</a><div class="tit"><b>${sala.nome}</b><small>${JOGO.nome}</small></div>` : `<img src="pecas/icone.webp" alt=""><div class="tit"><b>${JOGO.nome}</b><small>Em teste</small></div>`}<a class="jogar" href="#testar">${ic('play')}<span></span></a></header>`
+const topo = (sala) => `<header id="topo">${sala ? `<a class="bola" href="#" aria-label="Voltar às três salas">${ic('volta')}</a><div class="tit"><b>${sala.nome}</b><small>${JOGO.nome}</small></div>` : `<img src="pecas/icone.webp" alt=""><div class="tit"><b>${JOGO.nome}</b><small>Em teste</small></div>`}${sala ? `<a class="jogar" href="#testar">${ic('play')}<span></span></a>` : ''}</header>`
 const barra = '<button id="cesta" type="button" data-a="pedido" hidden></button>'
 function atualizarCesta() {
   const m = E.mudancas().length, n = E.notas().length, b = $('#cesta'), j = $('.jogar span')
@@ -28,33 +28,33 @@ function atualizarCesta() {
 
 // ---------- as três salas ----------
 function telaInicio() {
-  app.innerHTML = `${topo()}<main class="inicio"><div class="abre"><h1>Criação</h1><p>Três salas formam o jogo. Entre, mexa e teste.</p></div><div class="portas">${SALAS.map((s) => `
-    <a class="porta" href="#${s.id}" data-sala="${s.id}"><div class="cena"><div class="escala"><img src="salas/${s.id}.webp" width="1170" height="1080" alt=""></div></div><div class="placa"><div><h2>${s.nome}</h2><p>${s.forma}</p></div><em data-conta="${s.id}" hidden></em>${ic('volta')}</div></a>`).join('')}</div></main>${barra}`
-  const por = (sala, q, el, w, h, junto = '') => { el.style.cssText += `;width:${w}px;height:${h}px;transform:${matriz(w, h, QUADROS[sala][q])}`; el.className = 'peca ' + junto; $(`[data-sala=${sala}] .escala`).append(el); return el }
-  const v = E.valores(), div = (h) => Object.assign(document.createElement('div'), { innerHTML: h })
-  const jogo = por('gamedesign', 'jogo', P.tela(390, 780), 390, 780)
-  por('gamedesign', 'regra', div(`<p><b>${v.meta}</b> ${v.meta === 1 ? 'mosquinha' : 'mosquinhas'}</p><p>em <b>${v.tempo}</b> segundos</p>`), 570, 324, 'regra')
-  por('personagens', 'caras', div(['desconfiado', 'sorriso', 'curioso'].map((c) => `<i style="background-image:url(pecas/pasqualin-${c}.webp)"></i>`).join('')), 640, 320, 'caras')
-  const pas = por('personagens', 'principal', P.tela(600, 600), 600, 600, 'pe'), mos = por('personagens', 'segundo', P.tela(200, 200), 200, 200)
-  const luz = por('cenarios', 'lugar', P.tela(510, 300), 510, 300)
-  const cam = ['luz', 'tras', 'chao'].map((q) => por('cenarios', q, P.tela(390, 780), 390, 780, 'vidro'))
-  const medir = () => document.querySelectorAll('.cena').forEach((c) => { const k = c.clientWidth / 1170; c.firstElementChild.style.transform = `translateY(${(c.clientHeight - 1080 * k) * 0.36}px) scale(${k})` })
-  const ro = new ResizeObserver(medir); ro.observe($('.portas')); medir()
+  const v = E.valores(), m = E.mudancas().length, [LA, AL] = TAMANHO
+  app.innerHTML = `${topo()}<main class="inicio"><div class="abre"><h1>Criação</h1><p>Três salas formam o jogo. Entre, mexa e teste.</p></div>
+    <div class="trio"><div class="cena" style="aspect-ratio:${LA}/${AL}"><div class="escala" style="width:${LA}px;height:${AL}px"><img src="salas/trio.webp" width="${LA}" height="${AL}" alt=""></div></div>
+    <div class="portas">${SALAS.map((s) => `<a class="porta" href="#${s.id}" data-sala="${s.id}"><span class="placa"><b>${s.nome}</b><small>${s.forma}</small><em data-conta="${s.id}" hidden></em></span></a>`).join('')}</div></div>
+    <svg class="une" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0v7q0 8 8 8h84q8 0 8 8v7M150 0v30M250 0v7q0 8-8 8h-84q-8 0-8 8v7"/></svg>
+    <a class="formado" href="#testar"><canvas width="780" height="300" aria-hidden="true"></canvas><span><b>${JOGO.nome}</b><small>${m ? `Com ${plural(m, 'mudança sua', 'mudanças suas')}` : 'Como é hoje'}</small></span><i class="jogar">${ic('play')}<span></span></i></a></main>${barra}`
+  const escala = $('.escala'), por = (q, w, h, junto = '') => { const c = P.tela(w, h); c.style.cssText = `width:${w}px;height:${h}px;transform:${matriz(w, h, QUADROS[q])}`; c.className = 'peca ' + junto; escala.append(c); return c }
+  const jogo = por('gamedesign.jogo', 390, 780), pas = por('personagens.principal', 600, 600, 'pe'), mos = por('personagens.segundo', 200, 200)
+  const cam = ['luz', 'tras', 'chao'].map((q) => por('cenarios.' + q, 390, 780, 'vidro'))
+  const medir = () => { escala.style.transform = `scale(${$('.cena').clientWidth / LA})` }
+  const ro = new ResizeObserver(medir); ro.observe($('.cena')); medir()
   const p = nova(E.valores); p.robo = 1.4
   const fixo = () => {
-    pas.getContext('2d').drawImage(P.pasqualin(v.cara_caca) || P.tela(1, 1), 0, 0, 600, 600)
-    let x = luz.getContext('2d'); x.save(); x.scale(510 / 390, 510 / 390); x.translate(0, -390); P.cena(x, v, v.cara_caca); x.restore()
+    let x = pas.getContext('2d'); x.clearRect(0, 0, 600, 600); const f = P.pasqualin(v.cara_caca); if (f) x.drawImage(f, 0, 0, 600, 600)
     cam.forEach((c, i) => { x = c.getContext('2d'); if (!i) x.drawImage(P.clareira(v.hora, v.raios), 0, 0, 390, 780); else if (v[i === 1 ? 'folhas_tras' : 'folhas_chao']) P.folhas(x, i === 1 ? 'tras' : 'chao', v.hora) })
+    x = $('.formado canvas').getContext('2d'); x.setTransform(2, 0, 0, 2, 0, -2 * 385); P.cena(x, v, v.cara_caca); P.mosca(x, 318, 440, 0.15, (v.tamanho / 100) * 1.2, v.cor, 1)
   }
   const anda = (t, d) => {
     // Uma partida que se joga sozinha, só para mostrar a sala viva.
     p.robo -= d; p.andar(d)
     if (p.robo < 0) { p.robo = 2.6; if (p.estado === 'vitoria' || p.estado === 'fim') Object.assign(p, nova(E.valores), { robo: 1.4 }); else { const m = p.onde(); p.tocar(m.x, m.y) } }
-    pintarPartida(jogo.getContext('2d'), p, v, false)
-    const x = mos.getContext('2d'); x.clearRect(0, 0, 200, 200); P.mosca(x, 100, 104 + 7 * Math.sin(t * 3), 0.12 * Math.sin(t * 2), (v.tamanho / 100) * 2.1, v.cor, t)
+    let x = jogo.getContext('2d'); pintarPartida(x, p, v, false)
+    x.fillStyle = 'rgba(6,35,28,.92)'; x.beginPath(); x.roundRect(45, 36, 300, 84, 42); x.fill(); x.fillStyle = '#fff'; x.font = '800 46px system-ui,sans-serif'; x.textAlign = 'center'; x.fillText(`${p.pontos}/${v.meta} · ${Math.ceil(p.estado === 'ensino' ? v.tempo : p.resta)}s`, 195, 94)
+    x = mos.getContext('2d'); x.clearRect(0, 0, 200, 200); P.mosca(x, 100, 108 + 7 * Math.sin(t * 3), 0.12 * Math.sin(t * 2), Math.min(2.9, (v.tamanho / 100) * 2.1), v.cor, t)
   }
-  P.carregar.then(() => { if (palco === eu) fixo() })
   const eu = palco = { fechar: () => { ro.disconnect(); parar() } }, parar = rodar(anda)
+  P.carregar.then(() => palco === eu && fixo())
 }
 // Um relógio só por tela. Com movimento reduzido, pinta uma vez.
 function rodar(f) {
