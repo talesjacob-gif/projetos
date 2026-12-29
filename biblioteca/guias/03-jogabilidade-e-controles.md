@@ -52,3 +52,7 @@ Repita no meio da partida depois que peças ou regras mudarem. Em ações de pre
 
 1. Conferir o **Reprova se** da ficha, item por item.
 2. Enviar o link. O Tales joga no iPhone e aprova ou diz o que mudar: se entendeu sem explicação, se o toque responde como esperado e se os controles passam as três palavras.
+
+## Em aplicativo
+
+No lugar do `demo.md` e das fases, partir do fluxo principal ([Telas, fluxo e dados](08-aplicativos-telas-fluxo-e-dados.md)). Valem a interface na tela e a verificação de toques. O primeiro uso ensina pela própria tela, com rótulos claros. Na aprovação, o Tales faz o fluxo no iPhone, no lugar de jogar.
