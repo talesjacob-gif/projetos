@@ -1,10 +1,11 @@
-import { SETORES, ORDEM, PLANTA, GITHUB, REPO } from './setores.js'
-import { montar, usa, trechos, chave, cru } from './estado.js'
+import { SETORES, ORDEM, PLANTA, GRUPOS, grupoDe, GITHUB, REPO } from './setores.js'
+import { montar, usa, motivo, trechos, chave, cru } from './estado.js'
 import { copia, aoVivo } from './leitura.js'
 import { esc, marcar, plano, quando, plural, ic, imagensDe } from './texto.js'
 import { matriz, MEDIDA } from './projecao.js'
 import { telas, ESTADOS, url, desenharOnda, capturas } from './material.js'
 import { TREINO, treino } from './treino.js'
+import { painel, valido } from './painel.js'
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
 const topo = $('#topo'), palco = $('#palco'), camada = $('#camada'), avisos = $('#aviso')
@@ -12,11 +13,12 @@ const ler = (k, v) => { try { return JSON.parse(localStorage.getItem('estudio-de
 const guardar = (k, v) => { try { localStorage.setItem('estudio-de-projetos/' + k, JSON.stringify(v)) } catch {} }
 const parado = () => ler('quieto', false) || matchMedia('(prefers-reduced-motion:reduce)').matches
 
-let cenas, dados, projetos = [], P, V, sala = null, aba = 'material', lendo = false, espera = null
-const conferidos = ler('conferidos', {}), pedidos = ler('pedidos', [])
+let cenas, dados, projetos = [], P, V, sala = null, aba = 'material', lendo = false, espera = null, quadro = null, volta = null, realce = null
+const largo = matchMedia('(min-width:900px)')
+const fora = ler('fora', {}), conferidos = ler('conferidos', {}), pedidos = ler('pedidos', [])
 
 // ---------- estado de cada sala ----------
-const pendentes = (p, v, s) => (conferidos[p.id + '|' + s] === v.sha ? [] : v.trocas.filter((t) => t.para === s && !t.junto))
+const pendentes = (p, v, s) => (conferidos[p.id + '|' + s] === v.sha ? [] : v.trocas.filter((t) => t.para === s && !t.junto && usa(p, v, s) !== 'nao'))
 function estado(p, v, s) {
   if (p.simulado) return treino.estado(s)
   if (pendentes(p, v, s).length) return 'revisar'
@@ -25,31 +27,42 @@ function estado(p, v, s) {
   if (u !== 'tem') return u
   return v.mudou[s].length && conferidos[p.id + '|' + s] !== v.sha ? 'mudou' : 'ok'
 }
-const conta = (p, v) => { const e = ORDEM.map((s) => estado(p, v, s)).filter((x) => x !== 'nao' && x !== 'junto'); return { total: e.length, dia: e.filter((x) => x !== 'revisar' && x !== 'falta').length, revisar: ORDEM.filter((s) => estado(p, v, s) === 'revisar') } }
+const conta = (p, v) => { const e = ORDEM.map((s) => estado(p, v, s)).filter((x) => x !== 'nao' && x !== 'junto'); return { nao: ORDEM.filter((s) => estado(p, v, s) === 'nao'), total: e.length, dia: e.filter((x) => x !== 'revisar' && x !== 'falta').length, revisar: ORDEM.filter((s) => estado(p, v, s) === 'revisar') } }
 const nomeVersao = (p, v) => (p.simulado ? 'Simulação' : v.pr ? `Em trabalho · PR ${v.pr}` : v.id === 'publicada' ? (p.publicado ? 'Publicada' : p.fase) : 'Na ideia')
 const etiqueta = (e) => `<span class="tag ${e}">${ic(ESTADOS[e][0])}${ESTADOS[e][1]}</span>`
 const mini = (p, c = 'mini') => (p.capa ? `<img class="${c}" src="${esc(p.capa)}" alt="" loading="lazy">` : `<span class="${c}">${p.simulado ? ic('play') : esc(p.nome[0])}</span>`)
 
 // ---------- navegação ----------
-const rota = () => `#${P.id}${sala ? '/' + sala : ''}`
-function ir(s, troca) { sala = s; aba = 'material'; if (location.hash !== rota()) history[troca ? 'replaceState' : 'pushState']({}, '', rota()); desenhar(); scrollTo(0, 0) }
+const rota = () => (quadro ? `#painel${quadro === 'geral' ? '' : '/' + quadro}` : `#${P.id}${sala ? '/' + sala : ''}`)
+function irPainel(q) { quadro = q; sala = volta = null; if (location.hash !== rota()) history.pushState({}, '', rota()); desenhar(); scrollTo(0, 0) }
+function ir(s, troca) { sala = s; quadro = null; if (!s) volta = null; aba = 'material'; if (location.hash !== rota()) history[troca ? 'replaceState' : 'pushState']({}, '', rota()); desenhar(); scrollTo(0, 0) }
 function escolher(p, v) { P = p; V = v || p.versoes[0]; guardar('ultimo', p.id); espera = null }
 function lerRota() {
   const [id, s] = decodeURIComponent(location.hash.slice(1)).split('/')
+  quadro = id === 'painel' ? (valido(s) ? s : 'geral') : null
+  if (quadro) return (sala = volta = null)
   const p = [TREINO, ...projetos].find((x) => x.id === id)
   if (p && p !== P) escolher(p)
   sala = PLANTA.includes(s) ? s : null
+  if (!sala) volta = null
 }
 addEventListener('popstate', () => { fecharCamada(); lerRota(); desenhar() })
 
 function desenhar() {
   document.documentElement.classList.toggle('quieto', parado())
+  if (quadro) {
+    topo.innerHTML = `<img class="redondo" src="../../icon.png" alt="Estúdio Tales" onerror="this.src='icone/icone-180.png'"><b class="titulo">Painel do Estúdio</b><button class="redondo" data-a="reler" aria-label="Ler o GitHub agora">${ic('girar')}</button>`
+    palco.innerHTML = `${troca()}${painel(quadro, { projetos, estado, pendentes, porque, mini, nomeVersao, lido: dados.lido, largo: largo.matches })}`
+    return $('.filtros [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }
   const jogar = P.simulado || V.jogar
-  topo.innerHTML = `${sala ? `<button class="redondo" data-a="planta" aria-label="Voltar para a planta">${ic('volta')}</button>` : `<img class="redondo" src="../../icon.png" alt="Estúdio Tales" onerror="this.src='icone/icone-180.png'">`}
+  topo.innerHTML = `${sala ? `<button class="redondo" data-a="planta" aria-label="${volta ? 'Voltar para o painel' : 'Voltar para a planta'}">${ic('volta')}</button>` : `<img class="redondo" src="../../icon.png" alt="Estúdio Tales" onerror="this.src='icone/icone-180.png'">`}
     <button class="proj" data-a="projetos" aria-label="Trocar de projeto. Atual: ${esc(P.nome)}, ${esc(nomeVersao(P, V))}">${mini(P)}<div><b>${esc(P.nome)}</b><small>${esc(nomeVersao(P, V))}</small></div>${ic('baixo')}</button>
     ${jogar ? `<button class="jogar" data-a="jogar">${ic('play')}${P.classe === 'Jogo' || P.simulado ? 'Jogar' : 'Abrir'}</button>` : ''}`
   sala ? desenharSala() : desenharPlanta()
 }
+
+const troca = () => `<div class="abas troca" role="tablist"><button role="tab" aria-selected="${!quadro}" data-a="planta">Projeto aberto</button><button role="tab" aria-selected="${!!quadro}" data-painel="geral">Todos os projetos</button></div>`
 
 // ---------- cenas prontas com o material por cima ----------
 function cena(nome, T) {
@@ -62,7 +75,7 @@ function cena(nome, T) {
     h += `<div class="tl" data-tela="${s}.${id}" style="width:${w}px;height:${a}px;--u:${Math.min(w, a * 1.5)}px;transform:${matriz(w, a, q)}">${t.html}</div>`
   }
   if (c.frente) h += `<img src="salas/${nome}-frente.webp" width="${c.l}" height="${c.a}" alt="">`
-  c.gestos.forEach((g, i) => { const [x, y, w, a] = g.rec; h += `<div class="gesto" style="left:${x}px;top:${y}px;width:${w}px;height:${a}px;background-image:url(salas/gesto-${pl ? 'planta-' : ''}${g.sala}.webp);background-size:${w * g.n}px ${a}px;--w:${w * g.n}px;--n:${g.n};--d:${(1.9 + (i % 4) * 0.37).toFixed(2)}s"></div>` })
+  c.gestos.forEach((g, i) => { if (!P.simulado && usa(P, V, g.sala) === 'nao') return; const [x, y, w, a] = g.rec; h += `<div class="gesto" style="left:${x}px;top:${y}px;width:${w}px;height:${a}px;background-image:url(salas/gesto-${pl ? 'planta-' : ''}${g.sala}.webp);background-size:${w * g.n}px ${a}px;--w:${w * g.n}px;--n:${g.n};--d:${(1.9 + (i % 4) * 0.37).toFixed(2)}s"></div>` })
   return `<div class="escala" data-base="${pl ? 0.5 : 0.62}" style="width:${c.l}px;height:${c.a}px">${h}</div>`
 }
 const observa = new ResizeObserver((es) => es.forEach(({ target: t }) => ajustar(t)))
@@ -96,9 +109,9 @@ function desenharPlanta() {
   const placas = PLANTA.map((s) => {
     const [x, y, w, h] = c.areas[s], m = s === 'mesa', e = m ? '' : estado(P, V, s), at = ['revisar', 'mudou', 'falta', 'nao', 'ficha', 'junto'].includes(e)
     const nome = m ? 'Mesa do projeto' : SETORES[s].curto || SETORES[s].nome
-    return `<button class="sala-b" data-sala="${s}" style="left:${pc(x, c.l)};top:${pc(y, c.a)};width:${pc(w, c.l)};height:${pc(h, c.a)}" aria-label="${m ? nome : SETORES[s].nome}${e ? ': ' + ESTADOS[e][1] : ''}"><span class="placa ${e}"><b>${nome}</b><span>${at ? ic(ESTADOS[e][0]) + ESTADOS[e][1] : SEGUNDA[s]}</span></span></button>`
+    return `<button class="sala-b ${e === 'nao' ? 'nao' : ''} ${!realce || m ? '' : GRUPOS[realce].setores.includes(s) ? 'realce' : 'apaga'}" data-sala="${s}" style="${m ? '' : `--g:${GRUPOS[grupoDe(s)].cor};`}left:${pc(x, c.l)};top:${pc(y, c.a)};width:${pc(w, c.l)};height:${pc(h, c.a)}" aria-label="${m ? nome : SETORES[s].nome}${m ? '' : ', ' + GRUPOS[grupoDe(s)].nome}${e ? ': ' + ESTADOS[e][1] : ''}">${e === 'nao' ? `<i class="luz">${ic('proibido')}</i>` : ''}<span class="placa ${e}"><b>${nome}</b><span>${at ? ic(ESTADOS[e][0]) + ESTADOS[e][1] : SEGUNDA[s]}</span></span></button>`
   }).join('')
-  palco.innerHTML = `<div class="planta"><div class="chao">${cena('planta', T)}${fios()}${placas}</div><div class="lado">${proximo(n)}</div></div>`
+  palco.innerHTML = `${troca()}<div class="planta"><div><nav class="grupos" aria-label="Categorias dos setores">${Object.entries(GRUPOS).map(([k, g]) => `<button data-realce="${k}" aria-pressed="${realce === k}" style="--g:${g.cor}"><i></i>${g.curto}</button>`).join('')}</nav><div class="chao">${cena('planta', T)}${fios()}${placas}</div></div><div class="lado">${proximo(n)}</div></div>`
   const ch = $('.chao'); ajustar(ch); observa.observe(ch); vivas(ch, T)
 }
 // Fios da troca: saem de quem mudou e chegam a quem precisa revisar.
@@ -111,7 +124,7 @@ function fios() {
     return `<path d="${d}"/>${parado() ? `<circle r="12" cx="${x1}" cy="${y1}"/>` : `<circle r="12"><animateMotion dur="${2.2 + (i % 3) * 0.4}s" repeatCount="indefinite" path="${d}" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".4 0 .3 1"/></circle>`}`
   }).join('')}</svg>`
 }
-const anel = (n) => { const c = 2 * Math.PI * 20; return `<div class="anel"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="20" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - n.dia / (n.total || 1))}"/></svg><div><h3>${n.dia} de ${n.total} setores em dia</h3><p>${n.revisar.length ? plural(n.revisar.length, 'sala precisa revisar', 'salas precisam revisar') : 'Nenhuma revisão pendente nesta versão.'}</p></div></div>` }
+const anel = (n) => { const c = 2 * Math.PI * 20; return `<div class="anel"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="20" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - n.dia / (n.total || 1))}"/></svg><div><h3>${n.dia} de ${n.total} setores em dia</h3><p>${n.revisar.length ? plural(n.revisar.length, 'sala precisa revisar', 'salas precisam revisar') : 'Nenhuma revisão pendente nesta versão.'}${n.nao.length ? `<br>${n.nao.length === 1 ? 'Não se aplica' : 'Não se aplicam'}: ${n.nao.map((s) => SETORES[s].nome).join(', ')}.` : ''}</p></div></div>` }
 const porque = (ts) => ts.map((t) => `${SETORES[t.de].nome} mudou ${plural(t.arquivos.length, 'arquivo', 'arquivos')}`)
 function proximo(n) {
   if (P.simulado) return treino.cartao()
@@ -136,9 +149,11 @@ function desenharSala() {
   const nomes = { material: ['imagem', 'Material'], modelo: ['cubo', sala === 'cenarios' ? 'Maquete' : 'Modelo'], ferramenta: ['ferramenta', sala === 'testes' ? 'Jogar' : sala === 'mesa' ? 'Projetos' : 'Ferramenta'], caderno: ['livro', sala === 'mesa' ? 'Biblioteca' : 'Caderno'] }
   if (sala === 'mesa' || sala === 'testes') delete pt.material
   if (P.simulado) for (const k of ['material', 'modelo', 'caderno', 'ferramenta']) if (!(k === 'ferramenta' && ['mesa', 'testes'].includes(sala))) delete pt[k]
+  const semUso = !P.simulado && sala !== 'mesa' && usa(P, V, sala) === 'nao'
+  if (semUso) for (const k in pt) delete pt[k]
   if (pt.modelo && !V.setores?.[sala].some((a) => a.tipo === 'modelo')) delete pt.modelo
   const pontos = Object.entries(pt).map(([k, v]) => { const xy = typeof v === 'string' ? meioQ(c.quadros[v]) : v; return `<button class="ponto" data-ponto="${k}" data-xy="${xy.map(Math.round)}"><span>${ic(nomes[k][0])}${nomes[k][1]}</span></button>` }).join('')
-  palco.innerHTML = `<section class="sala"><div class="vista">${cena(sala, T)}<button class="setas ant" data-sala="${PLANTA[(i + 11) % 12]}" aria-label="Sala anterior">${ic('volta')}</button><button class="setas prox" data-sala="${PLANTA[(i + 1) % 12]}" aria-label="Próxima sala">${ic('volta')}</button>${pontos}</div><div class="painel"></div></section>`
+  palco.innerHTML = `<section class="sala"><div class="vista ${semUso ? 'nao' : ''}">${cena(sala, T)}${semUso ? `<div class="apagada">${ic('proibido')}<b>Não se aplica</b><span>${esc(P.nome)} não usa ${esc(SETORES[sala].nome)}</span></div>` : ''}<button class="setas ant" data-sala="${PLANTA[(i + 11) % 12]}" aria-label="Sala anterior">${ic('volta')}</button><button class="setas prox" data-sala="${PLANTA[(i + 1) % 12]}" aria-label="Próxima sala">${ic('volta')}</button>${pontos}</div><div class="painel"></div></section>`
   const vi = $('.vista'); ajustar(vi); observa.observe(vi); vivas(vi, T); deslizar(vi)
   corpo()
 }
@@ -149,6 +164,8 @@ function deslizar(el) {
   el.addEventListener('pointerup', fim); el.addEventListener('pointercancel', () => (x0 = null))
 }
 const Q = (s) => SETORES[s].nome
+const etiquetaGrupo = (s) => `<button class="tag grupo" data-painel="${s}" style="--g:${GRUPOS[grupoDe(s)].cor}"><i></i>${GRUPOS[grupoDe(s)].nome} · ver em todos</button>`
+const marcarFora = () => `<button class="bt" data-a="sem-uso">${ic('proibido')}Não se aplica a este projeto</button>`
 function corpo() {
   const el = $('.painel')
   if (sala === 'mesa') return (el.innerHTML = mesa())
@@ -157,8 +174,9 @@ function corpo() {
   if (P.simulado) { el.innerHTML = cab + treino.sala(sala); treino.ligar(el); return }
   const pend = pendentes(P, V, sala)
   const pedido = pend.length ? `<div class="pedido"><h3 style="margin:0">Precisa revisar</h3><p>${esc(porque(pend).join('. '))}, e ${esc(Q(sala))} não mudou junto.</p><div class="acoes" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="bt" data-a="ver-pedido">Ver o que mudou</button><button class="bt e" data-a="conferi">${ic('certo')}Já conferi</button></div></div>` : ''
+  if (e === 'nao' && aba !== 'evoluir') { el.innerHTML = `${cab}<div class="versao">${etiqueta(e)}${etiquetaGrupo(sala)}</div>${material()}`; return }
   const abas = [['material', 'Material'], ['mudancas', 'Mudanças'], ['evoluir', 'Evoluir'], ['caderno', 'Caderno']]
-  el.innerHTML = `${cab}<div class="versao">${etiqueta(e)}<span class="tag">${esc(P.nome)}</span><span class="tag">${esc(nomeVersao(P, V))}</span></div>${pedido}<div class="abas" role="tablist">${abas.map(([k, n]) => `<button role="tab" aria-selected="${k === aba}" data-aba="${k}">${n}</button>`).join('')}</div><div role="tabpanel">${{ material: material, mudancas: mudancas, evoluir: evoluir, caderno: caderno }[aba]()}</div>`
+  el.innerHTML = `${cab}<div class="versao">${etiqueta(e)}${etiquetaGrupo(sala)}<span class="tag">${esc(P.nome)}</span><span class="tag">${esc(nomeVersao(P, V))}</span></div>${pedido}<div class="abas" role="tablist">${abas.map(([k, n]) => `<button role="tab" aria-selected="${k === aba}" data-aba="${k}">${n}</button>`).join('')}</div><div role="tabpanel">${{ material: material, mudancas: mudancas, evoluir: evoluir, caderno: caderno }[aba]()}</div>`
   if (aba === 'evoluir') $('textarea', el)?.addEventListener('input', previa)
 }
 const ICO = { imagem: 'imagem', som: 'som', modelo: 'cubo', texto: 'texto', codigo: 'codigo' }
@@ -173,12 +191,12 @@ function arquivos(as) {
 function material() {
   lista = []
   const S = SETORES[sala], as = [...V.setores[sala]].sort((a, b) => (b.st ? 1 : 0) - (a.st ? 1 : 0)), tr = trechos(P, sala), u = usa(P, V, sala)
-  if (u === 'nao') return `<div class="calmo"><b>Não se aplica.</b> A ficha diz que este projeto não usa ${esc(S.nome)}. Isso não conta como pendência.</div>`
+  if (u === 'nao') return `<div class="calmo" style="margin-top:14px"><b>${esc(S.nome)} não faz parte deste projeto.</b><br>${esc(motivo(P, sala))} Não conta como pendência.<div style="margin-top:12px">${P.fora?.includes(sala) ? `<button class="bt" data-a="com-uso">${ic('girar')}Voltar a usar este setor</button>` : `<button class="bt" data-aba="evoluir">${ic('ideia')}Pedir para incluir</button>`}</div></div>`
   let h = ''
   if (sala === 'testes' && V.jogar) h += `<button class="bt v largo" data-a="jogar" style="margin-bottom:14px">${ic('play')}${P.classe === 'Jogo' ? 'Jogar' : 'Abrir'} ${V.pr ? 'a versão em trabalho' : 'esta versão'}</button>`
   if (as.length) h += arquivos(as)
-  else if (u === 'falta' && P.publicado) h += `<div class="calmo"><b>Não há arquivo separado de ${esc(S.nome)}.</b><br>Neste projeto, esse conteúdo pode estar dentro do código, que fica em Programação.<div style="margin-top:12px"><button class="bt" data-aba="evoluir">${ic('ideia')}Pedir uma evolução</button></div></div>`
-  else h += `<div class="calmo"><b>Ainda não há arquivo de ${esc(S.nome)}.</b><br>Ponto de partida: ${esc(S.comecar)}<div style="margin-top:12px"><button class="bt" data-aba="evoluir">${ic('ideia')}Pedir a primeira versão</button></div></div>`
+  else if (u === 'falta' && P.publicado) h += `<div class="calmo"><b>Não há arquivo separado de ${esc(S.nome)}.</b><br>Neste projeto, esse conteúdo pode estar dentro do código, que fica em Programação.<div class="acoes"><button class="bt" data-aba="evoluir">${ic('ideia')}Pedir uma evolução</button>${marcarFora()}</div></div>`
+  else h += `<div class="calmo"><b>Ainda não há arquivo de ${esc(S.nome)}.</b><br>Ponto de partida: ${esc(S.comecar)}<div class="acoes"><button class="bt" data-aba="evoluir">${ic('ideia')}Pedir a primeira versão</button>${u === 'falta' ? marcarFora() : ''}</div></div>`
   if (tr.length) h += tr.map(([k, t]) => `<h3>${esc(k)} <span class="sub" style="font-weight:500">· da ficha ${P.issue ? '#' + P.issue.n : ''}</span></h3><div class="md dobra" data-dobra>${marcar(t)}</div><button class="bt" data-a="abrir-dobra" style="margin-top:6px">Ler tudo</button>`).join('')
   return h
 }
@@ -272,7 +290,7 @@ function jogar() {
 }
 
 // ---------- leitura ao vivo ----------
-function carregar(d) { dados = d; projetos = montar(d) }
+function carregar(d) { dados = d; projetos = montar(d); for (const p of projetos) p.fora = fora[p.id] || [] }
 function trocarDados() {
   const id = P.id, v = V.id, antes = P
   P = projetos.find((p) => p.id === id) || (antes.simulado ? TREINO : projetos[0]); V = P.versoes.find((x) => x.id === v) || P.versoes[0]
@@ -293,7 +311,10 @@ async function atualizar(forcar) {
 
 // ---------- toques ----------
 const ACOES = {
-  planta: () => ir(null), projetos: () => folha('Projetos do Estúdio', seletor()), jogar, fechar: () => fecharCamada(),
+  planta: () => (volta && sala ? irPainel(volta) : ir(null)),
+  'sem-uso': () => { const s = sala; P.fora = fora[P.id] = [...new Set([...(P.fora || []), s])]; guardar('fora', fora); desenharSala(); avisar(`${Q(s)} saiu deste projeto, só neste aparelho.`) },
+  'com-uso': () => { const s = sala; P.fora = fora[P.id] = P.fora.filter((x) => x !== s); guardar('fora', fora); desenharSala(); avisar(`${Q(s)} voltou para este projeto.`) },
+  projetos: () => folha('Projetos do Estúdio', seletor()), jogar, fechar: () => fecharCamada(),
   treinar: () => { escolher(TREINO); fecharCamada(); ir(null) },
   conferi: () => { const s = sala; conferidos[P.id + '|' + s] = V.sha; guardar('conferidos', conferidos); const n = conta(P, V); desenharSala(); avisar(n.revisar.length ? `${Q(s)} em dia. ${plural(n.revisar.length, 'sala ainda precisa revisar', 'salas ainda precisam revisar')}.` : 'Todas as salas estão em dia nesta versão.') },
   'ver-pedido': () => { const de = pendentes(P, V, sala)[0].de; ir(de); aba = 'mudancas'; corpo() },
@@ -305,13 +326,16 @@ const ACOES = {
   reler: () => { fecharCamada(); atualizar(true) },
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-a],[data-sala],[data-aba],[data-ponto],[data-arq],[data-som],[data-guia],[data-projeto],[data-versao]')
+  const b = e.target.closest('[data-a],[data-sala],[data-aba],[data-ponto],[data-arq],[data-som],[data-guia],[data-projeto],[data-versao],[data-painel],[data-abre],[data-realce]')
   if (!b) { if (e.target.matches('[data-fundo]')) fecharCamada(); return }
   const vi = b.closest('.vista'); if (vi?._andou && Date.now() - vi._andou < 400) return
   const d = b.dataset
   if (d.a) return ACOES[d.a]?.(b)
   if (d.versao) { V = P.versoes.find((v) => v.id === d.versao); return desenhar() }
   if (d.projeto) { escolher([TREINO, ...projetos].find((p) => p.id === d.projeto)); fecharCamada(); return ir(null) }
+  if (d.painel) return irPainel(d.painel)
+  if (d.realce) { realce = realce === d.realce ? null : d.realce; return desenharPlanta() }
+  if (d.abre) { const [id, s] = d.abre.split('/'), de = quadro; escolher(projetos.find((p) => p.id === id)); ir(s); volta = de; return desenhar() }
   if (d.sala) {
     const alvo = d.aba, chao = $('.chao')
     const vai = () => { ir(d.sala, !!sala); if (alvo) { aba = alvo; corpo() } }
@@ -336,10 +360,11 @@ function ponto(k) {
 document.addEventListener('input', (e) => { if (e.target.id === 'busca') e.target.nextElementSibling.innerHTML = cartoes(e.target.value) })
 document.addEventListener('change', (e) => { if (e.target.id === 'quieto') { guardar('quieto', e.target.checked); desenhar() } })
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') return camada.innerHTML ? fecharCamada() : sala && ir(null)
+  if (e.key === 'Escape') return camada.innerHTML ? fecharCamada() : sala ? ACOES.planta() : quadro && ir(null)
   if (/INPUT|TEXTAREA/.test(e.target.tagName) || camada.innerHTML || !sala) return
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') ir(PLANTA[(PLANTA.indexOf(sala) + (e.key === 'ArrowRight' ? 1 : 11)) % 12], true)
 })
+largo.addEventListener('change', () => quadro && desenhar())
 document.addEventListener('visibilitychange', () => { if (document.hidden) audio?.pause(); else atualizar() })
 
 treino.iniciar({ cheia, avisar, desenhar: () => desenhar(), ir, fechar: fecharCamada, parado, ler, guardar, prender: (f) => (aoFechar = f), sala: () => sala })

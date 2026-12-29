@@ -80,9 +80,17 @@ export const SETORES = {
 export const ORDEM = Object.keys(SETORES)
 // Posição das salas na planta, da esquerda para a direita e de cima para baixo.
 export const PLANTA = [
-  'planejamento', 'gamedesign', 'programacao', 'arte', 'personagens', 'cenarios',
-  'narrativa', 'mesa', 'audio', 'interface', 'testes', 'distribuicao',
+  'planejamento', 'gamedesign', 'narrativa', 'arte', 'personagens', 'cenarios',
+  'audio', 'mesa', 'programacao', 'testes', 'distribuicao', 'interface',
 ]
+// Categorias maiores. Servem só para organizar: nenhuma espera a outra.
+export const GRUPOS = {
+  'ideia-e-regras': { nome: 'Ideia e regras', curto: 'Ideia', cor: '#6b5aa0', setores: ['planejamento', 'gamedesign', 'narrativa'] },
+  'arte-e-som': { nome: 'Arte e som', curto: 'Arte', cor: '#b35a41', setores: ['arte', 'personagens', 'cenarios', 'audio'] },
+  construcao: { nome: 'Construção', curto: 'Construção', cor: '#3b6f96', setores: ['programacao', 'interface'] },
+  'teste-e-entrega': { nome: 'Teste e entrega', curto: 'Entrega', cor: '#667a35', setores: ['testes', 'distribuicao'] },
+}
+export const grupoDe = (s) => Object.keys(GRUPOS).find((k) => GRUPOS[k].setores.includes(s))
 
 const IMAGEM = /\.(png|jpe?g|webp|svg|gif)$/i, SOM = /\.(mp3|ogg|wav|m4a)$/i, MODELO = /\.(glb|gltf)$/i, TEXTO = /\.(md|txt|pdf)$/i
 export const tipo = (p) => (IMAGEM.test(p) ? 'imagem' : SOM.test(p) ? 'som' : MODELO.test(p) ? 'modelo' : TEXTO.test(p) ? 'texto' : 'codigo')

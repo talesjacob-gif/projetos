@@ -4,7 +4,7 @@ import json, math, sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 R = Path(sys.argv[1]); APP = Path(__file__).resolve().parents[2]; S = APP / 'salas'; S.mkdir(exist_ok=True)
-SALAS = 'planejamento gamedesign programacao arte personagens cenarios narrativa mesa audio interface testes distribuicao'.split()
+SALAS = 'planejamento gamedesign narrativa arte personagens cenarios audio mesa programacao testes distribuicao interface'.split()
 L, F, VX, VZ = 4.7, 4.1, .36, 2.6
 def proj(x, y, z):
     e, d, fov = math.radians(57), 139, math.radians(9.75)

@@ -112,10 +112,17 @@ function versao({ id, sha, base, arquivos, mudancas }) {
 
 export const usa = (p, v, s) => {
   if (v.setores[s].length) return 'tem'
+  if (p.fora?.includes(s)) return 'nao'
   const textos = SETORES[s].ficha.map((k) => p.ficha.partes[k]).filter((t) => t !== undefined)
   if (textos.length && textos.every(vazia)) return 'nao'
   if (textos.some((t) => !vazia(t))) return 'ficha'
   return 'falta'
+}
+// Por que o setor não se aplica: a frase da ficha ou a escolha feita no aparelho.
+export const motivo = (p, s) => {
+  if (p.fora?.includes(s)) return 'Você marcou neste aparelho.'
+  const t = SETORES[s].ficha.map((k) => p.ficha.partes[k]).find((t) => t?.trim())?.trim()
+  return t && !/^_no response_$/i.test(t) ? `A ficha diz: “${t.replace(/[*_`]/g, '')}”` : 'Ficou em branco na ficha.'
 }
 export const trechos = (p, s) => SETORES[s].ficha.map((k) => [k, p.ficha.partes[k]]).filter(([, t]) => !vazia(t))
 

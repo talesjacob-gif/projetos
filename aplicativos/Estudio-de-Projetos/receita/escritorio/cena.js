@@ -5,11 +5,19 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 export const LARGURA = 4.7, FUNDO = 4.1, VAO_X = 0.36, VAO_Z = 2.6
 export const SALAS = [
-  'planejamento', 'gamedesign', 'programacao',
+  'planejamento', 'gamedesign', 'narrativa',
   'arte', 'personagens', 'cenarios',
-  'narrativa', 'mesa', 'audio',
-  'interface', 'testes', 'distribuicao',
+  'audio', 'mesa', 'programacao',
+  'testes', 'distribuicao', 'interface',
 ]
+// Tapete e friso de cada categoria. As cores são as mesmas de src/setores.js, mais claras no chão.
+const ZONAS = [
+  [['planejamento', 'gamedesign', 'narrativa'], '#9d90bf', '#6b5aa0'],
+  [['arte', 'personagens', 'cenarios', 'audio'], '#d59a88', '#b35a41'],
+  [['programacao', 'interface'], '#92b1c8', '#3b6f96'],
+  [['testes', 'distribuicao'], '#a9b67e', '#667a35'],
+]
+const zona = (nome) => ZONAS.find(([s]) => s.includes(nome))
 export const centro = (i) => [
   ((i % 3) - 1) * (LARGURA + VAO_X),
   (Math.floor(i / 3) - 1.5) * (FUNDO + VAO_Z),
@@ -513,6 +521,14 @@ export function montar({ t = 0, so = null } = {}) {
     base.caixa(tl, 0.14, tf, M.corredor, 0, -0.145, 0.1, 0.05)
   }
   if (!so) base.caixa(400, 0.1, 400, cor('#06231c', 1), 0, -0.9, 0, 0)
+  if (!so) SALAS.forEach((nome, i) => {
+    const z = zona(nome), [x, y] = centro(i)
+    if (!z) return
+    // Cada tapete avança até a sala vizinha da mesma categoria, para a área ficar contínua.
+    const dir = i % 3 < 2 && z[0].includes(SALAS[i + 1]) ? VAO_X : 0, baixo = z[0].includes(SALAS[i + 3]) ? VAO_Z - 1.62 : 0
+    const f = FUNDO + (i > 8 ? 0.86 : 1.72) + baixo
+    base.caixa(LARGURA + 0.16 + dir, 0.012, f, cor(z[1], 0.9), x + dir / 2, 0, y - FUNDO / 2 - 0.1 + f / 2, 0.005)
+  })
   SALAS.forEach((nome, i) => {
     const g = new T.Group()
     const [x, z] = centro(i)
@@ -526,7 +542,7 @@ export function montar({ t = 0, so = null } = {}) {
       const verde = ['personagens', 'cenarios', 'testes', 'planejamento'].includes(nome)
       s.caixa(LARGURA, 2.1, 0.12, M.parede, 0, 0, -F2 + 0.02, 0.03)
       s.caixa(LARGURA - 0.1, 2.02, 0.02, nome === 'testes' ? M.verde : verde ? cor('#dbe8df', 0.95) : M.parede, 0, 0.03, -F2 + 0.085, 0.006)
-      s.caixa(LARGURA + 0.02, 0.05, 0.16, M.movel, 0, 2.1, -F2 + 0.02, 0.02)
+      s.caixa(LARGURA + 0.02, so ? 0.05 : 0.13, 0.16, so ? M.movel : cor(zona(nome)[2], 0.6), 0, 2.1, -F2 + 0.02, 0.02)
       for (const k of [-1, 1]) {
         s.caixa(0.09, 0.34, FUNDO * 0.62, M.movel, k * (L2 - 0.045), 0, -F2 * 0.36, 0.02)
         s.por(new T.BoxGeometry(0.03, 0.72, FUNDO * 0.6), M.vidro, k * (L2 - 0.045), 0.7, -F2 * 0.36)

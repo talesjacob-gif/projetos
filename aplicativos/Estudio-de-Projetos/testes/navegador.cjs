@@ -38,9 +38,21 @@ const tipos = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
   await pg.getByRole('tab', { name: 'Caderno' }).tap(); await pg.getByText('Áudio, animação e efeitos').tap(); await pg.locator('.leitura .md h4').first().waitFor(); await pg.keyboard.press('Escape'); ok('caderno abre da Biblioteca')
   await pg.goto(base + '#molho-de-chaves/arte'); const caixa = await pg.locator('.vista').boundingBox(); await pg.mouse.move(300, caixa.y + 260); await pg.mouse.down(); await pg.mouse.move(120, caixa.y + 262, { steps: 6 }); await pg.mouse.up(); assert(pg.url().endsWith('/personagens')); ok('deslizar leva à sala vizinha')
 
+  // Setor que não se aplica: apagado na planta, com o motivo da ficha, e escolha que dá para desfazer.
+  await pg.goto(base + '#pinguim'); await pg.locator('.sala-b.nao[data-sala=narrativa]').waitFor(); assert.equal(await pg.locator('.sala-b.nao').count(), 1); await tem('Não se aplica: Narrativa'); await foto('15-nao-se-aplica')
+  await pg.goto(base + '#pinguim/narrativa'); await tem('não faz parte deste projeto'); await tem('A ficha diz'); assert.equal(await pg.locator('.ponto').count(), 0); await foto('16-sala-apagada')
+  await pg.goto(base + '#damas/audio'); await pg.getByText('Não se aplica a este projeto').tap(); await tem('Você marcou neste aparelho'); await pg.goto(base + '#damas'); await pg.locator('.sala-b.nao[data-sala=audio]').waitFor(); await pg.goto(base + '#damas/audio'); await pg.getByText('Voltar a usar este setor').tap(); await tem('Não há arquivo separado'); ok('setor que não se aplica fica apagado, explica o motivo e pode voltar')
+
+  // Painel: tudo, categoria, setor e atalho para a sala.
+  await pg.goto(base + '#pinguim'); await pg.locator('[data-realce=arte-e-som]').tap(); assert.equal(await pg.locator('.sala-b.realce').count(), 4); await pg.locator('.troca [data-painel=geral]').tap(); await tem('projetos precisam de revisão'); await foto('17-painel')
+  const linhas = await pg.locator('.mapa tbody tr').count(), revisa = await pg.locator('.mapa tbody tr').evaluateAll((l) => l.map((t) => !!t.querySelector('.selo.revisar'))); assert(linhas >= 23 && revisa[0] && revisa.lastIndexOf(true) < revisa.indexOf(false))
+  await pg.locator('.filtros [data-painel=construcao]').first().tap(); assert.equal(await pg.locator('.mapa thead th').count(), 2); await foto('18-categoria'); await pg.locator('.filtros.sub [data-painel=interface]').tap(); await tem('Precisam revisar'); await foto('19-setor')
+  assert.equal(await pg.locator('.bloco li').count(), linhas); await pg.locator('.bloco [data-abre="metalepsis/interface"]').tap(); await tem('Precisa revisar'); await pg.locator('#topo [data-a=planta]').tap(); assert(pg.url().endsWith('#painel/interface')); ok(`painel mostra os ${linhas} projetos por categoria e por setor, abre a sala e volta`)
+
   // Todos os projetos abrem, em todas as salas, sem erro.
   await pg.emulateMedia({ reducedMotion: 'reduce' }); await pg.goto(base + '#treino/mesa'); const ids = await pg.locator('[data-projeto]').evaluateAll((l) => l.map((b) => b.dataset.projeto))
   let salas = 0; for (const id of ids) for (const s of ['', 'planejamento', 'gamedesign', 'programacao', 'arte', 'personagens', 'cenarios', 'narrativa', 'mesa', 'audio', 'interface', 'testes', 'distribuicao']) { await pg.evaluate((h) => { location.hash = h }, `${id}${s ? '/' + s : ''}`); await pg.waitForTimeout(12); const t = await pg.evaluate(() => ({ larg: document.documentElement.scrollWidth, h: document.querySelector('h1,h2')?.textContent })); assert(t.larg <= 390 && t.h, id + '/' + s + ' ' + JSON.stringify(t)); salas++ }
+  for (const q of ['', '/ideia-e-regras', '/arte-e-som', '/construcao', '/teste-e-entrega', '/planejamento', '/arte', '/audio', '/testes']) { await pg.evaluate((h) => { location.hash = h }, 'painel' + q); await pg.waitForTimeout(30); assert(await pg.evaluate(() => document.documentElement.scrollWidth <= 390 && !!document.querySelector('.resumo h1')), q); salas++ }
   ok(`${ids.length} projetos na lista, ${salas} telas abertas, nada vaza da largura`)
   assert.deepEqual(erros, []); assert.deepEqual(escritas, []); ok('sem erro no console e sem nenhuma escrita na rede')
   await nav.close(); srv.close()

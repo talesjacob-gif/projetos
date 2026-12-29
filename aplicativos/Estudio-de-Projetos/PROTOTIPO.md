@@ -5,6 +5,9 @@ Este aplicativo está em protótipo. Ele para aqui até o Tales comparar com o P
 ## O que já tem
 
 - Planta 2.5D com os 11 setores abertos ao mesmo tempo, a mesa do projeto e a Biblioteca no centro.
+- Setores reunidos em 4 categorias, cada uma com sua cor e sua área na planta: Ideia e regras, Arte e som, Construção, Teste e entrega. É só organização: nenhuma espera a outra.
+- Painel com todos os projetos, por categoria e por setor, com os que precisam de revisão no topo.
+- Setor que não se aplica fica com a sala apagada e diz o motivo, tirado da ficha. Também dá para marcar à mão. Essa marca vale só no aparelho e some quando chega material.
 - Todos os projetos na lista: publicados, em protótipo, em pull request aberto e os que ainda são só ideia. Cada um abre na versão mais recente e diz qual é.
 - Material de verdade nas telas e nos quadros de cada sala: imagens, código, sons, modelos 3D e trechos da ficha.
 - "Precisa revisar" com o motivo, o que mudou e o botão para marcar como conferido.

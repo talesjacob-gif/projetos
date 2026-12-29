@@ -11,8 +11,8 @@ export const capturas = (v) => imagens(v, 'testes').filter((a) => !/folha|planta
 
 const foto = (u, modo = 'cobre', leg) => ({ html: `<img class="${modo}" src="${esc(u)}" alt="" loading="lazy">${leg ? `<span class="leg">${leg}</span>` : ''}`, ok: true })
 const cartaz = (tit, corpo) => ({ html: `<div class="cartaz"><b>${esc(tit)}</b><p>${esc(corpo)}</p></div>`, ok: true })
-const falta = (s, pub) => pub ? { html: `<div class="cartaz vazio">${ic('texto')}<b>Sem arquivo à parte</b><p>Pode estar dentro do código.</p></div>` } : ({ html: `<div class="cartaz vazio">${ic('mais')}<b>Falta material</b><p>${esc(SETORES[s].nome)} ainda não tem arquivo próprio neste projeto.</p></div>` })
-const nao = () => ({ html: `<div class="cartaz vazio">${ic('menos')}<b>Não se aplica</b><p>Este projeto não usa este setor.</p></div>` })
+const falta = (s, pub) => pub ? { html: `<div class="cartaz vazio">${ic('codigo')}<b>Sem arquivo à parte</b></div>` } : ({ html: `<div class="cartaz vazio">${ic('mais')}<b>Falta material</b><p>${esc(SETORES[s].nome)} ainda não tem arquivo próprio neste projeto.</p></div>` })
+const nao = () => ({ html: `<div class="cartaz vazio">${ic('proibido')}<b>Não se aplica</b></div>` })
 
 const PREFERE = { personagens: /(folha|personagem|pasqualin|pinguim|cabeca|corpo|modelo)/i, cenarios: /(cena|sala|fundo|mapa|torre)/i, arte: /(referencia|icone-512|icone-1024|capa)/i }
 export function telas(p, v) {
@@ -72,6 +72,6 @@ export async function desenharOnda(caixa, arq) {
 
 export const ESTADOS = {
   revisar: ['alerta', 'precisa revisar'], mudou: ['girar', 'mudou'], ok: ['certo', 'em dia'],
-  ficha: ['texto', 'só na ficha'], falta: ['mais', 'falta material'], junto: ['texto', 'sem arquivo à parte'], nao: ['menos', 'não se aplica'],
+  ficha: ['texto', 'só na ficha'], falta: ['mais', 'falta material'], junto: ['codigo', 'sem arquivo à parte'], nao: ['proibido', 'não se aplica'],
 }
 export { url }

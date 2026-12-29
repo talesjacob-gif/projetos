@@ -6,7 +6,8 @@ Página estática instalável. Abra por um servidor local na raiz do repositóri
 
 | Onde | O que é |
 | --- | --- |
-| `src/setores.js` | Setores, quem avisa quem, cadernos, ferramentas e a regra que divide os arquivos |
+| `src/setores.js` | Setores, as 4 categorias, quem avisa quem, cadernos, ferramentas e a regra que divide os arquivos |
+| `src/painel.js` | Painel com todos os projetos, por categoria e por setor |
 | `src/estado.js` | Transforma arquivos, pull requests e issues em projetos com setores |
 | `src/leitura.js` | Leitura do GitHub público, com cópia guardada por 10 minutos |
 | `src/trecho.js`, `src/treino.js` | Física e telas do trecho simulado |
