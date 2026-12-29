@@ -121,8 +121,10 @@ function projeto(p,e,mesma){
   atual=p;if(!mesma)scrollTo(0,0);
   tela.replaceChildren(botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista()}),no("h1",p.nome),no("p",p.tipo,"aviso"));
   const onde=no("label","Este projeto está em"),sel=no("select");
-  COLUNAS.forEach(([n,v])=>{const o=no("option",v===null?"Sem etapa":n);o.value=String(v);sel.append(o)});
-  sel.value=String(p.etapa);sel.style.width="100%";sel.onchange=()=>{const para=sel.selectedOptions[0].textContent;if(!confirm(`Mudar ${p.nome} para "${para}"?`)){sel.value=String(p.etapa);return}p.etapa=sel.value==="null"?null:+sel.value;salvar();projeto(p,p.etapa===null?0:Math.min(p.etapa,3))};
+  // Só as quatro etapas podem ser escolhidas; pronto vem da aprovação ou da publicação.
+  if(p.etapa===null||p.etapa>3){const o=no("option",p.etapa===null?"Escolha a etapa":"Pronto");o.value=String(p.etapa);o.disabled=true;sel.append(o)}
+  ETAPAS.forEach((n,i)=>{const o=no("option",`${i+1}. ${n}`);o.value=String(i);sel.append(o)});
+  sel.value=String(p.etapa);sel.style.width="100%";sel.onchange=()=>{const para=sel.selectedOptions[0].textContent;if(!confirm(`Mudar ${p.nome} para "${para}"?`)){sel.value=String(p.etapa);return}p.etapa=+sel.value;salvar();projeto(p,p.etapa)};
   onde.append(sel);tela.append(onde);
   const nuvem=no("div",null,"cartao"),estadoGH=no("small"),acao=botao("Salvar no GitHub",async()=>{
     acao.disabled=true;p.enviar=true;salvarAqui();estadoGH.textContent="Enviando…";
