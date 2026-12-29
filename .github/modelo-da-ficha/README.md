@@ -5,6 +5,7 @@ A ficha é só o planejamento inicial. A IA que escrever o pedido copia os títu
 - **Frases curtas.** O Tales lê no celular e precisa entender o jogo só de passar o olho.
 - **Nada em branco.** Se não se aplica, escreva "Não tem". Em jogo surpresa, escreva "Surpresa" onde contaria a história.
 - **O Tales dá o ok** nas três palavras, no flow, na história e no Reprova se antes de o pedido ser aberto.
+- **Aplicativo:** no lugar de Flow e História, preencha Usuário e problema e Fluxo principal ([processo](../../biblioteca/PROCESSO-APLICATIVOS.md)).
 - **Visual, sons, controles e ícone não vão na ficha.** Eles são definidos na pré-produção: `arte.md` ([guia de arte](../../biblioteca/ARTE.md)), `audio.md` ([guia de áudio](../../biblioteca/guias/04-audio-animacao-e-efeitos.md)) e `demo.md` ([guia do Godot](../../biblioteca/GODOT.md)), na pasta do jogo.
 - **Não mude os nomes dos títulos e não use linha de três traços:** a automação lê o pedido por eles.
 

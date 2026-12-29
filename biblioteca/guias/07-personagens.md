@@ -1,6 +1,6 @@
 # Criação de personagens
 
-Vale para jogo 2D e 3D. A ferramenta de cada caso ainda será escolhida.
+Vale para jogo 2D e 3D. Em 2D, Godot, com peças e ossos; em 3D, Blender. A IA faz a base (modela, colore e anima) e o Tales faz o ajuste fino no final.
 
 ## 1. Antes de pedir
 
@@ -29,6 +29,6 @@ Na dúvida sobre o estilo, mostrar duas ou três versões simples antes de acaba
 
 ## 4. Aprovar
 
-O Tales aprova ou diz o que mudar. **Só depois de aprovado** se produzem todos os movimentos e os demais personagens.
+O Tales aprova ou diz o que mudar, em até três rodadas; se não chegar lá, muda a abordagem. **Só depois de aprovado** se produzem todos os movimentos e os demais personagens.
 
 A animação e a fluidez seguem o [guia de arte](../ARTE.md). Modelo 3D segue o [guia do Blender](../BLENDER.md).

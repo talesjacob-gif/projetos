@@ -160,16 +160,7 @@ Reserve tempo de produção para refinar o jogo inteiro depois que a jogabilidad
 
 ## 8. Ordem de produção
 
-| Etapa | Resultado esperado |
-| --- | --- |
-| Conceito | Visão criativa, público, três palavras e escopo definidos. |
-| Protótipo | Mecânica central jogável, controles básicos e aprendizado a partir de sessões de jogo. |
-| Amostra de produção (*vertical slice*) | Pequena seção integrada com jogabilidade, arte, interface, som e ritmo próximos ao resultado final. |
-| Produção | Expansão das mecânicas e criação das fases, cenas, personagens e recursos previstos. |
-| Refinamento | Jogo completo, correções de problemas e ajustes de diversão, ritmo, equilíbrio e apresentação. |
-| Versão final | Experiência integral disponível, com limitações conhecidas registradas e critérios de qualidade atendidos. |
-
-Em um jogo pequeno, as etapas podem ser breves e parcialmente simultâneas. Use a amostra de produção para definir o padrão de qualidade e estimar o esforço necessário antes de multiplicar o conteúdo.
+A ordem e as passagens são as do [processo de jogos](PROCESSO-JOGOS.md): Planejamento inicial, Pré-produção, Produção e Qualidade. A amostra de produção corresponde à demo, no fim da Pré-produção.
 
 Escala recomendada, sem reduzir acabamento:
 - **Pequeno:** uma ideia principal bem acabada, com percurso completo e validação no aparelho-alvo.
@@ -198,13 +189,13 @@ Adapte o trabalho ao repositório e ao quadro de produção existentes no Estúd
 
 Os registros do jogo devem ficar dentro da pasta do próprio jogo no repositório, para preservar histórico e contexto no mesmo lugar da entrega.
 
-| Registro sugerido (na pasta do jogo) | Conteúdo |
+| Registro | Conteúdo |
 | --- | --- |
-| `docs/design-do-jogo.md` | Documento de design (GDD) com conceito, três palavras, regras, ciclo principal, narrativa, controles e progressão. |
-| `docs/direcao-de-arte.md` | Diretrizes visuais e sonoras, imagens de referência e exemplos da identidade. |
-| `docs/playtests.md` | Resultados de sessões, versões jogadas, observações e decisões. |
-| Issue única do jogo | Objetivo, aprovações, ajustes, impedimentos e resultados ao longo da produção. |
-| Pull request do jogo | Entrega vinculada à issue, com mudanças, evidências e versão jogável quando aplicável. |
+| Issue única do jogo | Ficha de pedido, as fichas de cada etapa, aprovações, ajustes e resultados de teste. |
+| `arte.md`, na pasta do jogo | Identidade visual, personagens, cenários e ícone. |
+| `audio.md`, na pasta do jogo | Música e sons. |
+| `demo.md`, na pasta do jogo | Jogabilidade, mecânicas e sistemas, controles, duração e o que fica de fora. |
+| Pull request do jogo | Entrega vinculada à issue, com evidências e versão jogável. |
 
 Use GitHub Projects para acompanhar o estado das issues e entregas, se já fizer parte da organização do Estúdio. Preserve as decisões criativas no repositório e atualize os registros conforme o jogo evolui.
 

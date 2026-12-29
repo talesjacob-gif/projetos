@@ -5,9 +5,9 @@ Pedidos, autorizações e produção dos jogos e aplicativos do Estúdio Tales.
 
 O Muse cuida da direção criativa, o Codex desenvolve e o Claude revisa e mantém o repositório. Tales escolhe o executor em cada pedido. Quem produz precisa de revisão independente. Para pedir só um parecer de leitura ao Claude, inicie o comentário na issue com `@claude review`. O caminho automatizado de produção pelo Claude descrito abaixo continua disponível quando Tales o escolher.
 
-**Fluxo de produção** · Aprovar ficha → abrir pedido → testar protótipo e aprovar arte, áudio e demo → autorizar produção → revisar e testar → publicar com o aceite de Tales.
+**Fluxo de produção** · Planejamento inicial → Pré-produção → Produção → Qualidade. Cada passagem depende da aprovação do Tales. [Processo de jogos](biblioteca/PROCESSO-JOGOS.md) · [Processo de aplicativos](biblioteca/PROCESSO-APLICATIVOS.md)
 
-![A esteira do Estúdio, da ficha aprovada ao jogo na vitrine](.github/esteira/esteira.png)
+![A esteira do Estúdio, as quatro etapas e as passagens](.github/esteira/esteira.png)
 
 Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes (que representam a categoria do respectivo jogo) contida dentro da pasta jogos deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
 
@@ -32,7 +32,7 @@ Se a mudança afetar mais de um item, consulte os envolvidos. Se houver dúvida 
 
 O desenho da esteira é uma representação visual das regras, não uma fonte de regras. Se a mudança alterar o fluxo que ele representa, informe ao Tales que o desenho precisará ser atualizado. Esta orientação sobre mudanças de regras não dispensa a leitura dos guias exigidos para produzir um jogo.
 
-Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [modelo da ficha](.github/modelo-da-ficha/README.md). A ficha é só o planejamento inicial:
+Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [modelo da ficha](.github/modelo-da-ficha/README.md). A ficha é só o planejamento inicial. Em aplicativo, no lugar de Flow e História entram usuário, problema e fluxo principal. Em jogo:
 - Título: o nome do jogo ou do aplicativo, que também é o nome da pasta dele.
 - Categoria. Aplicativo usa a categoria Aplicativos.
 - Três palavras que definem a experiência.
@@ -61,13 +61,15 @@ Como funciona o caminho de produção pelo Claude:
 
 **Quando o Codex produz,** o Tales manda o pedido pelo aplicativo, e o Codex abre o próprio pull request com `Closes #número`. O Godot, o link na issue e a prévia da Central funcionam do mesmo jeito. A revisão independente é do Claude: comente `@claude review` na issue. Ele responde só com um parecer, sem mudar o jogo, e o Codex corrige o que for real antes de o Tales testar.
 
-**Todo jogo novo tem três paradas:**
+**Paradas, para jogo e aplicativo.** O detalhe de cada etapa está no [processo de jogos](biblioteca/PROCESSO-JOGOS.md) e no [de aplicativos](biblioteca/PROCESSO-APLICATIVOS.md).
 
 1. O Tales aprova a ficha antes de o pedido ser aberto.
-2. O `@claude` faz só um protótipo, com formas simples e sem arte. O Tales joga. Se quiser mudar algo, comenta começando com `Feedback`, e isso se repete até ele aprovar.
-3. Quando ele mandar, marcando `@claude`, o Claude completa o jogo em cima do protótipo.
+2. Protótipo, com telas ou formas simples. O Tales testa e aprova, comentando `Feedback` se quiser mudar.
+3. Resto da Pré-produção, até a demo. O Tales aprova no iPhone.
+4. Produção, até a Versão Beta. O Tales aprova no iPhone.
+5. Qualidade: revisão de outra IA e teste no iPhone. Aprovada, o projeto está pronto e pode ir para o merge.
 
-No caminho do Claude, a rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
+No caminho do Claude, a rodada do Codex só começa com o jogo completo. Enquanto não houver Versão Beta, a pasta do projeto tem o arquivo `PROTOTIPO.md`.
 
 A menção ao Codex no fluxo automatizado serve para revisar pull requests. Para desenvolvimento, envie o pedido ao Codex pelo aplicativo. Em issue, `@codex` não começa nada.
 
