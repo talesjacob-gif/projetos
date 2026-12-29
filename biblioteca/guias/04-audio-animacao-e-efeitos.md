@@ -6,6 +6,9 @@
 - [Godot — Audio buses (original)](fontes/godot/audio_buses.rst): roteamento, níveis e processamento.
 - [Apple — Games, áudio e interação](https://developer.apple.com/games/get-started/).
 
+## Guia de áudio de cada jogo (`audio.md`)
+Na pasta do jogo: a identidade sonora em uma frase, a música e o som de cada momento importante.
+
 ## Oficina
 Criar mapa audiovisual de eventos: entrada, interação, impactos, coleta, erros, vitória e derrota. Definir camadas de música, ambiente, efeitos e voz separadas. O áudio de uma ação deve coincidir com o evento visível que o jogador percebe, não com pontuação posterior, fim de animação ou outro evento indireto. Efeitos visuais devem diferenciar importância sem encobrir o jogo. Dar previsibilidade com antecipação, ação e recuperação, evitando atrasar o comando.
 

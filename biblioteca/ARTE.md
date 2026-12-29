@@ -1,6 +1,16 @@
 # Critério de arte e fluidez
 
-Vale para todo jogo com imagem aprovada pelo Tales ou com personagem que se mexe. Protótipo de jogo grande fica de fora: ele continua com formas simples e sem arte.
+Vale para todo jogo com imagem aprovada pelo Tales ou com personagem que se mexe. Protótipo fica de fora: ele continua com formas simples e sem arte.
+
+## Guia de arte de cada jogo (`arte.md`)
+
+Na pasta do jogo, com frases curtas. A automação lê este arquivo para gerar as três imagens.
+
+- **Modelo e posição:** 2D ou 3D, câmera, "celular em pé" ou "celular deitado".
+- **Estilo, cores e clima.**
+- **Personagens:** quem são, como parecem e como se mexem.
+- **Cenários:** os lugares e o que aparece neles.
+- **Ícone:** símbolo e cores.
 
 Jogo que já existia antes deste guia não precisa ser refeito. Num ajuste, mude só o que foi pedido.
 

@@ -5,13 +5,13 @@ Pedidos, autorizações e produção dos jogos e aplicativos do Estúdio Tales.
 
 O Muse cuida da direção criativa, o Codex desenvolve e o Claude revisa e mantém o repositório. Tales escolhe o executor em cada pedido. Quem produz precisa de revisão independente. Para pedir só um parecer de leitura ao Claude, inicie o comentário na issue com `@claude review`. O caminho automatizado de produção pelo Claude descrito abaixo continua disponível quando Tales o escolher.
 
-**Fluxo de produção** · Aprovar ficha → abrir pedido → testar protótipo se o jogo for grande → autorizar artes → escolher referência → autorizar produção → revisar e testar → publicar com o aceite de Tales.
+**Fluxo de produção** · Aprovar ficha → abrir pedido → testar protótipo e aprovar arte, áudio e demo → autorizar artes → escolher referência → autorizar produção → revisar e testar → publicar com o aceite de Tales.
 
 ![A esteira do Estúdio, da ficha aprovada ao jogo na vitrine](.github/esteira/esteira.png)
 
 Cada jogo é criado em uma pasta própria dentro de alguma das pastas existentes (que representam a categoria do respectivo jogo) contida dentro da pasta jogos deste repositório, com o nome do jogo. O trabalho em um jogo não altera a pasta de outro.
 
-**Aplicativos** é a categoria dos projetos que não são jogos: testes de aplicativo, automações e ferramentas. Cada aplicativo fica em pasta própria em `aplicativos/<Nome-do-aplicativo>`, fora da pasta `jogos/`. Aplicativos web podem ser cadastrados na [Vitrine](VITRINE.md) pelo arquivo `aplicativos.json`. O pedido usa a mesma ficha dos jogos, com a categoria Aplicativos e a seção Reprova se; onde um campo não se aplica, escrever "Não tem". Aplicativo não é obrigatoriamente feito no Godot: a tecnologia e a forma de testar são definidas na ficha.
+**Aplicativos** é a categoria dos projetos que não são jogos: testes de aplicativo, automações e ferramentas. Cada aplicativo fica em pasta própria em `aplicativos/<Nome-do-aplicativo>`, fora da pasta `jogos/`. Aplicativos web podem ser cadastrados na [Vitrine](VITRINE.md) pelo arquivo `aplicativos.json`. O pedido usa a mesma ficha dos jogos, com a categoria Aplicativos; onde um campo não se aplica, escrever "Não tem". Aplicativo não é obrigatoriamente feito no Godot: a tecnologia e a forma de testar são definidas na ficha, em Referências e orientações necessárias.
 
 A pasta [planos-para-o-futuro-so-consulta](planos-para-o-futuro-so-consulta) guarda planos para o futuro e serve só para consulta do Tales. Nada nela é pedido nem regra: não ler nem aplicar ao produzir um jogo, a não ser que o Tales peça.
 
@@ -32,29 +32,22 @@ Se a mudança afetar mais de um item, consulte os envolvidos. Se houver dúvida 
 
 O desenho da esteira é uma representação visual das regras, não uma fonte de regras. Se a mudança alterar o fluxo que ele representa, informe ao Tales que o desenho precisará ser atualizado. Esta orientação sobre mudanças de regras não dispensa a leitura dos guias exigidos para produzir um jogo.
 
-Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [modelo da ficha](.github/modelo-da-ficha/README.md), contendo:
+Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [modelo da ficha](.github/modelo-da-ficha/README.md). A ficha é só o planejamento inicial:
 - Título: o nome do jogo ou do aplicativo, que também é o nome da pasta dele.
-- Categoria do projeto, e se ele tem história com escolhas. Aplicativo usa a categoria Aplicativos.
-- Tamanho: Curto, até uns 15 minutos e com uma ideia só, ou Grande, mais longo ou com vários sistemas.
-- Pilares: o que o jogo é e o que não é. O Tales aprova antes de o pedido ser aberto.
+- Categoria. Aplicativo usa a categoria Aplicativos.
 - Três palavras que definem a experiência.
-- Objetivo do pedido.
-- Imagens da ideia: capa, personagens e cenas de começo, meio e fim.
-- História (surge ou é contada; linear ou com escolhas), personagens e cenários.
-- Jogabilidade e controles.
 - Flow: o equilíbrio entre o que o jogo exige e o que o jogador sabe.
-- Sons e música.
-- Como o jogo deve parecer: modelo (2D ou 3D, câmera, celular em pé ou deitado), estilo, lugar, cores e clima.
-- Entrega esperada.
+- História: quem é o personagem, onde está e o que quer; surge ou é contada; linear ou com escolhas.
 - Reprova se: de 3 a 5 itens observáveis no teste que reprovam a entrega, escritos antes da produção. Quem produz confere a lista e declara, item por item, que passou; se um item reprovar, corrige antes de entregar ao Tales.
 - Referências e orientações necessárias.
-- Revisão do Tales: a lista que ele marca depois de ler. Marcar não chama ninguém.
+
+Na pré-produção, a pasta do jogo ganha `arte.md` (visual, personagens, cenários, posição do celular e ícone), `audio.md` (música e sons) e `demo.md` (jogabilidade, controles, duração e o que fica de fora). Quem faz o protótipo escreve a proposta dos três, e o Tales aprova.
 
 **Todo jogo novo é feito no Godot (aplicativo segue a tecnologia definida na ficha dele), com o Blender de apoio só quando o [guia dele](biblioteca/BLENDER.md) permitir. Quem produz é a IA que o Tales escolher: Codex, Claude, Muse ou outra.** Ela segue a própria issue, que traz as instruções na parte "Referências e orientações necessárias", e só termina quando o link para jogar estiver nos comentários.
 
 **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-Antes de programar, o Tales escolhe a arte. **Abrir um pedido não gera imagens.** Em jogo Grande, o botão de aprovar e gerar imagens continua sendo uma autorização paga. Para pedir as primeiras artes de um jogo curto ou novas alternativas, comentar `/arte` na issue gera três imagens de como o jogo pode parecer, em pé ou deitadas conforme a ficha disser "celular em pé" ou "celular deitado". O Tales toca na caixinha da imagem que quer, e ela fica guardada para o jogo. Escolher não começa a produção: ela só começa quando o Tales mandar. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI. Escolher uma não gasta nada. Só abra o pedido depois que o Tales aprovar a ficha e não comente `/arte` sem ele pedir.
+Antes de programar, o Tales escolhe a arte. **Abrir um pedido não gera imagens.** O botão de aprovar o protótipo e gerar imagens é uma autorização paga. Para pedir novas alternativas, comentar `/arte` na issue gera três imagens de como o jogo pode parecer, em pé ou deitadas conforme o `arte.md` disser "celular em pé" ou "celular deitado". O Tales toca na caixinha da imagem que quer, e ela fica guardada para o jogo. Escolher não começa a produção: ela só começa quando o Tales mandar. Comentar `/arte 2` escolhe a segunda do mesmo jeito, e `/arte 2` com um texto refaz a segunda com a mudança. Gerar imagens gasta o crédito da API da OpenAI. Escolher uma não gasta nada. Só abra o pedido depois que o Tales aprovar a ficha e não comente `/arte` sem ele pedir.
 
 Como funciona o caminho de produção pelo Claude:
 
@@ -68,13 +61,13 @@ Como funciona o caminho de produção pelo Claude:
 
 **Quando o Codex produz,** o Tales manda o pedido pelo aplicativo, e o Codex abre o próprio pull request com `Closes #número`. O Godot, o link na issue e a prévia da Central funcionam do mesmo jeito. A revisão independente é do Claude: comente `@claude review` na issue. Ele responde só com um parecer, sem mudar o jogo, e o Codex corrige o que for real antes de o Tales testar.
 
-**Jogo grande tem três paradas:**
+**Todo jogo novo tem três paradas:**
 
-1. O Tales aprova os pilares antes de o pedido ser aberto.
+1. O Tales aprova a ficha antes de o pedido ser aberto.
 2. O `@claude` faz só um protótipo, com formas simples e sem arte. O Tales joga. Se a ideia principal funcionar, ele toca em aprovar no próprio aviso, e chegam as três imagens. Se quiser mudar algo, comenta começando com `Feedback`, e isso se repete até ele aprovar.
 3. O Tales toca em uma das imagens, e ela fica guardada. Quando ele mandar, marcando `@claude`, o Claude completa o jogo em cima do protótipo.
 
-Jogo curto não tem protótipo. No caminho do Claude, a rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
+No caminho do Claude, a rodada do Codex só começa com o jogo completo. Enquanto o jogo for protótipo, a pasta dele tem o arquivo `PROTOTIPO.md`, que o Claude apaga ao completar o jogo.
 
 A menção ao Codex no fluxo automatizado serve para revisar pull requests. Para desenvolvimento, envie o pedido ao Codex pelo aplicativo. Em issue, `@codex` não começa nada.
 
@@ -87,7 +80,7 @@ A aprovação e o acompanhamento ficam registrados nos comentários da própria 
 Sempre que o trabalho for concluído ou interrompido por qualquer motivo, quem produziu deverá responder na issue, informando o resultado ou explicando o impedimento.
 
 ## Decisões, gasto e segurança
-- Só o Tales decide: começar, pausar ou encerrar projeto, mudar pilar, gastar, publicar para fora, dar acesso e mudar regra. Silêncio não é aprovação. Autorização vale dentro do que foi combinado, sem pedir o mesmo voto duas vezes.
+- Só o Tales decide: começar, pausar ou encerrar projeto, mudar as três palavras ou o Reprova se, gastar, publicar para fora, dar acesso e mudar regra. Silêncio não é aprovação. Autorização vale dentro do que foi combinado, sem pedir o mesmo voto duas vezes.
 - Produto primeiro: melhoria interna (oficina) não atrasa jogo ou aplicativo por decisão da equipe. Se puder atrasar, dizer qual produto, por quanto tempo e qual a alternativa, e esperar o Tales. Pedido de oficina responde essas duas perguntas na própria issue.
 - Sem autorização de gasto, gasto novo é zero — inclui `/arte`, créditos e assinaturas. Dizer o valor ou crédito antes de gastar.
 - Na dúvida, seguir as partes seguras e reversíveis e registrar a hipótese; parar só na decisão que passa da autorização. Instruções conflitantes: vale a mais recente e específica do Tales; se persistir, preservar o estado atual e perguntar uma decisão só.

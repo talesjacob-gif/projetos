@@ -10,7 +10,7 @@ A regra é uma só: **usar o Blender apenas quando o jogador vai notar a diferen
 | --- | --- |
 | Jogo em 2D com imagem aprovada | A própria imagem. Sem Blender |
 | Animar personagem 2D | [Estúdio de Personagens](../ferramentas/estudio-personagens/README.md) |
-| Protótipo de jogo Grande | Formas simples do Godot. Sem Blender |
+| Protótipo | Formas simples do Godot. Sem Blender |
 | Peça 3D simples, ou que aparece pequena na tela | Formas do Godot, por código |
 | Forma que o jogo calcula, como um aro que abre de tamanhos diferentes | Código do Godot |
 | Objeto ou cenário 3D com detalhe, visto de perto, girado ou em destaque | **Blender** |

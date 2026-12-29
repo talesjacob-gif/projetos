@@ -93,17 +93,17 @@ def ler_caixinhas(texto):
     return marca[1], [int(n) for n in re.findall(r"^- \[[xX]\] \*\*Quero a imagem ([1-3])\*\*", texto, re.M)]
 
 
-def tamanho(issue, pedido):
+def tamanho(issue, pedido, guia=""):
     """O comentário vale mais que a ficha. Quem não diz a posição do celular recebe imagem deitada."""
-    for texto in (pedido, issue["body"] or ""):
+    for texto in (pedido, guia, issue["body"] or ""):
         achado = re.search(r"\b(?:celular|tela|imagem)\s+(?:(em pé|na vertical|vertical)|deitad[oa]|(?:na )?horizontal)\b", texto, re.I)
         if achado:
             return EM_PE if achado[1] else DEITADO
     return DEITADO
 
 
-def montar_texto(issue, pedido, proposta):
-    posicao = "na vertical, com o celular em pé" if tamanho(issue, pedido) == EM_PE else "na horizontal"
+def montar_texto(issue, pedido, proposta, guia=""):
+    posicao = "na vertical, com o celular em pé" if tamanho(issue, pedido, guia) == EM_PE else "na horizontal"
     partes = [
         f"Crie uma captura de tela de como este jogo de celular pode parecer durante a partida, {posicao}.",
         "Deve parecer um jogo pronto e bem acabado, feito por artistas, com um estilo visual único e coerente.",
@@ -113,6 +113,8 @@ def montar_texto(issue, pedido, proposta):
     ]
     if pedido:
         partes.append(f"Direção de arte pedida, que vale mais que o resto: {pedido}")
+    if guia:
+        partes.append(f"Guia de arte deste jogo:\n{guia[:4000]}")
     corpo = re.split(r"\n\s*---", (issue["body"] or "").replace("\r", ""))[0]
     partes.append(f"Nome do jogo, só para contexto: {issue['title']}.\nPedido do jogo:\n{corpo[:6000]}")
     return "\n\n".join(partes)
@@ -199,7 +201,7 @@ def buscar_proposta(numero, qual, commit=None):
     return base64.b64decode(gh("GET", f"git/blobs/{achado['sha']}")["content"])
 
 
-def ramo_do_jogo(numero, principal):
+def ramo_do_jogo(numero, principal, criar=True):
     """O mesmo ponto de partida que o claude.yml usa: o pull request aberto ou a última cópia salva."""
     abertos = gh("GET", "pulls?state=open&per_page=100")
     for pr in abertos:
@@ -213,9 +215,21 @@ def ramo_do_jogo(numero, principal):
         if (not gh("GET", f"pulls?state=all&head={dono}:{ultimo}")
                 and gh("GET", f"compare/{principal}...{ultimo}")["ahead_by"] > 0):
             return ultimo
+    if not criar:
+        return principal
     novo = f"claude/issue-{numero}-" + time.strftime("%Y%m%d-%H%M", time.gmtime())
     gh("POST", "git/refs", {"ref": f"refs/heads/{novo}", "sha": gh("GET", f"git/ref/heads/{principal}")["object"]["sha"]})
     return novo
+
+
+def guia_de_arte(issue):
+    """O arte.md da pasta do jogo, do mesmo ponto de partida da produção. Vazio se ainda não existir."""
+    principal = "main"
+    ramo = urllib.parse.quote(ramo_do_jogo(issue["number"], principal, criar=False))
+    achado = gh("GET", "contents/" + urllib.parse.quote(pasta_do_jogo(issue) + "/arte.md") + f"?ref={ramo}", falta_ok=True)
+    if not achado:
+        return ""
+    return base64.b64decode(achado["content"]).decode("utf-8", "replace")
 
 
 def claude_trabalhando(issue):
@@ -300,7 +314,8 @@ def escolher_tocando(evento):
 
 def propor(issue, qual, pedido):
     numero, gasto, imagens, falha = issue["number"], 0.0, [], None
-    medida = tamanho(issue, pedido)
+    guia = guia_de_arte(issue)
+    medida = tamanho(issue, pedido, guia)
     if qual:
         base = buscar_proposta(numero, qual)
         imagem, gasto = refazer(base, "Mantenha o mesmo jogo, o mesmo estilo e a mesma composição. Mude só isto: " + pedido, medida)
@@ -308,7 +323,7 @@ def propor(issue, qual, pedido):
     else:
         for proposta in PROPOSTAS:
             try:
-                imagem, valor = gerar(montar_texto(issue, pedido, proposta), medida)
+                imagem, valor = gerar(montar_texto(issue, pedido, proposta, guia), medida)
             except Aviso as erro:
                 falha = erro
                 break
