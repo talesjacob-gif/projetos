@@ -37,10 +37,12 @@ Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [
 - Categoria do projeto, e se ele tem história com escolhas. Aplicativo usa a categoria Aplicativos.
 - Tamanho: Curto, até uns 15 minutos e com uma ideia só, ou Grande, mais longo ou com vários sistemas.
 - Pilares: o que o jogo é e o que não é. O Tales aprova antes de o pedido ser aberto.
+- Três palavras que definem a experiência.
 - Objetivo do pedido.
 - Imagens da ideia: capa, personagens e cenas de começo, meio e fim.
-- História, personagens e cenários.
+- História (surge ou é contada; linear ou com escolhas), personagens e cenários.
 - Jogabilidade e controles.
+- Flow: o equilíbrio entre o que o jogo exige e o que o jogador sabe.
 - Sons e música.
 - Como o jogo deve parecer: modelo (2D ou 3D, câmera, celular em pé ou deitado), estilo, lugar, cores e clima.
 - Entrega esperada.
