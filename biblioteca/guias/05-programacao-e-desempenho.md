@@ -39,3 +39,7 @@ Ao encontrar travamento, medir duração de quadros e separar carregamento, simu
 Antes de entregar, conferir a lista **Reprova se** da issue, item por item.
 
 Executar início a fim, repetir ação/resultado, reiniciar e interromper sessão. Quando há progresso, verificar salvamento e recuperação; testar versão integrada. Em jogos web instaláveis, validar cache offline e dados salvos com identificador próprio do jogo (nome da pasta/versão) para evitar conflito com outras instalações. Documentar falhas, reproduzir e corrigir sem alterar outros jogos. Registrar licenças de dependências e recursos.
+
+## Em aplicativo
+
+A tecnologia é a da ficha; Godot só se ela disser. No lugar das mecânicas, responder antes do código, a partir de [Telas, fluxo e dados](08-aplicativos-telas-fluxo-e-dados.md): telas e estados (vazia, carregando, erro, concluído), dados guardados, regras e cálculos, e o que acontece sem internet. Separar tela, regras e dados. Conferir os cálculos com exemplos, a gravação interrompida e a atualização sem perder dados antigos.

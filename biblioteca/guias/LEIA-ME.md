@@ -18,6 +18,7 @@ Edição inicial • 23/12/2026. Complementa o [manual criativo](../MANUAL.md) e
 | Engenharia e desempenho | [05](05-programacao-e-desempenho.md) |
 | Publicação e comercialização | [06](06-publicacao-e-comercializacao.md) |
 | Criação de personagens | [07](07-personagens.md) |
+| Aplicativos: telas, fluxo e dados | [08](08-aplicativos-telas-fluxo-e-dados.md) |
 
 ## Materiais integrais disponíveis
 - [Godot — documentação original](fontes/godot/ORIGEM.md): organização de cenas, entradas, barramentos de áudio e otimização. CC BY 3.0, textos em inglês.

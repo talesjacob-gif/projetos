@@ -66,3 +66,7 @@ O personagem precisa parecer vivo o tempo todo, e não um desenho que toca uma a
 - Comparar uma captura do personagem parado com a imagem aprovada, lado a lado. Se rosto, proporções, textura, cores ou luz estiverem longe, corrigir. Se não conseguir, parar e avisar.
 - Olhar uma sequência de quadros de cada movimento. Procurar emenda aparente, peça solta, olho atravessando a pálpebra, sombra cortada e pulo entre um movimento e outro.
 - Dizer ao Tales o que falta conferir no iPhone.
+
+## Em aplicativo
+
+A identidade é própria do aplicativo e parte das três palavras. Onde este guia fala em jogo, partida, personagem ou cenário, ler: as telas do fluxo principal. A tela de amostra é feita na tecnologia da ficha, não precisa ser Godot. Priorizar leitura: texto legível, contraste, o mesmo botão sempre igual e movimento só para mostrar o que mudou.

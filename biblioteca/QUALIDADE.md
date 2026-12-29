@@ -67,3 +67,19 @@ Escopo muda por porte. Padrão de qualidade não.
 - Registrar somente o que foi realmente testado.
 - Separar fato observado, hipótese e sugestão.
 - Declarar limitações de acesso, de aparelho ou de tempo quando existirem.
+
+## Em aplicativo
+
+Valem as regras de registro e de gravidade acima. No lugar da tabela de jogo, usar:
+
+| Item | Passa quando | Prova mínima |
+|---|---|---|
+| Primeiro uso | Quem nunca viu chega ao resultado sem explicação. | Relato de quem usou e onde travou. |
+| Resposta de ação | Todo toque mostra que foi recebido; espera tem aviso. | Vídeo no iPhone. |
+| Erro e volta | O erro diz o que fazer e não apaga o que foi digitado. | Um erro provocado e a recuperação. |
+| Dados | Fechar e reabrir não perde nem duplica. | Antes e depois. |
+| Cálculos e regras | Os exemplos do pedido dão o resultado esperado. | Entradas e saídas anotadas. |
+| Sem internet | Funciona ou avisa, como foi definido. | Teste em modo avião. |
+| Privacidade | Só guarda o necessário; nada pessoal ou senha no repositório. | Lista do que é guardado e onde. |
+| Telas no iPhone | Toque de pelo menos 44 x 44 pt e nada cortado. | Capturas. |
+| Ícone | Segue os [ícones de projeto](IDENTIDADE.md#ícones-de-projeto). | Matriz e miniatura. |
