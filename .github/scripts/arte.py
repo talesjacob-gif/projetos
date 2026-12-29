@@ -26,7 +26,6 @@ CATEGORIAS = {
     "Casual e Simulação": "Casual-e-Simulacao", "Testes": "Testes",
 }
 # Marca do aviso de protótipo, escrita pelo gerar-jogo-godot.yml.
-PROTOTIPO = "<!-- prototipo -->"
 GITHUB = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 OPENAI = os.environ.get("OPENAI_API_URL", "https://api.openai.com/v1")
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
@@ -262,28 +261,6 @@ def escolher(issue, principal, qual, commit=None):
             f"Para quem for produzir: a imagem está em `{caminho}`, no ramo `{ramo}`.")
 
 
-def aprovar_prototipo(issue, principal, comentario, texto):
-    """O toque em aprovar no aviso do protótipo pede as três imagens. Devolve None quando não há nada a fazer."""
-    caixa = r"^- \[[xX]\] (\*\*Aprovar o protótipo.*)$"
-    if not re.search(caixa, texto, re.M):
-        return None
-    # Fecha a caixinha antes de gerar. Se algo falhar, ela volta para tentar de novo.
-    fechado = re.sub(caixa, "✅ **Protótipo aprovado.** As três imagens chegam aqui em alguns minutos.", texto, flags=re.M)
-    gh("PATCH", f"issues/comments/{comentario}", {"body": fechado.replace(PROTOTIPO + "\n", "")})
-    try:
-        if claude_trabalhando(issue):
-            raise Aviso("O Claude está trabalhando neste jogo agora. Espere ele terminar e aprove de novo.")
-        ramo = urllib.parse.quote(ramo_do_jogo(issue["number"], principal))
-        if not gh("GET", "contents/" + urllib.parse.quote(pasta_do_jogo(issue) + "/PROTOTIPO.md") + f"?ref={ramo}", falta_ok=True):
-            raise Aviso("Este jogo não está mais na fase de protótipo. Para ver imagens novas, comente `/arte`.")
-        if not os.environ.get("OPENAI_API_KEY"):
-            raise Aviso("Falta guardar a chave da OpenAI nos segredos, com o nome `OPENAI_API_KEY`.")
-        return propor(issue, None, "")
-    except Exception:
-        gh("PATCH", f"issues/comments/{comentario}", {"body": re.sub(caixa, r"- [ ] \1", texto, flags=re.M)})
-        raise
-
-
 def escolher_tocando(evento):
     """Trata o toque na caixinha. Devolve None quando não há nada a fazer."""
     issue, numero = evento["issue"], evento["comment"]["id"]
@@ -292,8 +269,6 @@ def escolher_tocando(evento):
         return None
     # Lê o comentário como está agora: um toque anterior pode já ter resolvido.
     texto = gh("GET", f"issues/comments/{numero}")["body"].replace("\r", "")
-    if PROTOTIPO in texto:
-        return aprovar_prototipo(issue, evento["repository"]["default_branch"], numero, texto)
     commit, marcadas = ler_caixinhas(texto)
     if not marcadas:
         return None

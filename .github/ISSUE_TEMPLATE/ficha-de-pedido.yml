@@ -18,8 +18,8 @@ body:
 
         **Fluxo quando o Tales escolhe o Claude para produzir. Para o Codex desenvolver, envie a ficha no aplicativo. Com o jogo pronto, comente `@claude review` na issue: o Claude só dá o parecer, e o Codex corrige.**
         0. **Todo jogo novo começa pelo protótipo: comente `@claude`.** Ele não tem arte, gasta a franquia do Claude e traz a proposta de `arte.md`, `audio.md` e `demo.md`.
-        1. **O Tales joga e toca em aprovar no aviso:** as três imagens chegam, e isso consome o crédito da API da OpenAI. Se quiser mudar algo antes, comenta começando com `Feedback`.
-        2. **O Tales toca na caixinha da imagem que quer.** Ela fica guardada, e nada começa sozinho. Para produzir, comente `@claude faça o jogo completo com a imagem escolhida`.
+        1. **O Tales joga.** Se quiser mudar algo, comenta começando com `Feedback`. Aprovar não gera imagens nem começa nada.
+        2. **Para produzir o jogo completo,** comente `@claude faça o jogo completo`. Imagens só se o Tales pedir com `/arte`, e gastam crédito.
         3. **O Codex procura erros na primeira versão, e o Claude corrige.** Se faltar o pedido, chega um aviso no pull request, e o próprio Tales comenta lá `@codex review`.
         4. **O link da versão corrigida chega na mesma issue.** Para mudar algo, comente começando com a palavra `Feedback`. Nada muda até o Tales aprovar e marcar `@claude`.
   - type: dropdown
