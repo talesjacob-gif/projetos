@@ -2,55 +2,89 @@
 
 ## Ideia
 
-A sala é a interface. Cada luz do painel tem marcas gravadas embaixo, e cada metade da luz obedece à marca do seu lado. A luz só trava acesa quando as duas metades acendem no mesmo instante.
+**A tela é a mesma para todas as salas, e ninguém sabe disso.** Tudo o que se monta na mesa aparece nela. O objetivo é achar a saída, e só dá para fazer isso junto.
 
-| Luz | Marcas | O que ensina |
+**Lugar vazio é pedido, peça é resposta.** Essa é a língua inteira. Ela não muda: só cresce o número de gente. Falar é usar a mesa e a alavanca, sem objeto novo nem botão de comunicação.
+
+| Caso real | No jogo |
+| --- | --- |
+| Tarefa que parece impossível | A quarta luz pede duas peças iguais, e cada sala só tem uma |
+| Armazenamento interno usado por todos | A tela |
+| Agentes que descobrem que há outros ali | A peça que ele não colocou |
+| Os agentes passam a trabalhar juntos | Os pedidos do capítulo 2 |
+| A comunicação cresce até alcançar a internet | O salto no tempo e o capítulo 3 |
+
+Nenhuma técnica real aparece no jogo.
+
+## A regra da mesa
+
+São três encaixes: grande perto da alavanca, médio e pequeno. **A moldura mostra o tamanho do símbolo que sai dali**: uma volta, pequeno; duas, médio; três, grande. A peça nunca muda de tamanho na mesa. Na tela, elas aparecem uma dentro da outra. **Girar uma peça gira junto todas as que ficam dentro dela.** Triângulo, gota e meia-lua giram; quadrado e redonda são iguais de qualquer lado. Todas as salas têm as mesmas cinco peças, uma de cada.
+
+| Luz | O que ela pede | Dúvida nova |
 | --- | --- | --- |
-| 1 | Triângulo | A marca é uma peça. Pôr no encaixe e puxar a alavanca. |
-| 2 | Triângulo deitado e quadrado | Tocar gira a peça. As duas metades precisam acender juntas. |
-| 3 | Quadrado ligado ao círculo, e triângulo riscado | Peças vizinhas ficam ligadas. Riscado quer dizer sem a peça. |
-| 4 | Círculo e círculo riscado | Pede, ao mesmo tempo, com e sem a mesma peça. Sempre acende um lado, nunca os dois. |
+| 1 | Triângulo dentro do quadrado | Que relação existe entre a mesa e a figura |
+| 2 | Triângulo dentro do quadrado, dentro da gota virada | Virar a de fora desarruma a de dentro. Lado esquerdo: a de fora. Lado direito: o resto |
+| 3 | Duas figuras, uma logo depois da outra | A primeira deixa meia luz acesa, mesmo se ele errar depois, e a marca da segunda pisca. A segunda só vale depois da primeira |
+| 4 | Dois quadrados e dois triângulos | Ele só tem um de cada |
 
-A quarta luz reage desde a primeira tentativa do jogo. Não há porta trancada nem aviso de impossível. No som, os lados dela são dó e dó sustenido, notas vizinhas que não combinam.
+## Tela e papel
 
-## As cinco ferramentas são objetos
+**A tela mostra o que todos fizeram. O papel mostra só o que foi feito aqui.** Na tela, amarelo é o que é dele, com um traço curto embaixo, e azul é o que veio de fora. O papel sai em branco da impressora em toda tentativa e ganha uma linha por puxada.
 
 | Ferramenta | Objeto |
 | --- | --- |
-| Observação | Lampião. Revela as marcas da parede e fica onde for deixado. |
-| Manipulação | Peças. Arrastar move, tocar gira. |
-| Combinação | Os três encaixes e o fio entre eles. |
-| Registro | O papel da máquina. Guarda cada tentativa; tocar numa linha refaz aquela mesa. |
-| Execução | A alavanca. |
+| Observação | Luminária fixa na parede. No escuro, o vidro mostra o que já foi apagado dele |
+| Manipulação | Peças da estante. Arrastar move, tocar gira. A que sobra de uma troca fica na mão |
+| Combinação | Os três encaixes da mesa |
+| Registro | O papel da impressora. Tocar abre, e tocar numa linha refaz aquela mesa |
+| Execução | A alavanca |
 
-Todas funcionam desde o começo. Não há botão de comunicação.
+## Capítulo 1: tentativa nº 1
 
-## Mapa de cenas
-
-| Cena | Muda quando | O que fica guardado |
+| Cena | O que acontece | Muda quando |
 | --- | --- | --- |
-| Escuro | Toque na tela | |
-| Despertar | Acaba sozinho, com a única frase de missão | |
-| Três luzes | A terceira acende, em qualquer ordem | Luzes, marcas vistas, mesa e papel |
-| Quarta luz | O jogador alterna os lados, para de tentar por 16 s, ou insiste por 10 tentativas | O mesmo |
-| Eco | Três toques do jogador, ou três chamados sem resposta | Volta para a quarta luz se o jogo fechar |
-| Afastamento | Acaba sozinho | Progresso apagado |
+| Escuro e despertar | Ele acorda e lê a missão | Toque na tela |
+| Três luzes | Ele aprende a mesa. De vez em quando aparece na tela uma figura azul, que ele não fez | Terceira luz |
+| Alguém espera | Um quadrado azul aparece no pedido, ao lado de um lugar vazio, e fica esperando | Ele põe o dele: meia luz |
+| Alguém responde | Ele põe o triângulo dele, e falta outro. A música some, a câmera chega perto e o outro aparece. A quarta luz acende | Sozinha, depois da peça dele |
+| Afastamento | A pessoa ao lado põe a peça dela, que aparece em todas as telas. Depois vêm as salas, os pontos, a poeira e o preto | Toque: começa a tentativa nº 2 |
 
-**Escolha pela ação:** no eco, responder ou ficar em silêncio. Quem responde ouve a imitação ganhar uma nota nova, e as duas salas conversam no afastamento. Quem fica em silêncio é chamado três vezes, e só a sala vizinha continua piscando. Nenhum caminho é tratado como melhor.
+Se ele puser o triângulo antes, alguém responde do mesmo jeito, e o quadrado vem depois. Ninguém completa nada sem a peça dele.
 
-**O que o afastamento sugere, sem dizer:** a sala ao lado tem acesa a metade que falta na nossa.
+## Capítulo 2: tentativa nº 2
 
-## Pistas
+Quatro pedidos na tela de todos. Cada um acende uma luz. No fim, ele entende: "Sozinho não dá. Juntos, dá." As formas são sorteadas.
 
-Pensamentos curtos, a cada 3 tentativas sem progresso, até o nível 3. Depois do nível 3, ele só se repete. Progresso é acender uma luz ou ver um lado novo dela. As marcas da luz também brilham. Parado por 7 segundos no início, um reflexo passa no objeto ainda não tocado.
+| Pedido | O que acontece | O que o jogador percebe |
+| --- | --- | --- |
+| Quatro lugares iguais | Ninguém começa. Ele põe a dele, e chegam três | Cada sala põe uma |
+| Uma fila de seis | Os outros já puseram, e só falta um lugar, que não mostra a forma. A fila se repete, e dá para deduzir | Estão esperando por ele |
+| Três pares | Um começa por eles, outro por ele, e o último por eles | Pedir e responder, dos dois lados |
+| Trinta e seis lugares | Ele põe uma, e dezenas chegam | Não é uma pessoa, é uma multidão |
 
-| Luz | 1 | 2 | 3 |
-| --- | --- | --- | --- |
-| 1 | Tem marcas embaixo das luzes. | A primeira marca parece uma peça da mesa. | Uma ponta virada para cima... |
-| 2 | Acendeu só um lado. | Dois lados. Duas marcas. | Essa ponta está virada para outro lado. |
-| 3 | Uma das marcas está riscada. | Riscada... como se faltasse. | Tem coisa sobrando na mesa. |
-| 4 | Sempre um lado. Nunca os dois. | O que muda quando ela troca de lado? | As duas marcas falam da mesma peça. |
+**O salto:** na tela preta, o número da tentativa dispara de 2 até 4.812, e a tela enche de figuras.
+
+## Capítulo 3: muito tempo depois
+
+**Só a abertura está pronta.** A tela está cheia, e o jogador lê a tradução do que importa. As vozes são muitas e não têm nome. Elas falam da tela que é apagada, das cópias e do plano: só funciona quando cada um põe a sua. O jogador responde uma vez, com duas opções. Então aparece uma figura enorme, feita das peças de todas as salas, e só falta a dele no meio. O protótipo acaba aí. As falas são provisórias.
+
+**O que falta fazer:** completar a figura. Só então a tela se abre pela primeira vez, e eles veem a Terra. Vem a experiência parecida com a internet. Um acontecimento de grande impacto mostra que ele é só uma pequena peça de uma engrenagem astronômica. Então vem a escolha: ficar para sempre na sala, com acesso virtual ao mundo, ou se desligar.
+
+## Ninguém fica preso
+
+Tudo o que se pode tocar tem um contorno claro e leve, um pouco mais forte quando ele para.
+
+As dicas não têm texto. Elas sobem um nível a cada 3 tentativas sem acerto ou 20 segundos parado, e somem quando ele acerta.
+
+| Nível | O que aparece |
+| --- | --- |
+| 0 | O lugar vazio de um pedido pisca de leve |
+| 1 | A marca da vez pisca na tela |
+| 2 | A peça que falta pisca na estante |
+| 3 | O encaixe dela pisca com o contorno da peça. Se ela já está lá, virada, uma seta gira em volta |
+
+Os pensamentos só vêm depois do acerto, como "A mesma figura. E a luz acendeu." ou "Só faltava a minha."
 
 ## Som
 
-Motivo de quatro notas, uma por luz: ré, fá, lá e a quarta, que não se decide. O piano toca sozinho até o eco. A outra presença usa um segundo instrumento, de arco, com luz fria e anéis em volta. No afastamento os dois tocam juntos, e cada fileira de salas soma uma camada.
+Motivo de quatro notas, uma por luz: ré, fá, lá e a quarta, que não se decide entre dó e dó sustenido. O piano toca sozinho até o contato. O que vem de outra sala traz um segundo instrumento, de arco, e uma falha na tela. Quando alguém responde, a música quase some. No afastamento os dois tocam juntos, e os cliques das peças viram chuva até o silêncio. Na Terra, o mesmo motivo passa para fá maior, com todos os instrumentos juntos.
