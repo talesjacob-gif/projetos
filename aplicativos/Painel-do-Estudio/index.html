@@ -29,6 +29,7 @@ a.guia{display:inline-block;padding:10px 0}
 <main id="tela"></main>
 <script src="dados.js"></script>
 <script>
+onerror=m=>alert("Algo falhou: "+m);
 const GUIAS="https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/";
 const ETAPAS=["Planejamento inicial","Pré-produção","Produção","Qualidade"];
 const SITUACOES=["A fazer","Fazendo","Testando","Pronto","Não tem"];
@@ -69,8 +70,10 @@ function lista(){
   let tipo="Jogo";const linha=no("div",null,"linha"),tipos={};
   for(const t of ["Jogo","Aplicativo"]){tipos[t]=botao(t,()=>{tipo=t;for(const k in tipos)tipos[k].setAttribute("aria-pressed",k===t)});tipos[t].setAttribute("aria-pressed",t===tipo);linha.append(tipos[t])}
   const nome=no("input");nome.placeholder="Nome do novo projeto";nome.setAttribute("aria-label","Nome do novo projeto");
-  const criar=botao("Criar projeto",()=>{const n=nome.value.trim();if(!n){nome.focus();return}const p={nome:n,tipo,etapa:0,plano:{},partes:{},link:""};projetos.unshift(p);salvar();projeto(p,0)},"principal");
-  const novo=no("div",null,"cartao");novo.append(nome,linha,criar);tela.append(novo);
+  const criar=botao("Criar projeto",()=>{const n=nome.value.trim();if(!n){erro.textContent="Escreva o nome do projeto no campo acima.";nome.focus();return}const p={nome:n,tipo,etapa:0,plano:{},partes:{},link:""};projetos.unshift(p);salvar();projeto(p,0)},"principal");
+  const erro=no("p");erro.setAttribute("role","alert");erro.style.cssText="color:#a4271b;font-weight:600;margin:8px 0 0";nome.oninput=()=>erro.textContent="";
+  nome.onkeydown=e=>{if(e.key==="Enter")criar.click()};
+  const novo=no("div",null,"cartao");novo.append(no("strong","Novo projeto"),nome,linha,criar,erro);tela.append(novo);
   if(projetos.length)tela.append(no("h2","Meus planejamentos"));
   for(const p of projetos){
     const b=botao("",()=>projeto(p,Math.min(p.etapa,3)),"cartao");
