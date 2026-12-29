@@ -18,7 +18,7 @@ Primeiro observar sem ensinar. Registrar versão, objetivo compreendido, erros, 
 
 1. Anote a origem, a versão, o aparelho ou a simulação e até onde chegou. Se a edição de navegador e a do celular puderem ser diferentes, limite a conclusão à edição jogada.
 2. Repita uma ação comparável nos dois jogos. Observe o que convida ao gesto, o que acompanha o dedo e como a peça comunica acerto ou impedimento. Inclua uma tentativa errada e outra quase certa.
-3. Escolha uma ideia compatível com os pilares. Crie uma resposta própria e defina o que mudaria na próxima partida se ela funcionasse. Preserve a arte, a identidade e a autoria do jogo.
+3. Escolha uma ideia compatível com as três palavras. Crie uma resposta própria e defina o que mudaria na próxima partida se ela funcionasse. Preserve a arte, a identidade e a autoria do jogo.
 4. Compare antes e depois com o mesmo roteiro. Registre separadamente o que ocorreu na tela e o que um jogador entendeu.
 
 Em um quebra-cabeça de encaixe, observe se a pessoa escolhe a peça certa e erra por pouco ou se insiste na peça bloqueada. A primeira situação sugere medir a margem de encaixe. A segunda pede investigar a pista visual. Depois de uma tentativa, pergunte o que ela esperava que acontecesse.

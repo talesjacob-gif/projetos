@@ -4,7 +4,7 @@ Este guia complementa o [MANUAL](MANUAL.md), o [APPLE-DEVELOPER](APPLE-DEVELOPER
 
 Preencher cada item como: **passou**, **falhou**, **pendente** ou **não se aplica** (com motivo). Sem prova, o item fica pendente.
 
-Falha crítica (perda de dados, cobrança errada, exposição indevida) ou alta (impede o uso ou viola um pilar) bloqueia a entrega. Falha média só avança com impacto, responsável e data de reavaliação registrados.
+Falha crítica (perda de dados, cobrança errada, exposição indevida) ou alta (impede o uso ou contraria as três palavras ou o Reprova se) bloqueia a entrega. Falha média só avança com impacto, responsável e data de reavaliação registrados.
 
 | Item | Passa quando | Prova mínima |
 |---|---|---|
@@ -15,7 +15,7 @@ Falha crítica (perda de dados, cobrança errada, exposição indevida) ou alta 
 | Resposta de ação | Cada ação importante tem reação visível imediata e, com som ligado, audível no mesmo evento. | Vídeo no aparelho-alvo ou registro de teste equivalente. |
 | Resultado claro | Vitória e derrota ficam claras sem depender de áudio; recompensa não duplica. | Vídeo com os dois resultados. |
 | Dificuldade e progressão | O desafio cresce de forma perceptível e ainda pode ser vencido. | Percurso completo com observações de onde a exigência aumenta. |
-| Decisão e precisão | A dificuldade corresponde aos pilares. Quando o desafio é escolher, uma escolha válida continua executável na tela mais cheia. | Comparar a primeira fase, a introdução de cada regra e uma fase densa. Distinguir escolha errada, toque na peça errada e falha de execução. |
+| Decisão e precisão | A dificuldade corresponde às três palavras. Quando o desafio é escolher, uma escolha válida continua executável na tela mais cheia. | Comparar a primeira fase, a introdução de cada regra e uma fase densa. Distinguir escolha errada, toque na peça errada e falha de execução. |
 | Diversão observada | Quem jogou demonstra vontade de repetir e explica por quê. | Relato do teste, sem tratar como prova de mercado. |
 | Controles no iPhone | Áreas de toque principais têm pelo menos 44 x 44 pt, ficam acessíveis e não causam rolagem da página. | Captura + teste no iPhone. |
 | Legibilidade de tela | Conteúdo essencial não fica cortado nem encoberto no menor e no maior iPhone previstos. | Capturas dos extremos previstos. |
@@ -43,7 +43,7 @@ No [estudo de Molho de Chaves](https://github.com/talesjacob-gif/projetos/issues
 
 - Jogo pequeno: foco em uma ideia central muito bem resolvida, com verificação completa dos itens aplicáveis.
 - Jogo médio: integra mais sistemas e exige conferência de interação entre eles no meio do desenvolvimento.
-- Jogo grande: exige amostra jogável aprovada (incluindo itens críticos) antes de ampliar conteúdo.
+- Todo jogo novo: exige amostra jogável aprovada (incluindo itens críticos) antes de ampliar conteúdo.
 
 Escopo muda por porte. Padrão de qualidade não.
 

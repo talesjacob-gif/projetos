@@ -14,7 +14,7 @@ Comece pelo que o jogador fará e sentirá. Uma boa ideia de jogo pode ser expli
 - Escolha a emoção principal que deseja provocar (curiosidade, tensão, alegria, descoberta, domínio de uma habilidade, tranquilidade ou outra).
 - Imagine três maneiras diferentes de realizar essa experiência. Compare originalidade, viabilidade e potencial de diversão.
 - Analise referências e identifique o motivo pelo qual suas mecânicas funcionam. Use esse aprendizado para criar soluções próprias.
-- Estabeleça até três pilares criativos que orientarão as decisões de produção. Os pilares aprovados ficam na issue do jogo, e as paradas do jogo grande seguem o [README](../README.md).
+- Defina três palavras para a experiência, que orientarão as decisões de produção. Elas ficam na issue do jogo, e as paradas seguem o [README](../README.md).
 - Delimite o conteúdo da primeira versão de acordo com a capacidade da equipe.
 
 **Exemplo original** — O jogador cultiva um jardim suspenso em uma cidade acima das nuvens. A chuva é escassa e precisa ser distribuída entre plantas que oferecem benefícios diferentes. A experiência pretende combinar tranquilidade, descoberta e decisões de planejamento.
@@ -162,7 +162,7 @@ Reserve tempo de produção para refinar o jogo inteiro depois que a jogabilidad
 
 | Etapa | Resultado esperado |
 | --- | --- |
-| Conceito | Visão criativa, público, pilares e escopo definidos. |
+| Conceito | Visão criativa, público, três palavras e escopo definidos. |
 | Protótipo | Mecânica central jogável, controles básicos e aprendizado a partir de sessões de jogo. |
 | Amostra de produção (*vertical slice*) | Pequena seção integrada com jogabilidade, arte, interface, som e ritmo próximos ao resultado final. |
 | Produção | Expansão das mecânicas e criação das fases, cenas, personagens e recursos previstos. |
@@ -200,7 +200,7 @@ Os registros do jogo devem ficar dentro da pasta do próprio jogo no repositóri
 
 | Registro sugerido (na pasta do jogo) | Conteúdo |
 | --- | --- |
-| `docs/design-do-jogo.md` | Documento de design (GDD) com conceito, pilares, regras, ciclo principal, narrativa, controles e progressão. |
+| `docs/design-do-jogo.md` | Documento de design (GDD) com conceito, três palavras, regras, ciclo principal, narrativa, controles e progressão. |
 | `docs/direcao-de-arte.md` | Diretrizes visuais e sonoras, imagens de referência e exemplos da identidade. |
 | `docs/playtests.md` | Resultados de sessões, versões jogadas, observações e decisões. |
 | Issue única do jogo | Objetivo, aprovações, ajustes, impedimentos e resultados ao longo da produção. |
