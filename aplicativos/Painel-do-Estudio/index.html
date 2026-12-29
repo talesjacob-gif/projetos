@@ -10,73 +10,111 @@
 *{box-sizing:border-box}
 body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:#f4f5fb;color:#1b1f3a;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:620px;margin:auto;padding:16px}
-h1{margin:8px 0 2px;font-size:26px}
-.aviso{margin:0 0 14px;color:#5b6085;font-size:14px}
-.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
-button,.botao{min-height:44px;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;background:#e4e6f4;color:#1b1f3a;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
-button[aria-pressed=true],.principal{background:#3340b5;color:#fff}
-.cartao{background:#fff;border-radius:16px;padding:14px;margin:10px 0;display:flex;gap:10px;align-items:center}
-.abrir{flex:1;text-align:left;background:none;padding:0;display:block;white-space:normal}
-.abrir small{display:block;font-weight:400;color:#5b6085}
-.selo{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;margin-top:6px}
-.A{background:#e6e7ee}.F{background:#fff0c2}.T{background:#ffd9c7}.P{background:#cdeedb}
-ol{list-style:none;padding:0}
-li{background:#fff;border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;justify-content:space-between;gap:8px}
-.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-textarea{width:100%;min-height:88px;font:inherit;border-radius:12px;border:1px solid #c9cce3;padding:10px;margin-top:10px}
-#retorno{font-weight:600;margin-top:12px}
+h1{margin:8px 0 2px;font-size:26px}h2{font-size:19px;margin:22px 0 4px}
+.aviso,small{color:#5b6085;font-size:14px}
+button,.botao,select{min-height:44px;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;background:#e4e6f4;color:#1b1f3a;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.principal,button[aria-pressed=true]{background:#3340b5;color:#fff}
+button:disabled{opacity:.4}
+.linha{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.cartao{background:#fff;border-radius:16px;padding:14px;margin:10px 0}
+button.cartao{display:block;width:100%;text-align:left}
+.cartao small{display:block;font-weight:400}
+label{display:block;font-weight:600;margin-top:12px}
+input,textarea{width:100%;font:inherit;border-radius:12px;border:1px solid #c9cce3;padding:10px;margin-top:4px;background:#fff;color:inherit}
+textarea{min-height:76px}
+a.guia{display:inline-block;padding:10px 0}
 </style>
 </head>
 <body>
 <main id="tela"></main>
 <script src="dados.js"></script>
 <script>
+const GUIAS="https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/";
 const ETAPAS=["Planejamento inicial","Pré-produção","Produção","Qualidade"];
-const tela=document.getElementById("tela");
-let filtro="Todos";
+const SITUACOES=["A fazer","Fazendo","Testando","Pronto","Não tem"];
+// Cada parte: nome, o que fazer, guia, ferramenta. Vem dos processos da biblioteca.
+const P=(nome,fazer,guia,ferramenta)=>({nome,fazer,guia,ferramenta});
+const G5="guias/05-programacao-e-desempenho.md",G3="guias/03-jogabilidade-e-controles.md",G4="guias/04-audio-animacao-e-efeitos.md",G8="guias/08-aplicativos-telas-fluxo-e-dados.md";
+const CAMPOS={
+ Jogo:[["Três palavras","Que definem a experiência"],["Flow","O que o jogador já sabe e o que o jogo exige, fase por fase"],["História","Quem é o personagem, onde está e o que quer; surge ou é contada"],["Reprova se","De 3 a 5 itens que fazem a entrega voltar"]],
+ Aplicativo:[["Três palavras","Que definem a experiência"],["Usuário e problema","Quem vai usar, o que precisa resolver e como resolve hoje"],["Fluxo principal","Os passos até o resultado, com o menor número de toques"],["Reprova se","De 3 a 5 itens que fazem a entrega voltar"]]};
+const PARTES={
+ Jogo:[[],
+  [P("Mecânica principal","O que o jogador faz o tempo todo, com qual gesto, no acerto e no erro",G5,"ficha"),P("Protótipo","Rápido, simples e descartável",G3,"Godot, com formas simples"),P("Mecânicas e sistemas","Espaço, objetos, ações, regras, habilidade e chance",G5,"ficha"),P("Direção de arte","Identidade visual do jogo","ARTE.md","tela de amostra no Godot"),P("Direção de áudio","Identidade sonora",G4,"sons livres e código"),P("Demo","Um pedaço do jogo pronto","GODOT.md","exportação do Godot")],
+  [P("Programação","O que foi definido na Pré-produção",G5,"Godot"),P("Personagens","Referência, teste no celular, até três rodadas","guias/07-personagens.md","2D: Godot. 3D: Blender"),P("Level design","Propósito de cada fase, marcos, ajustar e testar","MANUAL.md","editor de fases do Godot"),P("Visual","O estilo segue a experiência","ARTE.md","Godot, luz e efeitos"),P("Som","Responde às ações, avisa perigo, cria o clima",G4,"sons livres e código"),P("Interface","Menus, botões e informações",G3,"editor de interface do Godot"),P("Versão Beta","Fechamento","QUALIDADE.md","link para testar")],
+  [P("Entende sozinho","Quem nunca jogou entende","QUALIDADE.md","teste no iPhone"),P("Resposta às ações","Na tela e no som","QUALIDADE.md","teste no iPhone"),P("Resultado claro","Vitória e derrota","QUALIDADE.md","teste no iPhone"),P("Dificuldade","Cresce, mas dá para vencer","QUALIDADE.md","teste no iPhone"),P("Outra IA revisa","Quem cria não revisa","QUALIDADE.md","revisão"),P("Reprova se","Conferir item por item","QUALIDADE.md","ficha")]],
+ Aplicativo:[[],
+  [P("Função principal","O que o usuário faz mais vezes, no certo e no erro",G8,"ficha"),P("Protótipo","Rápido, simples e descartável",G3,"telas simples"),P("Dados e regras","O que guarda, quem acessa, cálculos, sem internet, privacidade",G8,"ficha"),P("Telas e identidade","Identidade própria e ícone","ARTE.md","tela de amostra"),P("Som","Só se o aplicativo usar",G4,"sons livres e código"),P("Demo","O fluxo principal funcionando",G8,"link de teste")],
+  [P("Programação","Funções e dados definidos",G5,"tecnologia da ficha"),P("Interface","Telas, botões, formulários e avisos",G3,"editor de telas"),P("Versão Beta","Fechamento","QUALIDADE.md","link para testar")],
+  [P("Entende sozinho","Quem nunca usou entende","QUALIDADE.md","teste no iPhone"),P("Resposta às ações","Todo toque responde","QUALIDADE.md","teste no iPhone"),P("Erro claro","Dá para voltar","QUALIDADE.md","teste no iPhone"),P("Dados","Não se perdem nem duplicam","QUALIDADE.md","teste no iPhone"),P("Outra IA revisa","Quem cria não revisa","QUALIDADE.md","revisão"),P("Reprova se","Conferir item por item","QUALIDADE.md","ficha")]]};
+
+const CHAVE="painel-estudio-v1",tela=document.getElementById("tela");
+let projetos=[];try{projetos=JSON.parse(localStorage.getItem(CHAVE))||[]}catch(e){}
+let falhou=false;
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(projetos));falhou=false}catch(e){if(!falhou)alert("Este navegador não está guardando. Saia do modo privado.");falhou=true}}
 function no(marca,texto,classe){const e=document.createElement(marca);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
-const selo=s=>no("span",s,"selo "+s[0]);
-const etapa=p=>p.etapa===null?"Sem etapa registrada":ETAPAS[p.etapa];
-function botao(texto,acao,classe){const b=no("button",texto,classe);b.onclick=acao;return b}
-function link(texto,url,classe){const a=no("a",texto,"botao "+(classe||""));a.href=url;a.target="_blank";a.rel="noopener";return a}
-function lista(){
-  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",`Protótipo com dados de ${DADOS.data}. Não atualiza sozinho.`,"aviso"));
-  const f=no("div",null,"filtros");
-  for(const nome of ["Todos","Jogo","Aplicativo","Testando"]){
-    const b=botao(nome==="Jogo"?"Jogos":nome==="Aplicativo"?"Aplicativos":nome,()=>{filtro=nome;lista()});
-    b.setAttribute("aria-pressed",filtro===nome);f.append(b);
-  }
-  tela.append(f);
-  const vistos=DADOS.projetos.filter(p=>filtro==="Todos"||p.tipo===filtro||p.situacao===filtro);
-  const ordem=["Testando","Fazendo","A fazer","Pronto"];
-  vistos.sort((a,b)=>ordem.indexOf(a.situacao)-ordem.indexOf(b.situacao)||a.nome.localeCompare(b.nome));
-  for(const p of vistos){
-    const c=no("div",null,"cartao"),abrir=botao("",()=>ficha(p),"abrir");
-    abrir.append(no("strong",p.nome),no("small",`${p.tipo} · ${etapa(p)}`),selo(p.situacao));
-    c.append(abrir);
-    if(p.link)c.append(link("Testar",p.link,"principal"));
-    tela.append(c);
-  }
+function botao(texto,acao,classe){const b=no("button",texto,classe);b.type="button";b.onclick=acao;return b}
+function link(texto,url,classe){const a=no("a",texto,classe);a.href=url;a.target="_blank";a.rel="noopener";return a}
+function campo(rotulo,ajuda,valor,aoMudar,marca){const l=no("label",rotulo),c=no(marca||"textarea");c.value=valor||"";c.placeholder=ajuda;c.oninput=()=>{aoMudar(c.value);salvar()};l.append(c);return l}
+const parte=(p,e,i)=>p.partes[e+"."+i]||(p.partes[e+"."+i]={situacao:"A fazer",nota:""});
+function pendentes(p,e){
+  if(e===0)return CAMPOS[p.tipo].filter(([n])=>!(p.plano[n]||"").trim()).length;
+  return PARTES[p.tipo][e].filter((_,i)=>!["Pronto","Não tem"].includes(parte(p,e,i).situacao)).length;
 }
-function ficha(p){
+const situacaoEtapa=(p,e)=>e<p.etapa?"Aprovada":e>p.etapa?"Bloqueada":pendentes(p,e)?"Em andamento":"Esperando sua aprovação";
+
+function lista(){
   scrollTo(0,0);
-  tela.replaceChildren(botao("‹ Todos os projetos",lista),no("h1",p.nome),no("p",`${p.tipo} · ${p.nota}`,"aviso"),selo(p.situacao));
-  const o=no("ol");
-  ETAPAS.forEach((nome,i)=>{
-    const s=p.etapa===null?"Sem registro":i<p.etapa?"Pronto":i===p.etapa?p.situacao:"A fazer";
-    const li=no("li");li.append(no("span",`${i+1}. ${nome}`),p.etapa===null?no("small",s):selo(s));o.append(li);
+  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p","Protótipo. O que você preenche fica só neste aparelho.","aviso"));
+  let tipo="Jogo";const linha=no("div",null,"linha"),tipos={};
+  for(const t of ["Jogo","Aplicativo"]){tipos[t]=botao(t,()=>{tipo=t;for(const k in tipos)tipos[k].setAttribute("aria-pressed",k===t)});tipos[t].setAttribute("aria-pressed",t===tipo);linha.append(tipos[t])}
+  const nome=no("input");nome.placeholder="Nome do novo projeto";nome.setAttribute("aria-label","Nome do novo projeto");
+  const criar=botao("Criar projeto",()=>{const n=nome.value.trim();if(!n){nome.focus();return}const p={nome:n,tipo,etapa:0,plano:{},partes:{},link:""};projetos.unshift(p);salvar();projeto(p,0)},"principal");
+  const novo=no("div",null,"cartao");novo.append(nome,linha,criar);tela.append(novo);
+  if(projetos.length)tela.append(no("h2","Meus planejamentos"));
+  for(const p of projetos){
+    const b=botao("",()=>projeto(p,Math.min(p.etapa,3)),"cartao");
+    b.append(no("strong",p.nome),no("small",p.etapa>3?`${p.tipo} · Pronto`:`${p.tipo} · ${ETAPAS[p.etapa]} · ${situacaoEtapa(p,p.etapa)}`));
+    tela.append(b);
+  }
+  const d=no("details"),s=no("summary",`Projetos que já existem (foto de ${DADOS.data})`);s.style.padding="14px 0";d.append(s);
+  for(const x of DADOS.projetos.filter(x=>x.nome!=="Painel do Estúdio")){const c=no("div",null,"cartao");c.append(no("strong",x.nome),no("small",`${x.tipo} · ${x.situacao}`));if(x.link)c.append(link("Testar",x.link,"botao"));d.append(c)}
+  tela.append(d);
+}
+function projeto(p,e){
+  scrollTo(0,0);
+  tela.replaceChildren(botao("‹ Projetos",lista),no("h1",p.nome),no("p",p.tipo,"aviso"));
+  const abas=no("div",null,"linha");
+  ETAPAS.forEach((n,i)=>{const b=botao(`${i+1}. ${n}`,()=>projeto(p,i));b.setAttribute("aria-pressed",i===e);abas.append(b)});
+  tela.append(abas);
+  const ficha=no("div",null,"cartao"),estado=no("strong"),falta=no("small");
+  ficha.append(no("small","Ficha de visualização"),estado,falta);tela.append(ficha);
+  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.etapa=e+1;salvar();e<3?projeto(p,e+1):lista()},"principal");
+  function atualizar(){
+    const n=pendentes(p,e);estado.textContent=situacaoEtapa(p,e);
+    falta.textContent=e<p.etapa?"Etapa concluída.":e>p.etapa?`Aprove antes: ${ETAPAS[p.etapa]}.`:n?`Faltam ${n} ${e?"partes ficarem prontas":"campos"}.`:"Tudo preenchido.";
+    aprovar.disabled=!!n;
+  }
+  const corpo=no("fieldset");corpo.style.cssText="border:0;padding:0;margin:0;min-width:0";corpo.disabled=e!==p.etapa;
+  if(e===0){
+    const c=no("div",null,"cartao");
+    for(const [n,a] of CAMPOS[p.tipo])c.append(campo(n,a,p.plano[n],v=>{p.plano[n]=v;atualizar()}));
+    corpo.append(c);
+  }else PARTES[p.tipo][e].forEach((x,i)=>{
+    const d=parte(p,e,i),c=no("div",null,"cartao");
+    c.append(no("strong",x.nome),no("small",x.fazer),no("small","Ferramenta: "+x.ferramenta),link("Abrir o guia",GUIAS+x.guia,"guia"));
+    const s=no("select");s.setAttribute("aria-label","Situação de "+x.nome);
+    for(const v of SITUACOES)s.append(no("option",v));s.value=d.situacao;s.onchange=()=>{d.situacao=s.value;salvar();atualizar()};
+    c.append(s,campo("Anotações","O que foi decidido",d.nota,v=>d.nota=v));corpo.append(c);
   });
-  tela.append(o);
-  const a=no("div",null,"acoes");
-  if(p.link)a.append(link("Testar",p.link,"principal"));
-  if(p.issue)a.append(link("Abrir o pedido",p.issue));
-  if(p.situacao==="Testando"){
-    const r=no("p");r.id="retorno";
-    const t=no("textarea");t.placeholder="O que mudar?";t.hidden=true;
-    a.append(botao("Aprovar",()=>r.textContent="Simulação: a aprovação ainda não é enviada."),
-             botao("Pedir mudança",()=>{if(t.hidden){t.hidden=false;t.focus()}else r.textContent=t.value.trim()?"Simulação: o pedido ainda não é enviado.":"Escreva o que mudar."}));
-    tela.append(a,t,r);
-  }else tela.append(a);
+  tela.append(corpo,campo("Link para testar","Cole o endereço",p.link,v=>p.link=v.trim(),"input"));
+  tela.append(botao("Abrir o link",()=>{if(/^https:\/\//.test(p.link))open(p.link,"_blank","noopener")}));
+  if(e===p.etapa){
+    const l=no("div",null,"linha");l.append(aprovar);
+    if(e===3)l.append(botao("Reprovou: voltar para a Produção",()=>{p.etapa=2;salvar();projeto(p,2)}));
+    tela.append(l);
+  }
+  atualizar();
 }
 lista();
 </script>

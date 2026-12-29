@@ -1,1 +1,1 @@
-Testa a função principal (#166): ver todos os projetos, abrir a ficha e chegar ao link de teste. Os dados são uma foto, e aprovar é só simulação.
+Testa a função principal (#166): criar um projeto, preencher as quatro etapas e aprovar cada uma. Guarda só no aparelho; a lista dos projetos que já existem é uma foto.
