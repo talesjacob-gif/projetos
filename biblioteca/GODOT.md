@@ -69,8 +69,8 @@ camada.add_child(joystick)  # dentro de um CanvasLayer
 
 Este é o caminho quando o Claude produz. A diferença para o Codex está no fim desta parte.
 
-1. Abrir o pedido e aprovar o protótipo não geram imagens. Só `/arte`, a pedido do Tales, gera três, e isso gasta crédito. A escolhida fica em `arte/referencia.jpg`, na pasta do jogo.
-2. A escolha só guarda a imagem. Para começar a produção ou pedir ajuste, alguém da equipe marca `@claude` na mesma issue, quando o Tales mandar.
+1. A arte segue o `arte.md` do jogo. Jogos antigos podem ter uma imagem em `arte/referencia.jpg`.
+2. Para começar a produção ou pedir ajuste, alguém da equipe marca `@claude` na mesma issue, quando o Tales mandar.
 3. O Claude trabalha em uma cópia separada e muda só a pasta do jogo. Se houver imagem escolhida, abre antes de programar e usa a própria arte no jogo, como manda o [guia de arte](ARTE.md). Se não der para usar, para e avisa o Tales.
 4. A automação passa o jogo pelo Godot e abre o pull request com `Closes #número`.
 5. O Codex procura erros na primeira versão, e o Claude corrige os que forem reais, sem mudar mais nada. O link da versão corrigida chega na issue, e a prévia aparece depois na Central, em **Hoje → Testar agora**.

@@ -362,9 +362,7 @@ function projeto() {
     teste() +
     pares(
       (p.video ? botao('video', 'Ver em 3D') : '') +
-        '<a class="btn" href="#arte/' +
-        selecao +
-        '">Artes</a><a class="btn" href="#oficina/' +
+        '<a class="btn" href="#oficina/' +
         selecao +
         '">Oficina</a>',
     ) +
@@ -411,62 +409,6 @@ function projeto() {
       )
       .join('')
   )
-}
-function arte() {
-  let html = '<h1>Arte</h1>' + seletor()
-  if (!p) return html + vazio('Selecione um projeto para conferir as referências.')
-  html += p.artes
-    .slice()
-    .reverse()
-    .map(
-      (lista, i) =>
-        '<h2>' +
-        (i ? 'Rodada anterior' : 'Última rodada') +
-        '</h2><div class="gallery">' +
-        lista
-          .map(
-            (c) =>
-              '<button data-acao="foto:' +
-              c +
-              '">' +
-              foto(c) +
-              (c === p.escolha ? '✓ ' : '') +
-              'Imagem ' +
-              c.at(-5) +
-              '</button>',
-          )
-          .join('') +
-        '</div>',
-    )
-    .join('')
-  return (
-    html +
-    '<h2>Preparar pedido</h2><small>O comando só é executado quando você o publica na issue. Gerar ou refazer imagens gasta créditos da OpenAI.</small>' +
-    '<select id="operacao" aria-label="Operação de arte"><option value="">Gerar três propostas</option>' +
-    (p.artes.at(-1) || [])
-      .map(
-        (c) => '<option value="' + c.at(-5) + '">Escolher ou refazer a opção ' + c.at(-5) + '</option>',
-      )
-      .join('') +
-    '</select><textarea id="texto" aria-label="Mudança na arte" placeholder="Descreva a mudança. Para apenas escolher uma opção, deixe em branco."></textarea>' +
-    '<div class="box" id="custo"></div>' +
-    pares(
-      (painel.escrita ? botao('solicitar', 'Confirmar no GitHub', 'primary') : '') +
-        botao('comando', 'Copiar comando') +
-        externo(git + '/issues/' + selecao + '#new_comment_field', 'Abrir issue'),
-    )
-  )
-}
-function comando() {
-  const n = $('operacao').value
-  const t = $('texto').value.trim()
-  $('custo').textContent =
-    n && !t
-      ? 'Escolher a imagem ' + n + ' · Sem gasto de API'
-      : n
-        ? 'Refazer uma imagem · Usa crédito'
-        : 'Gerar até três imagens · Usa crédito'
-  return ['/arte', n, t].filter(Boolean).join(' ')
 }
 function acervo() {
   const fichas = painel.personagens || []
@@ -538,7 +480,7 @@ async function render() {
   if (g !== geracao) return
   ;({ registros, arquivos } = tela)
   const aba =
-    { projeto: 'projetos', arte: 'oficina', ideias: 'oficina', gestao: 'oficina', decisoes: 'equipe' }[
+    { projeto: 'projetos', ideias: 'oficina', gestao: 'oficina', decisoes: 'equipe' }[
       pagina
     ] || pagina
   document
@@ -547,7 +489,6 @@ async function render() {
   if (pagina === 'projeto' && p) view.innerHTML = projeto()
   else if (pagina === 'equipe') view.innerHTML = conversa()
   else if (pagina === 'oficina') view.innerHTML = oficina()
-  else if (pagina === 'arte') view.innerHTML = arte()
   else if (pagina === 'gestao') view.innerHTML = gestao()
   else if (['decisoes', 'ideias'].includes(pagina)) {
     const tipo = pagina === 'ideias' ? 'Ideia' : 'Decisão'
@@ -568,11 +509,6 @@ async function render() {
     $('escolha').onchange = (e) => {
       location.hash = pagina + '/' + e.target.value + '/' + Object.keys(papeis).indexOf(canal)
     }
-  if ($('custo')) {
-    comando()
-    $('operacao').onchange = comando
-    $('texto').oninput = comando
-  }
   view.inert = false
   window.scrollTo(0, 0)
 }
@@ -614,31 +550,6 @@ view.onclick = async (e) => {
     if (acao === 'link' && p?.jogo) await copiar(p.jogo)
     if (acao === 'copiar') await copiar(registros.find((r) => r.id === Number(tipo)).texto)
     if (acao === 'contexto') await copiar(ficha())
-    if (acao === 'comando' || acao === 'solicitar') {
-      if (!$('operacao').value && /^[1-3](?:\s|$)/.test(texto))
-        throw Error('Para escolher ou refazer uma opção, selecione o número no menu.')
-      if (/@|^---/im.test(texto)) throw Error('Remova menções e separadores do pedido de arte.')
-      const cmd = comando()
-      if (acao === 'comando') return await copiar(cmd)
-      if (
-        !confirm(
-          $('custo').textContent +
-            '. Publicar o comando abaixo na issue #' +
-            selecao +
-            '? O texto ficará visível para quem tiver acesso ao repositório.\n\n' +
-            cmd,
-        )
-      )
-        return
-      b.disabled = true
-      const envio = { comando: cmd, atualizado: p.updated_at, arte: p.artes.at(-1)?.[0].split('/')[0] }
-      if (b.dataset.chave !== JSON.stringify(envio)) {
-        b.dataset.chave = JSON.stringify(envio)
-        b.dataset.id = crypto.randomUUID()
-      }
-      await api('arte/' + selecao, { ...envio, pedido: b.dataset.id })
-      abrir(vazio('Comando publicado. Aguarde a automação e atualize o painel.'))
-    }
     if (['gravar', 'enviar', 'partilhar'].includes(acao)) {
       if (!texto) throw Error('Escreva um texto primeiro.')
       if (acao === 'partilhar') {

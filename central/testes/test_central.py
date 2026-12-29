@@ -79,13 +79,6 @@ class Separacao(unittest.TestCase):
             for repo in (None, {"id": 1}):
                 self.assertIsNone(dados.entregas([{**pr, "head": {"sha": "b" * 40, "repo": repo}}])["prs"][0]["sha"])
 
-    def test_arte(self):
-        with patch("dados.github",return_value={"state":"open","updated_at":"a","body":"### Categoria","object":{"sha":"nova"}}):
-            dados.conferir_comando(112,dict(comando="/arte 1",atualizado="a",arte="nova"))
-            for c in ("/arte 2","/arte 4","/arte @claude","/arte 1\n---","texto"):
-                with self.assertRaises(ValueError):
-                    dados.conferir_comando(112,dict(comando=c,atualizado="a",arte="antiga"))
-
 
 if __name__ == "__main__":
     unittest.main()

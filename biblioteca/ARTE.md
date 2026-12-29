@@ -4,7 +4,7 @@ Vale para todo jogo com imagem aprovada pelo Tales ou com personagem que se mexe
 
 ## Guia de arte de cada jogo (`arte.md`)
 
-Na pasta do jogo, com frases curtas. O comando `/arte`, quando o Tales pedir, lê este arquivo.
+Na pasta do jogo, com frases curtas.
 
 - **Modelo e posição:** 2D ou 3D, câmera, "celular em pé" ou "celular deitado".
 - **Estilo, cores e clima.**

@@ -162,7 +162,6 @@ class Central(BaseHTTPRequestHandler):
             return self.resposta({**painel(), "modelos": dados.modelos(),
                                   "github": dados.conectado(),
                                   "personagens": personagens(),
-                                  "escrita": bool(dados.conectado() and os.getenv("ESTUDIO_ARTE")),
                                   "ferramentas": json.loads((BASE / "ferramentas.json").read_text())})
         if m := re.fullmatch(r"/api/projeto/(\d{1,9})", caminho):
             return self.resposta(contexto(db, int(m[1])))
@@ -220,22 +219,6 @@ class Central(BaseHTTPRequestHandler):
         self.resposta({}, status=404)
 
     def post(self, db, caminho, item):
-        if m := re.fullmatch(r"/api/arte/([1-9]\d{0,8})", caminho):
-            if not (dados.conectado() and os.getenv("ESTUDIO_ARTE")):
-                return self.resposta({}, status=403)
-            pedido = item["pedido"]
-            if not re.fullmatch("[a-f0-9-]{36}", pedido):
-                raise ValueError()
-            numero = int(m[1])
-            dados.conferir_comando(numero, item)
-            with db:
-                db.execute("insert into envios values (?, 'pendente')", (pedido,))
-            url = f"https://api.github.com/{dados.ORIGEM}/issues/{numero}/comments"
-            dados.requisicao(url, {"Authorization": "Bearer " + os.environ["ESTUDIO_ARTE"]},
-                             {"body": item["comando"]})
-            with db:
-                db.execute("update envios set estado='concluido' where pedido=?", (pedido,))
-            return self.resposta({"ok": True})
         if caminho == "/api/sincronizar" and dados.conectado():
             novo = dados.sincronizar()
             import tempfile
