@@ -36,8 +36,8 @@ details details,.cartao details{border-top:1px solid #e4e6f4}
 </head>
 <body>
 <main id="tela"></main>
-<script src="dados.js"></script>
 <script src="github.js"></script>
+<script src="lista.js"></script>
 <script>
 onerror=m=>alert("Algo falhou: "+m);
 const GUIAS="https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/";
@@ -48,8 +48,10 @@ const PARTES={"Jogo":[[{"nome":"Três palavras que definem a experiência","grup
 const GUIA={arte:["Arte e fluidez","ARTE.md"],audio:["Áudio e animação","guias/04-audio-animacao-e-efeitos.md"],prog:["Programação","guias/05-programacao-e-desempenho.md"],pers:["Criação de personagens","guias/07-personagens.md"],ritmo:["Mapa de ritmo","MANUAL.md#6-o-ritmo--conduzir-a-experiência"],controles:["Jogabilidade e controles","guias/03-jogabilidade-e-controles.md"],telas:["Telas, fluxo e dados","guias/08-aplicativos-telas-fluxo-e-dados.md"],qualidade:["Tabela de qualidade","QUALIDADE.md"]};
 const CHAVE="painel-estudio-v3",tela=document.getElementById("tela");
 let guardado={};try{guardado=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){}
-// Os projetos vêm dos pedidos. No aparelho fica só o que foi planejado aqui.
-const projetos=DADOS.projetos.map(x=>{const g=guardado[x.tipo+":"+x.nome]||{};return {...x,etapa:g.etapa!==undefined?g.etapa:x.situacao==="Pronto"?4:x.etapa,itens:g.itens||{},versao:g.versao,pendente:!!g.pendente,enviar:!!g.enviar,aprovacoes:g.aprovacoes||[]}});
+// Os projetos vêm do GitHub. No aparelho ficam a última lista e o que foi planejado aqui.
+let copia={data:null,projetos:[]};try{copia=JSON.parse(localStorage.getItem(CHAVE_LISTA))||copia}catch(e){}
+const montar=l=>l.map(x=>{const g=guardado[x.tipo+":"+x.nome]||{};return {...x,etapa:g.etapa!==undefined?g.etapa:x.etapa,itens:g.itens||{},versao:g.versao,pendente:!!g.pendente,enviar:!!g.enviar,aprovacoes:g.aprovacoes||[]}});
+let projetos=montar(copia.projetos),aviso="Buscando a lista no GitHub…";
 let falhou=false;
 function salvarAqui(){for(const p of projetos)guardado[p.tipo+":"+p.nome]={etapa:p.etapa===null?undefined:p.etapa,itens:p.itens,versao:p.versao,pendente:p.pendente,enviar:p.enviar,aprovacoes:p.aprovacoes};
   try{localStorage.setItem(CHAVE,JSON.stringify(guardado));falhou=false}catch(e){if(!falhou)alert("Este navegador não está guardando. Saia do modo privado.");falhou=true}}
@@ -85,7 +87,7 @@ function lista(){
   atual=null;avisar=()=>{};scrollTo(0,0);
   const doTipo=projetos.filter(p=>p.tipo===tipo);
   if(coluna===undefined)coluna=[0,1,2,3,4,null].find(e=>doTipo.some(p=>p.etapa===e))??0;
-  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",`Protótipo com os projetos de ${DADOS.data}. O planejamento é gravado na issue de cada projeto, que é pública.`,"aviso"));
+  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",aviso,"aviso"));
   const tipos=no("div",null,"linha");
   for(const [nome,v] of [["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){const b=botao(`${nome} (${projetos.filter(p=>p.tipo===v).length})`,()=>{tipo=v;coluna=undefined;lista()});b.style.flex="1";b.setAttribute("aria-pressed",tipo===v);tipos.append(b)}
   tela.append(tipos,no("h2","Etapas"));
@@ -177,7 +179,15 @@ function projeto(p,e,mesma){
 }
 lista();
 // Traz o que está no GitHub e reenvia o que ficou pendente, sem passar por cima de ninguém.
+async function atualizarLista(){
+  const quando=()=>copia.data?"Lista de "+new Date(copia.data).toLocaleString("pt-BR"):"Ainda sem lista neste aparelho";
+  try{copia=await buscarLista();projetos=montar(copia.projetos);aviso=quando()+". O planejamento gravado no GitHub é público.";
+    try{localStorage.setItem(CHAVE_LISTA,JSON.stringify(copia))}catch(e){}}
+  catch(e){aviso=quando()+". Não deu para atualizar agora."}
+}
 async function sincronizar(){
+  // Com um projeto aberto, a lista não é trocada por baixo de quem está escrevendo.
+  if(!atual){await atualizarLista();if(!atual)lista()}
   let mudou=false;
   for(const p of projetos.filter(numeroIssue)){
     try{if(p.enviar&&chaveGH()){if(await enviar(p,()=>false))mudou=true}else if(await carregar(p))mudou=true}catch(e){}
