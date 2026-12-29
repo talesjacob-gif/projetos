@@ -70,6 +70,14 @@ body:
     validations:
       required: true
   - type: textarea
+    id: palavras
+    attributes:
+      label: Três palavras
+      description: Três palavras que definem a experiência. Cada fase e a história precisam reforçá-las.
+      placeholder: "Ex.: aconchego, curiosidade, humor."
+    validations:
+      required: true
+  - type: textarea
     id: objetivo
     attributes:
       label: Objetivo do pedido
@@ -88,7 +96,7 @@ body:
     id: enredo
     attributes:
       label: História
-      description: "O que acontece, em poucas frases. Em jogo surpresa, escreva só Surpresa."
+      description: "O que acontece, em poucas frases: quem é o personagem, onde está e o que quer. Diga se a história surge do jogo ou é contada e, se for contada, se é linear ou com escolhas. Em jogo surpresa, escreva só Surpresa."
     validations:
       required: true
   - type: textarea
@@ -110,6 +118,14 @@ body:
     attributes:
       label: Jogabilidade e controles
       description: "O que o jogador faz no começo, no meio e no fim, com que gestos, e o que acontece se errar."
+    validations:
+      required: true
+  - type: textarea
+    id: flow
+    attributes:
+      label: Flow
+      description: "O equilíbrio entre o que o jogo exige e o que o jogador sabe. Para cada fase ou momento: o que ele já sabe, o que o jogo exige, o objetivo e a resposta que ele recebe na hora. Difícil demais dá ansiedade; fácil demais dá tédio."
+      placeholder: "Ex.: fase 2. Já sabe assar. Exige atender dois clientes. Objetivo: esvaziar a fila. Resposta: sininho e suspiro."
     validations:
       required: true
   - type: textarea
