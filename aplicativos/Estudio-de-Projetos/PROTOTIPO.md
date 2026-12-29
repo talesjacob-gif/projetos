@@ -2,7 +2,18 @@
 
 Este aplicativo está em protótipo. Ele para aqui até o Tales comparar com o Protótipo B, na [issue 152](https://github.com/talesjacob-gif/projetos/issues/152).
 
-## O que já tem
+## Criação: o caminho novo, mais simples
+
+Em `criacao/`, três salas com um jogo só, a Caça à Mosquinha: Game Design, Personagens e Cenários. O Tales vai dizer se agrada antes de fazer as outras.
+
+- Cada sala mostra a peça de verdade, no lugar de textos sobre ela: a partida rodando, o Pasqualin em 3D e a mosquinha, a clareira em camadas.
+- Dá para mexer na peça, sentir na hora e abrir o jogo de verdade com as mudanças, ao lado de como ele é hoje.
+- Dá para comentar tocando no ponto da peça. Mudanças e comentários viram um pedido pronto para colar na issue do jogo.
+- Nada é gravado no jogo. Tudo fica no aparelho até o pedido ser enviado.
+
+Limites desta amostra: um jogo só, com a cópia da versão `4d6d5b3` do pull request #151. Ela não acompanha versões novas sozinha. O envio do pedido ainda precisa de copiar e colar. Tarde, noite, cores da mosquinha e caras em outros momentos são opções novas, criadas para testar a sala, e não estão no jogo original.
+
+## O que já tem o Protótipo A completo
 
 - Planta 2.5D com os 11 setores abertos ao mesmo tempo, a mesa do projeto e a Biblioteca no centro.
 - Setores reunidos em 4 categorias, cada uma com sua cor e sua área na planta: Ideia e regras, Arte e som, Construção, Teste e entrega. É só organização: nenhuma espera a outra.

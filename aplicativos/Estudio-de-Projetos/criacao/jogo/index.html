@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Caça à Mosquinha</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#092921;touch-action:none}canvas{display:block;outline:none}
+#abrindo{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;color:#fff;font:700 17px/1.4 -apple-system,system-ui,sans-serif;background:#092921;padding:24px}
+progress{width:220px;height:8px;accent-color:#3ee6a8;justify-self:center}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="abrindo" role="status"><span>Abrindo o jogo…</span><progress max="1"></progress></div>
+<script>
+// Os valores escolhidos nas salas entram aqui, antes de o jogo começar.
+try { window.AJUSTES = JSON.parse(new URLSearchParams(location.search).get('a') || '{}') } catch { window.AJUSTES = {} }
+</script>
+<!-- O motor do Godot 4.8 é o mesmo em todos os jogos do repositório. Usa o de um jogo já publicado. -->
+<script src="../../../../jogos/Testes/O-Faroleiro-Godot/index.js"></script>
+<script>
+const caixa = document.getElementById('abrindo'), barra = caixa.querySelector('progress')
+const falhou = (e) => { console.error(e); caixa.innerHTML = '<span>O jogo não abriu.<br>Confira a internet e tente de novo.</span>'; parent.postMessage('jogo-falhou', '*') }
+if (!window.Engine) falhou('motor ausente')
+else new Engine({ args: [], canvasResizePolicy: 2, executable: '../../../../jogos/Testes/O-Faroleiro-Godot/index', mainPack: 'jogo.pck', focusCanvas: true, gdextensionLibs: [], fileSizes: { 'jogo.pck': 1751900, '../../../../jogos/Testes/O-Faroleiro-Godot/index.wasm': 32012415 }, experimentalVK: false, ensureCrossOriginIsolationHeaders: false })
+  .startGame({ onProgress: (a, t) => { if (t) { barra.max = t; barra.value = a } } })
+  .then(() => { caixa.remove(); parent.postMessage('jogo-abriu', '*') }, falhou)
+</script>
+</body>
+</html>

@@ -1,13 +1,14 @@
 // Gera as imagens prontas do escritório, sem Blender nem serviço externo.
 // node gerar.cjs PASTA_DO_THREE SAIDA planta,arte,... PASSES ESCALA QUADROS
 // QUADROS > 0 gera só a sequência de movimento dos especialistas.
+// PAGINA=/criacao/salas.html usa a variação das salas de Criação.
 const http = require('http'), fs = require('fs'), path = require('path')
 const { chromium } = require('playwright')
-const [three, saida, oque, passes = '96', escala = '1', nq = '0'] = process.argv.slice(2)
+const [three, saida, oque, passes = '96', escala = '1', nq = '0'] = process.argv.slice(2), pagina = process.env.PAGINA || '/pagina.html'
 const tipos = { '.js': 'text/javascript', '.html': 'text/html' }
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0])
-  const f = u.startsWith('/three/') ? path.join(three, u.slice(7)) : path.join(__dirname, u)
+  const f = u.startsWith('/three/') ? path.join(three, u.slice(7)) : u.startsWith('/criacao/') && !u.startsWith('/criacao/escritorio/') ? path.join(__dirname, '../../criacao/receita', u.slice(9)) : path.join(__dirname, u.replace('/criacao/escritorio', ''))
   if (!fs.existsSync(f)) return r.writeHead(404).end()
   r.writeHead(200, { 'Content-Type': tipos[path.extname(f)] || 'application/octet-stream' })
   fs.createReadStream(f).pipe(r)
@@ -19,7 +20,7 @@ const gravar = (nome, url) => fs.writeFileSync(path.join(saida, nome), Buffer.fr
   const pg = await nav.newPage()
   pg.on('console', (m) => /GPU stall/.test(m.text()) || console.log('·', m.text()))
   pg.on('pageerror', (e) => console.log('ERRO', e.message))
-  await pg.goto(`http://127.0.0.1:${srv.address().port}/pagina.html`)
+  await pg.goto(`http://127.0.0.1:${srv.address().port}${pagina}`)
   await pg.waitForFunction('window.pronto', null, { timeout: 60000 })
   fs.mkdirSync(saida, { recursive: true })
   for (const nome of oque.split(',')) {

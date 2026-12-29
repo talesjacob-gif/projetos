@@ -28,7 +28,7 @@ const acaso = () => ((semente = (semente * 16807) % 2147483647) / 2147483647)
 
 // ---------- materiais ----------
 const materiais = {}
-const cor = (c, aspereza = 0.8, metal = 0, extra = {}) => {
+export const cor = (c, aspereza = 0.8, metal = 0, extra = {}) => {
   const k = [c, aspereza, metal, JSON.stringify(extra)].join()
   return (materiais[k] ||= new T.MeshStandardMaterial({ color: c, roughness: aspereza, metalness: metal, ...extra }))
 }
@@ -65,7 +65,7 @@ function madeira(base, veio, tabuas, rep = [1, 1]) {
   t.anisotropy = 8
   return new T.MeshStandardMaterial({ map: t, roughness: 0.62 })
 }
-const M = {}
+export const M = {}
 function prepararMateriais() {
   M.piso = madeira('#dfc29a', '#946c42', 14)
   M.corredor = madeira('#c39f73', '#7c5834', 18, [3, 5])
@@ -86,7 +86,7 @@ function prepararMateriais() {
 }
 
 // ---------- formas ----------
-const quadros = [], gente = []
+export const quadros = [], gente = []
 class Sala {
   constructor(grupo, nome) { this.g = grupo; this.nome = nome }
   por(geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, pai = this.g) {
@@ -255,7 +255,7 @@ class Sala {
   }
 }
 
-const GENTE = {
+export const GENTE = {
   planejamento: { pele: '#e3b594', roupa: '#f0e2c8', cabelo: '#4b2f20', corte: 1 },
   gamedesign: { pele: '#a86f4a', roupa: '#0a7a55', cabelo: '#1e1713', corte: 4 },
   programacao: { pele: '#e8bd9e', roupa: '#b1563b', cabelo: '#2a211c', corte: 0, fones: true },
@@ -271,7 +271,7 @@ const GENTE = {
 
 // ---------- salas ----------
 const L2 = LARGURA / 2, F2 = FUNDO / 2
-const FAZER = {
+export const FAZER = {
   planejamento(s, t) {
     s.caixa(3.3, 1.55, 0.05, M.movel, -0.35, 0.72, -F2 + 0.13, 0.03)
     s.caixa(3.16, 1.41, 0.03, cor('#c79a68', 0.98), -0.35, 0.79, -F2 + 0.155, 0.01)

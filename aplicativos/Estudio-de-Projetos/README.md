@@ -15,6 +15,30 @@ Página estática instalável. Abra por um servidor local na raiz do repositóri
 | `salas/`, `dados/cenas.json` | Imagens prontas e a posição de cada tela dentro delas |
 | `receita/` | Como as imagens e a cópia foram feitas, em código, sem Blender |
 
+## Criação
+
+`criacao/` é a versão simples, com três salas e um jogo. Abra `criacao/index.html`.
+
+| Onde | O que é |
+| --- | --- |
+| `criacao/src/regras.js` | Salas, peças e o que dá para mexer em cada uma, com o valor de hoje e o lugar no código do jogo |
+| `criacao/src/pecas.js`, `partida.js`, `avatar.js` | Peças desenhadas com as contas do jogo, partida leve e o Pasqualin em 3D |
+| `criacao/src/estado.js` | Mudanças, comentários e o texto do pedido |
+| `criacao/jogo/` | O jogo de verdade, preparado para receber os valores das salas |
+| `criacao/receita/` | Como o pacote do jogo, as salas e as fotos do Pasqualin foram feitos |
+
+O motor do Godot vem de `jogos/Testes/O-Faroleiro-Godot`, porque é o mesmo arquivo em todos os jogos. O modelo, a luz e as escamas do Pasqualin vêm do Laboratório de Avatares.
+
+```sh
+cd aplicativos/Estudio-de-Projetos/criacao
+python3 receita/preparar_jogo.py PASTA_DO_JOGO SAIDA_NOVA GODOT_4.8   # refaz jogo/jogo.pck; ajuste o tamanho em jogo/index.html
+node receita/fotos.cjs                                                # fotos do Pasqualin
+PAGINA=/criacao/salas.html node ../receita/escritorio/gerar.cjs PASTA_DO_THREE SAIDA gamedesign,personagens,cenarios 96 1
+node testes/partida.mjs && node testes/navegador.cjs
+```
+
+`testes/ajustes.gd` confere, no Godot, que os valores das salas chegam ao jogo.
+
 ## Refazer
 
 ```sh
