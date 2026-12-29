@@ -31,11 +31,13 @@ details details,.cartao details{border-top:1px solid #e4e6f4}
 .bloco>summary strong{flex:1}.bloco>summary small{white-space:nowrap}
 .bloco>.item{margin-left:6px;padding-left:10px;border-left:3px solid #e4e6f4}
 .dentro{margin-left:16px}
+.cartao>summary{min-height:44px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 </style>
 </head>
 <body>
 <main id="tela"></main>
 <script src="dados.js"></script>
+<script src="github.js"></script>
 <script>
 onerror=m=>alert("Algo falhou: "+m);
 const GUIAS="https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/";
@@ -47,10 +49,14 @@ const GUIA={arte:["Arte e fluidez","ARTE.md"],audio:["Áudio e animação","guia
 const CHAVE="painel-estudio-v3",tela=document.getElementById("tela");
 let guardado={};try{guardado=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){}
 // Os projetos vêm dos pedidos. No aparelho fica só o que foi planejado aqui.
-const projetos=DADOS.projetos.map(x=>{const g=guardado[x.tipo+":"+x.nome]||{};return {...x,etapa:g.etapa!==undefined?g.etapa:x.situacao==="Pronto"?4:x.etapa,itens:g.itens||{}}});
+const projetos=DADOS.projetos.map(x=>{const g=guardado[x.tipo+":"+x.nome]||{};return {...x,etapa:g.etapa!==undefined?g.etapa:x.situacao==="Pronto"?4:x.etapa,itens:g.itens||{},versao:g.versao,pendente:!!g.pendente,enviar:!!g.enviar,aprovacoes:g.aprovacoes||[]}});
 let falhou=false;
-function salvar(){for(const p of projetos)guardado[p.tipo+":"+p.nome]={etapa:p.etapa===null?undefined:p.etapa,itens:p.itens};
+function salvarAqui(){for(const p of projetos)guardado[p.tipo+":"+p.nome]={etapa:p.etapa===null?undefined:p.etapa,itens:p.itens,versao:p.versao,pendente:p.pendente,enviar:p.enviar,aprovacoes:p.aprovacoes};
   try{localStorage.setItem(CHAVE,JSON.stringify(guardado));falhou=false}catch(e){if(!falhou)alert("Este navegador não está guardando. Saia do modo privado.");falhou=true}}
+let atual=null;
+// Toda mudança feita na tela fica pendente até ser enviada.
+function salvar(){if(atual){atual.pendente=true;avisar()}salvarAqui()}
+let avisar=()=>{};
 function no(marca,texto,classe){const e=document.createElement(marca);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
 function botao(texto,acao,classe){const b=no("button",texto,classe);b.type="button";b.onclick=acao;return b}
 function link(texto,url,classe){const a=no("a",texto,classe);a.href=url;a.target="_blank";a.rel="noopener";return a}
@@ -76,10 +82,10 @@ function proximo(p){
 const COLUNAS=[["1. Planejamento",0],["2. Pré-produção",1],["3. Produção",2],["4. Qualidade",3],["Prontos",4],["Sem etapa",null]];
 let coluna,tipo="Jogo";
 function lista(){
-  scrollTo(0,0);
+  atual=null;avisar=()=>{};scrollTo(0,0);
   const doTipo=projetos.filter(p=>p.tipo===tipo);
   if(coluna===undefined)coluna=[0,1,2,3,4,null].find(e=>doTipo.some(p=>p.etapa===e))??0;
-  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",`Protótipo com os projetos de ${DADOS.data}. O que você planejar fica só neste aparelho.`,"aviso"));
+  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",`Protótipo com os projetos de ${DADOS.data}. O planejamento é gravado na issue de cada projeto, que é pública.`,"aviso"));
   const tipos=no("div",null,"linha");
   for(const [nome,v] of [["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){const b=botao(`${nome} (${projetos.filter(p=>p.tipo===v).length})`,()=>{tipo=v;coluna=undefined;lista()});b.style.flex="1";b.setAttribute("aria-pressed",tipo===v);tipos.append(b)}
   tela.append(tipos,no("h2","Etapas"));
@@ -94,20 +100,43 @@ function lista(){
     if(p.etapa!==null&&p.etapa<4)for(const {x,num,grupo} of numerar(p.tipo,p.etapa)){if(grupo)c.append(no("small",grupo));const l=no("small",`${num} ${x.nome}: ${feitos(p,p.etapa,x)} de ${x.itens.length}`);if(x.grupo)l.style.paddingLeft="16px";c.append(l)}
     tela.append(c);
   }
+  tela.append(caixaChave());
 }
-function projeto(p,e){
-  scrollTo(0,0);
+function caixaChave(){
+  const d=no("details",null,"cartao"),s=no("summary");d.append(s);
+  s.append(no("strong","Chave do GitHub"),no("small",chaveGH()?"guardada":"não informada"));
+  if(!SEGURO){d.append(no("p","Este endereço é de teste: aqui o aplicativo só lê. A chave só pode ser digitada no endereço do Estúdio.","aviso"));return d}
+  if(chaveGH()){d.append(botao("Apagar a chave deste aparelho",()=>{localStorage.removeItem(CHAVE_GH);lista()}));return d}
+  const c=no("input");c.type="password";c.autocomplete="off";c.placeholder="Cole a chave aqui";c.setAttribute("aria-label","Chave do GitHub");
+  d.append(no("p","Crie uma chave só para o repositório projetos, com permissão apenas para Issues.","aviso"),link("Criar a chave no GitHub","https://github.com/settings/personal-access-tokens/new","guia"),c,
+    botao("Guardar neste aparelho",()=>{if(c.value.trim()){localStorage.setItem(CHAVE_GH,c.value.trim());lista()}},"principal"));
+  return d;
+}
+function projeto(p,e,mesma){
+  atual=p;if(!mesma)scrollTo(0,0);
   tela.replaceChildren(botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista()}),no("h1",p.nome),no("p",p.tipo,"aviso"));
   const onde=no("label","Este projeto está em"),sel=no("select");
   COLUNAS.forEach(([n,v])=>{const o=no("option",v===null?"Sem etapa":n);o.value=String(v);sel.append(o)});
   sel.value=String(p.etapa);sel.style.width="100%";sel.onchange=()=>{p.etapa=sel.value==="null"?null:+sel.value;salvar();projeto(p,p.etapa===null?0:Math.min(p.etapa,3))};
   onde.append(sel);tela.append(onde);
+  const nuvem=no("div",null,"cartao"),estadoGH=no("small"),acao=botao("Salvar no GitHub",async()=>{
+    acao.disabled=true;p.enviar=true;salvarAqui();estadoGH.textContent="Enviando…";
+    try{
+      if(await enviar(p,()=>confirm("O planejamento mudou no GitHub. Gravar o seu por cima?")))mostrar("Salvo no GitHub.");
+      else if(confirm("Trocar o que está neste aparelho pelo que está no GitHub?")){p.pendente=false;p.versao=undefined;await carregar(p);projeto(p,e,true)}
+      else mostrar("Não enviado.");
+    }catch(x){mostrar("Não enviado, continua neste aparelho. "+(x instanceof TypeError?"Sem internet.":x.message))}
+  },"principal");
+  const mostrar=m=>{acao.disabled=!SEGURO||!p.pendente&&!!p.versao;estadoGH.textContent=m||(p.pendente?"Há mudanças não enviadas.":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR"):"Ainda não foi salvo no GitHub.")};
+  if(numeroIssue(p)){nuvem.append(estadoGH,no("br"),acao);mostrar();avisar=()=>mostrar()}
+  else{nuvem.append(no("small","Este projeto não tem pedido aberto: o planejamento fica só neste aparelho."));avisar=()=>{}}
+  tela.append(nuvem);
   const abas=no("div",null,"etapas");
   ETAPAS.forEach((n,i)=>{const b=botao(`${i+1}. ${n}`,()=>projeto(p,i));b.setAttribute("aria-pressed",i===e);abas.append(b)});
   tela.append(abas);
   const ficha=no("div",null,"cartao"),estado=no("strong"),falta=no("small");
   ficha.append(no("small","Ficha de visualização"),estado,falta);tela.append(ficha);
-  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.etapa=e+1;salvar();if(e<3)projeto(p,e+1);else{tipo=p.tipo;coluna=4;lista()}},"principal");
+  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.aprovacoes.push({etapa:e,data:new Date().toLocaleDateString("pt-BR")});p.etapa=e+1;salvar();if(e<3)projeto(p,e+1);else{tipo=p.tipo;coluna=4;lista()}},"principal");
   function atualizar(){
     const n=pendentes(p,e);estado.textContent=situacaoEtapa(p,e);
     falta.textContent=p.etapa===null?"Escolha acima a etapa do projeto.":e<p.etapa?"Etapa concluída.":e>p.etapa?"Você já pode planejar. Aprovação só quando chegar aqui.":n?`Faltam ${n} itens ficarem prontos.`:"Tudo pronto.";
@@ -147,6 +176,15 @@ function projeto(p,e){
   atualizar();
 }
 lista();
+// Traz o que está no GitHub e reenvia o que ficou pendente, sem passar por cima de ninguém.
+async function sincronizar(){
+  let mudou=false;
+  for(const p of projetos.filter(numeroIssue)){
+    try{if(p.enviar&&chaveGH()){if(await enviar(p,()=>false))mudou=true}else if(await carregar(p))mudou=true}catch(e){}
+  }
+  if(mudou&&!atual)lista();
+}
+sincronizar();addEventListener("online",sincronizar);
 </script>
 </body>
 </html>

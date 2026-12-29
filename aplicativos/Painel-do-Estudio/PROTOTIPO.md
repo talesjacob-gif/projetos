@@ -1,1 +1,1 @@
-Testa a função principal (#166): ver os projetos por etapa, planejar o que será feito em cada uma e acompanhar. Os projetos são uma foto; o planejamento fica só no aparelho.
+Testa a função principal e os dados (#166): ver os projetos por etapa, planejar cada uma e gravar na issue do projeto. A lista de projetos é uma foto.
