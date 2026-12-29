@@ -49,10 +49,13 @@ const PARTES={
   [P("Programação","Funções e dados definidos",G5,"tecnologia da ficha"),P("Interface","Telas, botões, formulários e avisos",G3,"editor de telas"),P("Versão Beta","Fechamento","QUALIDADE.md","link para testar")],
   [P("Entende sozinho","Quem nunca usou entende","QUALIDADE.md","teste no iPhone"),P("Resposta às ações","Todo toque responde","QUALIDADE.md","teste no iPhone"),P("Erro claro","Dá para voltar","QUALIDADE.md","teste no iPhone"),P("Dados","Não se perdem nem duplicam","QUALIDADE.md","teste no iPhone"),P("Outra IA revisa","Quem cria não revisa","QUALIDADE.md","revisão"),P("Reprova se","Conferir item por item","QUALIDADE.md","ficha")]]};
 
-const CHAVE="painel-estudio-v1",tela=document.getElementById("tela");
-let projetos=[];try{projetos=JSON.parse(localStorage.getItem(CHAVE))||[]}catch(e){}
+const CHAVE="painel-estudio-v2",tela=document.getElementById("tela");
+let guardado={};try{guardado=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){}
+// Os projetos vêm dos pedidos. No aparelho fica só o que foi planejado aqui.
+const projetos=DADOS.projetos.map(x=>{const g=guardado[x.tipo+":"+x.nome]||{};return {...x,etapa:g.etapa!==undefined?g.etapa:x.situacao==="Pronto"?4:x.etapa,plano:g.plano||{},partes:g.partes||{}}});
 let falhou=false;
-function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(projetos));falhou=false}catch(e){if(!falhou)alert("Este navegador não está guardando. Saia do modo privado.");falhou=true}}
+function salvar(){for(const p of projetos)guardado[p.tipo+":"+p.nome]={etapa:p.etapa===null?undefined:p.etapa,plano:p.plano,partes:p.partes};
+  try{localStorage.setItem(CHAVE,JSON.stringify(guardado));falhou=false}catch(e){if(!falhou)alert("Este navegador não está guardando. Saia do modo privado.");falhou=true}}
 function no(marca,texto,classe){const e=document.createElement(marca);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
 function botao(texto,acao,classe){const b=no("button",texto,classe);b.type="button";b.onclick=acao;return b}
 function link(texto,url,classe){const a=no("a",texto,classe);a.href=url;a.target="_blank";a.rel="noopener";return a}
@@ -62,43 +65,51 @@ function pendentes(p,e){
   if(e===0)return CAMPOS[p.tipo].filter(([n])=>!(p.plano[n]||"").trim()).length;
   return PARTES[p.tipo][e].filter((_,i)=>!["Pronto","Não tem"].includes(parte(p,e,i).situacao)).length;
 }
-const situacaoEtapa=(p,e)=>e<p.etapa?"Aprovada":e>p.etapa?"Bloqueada":pendentes(p,e)?"Em andamento":"Esperando sua aprovação";
-
+const situacaoEtapa=(p,e)=>p.etapa===null?"Sem etapa definida":e<p.etapa?"Aprovada":e>p.etapa?"A fazer":pendentes(p,e)?"Em andamento":"Esperando sua aprovação";
+function proximo(p){
+  if(p.etapa===null)return "Definir em que etapa está";
+  if(p.etapa>3)return "Nada pendente";
+  const e=p.etapa,n=pendentes(p,e);
+  if(!n)return "Você aprovar: "+ETAPAS[e];
+  if(e===0)return "Preencher o pedido";
+  const i=PARTES[p.tipo][e].findIndex((_,i)=>!["Pronto","Não tem"].includes(parte(p,e,i).situacao)),s=parte(p,e,i).situacao,nome=PARTES[p.tipo][e][i].nome;
+  return s==="Testando"?"Você testar: "+nome:s+": "+nome;
+}
+const COLUNAS=[["1. Planejamento",0],["2. Pré-produção",1],["3. Produção",2],["4. Qualidade",3],["Prontos",4],["Sem etapa",null]];
+let coluna;
 function lista(){
   scrollTo(0,0);
-  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p","Protótipo. O que você preenche fica só neste aparelho.","aviso"));
-  let tipo="Jogo";const linha=no("div",null,"linha"),tipos={};
-  for(const t of ["Jogo","Aplicativo"]){tipos[t]=botao(t,()=>{tipo=t;for(const k in tipos)tipos[k].setAttribute("aria-pressed",k===t)});tipos[t].setAttribute("aria-pressed",t===tipo);linha.append(tipos[t])}
-  const nome=no("input");nome.placeholder="Nome do novo projeto";nome.setAttribute("aria-label","Nome do novo projeto");
-  const criar=botao("Criar projeto",()=>{const n=nome.value.trim();if(!n){erro.textContent="Escreva o nome do projeto no campo acima.";nome.focus();return}const p={nome:n,tipo,etapa:0,plano:{},partes:{},link:""};projetos.unshift(p);salvar();projeto(p,0)},"principal");
-  const erro=no("p");erro.setAttribute("role","alert");erro.style.cssText="color:#a4271b;font-weight:600;margin:8px 0 0";nome.oninput=()=>erro.textContent="";
-  nome.onkeydown=e=>{if(e.key==="Enter")criar.click()};
-  const novo=no("div",null,"cartao");novo.append(no("strong","Novo projeto"),nome,linha,criar,erro);tela.append(novo);
-  if(projetos.length)tela.append(no("h2","Meus planejamentos"));
-  for(const p of projetos){
-    const b=botao("",()=>projeto(p,Math.min(p.etapa,3)),"cartao");
-    b.append(no("strong",p.nome),no("small",p.etapa>3?`${p.tipo} · Pronto`:`${p.tipo} · ${ETAPAS[p.etapa]} · ${situacaoEtapa(p,p.etapa)}`));
-    tela.append(b);
+  if(coluna===undefined)coluna=([0,1,2,3].find(e=>projetos.some(p=>p.etapa===e)))??0;
+  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",`Protótipo com os projetos de ${DADOS.data}. O que você planejar fica só neste aparelho.`,"aviso"));
+  const abas=no("div",null,"linha");
+  for(const [nome,e] of COLUNAS){const b=botao(`${nome} (${projetos.filter(p=>p.etapa===e).length})`,()=>{coluna=e;lista()});b.setAttribute("aria-pressed",coluna===e);abas.append(b)}
+  tela.append(abas);
+  const vistos=projetos.filter(p=>p.etapa===coluna);
+  if(!vistos.length)tela.append(no("p","Nenhum projeto aqui.","aviso"));
+  for(const p of vistos){
+    const c=botao("",()=>projeto(p,p.etapa===null?0:Math.min(p.etapa,3)),"cartao");
+    c.append(no("strong",p.nome),no("small",p.tipo),no("small","Próximo passo: "+proximo(p)));tela.append(c);
   }
-  const d=no("details"),s=no("summary",`Projetos que já existem (foto de ${DADOS.data})`);s.style.padding="14px 0";d.append(s);
-  for(const x of DADOS.projetos.filter(x=>x.nome!=="Painel do Estúdio")){const c=no("div",null,"cartao");c.append(no("strong",x.nome),no("small",`${x.tipo} · ${x.situacao}`));if(x.link)c.append(link("Testar",x.link,"botao"));d.append(c)}
-  tela.append(d);
 }
 function projeto(p,e){
   scrollTo(0,0);
-  tela.replaceChildren(botao("‹ Projetos",lista),no("h1",p.nome),no("p",p.tipo,"aviso"));
+  tela.replaceChildren(botao("‹ Projetos",()=>{coluna=p.etapa;lista()}),no("h1",p.nome),no("p",p.tipo,"aviso"));
+  const onde=no("label","Este projeto está em"),sel=no("select");
+  COLUNAS.forEach(([n,v])=>{const o=no("option",v===null?"Sem etapa":n);o.value=String(v);sel.append(o)});
+  sel.value=String(p.etapa);sel.style.width="100%";sel.onchange=()=>{p.etapa=sel.value==="null"?null:+sel.value;salvar();projeto(p,p.etapa===null?0:Math.min(p.etapa,3))};
+  onde.append(sel);tela.append(onde);
   const abas=no("div",null,"linha");
   ETAPAS.forEach((n,i)=>{const b=botao(`${i+1}. ${n}`,()=>projeto(p,i));b.setAttribute("aria-pressed",i===e);abas.append(b)});
   tela.append(abas);
   const ficha=no("div",null,"cartao"),estado=no("strong"),falta=no("small");
   ficha.append(no("small","Ficha de visualização"),estado,falta);tela.append(ficha);
-  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.etapa=e+1;salvar();e<3?projeto(p,e+1):lista()},"principal");
+  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.etapa=e+1;salvar();if(e<3)projeto(p,e+1);else{coluna=4;lista()}},"principal");
   function atualizar(){
     const n=pendentes(p,e);estado.textContent=situacaoEtapa(p,e);
-    falta.textContent=e<p.etapa?"Etapa concluída.":e>p.etapa?`Aprove antes: ${ETAPAS[p.etapa]}.`:n?`Faltam ${n} ${e?"partes ficarem prontas":"campos"}.`:"Tudo preenchido.";
+    falta.textContent=p.etapa===null?"Escolha acima a etapa do projeto.":e<p.etapa?"Etapa concluída.":e>p.etapa?"Você já pode planejar. Aprovação só quando chegar aqui.":n?`Faltam ${n} ${e?"partes ficarem prontas":"campos"}.`:"Tudo preenchido.";
     aprovar.disabled=!!n;
   }
-  const corpo=no("fieldset");corpo.style.cssText="border:0;padding:0;margin:0;min-width:0";corpo.disabled=e!==p.etapa;
+  const corpo=no("fieldset");corpo.style.cssText="border:0;padding:0;margin:0;min-width:0";
   if(e===0){
     const c=no("div",null,"cartao");
     for(const [n,a] of CAMPOS[p.tipo])c.append(campo(n,a,p.plano[n],v=>{p.plano[n]=v;atualizar()}));
@@ -108,10 +119,13 @@ function projeto(p,e){
     c.append(no("strong",x.nome),no("small",x.fazer),no("small","Ferramenta: "+x.ferramenta),link("Abrir o guia",GUIAS+x.guia,"guia"));
     const s=no("select");s.setAttribute("aria-label","Situação de "+x.nome);
     for(const v of SITUACOES)s.append(no("option",v));s.value=d.situacao;s.onchange=()=>{d.situacao=s.value;salvar();atualizar()};
-    c.append(s,campo("Anotações","O que foi decidido",d.nota,v=>d.nota=v));corpo.append(c);
+    s.disabled=e!==p.etapa;c.append(campo("O que será feito","Escreva o plano desta parte",d.nota,v=>d.nota=v),no("label","Situação"),s);corpo.append(c);
   });
-  tela.append(corpo,campo("Link para testar","Cole o endereço",p.link,v=>p.link=v.trim(),"input"));
-  tela.append(botao("Abrir o link",()=>{if(/^https:\/\//.test(p.link))open(p.link,"_blank","noopener")}));
+  tela.append(corpo);
+  const acoes=no("div",null,"linha");
+  if(p.link)acoes.append(link("Testar",p.link,"botao"));
+  if(p.issue)acoes.append(link("Abrir o pedido",p.issue,"botao"));
+  tela.append(acoes);
   if(e===p.etapa){
     const l=no("div",null,"linha");l.append(aprovar);
     if(e===3)l.append(botao("Reprovou: voltar para a Produção",()=>{p.etapa=2;salvar();projeto(p,2)}));

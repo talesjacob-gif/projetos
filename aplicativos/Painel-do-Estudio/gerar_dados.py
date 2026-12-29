@@ -43,7 +43,7 @@ for issue in api("issues?state=open&per_page=100"):
     if pr:
         item.update(etapa=None, situacao="Testando", nota="Entrega em revisão.", issue=issue["html_url"])
     if issue["title"] == "Painel-do-Estudio":
-        item.update(nome="Painel do Estúdio", etapa=1, situacao="Testando", nota="Protótipo para o seu teste.")
+        item.update(nome="Painel do Estúdio", etapa=1, situacao="Testando", nota="Protótipo para o seu teste.", link=None)
     projetos.append(item)
 
 hoje = datetime.date.today().strftime("%d/%m/%Y")
