@@ -76,24 +76,28 @@ function proximo(p){
   return s==="Testando"?"Você testar: "+nome:s+": "+nome;
 }
 const COLUNAS=[["1. Planejamento",0],["2. Pré-produção",1],["3. Produção",2],["4. Qualidade",3],["Prontos",4],["Sem etapa",null]];
-let coluna;
+let coluna,tipo="Jogo";
 function lista(){
   scrollTo(0,0);
-  if(coluna===undefined)coluna=([0,1,2,3].find(e=>projetos.some(p=>p.etapa===e)))??0;
+  const doTipo=projetos.filter(p=>p.tipo===tipo);
+  if(coluna===undefined)coluna=[0,1,2,3,4,null].find(e=>doTipo.some(p=>p.etapa===e))??0;
   tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",`Protótipo com os projetos de ${DADOS.data}. O que você planejar fica só neste aparelho.`,"aviso"));
+  const tipos=no("div",null,"linha");
+  for(const [nome,v] of [["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){const b=botao(`${nome} (${projetos.filter(p=>p.tipo===v).length})`,()=>{tipo=v;coluna=undefined;lista()});b.style.flex="1";b.setAttribute("aria-pressed",tipo===v);tipos.append(b)}
+  tela.append(tipos,no("h2","Etapas"));
   const abas=no("div",null,"linha");
-  for(const [nome,e] of COLUNAS){const b=botao(`${nome} (${projetos.filter(p=>p.etapa===e).length})`,()=>{coluna=e;lista()});b.setAttribute("aria-pressed",coluna===e);abas.append(b)}
+  for(const [nome,e] of COLUNAS){const b=botao(`${nome} (${doTipo.filter(p=>p.etapa===e).length})`,()=>{coluna=e;lista()});b.setAttribute("aria-pressed",coluna===e);abas.append(b)}
   tela.append(abas);
-  const vistos=projetos.filter(p=>p.etapa===coluna);
+  const vistos=doTipo.filter(p=>p.etapa===coluna);
   if(!vistos.length)tela.append(no("p","Nenhum projeto aqui.","aviso"));
   for(const p of vistos){
     const c=botao("",()=>projeto(p,p.etapa===null?0:Math.min(p.etapa,3)),"cartao");
-    c.append(no("strong",p.nome),no("small",p.tipo),no("small","Próximo passo: "+proximo(p)));tela.append(c);
+    c.append(no("strong",p.nome),no("small","Próximo passo: "+proximo(p)));tela.append(c);
   }
 }
 function projeto(p,e){
   scrollTo(0,0);
-  tela.replaceChildren(botao("‹ Projetos",()=>{coluna=p.etapa;lista()}),no("h1",p.nome),no("p",p.tipo,"aviso"));
+  tela.replaceChildren(botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista()}),no("h1",p.nome),no("p",p.tipo,"aviso"));
   const onde=no("label","Este projeto está em"),sel=no("select");
   COLUNAS.forEach(([n,v])=>{const o=no("option",v===null?"Sem etapa":n);o.value=String(v);sel.append(o)});
   sel.value=String(p.etapa);sel.style.width="100%";sel.onchange=()=>{p.etapa=sel.value==="null"?null:+sel.value;salvar();projeto(p,p.etapa===null?0:Math.min(p.etapa,3))};
@@ -103,7 +107,7 @@ function projeto(p,e){
   tela.append(abas);
   const ficha=no("div",null,"cartao"),estado=no("strong"),falta=no("small");
   ficha.append(no("small","Ficha de visualização"),estado,falta);tela.append(ficha);
-  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.etapa=e+1;salvar();if(e<3)projeto(p,e+1);else{coluna=4;lista()}},"principal");
+  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.etapa=e+1;salvar();if(e<3)projeto(p,e+1);else{tipo=p.tipo;coluna=4;lista()}},"principal");
   function atualizar(){
     const n=pendentes(p,e);estado.textContent=situacaoEtapa(p,e);
     falta.textContent=p.etapa===null?"Escolha acima a etapa do projeto.":e<p.etapa?"Etapa concluída.":e>p.etapa?"Você já pode planejar. Aprovação só quando chegar aqui.":n?`Faltam ${n} ${e?"partes ficarem prontas":"campos"}.`:"Tudo preenchido.";
