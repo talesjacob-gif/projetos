@@ -27,6 +27,12 @@ class Play(unittest.TestCase):
                 patch("entregas.paginas", side_effect=respostas.get):
             item = entregas.entrega(PR, {})
             self.assertEqual(item, ("112", "jogos/Acao/Dois nomes", dict(versao=SHA, pr=113, aviso=50)))
+            # Pasta com hífen e issue com espaço e acento são o mesmo projeto. Issue fechada não esconde a revisão.
+            for issue in ({"state": "closed", "title": "Dois-nomes"}, {"state": "open", "title": "Dóis Nomes"}):
+                with patch("entregas.api", return_value=issue):
+                    self.assertEqual(entregas.entrega(PR, {}), item)
+            with patch("entregas.api", return_value={"state": "open", "title": "Dois nomes", "pull_request": {}}):
+                self.assertIsNone(entregas.entrega(PR, {}))
             for alteracao in ({"state": "closed"}, {"draft": True}, {"body": "Refs #112"},
                               {"base": {"ref": "outra"}}, {"head": {"repo": None}},
                               {"head": {"repo": {"id": 1}}}, {"head": {**PR["head"], "sha": "b"*40}}):

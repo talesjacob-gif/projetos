@@ -57,6 +57,28 @@ class Separacao(unittest.TestCase):
                     api.assert_called_once()
                     self.assertNotIn("Uma ideia",str(api.call_args))
 
+    def test_entregas(self):
+        web, jogo = "aplicativos/Novo/", "jogos/Acao/Um jogo/"
+        arquivos = [{"filename": web + "index.html", "status": "added"},
+                    {"filename": web + "testes/index.html", "status": "added"},
+                    {"filename": jogo + "PROTOTIPO.md", "status": "removed"},
+                    {"filename": jogo + "novo.html", "previous_filename": jogo + "index.html", "status": "renamed"},
+                    {"filename": "AGENTS.md", "status": "modified"}]
+        pr = {"number": 7, "title": "Novo", "draft": True, "body": "Closes #6\r\nTexto", "base": {"ref": "main"},
+              "head": {"sha": "b" * 40, "repo": {"id": 1507707017}}}
+        respostas = {"commits/main": {"sha": "a" * 40}, "pulls/7/files?per_page=100&page=1": arquivos,
+                     f"git/trees/{'a' * 40}?recursive=1": {"truncated": False, "tree": [
+                         {"type": "blob", "path": jogo + "index.html"}, {"type": "blob", "path": jogo + "godot/index.html"},
+                         {"type": "tree", "path": web + "index.html"}]}}
+        with patch("dados.github", side_effect=respostas.get):
+            r = dados.entregas([pr])
+            self.assertEqual(r["main"], {"sha": "a" * 40, "marcos": [jogo + "index.html"]})
+            self.assertEqual(r["prs"], [{"number": 7, "title": "Novo", "draft": True, "linha": "Closes #6",
+                "base": "main", "sha": "b" * 40, "pastas": ["aplicativos/Novo", "jogos/Acao/Um jogo"],
+                "entrou": [web + "index.html"], "saiu": [jogo + "PROTOTIPO.md", jogo + "index.html"]}])
+            for repo in (None, {"id": 1}):
+                self.assertIsNone(dados.entregas([{**pr, "head": {"sha": "b" * 40, "repo": repo}}])["prs"][0]["sha"])
+
     def test_arte(self):
         with patch("dados.github",return_value={"state":"open","updated_at":"a","body":"### Categoria","object":{"sha":"nova"}}):
             dados.conferir_comando(112,dict(comando="/arte 1",atualizado="a",arte="nova"))

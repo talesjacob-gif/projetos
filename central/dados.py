@@ -47,20 +47,56 @@ def paginas(caminho):
     raise ValueError("Consulta incompleta.")
 
 
+# Jogos e aplicativos: a pasta e os arquivos que dizem se dá para abrir e se ainda é protótipo.
+PASTA = re.compile(r"(?:jogos/[^/]+/[^/]+|(?:aplicativos|ferramentas)/[^/]+)(?=/)")
+MARCO = re.compile(r"(?:jogos/[^/]+/[^/]+|aplicativos/[^/]+)/(?:index\.html|PROTOTIPO\.md)")
+
+
+def mudancas(n):
+    pastas, entrou, saiu = set(), set(), set()
+    for pagina in range(1, 11):
+        itens = github(f"pulls/{n}/files?per_page=100&page={pagina}")
+        for f in itens:
+            nome, antes = f["filename"], f.get("previous_filename")
+            pastas.update(m[0] for m in (PASTA.match(nome),) if m)
+            if MARCO.fullmatch(nome):
+                (saiu if f["status"] == "removed" else entrou).add(nome)
+            if antes and MARCO.fullmatch(antes):
+                saiu.add(antes)
+        if len(itens) < 100:
+            break
+    return {"pastas": sorted(pastas), "entrou": sorted(entrou), "saiu": sorted(saiu)}
+
+
+def entregas(prs):
+    # Só os fatos. A separação entre em teste e prontos fica em site/projetos.mjs.
+    sha = github("commits/main")["sha"]
+    arvore = github(f"git/trees/{sha}?recursive=1")
+    if arvore.get("truncated"):
+        raise ValueError("Consulta incompleta.")
+    marcos = [i["path"] for i in arvore["tree"] if i["type"] == "blob" and MARCO.fullmatch(i["path"])]
+    return {"main": {"sha": sha, "marcos": marcos},
+            "prs": [{"number": pr["number"], "title": pr["title"], "draft": pr["draft"],
+                     "linha": (pr["body"] or "").partition("\n")[0].strip(), "base": pr["base"]["ref"],
+                     "sha": pr["head"]["sha"] if (pr["head"].get("repo") or {}).get("id") == 1507707017 else None,
+                     **mudancas(pr["number"])} for pr in prs]}
+
+
 def sincronizar():
     privado = github("")["private"]
+    prs = {pr["number"]: pr for pr in paginas("pulls?state=open")}
     itens = []
     for i in paginas("issues?state=open&sort=updated"):
         n = i["number"]
         pr = "pull_request" in i
-        head = github(f"pulls/{n}")["head"] if pr else {}
+        head = prs[n]["head"] if n in prs else {}
         sha = head.get("sha") if (head.get("repo") or {}).get("id") == 1507707017 else None
         comentarios = [{"login": c["user"]["login"], "body": c["body"],
                         "url": c["html_url"], "date": c["created_at"]}
                        for c in paginas(f"issues/{n}/comments")] if i["comments"] else []
         itens.append({"number": n, "title": i["title"], "body": i["body"] or "",
                       "updated_at": i["updated_at"], "pr": pr, "sha": sha, "comments": comentarios})
-    return {"issues": itens, "privado": privado}
+    return {"issues": itens, "privado": privado, "entregas": entregas(prs.values())}
 
 
 def arquivo_editor(caminho):

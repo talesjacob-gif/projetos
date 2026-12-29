@@ -1,4 +1,4 @@
-import { agrupar, atualizarPublico, consultarPrevias, git, repo } from './projetos.mjs'
+import { agrupar, organizar, atualizarPublico, consultarPrevias, git, repo } from './projetos.mjs'
 
 const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';')
@@ -61,6 +61,7 @@ const registro = (r) =>
 let painel,
   projetos,
   outros,
+  entregas,
   p,
   pagina,
   canal,
@@ -100,6 +101,7 @@ function erro(e) {
 function mostrarDados(d, previas) {
   painel = { ...d, previas: previas ?? painel?.previas ?? d.previas }
   ;({ projetos, outros } = agrupar(painel.issues, painel.previas, painel.privado))
+  entregas = organizar(painel.entregas, painel.previas, painel.privado)
   $('status').textContent = painel.hora
     ? 'GitHub · ' + (d.atual ? 'atualizado nesta sessão' : 'cópia de') + ' ' + data(d.hora)
     : 'Toque em ↻ para consultar o GitHub.'
@@ -178,16 +180,51 @@ function atalhoJogo(i) {
     '</small></span><b>Jogar</b></a>'
   )
 }
+function atalhoEntrega(i) {
+  const capa = projetos.find((x) => x.number === i.pedido)?.capa
+  const situacao = i.revisao ? 'Revisão de projeto pronto' : i.prototipo ? 'Protótipo' : i.pr ? 'Em criação' : i.tipo
+  const detalhe = i.pr
+    ? 'versão ' + i.versao.slice(0, 7) + ' · PR #' + i.pr + (i.rascunho ? ' em rascunho' : '')
+    : i.naMain
+      ? 'já na main'
+      : ''
+  return (
+    '<a class="row jogar" href="' + esc(i.url) + '"' + fora + '>' +
+    (capa ? foto(capa, 'thumb') : '<b class="tile">' + esc(i.nome[0]) + '</b>') +
+    '<span><strong>' + esc(i.nome) + '</strong><small>' +
+    esc([situacao, detalhe].filter(Boolean).join(' · ')) +
+    '</small></span><b>' + (i.tipo === 'Jogo' ? 'Jogar' : 'Abrir') + '</b></a>'
+  )
+}
+const titulo = (t, itens) => '<h2>' + t + ' <small>' + itens.length + '</small></h2>'
+function secaoTeste() {
+  return titulo('Em teste', entregas.teste) +
+    (entregas.teste.map(atalhoEntrega).join('') || vazio('Nenhuma versão em teste agora.'))
+}
+function secaoProntos() {
+  return titulo('Prontos', entregas.prontos) + entregas.prontos.map(atalhoEntrega).join('')
+}
+function secaoFora() {
+  if (!entregas.fora.length) return ''
+  return titulo('Ainda não dá para abrir', entregas.fora) +
+    entregas.fora
+      .map((i) => linha(git + '/pull/' + i.pr, esc(i.nome), i.motivo, '#' + i.pr))
+      .join('')
+}
 function lista(hoje) {
   const abertos = hoje ? projetos.slice(1) : projetos
-  const jogaveis = projetos.filter((i) => i.previa)
+  // Uma cópia antiga dos pedidos não tem as entregas. Até o próximo ↻, vale a lista anterior.
+  const jogaveis = entregas ? [] : projetos.filter((i) => i.previa)
+  const listadas = new Set((entregas?.fora || []).map((i) => i.pr))
+  const propostas = outros.filter((i) => !listadas.has(i.number) && !entregas?.teste.some((t) => t.pr === i.number))
   return (
     '<h1>' +
     (hoje ? 'Para você conferir' : 'Projetos') +
     '</h1>' +
     (!projetos.length ? vazio('Nenhum pedido aberto nesta consulta.') : hoje ? hero(projetos[0]) : '') +
     (hoje && jogaveis.length ? '<h2>Testar agora</h2>' + jogaveis.map(atalhoJogo).join('') : '') +
-    (hoje && abertos.length ? '<h2>Em andamento</h2>' : '') +
+    (entregas ? secaoTeste() + (hoje ? '' : secaoProntos()) + secaoFora() : '') +
+    (abertos.length && (hoje || entregas) ? '<h2>' + (hoje ? 'Em andamento' : 'Pedidos abertos') + '</h2>' : '') +
     abertos
       .map((i) =>
         linha(
@@ -199,8 +236,8 @@ function lista(hoje) {
         ),
       )
       .join('') +
-    (outros.length ? '<h2>Outras propostas</h2>' : '') +
-    outros
+    (propostas.length ? '<h2>Outras propostas</h2>' : '') +
+    propostas
       .map((i) => linha(git + '/pull/' + i.number, esc(i.title), 'Revisar no GitHub', '#' + i.number))
       .join('') +
     '<h2>Estúdio</h2>' +

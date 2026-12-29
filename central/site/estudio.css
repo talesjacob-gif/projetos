@@ -167,6 +167,10 @@ details {
 .jogar:after {
   display: none;
 }
+h2 small {
+  display: inline;
+  font-weight: 500;
+}
 .jogar > b:last-child {
   color: var(--night);
   background: var(--mint);

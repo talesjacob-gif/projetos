@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { agrupar, repo } from '../site/projetos.mjs'
+import { agrupar, organizar, repo } from '../site/projetos.mjs'
 const sha = 'a'.repeat(40)
 const trama = { number: 112, comments: [] }
 test('Associa o PR do jogo e o do personagem sem misturar números ou referências na descrição', () => {
@@ -93,4 +93,36 @@ test('A confirmação privada do bot substitui a prévia antiga sem expor o pedi
   assert.equal(consultar({ ...comentario, login: 'visitante' }).jogo, undefined)
   assert.equal(consultar({ ...comentario, body: comentario.body.replace('pr=113', 'pr=114') }).jogo, undefined)
   assert.equal(consultar({ ...comentario, body: 'https://github.com/' + repo + '/blob/' + sha + '/1.jpg' }).capa, sha + '/1.jpg')
+})
+
+const pr = (x) => ({ number: 1, title: 'Título', draft: false, base: 'main', linha: 'Closes #10', sha, pastas: [], entrou: [], saiu: [], ...x })
+const app = 'aplicativos/App-Novo', antigo = 'jogos/Acao/Antigo'
+const abrir = (prs, previas, privado, marcos = [antigo + '/index.html']) => organizar({ main: { sha: 'f'.repeat(40), marcos }, prs }, previas, privado)
+test('Protótipo entra em teste sem merge e só o que está pronto na main vai para Prontos', () => {
+  const r = abrir([
+    pr({ pastas: [app], entrou: [app + '/index.html', app + '/PROTOTIPO.md'], draft: true }),
+    pr({ number: 2, linha: 'Closes #11', pastas: [antigo], entrou: [antigo + '/index.html'] }),
+  ], {}, false, [antigo + '/index.html', 'jogos/Acao/Teste/index.html', 'jogos/Acao/Teste/PROTOTIPO.md'])
+  assert.deepEqual(r.teste.map((i) => [i.nome, !!i.prototipo, !!i.revisao, !!i.rascunho]), [['Antigo', false, true, false], ['App Novo', true, false, true], ['Teste', true, false, false]])
+  assert.equal(r.teste[1].url, 'https://raw.githack.com/' + repo + '/' + sha + '/' + app + '/index.html')
+  assert.deepEqual(r.prontos.map((i) => i.nome), ['Antigo'])
+  assert.deepEqual(r.fora, [])
+})
+test('O que não dá para abrir aparece com o motivo', () => {
+  const com = (x) => abrir([pr({ pastas: [app], entrou: [app + '/index.html'], ...x })])
+  assert.match(com({ entrou: [] }).fora[0].motivo, /Ainda não há versão/)
+  assert.match(com({ sha: null }).fora[0].motivo, /outro repositório/)
+  assert.match(com({ base: 'outra' }).fora[0].motivo, /main/)
+  assert.match(com({ pastas: ['ferramentas/editor'] }).fora[0].motivo, /ferramenta/)
+  assert.match(com({ pastas: [antigo], entrou: [], saiu: [antigo + '/index.html'] }).fora[0].motivo, /Ainda não há versão/)
+  // Mudança de regra ou da Central não é projeto: segue em Outras propostas.
+  assert.deepEqual(com({ pastas: [], linha: 'Ajuste das regras' }), { ...abrir([]) })
+  assert.equal(organizar(undefined), undefined)
+})
+test('A prévia do Pages só vale para a versão atual do mesmo PR', () => {
+  const p = [pr({ pastas: [antigo], entrou: [antigo + '/index.html'] })], certa = { 10: { pr: 1, versao: sha, codigo: 'c'.repeat(24) } }
+  assert.equal(abrir(p, certa).teste[0].url, 'https://talesjacob-gif.github.io/projetos/testes/' + 'c'.repeat(24) + '/')
+  for (const troca of [{ pr: 2 }, { versao: 'b'.repeat(40) }, { codigo: '../x' }]) assert(abrir(p, { 10: { ...certa[10], ...troca } }).teste[0].url.startsWith('https://raw.githack.com/'))
+  assert.equal(abrir(p, certa, true).teste.length, 1)
+  assert.match(abrir(p, {}, true).fora[0].motivo, /endereço público/)
 })

@@ -4,7 +4,7 @@ A [vitrine](https://talesjacob-gif.github.io/projetos/) lê `catalogo.json` para
 
 ## Aplicativos
 
-Inclua em `aplicativos.json` a pasta pública com `index.html`, o nome, a frase, a capa de `capas/` e o indicador `prototipo`. Use letras sem acento, números, traços ou sublinhados no nome da pasta. Para disponibilizar um protótipo para testes, mantenha `PROTOTIPO.md` e marque `prototipo` como `true`. Não cadastre ferramentas internas ou aplicativos sem versão web. A Central usa o mesmo cadastro e confere o arquivo de entrada no GitHub.
+Inclua em `aplicativos.json` a pasta pública com `index.html`, o nome, a frase, a capa de `capas/` e o indicador `prototipo`. Use letras sem acento, números, traços ou sublinhados no nome da pasta. Protótipo novo não entra na vitrine: fica no pull request aberto e aparece em Em teste na Central, sem merge. O indicador `prototipo` como `true`, junto de `PROTOTIPO.md`, vale só para os que já estão publicados. Não cadastre ferramentas internas ou aplicativos sem versão web. A Central usa o mesmo cadastro e confere o arquivo de entrada no GitHub.
 
 ## Como um jogo novo entra na vitrine
 
