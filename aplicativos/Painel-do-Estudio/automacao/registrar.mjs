@@ -67,16 +67,14 @@ export function lerAndamento(bloco,tipo){
 }
 
 const conferirEtapa=(plano,etapa)=>{if(plano.etapa!==etapa)erro(`No Painel, o projeto está em ${plano.etapa===null?"nenhuma etapa":plano.etapa>3?"pronto":ETAPAS[plano.etapa]}, e não em ${ETAPAS[etapa]}.`)};
-// Troca a linha que a automação escreveu antes e mantém o que o Tales escreveu.
-function anotar(d,velhas,nova){
-  d.nota=[d.nota.split("\n").filter(l=>!velhas.test(l)).join("\n").trim(),nova].filter(Boolean).join("\n");
-}
+// A anotação da IA tem campo próprio. O texto do Tales nunca é tocado.
+const anotar=(d,quem,data,motivo)=>{if(motivo)d.ia=`${quem}, ${data}: ${motivo}`;else delete d.ia};
 // Revisão: só mexe na Qualidade e só pode reprovar. Aprovar continua sendo do Tales.
 export function registrarRevisao(plano,revisao,tipo,data){
   conferirEtapa(plano,QUALIDADE);const p={...structuredClone(plano),tipo};
   for(const [nome,{parte,situacao,motivo}] of Object.entries(revisao.itens)){
     const d=item(p,QUALIDADE,parte,nome);d.situacao=situacao;
-    anotar(d,/^(Revisão \(|Reprovado pelo Codex|O Codex não avaliou$)/,motivo&&`Revisão (${revisao.quem}, ${data}): ${motivo}`);
+    anotar(d,revisao.quem,data,motivo);
   }
   if(revisao.resultado==="reprovado"){
     p.etapa=PRODUCAO;p.aprovacoes=validas(PRODUCAO,p.aprovacoes);p.reprovacoes=[...p.reprovacoes,{etapa:QUALIDADE,data}];
@@ -88,9 +86,10 @@ export function registrarAndamento(plano,andamento,tipo,data){
   conferirEtapa(plano,andamento.etapa);const p={...structuredClone(plano),tipo};
   for(const [nome,{parte,situacao,motivo}] of Object.entries(andamento.itens)){
     const d=item(p,andamento.etapa,parte,nome);
-    if(doTales(nome)){if(d.situacao==="Pronto")continue;d.situacao=situacao==="Pronto"?"Testando":situacao}
+    const fechado=s=>["Pronto","Não tem"].includes(s);
+    if(doTales(nome)){if(fechado(d.situacao))continue;d.situacao=fechado(situacao)?"Testando":situacao}
     else d.situacao=situacao;
-    anotar(d,/^Andamento \(/,motivo&&`Andamento (${andamento.quem}, ${data}): ${motivo}`);
+    anotar(d,andamento.quem,data,motivo);
   }
   return p;
 }
@@ -105,7 +104,7 @@ async function principal(){
   const buscar=async()=>{for(let n=1;;n++){const l=await api(`issues/${numero}/comments?per_page=100&page=${n}`),c=l.find(c=>c.author_association==="OWNER"&&(c.body||"").startsWith(MARCA));if(c||l.length<100)return c}};
   // Com RESPOSTA, o texto é o que o Claude respondeu na própria automação, que já conferiu quem chamou.
   if(!RESPOSTA&&comment.author_association!=="OWNER")return;
-  let bloco,aviso;
+  let bloco,aviso,tentou=false;
   try{
     bloco=acharBloco(RESPOSTA?readFileSync(RESPOSTA,"utf8"):comment.body);
     if(!bloco)return console.log("Sem bloco do Painel.");
@@ -123,12 +122,12 @@ async function principal(){
       const antes=ler(la),novo=texto(registrar(antes,lido,tipo,data));
       const agora=await buscar();
       if(agora.updated_at===la.updated_at){
-        await api("issues/comments/"+la.id,"PATCH",{body:novo});
+        tentou=true;await api("issues/comments/"+la.id,"PATCH",{body:novo});
         await new Promise(r=>setTimeout(r,1500+Math.random()*1500));
         la=await buscar();const d=ler(la);
         if(lido.resultado==="reprovado"?d.etapa===PRODUCAO&&d.reprovacoes.length>antes.reprovacoes.length:d.etapa!==antes.etapa||texto({...d,tipo})===texto(registrar(d,lido,tipo,data)))break;
       }else la=agora;
-      if(vez===5)erro("O Painel estava sendo mudado ao mesmo tempo. Publique o bloco de novo.");
+      if(vez===5)erro("O Painel estava sendo mudado ao mesmo tempo.");
     }
     if(bloco.tipo==="revisao")aviso=lido.resultado==="reprovado"
       ?`**Revisão registrada no Painel: reprovado.** O projeto voltou para a Produção. O motivo está em cada subetapa da Qualidade.`
@@ -137,7 +136,9 @@ async function principal(){
     else if(!RESPOSTA)await api(`issues/comments/${comment.id}/reactions`,"POST",{content:"+1"}).catch(()=>{});
   }catch(e){
     const guia=bloco?.tipo==="andamento"?"PAINEL.md":"QUALIDADE.md#registrar-a-revisão-no-painel";
-    aviso=`**${bloco?.tipo==="andamento"?"O andamento":"A revisão"} não foi para o Painel.** ${e.message.replace(/@/g,"@\u200b")}\n\nNada mudou. O formato está no [guia](https://github.com/${repo}/blob/main/biblioteca/${guia}).`;process.exitCode=1;
+    const oque=bloco?.tipo==="andamento"?"o andamento":"a revisão",motivo=e.message.replace(/@/g,"@\u200b");
+    aviso=tentou?`**Não deu para confirmar se ${oque} foi para o Painel.** ${motivo}\n\nConfira o Painel antes de publicar de novo.`
+      :`**${oque[0].toUpperCase()+oque.slice(1)} não foi para o Painel.** ${motivo}\n\nNada mudou. O formato está no [guia](https://github.com/${repo}/blob/main/biblioteca/${guia}).`;process.exitCode=1;
   }
   if(aviso)await api(`issues/${numero}/comments`,"POST",{body:aviso});
 }
