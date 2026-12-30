@@ -73,7 +73,7 @@ Escopo muda por porte. Padrão de qualidade não.
 Na etapa Qualidade, quem revisa termina o parecer, num comentário da issue, com o bloco abaixo. A automação passa cada linha para o [Painel do Estúdio](https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html) e responde na issue se registrou. Se algo estiver errado, ela diz o quê e não muda nada.
 
 ```markdown
-<!-- painel-revisao -->
+### Painel: revisão
 **Revisor:** Codex
 **Produtor:** Claude
 **Resultado:** reprovado

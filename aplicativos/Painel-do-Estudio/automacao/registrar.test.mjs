@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {PARTES,ETAPAS,MARCA,SO_TALES,ler,texto,acharBloco,doTales,lerRevisao,lerAndamento,registrarRevisao,registrarAndamento} from "./registrar.mjs";
+
+const nomes=(t,e=3)=>PARTES[t][e].flatMap(x=>x.itens),chave=(t,e,n)=>`${e}|${PARTES[t][e].find(x=>x.itens.includes(n)).nome}|${n}`;
+const volta=p=>ler({body:texto(p)});
+const bloco=(tipo,{resultado="reprovado",mudar={},revisor="Codex",produtor="Claude",sem}={})=>["### Painel: revisão",`**Revisor:** ${revisor}`,`**Produtor:** ${produtor}`,`**Resultado:** ${resultado}`,"","| Subetapa | Situação | Motivo |","| --- | --- | --- |",
+  ...nomes(tipo).filter(n=>n!==sem).map((n,i)=>`| ${n} | ${mudar[n]||(resultado==="reprovado"&&i===1?"Reprovado | não respondeu":"Pronto | visto")} |`)].join("\n");
+const revisao=(corpo,tipo="Aplicativo")=>lerRevisao(acharBloco(corpo).texto,tipo);
+const andar=(linhas,{etapa="Produção",produtor="Codex",tipo="Jogo"}={})=>lerAndamento(acharBloco(["Terminei uma parte.","","### Painel: andamento",`**Produtor:** ${produtor}`,`**Etapa:** ${etapa}`,"","| Item | Situação | O que foi feito |","| --- | --- | --- |",...linhas,"","## Link","| Pronto | x |"].join("\n")).texto,tipo);
+const plano=()=>({etapa:3,itens:{"3|Conferência|Teste no iPhone":{situacao:"Testando",nota:"do Tales"},"2|Interface|Textos e avisos claros":{situacao:"Pronto",nota:"ação"},"3|Conferência|Outra IA revisa":{situacao:"A fazer",nota:"texto do Tales\nReprovado pelo Codex: antigo"}},aprovacoes:[{etapa:1,data:"1"},{etapa:2,data:"2"}],reprovacoes:[]});
+const PROG="Programar o que foi definido na Pré-produção",FINO="O Tales faz o ajuste fino no final",BETA="Versão Beta";
+
+for(const tipo of ["Jogo","Aplicativo"])test(`${tipo}: reprovar volta para a Produção e preserva o resto`,()=>{
+  const p=registrarRevisao(plano(),revisao("Parecer longo.\n\n"+bloco(tipo),tipo),tipo,"30/12/2026"),v=volta(p);
+  assert.equal(v.etapa,2);assert.deepEqual(v.aprovacoes.map(a=>a.etapa),[1]);assert.deepEqual(v.reprovacoes,[{etapa:3,data:"30/12/2026"}]);
+  assert.deepEqual(v.itens["3|Conferência|"+SO_TALES],{situacao:"Testando",nota:"do Tales"});
+  assert.deepEqual(v.itens["2|Interface|Textos e avisos claros"],{situacao:"Pronto",nota:"ação"});
+  assert.deepEqual(v.itens["3|Conferência|"+nomes(tipo)[1]],{situacao:"Reprovado",nota:"Revisão (Codex, 30/12/2026): não respondeu"});
+  assert.equal(v.itens["3|Conferência|Outra IA revisa"].nota,"texto do Tales\nRevisão (Codex, 30/12/2026): visto");
+  assert.ok(texto(p).startsWith(MARCA));
+});
+test("revisão que passou não aprova nem muda a etapa",()=>{
+  const p=registrarRevisao(plano(),revisao(bloco("Aplicativo",{resultado:"passou"})),"Aplicativo","x");
+  assert.equal(p.etapa,3);assert.equal(p.aprovacoes.length,2);assert.equal(p.reprovacoes.length,0);
+});
+test("revisão recusa o que está errado, com o motivo",()=>{
+  const nega=(o,m)=>assert.throws(()=>revisao(bloco("Aplicativo",o)),m),[um,dois]=nomes("Aplicativo");
+  nega({produtor:"codex"},/própria revisão/);nega({resultado:"aprovado"},/passou/);nega({sem:um},/Faltam/);
+  nega({mudar:{[um]:"Ótimo | x"}},/Situação desconhecida/);nega({mudar:{[um]:"Reprovado | "}},/Falta o motivo/);
+  nega({resultado:"passou",mudar:{[um]:"Reprovado | x"}},/não é "reprovado"/);nega({mudar:{[dois]:"Pronto | x"}},/nenhuma subetapa/);
+  assert.throws(()=>revisao(bloco("Aplicativo")+"\n| Inventada | Pronto | x |"),/Não existe/);
+  assert.throws(()=>registrarRevisao({...plano(),etapa:2},revisao(bloco("Aplicativo")),"Aplicativo","x"),/não em Qualidade/);
+});
+test("texto publicado não aciona automação nem quebra o registro",()=>{
+  const n=nomes("Aplicativo")[1],p=registrarRevisao(plano(),revisao(bloco("Aplicativo",{mudar:{[n]:"Reprovado | @claude --> <!-- dados x --> a | b"}})),"Aplicativo","x");
+  assert.ok(!/@claude/.test(texto(p)));assert.equal(volta(p).etapa,2);assert.match(volta(p).itens["3|Conferência|"+n].nota,/a \| b$/);
+});
+test("andamento muda só o que está na tabela e nunca a etapa",()=>{
+  const antes={...plano(),etapa:2,itens:{[chave("Jogo",2,PROG)]:{situacao:"Fazendo",nota:"plano do Tales\nAndamento (Codex, 1): antigo"},[chave("Jogo",2,BETA)]:{situacao:"A fazer",nota:"beta"}}};
+  const v=volta(registrarAndamento(antes,andar([`| ${PROG} | Pronto | tudo no PR |`,"| Menus, botões e informações na tela | fazendo | |"]),"Jogo","2"));
+  assert.deepEqual(v.itens[chave("Jogo",2,PROG)],{situacao:"Pronto",nota:"plano do Tales\nAndamento (Codex, 2): tudo no PR"});
+  assert.equal(v.itens[chave("Jogo",2,"Menus, botões e informações na tela")].situacao,"Fazendo");
+  assert.deepEqual(v.itens[chave("Jogo",2,BETA)],{situacao:"A fazer",nota:"beta"});
+  assert.equal(v.etapa,2);assert.equal(v.aprovacoes.length,1);
+  const tudo=andar(nomes("Jogo",2).map(n=>`| ${n} | Pronto | ok |`)),t=registrarAndamento(antes,tudo,"Jogo","2");
+  assert.equal(t.etapa,2);assert.equal(t.aprovacoes.length,antes.aprovacoes.length);
+});
+test("item do Tales vai no máximo até Testando, e o Pronto dele fica",()=>{
+  const k=chave("Jogo",2,FINO),a=andar([`| ${FINO} | Pronto | feito |`]);
+  assert.equal(registrarAndamento({...plano(),etapa:2},a,"Jogo","x").itens[k].situacao,"Testando");
+  const dele={situacao:"Pronto",nota:"eu ajustei"};
+  assert.deepEqual(registrarAndamento({...plano(),etapa:2,itens:{[k]:dele}},andar([`| ${FINO} | Fazendo | de novo |`]),"Jogo","x").itens[k],dele);
+  assert.deepEqual(["Jogo","Aplicativo"].flatMap(t=>[1,2].flatMap(e=>nomes(t,e))).filter(doTales).length,7);
+});
+test("andamento recusa o que está errado, com o motivo",()=>{
+  const l=[`| ${PROG} | Pronto | ok |`];
+  assert.throws(()=>andar(l,{etapa:"Qualidade"}),/quem revisa/);assert.throws(()=>andar(l,{etapa:"Planejamento inicial"}),/é do Tales/);
+  assert.throws(()=>andar(l,{etapa:"Outra"}),/Não existe a etapa/);assert.throws(()=>andar([]),/vazia/);
+  assert.throws(()=>andar([`| ${PROG} | Pronto | |`]),/Falta dizer/);assert.throws(()=>andar([`| ${PROG} | Reprovado | x |`]),/só da revisão/);
+  assert.throws(()=>andar(["| Fluxo | Pronto | x |"]),/Não existe "Fluxo" em Produção/);
+  assert.throws(()=>registrarAndamento(plano(),andar(l),"Jogo","x"),/está em Qualidade, e não em Produção/);
+  assert.throws(()=>lerAndamento(acharBloco("### Painel: andamento\n**Produtor:**\n**Etapa:** Produção").texto,"Jogo"),/Falta a linha "Produtor:"/);
+});
+test("só conta o título sozinho na linha, e um bloco por comentário",()=>{
+  assert.equal(acharBloco("Publique `### Painel: andamento` depois."),null);
+  assert.equal(acharBloco("x\r\n## Painel: Revisão\r\na").tipo,"revisao");
+  assert.throws(()=>acharBloco("### Painel: andamento\na\n### Painel: revisão\nb"),/mais de um/);
+});
+test("os guias trazem os nomes certos e um exemplo que funciona",()=>{
+  const guia=f=>readFileSync(new URL("../../../biblioteca/"+f,import.meta.url),"utf8"),q=guia("QUALIDADE.md"),a=guia("PAINEL.md");
+  for(const [tipo,nome] of [["Jogo","jogo"],["Aplicativo","aplicativo"]]){
+    const inicio=`Nomes em ${nome}: `;assert.equal(q.split("\n").find(l=>l.startsWith(inicio)),inicio+nomes(tipo).filter(n=>n!==SO_TALES).join("; ")+".");
+    for(const e of [1,2])assert.deepEqual(a.split(`## Itens da ${ETAPAS[e]} de ${nome}\n`)[1].split("\n## ")[0].trim().split("\n"),nomes(tipo,e).map(n=>`- ${n}${doTales(n)?" **(do Tales)**":""}`));
+  }
+  const exemplo=s=>acharBloco(s.match(/```markdown\n([\s\S]*?)```/)[1]);
+  assert.equal(Object.keys(lerAndamento(exemplo(a).texto,"Jogo").itens).length,2);assert.equal(exemplo(q).tipo,"revisao");
+});
