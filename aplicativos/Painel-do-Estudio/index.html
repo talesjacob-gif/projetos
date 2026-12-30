@@ -29,7 +29,7 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0
 .grupos{display:flex;gap:8px;margin-top:8px}
 .grupos button{flex:1;text-align:center;border-radius:14px;background:var(--fundo-azul);font-size:15px;font-weight:600}
 .grupos button[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
-main{padding:18px 0 120px;overflow-wrap:anywhere}
+main{padding:18px 0 calc(env(safe-area-inset-bottom) + 130px);overflow-wrap:anywhere}
 h2{font-size:20px;font-weight:700;margin:4px 0 10px}
 .projeto{display:block;width:100%;background:var(--papel);border-radius:18px;padding:16px;margin-bottom:10px}
 .projeto .nome{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:19px}
@@ -53,30 +53,67 @@ h1:focus{outline:none}
 .etapas button b{display:block;font-size:20px;margin-bottom:2px}
 .etapas .aqui{background:var(--ambar);color:var(--tinta)}
 .etapas button[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
-.resumo{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.resumo span{color:var(--cinza);white-space:nowrap}
+/* Evolução: sempre a barra junto do número, nunca só a barra. */
+.etapas em{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.28);margin:7px 6px 1px;overflow:hidden}
+.etapas em i{display:block;height:100%;border-radius:3px;background:#fff}
+.etapas .aqui em{background:rgba(20,26,60,.2)}
+.etapas .aqui em i{background:var(--tinta)}
+.evolucao{background:var(--papel);border-radius:18px;padding:16px 18px 18px;margin-bottom:12px}
+.evolucao>div:first-child{display:flex;align-items:baseline;gap:10px}
+.evolucao h2{flex:1;margin:0}
+.evolucao strong{font-size:32px;line-height:1;font-weight:800}
+.evolucao p{margin:10px 0 0;color:var(--cinza);font-size:16px}
+.medidor{display:block;height:12px;border-radius:6px;background:#d3e6da;overflow:hidden;margin-top:12px}
+.medidor i{display:block;height:100%;border-radius:6px;background:var(--verde)}
+.linhaSub{display:grid;grid-template-columns:auto 1fr auto 12px;gap:8px 10px;align-items:center;width:100%;min-height:62px;padding:10px 14px 12px 16px;border-bottom:1px solid var(--linha)}
+.linhaSub strong{font-weight:650;overflow-wrap:break-word}
+.linhaSub .medidor{grid-column:2/4;height:8px;margin:0}
+.linhaSub::after{content:"›";grid-column:4;grid-row:1/3;color:var(--azul);font-size:22px;font-weight:700}
+.linhaSub.dentro{padding-left:30px}
+.dentro .num{min-width:44px}
+/* Tela da subetapa. */
+.cima{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-left:-4px}
+.cima button{font-weight:600;flex:none}
+.cima span{color:#d5d9f5;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nomeSub{margin:8px 0 16px;overflow-wrap:anywhere}
+.quanto{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:16px;font-weight:600;color:#d5d9f5}
+.quanto strong{font-size:28px;line-height:1;font-weight:800;color:#fff}
+.passos{display:flex;gap:4px}
+.passos i{flex:1;height:14px;border-radius:4px;background:var(--fundo-azul)}
+.passos .ok{background:#fff}
+.passos .teste{background:var(--ambar)}
+.passos .nao{background:#ff9d8f}
 summary{list-style:none;min-height:56px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 16px;cursor:pointer}
 summary::-webkit-details-marker{display:none}
-.sub{border-bottom:1px solid var(--linha)}
 .grupo{margin:0;padding:12px 16px 10px;font-size:16px;font-weight:700;background:#e9edf6;border-bottom:1px solid var(--linha)}
-.dentro{padding-left:14px}
 [hidden]{display:none!important}
-.ia{margin:0 0 12px;color:var(--cinza);font-size:15px;overflow-wrap:anywhere}
-.apoio{margin:0;padding:0 16px 8px;color:var(--cinza);font-size:15px}
+.ia{display:block;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--linha);color:var(--cinza);font-size:16px;font-weight:400}
+.ia b{display:block;font-size:15px;font-weight:600;color:var(--tinta)}
+.apoio{margin:0;padding:0 4px 8px;color:var(--cinza);font-size:16px}
 .num{color:var(--cinza);font-variant-numeric:tabular-nums;font-size:16px}
-.sub>summary strong{font-weight:650}
 .estado{display:inline-flex;align-items:center;gap:7px;font-size:15px;color:var(--cinza);white-space:nowrap}
 .estado svg{width:20px;height:20px;flex:none}
 .estado.Pronto{color:var(--verde)}
 .estado.Reprovado{color:#a8261b}
-.item{margin:0 16px 0 22px;border-top:1px solid var(--linha)}
-.item>summary{padding:8px 0;min-height:48px;font-size:16px}
-.item[open]{padding-bottom:16px}
+.item{background:var(--papel);border-radius:18px;margin-bottom:12px}
+.item>summary{display:block;padding:16px 18px 18px}
+.item>:not(summary){margin-left:18px;margin-right:18px}
+.item[open]{padding-bottom:18px}
+.item[open]>summary{padding-bottom:0}
+.item[open]>summary :is(.lido,.ia){display:none}
+.item .estado{background:#e9edf6;border-radius:99px;padding:4px 12px 4px 8px;font-weight:700}
+.item .Pronto,.item .Não-tem{background:#dff1e6;color:var(--verde)}
+.item .Reprovado{background:#fbe3e0}
+.item .Testando{background:var(--ambar);color:var(--tinta)}
+.item .Testando circle{fill:var(--tinta)}
+.item .Testando path{fill:var(--ambar)}
+.nomeItem{display:block;margin-top:10px;font-size:19px;line-height:1.3;font-weight:700}
+.lido{display:block;margin-top:8px;white-space:pre-wrap}
 label{display:block;font-weight:600;font-size:16px;margin-top:10px}
 input,textarea,select{width:100%;font:inherit;font-weight:400;font-size:17px;color:inherit;background:#fff;border:1px solid #8e96b0;border-radius:12px;padding:10px 12px;margin-top:5px;min-height:46px}
 textarea{min-height:80px;display:block}
 select:disabled{background:var(--mesa);color:var(--cinza)}
-.guia{display:flex;align-items:center;min-height:44px;padding:0 16px;color:var(--azul);font-weight:600}
+.guia{display:flex;align-items:center;min-height:44px;padding:0 4px;color:var(--azul);font-weight:600}
 .caixa{background:var(--papel);border-radius:18px;padding:16px;margin-bottom:12px}
 .caixa>summary{padding:0;min-height:44px;grid-template-columns:1fr auto}
 .caixa .guia{padding:0}
@@ -97,13 +134,23 @@ select:disabled{background:var(--mesa);color:var(--cinza)}
 .barra span{font-size:15px;color:var(--cinza)}
 .salvar{background:var(--azul);color:#fff;font-weight:700;border-radius:14px;padding:12px 22px;white-space:nowrap}
 .salvar:disabled{background:#e3e6ef;color:var(--cinza)}
+.passar{display:none}
+/* Na subetapa, a barra tem o aviso em cima e três botões embaixo. */
+.naSub .miolo{flex-wrap:wrap;gap:6px 8px}
+.naSub span{flex:1 0 100%;text-align:center;font-size:14px}
+.naSub button{flex:1;display:block;min-height:48px;text-align:center;border-radius:14px;padding:8px 4px;font-weight:700}
+.passar{background:#e3e7f4;color:var(--azul)}
+.passar:disabled{background:#e3e6ef;color:#858ba3}
+.naSub span{order:-2}
+.naSub .passar{order:-1}
+.naSub .proxima{order:1}
 .faltando{background:#fff3d6;border-radius:12px;padding:10px 12px;margin:4px 0 8px;font-size:16px}
 .faixa{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff3d6;border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:12px;font-size:16px}
 .faixa button{background:var(--azul);color:#fff;font-weight:700;border-radius:12px;padding:8px 16px;white-space:nowrap;flex:none}
 .projeto .falta{color:#8a4b00;font-weight:600}
 .faixa .botoes{display:flex;flex-direction:column;gap:8px;flex:none}
 /* Tela estreita: as quatro etapas em duas linhas, para a letra não encolher. */
-@media(max-width:374px){.etapas{grid-template-columns:1fr 1fr}.etapas button{font-size:14px}}
+@media(max-width:374px){.etapas{grid-template-columns:1fr 1fr}.etapas button{font-size:14px}.linhaSub.dentro{padding-left:16px}.dentro .num{min-width:42px}}
 </style>
 </head>
 <body>
@@ -416,6 +463,8 @@ function renovar(p){
 // Toda mudança feita na tela fica pendente até ser enviada.
 function salvar(){if(!atual)return;atual.pendente=true;atual.enviar=false;salvarAqui(atual);avisar()}
 let avisar=()=>{},gravar=()=>{};
+// Subetapa aberta na tela; null mostra a lista da etapa.
+let subVista=null;
 // Tela nova: volta ao alto e leva o leitor de tela ao título. A mesma tela refeita não se mexe.
 function mostrarTela(qual){
   const nova=qual!==telaAgora,primeira=!telaAgora;telaAgora=qual;if(!nova)return;
@@ -430,6 +479,14 @@ function link(texto,url,classe){const a=no("a",texto,classe);a.href=url;a.target
 function campo(rotulo,ajuda,valor,aoMudar,marca){const l=no("label",rotulo),c=no(marca||"textarea");c.value=valor||"";c.placeholder=ajuda;c.oninput=()=>{aoMudar(c.value);salvar()};l.append(c);return l}
 const feitos=(p,e,x)=>x.itens.filter(n=>feito(item(p,e,x.nome,n).situacao)).length;
 const pendentes=(p,e)=>PARTES[p.tipo][e].reduce((s,x)=>s+x.itens.length-feitos(p,e,x),0);
+// Quanto de cada etapa e subetapa já está pronto. Etapa que já passou conta como cheia.
+const total=(p,e)=>PARTES[p.tipo][e].reduce((s,x)=>s+x.itens.length,0);
+const evolucao=(p,e)=>p.etapa!==null&&e<p.etapa?100:Math.floor(100*(total(p,e)-pendentes(p,e))/total(p,e));
+const deTantos=(n,t)=>`${n} de ${t} ${t>1?"itens prontos":"item pronto"}`;
+function medidor(){const m=no("span",null,"medidor");m.setAttribute("aria-hidden","true");m.append(no("i"));return m}
+const encher=(m,v)=>{m.firstElementChild.style.width=v+"%"};
+// "Quem, data: motivo" vira título e texto.
+function pintarIA(m,ia){const v=ia?.match(/^([^:]{1,60}): ([\s\S]*)$/);m.hidden=!ia;m.replaceChildren(no("b","Anotação da IA"+(v?", "+v[1]:"")),v?v[2]:ia||"")}
 const reprovados=p=>PARTES[p.tipo][3].reduce((s,x)=>s+x.itens.filter(n=>item(p,3,x.nome,n).situacao==="Reprovado").length,0);
 function proximo(p){
   if(p.etapa===null)return "Definir em que etapa está";
@@ -524,12 +581,11 @@ function campoChave(depois){
 }
 const naoFoi=(p,x)=>`Não enviado${p.solto?" e não guardado: copie antes de fechar":", continua neste aparelho"}. `+(x instanceof TypeError?"Sem internet.":x.message);
 function projeto(p,e){
-  const foco=focoAtual();atual=p;etapaVista=e;
-  const titulo=no("div",null,"titulo"),abas=no("div",null,"etapas");titulo.append(icone(p),no("h1",p.nome));
+  const foco=focoAtual();if(atual!==p||etapaVista!==e)subVista=null;atual=p;etapaVista=e;
+  const visao=no("div"),subs=[],titulo=no("div",null,"titulo"),abas=no("div",null,"etapas"),voltar=botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista()},"volta");titulo.append(icone(p),no("h1",p.nome));
   CURTAS.forEach((n,i)=>{
     const passou=p.etapa!==null&&i<p.etapa,b=botao("",()=>projeto(p,i),i===p.etapa?"aqui":"");
-    b.append(no("b",passou?"✓":String(i+1)),n);b.setAttribute("aria-pressed",i===e);b.setAttribute("aria-label",`${i+1}. ${ETAPAS[i]}${passou?", aprovada":i===p.etapa?", etapa atual":""}`);b.dataset.foco="etapa"+i;abas.append(b)});
-  topo.replaceChildren(botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista()},"volta"),titulo,abas);
+    const m=no("em");m.append(no("i"));m.setAttribute("aria-hidden","true");b.append(no("b",passou?"✓":String(i+1)),n,m);b.setAttribute("aria-pressed",i===e);b.dataset.foco="etapa"+i;abas.append(b)});
   faixas();tela.replaceChildren();
 
   // Barra de baixo: sempre diz se o que está aqui já foi para o GitHub.
@@ -563,7 +619,23 @@ function projeto(p,e){
     b.append(botao("Copiar o texto",x=>copiar([p],x.currentTarget),"leve"),apagar);d.append(titulo,explica,b);tela.append(d);
   }
 
-  const resumo=no("div",null,"resumo"),conta=no("span"),falta=no("p",null,"nota");resumo.append(no("h2",ETAPAS[e]),conta);tela.append(resumo,falta);
+  // Alto da subetapa: nome, quanto está pronto e um bloco para cada item.
+  const cima=no("div",null,"cima"),nomeSub=no("h1",null,"nomeSub"),quanto=no("p",null,"quanto"),passos=no("div",null,"passos");
+  passos.setAttribute("aria-hidden","true");cima.append(botao("‹ "+ETAPAS[e],()=>fecharSub(),"voltar"),no("span",p.nome));
+  const anterior=botao("‹ Anterior",()=>abrirSub(subVista-1),"passar"),proxima=botao("Próxima ›",()=>abrirSub(subVista+1),"passar proxima");
+  barra.firstElementChild.append(anterior,proxima);
+  // Trocar de tela só mostra e esconde: nada do que foi escrito é refeito.
+  const verSub=()=>{
+    const s=subs[subVista];visao.hidden=!!s;subs.forEach(x=>{x.secao.hidden=x!==s});barra.classList.toggle("naSub",!!s);
+    if(s){nomeSub.textContent=s.x.nome;anterior.disabled=!subVista;proxima.disabled=subVista===subs.length-1;topo.replaceChildren(cima,nomeSub,quanto,passos)}
+    else topo.replaceChildren(voltar,titulo,abas);
+    atualizar();mostrarTela([idDe(p),e,...s?[subVista]:[]].join("/"));
+  };
+  const abrirSub=k=>{subVista=k;verSub()};
+  const fecharSub=()=>{const l=subs[subVista].linha;subVista=null;verSub();l.scrollIntoView({block:"center"});l.focus({preventScroll:true})};
+
+  const resumo=no("div",null,"evolucao"),alto=no("div"),porcento=no("strong"),barraEtapa=medidor(),conta=no("p"),falta=no("p",null,"nota");
+  alto.append(no("h2",ETAPAS[e]),porcento);resumo.append(alto,barraEtapa,conta,falta);tela.append(visao);visao.append(resumo);
   const recado=no("p",null,"faltando");recado.setAttribute("role","alert");recado.hidden=true;
   const dizer=m=>{recado.textContent=m;recado.hidden=false;recado.scrollIntoView({block:"center"})};
   // A etapa só muda na tela depois que o GitHub confirma.
@@ -583,9 +655,9 @@ function projeto(p,e){
   const podeAprovar=()=>{
     itens.forEach(x=>x.det.querySelector(".faltando")?.remove());
     const faltam=itens.filter(x=>!feito(x.d().situacao));if(!faltam.length&&!pendentes(p,e))return true;
-    const {det,parte}=faltam[0],m=no("p",faltam.length>1?`Ainda não dá para aprovar: faltam ${faltam.length} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.","faltando");
+    const {det,sub}=faltam[0],m=no("p",faltam.length>1?`Ainda não dá para aprovar: faltam ${faltam.length} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.","faltando");
     m.setAttribute("role","alert");m.append(" Quando terminar, mude a situação para Pronto ou Não tem.");
-    parte.open=det.open=true;det.firstElementChild.after(m);det.scrollIntoView({block:"center"});det.firstElementChild.focus({preventScroll:true});return false;
+    abrirSub(sub);det.open=true;det.firstElementChild.after(m);det.scrollIntoView({block:"center"});det.firstElementChild.focus({preventScroll:true});return false;
   };
   const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{
     recado.hidden=true;if(!podeAprovar())return;
@@ -593,9 +665,19 @@ function projeto(p,e){
     decidirEtapa("Você, Tales, aprova esta etapa?",()=>para(e+1,{aprovacoes:[...p.aprovacoes.filter(a=>a.etapa!==e),{etapa:e,data:hoje()}]}),podeAprovar);
   },"cheio decide");
   function atualizar(){
-    const n=pendentes(p,e),partes=PARTES[p.tipo][e];
-    conta.textContent=`${partes.filter(x=>feitos(p,e,x)===x.itens.length).length} de ${partes.length} ${partes.length>1?"subetapas":"subetapa"}`;
-    falta.textContent="Ficha: "+(p.etapa===null?"escolha primeiro em que etapa o projeto está.":p.etapa>3?"projeto pronto.":e<p.etapa?"etapa aprovada.":e>p.etapa?"você já pode planejar; a aprovação só vem quando chegar aqui.":n?`em andamento, ${n===1?"falta 1 item":`faltam ${n} itens`}.`:"tudo pronto, esperando a sua aprovação.")+(e===p.etapa&&e<3&&reprovados(p)?` A Qualidade reprovou ${reprovados(p)===1?"1 item":reprovados(p)+" itens"}: veja o motivo em 4. Qualidade.`:"");
+    const n=pendentes(p,e),t=total(p,e),passou=p.etapa!==null&&e<p.etapa,v=evolucao(p,e),r=e===p.etapa&&e<3?reprovados(p):0;
+    [...abas.children].forEach((b,i)=>{b.querySelector("em i").style.width=evolucao(p,i)+"%";b.setAttribute("aria-label",`${i+1}. ${ETAPAS[i]}${p.etapa!==null&&i<p.etapa?", aprovada":i===p.etapa?", etapa atual":""}, ${evolucao(p,i)}% pronta`)});
+    porcento.textContent=v+"%";encher(barraEtapa,v);conta.textContent=passou&&n?`${t-n} de ${t} itens marcados`:deTantos(t-n,t);
+    falta.textContent=(p.etapa===null?"Escolha primeiro em que etapa o projeto está.":p.etapa>3?"Projeto pronto.":passou?n?"Etapa aprovada, mesmo sem todos os itens marcados.":"Etapa aprovada.":e>p.etapa?"Você já pode planejar; a aprovação só vem quando chegar aqui.":n?"":"Tudo pronto, esperando a sua aprovação.")+(r?`A Qualidade reprovou ${r===1?"1 item":r+" itens"}: veja o motivo em 4. Qualidade.`:"");
+    falta.hidden=!falta.textContent;
+    subs.forEach(({x,linha,conta,barraSub},k)=>{
+      const f=feitos(p,e,x),q=x.itens.length,s=situacaoParte(p,e,x),texto=deTantos(f,q);encher(barraSub,100*f/q);
+      if(q===1||feito(s)||s==="Reprovado")pintarEstado(conta,s);else{conta.className="estado";conta.textContent=`${f} de ${q}`}
+      linha.setAttribute("aria-label",`${x.nome}, ${s}, ${texto}`);
+      if(k!==subVista)return;
+      quanto.replaceChildren(no("strong",Math.floor(100*f/q)+"%"),texto);
+      passos.replaceChildren(...x.itens.map(i=>{const s=item(p,e,x.nome,i).situacao;return no("i",null,feito(s)?"ok":s==="Testando"?"teste":s==="Reprovado"?"nao":"")}));
+    });
     recuperar();
   }
   const mudar=()=>{
@@ -606,49 +688,50 @@ function projeto(p,e){
     sel.value=String(p.etapa);sel.className="decide";sel.onchange=async()=>{const n=+sel.value;await decidirEtapa(`Mudar ${p.nome} para "${ETAPAS[n]}"?`,()=>para(n));sel.value=String(p.etapa)};
     l.append(sel);c.append(l);return c;
   };
-  if(p.etapa===null&&!p.fora)tela.append(mudar());
+  if(p.etapa===null&&!p.fora)visao.append(mudar());
 
-  const corpo=no("div",null,"painel");let aberta=false;
-  for(const {x,num,grupo} of numerar(p.tipo,e)){
+  // Cada subetapa tem uma linha na lista da etapa e uma tela só dela, com um cartão por item.
+  const corpo=no("div",null,"painel");
+  numerar(p.tipo,e).forEach(({x,num,grupo},k)=>{
     if(grupo)corpo.append(no("h3",grupo,"grupo"));
-    const c=no("details",null,"sub"+(x.grupo?" dentro":"")),cab=no("summary"),marcaParte=no("span");
-    if(!aberta&&feitos(p,e,x)<x.itens.length)c.open=aberta=true;
-    const contar=()=>{const s=situacaoParte(p,e,x);pintarEstado(marcaParte,s,x.itens.length>1&&!feito(s)?`${feitos(p,e,x)} de ${x.itens.length}`:s);marcaParte.setAttribute("aria-label",`${s}, ${feitos(p,e,x)} de ${x.itens.length}`)};
-    cab.append(no("span",num,"num"),no("strong",x.nome),marcaParte);c.append(cab);
-    for(const g of x.guias)c.append(link("Guia: "+GUIA[g][0],GUIAS+GUIA[g][1],"guia"));
-    if(x.ferramenta)c.append(no("p","Ferramenta: "+x.ferramenta,"apoio"));
-    for(const [i,nome] of x.itens.entries()){
-      const d=()=>item(p,e,x.nome,nome),det=no("details",null,"item"),sum=no("summary"),marca=no("span");
-      sum.append(no("span",String.fromCharCode(97+i)+")","num"),no("span",nome),marca);
+    const linha=botao("",()=>abrirSub(k),"linhaSub"+(x.grupo?" dentro":"")),conta=no("span"),barraSub=medidor(),secao=no("section",null,"sub");
+    linha.append(no("span",num,"num"),no("strong",x.nome),conta,barraSub);corpo.append(linha);
+    for(const nome of x.itens){
+      const d=()=>item(p,e,x.nome,nome),det=no("details",null,"item"),sum=no("summary"),marca=no("span"),lido=no("span",null,"lido"),lidoIA=no("span",null,"ia");
+      sum.append(marca,no("span",nome,"nomeItem"),lido,lidoIA);
       const l=no("label","Situação"),s=no("select");s.setAttribute("aria-label","Situação de "+nome);
       for(const v of SITUACOES)if(v!=="Reprovado"||e===3)s.append(no("option",v));s.disabled=e!==p.etapa;
-      s.onchange=()=>{d().situacao=s.value;salvar();if(feito(s.value))det.querySelector(".faltando")?.remove();pintarEstado(marca,s.value);contar();atualizar()};
-      l.append(s);det.append(sum,campo("O que será feito","Escreva o plano",d().nota,v=>d().nota=v),l);
-      const daIA=no("p",null,"ia");l.before(daIA);c.append(det);
-      const nota=det.querySelector("textarea"),pintar=()=>{const v=d();if(nota.value!==v.nota)nota.value=v.nota;daIA.hidden=!v.ia;daIA.textContent="Anotação da IA. "+(v.ia||"");s.value=v.situacao;pintarEstado(marca,v.situacao);contar()};
-      itens.push({d,det,parte:c,pintar});
+      s.onchange=()=>{d().situacao=s.value;salvar();if(feito(s.value))det.querySelector(".faltando")?.remove();pintarEstado(marca,s.value);atualizar()};
+      const ler=()=>{const v=d().nota.trim();lido.textContent=v;lido.hidden=!v};
+      l.append(s);det.append(sum,campo("O que será feito","Escreva o plano",d().nota,v=>{d().nota=v;ler()}),l);
+      const daIA=no("p",null,"ia");l.before(daIA);secao.append(det);
+      const nota=det.querySelector("textarea"),pintar=()=>{const v=d();if(nota.value!==v.nota)nota.value=v.nota;pintarIA(lidoIA,v.ia);pintarIA(daIA,v.ia);s.value=v.situacao;pintarEstado(marca,v.situacao);ler()};
+      itens.push({d,det,sub:k,pintar});
     }
-    corpo.append(c);
-  }
-  tela.append(corpo);
+    for(const g of x.guias)secao.append(link("Guia: "+GUIA[g][0],GUIAS+GUIA[g][1],"guia"));
+    if(x.ferramenta)secao.append(no("p","Ferramenta: "+x.ferramenta,"apoio"));
+    subs.push({x,linha,conta,barraSub,secao});
+  });
+  visao.append(corpo);
   if(e===p.etapa&&!p.fora){
     const l=no("div",null,"acoes");l.append(aprovar);
     if(e===3)l.append(botao("Reprovou: voltar para a Produção",()=>decidirEtapa("Reprovar e voltar para a Produção? A aprovação da Produção é desfeita.",()=>para(2,{reprovacoes:[...p.reprovacoes,{etapa:3,data:hoje()}]})),"leve decide"));
-    tela.append(l);
+    visao.append(l);
   }
-  tela.append(recado);
+  visao.append(recado);
   const acoes=no("div",null,"acoes");
   if(p.link)acoes.append(link("Testar",p.link,"leve"));
   if(p.issue)acoes.append(link("Abrir o pedido",p.issue,"leve"));
-  if(acoes.children.length)tela.append(acoes);
+  if(acoes.children.length)visao.append(acoes);
   // Em andamento, só se avança aprovando. A lista de etapas fica para projeto antigo ou para reabrir um pronto.
-  if(p.etapa>3&&!p.fora){const b=botao("Reabrir em uma etapa",()=>{const c=mudar();c.style.marginTop="14px";b.replaceWith(c);c.scrollIntoView({block:"center"})},"mudar");tela.append(b)}
-  else if(e===p.etapa&&e>0&&e<3&&!p.fora)tela.append(botao("Voltar para a etapa anterior",()=>decidirEtapa(`Voltar ${p.nome} para ${ETAPAS[e-1]}? A aprovação dela é desfeita.`,()=>para(e-1)),"mudar decide"));
+  if(p.etapa>3&&!p.fora){const b=botao("Reabrir em uma etapa",()=>{const c=mudar();c.style.marginTop="14px";b.replaceWith(c);c.scrollIntoView({block:"center"})},"mudar");visao.append(b)}
+  else if(e===p.etapa&&e>0&&e<3&&!p.fora)visao.append(botao("Voltar para a etapa anterior",()=>decidirEtapa(`Voltar ${p.nome} para ${ETAPAS[e-1]}? A aprovação dela é desfeita.`,()=>para(e-1)),"mudar decide"));
+  tela.append(...subs.map(s=>s.secao));
   tela.inert=!!p.decidindo;
   telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,campos:()=>{itens.forEach(x=>x.pintar());faixas();avisar()}};
   itens.forEach(x=>x.pintar());
   if(grava&&SEGURO){avisar=mostrar;mostrar()}else{avisar=()=>atualizar();atualizar()}
-  faixas();mostrarTela(idDe(p)+"/"+e);devolverFoco(foco);
+  faixas();verSub();devolverFoco(foco);
 }
 // Traz o que está no GitHub e reenvia o que ficou pendente, sem passar por cima de ninguém.
 async function atualizarLista(){
