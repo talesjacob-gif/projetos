@@ -8,6 +8,7 @@ Obrigatório para qualquer IA. Quatro etapas, nesta ordem. No fim de cada uma, a
 
 Ficha: a [ficha de pedido](../.github/ISSUE_TEMPLATE/ficha-de-pedido.yml).
 
+- **Nome** do jogo, provisório ou definitivo. É o título do pedido.
 - **Três palavras** que definem a experiência.
 - **Flow:** equilíbrio entre o que o jogo exige e o que o jogador sabe; em cada fase ou momento, o que ele já sabe e o que o jogo exige; difícil demais dá ansiedade, fácil demais dá tédio; objetivo claro e resposta imediata; cada fase reforça as três palavras.
 - **História:** surge do jogo ou é contada; se contada, linear ou com escolhas (limitar os caminhos e fazê-los se reencontrar); quem é o personagem, onde está e o que quer.
@@ -28,7 +29,7 @@ Ficha: [pré-produção](fichas/pre-producao.md). Cada parte que muda vai para o
 | Direção de áudio | Identidade sonora (`audio.md`) | [Áudio e animação](guias/04-audio-animacao-e-efeitos.md) | bibliotecas de sons livres e geradores por código |
 | Demo | Um pedaço do jogo pronto (`demo.md`) | [Godot](GODOT.md) | exportação do Godot, com link para jogar |
 
-**Passagem:** protótipo e demo aprovados no iPhone abrem a Produção.
+**Passagem:** nome definitivo e protótipo e demo aprovados no iPhone abrem a Produção. O título do pedido é também o nome da pasta do projeto: se o nome mudar, a IA troca os dois antes da Produção, para nenhum link quebrar.
 
 ## 3. Produção
 

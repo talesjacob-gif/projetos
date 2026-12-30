@@ -34,6 +34,7 @@ O desenho da esteira é uma representação visual das regras, não uma fonte de
 
 Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [modelo da ficha](.github/modelo-da-ficha/README.md). A ficha é só o planejamento inicial. Em aplicativo, no lugar de Flow e História entram usuário, problema e fluxo principal. Em jogo:
 - Título: o nome do jogo ou do aplicativo, que também é o nome da pasta dele.
+- Nome: se é provisório ou definitivo. Precisa estar definitivo para abrir a Produção.
 - Categoria. Aplicativo usa a categoria Aplicativos.
 - Três palavras que definem a experiência.
 - Flow: o equilíbrio entre o que o jogo exige e o que o jogador sabe.

@@ -15,4 +15,4 @@ Copie para um comentário na issue do projeto e mantenha atualizada. Situação:
 
 A cada mudança de situação, publique também o [andamento no Painel](../PAINEL.md).
 
-**Passagem:** protótipo e demo aprovados no iPhone abrem a Produção.
+**Passagem:** nome definitivo e protótipo e demo aprovados no iPhone abrem a Produção.

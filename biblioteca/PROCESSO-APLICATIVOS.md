@@ -8,6 +8,7 @@ Obrigatório para qualquer IA, na categoria Aplicativos. Quatro etapas, nesta or
 
 Ficha: a [ficha de pedido](../.github/ISSUE_TEMPLATE/ficha-de-pedido.yml), categoria Aplicativos.
 
+- **Nome** do aplicativo, provisório ou definitivo. É o título do pedido.
 - **Três palavras** que definem a experiência.
 - **Usuário e problema:** quem vai usar, o que precisa resolver e como resolve hoje.
 - **Fluxo principal:** os passos até o resultado, com o menor número de toques.
@@ -28,7 +29,7 @@ Ficha: [pré-produção](fichas/pre-producao.md). Cada parte que muda vai para o
 | Som | Só se o aplicativo usar | [Áudio](guias/04-audio-animacao-e-efeitos.md) | sons livres e código |
 | Demo | O fluxo principal funcionando | [Telas, fluxo e dados](guias/08-aplicativos-telas-fluxo-e-dados.md) | link ou passo de teste |
 
-**Passagem:** protótipo e demo aprovados no iPhone abrem a Produção.
+**Passagem:** nome definitivo e protótipo e demo aprovados no iPhone abrem a Produção. O título do pedido é também o nome da pasta do projeto: se o nome mudar, a IA troca os dois antes da Produção, para nenhum link quebrar.
 
 ## 3. Produção
 
