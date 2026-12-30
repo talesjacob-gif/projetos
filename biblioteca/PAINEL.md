@@ -13,10 +13,10 @@ Quem produz, seja qual for a IA, avisa o [Painel do Estúdio](https://talesjacob
 | Menus, botões e informações na tela | Fazendo | |
 ```
 
-- **Só o que mudou.** Item fora da tabela continua como está. O que o Tales escreveu não é apagado.
+- **Só o que mudou.** Item fora da tabela continua como está. A explicação da IA aparece separada do texto do Tales, que nunca é tocado.
 - **Etapa:** a que o projeto está no Painel, Pré-produção ou Produção. O Planejamento inicial é do Tales. Na Qualidade vale o [bloco de revisão](QUALIDADE.md#registrar-a-revisão-no-painel), de quem revisa.
 - **Situação:** A fazer, Fazendo, Testando, Pronto ou Não tem. **Pronto** e **Não tem** pedem a explicação. Nunca marque Pronto sem prova.
-- **Itens do Tales:** a IA vai no máximo até Testando. Pronto é ele quem marca.
+- **Itens do Tales:** a IA vai no máximo até Testando. Pronto e Não tem é ele quem marca.
 - **Aprovar é só do Tales.** Com tudo pronto, o projeto continua na mesma etapa até ele aprovar.
 - **Projeto que nunca foi salvo no Painel:** o Tales abre o projeto, toca em **Salvar**, e então o bloco funciona.
 

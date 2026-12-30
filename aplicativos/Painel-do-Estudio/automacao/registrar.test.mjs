@@ -9,7 +9,7 @@ const bloco=(tipo,{resultado="reprovado",mudar={},revisor="Codex",produtor="Clau
   ...nomes(tipo).filter(n=>n!==sem).map((n,i)=>`| ${n} | ${mudar[n]||(resultado==="reprovado"&&i===1?"Reprovado | não respondeu":"Pronto | visto")} |`)].join("\n");
 const revisao=(corpo,tipo="Aplicativo")=>lerRevisao(acharBloco(corpo).texto,tipo);
 const andar=(linhas,{etapa="Produção",produtor="Codex",tipo="Jogo"}={})=>lerAndamento(acharBloco(["Terminei uma parte.","","### Painel: andamento",`**Produtor:** ${produtor}`,`**Etapa:** ${etapa}`,"","| Item | Situação | O que foi feito |","| --- | --- | --- |",...linhas,"","## Link","| Pronto | x |"].join("\n")).texto,tipo);
-const plano=()=>({etapa:3,itens:{"3|Conferência|Teste no iPhone":{situacao:"Testando",nota:"do Tales"},"2|Interface|Textos e avisos claros":{situacao:"Pronto",nota:"ação"},"3|Conferência|Outra IA revisa":{situacao:"A fazer",nota:"texto do Tales\nReprovado pelo Codex: antigo"}},aprovacoes:[{etapa:1,data:"1"},{etapa:2,data:"2"}],reprovacoes:[]});
+const plano=()=>({etapa:3,itens:{"3|Conferência|Teste no iPhone":{situacao:"Testando",nota:"do Tales"},"2|Interface|Textos e avisos claros":{situacao:"Pronto",nota:"ação"},"3|Conferência|Outra IA revisa":{situacao:"A fazer",nota:"texto do Tales",ia:"Codex, 1: antigo"}},aprovacoes:[{etapa:1,data:"1"},{etapa:2,data:"2"}],reprovacoes:[]});
 const PROG="Programar o que foi definido na Pré-produção",FINO="O Tales faz o ajuste fino no final",BETA="Versão Beta";
 
 for(const tipo of ["Jogo","Aplicativo"])test(`${tipo}: reprovar volta para a Produção e preserva o resto`,()=>{
@@ -17,8 +17,8 @@ for(const tipo of ["Jogo","Aplicativo"])test(`${tipo}: reprovar volta para a Pro
   assert.equal(v.etapa,2);assert.deepEqual(v.aprovacoes.map(a=>a.etapa),[1]);assert.deepEqual(v.reprovacoes,[{etapa:3,data:"30/12/2026"}]);
   assert.deepEqual(v.itens["3|Conferência|"+SO_TALES],{situacao:"Testando",nota:"do Tales"});
   assert.deepEqual(v.itens["2|Interface|Textos e avisos claros"],{situacao:"Pronto",nota:"ação"});
-  assert.deepEqual(v.itens["3|Conferência|"+nomes(tipo)[1]],{situacao:"Reprovado",nota:"Revisão (Codex, 30/12/2026): não respondeu"});
-  assert.equal(v.itens["3|Conferência|Outra IA revisa"].nota,"texto do Tales\nRevisão (Codex, 30/12/2026): visto");
+  assert.deepEqual(v.itens["3|Conferência|"+nomes(tipo)[1]],{situacao:"Reprovado",nota:"",ia:"Codex, 30/12/2026: não respondeu"});
+  assert.deepEqual(v.itens["3|Conferência|Outra IA revisa"],{situacao:"Pronto",nota:"texto do Tales",ia:"Codex, 30/12/2026: visto"});
   assert.ok(texto(p).startsWith(MARCA));
 });
 test("revisão que passou não aprova nem muda a etapa",()=>{
@@ -35,12 +35,12 @@ test("revisão recusa o que está errado, com o motivo",()=>{
 });
 test("texto publicado não aciona automação nem quebra o registro",()=>{
   const n=nomes("Aplicativo")[1],p=registrarRevisao(plano(),revisao(bloco("Aplicativo",{mudar:{[n]:"Reprovado | @claude --> <!-- dados x --> a | b"}})),"Aplicativo","x");
-  assert.ok(!/@claude/.test(texto(p)));assert.equal(volta(p).etapa,2);assert.match(volta(p).itens["3|Conferência|"+n].nota,/a \| b$/);
+  assert.ok(!/@claude/.test(texto(p)));assert.equal(volta(p).etapa,2);assert.match(volta(p).itens["3|Conferência|"+n].ia,/a \| b$/);
 });
 test("andamento muda só o que está na tabela e nunca a etapa",()=>{
-  const antes={...plano(),etapa:2,itens:{[chave("Jogo",2,PROG)]:{situacao:"Fazendo",nota:"plano do Tales\nAndamento (Codex, 1): antigo"},[chave("Jogo",2,BETA)]:{situacao:"A fazer",nota:"beta"}}};
+  const antes={...plano(),etapa:2,itens:{[chave("Jogo",2,PROG)]:{situacao:"Fazendo",nota:"Codex, 1: antigo. Tales: trocar a cor",ia:"Codex, 1: antigo"},[chave("Jogo",2,BETA)]:{situacao:"A fazer",nota:"beta"}}};
   const v=volta(registrarAndamento(antes,andar([`| ${PROG} | Pronto | tudo no PR |`,"| Menus, botões e informações na tela | fazendo | |"]),"Jogo","2"));
-  assert.deepEqual(v.itens[chave("Jogo",2,PROG)],{situacao:"Pronto",nota:"plano do Tales\nAndamento (Codex, 2): tudo no PR"});
+  assert.deepEqual(v.itens[chave("Jogo",2,PROG)],{situacao:"Pronto",nota:"Codex, 1: antigo. Tales: trocar a cor",ia:"Codex, 2: tudo no PR"});
   assert.equal(v.itens[chave("Jogo",2,"Menus, botões e informações na tela")].situacao,"Fazendo");
   assert.deepEqual(v.itens[chave("Jogo",2,BETA)],{situacao:"A fazer",nota:"beta"});
   assert.equal(v.etapa,2);assert.equal(v.aprovacoes.length,1);
@@ -50,6 +50,7 @@ test("andamento muda só o que está na tabela e nunca a etapa",()=>{
 test("item do Tales vai no máximo até Testando, e o Pronto dele fica",()=>{
   const k=chave("Jogo",2,FINO),a=andar([`| ${FINO} | Pronto | feito |`]);
   assert.equal(registrarAndamento({...plano(),etapa:2},a,"Jogo","x").itens[k].situacao,"Testando");
+  assert.equal(registrarAndamento({...plano(),etapa:2},andar([`| ${FINO} | Não tem | sem personagem |`]),"Jogo","x").itens[k].situacao,"Testando");
   const dele={situacao:"Pronto",nota:"eu ajustei"};
   assert.deepEqual(registrarAndamento({...plano(),etapa:2,itens:{[k]:dele}},andar([`| ${FINO} | Fazendo | de novo |`]),"Jogo","x").itens[k],dele);
   assert.deepEqual(["Jogo","Aplicativo"].flatMap(t=>[1,2].flatMap(e=>nomes(t,e))).filter(doTales).length,7);
