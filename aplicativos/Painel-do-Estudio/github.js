@@ -41,9 +41,11 @@ function texto(p){
   l.push("",`<!-- dados ${codificar({etapa:p.etapa,itens:p.itens,aprovacoes:p.aprovacoes})} -->`);
   return l.join("\n");
 }
-async function carregar(p){
-  if(!numeroIssue(p)||p.pendente)return false;
-  const c=await registro(p);if(!c||c.updated_at===p.versao)return false;
+// Não troca os dados do projeto aberto, para não perder o que está sendo escrito.
+async function carregar(p,aberto){
+  const ocupado=()=>p.pendente||!aberto&&p===atual;
+  if(!numeroIssue(p)||ocupado())return false;
+  const c=await registro(p);if(!c||c.updated_at===p.versao||ocupado())return false;
   aplicar(p,c);salvarAqui();return true;
 }
 // sobrepor(): pergunta antes de gravar por cima de uma mudança feita no GitHub.
@@ -51,6 +53,7 @@ async function enviar(p,sobrepor){
   if(!chaveGH())throw new Error("Falta a chave do GitHub, na tela inicial.");
   const c=await registro(p);
   if(c&&c.updated_at!==p.versao&&!sobrepor())return false;
-  const feito=c?await gh("issues/comments/"+c.id,"PATCH",{body:texto(p)}):await gh(`issues/${numeroIssue(p)}/comments`,"POST",{body:texto(p)});
-  p.versao=feito.updated_at;p.pendente=false;p.enviar=false;salvarAqui();return true;
+  const corpo=texto(p),feito=c?await gh("issues/comments/"+c.id,"PATCH",{body:corpo}):await gh(`issues/${numeroIssue(p)}/comments`,"POST",{body:corpo});
+  // O que foi escrito durante o envio continua pendente.
+  p.versao=feito.updated_at;p.pendente=texto(p)!==corpo;p.enviar=false;salvarAqui();return true;
 }

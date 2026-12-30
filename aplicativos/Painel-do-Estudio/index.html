@@ -2,40 +2,101 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#3340b5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel do Estúdio</title>
 <link rel="apple-touch-icon" href="icone/icone-180.png">
 <link rel="icon" href="icone/icone-192.png">
 <style>
+:root{--azul:#3340b5;--fundo-azul:#28338f;--ambar:#ffc857;--tinta:#141a3c;--cinza:#5a6180;--linha:#dde1ec;--papel:#fff;--mesa:#f3f5f9;--verde:#17693f}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.4 -apple-system,system-ui,sans-serif;background:#f4f5fb;color:#1b1f3a;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:620px;margin:auto;padding:16px}
-h1{margin:8px 0 2px;font-size:26px}h2{font-size:19px;margin:22px 0 4px}
-.aviso,small{color:#5b6085;font-size:14px}
-button,.botao,select{min-height:44px;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;background:#e4e6f4;color:#1b1f3a;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.principal,button[aria-pressed=true]{background:#3340b5;color:#fff}
-button:disabled{opacity:.4}
-.linha{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.cartao{background:#fff;border-radius:16px;padding:14px;margin:10px 0}
-button.cartao{display:block;width:100%;text-align:left}
-.cartao small{display:block;font-weight:400}
-label{display:block;font-weight:600;margin-top:12px}
-input,textarea{width:100%;font:inherit;border-radius:12px;border:1px solid #c9cce3;padding:10px;margin-top:4px;background:#fff;color:inherit}
-textarea{min-height:76px}
-a.guia{display:block;padding:10px 0}
-details details,.cartao details{border-top:1px solid #e4e6f4}
-.cartao summary{min-height:44px;padding:11px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
-.cartao summary .selo{margin:0;white-space:nowrap}
-.cartao details[open]{padding-bottom:12px}
-.etapas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.bloco>summary strong{flex:1}.bloco>summary small{white-space:nowrap}
-.bloco>.item{margin-left:6px;padding-left:10px;border-left:3px solid #e4e6f4}
-.dentro{margin-left:16px}
-.cartao>summary{min-height:44px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+body{margin:0;font:17px/1.35 -apple-system,system-ui,sans-serif;color:var(--tinta);background:var(--mesa);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;text-align:left;min-height:44px;cursor:pointer}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ambar);outline-offset:2px}
+.miolo{max-width:560px;margin:auto;padding:0 18px}
+header{background:var(--azul);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 20px}
+h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.troca{display:grid;grid-template-columns:1fr 1fr;background:var(--fundo-azul);border-radius:14px;padding:4px;margin:16px 0 12px}
+.troca button{text-align:center;border-radius:11px;font-weight:600;color:#fff}
+.troca button[aria-pressed=true]{background:#fff;color:var(--azul)}
+/* Os quatro blocos do ícone são as quatro etapas. Âmbar é sempre "aqui, agora". */
+.blocos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bloco{background:var(--fundo-azul);border-radius:18px;padding:12px 14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
+.bloco b{font-size:32px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.bloco span{font-size:15px;font-weight:600}
+.bloco[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
+.grupos{display:flex;gap:8px;margin-top:8px}
+.grupos button{flex:1;text-align:center;border-radius:14px;background:var(--fundo-azul);font-size:15px;font-weight:600}
+.grupos button[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
+main{padding:18px 0 120px}
+h2{font-size:20px;font-weight:700;margin:4px 0 10px}
+.projeto{display:block;width:100%;background:var(--papel);border-radius:18px;padding:16px;margin-bottom:10px}
+.projeto .nome{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:19px}
+.projeto p{margin:12px 0 0;color:var(--cinza);font-size:16px}
+.projeto p b{color:var(--tinta);font-weight:600}
+.trilha{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.trilha i{height:12px;border-radius:5px;border:2px solid #c3c9da}
+.trilha i.ok{background:var(--azul);border-color:var(--azul)}
+.trilha i.aqui{background:var(--ambar);border-color:var(--ambar)}
+.linhaJogo{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 12px;border-bottom:1px solid var(--linha)}
+.linhaJogo button{flex:1;display:flex;align-items:center;gap:12px;min-height:52px}
+.painel{background:var(--papel);border-radius:18px;overflow:hidden}
+.painel>:last-child{border-bottom:0}
+.testar{color:var(--azul);font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.vazio{color:var(--cinza);padding:20px 4px}
+.volta{color:#fff;font-weight:600;margin-left:-4px}
+.etapas{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin-top:16px}
+.etapas button{background:var(--fundo-azul);border-radius:14px;padding:8px 4px;text-align:center;font-size:clamp(10.5px,3.35vw,14px);font-weight:600;line-height:1.15;color:#fff}
+.etapas button b{display:block;font-size:20px;margin-bottom:2px}
+.etapas .aqui{background:var(--ambar);color:var(--tinta)}
+.etapas button[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.resumo{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.resumo span{color:var(--cinza);white-space:nowrap}
+summary{list-style:none;min-height:56px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 16px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.sub{border-bottom:1px solid var(--linha)}
+.grupo{margin:0;padding:12px 16px 10px;font-size:16px;font-weight:700;background:#e9edf6;border-bottom:1px solid var(--linha)}
+.dentro{padding-left:14px}
+.apoio{margin:0;padding:0 16px 8px;color:var(--cinza);font-size:15px}
+.num{color:var(--cinza);font-variant-numeric:tabular-nums;font-size:16px}
+.sub>summary strong{font-weight:650}
+.estado{display:inline-flex;align-items:center;gap:7px;font-size:15px;color:var(--cinza);white-space:nowrap}
+.estado svg{width:20px;height:20px;flex:none}
+.estado.Pronto{color:var(--verde)}
+.item{margin:0 16px 0 22px;border-top:1px solid var(--linha)}
+.item>summary{padding:8px 0;min-height:48px;font-size:16px}
+.item[open]{padding-bottom:16px}
+label{display:block;font-weight:600;font-size:16px;margin-top:10px}
+input,textarea,select{width:100%;font:inherit;font-weight:400;font-size:17px;color:inherit;background:#fff;border:1px solid #8e96b0;border-radius:12px;padding:10px 12px;margin-top:5px;min-height:46px}
+textarea{min-height:80px;display:block}
+select:disabled{background:var(--mesa);color:var(--cinza)}
+.guia{display:flex;align-items:center;min-height:44px;padding:0 16px;color:var(--azul);font-weight:600}
+.caixa{background:var(--papel);border-radius:18px;padding:16px;margin-bottom:12px}
+.caixa>summary{padding:0;min-height:44px;grid-template-columns:1fr auto}
+.caixa .guia{padding:0}
+.nota{color:var(--cinza);font-size:15px;margin:0 0 12px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.leve,.cheio{flex:1;min-width:140px;min-height:48px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:14px;padding:10px 16px;font-weight:700;text-decoration:none}
+.leve{background:#e3e7f4;color:var(--azul)}
+.cheio{background:var(--azul);color:#fff}
+.cheio:disabled{background:#e3e6ef;color:var(--cinza)}
+.icone{width:44px;height:44px;border-radius:10px;flex:none;object-fit:cover;background:#dfe4f3}
+.letra{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--azul)}
+.titulo{display:flex;align-items:center;gap:12px}
+.titulo h1{font-size:26px;min-width:0;overflow-wrap:anywhere}
+.titulo .icone{box-shadow:0 0 0 2px #7f8ae0}
+.mudar{width:100%;text-align:center;color:var(--azul);font-weight:600;margin-top:14px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:var(--papel);border-top:1px solid var(--linha);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
+.barra .miolo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.barra span{font-size:15px;color:var(--cinza)}
+.salvar{background:var(--azul);color:#fff;font-weight:700;border-radius:14px;padding:12px 22px;white-space:nowrap}
+.salvar:disabled{background:#e3e6ef;color:var(--cinza)}
 </style>
 </head>
 <body>
-<main id="tela"></main>
+<header><div class="miolo" id="topo"></div></header>
+<main><div class="miolo" id="tela"></div></main>
+<div class="barra" id="barra" hidden><div class="miolo"><span id="avisoBarra" role="status"></span></div></div>
 <script src="github.js"></script>
 <script src="lista.js"></script>
 <script>
@@ -46,7 +107,7 @@ const SITUACOES=["A fazer","Fazendo","Testando","Pronto","Não tem"];
 // Texto dos processos da biblioteca: etapa, partes e itens de cada parte.
 const PARTES={"Jogo":[[{"nome":"Três palavras que definem a experiência","grupo":"","guias":[],"ferramenta":"","itens":["Palavra 1","Palavra 2","Palavra 3"]},{"nome":"Flow","grupo":"","guias":[],"ferramenta":"","itens":["Equilíbrio entre o quanto o jogo exige e quanto o jogador sabe","Em cada fase ou momento: o que o jogador já sabe e o que o jogo exige","Ansiedade é difícil demais; tédio é fácil demais","Objetivo claro e resposta imediata","Cada fase reforça as três palavras"]},{"nome":"História","grupo":"","guias":[],"ferramenta":"","itens":["A que surge ou a que é contada","Se for contada: linear ou com escolhas","Com escolhas: limitar os caminhos e fazê-los se reencontrar","Resumo: quem é o personagem, onde está e o que quer","A história reforça as três palavras"]},{"nome":"Reprova se","grupo":"","guias":[],"ferramenta":"","itens":["De 3 a 5 itens que fazem a entrega voltar"]}],[{"nome":"Mecânica principal","grupo":"","guias":[],"ferramenta":"","itens":["O que o jogador faz o tempo todo, e com qual gesto","O que acontece no acerto e no erro"]},{"nome":"Protótipos","grupo":"","guias":[],"ferramenta":"Godot, com formas simples","itens":["Específico","Rápido","Barato e simples","Descartável","Entrega: protótipo pronto, com link, para o Tales testar","Aprovado o protótipo: segue para as Mecânicas e sistemas, a Direção de arte e a Direção de áudio"]},{"nome":"Mecânicas e sistemas","grupo":"","guias":[],"ferramenta":"","itens":["Espaço","Objetos, atributos e estados","Ações e reações","Regras","Habilidade","Chance"]},{"nome":"Direção de arte","grupo":"","guias":["arte"],"ferramenta":"tela de amostra no Godot","itens":["Definir a identidade visual do jogo, proposta já no protótipo"]},{"nome":"Direção de áudio","grupo":"","guias":["audio"],"ferramenta":"bibliotecas de sons livres e geradores por código","itens":["Definir a identidade sonora"]},{"nome":"Demo","grupo":"","guias":[],"ferramenta":"exportação automática do Godot, com link para jogar","itens":["Pedaço do jogo pronto"]}],[{"nome":"Programação das mecânicas e sistemas","grupo":"","guias":["prog"],"ferramenta":"Godot","itens":["Programar o que foi definido na Pré-produção"]},{"nome":"Personagens","grupo":"Conteúdo","guias":["pers"],"ferramenta":"2D: Godot, com peças e ossos. 3D: Blender","itens":["Pedir: descrever e mandar uma imagem de referência","Testar: ver o personagem se mexendo no celular","Aprovar ou dizer o que mudar (até três rodadas; depois, muda a abordagem)","A IA faz a base: modela, colore e anima","O Tales faz o ajuste fino no final"]},{"nome":"Level design","grupo":"Conteúdo","guias":["ritmo"],"ferramenta":"editor de fases do Godot","itens":["Cada fase precisa de um propósito","Pesquisar antes de desenhar","Escolher o formato da fase","Usar marcos","Cada fase única","Iteração (ajustar e testar)","A IA monta as fases; o Tales joga e diz o que mudar"]},{"nome":"Visual","grupo":"Conteúdo","guias":["arte"],"ferramenta":"Godot, para luz e efeitos","itens":["Bonito não é o mesmo que bom","O estilo segue a experiência","Desenhe antes de produzir"]},{"nome":"Som","grupo":"Conteúdo","guias":["audio"],"ferramenta":"sons livres (Kenney e Freesound CC0) e código; ElevenLabs (pago) em produções mais elaboradas","itens":["Responde às ações","Avisa perigo","Cria o clima","Chama a atenção sem olhar"]},{"nome":"Interface","grupo":"Conteúdo","guias":["arte","controles"],"ferramenta":"editor de interface do Godot","itens":["Menus, botões e informações na tela"]},{"nome":"Versão Beta","grupo":"Fechamento","guias":[],"ferramenta":"Central, em Testar agora","itens":["Versão Beta"]}],[{"nome":"Conferência","grupo":"","guias":["qualidade"],"ferramenta":"revisão por outra IA e teste no iPhone","itens":["Quem nunca jogou entende sozinho","Cada ação tem resposta, na tela e no som","Vitória e derrota ficam claras","A dificuldade cresce, mas dá para vencer","Teste no iPhone","Outra IA revisa","Conferir o Reprova se; se falhar, volta para a Produção"]}]],"Aplicativo":[[{"nome":"Três palavras que definem a experiência","grupo":"","guias":[],"ferramenta":"","itens":["Palavra 1","Palavra 2","Palavra 3"]},{"nome":"Usuário e problema","grupo":"","guias":[],"ferramenta":"","itens":["Quem vai usar","O que a pessoa precisa resolver","Como resolve hoje"]},{"nome":"Fluxo principal","grupo":"","guias":[],"ferramenta":"","itens":["Os passos até o resultado","O menor número de toques possível"]},{"nome":"Reprova se","grupo":"","guias":[],"ferramenta":"","itens":["De 3 a 5 itens que fazem a entrega voltar"]}],[{"nome":"Função principal","grupo":"","guias":[],"ferramenta":"","itens":["O que o usuário faz mais vezes","O que acontece quando dá certo e quando dá errado"]},{"nome":"Protótipos","grupo":"","guias":[],"ferramenta":"tecnologia definida na ficha, com telas simples","itens":["Específico","Rápido","Barato e simples","Descartável","Entrega: protótipo com link ou passo de teste, para o Tales testar"]},{"nome":"Dados e regras","grupo":"","guias":["telas"],"ferramenta":"","itens":["O que é guardado, onde e quem acessa","Cálculos e regras","O que acontece sem internet e no erro","Privacidade"]},{"nome":"Telas e identidade visual","grupo":"","guias":["arte"],"ferramenta":"tela de amostra na tecnologia da ficha","itens":["Identidade própria do aplicativo e ícone"]},{"nome":"Som (só se o aplicativo usar)","grupo":"","guias":["audio"],"ferramenta":"bibliotecas de sons livres e geradores por código","itens":["Som do aplicativo"]},{"nome":"Demo","grupo":"","guias":[],"ferramenta":"link ou passo de teste","itens":["O fluxo principal funcionando"]}],[{"nome":"Programação das funções e dados","grupo":"","guias":["prog"],"ferramenta":"tecnologia definida na ficha","itens":["Programar o que foi definido na Pré-produção"]},{"nome":"Interface","grupo":"","guias":["controles"],"ferramenta":"editor de telas da tecnologia escolhida","itens":["Telas, menus, botões e formulários","Textos e avisos claros"]},{"nome":"Versão Beta","grupo":"Fechamento","guias":[],"ferramenta":"Central, em Testar agora (versão web)","itens":["Versão Beta"]}],[{"nome":"Conferência","grupo":"","guias":["qualidade"],"ferramenta":"revisão por outra IA e teste no iPhone","itens":["Quem nunca usou entende sozinho","Cada ação tem resposta","O erro é claro e dá para voltar","Os dados não se perdem nem duplicam","Teste no iPhone","Outra IA revisa","Conferir o Reprova se; se falhar, volta para a Produção","Publicação em loja, só se o pedido falar"]}]]};
 const GUIA={arte:["Arte e fluidez","ARTE.md"],audio:["Áudio e animação","guias/04-audio-animacao-e-efeitos.md"],prog:["Programação","guias/05-programacao-e-desempenho.md"],pers:["Criação de personagens","guias/07-personagens.md"],ritmo:["Mapa de ritmo","MANUAL.md#6-o-ritmo--conduzir-a-experiência"],controles:["Jogabilidade e controles","guias/03-jogabilidade-e-controles.md"],telas:["Telas, fluxo e dados","guias/08-aplicativos-telas-fluxo-e-dados.md"],qualidade:["Tabela de qualidade","QUALIDADE.md"]};
-const CHAVE="painel-estudio-v3",tela=document.getElementById("tela");
+const CHAVE="painel-estudio-v3",tela=document.getElementById("tela"),topo=document.getElementById("topo"),barra=document.getElementById("barra"),avisoBarra=document.getElementById("avisoBarra");
 let guardado={};try{guardado=JSON.parse(localStorage.getItem(CHAVE))||{}}catch(e){}
 // Os projetos vêm do GitHub. No aparelho ficam a última lista e o que foi planejado aqui.
 let copia={data:null,projetos:[]};try{copia=JSON.parse(localStorage.getItem(CHAVE_LISTA))||copia}catch(e){}
@@ -81,117 +142,157 @@ function proximo(p){
   const x=PARTES[p.tipo][e].find(x=>feitos(p,e,x)<x.itens.length);
   return x.itens.some(n=>item(p,e,x.nome,n).situacao==="Testando")?"Você testar: "+x.nome:x.nome;
 }
-const COLUNAS=[["1. Planejamento",0],["2. Pré-produção",1],["3. Produção",2],["4. Qualidade",3],["Prontos",4],["Sem etapa",null]];
-let coluna,tipo="Jogo";
+const DESENHO={"A fazer":'<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>',"Fazendo":'<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/>',"Testando":'<circle cx="10" cy="10" r="9" fill="#ffc857"/><path d="M8 6l6 4-6 4z" fill="#141a3c"/>',"Pronto":'<circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.7 2.7L14 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',"Não tem":'<path d="M5 10h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+// Desenho e palavra juntos: a situação nunca depende só da cor.
+function pintarEstado(m,s,extra){m.className="estado "+s.replace(" ","-");m.innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true">${DESENHO[s]}</svg>`;m.append(extra||s)}
+function situacaoParte(p,e,x){
+  const s=x.itens.map(n=>item(p,e,x.nome,n).situacao);
+  return s.every(v=>v==="Não tem")?"Não tem":s.every(feito)?"Pronto":s.includes("Testando")?"Testando":s.some(v=>v!=="A fazer")?"Fazendo":"A fazer";
+}
+// Ícone da pasta publicada do projeto; sem ele, a primeira letra do nome.
+const ICONES=["icone/icone-192.png","index.apple-touch-icon.png","icon.svg","icons/icon-192.svg"],achados=new Map();
+function icone(p){
+  const letra=no("span",p.nome[0].toUpperCase(),"icone letra");letra.setAttribute("aria-hidden","true");
+  const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:"");
+  const inicio=achados.get(base)??0;if(!base||inicio>=ICONES.length)return letra;
+  const img=no("img",null,"icone");img.alt="";let n=inicio;
+  img.onload=()=>{achados.set(base,n);letra.replaceWith(img)};
+  img.onerror=()=>{if(++n<ICONES.length)img.src=base+ICONES[n];else if(navigator.onLine)achados.set(base,n)};
+  img.src=base+ICONES[n];return letra;
+}
+const CURTAS=["Planejamento","Pré-produção","Produção","Qualidade"],GRUPOS=[...ETAPAS.map((n,i)=>[n,i]),["Prontos",4],["Sem etapa",null]];
+// adiado: chegou novidade do GitHub com um projeto aberto; busca de novo ao voltar para a lista.
+let coluna,tipo="Jogo",adiado=false;
 function lista(){
-  atual=null;avisar=()=>{};scrollTo(0,0);
-  const doTipo=projetos.filter(p=>p.tipo===tipo);
-  if(coluna===undefined&&doTipo.length)coluna=[0,1,2,3,4,null].find(e=>doTipo.some(p=>p.etapa===e))??0;
-  tela.replaceChildren(no("h1","Painel do Estúdio"),no("p",aviso,"aviso"));
-  const tipos=no("div",null,"linha");
-  for(const [nome,v] of [["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){const b=botao(`${nome} (${projetos.filter(p=>p.tipo===v).length})`,()=>{tipo=v;coluna=undefined;lista()});b.style.flex="1";b.setAttribute("aria-pressed",tipo===v);tipos.append(b)}
-  tela.append(tipos,no("h2","Etapas"));
-  const abas=no("div",null,"linha");
-  for(const [nome,e] of COLUNAS){const b=botao(`${nome} (${doTipo.filter(p=>p.etapa===e).length})`,()=>{coluna=e;lista()});b.setAttribute("aria-pressed",coluna===e);abas.append(b)}
-  tela.append(abas);
-  const vistos=doTipo.filter(p=>p.etapa===coluna);
-  if(!vistos.length&&projetos.length)tela.append(no("p","Nenhum projeto aqui.","aviso"));
-  for(const p of vistos){
-    const c=botao("",()=>projeto(p,p.etapa===null?0:Math.min(p.etapa,3)),"cartao");
-    c.append(no("strong",p.nome),no("small","Próximo passo: "+proximo(p)));
-    if(p.etapa!==null&&p.etapa<4)for(const {x,num,grupo} of numerar(p.tipo,p.etapa)){if(grupo)c.append(no("small",grupo));const l=no("small",`${num} ${x.nome}: ${feitos(p,p.etapa,x)} de ${x.itens.length}`);if(x.grupo)l.style.paddingLeft="16px";c.append(l)}
+  atual=null;avisar=()=>{};scrollTo(0,0);barra.hidden=true;
+  const doTipo=projetos.filter(p=>p.tipo===tipo),quantos=e=>doTipo.filter(p=>p.etapa===e).length;
+  if(coluna===undefined&&doTipo.length)coluna=[0,1,2,3,4,null].find(quantos)??0;
+  const troca=no("div",null,"troca"),blocos=no("div",null,"blocos"),grupos=no("div",null,"grupos");
+  for(const [nome,v] of [["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){const b=botao(nome,()=>{tipo=v;coluna=undefined;lista()});b.setAttribute("aria-pressed",tipo===v);troca.append(b)}
+  const abrir=(b,e)=>{b.onclick=()=>{coluna=e;lista()};b.setAttribute("aria-pressed",coluna===e);return b};
+  CURTAS.forEach((nome,e)=>{const b=abrir(botao("",null,"bloco"),e);b.append(no("b",String(quantos(e))),no("span",`${e+1}. ${nome}`));blocos.append(b)});
+  for(const [nome,e] of [["Prontos",4],["Sem etapa",null]])grupos.append(abrir(botao(`${nome}: ${quantos(e)}`),e));
+  topo.replaceChildren(no("h1","Painel do Estúdio"),troca,blocos,grupos);
+  const vistos=doTipo.filter(p=>p.etapa===coluna),nome=GRUPOS.find(g=>g[1]===coluna)?.[0];
+  tela.replaceChildren();if(nome)tela.append(no("h2",nome));
+  if(!vistos.length)tela.append(no("p",projetos.length?`Nenhum ${tipo==="Jogo"?"jogo":"aplicativo"} aqui.`:aviso,"vazio"));
+  if(coluna===4&&vistos.length){
+    const c=no("div",null,"painel");c.style.marginBottom="12px";
+    for(const p of vistos){const l=no("div",null,"linhaJogo"),b=botao("",()=>projeto(p,3));b.append(icone(p),no("span",p.nome));l.append(b);if(p.link)l.append(link("Testar",p.link,"testar"));c.append(l)}
     tela.append(c);
+  }else for(const p of vistos){
+    const c=botao("",()=>projeto(p,p.etapa??0),"projeto"),n=no("span",null,"nome"),trilha=no("span",null,"trilha"),passo=no("p","Próximo passo: ");
+    n.append(icone(p),no("strong",p.nome));
+    ETAPAS.forEach((_,i)=>trilha.append(no("i",null,p.etapa===null||i>p.etapa?"":i<p.etapa?"ok":"aqui")));
+    trilha.setAttribute("role","img");trilha.setAttribute("aria-label",p.etapa===null?"Sem etapa":`Etapa ${p.etapa+1} de 4`);
+    passo.append(no("b",proximo(p)));c.append(n,trilha,passo);tela.append(c);
   }
-  tela.append(caixaChave());
+  tela.append(caixaChave());if(projetos.length)tela.append(no("p",aviso,"nota"));
 }
 function caixaChave(){
-  const d=no("details",null,"cartao"),s=no("summary");d.append(s);
-  s.append(no("strong","Chave do GitHub"),no("small",chaveGH()?"guardada":"não informada"));
-  if(!SEGURO){d.append(no("p","Este endereço é de teste: aqui o aplicativo só lê. A chave só pode ser digitada no endereço do Estúdio.","aviso"));return d}
-  if(chaveGH()){d.append(botao("Apagar a chave deste aparelho",()=>{localStorage.removeItem(CHAVE_GH);lista()}));return d}
+  const d=no("details",null,"caixa"),s=no("summary");d.append(s);
+  s.append(no("strong","Chave do GitHub"),no("span",chaveGH()?"guardada":"não informada","estado"));
+  if(!SEGURO){d.append(no("p","Este endereço é de teste: aqui o aplicativo só lê. A chave só pode ser digitada no endereço do Estúdio.","nota"));return d}
+  if(chaveGH()){d.append(botao("Apagar a chave deste aparelho",()=>{if(confirm("Apagar a chave deste aparelho?")){localStorage.removeItem(CHAVE_GH);lista()}},"leve"));return d}
   d.append(campoChave(lista));return d;
 }
 function campoChave(depois){
-  const d=no("div"),c=no("input"),g=botao("Guardar neste aparelho",()=>{if(!c.value.trim()){c.focus();return}localStorage.setItem(CHAVE_GH,c.value.trim());depois()},"principal");
-  c.type="password";c.autocomplete="off";c.placeholder="Cole a chave aqui";c.setAttribute("aria-label","Chave do GitHub");g.style.marginTop="8px";
-  d.append(no("p","Crie uma chave só para o repositório projetos, com permissão apenas para Issues.","aviso"),link("Criar a chave no GitHub","https://github.com/settings/personal-access-tokens/new","guia"),c,g);
+  const d=no("div"),c=no("input"),g=botao("Guardar neste aparelho",()=>{if(!c.value.trim()){c.focus();return}localStorage.setItem(CHAVE_GH,c.value.trim());depois()},"cheio");
+  c.type="password";c.autocomplete="off";c.placeholder="Cole a chave aqui";c.setAttribute("aria-label","Chave do GitHub");c.style.marginBottom="10px";g.style.width="100%";
+  d.append(no("p","Crie uma chave só para o repositório projetos, com permissão apenas para Issues.","nota"),link("Criar a chave no GitHub","https://github.com/settings/personal-access-tokens/new","guia"),c,g);
   return d;
 }
 function projeto(p,e,mesma){
   atual=p;if(!mesma)scrollTo(0,0);
-  tela.replaceChildren(botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista()}),no("h1",p.nome),no("p",p.tipo,"aviso"));
-  const onde=no("label","Este projeto está em"),sel=no("select");
-  // Só as quatro etapas podem ser escolhidas; pronto vem da aprovação ou da publicação.
-  if(p.etapa===null||p.etapa>3){const o=no("option",p.etapa===null?"Escolha a etapa":"Pronto");o.value=String(p.etapa);o.disabled=true;sel.append(o)}
-  ETAPAS.forEach((n,i)=>{const o=no("option",`${i+1}. ${n}`);o.value=String(i);sel.append(o)});
-  sel.value=String(p.etapa);sel.style.width="100%";sel.onchange=()=>{const para=sel.selectedOptions[0].textContent;if(!confirm(`Mudar ${p.nome} para "${para}"?`)){sel.value=String(p.etapa);return}p.etapa=+sel.value;salvar();projeto(p,p.etapa)};
-  onde.append(sel);tela.append(onde);
-  const nuvem=no("div",null,"cartao"),estadoGH=no("small"),acao=botao("Salvar no GitHub",async()=>{
-    acao.disabled=true;p.enviar=true;salvarAqui();estadoGH.textContent="Enviando…";
+  const titulo=no("div",null,"titulo"),abas=no("div",null,"etapas");titulo.append(icone(p),no("h1",p.nome));
+  CURTAS.forEach((n,i)=>{
+    const passou=p.etapa!==null&&i<p.etapa,b=botao("",()=>projeto(p,i),i===p.etapa?"aqui":"");
+    b.append(no("b",passou?"✓":String(i+1)),n);b.setAttribute("aria-pressed",i===e);b.setAttribute("aria-label",`${i+1}. ${ETAPAS[i]}${passou?", aprovada":i===p.etapa?", etapa atual":""}`);abas.append(b)});
+  topo.replaceChildren(botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista();if(adiado){adiado=false;sincronizar()}},"volta"),titulo,abas);
+  tela.replaceChildren();
+
+  // Barra de baixo: sempre diz se o que está aqui já foi para o GitHub.
+  barra.hidden=false;barra.querySelectorAll("button").forEach(b=>b.remove());
+  const acao=botao("Salvar",async()=>{
+    acao.disabled=true;p.enviar=true;salvarAqui();avisoBarra.textContent="Enviando…";
+    const aqui=()=>atual===p;
     try{
-      if(await enviar(p,()=>confirm("O planejamento mudou no GitHub. Gravar o seu por cima?")))mostrar("Salvo no GitHub.");
-      else if(confirm("Trocar o que está neste aparelho pelo que está no GitHub?")){p.pendente=false;p.versao=undefined;await carregar(p);projeto(p,e,true)}
-      else mostrar("Não enviado.");
-    }catch(x){mostrar("Não enviado, continua neste aparelho. "+(x instanceof TypeError?"Sem internet.":x.message))}
-  },"principal");
-  const mostrar=m=>{acao.disabled=!SEGURO||!p.pendente&&!!p.versao;estadoGH.textContent=m||(p.pendente?"Há mudanças não enviadas.":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR"):"Ainda não foi salvo no GitHub.")};
-  if(numeroIssue(p)){
-    nuvem.append(estadoGH);mostrar();avisar=()=>mostrar();
-    if(!SEGURO)nuvem.append(no("small","Endereço de teste: aqui não dá para salvar no GitHub."));
-    else if(chaveGH())nuvem.append(no("br"),acao);
-    else nuvem.append(no("strong","Para salvar no GitHub, falta a chave neste aparelho."),campoChave(()=>projeto(p,e,true)));
+      if(await enviar(p,()=>confirm("O planejamento mudou no GitHub. Gravar o seu por cima?"))){if(aqui())mostrar(p.pendente?"":"Salvo no GitHub.")}
+      else if(confirm("Trocar o que está neste aparelho pelo que está no GitHub?")){p.pendente=false;p.versao=undefined;await carregar(p,true);if(aqui())projeto(p,p.etapa===null?e:Math.min(p.etapa,3))}
+      else{p.enviar=false;salvarAqui();if(aqui())mostrar("Não enviado.")}
+    }catch(x){if(aqui())mostrar("Não enviado, continua neste aparelho. "+(x instanceof TypeError?"Sem internet.":x.message))}
+  },"salvar");
+  const mostrar=m=>{acao.disabled=!p.pendente&&!!p.versao;avisoBarra.textContent=m||(p.pendente?"Há mudanças não enviadas":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não foi salvo no GitHub")};
+  avisar=()=>{};
+  if(!numeroIssue(p))avisoBarra.textContent="Sem pedido aberto: fica só neste aparelho";
+  else if(!SEGURO)avisoBarra.textContent="Endereço de teste: aqui não dá para salvar no GitHub";
+  else if(chaveGH()){barra.firstElementChild.append(acao);mostrar();avisar=()=>mostrar()}
+  else{
+    avisoBarra.textContent="Para salvar, falta a chave";
+    barra.firstElementChild.append(botao("Informar a chave",()=>{
+      let c=document.getElementById("chaveAqui");
+      if(!c){c=no("div",null,"caixa");c.id="chaveAqui";c.append(no("strong","Chave do GitHub"),campoChave(()=>projeto(p,e,true)));tela.prepend(c)}
+      c.scrollIntoView({block:"center"});c.querySelector("input").focus({preventScroll:true});
+    },"salvar"));
   }
-  else{nuvem.append(no("small","Este projeto não tem pedido aberto: o planejamento fica só neste aparelho."));avisar=()=>{}}
-  tela.append(nuvem);
-  const abas=no("div",null,"etapas");
-  ETAPAS.forEach((n,i)=>{const b=botao(`${i+1}. ${n}`,()=>projeto(p,i));b.setAttribute("aria-pressed",i===e);abas.append(b)});
-  tela.append(abas);
-  const ficha=no("div",null,"cartao"),estado=no("strong"),falta=no("small");
-  ficha.append(no("small","Ficha de visualização"),estado,falta);tela.append(ficha);
-  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.aprovacoes.push({etapa:e,data:new Date().toLocaleDateString("pt-BR")});p.etapa=e+1;salvar();if(e<3)projeto(p,e+1);else{tipo=p.tipo;coluna=4;lista()}},"principal");
+
+  const resumo=no("div",null,"resumo"),conta=no("span"),falta=no("p",null,"nota");resumo.append(no("h2",ETAPAS[e]),conta);tela.append(resumo,falta);
+  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.aprovacoes.push({etapa:e,data:new Date().toLocaleDateString("pt-BR")});p.etapa=e+1;salvar();if(e<3)projeto(p,e+1);else{tipo=p.tipo;coluna=4;lista()}},"cheio");
   function atualizar(){
-    const n=pendentes(p,e);estado.textContent=situacaoEtapa(p,e);
-    falta.textContent=p.etapa===null?"Escolha acima a etapa do projeto.":e<p.etapa?"Etapa concluída.":e>p.etapa?"Você já pode planejar. Aprovação só quando chegar aqui.":n?`Faltam ${n} itens ficarem prontos.`:"Tudo pronto.";
+    const n=pendentes(p,e),partes=PARTES[p.tipo][e];
+    conta.textContent=`${partes.filter(x=>feitos(p,e,x)===x.itens.length).length} de ${partes.length} ${partes.length>1?"subetapas":"subetapa"}`;
+    falta.textContent="Ficha: "+(p.etapa===null?"escolha primeiro em que etapa o projeto está.":p.etapa>3?"projeto pronto.":e<p.etapa?"etapa aprovada.":e>p.etapa?"você já pode planejar; a aprovação só vem quando chegar aqui.":n?`em andamento, ${n===1?"falta 1 item":`faltam ${n} itens`}.`:"tudo pronto, esperando a sua aprovação.");
     aprovar.disabled=!!n;
   }
-  const corpo=no("div");let aberta=false;
+  const mudar=()=>{
+    const c=no("div",null,"caixa"),l=no("label",p.etapa===null?"Em que etapa este projeto está?":"Este projeto está em"),sel=no("select");l.style.marginTop="0";
+    // Só as quatro etapas podem ser escolhidas; pronto vem da aprovação ou da publicação.
+    if(p.etapa===null||p.etapa>3){const o=no("option",p.etapa===null?"Escolha a etapa":"Pronto");o.value=String(p.etapa);o.disabled=true;sel.append(o)}
+    ETAPAS.forEach((n,i)=>{const o=no("option",`${i+1}. ${n}`);o.value=String(i);sel.append(o)});
+    sel.value=String(p.etapa);sel.onchange=()=>{const para=sel.selectedOptions[0].textContent;if(!confirm(`Mudar ${p.nome} para "${para}"?`)){sel.value=String(p.etapa);return}p.etapa=+sel.value;salvar();projeto(p,p.etapa)};
+    l.append(sel);c.append(l);return c;
+  };
+  if(p.etapa===null)tela.append(mudar());
+
+  const corpo=no("div",null,"painel");let aberta=false;
   for(const {x,num,grupo} of numerar(p.tipo,e)){
-    if(grupo)corpo.append(no("h2",grupo));
-    const c=no("details",null,"cartao bloco"+(x.grupo?" dentro":"")),titulo=no("summary"),conta=no("small");
+    if(grupo)corpo.append(no("h3",grupo,"grupo"));
+    const c=no("details",null,"sub"+(x.grupo?" dentro":"")),cab=no("summary"),marcaParte=no("span");
     if(!aberta&&feitos(p,e,x)<x.itens.length)c.open=aberta=true;
-    const contar=()=>conta.textContent=`${feitos(p,e,x)} de ${x.itens.length} prontos`;
-    titulo.append(no("strong",`${num} ${x.nome}`),conta);c.append(titulo);
+    const contar=()=>{const s=situacaoParte(p,e,x);pintarEstado(marcaParte,s,x.itens.length>1&&!feito(s)?`${feitos(p,e,x)} de ${x.itens.length}`:s);marcaParte.setAttribute("aria-label",`${s}, ${feitos(p,e,x)} de ${x.itens.length}`)};
+    cab.append(no("span",num,"num"),no("strong",x.nome),marcaParte);c.append(cab);
     for(const g of x.guias)c.append(link("Guia: "+GUIA[g][0],GUIAS+GUIA[g][1],"guia"));
-    if(x.ferramenta)c.append(no("small","Ferramenta: "+x.ferramenta));
+    if(x.ferramenta)c.append(no("p","Ferramenta: "+x.ferramenta,"apoio"));
     for(const [i,nome] of x.itens.entries()){
       const d=item(p,e,x.nome,nome),det=no("details",null,"item"),sum=no("summary"),marca=no("span");
-      const pintar=()=>{marca.textContent=d.situacao;marca.className="selo "+(d.situacao==="Pronto"?"P":d.situacao==="Testando"?"T":d.situacao==="Fazendo"?"F":"A")};
-      sum.append(no("span",`${String.fromCharCode(97+i)}) ${nome}`),marca);
-      const s=no("select");s.setAttribute("aria-label","Situação de "+nome);
+      sum.append(no("span",String.fromCharCode(97+i)+")","num"),no("span",nome),marca);
+      const l=no("label","Situação"),s=no("select");s.setAttribute("aria-label","Situação de "+nome);
       for(const v of SITUACOES)s.append(no("option",v));s.value=d.situacao;s.disabled=e!==p.etapa;
-      s.onchange=()=>{d.situacao=s.value;salvar();pintar();contar();atualizar()};
-      det.append(sum,campo("O que será feito","Escreva o plano",d.nota,v=>d.nota=v),no("label","Situação"),s);
-      pintar();c.append(det);
+      s.onchange=()=>{d.situacao=s.value;salvar();pintarEstado(marca,d.situacao);contar();atualizar()};
+      l.append(s);det.append(sum,campo("O que será feito","Escreva o plano",d.nota,v=>d.nota=v),l);
+      pintarEstado(marca,d.situacao);c.append(det);
     }
     contar();corpo.append(c);
   }
   tela.append(corpo);
-  const acoes=no("div",null,"linha");
-  if(p.link)acoes.append(link("Testar",p.link,"botao"));
-  if(p.issue)acoes.append(link("Abrir o pedido",p.issue,"botao"));
-  tela.append(acoes);
   if(e===p.etapa){
-    const l=no("div",null,"linha");l.append(aprovar);
-    if(e===3)l.append(botao("Reprovou: voltar para a Produção",()=>{p.etapa=2;salvar();projeto(p,2)}));
+    const l=no("div",null,"acoes");l.append(aprovar);
+    if(e===3)l.append(botao("Reprovou: voltar para a Produção",()=>{if(!confirm("Voltar para a Produção?"))return;p.etapa=2;salvar();projeto(p,2)},"leve"));
     tela.append(l);
   }
+  const acoes=no("div",null,"acoes");
+  if(p.link)acoes.append(link("Testar",p.link,"leve"));
+  if(p.issue)acoes.append(link("Abrir o pedido",p.issue,"leve"));
+  if(acoes.children.length)tela.append(acoes);
+  if(p.etapa!==null){const b=botao("Mudar a etapa do projeto",()=>{const c=mudar();c.style.marginTop="14px";b.replaceWith(c);c.scrollIntoView({block:"center"})},"mudar");tela.append(b)}
   atualizar();
 }
 lista();
 // Traz o que está no GitHub e reenvia o que ficou pendente, sem passar por cima de ninguém.
 async function atualizarLista(){
   const quando=()=>copia.data?"Lista de "+new Date(copia.data).toLocaleString("pt-BR"):"Ainda sem lista neste aparelho";
-  try{copia=await buscarLista();projetos=montar(copia.projetos);aviso=quando()+". O planejamento gravado no GitHub é público.";
+  try{const nova=await buscarLista();if(atual){adiado=true;try{localStorage.setItem(CHAVE_LISTA,JSON.stringify(nova))}catch(e){}return}
+    copia=nova;projetos=montar(copia.projetos);aviso=quando()+". O planejamento gravado no GitHub é público.";
     try{localStorage.setItem(CHAVE_LISTA,JSON.stringify(copia))}catch(e){}}
   catch(e){aviso=quando()+". Não deu para atualizar agora."}
 }
@@ -200,7 +301,7 @@ async function sincronizar(){
   if(!atual){await atualizarLista();if(!atual)lista()}
   let mudou=false;
   for(const p of projetos.filter(numeroIssue)){
-    try{if(p.enviar&&chaveGH()){if(await enviar(p,()=>false))mudou=true}else if(await carregar(p))mudou=true}catch(e){}
+    try{if(p.enviar&&chaveGH()){if(await enviar(p,()=>false))mudou=true}else if(p===atual)adiado=true;else if(await carregar(p))mudou=true}catch(e){}
   }
   if(mudou&&!atual)lista();
 }
