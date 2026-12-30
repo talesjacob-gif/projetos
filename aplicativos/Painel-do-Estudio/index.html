@@ -354,6 +354,40 @@ async function pastas(conhecidos){
     return lista;
   }catch(e){if(g)return g.lista;throw e}
 }
+// Versão em teste: a de um pull request aberto, ainda sem merge. Só vale ramo deste repositório,
+// com "Closes #número" do pedido na primeira linha.
+async function lerPublico(caminho){
+  try{return await gh(caminho)}catch(e){if(e.status!==403&&e.status!==404)throw e;return gh(caminho,{semChave:true})}
+}
+async function emTeste(lista){
+  const prs=[];
+  for(let pagina=1;;pagina++){const lote=await lerPublico(`${REPO}pulls?state=open&per_page=100&page=${pagina}`);prs.push(...lote);if(lote.length<100)break}
+  // Jogo em Godot não tem a página no repositório: a prévia dele está no Estúdio Play.
+  const previas=await arquivo("previas.json").catch(()=>({}));
+  await Promise.all(lista.map(async p=>{
+    const n=numeroIssue(p);if(!n)return;
+    const pr=prs.filter(x=>x.head.repo?.full_name==="talesjacob-gif/projetos"&&new RegExp(`^Closes\\s+#${n}$`,"i").test((x.body||"").split("\n")[0].trim())).sort((a,b)=>b.number-a.number)[0];
+    if(!pr)return;
+    p.teste={pr:pr.number};
+    const v=previas[n];
+    if(v?.pr===pr.number&&/^[a-f0-9]{24}$/.test(v.codigo)){Object.assign(p.teste,{url:`${SITE}testes/${v.codigo}/`,atrasada:v.versao!==pr.head.sha});return}
+    const pasta=p.tipo==="Aplicativo"?"aplicativos/"+p.pasta:p.caminho;if(!pasta)return;
+    const dentro=pasta.split("/").map(encodeURIComponent).join("/");
+    // Sem a pasta ou sem a página nela, fica sem link, e a tela avisa.
+    const itens=await lerPublico(`${REPO}contents/${dentro}?ref=${pr.head.sha}`).catch(e=>{if(e.status===404)return [];throw e});
+    if(itens.some(x=>x.name==="index.html"))p.teste.url=`https://raw.githack.com/talesjacob-gif/projetos/${pr.head.sha}/${dentro}/index.html`;
+  }));
+}
+// Botão de testar e o que ele abre. Com versão em teste, nunca abre a publicada sem dizer.
+function testar(p,classe){
+  const t=p.teste,caixa=[];
+  if(t?.url)caixa.push(link("Testar",t.url,classe),no("p",`Abre a versão em teste (PR #${t.pr}), ainda sem merge.${t.atrasada?" A prévia é de um envio anterior.":""} Se aparecer um aviso, toque em Open the page.`,"nota"));
+  else{
+    if(p.link)caixa.push(link(t?"Abrir a publicada":"Testar",p.link,classe));
+    if(t)caixa.push(no("p",`Há uma versão em teste (PR #${t.pr}) ainda sem link aqui. Veja na Central, em Em teste.`,"nota"));
+  }
+  return caixa;
+}
 // Pedido aberto vale mais que o publicado de mesmo nome.
 async function buscarLista(){
   const [prontos,abertos]=await Promise.all([publicados(),pedidos()]);
@@ -366,7 +400,8 @@ async function buscarLista(){
     return {...a,link:x?.link,caminho:abertos.filter(b=>chave(b)===chave(a)).length===1?x?.caminho:undefined};
   });
   lista.push(...base.filter(x=>!abertos.some(a=>chave(a)===chave(x))));
-  return {data:new Date().toISOString(),incompleta,projetos:lista};
+  const semTeste=await emTeste(lista).then(()=>false,()=>true);
+  return {data:new Date().toISOString(),incompleta,projetos:lista,semTeste};
 }
 
 // ---------- Neste aparelho: um registro por projeto, para uma aba não apagar o que outra escreveu ----------
@@ -412,7 +447,7 @@ function novoProjeto(x,cru){
 function montar(l){
   const vistos=l.map(x=>{
     const id=idDe(x);let p=conhecidos.get(id);
-    if(p)Object.assign(p,{nome:x.nome,link:x.link,caminho:x.caminho,fora:false});
+    if(p)Object.assign(p,{nome:x.nome,link:x.link,caminho:x.caminho,teste:x.teste,fora:false});
     else{
       const cru=lerCru(id),daPasta=numeroIssue(x)&&x.caminho,velho=daPasta&&(conhecidos.get(x.caminho)||lerCru(x.caminho)&&novoProjeto({},lerCru(x.caminho)));
       if(cru===null&&velho?.pendente){
@@ -544,7 +579,7 @@ function lista(){
   if(!vistos.length)tela.append(no("p",projetos.length?`Nenhum ${tipo==="Jogo"?"jogo":"aplicativo"} aqui.`:aviso,"vazio"));
   if(coluna===4&&vistos.length){
     const c=no("div",null,"painel");c.style.marginBottom="12px";
-    for(const p of vistos){const l=no("div",null,"linhaJogo"),b=botao("",()=>projeto(p,3));b.append(icone(p),no("span",p.nome));l.append(b);if(p.link)l.append(link("Testar",p.link,"testar"));c.append(l)}
+    for(const p of vistos){const l=no("div",null,"linhaJogo"),b=botao("",()=>projeto(p,3));b.append(icone(p),no("span",p.nome));l.append(b);const u=p.teste?.url||p.link;if(u)l.append(link(p.teste?.url?"Testar em teste":"Testar",u,"testar"));c.append(l)}
     tela.append(c);
   }else for(const p of vistos){
     const c=botao("",()=>projeto(p,p.etapa??0),"projeto"),n=no("span",null,"nome"),trilha=no("span",null,"trilha"),passo=no("p","Próximo passo: ");
@@ -718,16 +753,18 @@ function projeto(p,e){
     visao.append(l);
   }
   visao.append(recado);
-  const acoes=no("div",null,"acoes");
-  if(p.link)acoes.append(link("Testar",p.link,"leve"));
-  if(p.issue)acoes.append(link("Abrir o pedido",p.issue,"leve"));
-  if(acoes.children.length)visao.append(acoes);
+  const acoes=no("div",null,"acoes"),pintarAcoes=()=>{
+    const nos=testar(p,"leve"),notas=nos.filter(x=>x.tagName==="P");
+    acoes.replaceChildren(...nos.filter(x=>x.tagName==="A"),...(p.issue?[link("Abrir o pedido",p.issue,"leve")]:[]));
+    avisoTeste.replaceChildren(...notas);
+  },avisoTeste=no("div");
+  pintarAcoes();visao.append(acoes,avisoTeste);
   // Em andamento, só se avança aprovando. A lista de etapas fica para projeto antigo ou para reabrir um pronto.
   if(p.etapa>3&&!p.fora){const b=botao("Reabrir em uma etapa",()=>{const c=mudar();c.style.marginTop="14px";b.replaceWith(c);c.scrollIntoView({block:"center"})},"mudar");visao.append(b)}
   else if(e===p.etapa&&e>0&&e<3&&!p.fora)visao.append(botao("Voltar para a etapa anterior",()=>decidirEtapa(`Voltar ${p.nome} para ${ETAPAS[e-1]}? A aprovação dela é desfeita.`,()=>para(e-1)),"mudar decide"));
   tela.append(...subs.map(s=>s.secao),...itens.map(x=>x.det));
   tela.inert=!!p.decidindo;
-  telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,campos:()=>{itens.forEach(x=>x.pintar());faixas();avisar()}};
+  telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,campos:()=>{itens.forEach(x=>x.pintar());pintarAcoes();faixas();avisar()}};
   itens.forEach(x=>x.pintar());
   if(grava&&SEGURO){avisar=mostrar;mostrar()}else{avisar=()=>atualizar();atualizar()}
   faixas();ver();devolverFoco(foco);
@@ -739,6 +776,7 @@ async function atualizarLista(){
     copia=await buscarLista();try{localStorage.setItem(CHAVE_LISTA,JSON.stringify(copia))}catch(e){}
     aviso=quando()+". O planejamento gravado no GitHub é público.";
     if(copia.incompleta)falha="Pode faltar projeto na lista: as pastas do Estúdio não foram conferidas.";
+    if(copia.semTeste)falha="Não deu para conferir as versões em teste: o botão Testar pode abrir uma versão antiga.";
     projetos=montar(copia.projetos);if(atual)renovar(atual);
   }catch(e){if(!copia.data)projetos=montar([]);aviso=quando()+".";falha=(e instanceof TypeError?"Sem internet. ":"A lista não atualizou. ")+(copia.data?`Esta é a de ${new Date(copia.data).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`:"Ainda não há lista neste aparelho.")}
 }
