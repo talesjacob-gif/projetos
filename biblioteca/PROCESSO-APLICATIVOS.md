@@ -50,7 +50,7 @@ Ficha: [qualidade](fichas/qualidade.md). Guia: [Qualidade](QUALIDADE.md#em-aplic
 - Cada ação tem resposta.
 - O erro é claro e dá para voltar.
 - Os dados não se perdem nem duplicam.
-- Teste no iPhone e revisão de outra IA.
+- Teste no iPhone e revisão de outra IA, [registrada no Painel](QUALIDADE.md#registrar-a-revisão-no-painel).
 - Conferir o **Reprova se**; se falhar, volta para a Produção.
 
 **Passagem:** tudo conferido e aprovado no iPhone, aplicativo pronto. Publicação em loja só quando o pedido falar dela ([guia](guias/06-publicacao-e-comercializacao.md)).

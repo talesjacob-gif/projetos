@@ -54,7 +54,7 @@ Ficha: [qualidade](fichas/qualidade.md). Guia: [Qualidade](QUALIDADE.md). Ferram
 - Cada ação tem resposta, na tela e no som.
 - Vitória e derrota ficam claras.
 - A dificuldade cresce, mas dá para vencer.
-- Teste no iPhone e revisão de outra IA.
+- Teste no iPhone e revisão de outra IA, [registrada no Painel](QUALIDADE.md#registrar-a-revisão-no-painel).
 - Conferir o **Reprova se**; se falhar, volta para a Produção.
 
 **Passagem:** tudo conferido e aprovado no iPhone, jogo pronto. Publicação em loja só quando o pedido falar dela ([guia](guias/06-publicacao-e-comercializacao.md)).

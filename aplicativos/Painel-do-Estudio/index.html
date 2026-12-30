@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#3340b5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="painel-versao" content="3">
 <title>Painel do Estúdio</title>
 <link rel="apple-touch-icon" href="icone/icone-180.png">
 <link rel="icon" href="icone/icone-192.png">
@@ -65,6 +66,7 @@ summary::-webkit-details-marker{display:none}
 .estado{display:inline-flex;align-items:center;gap:7px;font-size:15px;color:var(--cinza);white-space:nowrap}
 .estado svg{width:20px;height:20px;flex:none}
 .estado.Pronto{color:var(--verde)}
+.estado.Reprovado{color:#a8261b}
 .item{margin:0 16px 0 22px;border-top:1px solid var(--linha)}
 .item>summary{padding:8px 0;min-height:48px;font-size:16px}
 .item[open]{padding-bottom:16px}
@@ -98,9 +100,6 @@ select:disabled{background:var(--mesa);color:var(--cinza)}
 .faixa button{background:var(--azul);color:#fff;font-weight:700;border-radius:12px;padding:8px 16px;white-space:nowrap;flex:none}
 .projeto .falta{color:#8a4b00;font-weight:600}
 .faixa .botoes{display:flex;flex-direction:column;gap:8px;flex:none}
-.conflito ul{list-style:none;margin:10px 0 14px;padding:0}
-.conflito li{border-top:1px solid var(--linha);padding:10px 0;font-size:16px}
-.conflito li p{margin:4px 0 0}
 /* Tela estreita: as quatro etapas em duas linhas, para a letra não encolher. */
 @media(max-width:374px){.etapas{grid-template-columns:1fr 1fr}.etapas button{font-size:14px}}
 </style>
@@ -112,15 +111,60 @@ select:disabled{background:var(--mesa);color:var(--cinza)}
 <script>
 onerror=m=>alert("Algo falhou: "+m);
 const GUIAS="https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/";
+// <nucleo> A automação da revisão (revisao/registrar.mjs) usa este mesmo trecho.
 const ETAPAS=["Planejamento inicial","Pré-produção","Produção","Qualidade"];
-const SITUACOES=["A fazer","Fazendo","Testando","Pronto","Não tem"];
+const SITUACOES=["A fazer","Fazendo","Testando","Pronto","Não tem","Reprovado"];
+const MARCA="<!-- painel -->";
 // Texto dos processos da biblioteca: etapa, partes e itens de cada parte.
 const PARTES={"Jogo":[[{"nome":"Três palavras que definem a experiência","grupo":"","guias":[],"ferramenta":"","itens":["Palavra 1","Palavra 2","Palavra 3"]},{"nome":"Flow","grupo":"","guias":[],"ferramenta":"","itens":["Equilíbrio entre o quanto o jogo exige e quanto o jogador sabe","Em cada fase ou momento: o que o jogador já sabe e o que o jogo exige","Ansiedade é difícil demais; tédio é fácil demais","Objetivo claro e resposta imediata","Cada fase reforça as três palavras"]},{"nome":"História","grupo":"","guias":[],"ferramenta":"","itens":["A que surge ou a que é contada","Se for contada: linear ou com escolhas","Com escolhas: limitar os caminhos e fazê-los se reencontrar","Resumo: quem é o personagem, onde está e o que quer","A história reforça as três palavras"]},{"nome":"Reprova se","grupo":"","guias":[],"ferramenta":"","itens":["De 3 a 5 itens que fazem a entrega voltar"]}],[{"nome":"Mecânica principal","grupo":"","guias":[],"ferramenta":"","itens":["O que o jogador faz o tempo todo, e com qual gesto","O que acontece no acerto e no erro"]},{"nome":"Protótipos","grupo":"","guias":[],"ferramenta":"Godot, com formas simples","itens":["Específico","Rápido","Barato e simples","Descartável","Entrega: protótipo pronto, com link, para o Tales testar","Aprovado o protótipo: segue para as Mecânicas e sistemas, a Direção de arte e a Direção de áudio"]},{"nome":"Mecânicas e sistemas","grupo":"","guias":[],"ferramenta":"","itens":["Espaço","Objetos, atributos e estados","Ações e reações","Regras","Habilidade","Chance"]},{"nome":"Direção de arte","grupo":"","guias":["arte"],"ferramenta":"tela de amostra no Godot","itens":["Definir a identidade visual do jogo, proposta já no protótipo"]},{"nome":"Direção de áudio","grupo":"","guias":["audio"],"ferramenta":"bibliotecas de sons livres e geradores por código","itens":["Definir a identidade sonora"]},{"nome":"Demo","grupo":"","guias":[],"ferramenta":"exportação automática do Godot, com link para jogar","itens":["Pedaço do jogo pronto"]}],[{"nome":"Programação das mecânicas e sistemas","grupo":"","guias":["prog"],"ferramenta":"Godot","itens":["Programar o que foi definido na Pré-produção"]},{"nome":"Personagens","grupo":"Conteúdo","guias":["pers"],"ferramenta":"2D: Godot, com peças e ossos. 3D: Blender","itens":["Pedir: descrever e mandar uma imagem de referência","Testar: ver o personagem se mexendo no celular","Aprovar ou dizer o que mudar (até três rodadas; depois, muda a abordagem)","A IA faz a base: modela, colore e anima","O Tales faz o ajuste fino no final"]},{"nome":"Level design","grupo":"Conteúdo","guias":["ritmo"],"ferramenta":"editor de fases do Godot","itens":["Cada fase precisa de um propósito","Pesquisar antes de desenhar","Escolher o formato da fase","Usar marcos","Cada fase única","Iteração (ajustar e testar)","A IA monta as fases; o Tales joga e diz o que mudar"]},{"nome":"Visual","grupo":"Conteúdo","guias":["arte"],"ferramenta":"Godot, para luz e efeitos","itens":["Bonito não é o mesmo que bom","O estilo segue a experiência","Desenhe antes de produzir"]},{"nome":"Som","grupo":"Conteúdo","guias":["audio"],"ferramenta":"sons livres (Kenney e Freesound CC0) e código; ElevenLabs (pago) em produções mais elaboradas","itens":["Responde às ações","Avisa perigo","Cria o clima","Chama a atenção sem olhar"]},{"nome":"Interface","grupo":"Conteúdo","guias":["arte","controles"],"ferramenta":"editor de interface do Godot","itens":["Menus, botões e informações na tela"]},{"nome":"Versão Beta","grupo":"Fechamento","guias":[],"ferramenta":"Central, em Testar agora","itens":["Versão Beta"]}],[{"nome":"Conferência","grupo":"","guias":["qualidade"],"ferramenta":"revisão por outra IA e teste no iPhone","itens":["Quem nunca jogou entende sozinho","Cada ação tem resposta, na tela e no som","Vitória e derrota ficam claras","A dificuldade cresce, mas dá para vencer","Teste no iPhone","Outra IA revisa","Conferir o Reprova se; se falhar, volta para a Produção"]}]],"Aplicativo":[[{"nome":"Três palavras que definem a experiência","grupo":"","guias":[],"ferramenta":"","itens":["Palavra 1","Palavra 2","Palavra 3"]},{"nome":"Usuário e problema","grupo":"","guias":[],"ferramenta":"","itens":["Quem vai usar","O que a pessoa precisa resolver","Como resolve hoje"]},{"nome":"Fluxo principal","grupo":"","guias":[],"ferramenta":"","itens":["Os passos até o resultado","O menor número de toques possível"]},{"nome":"Reprova se","grupo":"","guias":[],"ferramenta":"","itens":["De 3 a 5 itens que fazem a entrega voltar"]}],[{"nome":"Função principal","grupo":"","guias":[],"ferramenta":"","itens":["O que o usuário faz mais vezes","O que acontece quando dá certo e quando dá errado"]},{"nome":"Protótipos","grupo":"","guias":[],"ferramenta":"tecnologia definida na ficha, com telas simples","itens":["Específico","Rápido","Barato e simples","Descartável","Entrega: protótipo com link ou passo de teste, para o Tales testar"]},{"nome":"Dados e regras","grupo":"","guias":["telas"],"ferramenta":"","itens":["O que é guardado, onde e quem acessa","Cálculos e regras","O que acontece sem internet e no erro","Privacidade"]},{"nome":"Telas e identidade visual","grupo":"","guias":["arte"],"ferramenta":"tela de amostra na tecnologia da ficha","itens":["Identidade própria do aplicativo e ícone"]},{"nome":"Som (só se o aplicativo usar)","grupo":"","guias":["audio"],"ferramenta":"bibliotecas de sons livres e geradores por código","itens":["Som do aplicativo"]},{"nome":"Demo","grupo":"","guias":[],"ferramenta":"link ou passo de teste","itens":["O fluxo principal funcionando"]}],[{"nome":"Programação das funções e dados","grupo":"","guias":["prog"],"ferramenta":"tecnologia definida na ficha","itens":["Programar o que foi definido na Pré-produção"]},{"nome":"Interface","grupo":"","guias":["controles"],"ferramenta":"editor de telas da tecnologia escolhida","itens":["Telas, menus, botões e formulários","Textos e avisos claros"]},{"nome":"Versão Beta","grupo":"Fechamento","guias":[],"ferramenta":"Central, em Testar agora (versão web)","itens":["Versão Beta"]}],[{"nome":"Conferência","grupo":"","guias":["qualidade"],"ferramenta":"revisão por outra IA e teste no iPhone","itens":["Quem nunca usou entende sozinho","Cada ação tem resposta","O erro é claro e dá para voltar","Os dados não se perdem nem duplicam","Teste no iPhone","Outra IA revisa","Conferir o Reprova se; se falhar, volta para a Produção","Publicação em loja, só se o pedido falar"]}]]};
+// Numera etapa.subetapa (e .parte dentro de um grupo), como no texto.
+function numerar(tipo,e){let n=0,m=0,g="";return PARTES[tipo][e].map(x=>{
+  if(!x.grupo){g="";return {x,num:`${e+1}.${++n}`}}
+  const novo=x.grupo!==g;if(novo){g=x.grupo;n++;m=0}
+  return {x,num:`${e+1}.${n}.${++m}`,grupo:novo?`${e+1}.${n} ${g}`:""}})}
+const item=(p,e,parte,nome)=>p.itens[[e,parte,nome].join("|")]||(p.itens[[e,parte,nome].join("|")]={situacao:"A fazer",nota:""});
+const feito=s=>s==="Pronto"||s==="Não tem";
+const codificar=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
+const decodificar=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
+// Uma aprovação por etapa, e só das etapas que já passaram.
+const validas=(etapa,l)=>(l||[]).filter((a,i,t)=>a.etapa<(etapa??0)&&!t.slice(i+1).some(b=>b.etapa===a.etapa));
+// Lê o comentário e confere o formato antes de usar qualquer coisa dele.
+function ler(c){
+  let d=null;try{d=decodificar(c.body.match(/<!-- dados ([A-Za-z0-9+/=]+) -->/)[1])}catch(e){}
+  const datas=l=>l===undefined||Array.isArray(l)&&l.every(a=>a&&Number.isInteger(a.etapa)&&typeof a.data==="string");
+  const etapa=d?.etapa??null;
+  if(!d||!(etapa===null||[0,1,2,3,4].includes(etapa))||!d.itens||typeof d.itens!=="object"||Array.isArray(d.itens)
+    ||!Object.values(d.itens).every(i=>i&&SITUACOES.includes(i.situacao)&&typeof i.nota==="string")||!datas(d.aprovacoes)||!datas(d.reprovacoes))
+    throw new Error("O planejamento no GitHub está num formato que não dá para ler.");
+  return {etapa,itens:d.itens,aprovacoes:validas(etapa,d.aprovacoes),reprovacoes:d.reprovacoes||[]};
+}
+const cheio=d=>!!d&&(d.nota!==""||d.situacao!=="A fazer");
+// Só os itens preenchidos, sempre na mesma ordem, para comparar duas versões.
+const resumoItens=itens=>JSON.stringify(Object.entries(itens||{}).filter(([,d])=>cheio(d)).map(([k,d])=>[k,d.situacao,d.nota]).sort((a,b)=>a[0]<b[0]?-1:1));
+// Texto legível para o Tales, o Claude e o Codex. Sem "@", para não acionar automação.
+function legivel(p){
+  const limpo=s=>String(s).replace(/@/g,"@\u200b").replace(/</g,"&lt;").replace(/\s+/g," ").trim();
+  const l=["# Planejamento (Painel do Estúdio)","",`**Etapa atual:** ${p.etapa===null?"sem etapa":p.etapa>3?"pronto":ETAPAS[p.etapa]}`];
+  for(let e=0;e<4;e++){
+    const linhas=[];
+    for(const {x,num} of numerar(p.tipo,e))for(const nome of x.itens){
+      const d=item(p,e,x.nome,nome);
+      if(d.nota.trim()||d.situacao!=="A fazer")linhas.push(`- **${num} ${x.nome}** · ${nome}: _${d.situacao}_${d.nota.trim()?" · "+limpo(d.nota):""}`);
+    }
+    if(linhas.length)l.push("",`## ${e+1}. ${ETAPAS[e]}`,...linhas);
+  }
+  if(p.aprovacoes.length)l.push("","## Aprovações",...p.aprovacoes.map(a=>`- ${ETAPAS[a.etapa]}: ${a.data}`));
+  if(p.reprovacoes.length)l.push("","## Reprovações",...p.reprovacoes.map(a=>`- ${ETAPAS[a.etapa]}: ${a.data}, voltou para a Produção`));
+  return l.join("\n");
+}
+const texto=p=>`${MARCA}\n${legivel(p)}\n\n<!-- dados ${codificar({etapa:p.etapa,itens:p.itens,aprovacoes:p.aprovacoes,reprovacoes:p.reprovacoes})} -->`;
+// </nucleo>
+
 const GUIA={arte:["Arte e fluidez","ARTE.md"],audio:["Áudio e animação","guias/04-audio-animacao-e-efeitos.md"],prog:["Programação","guias/05-programacao-e-desempenho.md"],pers:["Criação de personagens","guias/07-personagens.md"],ritmo:["Mapa de ritmo","MANUAL.md#6-o-ritmo--conduzir-a-experiência"],controles:["Jogabilidade e controles","guias/03-jogabilidade-e-controles.md"],telas:["Telas, fluxo e dados","guias/08-aplicativos-telas-fluxo-e-dados.md"],qualidade:["Tabela de qualidade","QUALIDADE.md"]};
 const tela=document.getElementById("tela"),topo=document.getElementById("topo"),barra=document.getElementById("barra"),avisoBarra=document.getElementById("avisoBarra");
 // ---------- GitHub: grava e lê o planejamento num comentário na issue de cada projeto ----------
 // A chave só é aceita no endereço do Estúdio; em outros, o aplicativo só lê.
-const DONO="talesjacob-gif",API="https://api.github.com/",REPO="repos/talesjacob-gif/projetos/",MARCA="<!-- painel -->",CHAVE_GH="painel-estudio-chave";
+const DONO="talesjacob-gif",API="https://api.github.com/",REPO="repos/talesjacob-gif/projetos/",CHAVE_GH="painel-estudio-chave";
 const SEGURO=location.origin==="https://talesjacob-gif.github.io"||location.hostname==="localhost";
 const chaveGH=()=>SEGURO?localStorage.getItem(CHAVE_GH)||"":"";
 const numeroIssue=p=>(p.issue||"").match(/\/issues\/(\d+)$/)?.[1];
@@ -139,7 +183,7 @@ let contaCerta="";
 async function conferirConta(){
   const chave=chaveGH();if(!chave)throw new Error("Falta a chave do GitHub.");
   if(contaCerta===chave)return;
-  let u;try{u=await gh("user")}catch(e){if(e.status===403||e.status===404)return;throw e}
+  let u;try{u=await gh("user")}catch(e){if(e.status===403||e.status===404)throw new Error("O GitHub não confirmou de quem é esta chave. Tente de novo; se continuar, crie outra.");throw e}
   if(u.login!==DONO)throw new Error("Esta chave é de outra conta. Só a do Tales grava.");
   contaCerta=chave;
 }
@@ -151,80 +195,70 @@ async function registro(p){
     if(achado||lote.length<100)return achado;
   }
 }
-const codificar=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
-const decodificar=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));
-// Uma aprovação por etapa, e só das etapas que já passaram.
-const validas=(etapa,l)=>(l||[]).filter((a,i,t)=>a.etapa<(etapa??0)&&!t.slice(i+1).some(b=>b.etapa===a.etapa));
-// Lê o comentário e confere o formato antes de usar qualquer coisa dele.
-function ler(c){
-  let d=null;try{d=decodificar(c.body.match(/<!-- dados ([A-Za-z0-9+/=]+) -->/)[1])}catch(e){}
-  const datas=l=>l===undefined||Array.isArray(l)&&l.every(a=>a&&Number.isInteger(a.etapa)&&typeof a.data==="string");
-  const etapa=d?.etapa??null;
-  if(!d||!(etapa===null||[0,1,2,3,4].includes(etapa))||!d.itens||typeof d.itens!=="object"||Array.isArray(d.itens)
-    ||!Object.values(d.itens).every(i=>i&&SITUACOES.includes(i.situacao)&&typeof i.nota==="string")||!datas(d.aprovacoes)||!datas(d.reprovacoes))
-    throw new Error("O planejamento no GitHub está num formato que não dá para ler.");
-  return {etapa,itens:d.itens,aprovacoes:validas(etapa,d.aprovacoes),reprovacoes:d.reprovacoes||[]};
-}
-function aplicar(p,c,d=ler(c)){
-  Object.assign(p,d,{versao:c.updated_at,etapaGH:d.etapa,pendente:false,enviar:false,conflito:null,conferido:true});
-}
-const cheio=d=>!!d&&(d.nota!==""||d.situacao!=="A fazer");
-// O que importa do planejamento, sempre na mesma ordem, para comparar duas versões.
-const resumoDados=p=>JSON.stringify([p.etapa??null,Object.entries(p.itens).filter(([,d])=>cheio(d)).map(([k,d])=>[k,d.situacao,d.nota]).sort((a,b)=>a[0]<b[0]?-1:1),validas(p.etapa,p.aprovacoes).map(a=>[a.etapa,a.data]),(p.reprovacoes||[]).map(a=>[a.etapa,a.data])]);
-// Texto legível para o Tales, o Claude e o Codex. Sem "@", para não acionar automação.
-function legivel(p){
-  const limpo=s=>String(s).replace(/@/g,"@\u200b").replace(/</g,"&lt;").replace(/\s+/g," ").trim();
-  const l=["# Planejamento (Painel do Estúdio)","",`**Etapa atual:** ${p.etapa===null?"sem etapa":p.etapa>3?"pronto":ETAPAS[p.etapa]}`];
-  for(let e=0;e<4;e++){
-    const linhas=[];
-    for(const {x,num} of numerar(p.tipo,e))for(const nome of x.itens){
-      const d=item(p,e,x.nome,nome);
-      if(d.nota.trim()||d.situacao!=="A fazer")linhas.push(`- **${num} ${x.nome}** · ${nome}: _${d.situacao}_${d.nota.trim()?" · "+limpo(d.nota):""}`);
-    }
-    if(linhas.length)l.push("",`## ${e+1}. ${ETAPAS[e]}`,...linhas);
+// Cada projeto faz uma coisa por vez com o GitHub: conferir, enviar ou decidir a etapa.
+const naFila=(p,f)=>p.fila=(p.fila||Promise.resolve()).catch(()=>{}).then(f);
+const copiaItens=i=>JSON.parse(JSON.stringify(i||{}));
+const igual=(a,b)=>(cheio(a)?a.situacao+"|"+a.nota:"")===(cheio(b)?b.situacao+"|"+b.nota:"");
+const SEPARA="\n\n[Outra versão]\n";
+// Junta duas versões a partir da última em comum. Se o mesmo texto mudou nas duas, ficam os dois.
+function juntarItens(meus,base,deles){
+  const vazio={situacao:"A fazer",nota:""},itens={};let dois=0;
+  for(const k of new Set([...Object.keys(meus),...Object.keys(deles)])){
+    const m=meus[k]||vazio,b=base?.[k]||vazio,d=deles[k]||vazio,n={};
+    n.nota=m.nota===d.nota||m.nota===b.nota?d.nota:d.nota===b.nota||m.nota.includes(d.nota)?m.nota:d.nota.includes(m.nota)?d.nota:(dois++,d.nota+SEPARA+m.nota);
+    // Situações diferentes nas duas: vale a que ainda pede trabalho.
+    n.situacao=m.situacao===d.situacao||m.situacao===b.situacao?d.situacao:d.situacao===b.situacao||feito(d.situacao)?m.situacao:d.situacao;
+    itens[k]=n;
   }
-  if(p.aprovacoes.length)l.push("","## Aprovações",...p.aprovacoes.map(a=>`- ${ETAPAS[a.etapa]}: ${a.data}`));
-  if(p.reprovacoes.length)l.push("","## Reprovações",...p.reprovacoes.map(a=>`- ${ETAPAS[a.etapa]}: ${a.data}, voltou para a Produção`));
-  return l.join("\n");
+  return {itens,dois};
 }
-const texto=p=>`${MARCA}\n${legivel(p)}\n\n<!-- dados ${codificar({etapa:p.etapa,itens:p.itens,aprovacoes:p.aprovacoes,reprovacoes:p.reprovacoes})} -->`;
-// Traz o que está no GitHub. Nunca troca o que tem mudança por enviar.
-async function carregar(p){
-  const ocupado=()=>p.pendente||p.enviando;
-  if(!numeroIssue(p)||ocupado())return false;
-  const c=await registro(p);if(ocupado())return false;
-  if(!c||c.updated_at===p.versao){p.conferido=true;return false}
-  aplicar(p,c);salvarAqui(p);return true;
+// Recebe o que está no GitHub. A etapa e as aprovações são sempre as de lá; o que falta enviar continua aqui.
+function receber(p,c){
+  const d=ler(c),igualAo=i=>i&&resumoItens(i)===resumoItens(d.itens);
+  // A resposta do último envio pode ter se perdido no caminho: se é o que está lá, esta é a base.
+  const base=!p.pendente?p.itens:igualAo(p.tentativa)?p.tentativa:p.base,{itens,dois}=juntarItens(p.itens,base,d.itens);
+  Object.assign(p,{itens,etapa:d.etapa,aprovacoes:d.aprovacoes,reprovacoes:d.reprovacoes,versao:c.updated_at,base:copiaItens(d.itens),tentativa:undefined,juntou:(p.juntou||0)+dois});
+  p.pendente=!igualAo(itens);p.enviar=p.enviar&&p.pendente;salvarAqui(p);
 }
-// Um envio por vez em cada projeto. Pedido feito durante um envio entra na fila, com o texto mais novo.
-// aceita: versão do GitHub que o Tales viu e decidiu substituir. Devolve false se houver conflito.
-function enviar(p,aceita){
-  if(p.enviando){p.repetir={aceita};return p.enviando}
-  p.enviando=(async()=>{
-    try{
-      for(;;){
-        p.repetir=null;const ok=await enviarUma(p,aceita);
-        if(!p.repetir||!p.pendente)return ok;
-        aceita=p.repetir.aceita;
-      }
-    }finally{p.enviando=null;p.repetir=null}
-  })();
-  return p.enviando;
-}
-async function enviarUma(p,aceita){
-  await conferirConta();
+async function conferir(p){
   const c=await registro(p);
-  if(c&&c.updated_at!==p.versao&&c.updated_at!==aceita){
-    let d=null;try{d=ler(c)}catch(e){}
-    if(!d||resumoDados(d)!==resumoDados(p)){p.conflito={c,dados:d};return false}
-    aplicar(p,c,d);salvarAqui(p);return true;
-  }
-  const antes=resumoDados(p),etapa=p.etapa,corpo={body:texto(p)};
+  if(c&&c.updated_at>(p.versao||""))receber(p,c);
+  else if(c&&c.updated_at===p.versao){const {etapa,aprovacoes,reprovacoes}=ler(c);Object.assign(p,{etapa,aprovacoes,reprovacoes})}
+  p.conferido=true;return c;
+}
+async function escrever(p,c,muda={}){
+  const itens=copiaItens(p.itens),corpo={body:texto({...p,...muda,itens})};
+  p.tentativa=itens;salvarAqui(p);
   const feito=c?await gh(REPO+"issues/comments/"+c.id,{metodo:"PATCH",corpo}):await gh(`${REPO}issues/${numeroIssue(p)}/comments`,{metodo:"POST",corpo});
-  if(feito.author_association!=="OWNER")throw new Error("O GitHub não reconheceu a conta do dono. Confira a chave.");
+  if(feito.author_association!=="OWNER")throw Object.assign(new Error("O GitHub não reconheceu a conta do dono. Confira a chave."),{status:200});
+  Object.assign(p,muda,{versao:feito.updated_at,base:itens,tentativa:undefined});
   // O que foi escrito durante o envio continua pendente.
-  Object.assign(p,{versao:feito.updated_at,etapaGH:etapa,pendente:resumoDados(p)!==antes,enviar:false,conflito:null,conferido:true});
-  salvarAqui(p);return true;
+  p.pendente=resumoItens(p.itens)!==resumoItens(itens);salvarAqui(p);
+}
+// p.enviar só se apaga quando o último pedido de envio foi confirmado.
+async function enviar(p){
+  p.enviando=(p.enviando||0)+1;
+  try{
+    await naFila(p,async()=>{
+      if(!p.pendente)return;
+      await conferirConta();const c=await conferir(p);if(p.pendente)await escrever(p,c);
+    });
+    if(p.enviando===1){p.enviar=false;salvarAqui(p)}
+  }finally{p.enviando--}
+}
+// Aprovar, reprovar e voltar: só com internet, sobre a versão mais nova, e só vale depois de gravado.
+async function decidir(p,{pode,pergunta,muda}){
+  p.enviando=(p.enviando||0)+1;
+  try{
+    return await naFila(p,async()=>{
+      await conferirConta();const antes=p.versao,c=await conferir(p);
+      if(p.versao!==antes)throw new Error("O planejamento foi atualizado agora. Confira antes de decidir.");
+      if(!pode()||!confirm(pergunta))return false;
+      try{await escrever(p,c,muda())}
+      catch(e){if(e instanceof TypeError||!e.status)throw new Error("O sinal caiu no meio. Toque de novo para conferir se a etapa mudou.");throw e}
+      return true;
+    });
+  }finally{p.enviando--}
 }
 
 // ---------- Lista: publicados, pedidos abertos e todas as pastas do Estúdio ----------
@@ -281,27 +315,25 @@ async function buscarLista(){
 }
 
 // ---------- Neste aparelho: um registro por projeto, para uma aba não apagar o que outra escreveu ----------
-const CHAVE_ANTIGA="painel-estudio-v3",PREFIXO="painel-estudio-v4:",MIGRADO="painel-estudio-v4-migrado";
+const PREFIXO="painel-estudio-v4:";
 // Pedido se identifica pelo número da issue; os outros, pela pasta. Nome repetido não mistura.
 const idDe=p=>numeroIssue(p)?"i"+numeroIssue(p):p.caminho||p.tipo+":"+p.pasta;
 const lerCru=id=>{try{return localStorage.getItem(PREFIXO+id)}catch(e){return null}};
-const paraGuardar=p=>JSON.stringify({nome:p.nome,tipo:p.tipo,pasta:p.pasta,caminho:p.caminho,issue:p.issue,etapa:p.etapa,itens:p.itens,aprovacoes:p.aprovacoes,reprovacoes:p.reprovacoes,versao:p.versao,etapaGH:p.etapaGH,pendente:p.pendente,enviar:p.enviar});
-const igual=(a,b)=>(cheio(a)?a.situacao+"|"+a.nota:"")===(cheio(b)?b.situacao+"|"+b.nota:"");
-// Outra aba gravou o mesmo projeto: fica com o que mudou lá e com o que mudou aqui.
-function juntar(p,outro){
-  const base=p.cru?JSON.parse(p.cru):{itens:{}};
-  for(const [k,o] of Object.entries(outro.itens))if(igual(p.itens[k],base.itens[k])){if(p.itens[k])Object.assign(p.itens[k],o);else p.itens[k]=o}
-  if(p.etapa===base.etapa)Object.assign(p,{etapa:outro.etapa,aprovacoes:outro.aprovacoes,reprovacoes:outro.reprovacoes||[]});
-  if(p.versao===base.versao)Object.assign(p,{versao:outro.versao,etapaGH:outro.etapaGH});
-  p.pendente=outro.pendente||resumoDados(p)!==resumoDados(outro);p.enviar=p.pendente&&(p.enviar||outro.enviar);
+const paraGuardar=p=>JSON.stringify(Object.fromEntries(["nome","tipo","pasta","caminho","issue","etapa","itens","base","tentativa","aprovacoes","reprovacoes","versao","pendente","enviar","juntou"].map(k=>[k,p[k]])));
+// Outra aba gravou o mesmo projeto: junta, sem perder o que cada uma escreveu.
+function deOutraAba(p,o){
+  const antes=p.cru?JSON.parse(p.cru):{},{itens,dois}=juntarItens(p.itens,antes.itens,o.itens);
+  p.itens=itens;p.juntou=Math.max(p.juntou||0,o.juntou||0)+dois;
+  if((o.versao||"")>(p.versao||""))for(const k of ["versao","base","tentativa","etapa","aprovacoes","reprovacoes"])p[k]=o[k];
+  else if(!numeroIssue(p)&&p.etapa===antes.etapa)p.etapa=o.etapa;
+  p.pendente=p.versao?resumoItens(p.itens)!==resumoItens(p.base):p.pendente||o.pendente;p.enviar=p.pendente&&(p.enviar||o.enviar);
 }
-const refazer=p=>{if(p&&atual===p)projeto(p,etapaVista,true);else if(!atual)lista()};
 // solto: o aparelho não conseguiu guardar. O aviso fica na tela até conseguir.
 function salvarAqui(p){
   const chave=PREFIXO+idDe(p),antes=!!p.solto;
   try{
     const la=localStorage.getItem(chave);
-    if(la!==null&&la!==p.cru){juntar(p,JSON.parse(la));setTimeout(()=>refazer(p))}
+    if(la!==null&&la!==p.cru){deOutraAba(p,JSON.parse(la));setTimeout(()=>renovar(p))}
     const novo=paraGuardar(p);localStorage.setItem(chave,novo);p.cru=novo;p.solto=false;
   }catch(e){p.solto=true}
   if(antes!==p.solto)faixas();
@@ -310,52 +342,43 @@ function salvarAqui(p){
 // Traz o que outra aba gravou.
 function reler(p){
   const la=lerCru(idDe(p));if(la===null||la===p.cru)return;
-  juntar(p,JSON.parse(la));p.cru=la;refazer(p);
+  deOutraAba(p,JSON.parse(la));p.cru=la;renovar(p);
 }
 const conhecidos=new Map();
-function novoProjeto(x,g){
-  const {nome,tipo,pasta,caminho,issue,...dados}=g||{};
-  return {...x,itens:{},aprovacoes:[],reprovacoes:[],pendente:false,enviar:false,...dados,etapa:g?g.etapa??null:x.etapa,etapaGH:g?g.etapaGH:x.etapa};
-}
-// Passa o que estava guardado no formato antigo, que usava o nome. O antigo não é apagado.
-function migrar(l){
-  try{
-    if(localStorage.getItem(MIGRADO))return;
-    const velho=JSON.parse(localStorage.getItem(CHAVE_ANTIGA)||"{}");
-    for(const [k,g] of Object.entries(velho)){
-      if(!g.pendente&&!g.versao)continue;
-      const donos=l.filter(x=>x.tipo+":"+x.nome===k),[tipo,...nome]=k.split(":");
-      // Nome repetido ou fora da lista: vira um rascunho à parte, para o Tales decidir.
-      const x=donos.length===1?donos[0]:g.pendente?{nome:nome.join(":"),tipo,pasta:nome.join(":"),caminho:"antigo/"+k}:null;
-      if(x&&lerCru(idDe(x))===null)localStorage.setItem(PREFIXO+idDe(x),paraGuardar({...x,...g,etapa:g.etapa??null,itens:g.itens||{},aprovacoes:validas(g.etapa,g.aprovacoes),reprovacoes:[]}));
-    }
-    localStorage.setItem(MIGRADO,"1");
-  }catch(e){}
+function novoProjeto(x,cru){
+  const g=cru?JSON.parse(cru):{},p={itens:{},aprovacoes:[],reprovacoes:[],pendente:false,enviar:false,...g,...x,cru:cru||undefined};
+  p.etapa=g.etapa===undefined?x.etapa??null:g.etapa;
+  // Registro da versão anterior: a etapa que vale é a confirmada pelo GitHub.
+  if(g.etapaGH!=null&&numeroIssue(p))p.etapa=g.etapaGH;delete p.etapaGH;
+  if(!g.base&&!p.pendente)p.base=copiaItens(p.itens);
+  p.aprovacoes=validas(p.etapa,p.aprovacoes);return p;
 }
 // Usa sempre o mesmo objeto por projeto: a lista nova não troca nada por baixo de quem escreve.
 function montar(l){
-  if(!l.length)return [];
-  migrar(l);
   const vistos=l.map(x=>{
     const id=idDe(x);let p=conhecidos.get(id);
     if(p)Object.assign(p,{nome:x.nome,link:x.link,caminho:x.caminho,fora:false});
     else{
-      let cru=lerCru(id),herdou=null;
-      // O pedido foi aberto depois: leva o rascunho que estava só na pasta.
-      if(cru===null&&numeroIssue(x)&&x.caminho){const da=lerCru(x.caminho);if(da&&JSON.parse(da).pendente)herdou=da}
-      p=novoProjeto(x,JSON.parse(cru||herdou));p.aprovacoes=validas(p.etapa,p.aprovacoes);if(cru)p.cru=cru;conhecidos.set(id,p);
-      if(herdou&&salvarAqui(p))localStorage.removeItem(PREFIXO+x.caminho);
+      const cru=lerCru(id),daPasta=numeroIssue(x)&&x.caminho,velho=daPasta&&(conhecidos.get(x.caminho)||lerCru(x.caminho)&&novoProjeto({},lerCru(x.caminho)));
+      if(cru===null&&velho?.pendente){
+        // O pedido foi aberto depois: o rascunho da pasta passa para ele, e só então o antigo sai.
+        p=Object.assign(velho,x,{fora:false,cru:undefined});conhecidos.delete(x.caminho);
+        if(salvarAqui(p))localStorage.removeItem(PREFIXO+x.caminho);
+      }else p=novoProjeto(x,cru);
+      conhecidos.set(id,p);
     }
-    if(p.cru===undefined&&!p.pendente)p.etapa=p.etapaGH=x.etapa;
+    // Sem planejamento gravado, a etapa é a que está escrita no pedido ou na publicação.
+    if(numeroIssue(p)?!p.versao:p.cru===undefined)p.etapa=x.etapa;
     return p;
   });
   // Rascunho de um pedido que saiu da lista continua à vista até ser enviado ou apagado.
-  const ids=new Set(l.map(idDe));
-  for(const id of [...new Set([...conhecidos.keys(),...Object.keys(localStorage).filter(k=>k.startsWith(PREFIXO)).map(k=>k.slice(PREFIXO.length))])]){
+  const ids=new Set(l.map(idDe));let guardados=[];
+  try{guardados=Object.keys(localStorage).filter(k=>k.startsWith(PREFIXO)).map(k=>k.slice(PREFIXO.length))}catch(e){}
+  for(const id of new Set([...conhecidos.keys(),...guardados])){
     if(ids.has(id))continue;
     let p=conhecidos.get(id);
-    if(!p){const cru=lerCru(id),g=cru&&JSON.parse(cru);if(!g?.pendente)continue;p=novoProjeto({nome:g.nome,tipo:g.tipo,pasta:g.pasta,caminho:g.caminho,issue:g.issue},g);p.cru=cru;conhecidos.set(id,p)}
-    if(p.pendente){p.fora=true;vistos.push(p)}
+    if(!p){const cru=lerCru(id);if(!cru||!JSON.parse(cru).pendente)continue;p=novoProjeto({},cru);conhecidos.set(id,p)}
+    if(p.pendente||p===atual){p.fora=true;if(p.pendente)vistos.push(p)}
   }
   return vistos;
 }
@@ -364,7 +387,14 @@ function montar(l){
 // Os projetos vêm do GitHub. No aparelho ficam a última lista e o que foi planejado aqui.
 let copia={data:null,projetos:[]};try{copia=JSON.parse(localStorage.getItem(CHAVE_LISTA))||copia}catch(e){}
 let projetos=[],aviso="Buscando a lista no GitHub…",etapaVista=0,telaAgora="",rodando=null;
-let atual=null;
+let atual=null,telaProjeto=null;
+// Mostra o que mudou nos dados. Na mesma etapa só troca os campos, para não atrapalhar quem escreve.
+function renovar(p){
+  if(!atual)return lista();
+  if(atual!==p)return faixas();
+  const t=telaProjeto;
+  if(t.etapa!==p.etapa||t.id!==idDe(p)||t.fora!==!!p.fora)projeto(p,etapaVista===Math.min(t.etapa??0,3)?Math.min(p.etapa??0,3):etapaVista);else t.campos();
+}
 // Toda mudança feita na tela fica pendente até ser enviada.
 function salvar(){if(!atual)return;atual.pendente=true;salvarAqui(atual);avisar()}
 let avisar=()=>{},gravar=()=>{};
@@ -380,30 +410,24 @@ function no(marca,texto,classe){const e=document.createElement(marca);if(texto)e
 function botao(texto,acao,classe){const b=no("button",texto,classe);b.type="button";b.onclick=acao;return b}
 function link(texto,url,classe){const a=no("a",texto,classe);a.href=url;a.target="_blank";a.rel="noopener";return a}
 function campo(rotulo,ajuda,valor,aoMudar,marca){const l=no("label",rotulo),c=no(marca||"textarea");c.value=valor||"";c.placeholder=ajuda;c.oninput=()=>{aoMudar(c.value);salvar()};l.append(c);return l}
-// Numera etapa.subetapa (e .parte dentro de um grupo), como no texto.
-function numerar(tipo,e){let n=0,m=0,g="";return PARTES[tipo][e].map(x=>{
-  if(!x.grupo){g="";return {x,num:`${e+1}.${++n}`}}
-  const novo=x.grupo!==g;if(novo){g=x.grupo;n++;m=0}
-  return {x,num:`${e+1}.${n}.${++m}`,grupo:novo?`${e+1}.${n} ${g}`:""}})}
-const item=(p,e,parte,nome)=>p.itens[[e,parte,nome].join("|")]||(p.itens[[e,parte,nome].join("|")]={situacao:"A fazer",nota:""});
-const feito=s=>s==="Pronto"||s==="Não tem";
 const feitos=(p,e,x)=>x.itens.filter(n=>feito(item(p,e,x.nome,n).situacao)).length;
 const pendentes=(p,e)=>PARTES[p.tipo][e].reduce((s,x)=>s+x.itens.length-feitos(p,e,x),0);
-const situacaoEtapa=(p,e)=>p.etapa===null?"Sem etapa definida":e<p.etapa?"Aprovada":e>p.etapa?"A fazer":pendentes(p,e)?"Em andamento":"Esperando sua aprovação";
+const reprovados=p=>PARTES[p.tipo][3].reduce((s,x)=>s+x.itens.filter(n=>item(p,3,x.nome,n).situacao==="Reprovado").length,0);
 function proximo(p){
   if(p.etapa===null)return "Definir em que etapa está";
   if(p.etapa>3)return "Nada pendente";
   const e=p.etapa;
+  if(e<3&&reprovados(p))return "Corrigir o que a Qualidade reprovou";
   if(!pendentes(p,e))return "Você aprovar: "+ETAPAS[e];
   const x=PARTES[p.tipo][e].find(x=>feitos(p,e,x)<x.itens.length);
   return x.itens.some(n=>item(p,e,x.nome,n).situacao==="Testando")?"Você testar: "+x.nome:x.nome;
 }
-const DESENHO={"A fazer":'<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>',"Fazendo":'<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/>',"Testando":'<circle cx="10" cy="10" r="9" fill="#ffc857"/><path d="M8 6l6 4-6 4z" fill="#141a3c"/>',"Pronto":'<circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.7 2.7L14 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',"Não tem":'<path d="M5 10h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const DESENHO={"A fazer":'<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/>',"Fazendo":'<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/>',"Testando":'<circle cx="10" cy="10" r="9" fill="#ffc857"/><path d="M8 6l6 4-6 4z" fill="#141a3c"/>',"Pronto":'<circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M6 10.5l2.7 2.7L14 7.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',"Reprovado":'<circle cx="10" cy="10" r="9" fill="currentColor"/><path d="M7 7l6 6M13 7l-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',"Não tem":'<path d="M5 10h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 // Desenho e palavra juntos: a situação nunca depende só da cor.
 function pintarEstado(m,s,extra){m.className="estado "+s.replace(" ","-");m.innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true">${DESENHO[s]}</svg>`;m.append(extra||s)}
 function situacaoParte(p,e,x){
   const s=x.itens.map(n=>item(p,e,x.nome,n).situacao);
-  return s.every(v=>v==="Não tem")?"Não tem":s.every(feito)?"Pronto":s.includes("Testando")?"Testando":s.some(v=>v!=="A fazer")?"Fazendo":"A fazer";
+  return s.every(v=>v==="Não tem")?"Não tem":s.every(feito)?"Pronto":s.includes("Reprovado")?"Reprovado":s.includes("Testando")?"Testando":s.some(v=>v!=="A fazer")?"Fazendo":"A fazer";
 }
 // Ícone da pasta publicada do projeto; sem ele, a primeira letra do nome.
 const ICONES=["icone/icone-192.png","index.apple-touch-icon.png","icon.svg","icons/icon-192.svg"],achados=new Map();
@@ -420,7 +444,6 @@ const CURTAS=["Planejamento","Pré-produção","Produção","Qualidade"],GRUPOS=
 let coluna,tipo="Jogo";
 // Avisos no alto: versão nova e texto não guardado em qualquer tela; o resto, na inicial.
 let versaoNova=false,versaoErro=false,falha="";
-const aprovacaoSolta=p=>!!numeroIssue(p)&&p.pendente&&p.etapaGH!=null&&p.etapa>p.etapaGH;
 async function copiar(l,onde){
   const t=l.map(p=>p.nome+"\n"+legivel(p)).join("\n\n");
   try{await navigator.clipboard.writeText(t);onde.textContent="Copiado"}
@@ -432,11 +455,12 @@ function faixas(){
   const perdidos=[...new Set([...projetos,atual])].filter(p=>p?.solto);
   if(perdidos.length)por("Este aparelho não está guardando o que você escreve. Copie antes de fechar o Painel.","Copiar",e=>copiar(perdidos,e.currentTarget));
   if(versaoNova)por("Há uma versão nova do Painel.","Atualizar",()=>location.reload());
+  for(const p of [...new Set([atual,...projetos])].filter(p=>p?.juntou&&(!atual||p===atual)))
+    por(`${p.nome}: ${p.juntou>1?p.juntou+" textos mudaram":"um texto mudou"} em dois lugares. Ficaram os dois no item, separados por “[Outra versão]”. Confira.`,"Entendi",()=>{p.juntou=0;salvarAqui(p);faixas()});
   if(atual)return;
   if(versaoErro&&!versaoNova&&!falha&&navigator.onLine)por("Não deu para conferir se há versão nova.","Tentar de novo",e=>{e.currentTarget.disabled=true;verificarVersao()});
   const abrir=p=>()=>projeto(p,Math.min(p.etapa??0,3));
-  for(const p of projetos.filter(p=>p.conflito))por(`${p.nome}: o GitHub tem uma versão diferente da sua.`,"Escolher",abrir(p));
-  const soltos=projetos.filter(p=>p.pendente&&!p.conflito&&(numeroIssue(p)||p.fora));
+  const soltos=projetos.filter(p=>p.pendente&&(numeroIssue(p)||p.fora));
   if(soltos.length)por(soltos.length>1?`${soltos.length} projetos têm mudanças que não foram salvas no GitHub.`:`${soltos[0].nome} tem mudanças que não foram salvas no GitHub.`,"Abrir",abrir(soltos[0]));
   if(falha)por(falha,"Tentar de novo",e=>{e.currentTarget.disabled=true;sincronizar()});
 }
@@ -462,7 +486,7 @@ function lista(){
     n.append(icone(p),no("strong",p.nome));
     ETAPAS.forEach((_,i)=>trilha.append(no("i",null,p.etapa===null||i>p.etapa?"":i<p.etapa?"ok":"aqui")));
     trilha.setAttribute("role","img");trilha.setAttribute("aria-label",p.etapa===null?"Sem etapa":`Etapa ${p.etapa+1} de 4`);
-    passo.append(no("b",proximo(p)));c.append(n,trilha,passo);if(p.pendente&&(numeroIssue(p)||p.fora))c.append(no("p",(p.fora?"Fora da lista de pedidos abertos. ":"")+(aprovacaoSolta(p)?"Aprovação não enviada ao GitHub":"Não salvo no GitHub"),"falta"));tela.append(c);
+    passo.append(no("b",proximo(p)));c.append(n,trilha,passo);if(p.pendente&&(numeroIssue(p)||p.fora))c.append(no("p",(p.fora?"Fora da lista de pedidos abertos. ":"")+"Não salvo no GitHub","falta"));tela.append(c);
   }
   tela.append(caixaChave());if(projetos.length)tela.append(no("p",aviso,"nota"));
   mostrarTela("lista");devolverFoco(foco);
@@ -480,23 +504,7 @@ function campoChave(depois){
   d.append(no("p","Crie uma chave só para o repositório projetos, com permissão apenas para Issues.","nota"),link("Criar a chave no GitHub","https://github.com/settings/personal-access-tokens/new","guia"),c,g);
   return d;
 }
-// O GitHub mudou e aqui também: mostra as diferenças, e o Tales escolhe.
-function caixaConflito(p,e){
-  const {c,dados}=p.conflito,d=no("div",null,"caixa conflito"),l=no("ul");d.id="conflito";
-  const dizer=x=>cheio(x)?x.situacao+(x.nota?": "+x.nota:""):"vazio",etapa=v=>v==null?"sem etapa":v>3?"pronto":ETAPAS[v];
-  const linha=(nome,la,aqui)=>{const i=no("li");i.append(no("strong",nome),no("p","No GitHub: "+la),no("p","Aqui: "+aqui));l.append(i)};
-  d.append(no("strong","O GitHub tem uma versão diferente desta"));
-  if(dados){
-    if(dados.etapa!==p.etapa)linha("Etapa atual",etapa(dados.etapa),etapa(p.etapa));
-    for(const k of new Set([...Object.keys(dados.itens),...Object.keys(p.itens)]))if(!igual(dados.itens[k],p.itens[k]))linha(k.split("|").slice(1).join(" · "),dizer(dados.itens[k]),dizer(p.itens[k]));
-    if(!l.children.length)linha("Aprovações",dados.aprovacoes.length+" registradas",p.aprovacoes.length+" registradas");
-    d.append(l);
-  }else d.append(no("p","Não deu para ler a versão que está no GitHub.","nota"));
-  const b=no("div",null,"acoes");
-  b.append(botao("Ficar com o deste aparelho",()=>{p.conflito=null;projeto(p,e,true);gravar(c.updated_at)},"cheio"));
-  if(dados)b.append(botao("Ficar com o do GitHub",()=>{if(!confirm("O que está diferente neste aparelho será trocado pelo que está no GitHub. Continuar?"))return;aplicar(p,c,dados);salvarAqui(p);projeto(p,Math.min(p.etapa??e,3))},"leve"));
-  d.append(b);return d;
-}
+const naoFoi=(p,x)=>`Não enviado${p.solto?" e não guardado: copie antes de fechar":", continua neste aparelho"}. `+(x instanceof TypeError?"Sem internet.":x.message);
 function projeto(p,e){
   const foco=focoAtual();atual=p;etapaVista=e;
   const titulo=no("div",null,"titulo"),abas=no("div",null,"etapas");titulo.append(icone(p),no("h1",p.nome));
@@ -508,11 +516,11 @@ function projeto(p,e){
 
   // Barra de baixo: sempre diz se o que está aqui já foi para o GitHub.
   barra.hidden=false;barra.querySelectorAll("button").forEach(b=>b.remove());
-  const aqui=()=>atual===p,naoFoi=x=>`Não enviado${p.solto?" e não guardado: copie antes de fechar":", continua neste aparelho"}. `+(x instanceof TypeError?"Sem internet.":x.message);
-  gravar=async aceita=>{
-    p.enviar=true;salvarAqui(p);const envio=enviar(p,aceita);avisar();
-    try{const foi=await envio;if(!aqui())return;if(foi)avisar(p.pendente?"":"Salvo no GitHub.");else{projeto(p,etapaVista,true);document.getElementById("conflito")?.scrollIntoView({block:"start"})}}
-    catch(x){if(aqui())avisar(naoFoi(x))}
+  const aqui=()=>atual===p;
+  gravar=async()=>{
+    p.enviar=true;salvarAqui(p);const envio=enviar(p);avisar();let m;
+    try{await envio;m=p.pendente?"":"Salvo no GitHub."}catch(x){m=naoFoi(p,x)}
+    renovar(p);if(aqui())avisar(m);
   };
   const acao=botao("Salvar",()=>gravar(),"salvar"),grava=!!numeroIssue(p)&&!!chaveGH();
   const pedirChave=()=>{
@@ -522,69 +530,64 @@ function projeto(p,e){
   };
   const mostrar=m=>{
     acao.disabled=!!p.enviando||!p.pendente&&!!p.versao;
-    avisoBarra.textContent=p.enviando?"Enviando…":m||(p.conflito?"O GitHub tem uma versão diferente. Escolha no alto da tela.":p.pendente?"Há mudanças não enviadas":rodando&&!p.conferido?"Conferindo no GitHub…":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não foi salvo no GitHub");
+    avisoBarra.textContent=p.enviando?"Enviando…":m||(p.pendente?"Há mudanças não enviadas":rodando&&!p.conferido?"Conferindo no GitHub…":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não foi salvo no GitHub");
     atualizar();
   };
   if(!numeroIssue(p))avisoBarra.textContent=p.fora?"Rascunho sem pedido: só neste aparelho":"Sem pedido aberto: fica só neste aparelho";
   else if(!SEGURO)avisoBarra.textContent="Endereço de teste: aqui não dá para salvar no GitHub";
   else if(grava)barra.firstElementChild.append(acao);
   else{avisoBarra.textContent="Para salvar, falta a chave";barra.firstElementChild.append(botao("Informar a chave",pedirChave,"salvar"))}
-  if(p.conflito)tela.append(caixaConflito(p,e));
+  let recuperar=()=>{};
   if(p.fora){
-    const d=no("div",null,"caixa");d.append(no("strong",numeroIssue(p)?"O pedido deste projeto não está mais aberto":"Este rascunho não está ligado a um pedido"),no("p",numeroIssue(p)?"O que você escreveu ainda não foi salvo. Salve, ou apague o rascunho.":"Copie o que quiser aproveitar e depois apague o rascunho.","nota"));
-    const b=no("div",null,"acoes");b.append(botao("Copiar o texto",x=>copiar([p],x.currentTarget),"leve"),botao("Apagar o rascunho",()=>{if(!confirm(`Apagar o rascunho de ${p.nome} deste aparelho? Não dá para desfazer.`))return;try{localStorage.removeItem(PREFIXO+idDe(p))}catch(x){}conhecidos.delete(idDe(p));projetos=projetos.filter(x=>x!==p);lista()},"leve"));
-    d.append(b);tela.append(d);
+    const d=no("div",null,"caixa"),titulo=no("strong",numeroIssue(p)?"O pedido deste projeto não está mais aberto":"Este rascunho não está ligado a um pedido"),explica=no("p",null,"nota"),b=no("div",null,"acoes");
+    const apagar=botao("Apagar o rascunho",()=>{if(!confirm(`Apagar o rascunho de ${p.nome} deste aparelho? Não dá para desfazer.`))return;try{localStorage.removeItem(PREFIXO+idDe(p))}catch(x){}conhecidos.delete(idDe(p));projetos=projetos.filter(x=>x!==p);lista()},"leve");
+    recuperar=()=>{apagar.hidden=!p.pendente;explica.textContent="Aqui só dá para recuperar o texto; a etapa não muda. "+(!p.pendente?"O texto já está salvo na issue.":numeroIssue(p)?"O que você escreveu ainda não foi salvo. Salve, copie ou apague.":"Copie o que quiser aproveitar e depois apague.")};
+    b.append(botao("Copiar o texto",x=>copiar([p],x.currentTarget),"leve"),apagar);d.append(titulo,explica,b);tela.append(d);
   }
 
   const resumo=no("div",null,"resumo"),conta=no("span"),falta=no("p",null,"nota");resumo.append(no("h2",ETAPAS[e]),conta);tela.append(resumo,falta);
   const recado=no("p",null,"faltando");recado.setAttribute("role","alert");recado.hidden=true;
   const dizer=m=>{recado.textContent=m;recado.hidden=false;recado.scrollIntoView({block:"center"})};
-  // Só quem tem a chave muda a etapa, sobre a versão mais nova, e a mudança já vai para o GitHub.
-  const podeMudar=async()=>{
+  // A etapa só muda na tela depois que o GitHub confirma.
+  const decidirEtapa=async(pergunta,muda,pode=()=>true)=>{
     recado.hidden=true;
-    if(!numeroIssue(p))return true;
-    if(!SEGURO){dizer("Endereço de teste: aqui a etapa não muda.");return false}
-    if(!chaveGH()){pedirChave();avisoBarra.textContent="Só você decide a etapa: informe a chave";return false}
-    if(p.conflito){document.getElementById("conflito")?.scrollIntoView({block:"start"});return false}
-    if(p.conferido||p.pendente)return true;
-    avisoBarra.textContent="Conferindo no GitHub…";
-    const versao=p.versao;
-    try{await carregar(p)}catch(x){if(!(x instanceof TypeError)){if(aqui())avisar(x.message);return false}}
-    if(!aqui())return false;
-    // Chegou outra versão, por aqui ou pela sincronização: decide de novo, vendo a tela certa.
-    if(p.versao!==versao){projeto(p,Math.min(p.etapa??e,3));avisar("O planejamento foi atualizado agora. Confira antes de decidir.");return false}
-    return true;
+    if(!numeroIssue(p)){if(!confirm(pergunta))return;Object.assign(p,muda());salvar();return renovar(p)}
+    if(!SEGURO)return dizer("Endereço de teste: aqui a etapa não muda.");
+    if(!chaveGH()){pedirChave();avisoBarra.textContent="Só você decide a etapa: informe a chave";return}
+    let m="";const feitoAgora=decidir(p,{pode,pergunta,muda}),travar=v=>document.querySelectorAll(".decide").forEach(b=>{b.disabled=v});
+    travar(true);acao.disabled=true;avisoBarra.textContent="Conferindo no GitHub…";
+    try{if(await feitoAgora)m="Salvo no GitHub."}catch(x){m=x instanceof TypeError?"Sem internet. A etapa só muda com internet.":x.message}
+    travar(false);renovar(p);if(aqui())avisar(m);
   };
-  const ir=para=>{
-    p.etapa=para;p.aprovacoes=validas(para,p.aprovacoes);salvar();projeto(p,Math.min(para,3));if(numeroIssue(p))gravar();
+  const itens=[],hoje=()=>new Date().toLocaleDateString("pt-BR"),para=(n,mais={})=>({etapa:n,aprovacoes:validas(n,mais.aprovacoes||p.aprovacoes),reprovacoes:mais.reprovacoes||p.reprovacoes});
+  // Confere pelos mesmos dados que serão enviados, e leva ao primeiro item que falta.
+  const podeAprovar=()=>{
+    itens.forEach(x=>x.det.querySelector(".faltando")?.remove());
+    const faltam=itens.filter(x=>!feito(x.d().situacao));if(!faltam.length&&!pendentes(p,e))return true;
+    const {det,parte}=faltam[0],m=no("p",faltam.length>1?`Ainda não dá para aprovar: faltam ${faltam.length} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.","faltando");
+    m.setAttribute("role","alert");m.append(" Quando terminar, mude a situação para Pronto ou Não tem.");
+    parte.open=det.open=true;det.firstElementChild.after(m);det.scrollIntoView({block:"center"});det.firstElementChild.focus({preventScroll:true});return false;
   };
-  const itens=[],hoje=()=>new Date().toLocaleDateString("pt-BR");
-  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",async()=>{
-    itens.forEach(x=>x.det.querySelector(".faltando")?.remove());recado.hidden=true;
-    const faltam=itens.filter(x=>!feito(x.d.situacao));
-    if(faltam.length){
-      const {det,parte}=faltam[0],m=no("p",faltam.length>1?`Ainda não dá para aprovar: faltam ${faltam.length} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.","faltando");
-      m.setAttribute("role","alert");m.append(" Quando terminar, mude a situação para Pronto ou Não tem.");
-      parte.open=det.open=true;det.firstElementChild.after(m);det.scrollIntoView({block:"center"});det.firstElementChild.focus({preventScroll:true});return;
-    }
+  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{
+    recado.hidden=true;if(!podeAprovar())return;
     if(!numeroIssue(p))return dizer("Este projeto não tem pedido aberto, e a aprovação precisa ficar registrada no GitHub. Abra um pedido para ele primeiro.");
-    if(!await podeMudar()||!confirm("Você, Tales, aprova esta etapa?"))return;
-    p.aprovacoes=[...p.aprovacoes.filter(a=>a.etapa!==e),{etapa:e,data:hoje()}];ir(e+1);
-  },"cheio");
+    decidirEtapa("Você, Tales, aprova esta etapa?",()=>para(e+1,{aprovacoes:[...p.aprovacoes.filter(a=>a.etapa!==e),{etapa:e,data:hoje()}]}),podeAprovar);
+  },"cheio decide");
   function atualizar(){
     const n=pendentes(p,e),partes=PARTES[p.tipo][e];
     conta.textContent=`${partes.filter(x=>feitos(p,e,x)===x.itens.length).length} de ${partes.length} ${partes.length>1?"subetapas":"subetapa"}`;
-    falta.textContent="Ficha: "+(p.etapa===null?"escolha primeiro em que etapa o projeto está.":p.etapa>3?"projeto pronto.":e<p.etapa?aprovacaoSolta(p)&&e>=p.etapaGH?"aprovação guardada aqui, ainda não enviada ao GitHub.":"etapa aprovada.":e>p.etapa?"você já pode planejar; a aprovação só vem quando chegar aqui.":n?`em andamento, ${n===1?"falta 1 item":`faltam ${n} itens`}.`:"tudo pronto, esperando a sua aprovação.");
+    falta.textContent="Ficha: "+(p.etapa===null?"escolha primeiro em que etapa o projeto está.":p.etapa>3?"projeto pronto.":e<p.etapa?"etapa aprovada.":e>p.etapa?"você já pode planejar; a aprovação só vem quando chegar aqui.":n?`em andamento, ${n===1?"falta 1 item":`faltam ${n} itens`}.`:"tudo pronto, esperando a sua aprovação.")+(e===p.etapa&&e<3&&reprovados(p)?` A Qualidade reprovou ${reprovados(p)===1?"1 item":reprovados(p)+" itens"}: veja o motivo em 4. Qualidade.`:"");
+    recuperar();
   }
   const mudar=()=>{
     const c=no("div",null,"caixa"),l=no("label",p.etapa===null?"Em que etapa este projeto está?":"Este projeto está em"),sel=no("select");l.style.marginTop="0";
     // Só as quatro etapas podem ser escolhidas; pronto vem da aprovação ou da publicação.
     if(p.etapa===null||p.etapa>3){const o=no("option",p.etapa===null?"Escolha a etapa":"Pronto");o.value=String(p.etapa);o.disabled=true;sel.append(o)}
     ETAPAS.forEach((n,i)=>{const o=no("option",`${i+1}. ${n}`);o.value=String(i);sel.append(o)});
-    sel.value=String(p.etapa);sel.onchange=async()=>{const para=sel.selectedOptions[0].textContent;if(!await podeMudar()||!confirm(`Mudar ${p.nome} para "${para}"?`)){sel.value=String(p.etapa);return}ir(+sel.value)};
+    sel.value=String(p.etapa);sel.className="decide";sel.onchange=async()=>{const n=+sel.value;await decidirEtapa(`Mudar ${p.nome} para "${ETAPAS[n]}"?`,()=>para(n));sel.value=String(p.etapa)};
     l.append(sel);c.append(l);return c;
   };
-  if(p.etapa===null)tela.append(mudar());
+  if(p.etapa===null&&!p.fora)tela.append(mudar());
 
   const corpo=no("div",null,"painel");let aberta=false;
   for(const {x,num,grupo} of numerar(p.tipo,e)){
@@ -596,20 +599,21 @@ function projeto(p,e){
     for(const g of x.guias)c.append(link("Guia: "+GUIA[g][0],GUIAS+GUIA[g][1],"guia"));
     if(x.ferramenta)c.append(no("p","Ferramenta: "+x.ferramenta,"apoio"));
     for(const [i,nome] of x.itens.entries()){
-      const d=item(p,e,x.nome,nome),det=no("details",null,"item"),sum=no("summary"),marca=no("span");
+      const d=()=>item(p,e,x.nome,nome),det=no("details",null,"item"),sum=no("summary"),marca=no("span");
       sum.append(no("span",String.fromCharCode(97+i)+")","num"),no("span",nome),marca);
       const l=no("label","Situação"),s=no("select");s.setAttribute("aria-label","Situação de "+nome);
-      for(const v of SITUACOES)s.append(no("option",v));s.value=d.situacao;s.disabled=e!==p.etapa;
-      s.onchange=()=>{d.situacao=s.value;salvar();if(feito(d.situacao))det.querySelector(".faltando")?.remove();pintarEstado(marca,d.situacao);contar();atualizar()};
-      l.append(s);det.append(sum,campo("O que será feito","Escreva o plano",d.nota,v=>d.nota=v),l);
-      pintarEstado(marca,d.situacao);c.append(det);itens.push({d,det,parte:c});
+      for(const v of SITUACOES)if(v!=="Reprovado"||e===3)s.append(no("option",v));s.disabled=e!==p.etapa;
+      s.onchange=()=>{d().situacao=s.value;salvar();if(feito(s.value))det.querySelector(".faltando")?.remove();pintarEstado(marca,s.value);contar();atualizar()};
+      l.append(s);det.append(sum,campo("O que será feito","Escreva o plano",d().nota,v=>d().nota=v),l);c.append(det);
+      const nota=det.querySelector("textarea"),pintar=()=>{const v=d();if(nota.value!==v.nota)nota.value=v.nota;s.value=v.situacao;pintarEstado(marca,v.situacao);contar()};
+      itens.push({d,det,parte:c,pintar});
     }
-    contar();corpo.append(c);
+    corpo.append(c);
   }
   tela.append(corpo);
-  if(e===p.etapa){
+  if(e===p.etapa&&!p.fora){
     const l=no("div",null,"acoes");l.append(aprovar);
-    if(e===3)l.append(botao("Reprovou: voltar para a Produção",async()=>{if(!await podeMudar()||!confirm("Reprovar e voltar para a Produção? A aprovação da Produção é desfeita."))return;p.reprovacoes.push({etapa:3,data:hoje()});ir(2)},"leve"));
+    if(e===3)l.append(botao("Reprovou: voltar para a Produção",()=>decidirEtapa("Reprovar e voltar para a Produção? A aprovação da Produção é desfeita.",()=>para(2,{reprovacoes:[...p.reprovacoes,{etapa:3,data:hoje()}]})),"leve decide"));
     tela.append(l);
   }
   tela.append(recado);
@@ -618,10 +622,10 @@ function projeto(p,e){
   if(p.issue)acoes.append(link("Abrir o pedido",p.issue,"leve"));
   if(acoes.children.length)tela.append(acoes);
   // Em andamento, só se avança aprovando. A lista de etapas fica para projeto antigo ou para reabrir um pronto.
-  if(p.etapa>3){const b=botao("Reabrir em uma etapa",()=>{const c=mudar();c.style.marginTop="14px";b.replaceWith(c);c.scrollIntoView({block:"center"})},"mudar");tela.append(b)}
-  else if(e===p.etapa&&e>0&&e<3)tela.append(botao("Voltar para a etapa anterior",async()=>{
-    if(!await podeMudar()||!confirm(`Voltar ${p.nome} para ${ETAPAS[e-1]}? A aprovação dela é desfeita.`))return;
-    ir(e-1)},"mudar"));
+  if(p.etapa>3&&!p.fora){const b=botao("Reabrir em uma etapa",()=>{const c=mudar();c.style.marginTop="14px";b.replaceWith(c);c.scrollIntoView({block:"center"})},"mudar");tela.append(b)}
+  else if(e===p.etapa&&e>0&&e<3&&!p.fora)tela.append(botao("Voltar para a etapa anterior",()=>decidirEtapa(`Voltar ${p.nome} para ${ETAPAS[e-1]}? A aprovação dela é desfeita.`,()=>para(e-1)),"mudar decide"));
+  telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,campos:()=>{itens.forEach(x=>x.pintar());faixas();avisar()}};
+  itens.forEach(x=>x.pintar());
   if(grava&&SEGURO){avisar=mostrar;mostrar()}else{avisar=()=>atualizar();atualizar()}
   faixas();mostrarTela(idDe(p)+"/"+e);devolverFoco(foco);
 }
@@ -632,8 +636,8 @@ async function atualizarLista(){
     copia=await buscarLista();try{localStorage.setItem(CHAVE_LISTA,JSON.stringify(copia))}catch(e){}
     aviso=quando()+". O planejamento gravado no GitHub é público.";
     if(copia.incompleta)falha="Pode faltar projeto na lista: as pastas do Estúdio não foram conferidas.";
-    const antes=atual?.etapa;projetos=montar(copia.projetos);if(atual&&atual.etapa!==antes)projeto(atual,Math.min(atual.etapa??0,3));
-  }catch(e){aviso=quando()+".";falha=(e instanceof TypeError?"Sem internet. ":"A lista não atualizou. ")+(copia.data?`Esta é a de ${new Date(copia.data).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`:"Ainda não há lista neste aparelho.")}
+    projetos=montar(copia.projetos);if(atual)renovar(atual);
+  }catch(e){if(!copia.data)projetos=montar([]);aviso=quando()+".";falha=(e instanceof TypeError?"Sem internet. ":"A lista não atualizou. ")+(copia.data?`Esta é a de ${new Date(copia.data).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`:"Ainda não há lista neste aparelho.")}
 }
 let ultima=0;
 function sincronizar(){
@@ -641,18 +645,17 @@ function sincronizar(){
     falha="";ultima=Date.now();await atualizarLista();if(atual)faixas();else lista();
     // O projeto aberto primeiro, porque é o que está sendo visto.
     for(const p of projetos.filter(numeroIssue).sort((a,b)=>(b===atual)-(a===atual))){
-      const aberto=()=>atual===p;
-      try{
-        if(p.enviar&&chaveGH()){const foi=await enviar(p);if(aberto()){if(foi)avisar(p.pendente?"":"Salvo no GitHub.");else projeto(p,etapaVista,true)}}
-        else{const antes=p.etapa;if(await carregar(p)&&aberto())projeto(p,etapaVista===antes?Math.min(p.etapa??0,3):etapaVista,true)}
-      }catch(e){if(!falha)falha=`O planejamento de ${p.nome} não atualizou. ${e instanceof TypeError?"Sem internet.":e.message}`}
+      let m="";
+      try{if(p.enviar&&chaveGH()){await enviar(p);m=p.pendente?"":"Salvo no GitHub."}else await naFila(p,()=>conferir(p))}
+      catch(e){m=p.enviar?naoFoi(p,e):"";if(!falha)falha=`O planejamento de ${p.nome} não atualizou. ${e instanceof TypeError?"Sem internet.":e.message}`}
+      if(atual===p){renovar(p);if(m)avisar(m)}
     }
   })().finally(()=>{rodando=null;if(!atual)lista();else if(avisoBarra.textContent==="Conferindo no GitHub…")avisar()});
 }
 let verificarVersao=()=>{};
-projetos=montar(copia.projetos);lista();sincronizar();addEventListener("online",sincronizar);
+if(copia.data)projetos=montar(copia.projetos);lista();sincronizar();addEventListener("online",sincronizar);
 addEventListener("storage",e=>{
-  if(e.key===CHAVE_GH)refazer(atual);
+  if(e.key===CHAVE_GH&&atual)projeto(atual,etapaVista);
   const p=projetos.find(p=>PREFIXO+idDe(p)===e.key);if(p)reler(p);
 });
 if(SEGURO&&"serviceWorker" in navigator){
@@ -665,7 +668,7 @@ if(SEGURO&&"serviceWorker" in navigator){
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden)return;
   projetos.forEach(reler);verificarVersao();
-  if(Date.now()-ultima>3e5){projetos.forEach(p=>{p.conferido=false});sincronizar()}
+  if(Date.now()-ultima>3e5)sincronizar()
 });
 </script>
 </body>

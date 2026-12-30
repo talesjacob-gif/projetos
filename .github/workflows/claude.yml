@@ -320,6 +320,23 @@ jobs:
           fi
           gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@"$RUNNER_TEMP/resposta.md" --jq .html_url
 
+      # Comentário feito por esta automação não aciona a registrar-revisao.yml. Por isso o parecer do
+      # Claude passa para o Painel aqui, com o mesmo programa, sempre o da versão publicada.
+      - name: Registrar o parecer do Claude no Painel
+        if: steps.escopo.outputs.parecer == 'sim' && steps.claude.outputs.execution_file != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAIDA: ${{ steps.claude.outputs.execution_file }}
+          REVISAO_ARQUIVO: ${{ runner.temp }}/parecer.md
+        run: |
+          set -euo pipefail
+          jq -r '[.[] | select(.type == "result")][-1].result // empty' "$SAIDA" > "$REVISAO_ARQUIVO"
+          mkdir -p "$RUNNER_TEMP/painel"
+          git fetch --depth 1 origin "$PADRAO"
+          git archive FETCH_HEAD aplicativos/Painel-do-Estudio | tar -x -C "$RUNNER_TEMP/painel"
+          node "$RUNNER_TEMP/painel/aplicativos/Painel-do-Estudio/revisao/registrar.mjs"
+
       # Mostra os guias que o Claude abriu, pelo registro da rodada, e não pelo que ele diz.
       # Só comenta na primeira entrega. Em ajuste, a lista fica no resumo da execução.
       - name: Mostrar os guias que o Claude abriu

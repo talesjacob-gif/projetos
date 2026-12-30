@@ -68,6 +68,31 @@ Escopo muda por porte. Padrão de qualidade não.
 - Separar fato observado, hipótese e sugestão.
 - Declarar limitações de acesso, de aparelho ou de tempo quando existirem.
 
+## Registrar a revisão no Painel
+
+Na etapa Qualidade, quem revisa termina o parecer, num comentário da issue, com o bloco abaixo. A automação passa cada linha para o [Painel do Estúdio](https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html) e responde na issue se registrou. Se algo estiver errado, ela diz o quê e não muda nada.
+
+```markdown
+<!-- painel-revisao -->
+**Revisor:** Codex
+**Produtor:** Claude
+**Resultado:** reprovado
+
+| Subetapa | Situação | Motivo |
+| --- | --- | --- |
+| Quem nunca jogou entende sozinho | Pronto | O que foi visto, em uma frase. |
+| Cada ação tem resposta, na tela e no som | Reprovado | O que falhou e em que situação. |
+```
+
+- **Subetapas:** todas as da Qualidade, com o mesmo nome do Painel, menos **Teste no iPhone**, que é do Tales.
+- **Situação:** Pronto, Reprovado, Não tem, Testando, Fazendo ou A fazer. O que não foi possível verificar fica **A fazer**, com o motivo. Nunca marque Pronto sem prova.
+- **Resultado:** `reprovado` se houver uma subetapa reprovada, e o projeto volta para a Produção. Senão, `passou`, e ele continua na Qualidade.
+- **Aprovar é só do Tales.** Quem produziu não registra a própria revisão. Uma revisão nova troca o motivo da anterior.
+
+Nomes em jogo: Quem nunca jogou entende sozinho; Cada ação tem resposta, na tela e no som; Vitória e derrota ficam claras; A dificuldade cresce, mas dá para vencer; Outra IA revisa; Conferir o Reprova se; se falhar, volta para a Produção.
+
+Nomes em aplicativo: Quem nunca usou entende sozinho; Cada ação tem resposta; O erro é claro e dá para voltar; Os dados não se perdem nem duplicam; Outra IA revisa; Conferir o Reprova se; se falhar, volta para a Produção; Publicação em loja, só se o pedido falar.
+
 ## Em aplicativo
 
 Valem as regras de registro e de gravidade acima. No lugar da tabela de jogo, usar:
