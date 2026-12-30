@@ -3,7 +3,7 @@ import { OrbitControls } from '../bibliotecas/three/controls/OrbitControls.js';
 import { GLTFLoader } from '../bibliotecas/three/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '../bibliotecas/three/environments/RoomEnvironment.js';
 import { tecido, membrana } from './materiais.js';
-import { CORTES, criarCorte, apontar, noPlano } from './corte.js';
+import { CORTES, criarCorte, apontar, arrumar, noPlano } from './corte.js';
 import { criarCena } from './celulas.js';
 import { criarEspermatozoide } from './espermatozoide.js';
 import { criarOvocito } from './ovocito.js';
@@ -60,7 +60,7 @@ const redesenhar = () => { pedido = true; };
 giro.addEventListener('change', redesenhar);
 
 // ---------- estado ----------
-let semana = 4, dia = -1, tocando = false; // linhas do tempo. A semana da formação vale para os dois sexos: trocar de aba compara
+let semana = 4, dia = -1, tocando = false; // linhas do tempo
 const eTempo = (c) => Boolean(c.semanas || c.dias);
 /** Formação e filme usam a mesma barra. `ritmo` é quanto do tempo passa por segundo. */
 const FILME = dados.cenas.findIndex((c) => c.dias);
@@ -70,7 +70,6 @@ const linhaDoTempo = () => (!dados.cenas[etapa].semanas
   ? { de: -1, ate: 7, valor: dia, marcas: ['Dia', '0', '1', '2', '3', '4', '5', '6', '7'], paradas: dados.cenas[FILME].dias.map(([d]) => d).concat(7), ritmo: dia < 0.5 ? 0.17 : 0.4, tocar: 'Ver o filme, da ovulação à implantação', nome: 'Dia desde a fecundação' }
   : { de: 4, ate: 12, valor: semana, marcas: ['Onde', '', '6', '', '8', '', '10', '', '12'], paradas: [4, 4.8, 5.35, 6, 7, 8, 9, 10, 12], ritmo: semana < 6 ? 0.36 : 0.8, tocar: 'Ver onde ficam e como se formam, até a semana 12', nome: 'Semana' });
 const noInteiro = () => Boolean(dados.cenas[etapa].semanas) && semana < 5.95; // ainda na aproximação, do embrião inteiro aos órgãos
-let pararEm = null; // a abertura toca sozinha até a semana 6 e espera
 const modelos = {};           // modo -> { grupo, pecas, camadas, ocultas, animar }
 let modo = null, atual = null, etapa = 0, nivel = null, escolha = null, isolado = false, cameraAntes = null, pedidoModelo = 0;
 
@@ -461,7 +460,7 @@ function vestirTela(novo, etapaNova) {
   if (casa || celula) { marcas = []; $('#marcas').replaceChildren(); }
 }
 async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
-  deOnde = novo === 'celulas' ? paiDe(etapaNova) : null; pararEm = null;
+  deOnde = novo === 'celulas' ? paiDe(etapaNova) : null;
   const senha = ++pedidoModelo;
   if (nave.ligada) pousar(false);
   fechar(false); frear();
@@ -578,7 +577,7 @@ function abrirAba(aba) {
   if (mergulhando) return;
   if (atual && modo === aba) { fechar(false); return irPara(null); }
   if (modo === 'celulas' && abaDe(modo, etapa) === aba) return emergir();
-  if (modo === 'celulas' && dados.cenas[etapa].semanas) return abrirModo('celulas', { etapaNova: cenaDaFormacao(aba) }); // compara os dois na mesma semana
+  if (modo === 'celulas' && dados.cenas[etapa].semanas) { semana = 4; return abrirModo('celulas', { etapaNova: cenaDaFormacao(aba) }); } // o outro sexo começa do começo
   abrirModo(aba);
 }
 
@@ -635,7 +634,7 @@ $('#tocar').onclick = async () => {
   const { valor, de, ate, paradas } = linhaDoTempo();
   if (calmo.matches) return porSemana(valor >= ate - 1e-6 ? de : paradas.find((x) => x > valor + 0.011)); // sem animação: uma etapa por toque
   if (!tocando && valor >= ate) porSemana(de);
-  tocando = !tocando; pararEm = null; escreverSemana();
+  tocando = !tocando; escreverSemana();
 };
 /** Na formação, a lista mostra primeiro as camadas do embrião e, dali em diante, os órgãos em formação. */
 function partesDaFormacao() {
@@ -663,7 +662,7 @@ $('#ver-formacao').onclick = async () => {
   if (mergulhando) return;
   const cenaNova = dados.cenas[cenaDaFormacao(modo)].id;
   fechar(false); semana = 4; await mergulhar(cenaNova, centroDoCorpo());
-  if (!calmo.matches && atual?.semana && dados.cenas[etapa].id === cenaNova && semana === 4) { tocando = true; pararEm = 6; escreverSemana(); }
+  if (!calmo.matches && atual?.semana && dados.cenas[etapa].id === cenaNova && semana === 4) { tocando = true; escreverSemana(); }
 };
 /** Da ficha do órgão adulto à estrutura do embrião que o formou. */
 async function verOrigem() {
@@ -701,44 +700,48 @@ for (const b of document.querySelectorAll('#cortes button')) b.onclick = () => c
 $('#fundo input').oninput = (e) => { const { de, ate } = atual.fatia; atual.fatia.ir(de + (ate - de) * e.target.value / 1000, true); redesenhar(); };
 
 const CURTO = / \(.*\)$| do pênis$| urinária$| masculina$| feminina$/;
-/** Com a imagem parada, marca com um ponto cada estrutura à vista. O nome aparece ao tocar. */
+let semNomes = false;
+/** Com a imagem parada, descobre o que está à vista e escreve os nomes. */
 function acharNomes() {
   if (!atual?.corte || escolha || voo || mergulhando) return;
   const w = tela.clientWidth, h = tela.clientHeight, pecas = atual.pecas.filter((m) => m.visible);
-  const topo = (noAlto() || -18) + (atual.camadas.has('pele') ? 34 : 22), // deitado, o alto da imagem fica livre
-    peso = (x) => x.area * (dados.estruturas[x.id].camada === 'orgaos' ? 40 : 1);
+  if (semNomes) { nomes = []; $('#nomes').hidden = true; return; }
+  const topo = noAlto() + 4, cabem = 2 * Math.floor((h - 54 - topo) / 44), peso = (x) => x.area * (dados.estruturas[x.id].camada === 'orgaos' ? 40 : 1);
   atual.fatia.parede.visible = false; // as faixas não entram na conta do que está à vista
-  const achados = apontar({ render, cena, camera, pecas, fatia: atual.fatia, w, h, margem: 16, topo: topo + 14, base: 68 }) // folga: o ponto não nasce colado nos botões
-    .filter((x) => !/^pele_[fm]$/.test(x.id)).sort((a, b) => peso(b) - peso(a));
+  nomes = apontar({ render, cena, camera, pecas, fatia: atual.fatia, w, h, margem: w > 600 ? 150 : 84, topo, base: 54 })
+    .filter((x) => !/^pele_[fm]$/.test(x.id)).sort((a, b) => peso(b) - peso(a)).slice(0, cabem);
+  for (const x of nomes) Object.assign(x, naTela(x.ponto));
+  arrumar(nomes, w, topo, h - 54);
   verParede();
-  const base = tela.getBoundingClientRect(), botoes = ['#cortes', '#legenda-parede', '#fundo', '#ver-partes', '#mostrar-tudo'].map((s) => $(s)).filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect());
-  const livre = (p) => !botoes.some((r) => p.x + base.left > r.left - 6 && p.x + base.left < r.right + 6 && p.y + base.top > r.top - 6 && p.y + base.top < r.bottom + 6);
-  nomes = [];
-  for (const x of achados) { // ponto em cima de ponto não se toca: fica o mais importante
-    const p = naTela(x.ponto);
-    if (p.y > topo && p.y < h - 54 && p.x > 14 && p.x < w - 14 && livre(p) && !nomes.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 22)) nomes.push(Object.assign(x, p));
-  }
   for (const b of document.querySelectorAll('#nomes button')) b.remove();
   for (const x of nomes) {
-    const b = document.createElement('button');
-    b.setAttribute('aria-label', dados.estruturas[x.id].nome); b.dataset.nome = x.id;
-    b.onclick = () => escolher(x.chave, x.ponto); x.b = b; $('#nomes').append(b);
+    const b = document.createElement('button'), s = document.createElement('span');
+    s.textContent = dados.estruturas[x.id].nome.replace(CURTO, '').replace('tuba uterina', 'tuba'); b.append(s); b.className = x.lado; b.dataset.nome = x.id; b.style.transform = `translateY(${x.ny.toFixed(1)}px)`;
+    b.onclick = () => escolher(x.chave, x.ponto); x.b = b; $('#nomes').hidden = false; $('#nomes').append(b);
+    const t = document.createRange(); t.selectNodeContents(s); s.style.width = `${Math.ceil(t.getBoundingClientRect().width) + 13}px`; x.largura = s.offsetWidth; // a caixa fica do tamanho do texto
   }
-  verParede(); // sem redesenhar: a imagem da tela não mudou, e redesenhar refaria os pontos sem parar
   ligarNomes();
 }
 const naTela = (p) => { proj.copy(p).project(camera); return { x: (proj.x + 1) / 2 * tela.clientWidth, y: (1 - proj.y) / 2 * tela.clientHeight }; };
-/** Os pontos seguem as estruturas enquanto a imagem gira. */
+/** As linhas seguem as estruturas enquanto a imagem gira. */
 function ligarNomes() {
   $('#nomes').hidden = !nomes.length;
-  for (const x of nomes) { const p = naTela(x.ponto); x.b.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`; }
+  let d = '';
+  for (const x of nomes) { const p = naTela(x.ponto), de = x.lado === 'e' ? x.b.offsetLeft + x.largura : x.b.offsetLeft + x.b.offsetWidth - x.largura, r = (n) => n.toFixed(1); d += `M${r(de)} ${r(x.ny)}L${r(p.x)} ${r(p.y)}m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0`; }
+  for (const c of document.querySelectorAll('#nomes path')) c.setAttribute('d', d);
 }
-/** As faixas da parede acompanham a camada Pele, e a legenda diz o que são. */
+/** As faixas da parede acompanham a camada Pele, e a legenda diz o que são. No corte dá para esconder os nomes. */
 function verParede() {
   const sim = Boolean(atual?.corte && atual.camadas.has('pele'));
   if (atual?.fatia) atual.fatia.parede.visible = sim;
   $('#legenda-parede').hidden = !sim || Boolean(escolha);
+  $('#ocultar-nomes').hidden = !atual?.corte || Boolean(escolha);
 }
+$('#ocultar-nomes').onclick = () => {
+  semNomes = !semNomes;
+  $('#ocultar-nomes').textContent = semNomes ? 'Mostrar nomes' : 'Ocultar nomes';
+  if (semNomes) { nomes = []; $('#nomes').hidden = true; } else acharNomes();
+};
 function moverNomes() {
   if (!mergulhando) verParede();
   if (!atual?.corte || escolha || mergulhando) { $('#nomes').hidden = true; clearTimeout(esperaNomes); return; }
@@ -1055,7 +1058,7 @@ render.setAnimationLoop((t) => {
   if (camera.fov !== campo) { camera.fov = calmo.matches || Math.abs(camera.fov - campo) < 0.1 ? campo : camera.fov + (campo - camera.fov) * (1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); redesenhar(); }
   camera.near = nave.ligada ? Math.max(0.0006, Math.min(nave.escala, camera.position.distanceTo(giro.target)) * 0.08) : atual?.zoom ? Math.max(0.0006, camera.position.distanceTo(giro.target) * 0.08) : 0.05;
   if (camera.near !== nearAntes) { nearAntes = camera.near; camera.updateProjectionMatrix(); }
-  if (tocando && atual?.semana) { const { valor, ate, ritmo } = linhaDoTempo(), fim = pararEm ?? ate, novo = Math.min(fim, valor + dt * ritmo); if (novo >= fim) { tocando = false; pararEm = null; } porSemana(novo); }
+  if (tocando && atual?.semana) { const { valor, ate, ritmo } = linhaDoTempo(), novo = Math.min(ate, valor + dt * ritmo); if (novo >= ate) tocando = false; porSemana(novo); }
   if (atual?.animar && !calmo.matches && atual.animar(t / 1000) !== false) redesenhar();
   if (atual?.zoom) {
     const { mudou, trocou } = atual.zoom.atualizar(camera, giro.target, calmo.matches ? 1 : 0.16);
