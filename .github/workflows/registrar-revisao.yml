@@ -1,0 +1,35 @@
+name: Registrar revisão no Painel
+
+# Quem revisa um projeto na etapa Qualidade publica o resultado na issue, num bloco que começa com
+# <!-- painel-revisao --> (formato em biblioteca/QUALIDADE.md). Esta automação passa a situação de
+# cada subetapa para o Painel do Estúdio e, se reprovou, volta o projeto para a Produção.
+# Ela nunca aprova: isso é só do Tales.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  registrar:
+    # O repositório é público: só vale comentário feito pela conta do dono.
+    if: >-
+      !github.event.issue.pull_request &&
+      github.event.comment.author_association == 'OWNER' &&
+      contains(github.event.comment.body, '<!-- painel-revisao -->')
+    concurrency:
+      group: registrar-revisao-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: aplicativos/Painel-do-Estudio
+      - name: Passar o resultado para o Painel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node aplicativos/Painel-do-Estudio/revisao/registrar.mjs

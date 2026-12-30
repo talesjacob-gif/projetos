@@ -67,7 +67,7 @@ Como funciona o caminho de produção pelo Claude:
 2. Protótipo, com telas ou formas simples. O Tales testa e aprova, comentando `Feedback` se quiser mudar.
 3. Resto da Pré-produção, até a demo. O Tales aprova no iPhone.
 4. Produção, até a Versão Beta. O Tales aprova no iPhone.
-5. Qualidade: revisão de outra IA e teste no iPhone. Aprovada, o projeto está pronto e pode ir para o merge.
+5. Qualidade: revisão de outra IA, que aparece no Painel, e teste no iPhone. Reprovada, volta para a Produção. Aprovada, o projeto está pronto e pode ir para o merge.
 
 No caminho do Claude, a rodada do Codex só começa com o jogo completo. Enquanto não houver Versão Beta, a pasta do projeto tem o arquivo `PROTOTIPO.md`.
 
