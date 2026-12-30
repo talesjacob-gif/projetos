@@ -92,11 +92,14 @@ select:disabled{background:var(--mesa);color:var(--cinza)}
 .salvar{background:var(--azul);color:#fff;font-weight:700;border-radius:14px;padding:12px 22px;white-space:nowrap}
 .salvar:disabled{background:#e3e6ef;color:var(--cinza)}
 .faltando{background:#fff3d6;border-radius:12px;padding:10px 12px;margin:4px 0 8px;font-size:16px}
+.faixa{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff3d6;border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:12px;font-size:16px}
+.faixa button{background:var(--azul);color:#fff;font-weight:700;border-radius:12px;padding:8px 16px;white-space:nowrap;flex:none}
+.projeto .falta{color:#8a4b00;font-weight:600}
 </style>
 </head>
 <body>
 <header><div class="miolo" id="topo"></div></header>
-<main><div class="miolo" id="tela"></div></main>
+<main><div class="miolo" id="faixas" role="status"></div><div class="miolo" id="tela"></div></main>
 <div class="barra" id="barra" hidden><div class="miolo"><span id="avisoBarra" role="status"></span></div></div>
 <script src="github.js"></script>
 <script src="lista.js"></script>
@@ -164,6 +167,17 @@ function icone(p){
 const CURTAS=["Planejamento","Pré-produção","Produção","Qualidade"],GRUPOS=[...ETAPAS.map((n,i)=>[n,i]),["Prontos",4],["Sem etapa",null]];
 // adiado: chegou novidade do GitHub com um projeto aberto; busca de novo ao voltar para a lista.
 let coluna,tipo="Jogo",adiado=false;
+// Avisos no alto: versão nova em qualquer tela; o que não foi salvo e a falha da lista, na inicial.
+let versaoNova=false,falha="";
+function faixas(){
+  const f=document.getElementById("faixas");f.replaceChildren();
+  const por=(texto,rotulo,acao)=>{const d=no("div",null,"faixa");d.append(no("span",texto),botao(rotulo,acao));f.append(d)};
+  if(versaoNova)por("Há uma versão nova do Painel.","Atualizar",()=>location.reload());
+  if(atual)return;
+  const soltos=projetos.filter(p=>p.pendente&&numeroIssue(p));
+  if(soltos.length)por(soltos.length>1?`${soltos.length} projetos têm mudanças que não foram salvas no GitHub.`:`${soltos[0].nome} tem mudanças que não foram salvas no GitHub.`,"Abrir",()=>projeto(soltos[0],Math.min(soltos[0].etapa??0,3)));
+  if(falha)por(falha,"Tentar de novo",async e=>{e.target.disabled=true;await sincronizar();if(!atual)lista()});
+}
 function lista(){
   atual=null;avisar=()=>{};scrollTo(0,0);barra.hidden=true;
   const doTipo=projetos.filter(p=>p.tipo===tipo),quantos=e=>doTipo.filter(p=>p.etapa===e).length;
@@ -175,7 +189,7 @@ function lista(){
   for(const [nome,e] of [["Prontos",4],["Sem etapa",null]])grupos.append(abrir(botao(`${nome}: ${quantos(e)}`),e));
   topo.replaceChildren(no("h1","Painel do Estúdio"),troca,blocos,grupos);
   const vistos=doTipo.filter(p=>p.etapa===coluna),nome=GRUPOS.find(g=>g[1]===coluna)?.[0];
-  tela.replaceChildren();if(nome)tela.append(no("h2",nome));
+  faixas();tela.replaceChildren();if(nome)tela.append(no("h2",nome));
   if(!vistos.length)tela.append(no("p",projetos.length?`Nenhum ${tipo==="Jogo"?"jogo":"aplicativo"} aqui.`:aviso,"vazio"));
   if(coluna===4&&vistos.length){
     const c=no("div",null,"painel");c.style.marginBottom="12px";
@@ -186,7 +200,7 @@ function lista(){
     n.append(icone(p),no("strong",p.nome));
     ETAPAS.forEach((_,i)=>trilha.append(no("i",null,p.etapa===null||i>p.etapa?"":i<p.etapa?"ok":"aqui")));
     trilha.setAttribute("role","img");trilha.setAttribute("aria-label",p.etapa===null?"Sem etapa":`Etapa ${p.etapa+1} de 4`);
-    passo.append(no("b",proximo(p)));c.append(n,trilha,passo);tela.append(c);
+    passo.append(no("b",proximo(p)));c.append(n,trilha,passo);if(p.pendente&&numeroIssue(p))c.append(no("p","Não salvo no GitHub","falta"));tela.append(c);
   }
   tela.append(caixaChave());if(projetos.length)tela.append(no("p",aviso,"nota"));
 }
@@ -210,7 +224,7 @@ function projeto(p,e,mesma){
     const passou=p.etapa!==null&&i<p.etapa,b=botao("",()=>projeto(p,i),i===p.etapa?"aqui":"");
     b.append(no("b",passou?"✓":String(i+1)),n);b.setAttribute("aria-pressed",i===e);b.setAttribute("aria-label",`${i+1}. ${ETAPAS[i]}${passou?", aprovada":i===p.etapa?", etapa atual":""}`);abas.append(b)});
   topo.replaceChildren(botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista();if(adiado){adiado=false;sincronizar()}},"volta"),titulo,abas);
-  tela.replaceChildren();
+  faixas();tela.replaceChildren();
 
   // Barra de baixo: sempre diz se o que está aqui já foi para o GitHub.
   barra.hidden=false;barra.querySelectorAll("button").forEach(b=>b.remove());
@@ -312,18 +326,27 @@ async function atualizarLista(){
   try{const nova=await buscarLista();if(atual){adiado=true;try{localStorage.setItem(CHAVE_LISTA,JSON.stringify(nova))}catch(e){}return}
     copia=nova;projetos=montar(copia.projetos);aviso=quando()+". O planejamento gravado no GitHub é público.";
     try{localStorage.setItem(CHAVE_LISTA,JSON.stringify(copia))}catch(e){}}
-  catch(e){aviso=quando()+". Não deu para atualizar agora."}
+  catch(e){aviso=quando()+".";falha=(e instanceof TypeError?"Sem internet. ":"A lista não atualizou. ")+(copia.data?`Esta é a de ${new Date(copia.data).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`:"Ainda não há lista neste aparelho.")}
 }
 async function sincronizar(){
   // Com um projeto aberto, a lista não é trocada por baixo de quem está escrevendo.
+  falha="";
   if(!atual){await atualizarLista();if(!atual)lista()}
   let mudou=false;
   for(const p of projetos.filter(numeroIssue)){
-    try{if(p.enviar&&chaveGH()){if(await enviar(p,()=>false))mudou=true}else if(p===atual)adiado=true;else if(await carregar(p))mudou=true}catch(e){}
+    try{if(p.enviar&&chaveGH()){if(await enviar(p,()=>false))mudou=true}else if(p===atual)adiado=true;else if(await carregar(p))mudou=true}
+    catch(e){if(!falha){falha=`O planejamento de ${p.nome} não atualizou.`;mudou=true}}
   }
   if(mudou&&!atual)lista();
 }
 sincronizar();addEventListener("online",sincronizar);
+if(SEGURO&&"serviceWorker" in navigator){
+  const s=navigator.serviceWorker,verificar=()=>s.controller?.postMessage("verificar");
+  s.addEventListener("message",e=>{if(e.data==="versao-nova"){versaoNova=true;faixas()}});
+  s.register("sw.js").then(()=>setTimeout(verificar,1500)).catch(()=>{});
+  // No iPhone o aplicativo volta do fundo sem recarregar: confere de novo.
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)verificar()});
+}
 </script>
 </body>
 </html>

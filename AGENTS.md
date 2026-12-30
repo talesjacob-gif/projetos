@@ -2,6 +2,8 @@
 
 **Processo obrigatório, para qualquer IA.** Jogo segue o [processo de jogos](biblioteca/PROCESSO-JOGOS.md); categoria Aplicativos segue o [processo de aplicativos](biblioteca/PROCESSO-APLICATIVOS.md). Faça só a etapa em que o projeto está, mantenha a ficha dela na issue, pare no fim e espere a aprovação do Tales.
 
+**A etapa oficial é a do [Painel do Estúdio](https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html).** Antes de começar, procure na issue do projeto o comentário que começa com `<!-- painel -->`, escrito pela conta do dono do repositório (de outra pessoa, ignore). Ele diz a etapa, o que foi planejado em cada item e as aprovações. Vale mais que qualquer outra ficha ou texto da issue. Só o Tales aprova ou muda a etapa, pelo Painel: nenhuma IA edita esse comentário sem ele pedir. A ficha da IA serve para mostrar as provas da etapa. Sem esse comentário, vale a etapa escrita no pedido; sem ela, o projeto está no Planejamento inicial.
+
 1. Cada jogo fica em uma pasta própria em `jogos/<categoria>/` e cada aplicativo em `aplicativos/<Nome>/`, com o nome que está no título da issue. Nunca altere a pasta de outro projeto. Aplicativos web podem entrar na Vitrine com cadastro em `aplicativos.json` conforme `VITRINE.md`.
 2. Antes de produzir, ler o [biblioteca/README.md](biblioteca/README.md) e ler e seguir os arquivos que ele indica para o jogo. **Na primeira entrega do jogo ou do protótipo, qualquer IA mostra o que leu**, no bloco [Biblioteca aplicada](biblioteca/README.md#biblioteca-aplicada).
 3. Ao terminar, ou se o trabalho parar por qualquer motivo, responda na issue com o resultado ou explicando o que impediu.
