@@ -136,7 +136,7 @@ const srv = http.createServer((q, s) => {
         await p3.click('#ligar-gravidade'); await p3.waitForTimeout(300);
         const r = await p3.evaluate(() => ({ pedidos: pedidos.join(), some: document.querySelector('#ligar-gravidade').hidden, aviso: document.querySelector('#aviso').textContent }));
         ok(livreDoNome && (caso === 'unavailable' ? !r.pedidos && r.aviso.includes('navegador do celular') : r.some && !r.aviso && r.pedidos === (caso === 'iphone' ? 'aparelho' : 'motion')), `botão Ligar gravidade, caso ${caso} ${JSON.stringify(r)}`);
-        await p3.screenshot({ path: `${saida}/04-gravidade-${caso}.png` }); await c3.close();
+        if (saida) await p3.screenshot({ path: `${saida}/04-gravidade-${caso}.png` }); await c3.close();
       }
       ok(vistos.every((x) => reto(x) && livre(x)), `virando o celular, ele continua nadando para cima ${vistos.filter((x) => !reto(x) || !livre(x)).map((x) => JSON.stringify(x))}`);
       ok(new Set(vistos.map((x) => x.fim.toFixed(4))).size > 8, 'a cauda bate o tempo todo');
