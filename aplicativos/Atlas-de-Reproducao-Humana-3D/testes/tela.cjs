@@ -1,20 +1,20 @@
 // Abre o atlas num navegador real, em tamanho de iPhone, e confere os usos principais.
-// Uso: node testes/tela.cjs [pasta para as capturas]. Roda dez partes ao mesmo tempo: corpo, corte masculino, corte feminino, mergulho, formação, filme, células, zoom do espermatozoide, zoom do ovócito e nave.
+// Uso: node testes/tela.cjs [pasta para as capturas]. Roda onze partes ao mesmo tempo: sem internet, corpo, corte masculino, corte feminino, mergulho, formação, filme, células, zoom do espermatozoide, zoom do ovócito e nave.
 // Uma parte só: PARTE=zoom node testes/tela.cjs
 const { chromium, devices } = require('playwright');
 const { spawn } = require('child_process');
 if (!process.env.PARTE) {
-  const PARTES = ['corpo', 'corte-m', 'corte-f', 'mergulho', 'formacao', 'filme', 'celulas', 'zoom', 'ovocito', 'nave'];
+  const PARTES = ['sem-internet', 'corpo', 'corte-m', 'corte-f', 'mergulho', 'formacao', 'filme', 'celulas', 'zoom', 'ovocito', 'nave'];
   return Promise.all(PARTES.map((PARTE) => new Promise((r) => {
     let t = ''; const f = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, PARTE } });
     f.stdout.on('data', (d) => { t += d; }); f.stderr.on('data', (d) => { t += d; });
     f.on('close', (c) => { console.log(`== ${PARTE}\n${t}`); r(c); });
-  }))).then((c) => { console.log(c.some(Boolean) ? 'Há falhas' : 'As dez partes passaram'); process.exit(c.some(Boolean) ? 1 : 0); });
+  }))).then((c) => { console.log(c.some(Boolean) ? 'Há falhas' : 'As onze partes passaram'); process.exit(c.some(Boolean) ? 1 : 0); });
 }
 const parte = (x) => process.env.PARTE === x;
 const http = require('http'), fs = require('fs'), path = require('path');
 const raiz = path.resolve(__dirname, '..'), saida = process.argv[2];
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const falhas = [];
 const ok = (c, t) => { console.log(`${c ? 'ok   ' : 'FALHA'} ${t}`); if (!c) falhas.push(t); };
 
@@ -25,7 +25,7 @@ const srv = http.createServer((q, s) => {
 }).listen(0, async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const { defaultBrowserType, ...iphone } = devices['iPhone 14'];
-  const ctx = await b.newContext({ ...iphone, reducedMotion: 'reduce' }), p = await ctx.newPage(), erros = [];
+  const ctx = await b.newContext({ ...iphone, reducedMotion: 'reduce', serviceWorkers: parte('sem-internet') ? 'allow' : 'block' }), p = await ctx.newPage(), erros = [];
   p.setDefaultTimeout(60000); // folga para máquina lenta: o desenho aqui é por software
   p.on('pageerror', (e) => erros.push(e.message));
   p.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
@@ -34,6 +34,47 @@ const srv = http.createServer((q, s) => {
   const triangulos = () => p.evaluate(() => atlas.render.info.render.triangles);
   const lugar = () => p.evaluate(() => atlas.camera.position.toArray().map((x) => x.toFixed(3)).join());
   try {
+    if (parte('sem-internet')) {
+      const url = `http://localhost:${srv.address().port}/`;
+      const abriu = () => p.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual);
+      // Tudo o que o aplicativo tem tem de estar na lista guardada.
+      const lista = [...fs.readFileSync(path.join(raiz, 'sw.js'), 'utf8').match(/ARQUIVOS = \[([^\]]*)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+      const devem = ['src', 'dados', 'modelos', 'bibliotecas'].flatMap((d) => fs.readdirSync(path.join(raiz, d), { recursive: true }).map((f) => `${d}/${f}`)).filter((f) => /\.(js|css|json|glb)$/.test(f));
+      const falta = devem.filter((f) => !lista.includes(f)), sobra = lista.filter((f) => !fs.existsSync(path.join(raiz, f)));
+      ok(!falta.length && !sobra.length, `a lista guardada está completa ${[...falta, ...sobra].join(', ')}`);
+      await p.goto(url); await abriu();
+      await p.evaluate(() => navigator.serviceWorker.ready);
+      srv.close(); srv.closeAllConnections(); // sem servidor é sem rede, inclusive para o que guarda os arquivos
+      await p.reload(); await abriu();
+      ok(true, 'sem rede, o atlas abre de novo');
+      for (const a of ['feminino', 'masculino']) {
+        await p.evaluate((x) => [...document.querySelectorAll(`[data-aba=${x}]`)].find((b) => b.offsetParent).click(), a);
+        await p.waitForFunction((x) => atlas.modo === x && atlas.atual, a);
+        ok(true, `sem rede, abre o ${a}`);
+      }
+      await p.click('#ver-formacao');
+      await p.waitForFunction(() => !document.querySelector('#aviso').textContent);
+      ok(await p.evaluate(() => !!atlas.atual), 'sem rede, abre a formação no embrião');
+      ok(!erros.length, `sem erro no console ${erros.join(' | ')}`);
+      // Aparelho sem 3D e fichas que não chegam: a tela diz o que houve.
+      const srv2 = http.createServer((q, s) => {
+        const f = path.join(raiz, q.url.split('?')[0].replace(/\/$/, '/index.html'));
+        if (!f.startsWith(raiz) || !fs.existsSync(f)) { s.statusCode = 404; return s.end(); }
+        s.setHeader('content-type', TIPOS[path.extname(f)] || 'text/plain'); fs.createReadStream(f).pipe(s);
+      });
+      await new Promise((r) => srv2.listen(0, r));
+      for (const [nome, preparar, texto] of [
+        ['sem 3D', (q) => q.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }), 'não abriu o 3D'],
+        ['sem as fichas', (q) => q.route('**/fichas.json', (r) => r.abort()), 'As fichas não carregaram'],
+      ]) {
+        const c = await b.newContext({ ...iphone, serviceWorkers: 'block' }), q = await c.newPage();
+        await preparar(q); await q.goto(`http://localhost:${srv2.address().port}/`);
+        await q.waitForFunction((t) => document.querySelector('#aviso').textContent.includes(t), texto);
+        ok(await q.isVisible('#aviso'), `${nome}: ${await q.textContent('#aviso')}`);
+        await c.close();
+      }
+      srv2.close();
+    } else {
     await p.goto(`http://localhost:${srv.address().port}/`);
     await p.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual); await quadro();
     const aba = (a) => p.evaluate((x) => [...document.querySelectorAll(`[data-aba=${x}]`)].find((b) => b.offsetParent).click(), a);
@@ -640,6 +681,7 @@ const srv = http.createServer((q, s) => {
     await p.click('#abrir-sobre'); await foto('20-sobre');
     ok((await p.textContent('#sobre')).includes('BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International'), 'a citação exigida pela licença aparece');
     ok(!erros.length, `sem erro no console ${erros.join(' | ')}`);
+    }
   } catch (e) { falhas.push(e.message); console.log('FALHA', e.message, erros.join(' | ')); await foto('erro').catch(() => {}); }
   await b.close(); srv.close();
   console.log(falhas.length ? `\n${falhas.length} falha(s)` : '\nTudo passou'); process.exit(falhas.length ? 1 : 0);

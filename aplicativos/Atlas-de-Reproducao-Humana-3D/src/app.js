@@ -17,14 +17,27 @@ import { tocarVu } from './som.js';
 import { ICONES } from './icones.js';
 
 const $ = (s) => document.querySelector(s);
-const dados = await (await fetch('dados/fichas.json')).json();
+// Falha na abertura: diz o que houve e o que fazer, em vez de ficar em “Abrindo…”.
+function parar(texto, erro) {
+  $('#aviso').textContent = texto;
+  $('#aviso').classList.add('recado');
+  throw erro;
+}
+let dados;
+try {
+  const r = await fetch('dados/fichas.json');
+  if (!r.ok) throw new Error(`fichas: ${r.status}`);
+  dados = await r.json();
+} catch (erro) { parar('As fichas não carregaram. Confira a conexão e abra o atlas de novo.', erro); }
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 const CAMADAS = [['pele', 'Pele'], ['musculos', 'Músculos'], ['ossos', 'Ossos'], ['orgaos', 'Órgãos reprodutores'], ['vizinhos', 'Vias urinárias e reto'], ['vasos', 'Vasos e ligamentos']];
 const FRENTE = [0, 0.12]; // ponto de vista ao abrir
 
 // ---------- palco ----------
 const tela = $('#palco');
-const render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' });
+let render;
+try { render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' }); }
+catch (erro) { parar('Este aparelho ou navegador não abriu o 3D. Atualize o sistema ou tente no Safari ou no Chrome.', erro); }
 render.setPixelRatio(Math.min(devicePixelRatio, 2));
 render.localClippingEnabled = true;
 render.toneMapping = THREE.ACESFilmicToneMapping;

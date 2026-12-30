@@ -17,6 +17,12 @@ Atlas de consulta para profissional de saúde. A tela inicial tem duas entradas,
 
 - No microscópico, o botão Nave liga o voo livre. O manche acelera, Subir e Descer movem na vertical, Frear para, e arrastar a tela olha em volta. Sem frear, a nave segue no embalo. A membrana deixa passar; o tecido sólido segura. O som dos propulsores tem botão para desligar.
 
+## Sem internet e Tela de Início
+
+Depois da primeira abertura completa, o atlas abre sem rede. No iPhone, abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início. Com internet, a rede vale primeiro, e a versão nova chega sozinha. `sw.js` tem a lista dos arquivos guardados: arquivo novo do aplicativo entra nela.
+
+O ícone está em `icone/`. A fonte é `icone.svg`, e as reduções saem de `python3 central/icones.py aplicativos/Atlas-de-Reproducao-Humana-3D`, na raiz do repositório.
+
 ## Aparência
 
 Tema próprio, separado da identidade do Estúdio, por decisão do Tales em 28/12/2026: fundo preto, cinzas neutros e um azul claro. As cores ficam no começo de `src/estilo.css`.

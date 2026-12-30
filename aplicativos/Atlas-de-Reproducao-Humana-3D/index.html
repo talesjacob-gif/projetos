@@ -7,6 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Atlas">
 <link rel="stylesheet" href="src/estilo.css">
 <script type="importmap">{"imports":{"three":"./bibliotecas/three/three.module.min.js"}}</script>
 </head>
@@ -119,5 +122,9 @@
   </div>
 </dialog>
 <script type="module" src="src/app.js"></script>
+<script>
+// Guarda o atlas no aparelho para abrir sem internet. Fica de fora do link de teste com os modelos em texto.
+if ('serviceWorker' in navigator && !document.documentElement.dataset.modelos) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
 </body>
 </html>
