@@ -1,9 +1,11 @@
 # Identidade visual do Painel do Estúdio
 
-Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa aprovadas em 30/12/2026. A referência é o próprio aplicativo.
+Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem do projeto aprovados em 30/12/2026. A referência é o próprio aplicativo.
 
 - **Posição:** celular em pé.
 - **Claro:** os quatro blocos do ícone são as quatro etapas, com a quantidade de projetos em cada uma. A numeração mostra o que é subetapa de quê.
+- **Resumo:** a primeira tela de qualquer projeto, igual para jogo e aplicativo: frase, três palavras, próximo passo, evolução do projeto e das quatro etapas, Testar e Abrir o pedido. Só mostra o que já está gravado.
+- **Imagem do projeto:** no alto de todas as telas dele, no lugar do azul, com um véu escuro para o texto. Vale `fundo.jpg` na pasta do projeto; sem ela, `arte/referencia.jpg` ou `.png`, e depois a primeira imagem do pedido guardada neste repositório. Sem nenhuma, fica o azul.
 - **Etapa:** a evolução no alto e, embaixo, a lista das subetapas. Nenhuma abre no meio da lista.
 - **Subetapa:** igual à etapa: a evolução no alto e a lista dos itens, cada um com a sua situação. O guia e a ferramenta ficam no fim.
 - **Item:** uma tela só dele, com situação, texto do Tales e anotação da IA. Subetapa de um item só abre direto nele.
