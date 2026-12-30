@@ -3,7 +3,7 @@ import { OrbitControls } from '../bibliotecas/three/controls/OrbitControls.js';
 import { GLTFLoader } from '../bibliotecas/three/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '../bibliotecas/three/environments/RoomEnvironment.js';
 import { tecido, membrana } from './materiais.js';
-import { CORTES, criarCorte, apontar, arrumar, noPlano } from './corte.js';
+import { CORTES, criarCorte, apontar, noPlano } from './corte.js';
 import { criarCena } from './celulas.js';
 import { criarEspermatozoide } from './espermatozoide.js';
 import { criarOvocito } from './ovocito.js';
@@ -161,7 +161,9 @@ async function corpo(nome) {
   for (const m of r.pecas) if (dados.estruturas[m.userData.id].camada === 'pele') { // corpo inteiro: contorno transparente. No corte ou isolada: tecido de verdade
     m.userData.cheio = m.material; m.userData.vidro = membrana(dados.estruturas[m.userData.id].cor, { centro: 0.05, borda: 0.7, curva: 2 }); m.renderOrder = 2;
   }
-  return Object.assign(r, { fatia: criarCorte(r.pecas, nome, (m) => dados.estruturas[m.userData.id].camada) });
+  const fatia = criarCorte(r.pecas, nome, (m) => dados.estruturas[m.userData.id].camada);
+  r.grupo.updateMatrixWorld(true); r.grupo.attach(fatia.parede);
+  return Object.assign(r, { fatia });
 }
 
 /** Embrião inteiro da 6ª semana, com os órgãos da frente e a coluna. Serve aos dois sexos. */
@@ -451,7 +453,7 @@ function vestirTela(novo, etapaNova) {
   if (tempo) $('#entrar-nave').hidden = true;
   if (celula && irmas(etapaNova).length < 2) $('#etapas').hidden = true;
   if (fase) dia = fase[1];
-  $('#semanas').hidden = !tempo && !fase; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('formacao', Boolean(tempo && dados.cenas[etapaNova].semanas)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-formacao').hidden = casa || celula; tocando = false;
+  $('#semanas').hidden = !tempo && !fase; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('formacao', Boolean(tempo && dados.cenas[etapaNova].semanas)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-formacao').hidden = casa || celula; $('#ver-partes').hidden = casa || celula; tocando = false;
   $('#mostrar-tudo').hidden = $('#ligar-gravidade').hidden = true;
   if (casa) corte = null;
   $('#cortes').hidden = casa || celula; if (casa || celula) { $('#fundo').hidden = $('#nomes').hidden = true; document.body.classList.remove('corte'); }
@@ -699,33 +701,46 @@ for (const b of document.querySelectorAll('#cortes button')) b.onclick = () => c
 $('#fundo input').oninput = (e) => { const { de, ate } = atual.fatia; atual.fatia.ir(de + (ate - de) * e.target.value / 1000, true); redesenhar(); };
 
 const CURTO = / \(.*\)$| do pênis$| urinária$| masculina$| feminina$/;
-/** Com a imagem parada, descobre o que está à vista e escreve os nomes. */
+/** Com a imagem parada, marca com um ponto cada estrutura à vista. O nome aparece ao tocar. */
 function acharNomes() {
   if (!atual?.corte || escolha || voo || mergulhando) return;
   const w = tela.clientWidth, h = tela.clientHeight, pecas = atual.pecas.filter((m) => m.visible);
-  const topo = noAlto() + 4, cabem = 2 * Math.floor((h - 54 - topo) / 44), peso = (x) => x.area * (dados.estruturas[x.id].camada === 'orgaos' ? 40 : 1);
-  nomes = apontar({ render, cena, camera, pecas, fatia: atual.fatia, w, h, margem: w > 600 ? 150 : 84, topo, base: 54 })
-    .filter((x) => !/^pele_[fm]$/.test(x.id)).sort((a, b) => peso(b) - peso(a)).slice(0, cabem);
-  for (const x of nomes) Object.assign(x, naTela(x.ponto));
-  arrumar(nomes, w, topo, h - 54);
+  const topo = (noAlto() || -18) + (atual.camadas.has('pele') ? 34 : 22), // deitado, o alto da imagem fica livre
+    peso = (x) => x.area * (dados.estruturas[x.id].camada === 'orgaos' ? 40 : 1);
+  atual.fatia.parede.visible = false; // as faixas não entram na conta do que está à vista
+  const achados = apontar({ render, cena, camera, pecas, fatia: atual.fatia, w, h, margem: 16, topo: topo + 14, base: 68 }) // folga: o ponto não nasce colado nos botões
+    .filter((x) => !/^pele_[fm]$/.test(x.id)).sort((a, b) => peso(b) - peso(a));
+  verParede();
+  const base = tela.getBoundingClientRect(), botoes = ['#cortes', '#legenda-parede', '#fundo', '#ver-partes', '#mostrar-tudo'].map((s) => $(s)).filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect());
+  const livre = (p) => !botoes.some((r) => p.x + base.left > r.left - 6 && p.x + base.left < r.right + 6 && p.y + base.top > r.top - 6 && p.y + base.top < r.bottom + 6);
+  nomes = [];
+  for (const x of achados) { // ponto em cima de ponto não se toca: fica o mais importante
+    const p = naTela(x.ponto);
+    if (p.y > topo && p.y < h - 54 && p.x > 14 && p.x < w - 14 && livre(p) && !nomes.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 22)) nomes.push(Object.assign(x, p));
+  }
   for (const b of document.querySelectorAll('#nomes button')) b.remove();
   for (const x of nomes) {
-    const b = document.createElement('button'), s = document.createElement('span');
-    s.textContent = dados.estruturas[x.id].nome.replace(CURTO, '').replace('tuba uterina', 'tuba'); b.append(s); b.className = x.lado; b.dataset.nome = x.id; b.style.transform = `translateY(${x.ny.toFixed(1)}px)`;
-    b.onclick = () => escolher(x.chave, x.ponto); x.b = b; $('#nomes').hidden = false; $('#nomes').append(b);
-    const t = document.createRange(); t.selectNodeContents(s); s.style.width = `${Math.ceil(t.getBoundingClientRect().width) + 13}px`; x.largura = s.offsetWidth; // a caixa fica do tamanho do texto
+    const b = document.createElement('button');
+    b.setAttribute('aria-label', dados.estruturas[x.id].nome); b.dataset.nome = x.id;
+    b.onclick = () => escolher(x.chave, x.ponto); x.b = b; $('#nomes').append(b);
   }
+  verParede(); // sem redesenhar: a imagem da tela não mudou, e redesenhar refaria os pontos sem parar
   ligarNomes();
 }
 const naTela = (p) => { proj.copy(p).project(camera); return { x: (proj.x + 1) / 2 * tela.clientWidth, y: (1 - proj.y) / 2 * tela.clientHeight }; };
-/** As linhas seguem as estruturas enquanto a imagem gira. */
+/** Os pontos seguem as estruturas enquanto a imagem gira. */
 function ligarNomes() {
   $('#nomes').hidden = !nomes.length;
-  let d = '';
-  for (const x of nomes) { const p = naTela(x.ponto), de = x.lado === 'e' ? x.b.offsetLeft + x.largura : x.b.offsetLeft + x.b.offsetWidth - x.largura, r = (n) => n.toFixed(1); d += `M${r(de)} ${r(x.ny)}L${r(p.x)} ${r(p.y)}m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0`; }
-  for (const c of document.querySelectorAll('#nomes path')) c.setAttribute('d', d);
+  for (const x of nomes) { const p = naTela(x.ponto); x.b.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`; }
+}
+/** As faixas da parede acompanham a camada Pele, e a legenda diz o que são. */
+function verParede() {
+  const sim = Boolean(atual?.corte && atual.camadas.has('pele'));
+  if (atual?.fatia) atual.fatia.parede.visible = sim;
+  $('#legenda-parede').hidden = !sim || Boolean(escolha);
 }
 function moverNomes() {
+  if (!mergulhando) verParede();
   if (!atual?.corte || escolha || mergulhando) { $('#nomes').hidden = true; clearTimeout(esperaNomes); return; }
   if (voo) $('#nomes').hidden = true; else if (nomes.length) ligarNomes();
   clearTimeout(esperaNomes); esperaNomes = setTimeout(acharNomes, 170);
@@ -892,7 +907,7 @@ function decolar() {
   if (voo) { passoDoVoo(1); voo = null; }
   fechar(false); frear(); giro.enabled = false;
   document.body.classList.add('nave'); dePerto(true);
-  $('#faixa').hidden = $('footer').hidden = $('#entrar-nave').hidden = $('#mostrar-tudo').hidden = true;
+  $('#faixa').hidden = $('footer').hidden = $('#entrar-nave').hidden = $('#mostrar-tudo').hidden = $('#ver-partes').hidden = true;
   nave.ligar({ limite: distancia() * 1.1, tamanho: atual.zoom ? 0 : atual.raio * 0.8, minimo: atual.zoom?.minimo ?? (atual.zoom ? 0.03 : atual.raio * 0.045), escala: camera.position.distanceTo(giro.target) });
   ajustar();
 }
@@ -925,9 +940,12 @@ function lugarDe(id) {
   if (dados.cenas[etapa].partes.includes(id)) return null;
   return Object.keys(dados.niveis).find((n) => raizDe(n) === etapa && dados.niveis[n].partes.includes(id)) ?? null;
 }
+let quadro = null; // corpo cujas partes o quadro mostra; null é a busca em tudo
 function buscar() {
   const q = simples($('#termo').value.trim());
-  const blocos = LISTA.flatMap(([, titulo, itens]) => {
+  // no quadro de partes, só o corpo aberto, separado por camada
+  const fontes = quadro ? CAMADAS.map(([c, nome]) => [c, nome, LISTA.find((l) => l[0] === quadro)[2].filter((x) => dados.estruturas[x.id].camada === c)]) : LISTA;
+  const blocos = fontes.flatMap(([, titulo, itens]) => {
     const ok = itens.filter(({ id }) => { const e = dados.estruturas[id]; return simples(`${e.nome} ${e.latim} ${e.ingles}`).includes(q); });
     if (!ok.length) return [];
     return [Object.assign(document.createElement('h3'), { textContent: titulo }), ...ok.map((x) => {
@@ -936,7 +954,8 @@ function buscar() {
       b.onclick = async () => {
         $('#busca').close();
         const tem = (p) => p.userData.id === x.id || p.userData.grupo === x.id;
-        const abrir = () => { const m = atual?.pecas.find(tem); if (m && modo === x.modo) escolher(m.userData.grupo === x.id ? x.id : m.userData.chave); };
+        // no corte aberto, vale o lado que ficou à vista
+        const abrir = () => { const m = (atual?.corte && atual.pecas.find((p) => tem(p) && !foraDoCorte(p))) || atual?.pecas.find(tem); if (m && modo === x.modo) escolher(m.userData.grupo === x.id ? x.id : m.userData.chave); };
         fechar(false);
         if (modo !== x.modo || !atual || (x.modo === 'celulas' && !atual.pecas.some(tem))) await abrirModo(x.modo, { etapaNova: x.etapa });
         const lugar = atual?.zoom && lugarDe(x.id);
@@ -948,7 +967,14 @@ function buscar() {
   $('#achados').replaceChildren(...(blocos.length ? blocos : [Object.assign(document.createElement('p'), { textContent: 'Nenhuma estrutura com esse nome neste protótipo.' })]));
 }
 $('#termo').oninput = buscar;
-for (const b of document.querySelectorAll('.abre-busca')) b.onclick = () => { $('#termo').value = ''; buscar(); $('#busca').showModal(); };
+function abrirBusca(corpo) {
+  quadro = corpo; $('#termo').value = ''; buscar();
+  $('#busca').setAttribute('aria-label', corpo ? 'Partes para consulta' : 'Buscar estrutura');
+  $('#termo').placeholder = corpo ? `Partes do corpo ${corpo}` : 'Nome em português, latim ou inglês';
+  $('#busca').showModal(); $('#achados').scrollTop = 0;
+}
+for (const b of document.querySelectorAll('.abre-busca')) b.onclick = () => abrirBusca(null);
+$('#ver-partes').onclick = () => abrirBusca(modo);
 $('#fontes').replaceChildren(...Object.values(dados.fontes).sort((a, b) => a.titulo.localeCompare(b.titulo)).map((f) => { const li = document.createElement('li'); li.append(ligacao(f)); return li; }));
 $('#abrir-sobre').onclick = () => $('#sobre').showModal();
 $('#abrir-ajuda').onclick = () => $('#ajuda').showModal();

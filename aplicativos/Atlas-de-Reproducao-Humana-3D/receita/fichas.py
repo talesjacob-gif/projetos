@@ -6,6 +6,7 @@ from pathlib import Path
 N = "https://www.ncbi.nlm.nih.gov/books/"
 P = "https://pmc.ncbi.nlm.nih.gov/articles/"
 FONTES = {
+    "parede": ("Anatomy, Abdomen and Pelvis: Abdominal Wall. StatPearls", N + "NBK551649/"),
     "utero": ("Anatomy, Abdomen and Pelvis: Uterus. StatPearls", N + "NBK470297/"),
     "uteroF": ("Physiology, Uterus. StatPearls", N + "NBK557575/"),
     "genF": ("Anatomy, Abdomen and Pelvis: Female Internal Genitals. StatPearls", N + "NBK554601/"),
@@ -350,7 +351,7 @@ EA_INE = "Nervo retal inferior, ramo do pudendo."
 ficha("pele_m", "Pele e parede do corpo", "Integumentum commune", "Skin and body wall", "pele", "#d9a184",
       (FUN, "Contorno do corpo. Serve de referência para localizar os órgãos por dentro.", "", NAO_APLICA),
       (VAS, PELE_VAS, "paredeA"), (INE, PELE_INE + "do escroto.", "paredeN"), PELE_CLI,
-      (NOTA, RECORTE + "No corte, gordura, músculos da parede e pele aparecem juntos, numa cor só.", ""))
+      (NOTA, RECORTE + "No corte, as faixas de pele, gordura e músculo são um desenho esquemático, com a mesma espessura em toda a volta. A espessura real varia conforme o lugar e a pessoa.", "parede"))
 ficha("pele_penis", "Pênis (pele)", "Penis", "Penis (skin)", "pele", "#cf9379",
       (FUN, "Cobre os corpos eréteis e a glande. A pele, a coroa e a glande têm muitas terminações nervosas livres, que formam o nervo dorsal do pênis.", "erecao"),
       (VAS, "Ramos superficiais e profundos das artérias pudendas externas, que vêm da femoral.", "penis penisRec"),
@@ -385,7 +386,7 @@ ficha("levantador_anus_m", "Levantador do ânus", "Musculus levator ani", "Levat
 ficha("pele_f", "Pele e parede do corpo", "Integumentum commune", "Skin and body wall", "pele", "#d9a184",
       (FUN, "Contorno do corpo. Serve de referência para localizar os órgãos por dentro.", "", NAO_APLICA),
       (VAS, PELE_VAS, "paredeA"), (INE, PELE_INE + "dos lábios maiores.", "paredeN"), PELE_CLI,
-      (NOTA, RECORTE + "O acervo não traz a genitália externa feminina: clitóris, lábios e aberturas da uretra, da vagina e do ânus não aparecem. No corte, gordura, músculos da parede e pele aparecem juntos, numa cor só.", ""))
+      (NOTA, RECORTE + "O acervo não traz a genitália externa feminina: clitóris, lábios e aberturas da uretra, da vagina e do ânus não aparecem. No corte, as faixas de pele, gordura e músculo são um desenho esquemático, com a mesma espessura em toda a volta. A espessura real varia conforme o lugar e a pessoa.", "parede"))
 ficha("ureter_f", "Ureter", "Ureter", "Ureter", "vizinhos", "#e2c04f",
       (FUN, UR_FUN + "Na mulher, passa por baixo da artéria uterina antes de entrar na bexiga.", "ureterA largo"), (VAS, UR_VAS, "ureterA"), (INE, UR_INE, "litiase"),
       (CLI, "Na cirurgia ginecológica, os pontos de maior risco de lesão são o ligamento suspensor do ovário, o cruzamento com a artéria uterina e a entrada na bexiga. " + UR_CLI, "uretGin litiase"), UR_NOTA)

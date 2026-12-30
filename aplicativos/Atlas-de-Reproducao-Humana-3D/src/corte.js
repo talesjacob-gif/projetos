@@ -8,16 +8,64 @@ export const CORTES = {
 
 const caixaDe = (pecas) => { const c = new THREE.Box3(); pecas.forEach((m) => c.expandByObject(m)); return c; };
 
+/** Camadas da parede na face do corte, de fora para dentro: [cor, espessura em relação à largura da peça de pele].
+ *  É um desenho esquemático, com a mesma espessura em toda a volta. */
+export const PAREDE = [['#b9745c', 0.006], ['#e8c873', 0.022], ['#9c423c', 0.018]];
+
+/** Faixas que acompanham o contorno onde o plano atravessa a pele. */
+function criarParede(peles, largura, fora) {
+  const malha = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }));
+  malha.name = 'parede'; malha.frustumCulled = false; malha.raycast = () => {}; // o toque passa para a pele
+  const cores = PAREDE.map(([c]) => new THREE.Color(c));
+  malha.refazer = (plano) => {
+    const pos = [], cor = [], v = [0, 1, 2].map(() => new THREE.Vector3()), n = v.map(() => new THREE.Vector3()), d = [0, 0, 0];
+    const paraCa = plano.normal.clone().multiplyScalar(-largura * 0.0006); // um fio à frente do plano
+    for (const m of peles) {
+      const g = m.geometry, p = g.attributes.position, nn = g.attributes.normal, idx = g.index;
+      const mn = new THREE.Matrix3().getNormalMatrix(m.matrixWorld);
+      for (let t = 0, total = idx ? idx.count : p.count; t < total; t += 3) {
+        for (let k = 0; k < 3; k++) {
+          const i = idx ? idx.getX(t + k) : t + k;
+          v[k].fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); n[k].fromBufferAttribute(nn, i).applyMatrix3(mn); d[k] = plano.distanceToPoint(v[k]);
+        }
+        const corte = [];
+        for (let k = 0; k < 3; k++) {
+          const a = k, b = (k + 1) % 3;
+          if (d[a] >= 0 === d[b] >= 0) continue;
+          const f = d[a] / (d[a] - d[b]), ponto = v[a].clone().lerp(v[b], f), dentro = n[a].clone().lerp(n[b], f);
+          dentro.addScaledVector(plano.normal, -dentro.dot(plano.normal)).normalize().negate(); // para dentro, no próprio plano
+          corte.push([ponto.add(paraCa), dentro]);
+        }
+        if (corte.length !== 2 || fora.containsPoint(corte[0][0])) continue;
+        const [[a, da], [b, db]] = corte;
+        let de = 0;
+        PAREDE.forEach(([, grosso], c) => {
+          const ate = de + grosso * largura, q = [a.clone().addScaledVector(da, de), b.clone().addScaledVector(db, de), b.clone().addScaledVector(db, ate), a.clone().addScaledVector(da, ate)];
+          for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(q[i].x, q[i].y, q[i].z); cor.push(cores[c].r, cores[c].g, cores[c].b); }
+          de = ate;
+        });
+      }
+    }
+    malha.geometry.dispose();
+    malha.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('color', new THREE.Float32BufferAttribute(cor, 3));
+  };
+  return malha;
+}
+
 /** `pecas` já na posição final. O plano passa pelo meio da peça guia e pode deslizar. */
 export function criarCorte(pecas, corpo, camadaDe) {
   const plano = new THREE.Plane(), r = { plano, tipo: null, valor: 0, alvo: 0, de: 0, ate: 1, meio: new THREE.Vector3(), meia: { l: 1, a: 1 } };
   const materiais = (f) => { for (const m of pecas) for (const x of [m.material, m.userData.cheio, m.userData.vidro]) if (x) f(x); };
   const quadro = caixaDe(pecas.filter((m) => camadaDe(m) === 'orgaos' || /^(reto|bexiga|canal)/.test(m.userData.id)));
   const pele = caixaDe(pecas.filter((m) => camadaDe(m) === 'pele'));
-  const por = (v) => { r.valor = v; plano.constant = v; };
+  const peles = pecas.filter((m) => /^pele_[fm]$/.test(m.userData.id));
+  // pênis e escroto têm pele própria: ali a parede não passa
+  const genital = caixaDe(pecas.filter((m) => /^(pele_penis|escroto)$/.test(m.userData.id)));
+  r.parede = criarParede(peles, pele.max.x - pele.min.x, genital); r.parede.visible = false;
+  const por = (v) => { r.valor = v; plano.constant = v; if (r.tipo) r.parede.refazer(plano); };
   /** Liga o corte `tipo`, ou desliga com null. `ja` põe o plano no lugar sem deslizar. */
   r.ligar = (tipo, ja) => {
-    r.tipo = tipo;
+    r.tipo = tipo; r.parede.visible = Boolean(tipo);
     materiais((x) => { x.clippingPlanes = tipo ? [plano] : null; });
     if (!tipo) return;
     const { eixo, guia } = CORTES[tipo], g = caixaDe(pecas.filter((m) => m.userData.id === guia[corpo])).getCenter(new THREE.Vector3())[eixo];

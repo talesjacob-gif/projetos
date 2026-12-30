@@ -71,11 +71,13 @@ body.filme #partes{min-height:52px;align-content:center}
 #cortes button[aria-pressed=true]{color:var(--escuro)}
 #cortes button[aria-pressed=true] span{background:var(--azul)}
 #nomes{position:absolute;inset:0;pointer-events:none}
-#nomes svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:1.4;stroke:#fff}
-#nomes .halo{stroke:#0009;stroke-width:4}
-#nomes button{position:absolute;top:0;left:4px;width:88px;height:44px;margin-top:-22px;padding:0;pointer-events:auto;display:flex;align-items:center;font-size:12px;font-weight:600;line-height:1.1;text-align:left}
-#nomes button.d{left:auto;right:4px;justify-content:flex-end;text-align:right}
-#nomes button span{padding:3px 6px;border-radius:7px;background:#000b;text-wrap:balance}
+#nomes button{position:absolute;top:0;left:0;width:22px;height:22px;min-width:0;min-height:0;margin:-11px 0 0 -11px;padding:0;pointer-events:auto;background:none;border:0}
+#nomes button::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--azul);border:2px solid #fff;box-shadow:0 0 0 1.5px #000a}
+#legenda-parede{position:absolute;top:52px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:5px;margin:0;padding:3px 10px;white-space:nowrap;font-size:12px;font-weight:600;background:#000c;border-radius:99px;pointer-events:none}
+#legenda-parede[hidden]{display:none}
+#legenda-parede i{width:10px;height:10px;border-radius:3px;margin-left:5px}
+#legenda-parede span{color:var(--fraco);font-weight:400;margin-left:5px}
+body:is(.nave,:has(#ficha:not([hidden]))) #legenda-parede{visibility:hidden}
 #fundo{position:absolute;left:12px;right:12px;bottom:4px;height:44px;max-width:520px;margin:auto;padding:0 14px;display:flex;align-items:center;gap:12px;background:#14171ae6;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
 #fundo input{appearance:none;-webkit-appearance:none;flex:1;min-width:0;height:44px;margin:0;padding:0;border:0;background:none;touch-action:none}
 #fundo input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#3a4249}
@@ -84,7 +86,6 @@ body.filme #partes{min-height:52px;align-content:center}
 #fundo input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--azul);border:3px solid #000}
 body.corte #mostrar-tudo{bottom:56px}
 body:is(.nave,:has(#ficha:not([hidden]))) :is(#cortes,#fundo){visibility:hidden}
-@media(min-width:700px){#nomes button{width:150px;left:12px;font-size:13px}#nomes button.d{right:12px}}
 
 /* véu do mergulho: esconde a troca de escala */
 #mergulho{position:fixed;inset:0;z-index:4;overflow:hidden;touch-action:none}
@@ -95,8 +96,13 @@ body:is(.nave,:has(#ficha:not([hidden]))) :is(#cortes,#fundo){visibility:hidden}
 #mergulho.sobe i{animation-direction:reverse}
 @keyframes vu{0%{opacity:0;transform:scale(.7)}45%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
 
-#mostrar-tudo,#entrar-nave,#ver-formacao{position:absolute;bottom:8px;font-size:14px;font-weight:600;background:#1d2226;border-radius:99px}
+#mostrar-tudo,#entrar-nave,#ver-formacao,#ver-partes{position:absolute;bottom:8px;font-size:14px;font-weight:600;background:#1d2226;border-radius:99px}
 #mostrar-tudo{left:12px}
+#ver-partes{left:12px;display:flex;align-items:center;gap:6px;padding:0 16px 0 12px}
+#ver-partes[hidden]{display:none}
+#ver-partes:not([hidden])~#mostrar-tudo{bottom:56px}
+body.corte #ver-partes{bottom:56px}
+body.corte #ver-partes:not([hidden])~#mostrar-tudo{bottom:108px}
 #entrar-nave,#ver-formacao{right:12px;display:flex;align-items:center;gap:6px;padding:0 16px 0 12px}
 
 /* barra de baixo: tudo à vista, sem rolar para o lado */
@@ -214,6 +220,6 @@ input{flex:1;font:inherit;height:48px;padding:0 14px;border-radius:10px;border:1
 @media(max-width:899px){body:has(#ficha:not([hidden])) #titulo-cena{visibility:hidden}}
 @media(prefers-reduced-motion:no-preference){#ficha{animation:sobe .22s ease-out}@keyframes sobe{from{transform:translateY(24px);opacity:0}}}
 /* deitado, o canto de baixo é das marcas dos órgãos */
-@media(orientation:landscape) and (max-height:500px){#ver-formacao{right:auto;bottom:auto;left:12px;top:8px}#cortes{position:fixed;left:auto;right:8px;top:48px;width:220px;translate:none}#cortes button{flex:1}#cortes i{display:none}#cortes span::first-letter{text-transform:uppercase}#nomes button{width:104px;font-size:12px}}
+@media(orientation:landscape) and (max-height:500px){#ver-formacao{right:auto;bottom:auto;left:12px;top:8px}#cortes{position:fixed;left:auto;right:8px;top:48px;width:220px;translate:none}#cortes button{flex:1}#cortes i{display:none}#cortes span::first-letter{text-transform:uppercase}#legenda-parede{top:4px}}
 #camadas button{flex-basis:30%;justify-content:flex-start;padding-left:10px;max-width:none}
 @media(min-width:700px) and (min-height:561px){#camadas button{flex:0 1 auto;padding:0 12px}}

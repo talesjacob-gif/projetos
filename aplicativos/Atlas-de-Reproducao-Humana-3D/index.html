@@ -25,12 +25,14 @@
 <main>
   <canvas id="palco" aria-label="Modelo em 3D. Arraste para girar, pince para aproximar e toque numa estrutura. A busca traz a mesma lista em texto."></canvas>
   <div id="marcas" role="group" aria-label="Mergulhar no microscópico"></div>
-  <div id="nomes" role="group" aria-label="Estruturas no corte" hidden><svg aria-hidden="true"><path class="halo"/><path class="fio"/></svg></div>
+  <div id="nomes" role="group" aria-label="Estruturas no corte" hidden></div>
+  <p id="legenda-parede" hidden><i style="background:#b9745c"></i>Pele<i style="background:#e8c873"></i>Gordura<i style="background:#9c423c"></i>Músculo<span>esquema</span></p>
   <div id="cortes" role="group" aria-label="Corte" hidden><button data-corte="" aria-pressed="true"><span>Inteiro</span></button><button data-corte="lado" aria-label="Corte de lado" aria-pressed="false"><span><i>Corte de </i>lado</span></button><button data-corte="frente" aria-label="Corte de frente" aria-pressed="false"><span><i>Corte de </i>frente</span></button></div>
   <div id="fundo" hidden><span>Mover o corte</span><input type="range" min="0" max="1000" step="1" aria-label="Mover o corte"></div>
   <div id="etiqueta" hidden><i></i><span></span></div>
   <p id="aviso" role="status">Abrindo…</p>
   <div id="titulo-cena" hidden><div id="caminho" role="group" aria-label="Níveis acima"></div><strong></strong> <span></span><em></em></div>
+  <button id="ver-partes" hidden><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Partes</button>
   <button id="mostrar-tudo" hidden>Mostrar tudo</button>
   <button id="entrar-nave" hidden><svg viewBox="0 0 24 24"><path d="M12 3c3.2 2.6 4.6 6 4.6 9.6L12 16l-4.6-3.4C7.4 9 8.8 5.6 12 3ZM7.6 11 4 14.5V19l4.5-3M16.4 11l3.6 3.5V19l-4.5-3M12 18.5V21"/></svg>Nave</button>
   <button id="ver-formacao" hidden><svg viewBox="0 0 24 24"><path d="M5 3.5c0 6 6 5.5 6 11V20M19 3.5c0 6-6 5.5-6 11V20"/><circle cx="8.6" cy="4.6" r="1.6"/><circle cx="15.4" cy="4.6" r="1.6"/></svg>Formação no embrião</button>
@@ -89,7 +91,7 @@
     <h3>Ver</h3>
     <ul><li><b>Girar:</b> arraste um dedo.</li><li><b>Aproximar:</b> afaste dois dedos sobre o ponto que interessa.</li><li><b>Ler a ficha:</b> toque na estrutura ou no nome dela embaixo.</li><li><b>Voltar ao enquadramento inicial:</b> toque de novo na aba aberta, no alto.</li></ul>
     <h3>Cortar o corpo</h3>
-    <p>No corpo, toque em Corte de lado ou Corte de frente. O corpo se abre e cada estrutura aparece com o nome. Toque num nome para ler a ficha. A barra Mover o corte leva o corte para outro ponto do corpo. As abas Feminino e Masculino comparam os dois no mesmo corte.</p>
+    <p>No corpo, toque em Corte de lado ou Corte de frente. O corpo se abre, com pele, gordura e músculo da parede em faixas esquemáticas, e um ponto em cada estrutura. Toque no ponto para ver o nome e a ficha. O botão Partes lista tudo o que há para consultar. A barra Mover o corte leva o corte para outro ponto do corpo. As abas Feminino e Masculino comparam os dois no mesmo corte.</p>
     <p>Os quadradinhos embaixo ligam e desligam as camadas: pele, músculos, ossos, órgãos, vias urinárias e vasos. Com o corpo inteiro, a pele fica transparente, para mostrar onde ficam os órgãos.</p>
     <h3>Mergulhar até a célula</h3>
     <p>No corpo, toque num dos círculos azuis sobre os órgãos. A imagem entra no órgão e abre a cena microscópica. Para subir de volta, toque no nome do órgão, no alto à esquerda.</p>

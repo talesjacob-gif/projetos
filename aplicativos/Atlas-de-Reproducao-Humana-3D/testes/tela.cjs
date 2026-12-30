@@ -217,7 +217,7 @@ const srv = http.createServer((q, s) => {
       const v2 = await vista(), longe = (a, b) => Math.max(Math.hypot(...[0, 1, 2].map((i) => a[i] - b[i])), Math.hypot(...[3, 4, 5].map((i) => a[i] - b[i])));
       ok(aberta && longe(v0, v1) > 0.2 && longe(v0, v2) < 0.002, `${nome} com a ficha aberta, fechar no ${como}: a câmera andou ${longe(v0, v1).toFixed(2)} e voltou a ${longe(v0, v2).toFixed(4)} do início`);
     }
-    await p.touchscreen.tap(c.x + 20, c.y + c.height - 8); await quadro();
+    await p.touchscreen.tap(c.x + 8, c.y + c.height / 2); await quadro(); // canto vazio: embaixo agora fica o botão Partes
     ok(await p.evaluate(() => !atlas.escolha), 'tocar fora não faz nada');
 
     await p.mouse.move(c.x + 190, c.y + 200); await p.mouse.down(); await p.mouse.move(c.x + 280, c.y + 210, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(400);
@@ -248,11 +248,11 @@ const srv = http.createServer((q, s) => {
     }
     if (parte('corte-m') || parte('corte-f')) {
       const pronto = () => p.waitForFunction(() => atlas.nomes.length && !document.querySelector('#nomes').hidden && !atlas.voando).then(quadro);
-      // o que não pode faltar em cada corte
+      // o que não pode faltar em cada corte. Vizinhas muito próximas (epidídimo, por exemplo) dividem um ponto e se abrem por Partes
       const ESPERA = {
-        'masculino lado': ['bexiga_m', 'prostata', 'reto_m', 'pele_penis', 'corpo_esponjoso', 'corpo_cavernoso', 'testiculo', 'epididimo', 'uretra', 'ducto_deferente', 'esfincter_anal_m'],
-        'masculino frente': ['testiculo', 'epididimo', 'escroto', 'bexiga_m', 'ducto_deferente', 'corpo_cavernoso'],
-        'feminino lado': ['corpo_utero', 'fundo_utero', 'colo_utero', 'vagina', 'bexiga_f', 'uretra_f', 'reto_f', 'canal_anal_f'],
+        'masculino lado': ['bexiga_m', 'prostata', 'reto_m', 'pele_penis', 'corpo_esponjoso', 'corpo_cavernoso', 'testiculo', 'ducto_deferente', 'esfincter_anal_m'],
+        'masculino frente': ['testiculo', 'bexiga_m', 'ducto_deferente', 'corpo_cavernoso'],
+        'feminino lado': ['corpo_utero', 'fundo_utero', 'colo_utero', 'vagina', 'bexiga_f', 'uretra_f', 'reto_f'],
         'feminino frente': ['corpo_utero', 'bexiga_f', 'ovario', 'vagina'],
       };
       for (const m of [parte('corte-m') ? 'masculino' : 'feminino']) {
@@ -269,20 +269,23 @@ const srv = http.createServer((q, s) => {
             await p.evaluate(() => atlas.cortar(null)); await p.click(`[data-corte=${c}]`); await pronto(); await p.waitForTimeout(350); await foto(`71-${m}-${c}-${tela.width}`);
             const r = await p.evaluate(() => {
               const t = document.querySelector('#palco').getBoundingClientRect(), ruins = [], cruza = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
-              const b = [...document.querySelectorAll('#nomes button')].map((x) => ({ id: x.dataset.nome, r: x.getBoundingClientRect(), s: x.firstChild.getBoundingClientRect() })), fixos = ['#cortes', '#fundo', 'footer'].map((x) => document.querySelector(x).getBoundingClientRect());
+              const b = [...document.querySelectorAll('#nomes button')].map((x) => ({ id: x.dataset.nome, r: x.getBoundingClientRect() })), fixos = ['#cortes', '#legenda-parede', '#fundo', 'footer'].map((x) => document.querySelector(x).getBoundingClientRect());
               for (const x of b) {
-                if (x.r.height < 43.9 || x.r.left < t.left || x.r.right > t.right || x.s.top < t.top || x.s.bottom > t.bottom || x.s.width > x.r.width + 1) ruins.push(`${x.id} fora`);
-                for (const y of b) if (x !== y && cruza(x.r, y.r)) ruins.push(`${x.id} sobre ${y.id}`);
-                if (fixos.some((f) => cruza(x.s, f))) ruins.push(`${x.id} sobre um botão`);
+                const c = { x: x.r.left + x.r.width / 2, y: x.r.top + x.r.height / 2 };
+                if (x.r.width > 24 || x.r.height > 24) ruins.push(`${x.id} esticado`);
+                if (c.x < t.left || c.x > t.right || c.y < t.top || c.y > t.bottom) ruins.push(`${x.id} fora`);
+                for (const y of b) if (x !== y && Math.hypot(x.r.left - y.r.left, x.r.top - y.r.top) < 21) ruins.push(`${x.id} sobre ${y.id}`);
+                if (fixos.some((f) => c.x > f.left && c.x < f.right && c.y > f.top && c.y < f.bottom)) ruins.push(`${x.id} sobre um botão`);
               }
-              for (const n of atlas.nomes) { // a linha termina mesmo na estrutura que o nome diz
+              if (document.querySelector('#nomes path, #nomes span')) ruins.push('sobrou linha ou nome escrito');
+              for (const n of atlas.nomes) { // o ponto está mesmo na estrutura que ele abre
                 const v = n.ponto.clone().project(atlas.camera), h = atlas.tocado(t.left + (v.x + 1) / 2 * t.width, t.top + (1 - v.y) / 2 * t.height);
                 if (h?.object.userData.id !== n.id) ruins.push(`${n.id} aponta para ${h?.object.userData.id}`);
               }
               return { ids: b.map((x) => x.id), ruins, tri: atlas.render.info.render.triangles };
             });
             const falta = tela === iphone.viewport ? ESPERA[`${m} ${c}`].filter((x) => !r.ids.includes(x)) : [];
-            ok(!falta.length && !r.ruins.length && r.ids.length >= 8 && r.tri < 130000, `${m}, corte de ${c}, ${tela.width}x${tela.height}: ${r.ids.length} nomes, ${r.tri} triângulos ${falta.length ? `falta ${falta}; ` : ''}${r.ruins.join('; ')}`);
+            ok(!falta.length && !r.ruins.length && r.ids.length >= 8 && r.tri < 130000, `${m}, corte de ${c}, ${tela.width}x${tela.height}: ${r.ids.length} pontos, ${r.tri} triângulos ${falta.length ? `falta ${falta}; ` : ''}${r.ruins.join('; ')}`);
           }
         }
         await p.setViewportSize(iphone.viewport);
@@ -290,11 +293,19 @@ const srv = http.createServer((q, s) => {
         { const r = await barra(); ok(!r.ruins.length, `${m}: camadas inteiras na barra ${r.ruins.join('; ')}`); }
         const v0 = await lugar(), um = m === 'masculino' ? 'prostata' : 'corpo_utero';
         await p.click(`[data-nome=${um}]`); await quadro(); await foto(`72-${m}-ficha`);
-        ok(await p.evaluate((x) => atlas.escolha?.id === x && document.querySelector('#nomes').hidden, um), `${m}: tocar no nome abre a ficha`);
+        ok(await p.evaluate((x) => atlas.escolha?.id === x && document.querySelector('#nomes').hidden, um), `${m}: tocar no ponto abre a ficha`);
         await p.click('#fechar-ficha'); await pronto(); ok(await lugar() === v0, `${m}: fechar a ficha volta ao corte`);
         const x0 = await p.evaluate(() => atlas.atual.fatia.valor), n0 = await p.evaluate(() => atlas.nomes.map((x) => x.id).join());
         await p.fill('#fundo input', '250'); await p.waitForTimeout(500); await foto(`73-${m}-mover`);
-        ok(await p.evaluate(() => atlas.atual.fatia.valor) < x0 && await p.evaluate(() => atlas.nomes.map((x) => x.id).join()) !== n0, `${m}: a barra move o corte e os nomes acompanham`);
+        ok(await p.evaluate(() => atlas.atual.fatia.valor) < x0 && await p.evaluate(() => atlas.nomes.length > 0) && await p.evaluate(() => atlas.nomes.map((x) => x.id).join()) !== n0, `${m}: a barra move o corte e os pontos acompanham`);
+        // as faixas da parede acompanham a camada Pele
+        const parede = () => p.evaluate(() => ({ v: atlas.atual.fatia.parede.visible, n: atlas.atual.fatia.parede.geometry.attributes.position?.count || 0, l: !document.querySelector('#legenda-parede').hidden }));
+        { const a = await parede(); await p.click('#camadas button:has-text("Pele")'); await pronto(); const b = await parede(); await p.click('#camadas button:has-text("Pele")'); await pronto(); ok(a.v && a.l && a.n > 100 && !b.v && !b.l, `${m}: pele, gordura e músculo aparecem no corte e somem sem a pele (${a.n} vértices)`); }
+        // o quadro de partes mostra tudo o que o corpo tem, e cada linha abre a ficha
+        await p.click('#ver-partes'); await foto(`74-${m}-partes`);
+        ok(await p.evaluate((x) => document.querySelectorAll('#achados button').length === atlas.dados.modelos[x].length && document.querySelectorAll('#achados h3').length >= 5, m), `${m}: o quadro lista as ${await p.locator('#achados button').count()} partes, por camada`);
+        await p.click('#achados button:has-text("Osso do quadril")'); await p.waitForFunction(() => atlas.escolha?.id.startsWith('osso_quadril')); ok(true, `${m}: tocar numa parte do quadro abre a ficha`);
+        await p.click('#fechar-ficha'); await pronto();
         const outro = m === 'masculino' ? 'feminino' : 'masculino';
         await p.click(`nav [data-aba=${outro}]`); await p.waitForFunction((x) => atlas.modo === x && atlas.atual, outro); await pronto();
         ok(await p.evaluate(() => atlas.corte === 'lado' && atlas.atual.corte === 'lado'), `${m}: trocar de aba mantém o corte`);
