@@ -255,7 +255,9 @@ async function enviar(p){
     await naFila(p,async()=>{
       // Sem versão, o projeto nunca foi salvo: grava mesmo sem nada escrito.
       const falta=()=>p.pendente||!p.versao;if(!falta())return;
-      await conferirConta();const c=await conferir(p);if(falta())await escrever(p,c);
+      await conferirConta();const c=await conferir(p);
+      // Se o Tales escreveu mais enquanto conferia, espera outro toque em Salvar.
+      if(falta()&&p.enviar)await escrever(p,c);
     });
     if(p.pedidos===1){p.enviar=false;salvarAqui(p)}
   }finally{p.enviando--;p.pedidos--}
