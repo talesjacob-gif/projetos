@@ -17,7 +17,7 @@ Ficha: a [ficha de pedido](../.github/ISSUE_TEMPLATE/ficha-de-pedido.yml), categ
 
 ## 2. Pré-produção
 
-Ficha: [pré-produção](fichas/pre-producao.md). Guia principal: [Telas, fluxo e dados](guias/08-aplicativos-telas-fluxo-e-dados.md).
+Ficha: [pré-produção](fichas/pre-producao.md). Cada parte que muda vai para o [Painel](PAINEL.md). Guia principal: [Telas, fluxo e dados](guias/08-aplicativos-telas-fluxo-e-dados.md).
 
 | Parte | O que fazer | Guia | Ferramenta |
 | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Ficha: [pré-produção](fichas/pre-producao.md). Guia principal: [Telas, fluxo 
 
 ## 3. Produção
 
-Ficha: [produção](fichas/producao.md).
+Ficha: [produção](fichas/producao.md). Cada parte que muda vai para o [Painel](PAINEL.md).
 
 | Parte | O que fazer | Guia | Ferramenta |
 | --- | --- | --- | --- |

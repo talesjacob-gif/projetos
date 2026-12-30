@@ -1,0 +1,34 @@
+name: Registrar no Painel
+
+# Uma IA publica na issue um bloco com o título "Painel: revisão" (formato em biblioteca/QUALIDADE.md)
+# ou "Painel: andamento" (biblioteca/PAINEL.md). Esta automação passa a situação de cada item para o
+# Painel do Estúdio. Se uma revisão reprovou, o projeto volta para a Produção.
+# Ela nunca aprova nem avança etapa: isso é só do Tales.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  registrar:
+    # O repositório é público: só vale comentário feito pela conta do dono.
+    if: >-
+      !github.event.issue.pull_request &&
+      github.event.comment.author_association == 'OWNER' &&
+      (contains(github.event.comment.body, '# Painel: revis') ||
+      contains(github.event.comment.body, '# Painel: andamento'))
+    # Sem fila: a do GitHub guarda só o último e descartaria um bloco. O programa confere e repete.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: aplicativos/Painel-do-Estudio
+      - name: Passar para o Painel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node aplicativos/Painel-do-Estudio/automacao/registrar.mjs

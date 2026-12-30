@@ -14,4 +14,6 @@ Copie para um comentário na issue do projeto e mantenha atualizada. Situação:
 | Interface | a fazer | |
 | Versão Beta | a fazer | |
 
+A cada mudança de situação, publique também o [andamento no Painel](../PAINEL.md).
+
 **Passagem:** Versão Beta aprovada no iPhone abre a Qualidade.

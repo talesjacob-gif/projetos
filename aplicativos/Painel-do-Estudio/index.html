@@ -111,7 +111,7 @@ select:disabled{background:var(--mesa);color:var(--cinza)}
 <script>
 onerror=m=>alert("Algo falhou: "+m);
 const GUIAS="https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/";
-// <nucleo> A automação da revisão (revisao/registrar.mjs) usa este mesmo trecho.
+// <nucleo> A automação que registra no Painel (automacao/registrar.mjs) usa este mesmo trecho.
 const ETAPAS=["Planejamento inicial","Pré-produção","Produção","Qualidade"];
 const SITUACOES=["A fazer","Fazendo","Testando","Pronto","Não tem","Reprovado"];
 const MARCA="<!-- painel -->";
@@ -240,8 +240,9 @@ async function enviar(p){
   p.enviando=(p.enviando||0)+1;
   try{
     await naFila(p,async()=>{
-      if(!p.pendente)return;
-      await conferirConta();const c=await conferir(p);if(p.pendente)await escrever(p,c);
+      // Sem versão, o projeto nunca foi salvo: grava mesmo sem nada escrito.
+      const falta=()=>p.pendente||!p.versao;if(!falta())return;
+      await conferirConta();const c=await conferir(p);if(falta())await escrever(p,c);
     });
     if(p.enviando===1){p.enviar=false;salvarAqui(p)}
   }finally{p.enviando--}

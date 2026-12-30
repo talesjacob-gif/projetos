@@ -5,7 +5,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | Quando | Ler |
 | --- | --- |
 | Antes de tudo | [Processo de jogos](PROCESSO-JOGOS.md) ou, na categoria Aplicativos, [processo de aplicativos](PROCESSO-APLICATIVOS.md) |
-| Sempre | [Manual](MANUAL.md) (só em jogo), [Qualidade](QUALIDADE.md), [Índice dos guias](guias/LEIA-ME.md), [Guia Apple](APPLE-DEVELOPER.md), [Ícones de projeto](IDENTIDADE.md#ícones-de-projeto) |
+| Sempre | [Manual](MANUAL.md) (só em jogo), [Qualidade](QUALIDADE.md), [Andamento no Painel](PAINEL.md), [Índice dos guias](guias/LEIA-ME.md), [Guia Apple](APPLE-DEVELOPER.md), [Ícones de projeto](IDENTIDADE.md#ícones-de-projeto) |
 | Marca, Central, moldura da Vitrine e materiais institucionais | [Identidade visual do Estúdio](IDENTIDADE.md) |
 | Ação | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Quebra-cabeça | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
