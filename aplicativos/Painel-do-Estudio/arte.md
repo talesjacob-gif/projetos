@@ -1,6 +1,6 @@
 # Identidade visual do Painel do Estúdio
 
-Proposta, à espera da aprovação do Tales. Referência: `amostra.html`.
+Aprovada pelo Tales em 29/12/2026. A referência é o próprio aplicativo.
 
 - **Posição:** celular em pé.
 - **Claro:** os quatro blocos do ícone são as quatro etapas, com a quantidade de projetos em cada uma. A numeração mostra o que é subetapa de quê.
@@ -9,4 +9,5 @@ Proposta, à espera da aprovação do Tales. Referência: `amostra.html`.
 - **Cores:** azul `#3340b5` na estrutura e nos botões; âmbar `#ffc857` só para onde você está e o que está em teste; verde `#17693f` para pronto.
 - **Situação:** sempre desenho e palavra juntos, nunca só cor.
 - **Letra:** a do próprio aparelho. Botões com pelo menos 44 pontos.
-- **Ícone:** o atual, quatro blocos com o último conferido.
+- **Ícone:** quatro blocos com o último conferido.
+- **Ícone de cada projeto:** o publicado na pasta dele; sem ícone, a primeira letra do nome.

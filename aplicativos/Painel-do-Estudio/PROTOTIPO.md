@@ -1,1 +1,1 @@
-Testa a função principal e os dados (#166): ver os projetos por etapa, planejar cada uma e gravar na issue do projeto.
+Aplicativo ainda em Pré-produção (#166): demo do fluxo principal, com o visual aprovado.
