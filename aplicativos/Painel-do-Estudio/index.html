@@ -91,6 +91,7 @@ select:disabled{background:var(--mesa);color:var(--cinza)}
 .barra span{font-size:15px;color:var(--cinza)}
 .salvar{background:var(--azul);color:#fff;font-weight:700;border-radius:14px;padding:12px 22px;white-space:nowrap}
 .salvar:disabled{background:#e3e6ef;color:var(--cinza)}
+.faltando{background:#fff3d6;border-radius:12px;padding:10px 12px;margin:4px 0 8px;font-size:16px}
 </style>
 </head>
 <body>
@@ -119,7 +120,7 @@ function salvarAqui(){for(const p of projetos)guardado[p.tipo+":"+p.nome]={etapa
 let atual=null;
 // Toda mudança feita na tela fica pendente até ser enviada.
 function salvar(){if(atual){atual.pendente=true;avisar()}salvarAqui()}
-let avisar=()=>{};
+let avisar=()=>{},gravar=()=>{};
 function no(marca,texto,classe){const e=document.createElement(marca);if(texto)e.textContent=texto;if(classe)e.className=classe;return e}
 function botao(texto,acao,classe){const b=no("button",texto,classe);b.type="button";b.onclick=acao;return b}
 function link(texto,url,classe){const a=no("a",texto,classe);a.href=url;a.target="_blank";a.rel="noopener";return a}
@@ -213,6 +214,7 @@ function projeto(p,e,mesma){
 
   // Barra de baixo: sempre diz se o que está aqui já foi para o GitHub.
   barra.hidden=false;barra.querySelectorAll("button").forEach(b=>b.remove());
+  gravar=()=>{};
   const acao=botao("Salvar",async()=>{
     acao.disabled=true;p.enviar=true;salvarAqui();avisoBarra.textContent="Enviando…";
     const aqui=()=>atual===p;
@@ -226,7 +228,7 @@ function projeto(p,e,mesma){
   avisar=()=>{};
   if(!numeroIssue(p))avisoBarra.textContent="Sem pedido aberto: fica só neste aparelho";
   else if(!SEGURO)avisoBarra.textContent="Endereço de teste: aqui não dá para salvar no GitHub";
-  else if(chaveGH()){barra.firstElementChild.append(acao);mostrar();avisar=()=>mostrar()}
+  else if(chaveGH()){barra.firstElementChild.append(acao);mostrar();avisar=()=>mostrar();gravar=()=>acao.click()}
   else{
     avisoBarra.textContent="Para salvar, falta a chave";
     barra.firstElementChild.append(botao("Informar a chave",()=>{
@@ -237,19 +239,31 @@ function projeto(p,e,mesma){
   }
 
   const resumo=no("div",null,"resumo"),conta=no("span"),falta=no("p",null,"nota");resumo.append(no("h2",ETAPAS[e]),conta);tela.append(resumo,falta);
-  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{if(!confirm("Você, Tales, aprova esta etapa?"))return;p.aprovacoes.push({etapa:e,data:new Date().toLocaleDateString("pt-BR")});p.etapa=e+1;salvar();if(e<3)projeto(p,e+1);else{tipo=p.tipo;coluna=4;lista()}},"cheio");
+  // Toda mudança de etapa já vai para o GitHub.
+  const ir=para=>{p.etapa=para;salvar();projeto(p,Math.min(para,3));gravar()};
+  const itens=[];
+  const aprovar=botao(e===3?"Aprovar: projeto pronto":"Aprovar esta etapa",()=>{
+    document.querySelectorAll(".faltando").forEach(x=>x.remove());
+    const faltam=itens.filter(x=>!feito(x.d.situacao));
+    if(faltam.length){
+      const {det,parte}=faltam[0],m=no("p",faltam.length>1?`Ainda não dá para aprovar: faltam ${faltam.length} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.","faltando");
+      m.setAttribute("role","alert");m.append(" Quando terminar, mude a situação para Pronto ou Não tem.");
+      parte.open=det.open=true;det.firstElementChild.after(m);det.scrollIntoView({block:"center"});return;
+    }
+    if(!confirm("Você, Tales, aprova esta etapa?"))return;
+    p.aprovacoes.push({etapa:e,data:new Date().toLocaleDateString("pt-BR")});ir(e+1);
+  },"cheio");
   function atualizar(){
     const n=pendentes(p,e),partes=PARTES[p.tipo][e];
     conta.textContent=`${partes.filter(x=>feitos(p,e,x)===x.itens.length).length} de ${partes.length} ${partes.length>1?"subetapas":"subetapa"}`;
     falta.textContent="Ficha: "+(p.etapa===null?"escolha primeiro em que etapa o projeto está.":p.etapa>3?"projeto pronto.":e<p.etapa?"etapa aprovada.":e>p.etapa?"você já pode planejar; a aprovação só vem quando chegar aqui.":n?`em andamento, ${n===1?"falta 1 item":`faltam ${n} itens`}.`:"tudo pronto, esperando a sua aprovação.");
-    aprovar.disabled=!!n;
   }
   const mudar=()=>{
     const c=no("div",null,"caixa"),l=no("label",p.etapa===null?"Em que etapa este projeto está?":"Este projeto está em"),sel=no("select");l.style.marginTop="0";
     // Só as quatro etapas podem ser escolhidas; pronto vem da aprovação ou da publicação.
     if(p.etapa===null||p.etapa>3){const o=no("option",p.etapa===null?"Escolha a etapa":"Pronto");o.value=String(p.etapa);o.disabled=true;sel.append(o)}
     ETAPAS.forEach((n,i)=>{const o=no("option",`${i+1}. ${n}`);o.value=String(i);sel.append(o)});
-    sel.value=String(p.etapa);sel.onchange=()=>{const para=sel.selectedOptions[0].textContent;if(!confirm(`Mudar ${p.nome} para "${para}"?`)){sel.value=String(p.etapa);return}p.etapa=+sel.value;salvar();projeto(p,p.etapa)};
+    sel.value=String(p.etapa);sel.onchange=()=>{const para=sel.selectedOptions[0].textContent;if(!confirm(`Mudar ${p.nome} para "${para}"?`)){sel.value=String(p.etapa);return}ir(+sel.value)};
     l.append(sel);c.append(l);return c;
   };
   if(p.etapa===null)tela.append(mudar());
@@ -268,23 +282,27 @@ function projeto(p,e,mesma){
       sum.append(no("span",String.fromCharCode(97+i)+")","num"),no("span",nome),marca);
       const l=no("label","Situação"),s=no("select");s.setAttribute("aria-label","Situação de "+nome);
       for(const v of SITUACOES)s.append(no("option",v));s.value=d.situacao;s.disabled=e!==p.etapa;
-      s.onchange=()=>{d.situacao=s.value;salvar();pintarEstado(marca,d.situacao);contar();atualizar()};
+      s.onchange=()=>{d.situacao=s.value;salvar();if(feito(d.situacao))det.querySelector(".faltando")?.remove();pintarEstado(marca,d.situacao);contar();atualizar()};
       l.append(s);det.append(sum,campo("O que será feito","Escreva o plano",d.nota,v=>d.nota=v),l);
-      pintarEstado(marca,d.situacao);c.append(det);
+      pintarEstado(marca,d.situacao);c.append(det);itens.push({d,det,parte:c});
     }
     contar();corpo.append(c);
   }
   tela.append(corpo);
   if(e===p.etapa){
     const l=no("div",null,"acoes");l.append(aprovar);
-    if(e===3)l.append(botao("Reprovou: voltar para a Produção",()=>{if(!confirm("Voltar para a Produção?"))return;p.etapa=2;salvar();projeto(p,2)},"leve"));
+    if(e===3)l.append(botao("Reprovou: voltar para a Produção",()=>{if(confirm("Voltar para a Produção?"))ir(2)},"leve"));
     tela.append(l);
   }
   const acoes=no("div",null,"acoes");
   if(p.link)acoes.append(link("Testar",p.link,"leve"));
   if(p.issue)acoes.append(link("Abrir o pedido",p.issue,"leve"));
   if(acoes.children.length)tela.append(acoes);
-  if(p.etapa!==null){const b=botao("Mudar a etapa do projeto",()=>{const c=mudar();c.style.marginTop="14px";b.replaceWith(c);c.scrollIntoView({block:"center"})},"mudar");tela.append(b)}
+  // Em andamento, só se avança aprovando. A lista de etapas fica para projeto antigo ou para reabrir um pronto.
+  if(p.etapa>3){const b=botao("Reabrir em uma etapa",()=>{const c=mudar();c.style.marginTop="14px";b.replaceWith(c);c.scrollIntoView({block:"center"})},"mudar");tela.append(b)}
+  else if(e===p.etapa&&e>0&&e<3)tela.append(botao("Voltar para a etapa anterior",()=>{
+    if(!confirm(`Voltar ${p.nome} para ${ETAPAS[e-1]}? A aprovação dela é desfeita.`))return;
+    p.aprovacoes=p.aprovacoes.filter(a=>a.etapa<e-1);ir(e-1)},"mudar"));
   atualizar();
 }
 lista();
