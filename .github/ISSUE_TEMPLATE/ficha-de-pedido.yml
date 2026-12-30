@@ -38,6 +38,16 @@ body:
         - Aplicativos
     validations:
       required: true
+  - type: dropdown
+    id: nome
+    attributes:
+      label: Nome
+      description: O nome é o título deste pedido. Diga se ele é provisório ou definitivo. Precisa estar definitivo para abrir a Produção.
+      options:
+        - Provisório
+        - Definitivo
+    validations:
+      required: true
   - type: textarea
     id: palavras
     attributes:
