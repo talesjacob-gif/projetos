@@ -13,6 +13,7 @@ Vale para todo jogo do Estúdio feito no Godot, para que qualquer IA trabalhe do
 ```
 jogos/Categoria/Nome-do-Jogo/
   README.md      link para jogar e link da issue
+  fundo.jpg      imagem do projeto no Painel, da Direção de arte
   arte/
     referencia.jpg   imagem que o Tales escolheu; não mudar nem apagar
   godot/         o projeto; é aqui que se trabalha

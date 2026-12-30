@@ -25,7 +25,7 @@ Ficha: [pré-produção](fichas/pre-producao.md). Cada parte que muda vai para o
 | Função principal | O que o usuário faz mais vezes, e o que acontece quando dá certo e errado | [Telas, fluxo e dados](guias/08-aplicativos-telas-fluxo-e-dados.md) | ficha |
 | Protótipo | Específico, rápido, barato, simples e descartável. O Tales testa | [Controles](guias/03-jogabilidade-e-controles.md#em-aplicativo) | tecnologia da ficha, com telas simples |
 | Dados e regras | O que guarda, onde e quem acessa; cálculos; sem internet e erro; privacidade | [Telas, fluxo e dados](guias/08-aplicativos-telas-fluxo-e-dados.md) | ficha |
-| Telas e identidade visual | Identidade própria do aplicativo e ícone | [Arte](ARTE.md#em-aplicativo) | tela de amostra |
+| Telas e identidade visual | Identidade própria do aplicativo, ícone e a [imagem do projeto](ARTE.md#imagem-do-projeto) | [Arte](ARTE.md#em-aplicativo) | tela de amostra |
 | Som | Só se o aplicativo usar | [Áudio](guias/04-audio-animacao-e-efeitos.md) | sons livres e código |
 | Demo | O fluxo principal funcionando | [Telas, fluxo e dados](guias/08-aplicativos-telas-fluxo-e-dados.md) | link ou passo de teste |
 

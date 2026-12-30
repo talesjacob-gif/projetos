@@ -10,6 +10,7 @@ Copie para um comentário na issue do projeto e mantenha atualizada. Situação:
 | Protótipo | a fazer | |
 | Mecânicas e sistemas, ou dados e regras | a fazer | |
 | Direção de arte e telas | a fazer | |
+| Imagem do projeto (`fundo.jpg`) | a fazer | |
 | Direção de áudio, se houver som | a fazer | |
 | Demo | a fazer | |
 
