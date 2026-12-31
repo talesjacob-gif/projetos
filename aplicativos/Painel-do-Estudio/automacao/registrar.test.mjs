@@ -64,6 +64,37 @@ test("andamento recusa o que está errado, com o motivo",()=>{
   assert.throws(()=>registrarAndamento(plano(),andar(l),"Jogo","x"),/está em Qualidade, e não em Produção/);
   assert.throws(()=>lerAndamento(acharBloco("### Painel: andamento\n**Produtor:**\n**Etapa:** Produção").texto,"Jogo"),/Falta a linha "Produtor:"/);
 });
+const A="a".repeat(40),B="b".repeat(40),LINK=`https://github.com/talesjacob-gif/projetos/blob/${A}/jogos/Acao/X/som%20um.mp3`,CLIMA="Cria o clima",kc=chave("Jogo",2,CLIMA);
+const pecasDe=(linhas,mais=[])=>andar([...mais,"","| Item | Material | Quando ou onde | Arquivo |","| --- | --- | --- | --- |",...linhas]);
+const emProducao=itens=>({...plano(),etapa:2,itens});
+test("material entra no item e volta igual do comentário",()=>{
+  const a=pecasDe([`| ${CLIMA} | Vento | Na entrada | ${LINK} |`,`| ${CLIMA} | Chuva | | <https://raw.githubusercontent.com/talesjacob-gif/projetos/${A}/jogos/c.wav> |`],[`| ${CLIMA} | Pronto | dois sons |`]);
+  const v=volta(registrarAndamento(emProducao({}),a,"Jogo","2"));
+  assert.deepEqual(v.itens[kc],{situacao:"Testando",nota:"",ia:"Codex, 2: dois sons",material:[{nome:"Vento",quando:"Na entrada",arquivo:A+"/jogos/Acao/X/som um.mp3"},{nome:"Chuva",arquivo:A+"/jogos/c.wav"}]});
+  assert.equal(pecasDe([`| ${CLIMA} | Vento | | ${LINK} |`]).material.length,1);
+});
+test("peça refeita volta a esperar, e a igual mantém a decisão",()=>{
+  const velho={situacao:"Pronto",nota:"meu",material:[{nome:"Vento",quando:"x",arquivo:A+"/v.mp3",decisao:"mudar",pedido:"mais baixo"},{nome:"Chuva",arquivo:A+"/c.mp3",decisao:"gostei"}]};
+  const url=(s,f)=>`https://github.com/talesjacob-gif/projetos/blob/${s}/${f}`,reg=l=>registrarAndamento(emProducao({[kc]:velho}),pecasDe(l),"Jogo","2").itens[kc];
+  assert.deepEqual(reg([`| ${CLIMA} | vento | | ${url(B,"v.mp3")} |`]),{situacao:"Testando",nota:"meu",material:[{nome:"Vento",quando:"x",arquivo:B+"/v.mp3",pedido:"mais baixo"},velho.material[1]]});
+  assert.deepEqual(reg([`| ${CLIMA} | Chuva | | ${url(A,"c.mp3")} |`]),velho);
+  assert.deepEqual(reg([`| ${CLIMA} | Vento | | Retirar |`]),{situacao:"Pronto",nota:"meu",material:[velho.material[1]]});
+  assert.equal("material" in reg([`| ${CLIMA} | Vento | | retirar |`,`| ${CLIMA} | Chuva | | retirar |`]),false);
+  assert.deepEqual(velho.material[0].decisao,"mudar");
+});
+test("o que o Tales pediu aparece no texto que a IA lê",()=>{
+  const t=texto({...emProducao({[kc]:{situacao:"Fazendo",nota:"",material:[{nome:"Vento",arquivo:A+"/v.mp3",decisao:"mudar",pedido:"mais baixo @claude"}]}}),tipo:"Jogo"});
+  assert.match(t,/Mudança pedida em \*\*Vento\*\*: mais baixo @\u200bclaude/);
+});
+test("material errado é recusado, com o motivo",()=>{
+  const nega=(l,m)=>assert.throws(()=>pecasDe([l]),m);
+  nega(`| Trilha | Vento | | ${LINK} |`,/Não existe "Trilha"/);nega(`| ${CLIMA} | | | ${LINK} |`,/Falta o nome/);
+  nega(`| ${CLIMA} | Vento | | https://github.com/talesjacob-gif/projetos/blob/main/v.mp3 |`,/número completo/);
+  nega(`| ${CLIMA} | Vento | | https://outro.exemplo/${A}/v.mp3 |`,/deste repositório/);nega(`| ${CLIMA} | Vento | | |`,/deste repositório/);
+  nega(`| ${CLIMA} | Vento | | ${LINK.replace(".mp3",".zip")} |`,/não abre o tipo/);nega(`| ${CLIMA} | Vento | | ${LINK.replace("jogos","..")} |`,/não está certo/);
+  nega(`| ${CLIMA} | ${"x".repeat(61)} | | ${LINK} |`,/Encurte/);nega(`| ${CLIMA} | a | b | ${LINK} | c |`,/colunas demais/);
+  assert.throws(()=>pecasDe([`| ${CLIMA} | Vento | | ${LINK} |`,`| ${CLIMA} | vento | | ${LINK} |`]),/duas vezes/);
+});
 test("só conta o título sozinho na linha, e um bloco por comentário",()=>{
   assert.equal(acharBloco("Publique `### Painel: andamento` depois."),null);
   assert.equal(acharBloco("x\r\n## Painel: Revisão\r\na").tipo,"revisao");
@@ -76,5 +107,5 @@ test("os guias trazem os nomes certos e um exemplo que funciona",()=>{
     for(const e of [1,2])assert.deepEqual(a.split(`## Itens da ${ETAPAS[e]} de ${nome}\n`)[1].split("\n## ")[0].trim().split("\n"),nomes(tipo,e).map(n=>`- ${n}${doTales(n)?" **(do Tales)**":""}`));
   }
   const exemplo=s=>acharBloco(s.match(/```markdown\n([\s\S]*?)```/)[1]);
-  assert.equal(Object.keys(lerAndamento(exemplo(a).texto,"Jogo").itens).length,2);assert.equal(exemplo(q).tipo,"revisao");
+  const lido=lerAndamento(exemplo(a).texto,"Jogo");assert.equal(Object.keys(lido.itens).length,2);assert.equal(lido.material.length,2);assert.equal(exemplo(q).tipo,"revisao");
 });

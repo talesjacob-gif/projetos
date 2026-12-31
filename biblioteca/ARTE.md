@@ -23,7 +23,7 @@ Cada jogo tem identidade própria. Parta das três palavras da ficha e do que o 
 
 Aparece no alto do projeto no [Painel do Estúdio](https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html). Vale para jogo e aplicativo e faz parte da Direção de arte.
 
-- **De onde vem:** da tela de amostra aprovada, com a mesma identidade. O Tales aprova junto.
+- **De onde vem:** da tela de amostra aprovada, com a mesma identidade. O Tales aprova junto, no Painel: registre a imagem como [material](PAINEL.md#material-para-o-tales-ver).
 - **Como é:** quadrada, 1080 × 1080, com o principal na metade de cima. Na metade de baixo entram o nome e a frase, sobre um véu escuro.
 - **Sem texto**, logo, botão ou borda na imagem.
 - **Onde fica:** `fundo.jpg` na pasta do projeto, com até 300 KB. No Painel, só aparece depois do merge. Até lá, o projeto fica com o fundo atual.

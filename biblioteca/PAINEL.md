@@ -10,7 +10,12 @@ Quem produz, seja qual for a IA, avisa o [Painel do Estúdio](https://talesjacob
 | Item | Situação | O que foi feito |
 | --- | --- | --- |
 | Programar o que foi definido na Pré-produção | Pronto | O que foi feito e onde ver a prova, em uma frase. |
-| Menus, botões e informações na tela | Fazendo | |
+| Menus, botões e informações na tela | Testando | A tela inicial e o som do botão, para o Tales ver. |
+
+| Item | Material | Quando ou onde | Arquivo |
+| --- | --- | --- | --- |
+| Menus, botões e informações na tela | Tela inicial | Ao abrir o jogo | https://github.com/talesjacob-gif/projetos/blob/0123456789abcdef0123456789abcdef01234567/jogos/Acao/Exemplo/telas/inicio.png |
+| Menus, botões e informações na tela | Som do botão | Ao tocar em Jogar | https://github.com/talesjacob-gif/projetos/blob/0123456789abcdef0123456789abcdef01234567/jogos/Acao/Exemplo/sons/botao.mp3 |
 ```
 
 - **Só o que mudou.** Item fora da tabela continua como está. A explicação da IA aparece separada do texto do Tales, que nunca é tocado.
@@ -20,7 +25,21 @@ Quem produz, seja qual for a IA, avisa o [Painel do Estúdio](https://talesjacob
 - **Aprovar é só do Tales.** Com tudo pronto, o projeto continua na mesma etapa até ele aprovar.
 - **Projeto que nunca foi salvo no Painel:** o Tales abre o projeto, toca em **Salvar**, e então o bloco funciona.
 
-Use os nomes exatamente como estão abaixo.
+## Material para o Tales ver
+
+A segunda tabela é obrigatória quando o item tem algo para ver, ouvir ou testar: imagem de personagem, cena, tela, som, música, vídeo de um movimento, protótipo. No Painel, o Tales abre cada peça e toca em **Gostei** ou **Pedir mudança**. Se o item não tem nada assim, deixe a tabela de fora.
+
+- **Arquivo:** o link dele no GitHub, com o **número completo do envio** (commit), nunca com o nome do ramo. Envie antes de publicar o bloco. Vale mesmo sem merge.
+- **Tipos:** imagem (png, jpg, webp, gif, svg), som (mp3 ou wav; ogg pode não tocar em iPhone antigo), vídeo curto (mp4) e página (o `index.html` do protótipo ou da demo).
+- **Use o arquivo que já está no projeto.** Não faça cópia só para o Painel. Se faltar uma imagem ou um vídeo para mostrar o resultado, crie um leve, na pasta do projeto.
+- **Nome e quando ou onde:** curtos e em português simples, como o Tales chamaria. Um som diz quando toca; uma tela, onde aparece.
+- **Peça refeita:** publique de novo com o mesmo nome e o link do envio novo. Ela volta a esperar o Tales.
+- **Peça que saiu do projeto:** escreva `Retirar` no lugar do arquivo.
+- **Peça por ver não fecha o item:** se o bloco disser Pronto, o Painel mostra Testando até o Tales decidir. Ao gostar de tudo, o item vira Pronto.
+- **Antes de continuar, leia as mudanças pedidas.** Elas aparecem no comentário do Painel, na issue, como "Mudança pedida em", embaixo de cada item.
+- **Jogo grande:** cabem cerca de 150 peças por projeto. Junte as parecidas, como os quadros de uma mesma animação em um vídeo.
+
+Use os nomes dos itens exatamente como estão abaixo.
 
 ## Itens da Pré-produção de jogo
 

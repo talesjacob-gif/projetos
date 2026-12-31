@@ -7,7 +7,7 @@ import {fileURLToPath} from "node:url";
 // As mesmas regras do aplicativo: lidas do próprio index.html, para nunca ficarem diferentes.
 const pagina=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const nucleo=pagina.match(/\/\/ <nucleo>[\s\S]*?\/\/ <\/nucleo>/)[0];
-export const {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto}=new Function(nucleo+"\nreturn {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto};")();
+export const {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,tipoDe,pecaCerta}=new Function(nucleo+"\nreturn {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,tipoDe,pecaCerta};")();
 
 const PRE=1,PRODUCAO=2,QUALIDADE=3;
 export const SO_TALES="Teste no iPhone";
@@ -27,19 +27,52 @@ export function acharBloco(corpo){
   return {tipo:/andamento/i.test(linhas[i])?"andamento":"revisao",texto:resto.slice(0,fim<0?undefined:fim).join("\n")};
 }
 const campo=(bloco,n)=>bloco.match(new RegExp(`^[^\\p{L}\\n]*${n}[^\\p{L}\\n]*:[^\\p{L}\\p{N}\\n]*([\\p{L}\\p{N}].*?)[\\s*_]*$`,"imu"))?.[1].trim()||erro(`Falta a linha "${n}:".`);
-// Lê a tabela. Qualquer dúvida para tudo, com o motivo: nada é registrado pela metade.
-function lerTabela(bloco,partes,etapa){
-  const itens={},todos=partes.flatMap(x=>x.itens.map(nome=>({nome,parte:x.nome})));
+// As linhas das tabelas. O cabeçalho diz qual é: a segunda coluna é "Situação" ou "Material".
+function linhasDe(bloco,qual){
+  const l=[];let agora="situacao";
   for(const linha of bloco.split("\n")){
     if(!linha.trim().startsWith("|"))continue;
-    const [nome,situacao,...resto]=linha.trim().replace(/^\||\|$/g,"").split("|").map(s=>s.trim());
-    if(/^[-: ]*$/.test(nome)||["subetapa","item"].includes(simples(nome)))continue;
-    const certo=todos.find(i=>simples(i.nome)===simples(nome))||erro(`Não existe "${nome}" em ${ETAPAS[etapa]}. Os nomes são: ${todos.map(i=>i.nome).join("; ")}.`);
+    const celulas=linha.trim().replace(/^\||\|$/g,"").split("|").map(s=>s.trim());
+    if(["subetapa","item"].includes(simples(celulas[0]))){agora=simples(celulas[1]||"")==="material"?"material":"situacao";continue}
+    if(!celulas.every(c=>/^[-: ]*$/.test(c))&&agora===qual)l.push(celulas);
+  }
+  return l;
+}
+const acharItem=(nome,partes,etapa)=>{
+  const todos=partes.flatMap(x=>x.itens.map(nome=>({nome,parte:x.nome})));
+  return todos.find(i=>simples(i.nome)===simples(nome))||erro(`Não existe "${nome}" em ${ETAPAS[etapa]}. Os nomes são: ${todos.map(i=>i.nome).join("; ")}.`);
+};
+// Lê a tabela. Qualquer dúvida para tudo, com o motivo: nada é registrado pela metade.
+function lerTabela(bloco,partes,etapa){
+  const itens={};
+  for(const [nome,situacao,...resto] of linhasDe(bloco,"situacao")){
+    const certo=acharItem(nome,partes,etapa);
     const s=SITUACOES.find(x=>simples(x)===simples(situacao||""))||erro(`Situação desconhecida em "${certo.nome}": use ${SITUACOES.join(", ")}.`);
     if(itens[certo.nome])erro(`"${certo.nome}" aparece duas vezes.`);
     itens[certo.nome]={parte:certo.parte,situacao:s,motivo:resto.join(" | ").trim()};
   }
   return itens;
+}
+
+// Aceita o link do arquivo no GitHub, sempre com o número completo do envio. Guarda só o envio e o caminho.
+function lerArquivo(escrito,nome){
+  const s=escrito.replace(/^<|>$|`/g,"").replace(/^\[[^\]]*\]\((.*)\)$/,"$1");let a=s.match(/^https:\/\/(?:github\.com\/talesjacob-gif\/projetos\/(?:blob|raw)|raw\.(?:githubusercontent|githack)\.com\/talesjacob-gif\/projetos)\/([^?#]+)$/i)?.[1]||"";
+  try{a=decodeURIComponent(a)}catch(e){a=""}
+  if(!/^[0-9a-f]{40}\//.test(a))erro(`O arquivo de "${nome}" precisa ser um link deste repositório com o número completo do envio (40 letras e números), e não com o nome do ramo.`);
+  if(!tipoDe(a))erro(`O Painel não abre o tipo de arquivo de "${nome}". Use imagem (png, jpg, webp, gif, svg), som (mp3, wav, m4a, ogg), vídeo (mp4, mov) ou página (html).`);
+  if(!pecaCerta({nome,arquivo:a}))erro(`O link de "${nome}" não está certo.`);
+  return a;
+}
+function lerMaterial(bloco,partes,etapa){
+  const vistos=new Set();
+  return linhasDe(bloco,"material").map(([escrito,nome="",quando="",arquivo="",...sobra])=>{
+    const {nome:item,parte}=acharItem(escrito,partes,etapa),chave=item+"|"+simples(nome);
+    if(!nome)erro(`Falta o nome de um material em "${item}".`);
+    if(sobra.length)erro(`A linha de "${nome}" tem colunas demais.`);
+    if(nome.length>60||quando.length>90)erro(`Encurte "${nome.slice(0,60)}": o nome vai até 60 letras, e quando ou onde, até 90.`);
+    if(vistos.has(chave))erro(`O material "${nome}" aparece duas vezes em "${item}".`);vistos.add(chave);
+    return {item,parte,nome,quando,arquivo:simples(arquivo)==="retirar"?null:lerArquivo(arquivo,nome)};
+  });
 }
 
 export function lerRevisao(bloco,tipo){
@@ -57,13 +90,13 @@ export function lerAndamento(bloco,tipo){
   const quem=campo(bloco,"Produtor"),nome=campo(bloco,"Etapa"),etapa=ETAPAS.findIndex(e=>simples(nome).replace(/^\d\W*/,"").replace(/\W+$/,"")===simples(e));
   if(etapa<0)erro(`Não existe a etapa "${nome}".`);
   if(etapa!==PRE&&etapa!==PRODUCAO)erro(etapa===QUALIDADE?"Na Qualidade, quem registra é quem revisa, com o bloco de revisão.":"O Planejamento inicial é do Tales.");
-  const itens=lerTabela(bloco,PARTES[tipo][etapa],etapa);
-  if(!Object.keys(itens).length)erro("A tabela está vazia.");
+  const itens=lerTabela(bloco,PARTES[tipo][etapa],etapa),material=lerMaterial(bloco,PARTES[tipo][etapa],etapa);
+  if(!Object.keys(itens).length&&!material.length)erro("A tabela está vazia.");
   for(const [n,i] of Object.entries(itens)){
     if(i.situacao==="Reprovado")erro(`Reprovado é só da revisão, na Qualidade. Corrija "${n}".`);
     if(["Pronto","Não tem"].includes(i.situacao)&&!i.motivo)erro(`Falta dizer o que foi feito, ou por que não tem, em "${n}".`);
   }
-  return {quem,etapa,itens};
+  return {quem,etapa,itens,material};
 }
 
 const conferirEtapa=(plano,etapa)=>{if(plano.etapa!==etapa)erro(`No Painel, o projeto está em ${plano.etapa===null?"nenhuma etapa":plano.etapa>3?"pronto":ETAPAS[plano.etapa]}, e não em ${ETAPAS[etapa]}.`)};
@@ -81,18 +114,34 @@ export function registrarRevisao(plano,revisao,tipo,data){
   }
   return p;
 }
+const fechado=s=>["Pronto","Não tem"].includes(s);
+// Peça de mesmo nome é a mesma peça. Com arquivo novo, volta a esperar o Tales; o pedido dele fica à vista.
+function guardarPeca(d,{nome,quando,arquivo}){
+  const l=pecas(d),n=l.findIndex(m=>simples(m.nome)===simples(nome)),velha=l[n];
+  if(!arquivo){if(n>=0)l.splice(n,1);if(!l.length)delete d.material;return false}
+  const nova={nome:velha?.nome||nome,...(quando||velha?.quando)&&{quando:quando||velha.quando},arquivo};
+  if(velha?.arquivo===arquivo&&velha.decisao)nova.decisao=velha.decisao;
+  if(velha?.pedido)nova.pedido=velha.pedido;
+  d.material=n<0?[...l,nova]:l.map((m,i)=>i===n?nova:m);return velha?.arquivo!==arquivo;
+}
 // Andamento: só mexe nos itens listados, na etapa em que o projeto está. Nunca muda a etapa.
 export function registrarAndamento(plano,andamento,tipo,data){
   conferirEtapa(plano,andamento.etapa);const p={...structuredClone(plano),tipo};
   for(const [nome,{parte,situacao,motivo}] of Object.entries(andamento.itens)){
     const d=item(p,andamento.etapa,parte,nome);
-    const fechado=s=>["Pronto","Não tem"].includes(s);
     if(doTales(nome)){if(fechado(d.situacao))continue;d.situacao=fechado(situacao)?"Testando":situacao}
     else d.situacao=situacao;
     anotar(d,andamento.quem,data,motivo);
   }
+  const chegou=new Set();
+  for(const m of andamento.material||[]){const d=item(p,andamento.etapa,m.parte,m.item);if(guardarPeca(d,m))chegou.add(d)}
+  // Com peça que o Tales ainda não viu, o item não fecha pela IA nem continua fechado por causa das antigas.
+  const daIA=Object.entries(andamento.itens).filter(([n])=>!doTales(n)).map(([n,{parte}])=>item(p,andamento.etapa,parte,n));
+  for(const d of new Set([...chegou,...daIA]))if(fechado(d.situacao)&&paraVer(d))d.situacao="Testando";
   return p;
 }
+// O planejamento inteiro mora num comentário, e o GitHub aceita até 65.536 letras. Sobra um pouco para o Tales escrever.
+export const LIMITE=60000;
 
 async function principal(){
   const {GITHUB_EVENT_PATH,GITHUB_REPOSITORY:repo,GH_TOKEN,RESPOSTA,ACEITA,ISSUE}=process.env,{issue,comment}=JSON.parse(readFileSync(GITHUB_EVENT_PATH,"utf8"));
@@ -114,12 +163,20 @@ async function principal(){
     const lido=(bloco.tipo==="revisao"?lerRevisao:lerAndamento)(bloco.texto,tipo);
     const app=RESPOSTA?"claude":APPS[comment.performed_via_github_app?.slug];
     if(app&&!simples(lido.quem).includes(app))erro(`Quem publicou foi ${app[0].toUpperCase()+app.slice(1)}, mas o nome no bloco é ${lido.quem}.`);
+    // Cada arquivo precisa existir no envio citado, para não aparecer quebrado no celular do Tales.
+    const novos=[...new Set((lido.material||[]).map(m=>m.arquivo).filter(Boolean))];
+    for(let i=0;i<novos.length;i+=10)await Promise.all(novos.slice(i,i+10).map(async a=>{
+      const r=await fetch(`https://api.github.com/repos/${repo}/contents/${a.slice(41).split("/").map(encodeURIComponent).join("/")}?ref=${a.slice(0,40)}`,{method:"HEAD",headers:{Accept:"application/vnd.github.raw+json",Authorization:"Bearer "+GH_TOKEN}});
+      if(r.status===404)erro(`Não achei ${a.slice(41)} no envio ${a.slice(0,7)}. Envie o arquivo para o GitHub antes de publicar o bloco.`);
+      if(!r.ok)erro(`O GitHub respondeu com erro ${r.status} ao conferir ${a.slice(41)}.`);
+    }));
     const c=await buscar()||erro("Este projeto ainda não tem planejamento salvo. O Tales precisa abrir o projeto no Painel e tocar em Salvar. Depois, publique o bloco de novo.");
     const data=new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo"}).format(RESPOSTA?new Date():new Date(comment.created_at));
     const registrar=bloco.tipo==="revisao"?registrarRevisao:registrarAndamento;
     // Outro registro, ou o Tales, pode gravar ao mesmo tempo. Grava sobre a versão mais nova, confere e repete.
     for(let vez=1,la=c;;vez++){
       const antes=ler(la),novo=texto(registrar(antes,lido,tipo,data));
+      if(novo.length>LIMITE&&novo.length>la.body.length)erro("O planejamento chegou ao tamanho máximo que o GitHub guarda. Junte peças parecidas em uma só ou retire as que o Tales já aprovou.");
       const agora=await buscar();
       if(agora.updated_at===la.updated_at){
         tentou=true;await api("issues/comments/"+la.id,"PATCH",{body:novo});
