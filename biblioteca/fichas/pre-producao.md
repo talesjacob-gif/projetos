@@ -14,6 +14,6 @@ Copie para um comentário na issue do projeto e mantenha atualizada. Situação:
 | Direção de áudio, se houver som | a fazer | |
 | Demo | a fazer | |
 
-A cada mudança de situação, publique também o [andamento no Painel](../PAINEL.md).
+A cada mudança de situação, publique também o [andamento no Painel](../PAINEL.md), com o material para o Tales ver.
 
 **Passagem:** nome definitivo e protótipo e demo aprovados no iPhone abrem a Produção.
