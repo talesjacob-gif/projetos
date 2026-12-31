@@ -25,15 +25,52 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0
 .troca{display:grid;grid-template-columns:1fr 1fr;background:var(--fundo-azul);border-radius:14px;padding:4px;margin:16px 0 12px}
 .troca button{text-align:center;border-radius:11px;font-weight:600;color:#fff}
 .troca button[aria-pressed=true]{background:#fff;color:var(--azul)}
-/* Os quatro blocos do ícone são as quatro etapas. Âmbar é sempre "aqui, agora". */
-.blocos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.bloco{background:var(--fundo-azul);border-radius:18px;padding:12px 14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
-.bloco b{font-size:32px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-.bloco span{font-size:15px;font-weight:600}
-.bloco[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
-.grupos{display:flex;gap:8px;margin-top:8px}
-.grupos button{flex:1;text-align:center;border-radius:14px;background:var(--fundo-azul);font-size:15px;font-weight:600}
-.grupos button[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
+/* Destaque: um projeto só, no alto, com a imagem dele. */
+header.inicio #topo{display:flex;flex-direction:column}
+header.inicio.comFoto{background:linear-gradient(rgba(14,19,56,.62),rgba(14,19,56,.12) 34%,rgba(14,19,56,.7) 68%,rgba(14,19,56,.9)),var(--foto) center/cover #141a3c}
+header.inicio.comFoto .troca{background:rgba(14,19,56,.62)}
+header.inicio h1{font-size:22px}
+.troca button{display:flex;align-items:center;justify-content:center;gap:8px}
+.troca i{font-style:normal;min-width:24px;height:24px;border-radius:12px;padding:0 7px;background:var(--ambar);color:var(--tinta);font-size:15px;font-weight:800;display:grid;place-items:center}
+.destaque{display:flex;flex-direction:column;align-items:flex-start;width:100%;color:#fff;padding-top:14px}
+.comFoto .destaque,.reserva .destaque{min-height:320px;justify-content:flex-end}
+.destaque .titulo{gap:14px}
+.destaque .titulo strong{font-size:27px;line-height:1.12;font-weight:800;letter-spacing:-.02em;text-wrap:balance;min-width:0;overflow-wrap:anywhere}
+.destaque .icone{width:60px;height:60px;border-radius:14px}
+.destaque p{margin:12px 0 0;font-size:17px}
+.destaque .abrir{margin-top:14px;width:100%;min-height:50px;border-radius:14px;background:#fff;color:var(--azul);font-weight:700;display:flex;align-items:center;justify-content:center}
+.aviso{display:inline-block;background:var(--ambar);color:var(--tinta);font-size:15px;font-weight:700;border-radius:9px;padding:4px 10px;margin-bottom:10px}
+/* As quatro etapas em uma faixa só. Âmbar é sempre "aqui, agora". */
+.faixaEtapas{display:grid;grid-template-columns:repeat(4,auto);background:var(--papel);border-radius:18px;padding:5px;margin-bottom:20px}
+.faixaEtapas button{border-radius:14px;padding:9px 2px 8px;text-align:center;font-size:clamp(11px,3.25vw,14px);font-weight:600;line-height:1.15;color:var(--cinza);white-space:nowrap}
+.faixaEtapas b{display:block;font-size:22px;font-weight:800;color:var(--tinta);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.faixaEtapas .zero b{color:#8189a5;font-weight:600}
+.faixaEtapas [aria-pressed=true],.faixaEtapas [aria-pressed=true] b{background:var(--ambar);color:var(--tinta)}
+.cabeca{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;min-height:44px}
+.cabeca h2{margin:0}
+.cabeca button{color:var(--azul);font-weight:650}
+/* Arte do projeto: a imagem dele; sem ela, o ícone grande sobre as próprias cores. */
+.arte{position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(150deg,#4a57c9,#28338f) center/cover}
+.arte .borrao{position:absolute;inset:0}
+.arte .borrao .icone{width:100%;height:100%;border-radius:0;transform:scale(1.8);filter:blur(22px) saturate(1.25)}
+.arte .borrao .letra{display:none}
+.arte>.icone{position:relative;width:76px;height:76px;border-radius:18px;box-shadow:0 6px 18px rgba(14,19,56,.28)}
+.arte>.letra{background:none;box-shadow:none;color:#fff;font-size:56px}
+.arte.foto>*{display:none}
+button.projeto{display:grid;grid-template-columns:104px 1fr;overflow:hidden;padding:0;min-height:124px}
+.projeto .arte .icone:not(.letra){position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
+.projeto .borrao{display:none}
+.projeto .corpo{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:14px 16px}
+.projeto .nome{margin-bottom:10px;line-height:1.2}
+.projeto p{margin-top:10px}
+.projeto .aviso{margin:11px 0 0;align-self:flex-start}
+.estante{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin-bottom:12px}
+.estante>div{display:flex;flex-direction:column;min-width:0}
+.estante button{flex:1;display:flex;flex-direction:column;width:100%;font-weight:650;line-height:1.25;min-width:0}
+.estante .arte{width:100%;aspect-ratio:1;border-radius:18px;margin-bottom:8px;flex:none}
+.estante .testar{align-self:flex-start;padding-right:16px}
+.verMais{width:100%;text-align:center;min-height:50px;border-radius:14px;background:#e3e7f4;color:var(--azul);font-weight:700;margin-bottom:24px}
+details.chave{background:none;padding:0 4px;margin:0}.chave strong{font-size:16px;font-weight:600;color:var(--cinza)}
 main{padding:18px 0 calc(env(safe-area-inset-bottom) + 130px);overflow-wrap:anywhere}
 h2{font-size:20px;font-weight:700;margin:4px 0 10px}
 .projeto{display:block;width:100%;background:var(--papel);border-radius:18px;padding:16px;margin-bottom:10px}
@@ -44,11 +81,9 @@ h2{font-size:20px;font-weight:700;margin:4px 0 10px}
 .trilha i{height:12px;border-radius:5px;border:2px solid #c3c9da}
 .trilha i.ok{background:var(--azul);border-color:var(--azul)}
 .trilha i.aqui{background:var(--ambar);border-color:var(--ambar)}
-.linhaJogo{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 12px;border-bottom:1px solid var(--linha)}
-.linhaJogo button{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px}
 .painel{background:var(--papel);border-radius:18px;overflow:hidden}
 .painel>:last-child{border-bottom:0}
-.nome strong,.linhaJogo button span:last-child,.faixa span{min-width:0}
+.nome strong,.faixa span{min-width:0}
 .testar{flex:none;color:var(--azul);font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
 .vazio{color:var(--cinza);padding:20px 4px}
 .volta{color:#fff;font-weight:600;margin-left:-4px}
@@ -647,7 +682,7 @@ function icone(p){
   img.onerror=()=>{if(++n<ICONES.length)img.src=base+ICONES[n];else if(navigator.onLine)achados.set(base,n)};
   img.src=base+ICONES[n];return letra;
 }
-const CURTAS=["Planejamento","Pré-produção","Produção","Qualidade"],GRUPOS=[...ETAPAS.map((n,i)=>[n,i]),["Prontos",4],["Sem etapa",null]];
+const CURTAS=["Planejamento","Pré-produção","Produção","Qualidade"];
 let coluna,tipo="Jogo";
 // Avisos no alto: versão nova e texto não guardado em qualquer tela; o resto, na inicial.
 let versaoNova=false,versaoErro=false,falha="";
@@ -671,31 +706,47 @@ function faixas(){
   if(soltos.length)por(soltos.length>1?`${soltos.length} projetos têm mudanças que não foram salvas no GitHub.`:`${soltos[0].nome} tem mudanças que não foram salvas no GitHub.`,"Abrir",abrir(soltos[0]));
   if(falha)por(falha,"Tentar de novo",e=>{e.currentTarget.disabled=true;sincronizar()});
 }
+const feito4=p=>[0,1,2,3].reduce((s,e)=>s+evolucao(p,e),0),abrirProjeto=p=>p.fora?projeto(p,Math.min(p.etapa??0,3)):capa(p);
+const contaEspera=n=>n===1?"1 esperando você":n+" esperando você";
+let estanteToda=false;
+// Tela inicial: um projeto em destaque, os outros em andamento e a estante dos prontos.
 function lista(){
   const foco=focoAtual();atual=null;avisar=()=>{};gravar=()=>{};barra.hidden=true;tela.inert=false;
-  const doTipo=projetos.filter(p=>p.tipo===tipo),quantos=e=>doTipo.filter(p=>p.etapa===e).length;
-  if(coluna===undefined&&doTipo.length)coluna=[0,1,2,3,4,null].find(quantos)??0;
-  const troca=no("div",null,"troca"),blocos=no("div",null,"blocos"),grupos=no("div",null,"grupos");
-  for(const [nome,v] of [["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){const b=botao(nome,()=>{tipo=v;coluna=undefined;lista()});b.setAttribute("aria-pressed",tipo===v);b.dataset.foco=v;troca.append(b)}
-  const abrir=(b,e)=>{b.onclick=()=>{coluna=e;lista()};b.setAttribute("aria-pressed",coluna===e);b.dataset.foco="grupo"+e;return b};
-  CURTAS.forEach((nome,e)=>{const b=abrir(botao("",null,"bloco"),e);b.append(no("b",String(quantos(e))),no("span",`${e+1}. ${nome}`));blocos.append(b)});
-  for(const [nome,e] of [["Prontos",4],["Sem etapa",null]])grupos.append(abrir(botao(`${nome}: ${quantos(e)}`),e));
-  fundo();topo.replaceChildren(no("h1","Painel do Estúdio"),troca,blocos,grupos);
-  const vistos=doTipo.filter(p=>p.etapa===coluna),nome=GRUPOS.find(g=>g[1]===coluna)?.[0];
-  faixas();tela.replaceChildren();if(nome)tela.append(no("h2",nome));
-  if(!vistos.length)tela.append(no("p",projetos.length?`Nenhum ${tipo==="Jogo"?"jogo":"aplicativo"} aqui.`:aviso,"vazio"));
-  if(coluna===4&&vistos.length){
-    const c=no("div",null,"painel");c.style.marginBottom="12px";
-    for(const p of vistos){const l=no("div",null,"linhaJogo"),b=botao("",()=>capa(p));b.append(icone(p),no("span",p.nome));l.append(b);const u=p.teste?.url||p.link;if(u)l.append(link(p.teste?.url?"Testar em teste":"Testar",u,"testar"));c.append(l)}
-    tela.append(c);
-  }else for(const p of vistos){
-    const c=botao("",()=>p.fora?projeto(p,Math.min(p.etapa??0,3)):capa(p),"projeto"),n=no("span",null,"nome"),trilha=no("span",null,"trilha"),passo=no("p","Próximo passo: ");
-    n.append(icone(p),no("strong",p.nome));
+  const doTipo=projetos.filter(p=>p.tipo===tipo),andando=doTipo.filter(p=>p.etapa!==4),prontos=doTipo.filter(p=>p.etapa===4),espera=new Map(projetos.map(p=>[p,esperando(p).length]));
+  if(coluna!==undefined&&!andando.some(p=>p.etapa===coluna))coluna=undefined;
+  // Em destaque: o que mais espera o Tales; sem nenhum esperando, o mais adiantado.
+  const destaque=andando.filter(p=>!p.fora&&p.etapa!==null).sort((a,b)=>espera.get(b)-espera.get(a)||b.etapa-a.etapa||feito4(b)-feito4(a))[0];
+  const troca=no("div",null,"troca");
+  for(const [nome,v] of [["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){
+    const b=botao(nome,()=>{tipo=v;coluna=undefined;estanteToda=false;lista()}),n=projetos.filter(p=>p.tipo===v).reduce((s,p)=>s+espera.get(p),0);
+    if(n){b.append(no("i",String(n)));b.setAttribute("aria-label",`${nome}, ${contaEspera(n)}`)}b.setAttribute("aria-pressed",tipo===v);b.dataset.foco=v;troca.append(b)}
+  const id=destaque&&idDe(destaque);fundo(destaque,"inicio"+(id&&fundos.get(id)!==""&&comImagem.includes(id)?" reserva":""));topo.replaceChildren(no("h1","Painel do Estúdio"),troca);
+  if(destaque){
+    const b=botao("",()=>abrirProjeto(destaque),"destaque"),t=no("span",null,"titulo"),n=espera.get(destaque);t.append(icone(destaque),no("strong",destaque.nome));b.dataset.foco="destaque";
+    if(n)b.append(no("span",contaEspera(n),"aviso"));
+    b.append(t,no("p",`Etapa ${destaque.etapa+1} de 4 · ${ETAPAS[destaque.etapa]}`),no("span","Abrir projeto","abrir"));topo.append(b);
+  }
+  faixas();tela.replaceChildren();
+  const etapas=no("div",null,"faixaEtapas");
+  CURTAS.forEach((nome,e)=>{const n=doTipo.filter(p=>p.etapa===e).length,b=botao("",()=>{coluna=coluna===e?undefined:e;lista()},n?"":"zero");b.append(no("b",String(n)),nome);b.disabled=!n;b.setAttribute("aria-pressed",coluna===e);b.setAttribute("aria-label",`${ETAPAS[e]}: ${n}`);b.dataset.foco="grupo"+e;etapas.append(b)});
+  tela.append(etapas);
+  const vistos=coluna===undefined?andando.filter(p=>p!==destaque):andando.filter(p=>p.etapa===coluna),cabeca=no("div",null,"cabeca");
+  if(coluna!==undefined){cabeca.append(no("h2",ETAPAS[coluna]),botao("Ver todos",()=>{coluna=undefined;lista()}));tela.append(cabeca)}
+  else if(vistos.length){cabeca.append(no("h2",destaque?"Também em andamento":"Em andamento"));tela.append(cabeca)}
+  if(!andando.length&&!prontos.length)tela.append(no("p",projetos.length?`Nenhum ${tipo==="Jogo"?"jogo":"aplicativo"} aqui.`:aviso,"vazio"));
+  for(const p of vistos){
+    const c=botao("",()=>abrirProjeto(p),"projeto"),q=no("span",null,"corpo"),n=no("span",null,"nome"),trilha=no("span",null,"trilha"),passo=no("p","Próximo passo: "),x=espera.get(p);
+    n.append(no("strong",p.nome));
     ETAPAS.forEach((_,i)=>trilha.append(no("i",null,p.etapa===null||i>p.etapa?"":i<p.etapa?"ok":"aqui")));
     trilha.setAttribute("role","img");trilha.setAttribute("aria-label",p.etapa===null?"Sem etapa":`Etapa ${p.etapa+1} de 4`);
-    passo.append(no("b",proximo(p)));c.append(n,trilha,passo);if(p.pendente&&(numeroIssue(p)||p.fora))c.append(no("p",(p.fora?"Fora da lista de pedidos abertos. ":"")+"Não salvo no GitHub","falta"));tela.append(c);
+    passo.append(no("b",proximo(p)));q.append(n,trilha,x?no("span",contaEspera(x),"aviso"):passo);if(p.pendente&&(numeroIssue(p)||p.fora))q.append(no("p",(p.fora?"Fora da lista de pedidos abertos. ":"")+"Não salvo no GitHub","falta"));c.append(arte(p),q);tela.append(c);
   }
-  tela.append(caixaChave());if(projetos.length)tela.append(no("p",aviso,"nota"));
+  if(coluna===undefined&&prontos.length){
+    const cab=no("div",null,"cabeca"),g=no("div",null,"estante"),mostra=estanteToda||prontos.length<=6?prontos:prontos.slice(0,4);cab.append(no("h2",`Prontos (${prontos.length})`));
+    for(const p of mostra){const d=no("div"),b=botao("",()=>capa(p)),u=p.teste?.url||p.link;b.append(arte(p),no("span",p.nome));d.append(b);if(u){const a=link(p.teste?.url?"Testar em teste":"Testar",u,"testar");a.setAttribute("aria-label",`Testar ${p.nome}`);d.append(a)}g.append(d)}
+    tela.append(cab,g);if(mostra.length<prontos.length)tela.append(botao(`Ver os ${prontos.length} prontos`,()=>{estanteToda=true;lista()},"verMais"));
+  }
+  const chave=caixaChave();chave.classList.add("chave");tela.append(chave);if(projetos.length)tela.append(no("p",aviso,"nota"));
   mostrarTela("lista");devolverFoco(foco);
 }
 function caixaChave(){
@@ -717,16 +768,30 @@ const FUNDOS=["fundo.jpg","arte/referencia.jpg","arte/referencia.png"],fundos=ne
 function fundo(p,modo){
   const alto=topo.parentNode,id=p&&idDe(p);alto.className=modo||"";alto.dataset.de=id||"";if(!p)return;
   const pintar=u=>{if(alto.dataset.de===id&&u){alto.style.setProperty("--foto",`url("${u}")`);alto.classList.add("comFoto")}};
-  if(fundos.has(id))return pintar(fundos.get(id));
+  imagemDe(p,pintar);
+}
+// Quem já mostrou imagem neste aparelho abre com o espaço dela guardado, para a tela inicial não pular.
+const COM_IMAGEM="painel-estudio-com-imagem";let comImagem=[];
+try{const l=JSON.parse(localStorage.getItem(COM_IMAGEM));if(Array.isArray(l))comImagem=l}catch(e){}
+function lembrarImagem(id){if(comImagem.includes(id))return;comImagem.push(id);try{localStorage.setItem(COM_IMAGEM,JSON.stringify(comImagem))}catch(e){}}
+function imagemDe(p,pronta){
+  const id=idDe(p);if(fundos.has(id))return pronta(fundos.get(id));
   const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:""),l=[...base?FUNDOS.map(f=>base+f):[],...p.imagem?[p.imagem]:[]],img=new Image();let n=0;
-  img.onload=()=>{fundos.set(id,l[n]);pintar(l[n])};
+  img.onload=()=>{fundos.set(id,l[n]);lembrarImagem(id);pronta(l[n])};
   img.onerror=()=>{if(++n<l.length)img.src=l[n];else if(navigator.onLine)fundos.set(id,"")};
   if(l.length)img.src=l[0];
+}
+// A arte já carregada é reaproveitada, para os cartões não piscarem a cada atualização da lista.
+const artes=new Map();
+function arte(p){
+  const id=idDe(p),pronta=artes.get(id);if(pronta&&(pronta.classList.contains("foto")||pronta.querySelector(":scope>img")))return pronta;
+  const a=no("span",null,"arte"),b=no("span",null,"borrao");b.append(icone(p));a.append(b,icone(p));a.setAttribute("aria-hidden","true");artes.set(id,a);
+  imagemDe(p,u=>{if(u){a.style.backgroundImage=`url("${u}")`;a.classList.add("foto")}});return a;
 }
 // Resumo: a primeira tela de qualquer projeto. Só mostra o que já está no pedido e no planejamento.
 function capa(p){
   const foco=focoAtual();atual=p;etapaVista=null;subVista=itemVisto=null;avisar=()=>{};gravar=()=>{};barra.hidden=true;tela.inert=false;
-  const voltar=botao("‹ Projetos",()=>{tipo=p.tipo;coluna=p.etapa;lista()},"volta"),titulo=no("div",null,"titulo");titulo.append(icone(p),no("h1",p.nome));
+  const voltar=botao("‹ Projetos",()=>{tipo=p.tipo;if(coluna!==p.etapa)coluna=undefined;lista()},"volta"),titulo=no("div",null,"titulo");titulo.append(icone(p),no("h1",p.nome));
   const palavras=PARTES[p.tipo][0].find(x=>x.nome.startsWith("Três palavras")),tres=palavras.itens.map(n=>item(p,0,palavras.nome,n).nota.trim()).filter(x=>x&&x.length<25);
   topo.replaceChildren(voltar,titulo,...p.frase?[no("p",p.frase,"frase")]:[],...tres.length?[no("p",tres.join(" · "),"palavras")]:[]);
   faixas();tela.replaceChildren();
@@ -753,7 +818,7 @@ function capa(p){
 }
 function projeto(p,e,alvo){
   const foco=focoAtual();if(atual!==p||etapaVista!==e)subVista=itemVisto=null;atual=p;etapaVista=e;
-  const visao=no("div"),subs=[],titulo=no("div",null,"titulo"),abas=no("div",null,"etapas"),voltar=botao(p.fora?"‹ Projetos":"‹ Resumo",()=>p.fora?sair():capa(p),"volta"),sair=()=>{tipo=p.tipo;coluna=p.etapa;lista()};titulo.append(icone(p),no("h1",p.nome));
+  const visao=no("div"),subs=[],titulo=no("div",null,"titulo"),abas=no("div",null,"etapas"),voltar=botao(p.fora?"‹ Projetos":"‹ Resumo",()=>p.fora?sair():capa(p),"volta"),sair=()=>{tipo=p.tipo;if(coluna!==p.etapa)coluna=undefined;lista()};titulo.append(icone(p),no("h1",p.nome));
   CURTAS.forEach((n,i)=>{
     const passou=p.etapa!==null&&i<p.etapa,b=botao("",()=>projeto(p,i),i===p.etapa?"aqui":"");
     const m=no("em");m.append(no("i"));m.setAttribute("aria-hidden","true");b.append(no("b",passou?"✓":String(i+1)),n,m);b.setAttribute("aria-pressed",i===e);b.dataset.foco="etapa"+i;abas.append(b)});
