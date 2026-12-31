@@ -76,6 +76,15 @@ h1:focus{outline:none}
 .passo p{margin:0;color:var(--cinza);font-size:16px}
 .passo strong{display:block;font-size:21px;line-height:1.25;margin:2px 0 14px}
 .passo button{width:100%}
+.passo .acoes{margin:14px 0 0}.passo .acoes>*{width:auto;min-width:0;min-height:50px}
+.passo>strong:has(+.acoes){margin-bottom:0}
+.passo .nota{margin:10px 0 0;font-size:15px}
+.esperando{margin:12px -18px 0;border-bottom:1px solid var(--linha)}
+.passo .espera{display:grid;grid-template-columns:1fr 12px;gap:1px 12px;align-items:center;width:100%;min-height:60px;padding:9px 14px 10px 18px;border-top:1px solid var(--linha)}
+.espera b{font-weight:650;line-height:1.3}
+.espera span{color:var(--cinza);font-size:15px;line-height:1.3}
+.espera::after{content:"›";grid-column:2;grid-row:1/3;color:var(--azul);font-size:22px;font-weight:700}
+.passo .mais{width:100%;min-height:48px;color:var(--azul);font-weight:650;border-top:1px solid var(--linha);text-align:center}
 .linhaEtapa{display:grid;grid-template-columns:28px 1fr auto 12px;gap:7px 10px;align-items:center;width:100%;min-height:66px;padding:12px 14px 14px 16px;border-top:1px solid var(--linha)}
 .linhaEtapa b{width:28px;height:28px;border-radius:9px;background:#e3e7f4;color:var(--azul);display:grid;place-items:center;font-size:16px}
 .linhaEtapa .aqui{background:var(--ambar);color:var(--tinta)}
@@ -338,7 +347,7 @@ function juntarItens(meus,base,deles){
     n.situacao=m.situacao===d.situacao||m.situacao===b.situacao?d.situacao:d.situacao===b.situacao||feito(d.situacao)?m.situacao:d.situacao;
     const mat=juntarMaterial(pecas(m),pecas(b),pecas(d));dois+=mat.dois;if(mat.juntas.length)n.material=mat.juntas;
     // Chegou peça nova num item que eu tinha acabado de dar como pronto: falta ver.
-    if(m.situacao!==d.situacao&&feito(n.situacao)&&paraVer(d)&&pecas(d).some(x=>!pecas(m).some(y=>y.arquivo===x.arquivo)))n.situacao="Testando";
+    if(n.situacao===m.situacao&&m.situacao!==b.situacao&&m.situacao!==d.situacao&&feito(m.situacao)&&paraVer(d)&&pecas(d).some(x=>!pecas(m).some(y=>y.arquivo===x.arquivo)))n.situacao="Testando";
     itens[k]=n;
   }
   return {itens,dois};
@@ -604,6 +613,13 @@ const encher=(m,v)=>{m.firstElementChild.style.width=v+"%"};
 // "Quem, data: motivo" vira título e texto.
 function pintarIA(m,ia){const v=ia?.match(/^([^:]{1,60}): ([\s\S]*)$/);m.hidden=!ia;m.replaceChildren(no("b","Anotação da IA"+(v?", "+v[1]:"")),v?v[2]:ia||"")}
 const reprovados=p=>PARTES[p.tipo][3].reduce((s,x)=>s+x.itens.filter(n=>item(p,3,x.nome,n).situacao==="Reprovado").length,0);
+// O que só anda com o Tales, na etapa atual: material para ver, item em teste ou a aprovação da etapa.
+function esperando(p){
+  const e=p.etapa;if(e===null||e>3||p.fora)return [];
+  if(!pendentes(p,e))return [{nome:"Aprovar a etapa",onde:ETAPAS[e]+", tudo pronto"}];
+  return PARTES[p.tipo][e].flatMap(x=>x.itens.map(nome=>({x,nome,d:item(p,e,x.nome,nome)}))).filter(i=>i.d.situacao==="Testando"||paraVer(i.d))
+    .map(({x,nome,d})=>({parte:x.nome,nome,onde:(x.nome===nome?"":x.nome+" · ")+(paraVer(d)?paraVer(d)+" para ver":"testar")}));
+}
 function proximo(p){
   if(p.etapa===null)return "Definir em que etapa está";
   if(p.etapa>3)return "Nada pendente";
@@ -715,7 +731,14 @@ function capa(p){
   topo.replaceChildren(voltar,titulo,...p.frase?[no("p",p.frase,"frase")]:[],...tres.length?[no("p",tres.join(" · "),"palavras")]:[]);
   faixas();tela.replaceChildren();
   const atualE=p.etapa===null?0:Math.min(p.etapa,3),passo=no("div",null,"passo");
-  passo.append(no("p",p.etapa===null?"Sem etapa":`Etapa ${p.etapa+1} de 4 · ${ETAPAS[p.etapa]}`),no("strong",(p.etapa===null?"":"Próximo passo: ")+proximo(p)),botao("Continuar",()=>projeto(p,atualE),"cheio"));
+  const espera=esperando(p),nos=testar(p,"leve"),botoes=no("div",null,"acoes");botoes.append(botao("Continuar",()=>projeto(p,atualE),"cheio"),...nos.filter(x=>x.tagName==="A"));
+  passo.append(no("p",p.etapa===null?"Sem etapa":`Etapa ${p.etapa+1} de 4 · ${ETAPAS[p.etapa]}`),no("strong",espera.length?espera.length===1?"1 item esperando você":espera.length+" itens esperando você":(p.etapa===null?"":"Próximo passo: ")+proximo(p)));
+  if(espera.length){
+    // Cada linha abre direto o item. Mais de três ficam atrás de um toque.
+    const l=no("div",null,"esperando"),linhas=espera.map(i=>{const b=botao("",()=>projeto(p,atualE,i),"espera");b.append(no("b",i.nome),no("span",i.onde));return b}),corta=linhas.length>4&&!p.verTudo;
+    l.append(...corta?linhas.slice(0,3):linhas);if(corta)l.append(botao(`Ver os outros ${linhas.length-3}`,()=>{p.verTudo=true;capa(p)},"mais"));passo.append(l);
+  }
+  passo.append(botoes,...nos.filter(x=>x.tagName==="P"));
   if(p.pendente&&(numeroIssue(p)||p.fora))passo.append(no("p","Há mudanças não salvas no GitHub","faltando"));
   const q=no("div",null,"evolucao doProjeto"),alto=no("div"),m=medidor(),tudo=[0,1,2,3].reduce((s,e)=>s+total(p,e),0),ok=[0,1,2,3].reduce((s,e)=>s+(p.etapa!==null&&e<p.etapa?total(p,e):total(p,e)-pendentes(p,e)),0),v=Math.floor(100*ok/tudo);
   alto.append(no("h2","Projeto inteiro"),no("strong",v+"%"));encher(m,v);q.append(alto,m,no("p",p.etapa>3?"Projeto pronto":`${p.etapa??0} de 4 etapas aprovadas`));
@@ -723,12 +746,12 @@ function capa(p){
     const passou=p.etapa!==null&&e<p.etapa,l=botao("",()=>projeto(p,e),"linhaEtapa"),b=medidor(),x=evolucao(p,e);encher(b,x);
     l.append(no("b",passou?"✓":String(e+1),passou?"ok":e===p.etapa?"aqui":""),no("strong",n),no("span",x+"%"),b);l.dataset.foco="etapa"+e;
     l.setAttribute("aria-label",`${e+1}. ${n}${passou?", aprovada":e===p.etapa?", etapa atual":""}, ${x}% pronta`);q.append(l)});
-  const nos=testar(p,"leve"),acoes=no("div",null,"acoes");acoes.append(...nos.filter(x=>x.tagName==="A"),...p.issue?[link("Abrir o pedido",p.issue,"leve")]:[]);
-  tela.append(...p.etapa>3?[]:[passo],q,acoes,...nos.filter(x=>x.tagName==="P"));
+  const acoes=no("div",null,"acoes");acoes.append(...p.etapa>3?nos.filter(x=>x.tagName==="A"):[],...p.issue?[link("Abrir o pedido",p.issue,"leve")]:[]);
+  tela.append(...p.etapa>3?[]:[passo],q,acoes,...p.etapa>3?nos.filter(x=>x.tagName==="P"):[]);
   telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,campos:()=>capa(p)};
   fundo(p,"alto");mostrarTela(idDe(p));devolverFoco(foco);
 }
-function projeto(p,e){
+function projeto(p,e,alvo){
   const foco=focoAtual();if(atual!==p||etapaVista!==e)subVista=itemVisto=null;atual=p;etapaVista=e;
   const visao=no("div"),subs=[],titulo=no("div",null,"titulo"),abas=no("div",null,"etapas"),voltar=botao(p.fora?"‹ Projetos":"‹ Resumo",()=>p.fora?sair():capa(p),"volta"),sair=()=>{tipo=p.tipo;coluna=p.etapa;lista()};titulo.append(icone(p),no("h1",p.nome));
   CURTAS.forEach((n,i)=>{
@@ -899,7 +922,8 @@ function projeto(p,e){
   telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,campos:()=>{itens.forEach(x=>x.pintar());faixas();avisar()}};
   itens.forEach(x=>x.pintar());
   if(grava&&SEGURO){avisar=mostrar;mostrar()}else{avisar=()=>atualizar();atualizar()}
-  faixas();fundo(p,"baixo");ver();devolverFoco(foco);
+  const n=alvo?.parte?itens.findIndex(i=>i.nome===alvo.nome&&subs[i.sub].x.nome===alvo.parte):-1;
+  faixas();fundo(p,"baixo");if(n>=0)abrirItem(n);else ver();devolverFoco(foco);
 }
 // ---------- Material do item: um jeito só de ver, ouvir e decidir, em qualquer projeto ----------
 const enderecoDe=a=>`https://raw.${tipoDe(a)==="link"?"githack":"githubusercontent"}.com/${DONO}/projetos/${a.split("/").map(encodeURIComponent).join("/")}`;
