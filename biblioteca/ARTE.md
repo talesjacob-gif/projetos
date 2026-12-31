@@ -1,5 +1,7 @@
 # Critério de arte e fluidez
 
+A [direção criativa](DIRECAO-CRIATIVA.md) vem antes: a ideia central e o caminho que o Tales escolheu mandam em tudo o que está aqui.
+
 Vale para todo jogo, com ou sem personagem. No protótipo, registre a proposta no `arte.md` e entregue o ícone próprio. A partida continua com formas simples, sem arte final.
 
 ## Identidade visual de cada jogo
@@ -78,7 +80,7 @@ O personagem precisa parecer vivo o tempo todo, e não um desenho que toca uma a
 
 ## Em aplicativo
 
-A identidade é própria do aplicativo e parte das três palavras. Onde este guia fala em jogo, partida, personagem ou cenário, ler: as telas do fluxo principal. A tela de amostra é feita na tecnologia da ficha, não precisa ser Godot. Priorizar leitura: texto legível, contraste, o mesmo botão sempre igual e movimento só para mostrar o que mudou.
+A identidade é própria do aplicativo, parte da ideia central e das três palavras e fica escrita no `arte.md`, na pasta dele, como em jogo. Onde este guia fala em jogo, partida, personagem ou cenário, ler: as telas do fluxo principal. A tela de amostra é feita na tecnologia da ficha, não precisa ser Godot. Priorizar leitura: texto legível, contraste, o mesmo botão sempre igual e movimento só para mostrar o que mudou.
 
 Na Produção, a parte **Visual** confere se a identidade aprovada na Pré-produção chegou ao aplicativo inteiro:
 

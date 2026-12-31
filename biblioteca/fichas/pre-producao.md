@@ -9,6 +9,7 @@ Copie para um comentário na issue do projeto e mantenha atualizada. Situação:
 | Mecânica ou função principal | a fazer | |
 | Protótipo | a fazer | |
 | Mecânicas e sistemas, ou dados e regras | a fazer | |
+| Três caminhos para o visual e o ícone | a fazer | |
 | Direção de arte e telas | a fazer | |
 | Imagem do projeto (`fundo.jpg`) | a fazer | |
 | Direção de áudio, se houver som | a fazer | |

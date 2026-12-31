@@ -23,6 +23,7 @@ Falha crítica (perda de dados, cobrança errada, exposição indevida) ou alta 
 | Fluidez percebida | Não há engasgo perceptível no percurso principal; meta inicial de 30 fps pode ser ajustada por jogo. | Medição com aparelho identificado + observação do percurso. |
 | Interrupção e retorno | Sair/voltar pausa corretamente e não duplica áudio ou lógica. | Teste no aparelho com alternância de app. |
 | Progresso e integridade | Fechar/reabrir não perde nem duplica progresso/itens/estado, inclusive interrompendo durante o salvamento. | Antes e depois do teste com registro da versão. |
+| Direção criativa | A [ideia central](DIRECAO-CRIATIVA.md#4-qualidade-continua-fiel) aparece na tela, no som e no ícone, e nada do que não pode parecer entrou. | Capturas ao lado do caminho escolhido, com a ideia central escrita. |
 | Ícone do projeto | A primeira versão tem [ícone próprio](IDENTIDADE.md#ícones-de-projeto) reconhecível a 48 px, matriz opaca de 1024 px e variantes derivadas para a Central e o aparelho. | Caminho da matriz, verificação dos tamanhos e miniatura em fundo claro e escuro. |
 | Instalação web app | Abre em tela cheia, com ícone, retoma offline e não interfere no cache ou nos dados de outro jogo. | No iPhone, abrir com cache novo, jogar e fechar. Reabrir sem rede antes de qualquer outra visita online. Conferir a fase salva e uma segunda instalação. |
 | Ajustes sem regressão | Após correção, o percurso principal e defeitos antigos são conferidos de novo. | Reexecução registrada (o que foi retestado e resultado). |
@@ -89,9 +90,9 @@ Na etapa Qualidade, quem revisa termina o parecer, num comentário da issue, com
 - **Resultado:** `reprovado` se houver uma subetapa reprovada, e o projeto volta para a Produção. Senão, `passou`, e ele continua na Qualidade.
 - **Aprovar é só do Tales.** Quem produziu não registra a própria revisão. Uma revisão nova troca o motivo da anterior.
 
-Nomes em jogo: Quem nunca jogou entende sozinho; Cada ação tem resposta, na tela e no som; Vitória e derrota ficam claras; A dificuldade cresce, mas dá para vencer; Outra IA revisa; Conferir o Reprova se; se falhar, volta para a Produção.
+Nomes em jogo: Quem nunca jogou entende sozinho; Cada ação tem resposta, na tela e no som; Vitória e derrota ficam claras; A dificuldade cresce, mas dá para vencer; Continua fiel à direção criativa; Outra IA revisa; Conferir o Reprova se; se falhar, volta para a Produção.
 
-Nomes em aplicativo: Quem nunca usou entende sozinho; Cada ação tem resposta; O erro é claro e dá para voltar; Os dados não se perdem nem duplicam; Outra IA revisa; Conferir o Reprova se; se falhar, volta para a Produção; Publicação em loja, só se o pedido falar.
+Nomes em aplicativo: Quem nunca usou entende sozinho; Cada ação tem resposta; O erro é claro e dá para voltar; Os dados não se perdem nem duplicam; Continua fiel à direção criativa; Outra IA revisa; Conferir o Reprova se; se falhar, volta para a Produção; Publicação em loja, só se o pedido falar.
 
 ## Em aplicativo
 
@@ -106,5 +107,6 @@ Valem as regras de registro e de gravidade acima. No lugar da tabela de jogo, us
 | Cálculos e regras | Os exemplos do pedido dão o resultado esperado. | Entradas e saídas anotadas. |
 | Sem internet | Funciona ou avisa, como foi definido. | Teste em modo avião. |
 | Privacidade | Só guarda o necessário; nada pessoal ou senha no repositório. | Lista do que é guardado e onde. |
+| Direção criativa | A [ideia central](DIRECAO-CRIATIVA.md#4-qualidade-continua-fiel) aparece nas telas e no ícone, e nada do que não pode parecer entrou. | Capturas ao lado do caminho escolhido, com a ideia central escrita. |
 | Telas no iPhone | Toque de pelo menos 44 x 44 pt e nada cortado. | Capturas. |
 | Ícone | Segue os [ícones de projeto](IDENTIDADE.md#ícones-de-projeto). | Matriz e miniatura. |
