@@ -25,7 +25,7 @@ Ficha: [pré-produção](fichas/pre-producao.md). Cada parte que muda vai para o
 | Mecânica principal | O que o jogador faz o tempo todo, com qual gesto, e o que acontece no acerto e no erro | [Programação](guias/05-programacao-e-desempenho.md) | ficha |
 | Protótipo | Específico, rápido, barato, simples e descartável. O Tales testa pelo link | [Controles](guias/03-jogabilidade-e-controles.md) | Godot, com formas simples |
 | Mecânicas e sistemas | Com o protótipo aprovado: espaço; objetos, atributos e estados; ações e reações; regras; habilidade; chance | [Programação](guias/05-programacao-e-desempenho.md#mecânicas-e-sistemas) | ficha |
-| Direção de arte | Identidade visual do jogo, proposta já no protótipo (`arte.md`) | [Arte e fluidez](ARTE.md) | tela de amostra no Godot |
+| Direção de arte | Identidade visual do jogo, proposta já no protótipo (`arte.md`), e a [imagem do projeto](ARTE.md#imagem-do-projeto) | [Arte e fluidez](ARTE.md) | tela de amostra no Godot |
 | Direção de áudio | Identidade sonora (`audio.md`) | [Áudio e animação](guias/04-audio-animacao-e-efeitos.md) | bibliotecas de sons livres e geradores por código |
 | Demo | Um pedaço do jogo pronto (`demo.md`) | [Godot](GODOT.md) | exportação do Godot, com link para jogar |
 
