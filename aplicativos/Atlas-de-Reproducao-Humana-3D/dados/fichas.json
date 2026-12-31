@@ -1,9 +1,5 @@
 {
  "fontes": {
-  "parede": {
-   "titulo": "Anatomy, Abdomen and Pelvis: Abdominal Wall. StatPearls",
-   "link": "https://www.ncbi.nlm.nih.gov/books/NBK551649/"
-  },
   "utero": {
    "titulo": "Anatomy, Abdomen and Pelvis: Uterus. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK470297/"
@@ -2089,10 +2085,8 @@
     },
     {
      "titulo": "Sobre este modelo",
-     "texto": "Só aparece a faixa do abdome às coxas. No corte, as faixas de pele, gordura e músculo são um desenho esquemático, com a mesma espessura em toda a volta. A espessura real varia conforme o lugar e a pessoa.",
-     "fontes": [
-      "parede"
-     ]
+     "texto": "Só aparece a faixa do abdome às coxas. No corte, a textura e a espessura de cada parte são um desenho ilustrativo: o modelo traz só a superfície. A espessura real varia conforme o lugar e a pessoa.",
+     "fontes": []
     }
    ]
   },
@@ -2416,10 +2410,8 @@
     },
     {
      "titulo": "Sobre este modelo",
-     "texto": "Só aparece a faixa do abdome às coxas. O acervo não traz a genitália externa feminina: clitóris, lábios e aberturas da uretra, da vagina e do ânus não aparecem. No corte, as faixas de pele, gordura e músculo são um desenho esquemático, com a mesma espessura em toda a volta. A espessura real varia conforme o lugar e a pessoa.",
-     "fontes": [
-      "parede"
-     ]
+     "texto": "Só aparece a faixa do abdome às coxas. O acervo não traz a genitália externa feminina: clitóris, lábios e aberturas da uretra, da vagina e do ânus não aparecem. No corte, a textura e a espessura de cada parte são um desenho ilustrativo: o modelo traz só a superfície. A espessura real varia conforme o lugar e a pessoa.",
+     "fontes": []
     }
    ]
   },

@@ -97,11 +97,19 @@ export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela =
 /** Membrana transparente: quase invisível de frente e marcada na borda, como no microscópio. */
 export function membrana(cor, { centro = 0.06, borda = 0.85, curva = 2.2, dentro = false, janela = null, corte = null } = {}) {
   const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: dentro ? THREE.BackSide : THREE.FrontSide,
+    transparent: true, depthWrite: false, clipping: true, side: dentro ? THREE.BackSide : THREE.FrontSide,
     uniforms: { cor: { value: new THREE.Color(cor) }, centro: { value: centro }, borda: { value: borda }, curva: { value: curva }, realce: { value: 0 }, opacidade: { value: 1 } },
-    vertexShader: `varying vec3 n,v,vRep,vCor;void main(){vRep=vCor=position;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,
+    vertexShader: `varying vec3 n,v,vRep,vCor;
+      #include <clipping_planes_pars_vertex>
+      void main(){vRep=vCor=position;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;
+      vec4 mvPosition=p;
+      #include <clipping_planes_vertex>
+      }`,
     fragmentShader: `uniform vec3 cor;uniform float centro,borda,curva,realce,opacidade;varying vec3 n,v;${janela ? JANELA : ''}${corte ? CORTE : ''}${janela || corte ? RUIDO : ''}
-      void main(){${janela ? ABRIR : ''}${corte ? CORTAR : ''}float f=pow(1.-abs(dot(normalize(n),normalize(v))),curva);
+      #include <clipping_planes_pars_fragment>
+      void main(){
+      #include <clipping_planes_fragment>
+      ${janela ? ABRIR : ''}${corte ? CORTAR : ''}float f=pow(1.-abs(dot(normalize(n),normalize(v))),curva);
       vec3 c=mix(cor,vec3(.45,.76,1.),realce*.7);
       gl_FragColor=vec4(c*(.75+.45*f),clamp(mix(centro,borda,f)+realce*.12,0.,1.)*opacidade);
       #include <colorspace_fragment>

@@ -12,6 +12,7 @@ const ARQUIVOS = [
   "src/app.js",
   "src/celulas.js",
   "src/corte.js",
+  "src/face.js",
   "src/espermatozoide.js",
   "src/estilo.css",
   "src/filme.js",

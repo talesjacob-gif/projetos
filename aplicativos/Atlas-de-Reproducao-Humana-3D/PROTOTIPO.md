@@ -16,7 +16,7 @@ Este aplicativo está em protótipo. Ele para aqui até o Tales testar no iPhone
 
 ## O que falta conferir
 
-- Faixas de pele, gordura e músculo no corte: são um desenho com a mesma espessura em toda a volta, podem cobrir a borda de um osso, não passam na região do pênis e do escroto, e pedem leitura de um profissional.
+- Textura e espessura na face cortada: é desenho ilustrativo (os modelos trazem só a superfície) e pede fonte e leitura de um profissional.
 - Uso sem internet, instalação na Tela de Início e o ícone num iPhone real.
 - Fluidez do mergulho, do giro e do zoom num iPhone real, o zoom contínuo do espermatozoide e do ovócito, a nave (comandos com os dois polegares e som), o filme e a linha do tempo da formação. Até aqui só houve teste em navegador de computador simulando a tela do iPhone 14.
 - Semana em que surgem a vesícula seminal e em que somem os túbulos mesonéfricos no feminino. Falta fonte, e a ficha avisa.

@@ -82,7 +82,7 @@ function pintar() {
   for (const m of atual.pecas) {
     const sel = escolha && eDa(m, escolha.chave), some = isolado && escolha && !sel, alfa = m.userData.alfa ?? 1;
     m.visible = !m.userData.fora && (visivel(m) || Boolean(sel));
-    if (m.userData.vidro) m.material = atual.corte || (sel && isolado) ? m.userData.cheio : m.userData.vidro;
+    if (m.userData.vidro) m.material = sel && isolado ? m.userData.cheio : m.userData.vidro;
     const mat = m.material;
     if (mat.userData.membrana) {
       mat.uniforms.realce.value = sel ? 1 : 0;
@@ -144,6 +144,9 @@ async function corpo(nome) {
     const [id, lado] = m.name.split('-'), e = dados.estruturas[id];
     if (!e) throw new Error(`Peça sem ficha: ${m.name}`);
     m.geometry.applyMatrix4(m.matrixWorld);
+    if (m.matrixWorld.determinant() < 0 && m.geometry.index) { // peça espelhada: desvira os triângulos, senão o avesso passa por frente
+      const t = m.geometry.index.array; for (let i = 0; i < t.length; i += 3) [t[i + 1], t[i + 2]] = [t[i + 2], t[i + 1]];
+    }
     const osso = e.camada === 'ossos', pele = e.camada === 'pele';
     const n = new THREE.Mesh(m.geometry, tecido(e.cor, { escala: osso ? 60 : 130, relevo: osso ? 0.02 : pele ? 0.012 : 0.028, osso, fatia: pele ? { pele_penis: '#d39a78', escroto: '#bd7f62' }[id] ?? '#dba27c' : true }));
     n.userData = { id, lado, chave: m.name };
@@ -160,8 +163,8 @@ async function corpo(nome) {
   for (const m of r.pecas) if (dados.estruturas[m.userData.id].camada === 'pele') { // corpo inteiro: contorno transparente. No corte ou isolada: tecido de verdade
     m.userData.cheio = m.material; m.userData.vidro = membrana(dados.estruturas[m.userData.id].cor, { centro: 0.05, borda: 0.7, curva: 2 }); m.renderOrder = 2;
   }
-  const fatia = criarCorte(r.pecas, nome, (m) => dados.estruturas[m.userData.id].camada);
-  r.grupo.updateMatrixWorld(true); r.grupo.attach(fatia.parede);
+  const fatia = criarCorte(r.pecas, nome, (m) => dados.estruturas[m.userData.id].camada, (id) => dados.estruturas[id].cor);
+  r.grupo.updateMatrixWorld(true); r.grupo.attach(fatia.face);
   return Object.assign(r, { fatia });
 }
 
@@ -452,7 +455,7 @@ function vestirTela(novo, etapaNova) {
   if (tempo) $('#entrar-nave').hidden = true;
   if (celula && irmas(etapaNova).length < 2) $('#etapas').hidden = true;
   if (fase) dia = fase[1];
-  $('#semanas').hidden = !tempo && !fase; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('formacao', Boolean(tempo && dados.cenas[etapaNova].semanas)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-formacao').hidden = casa || celula; $('#ver-partes').hidden = casa || celula; tocando = false;
+  $('#semanas').hidden = !tempo && !fase; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('formacao', Boolean(tempo && dados.cenas[etapaNova].semanas)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-formacao').hidden = casa || celula; tocando = false;
   $('#mostrar-tudo').hidden = $('#ligar-gravidade').hidden = true;
   if (casa) corte = null;
   $('#cortes').hidden = casa || celula; if (casa || celula) { $('#fundo').hidden = $('#nomes').hidden = true; document.body.classList.remove('corte'); }
@@ -707,12 +710,12 @@ function acharNomes() {
   const w = tela.clientWidth, h = tela.clientHeight, pecas = atual.pecas.filter((m) => m.visible);
   if (semNomes) { nomes = []; $('#nomes').hidden = true; return; }
   const topo = noAlto() + 4, cabem = 2 * Math.floor((h - 54 - topo) / 44), peso = (x) => x.area * (dados.estruturas[x.id].camada === 'orgaos' ? 40 : 1);
-  atual.fatia.parede.visible = false; // as faixas não entram na conta do que está à vista
+  atual.fatia.face.visible = false; // o desenho da face não entra na conta do que está à vista
   nomes = apontar({ render, cena, camera, pecas, fatia: atual.fatia, w, h, margem: w > 600 ? 150 : 84, topo, base: 54 })
     .filter((x) => !/^pele_[fm]$/.test(x.id)).sort((a, b) => peso(b) - peso(a)).slice(0, cabem);
   for (const x of nomes) Object.assign(x, naTela(x.ponto));
   arrumar(nomes, w, topo, h - 54);
-  verParede();
+  verFace();
   for (const b of document.querySelectorAll('#nomes button')) b.remove();
   for (const x of nomes) {
     const b = document.createElement('button'), s = document.createElement('span');
@@ -730,11 +733,10 @@ function ligarNomes() {
   for (const x of nomes) { const p = naTela(x.ponto), de = x.lado === 'e' ? x.b.offsetLeft + x.largura : x.b.offsetLeft + x.b.offsetWidth - x.largura, r = (n) => n.toFixed(1); d += `M${r(de)} ${r(x.ny)}L${r(p.x)} ${r(p.y)}m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0`; }
   for (const c of document.querySelectorAll('#nomes path')) c.setAttribute('d', d);
 }
-/** As faixas da parede acompanham a camada Pele, e a legenda diz o que são. No corte dá para esconder os nomes. */
-function verParede() {
-  const sim = Boolean(atual?.corte && atual.camadas.has('pele'));
-  if (atual?.fatia) atual.fatia.parede.visible = sim;
-  $('#legenda-parede').hidden = !sim || Boolean(escolha);
+/** O desenho da face cortada acompanha o plano e as camadas ligadas. No corte dá para esconder os nomes. */
+function verFace() {
+  const f = atual?.fatia;
+  if (f) { f.face.visible = Boolean(atual.corte); if (atual.corte && f.face.refazer(f.plano)) redesenhar(); }
   $('#ocultar-nomes').hidden = !atual?.corte || Boolean(escolha);
 }
 $('#ocultar-nomes').onclick = () => {
@@ -743,7 +745,7 @@ $('#ocultar-nomes').onclick = () => {
   if (semNomes) { nomes = []; $('#nomes').hidden = true; } else acharNomes();
 };
 function moverNomes() {
-  if (!mergulhando) verParede();
+  if (!mergulhando) verFace();
   if (!atual?.corte || escolha || mergulhando) { $('#nomes').hidden = true; clearTimeout(esperaNomes); return; }
   if (voo) $('#nomes').hidden = true; else if (nomes.length) ligarNomes();
   clearTimeout(esperaNomes); esperaNomes = setTimeout(acharNomes, 170);
@@ -871,7 +873,7 @@ $('#ir-inicio').onclick = () => { if (!mergulhando) abrirModo('inicio'); };
 
 // ---------- gravidade, na tela inicial ----------
 let pedeSensor = false;
-const mostrarSensor = () => { $('#ligar-gravidade').hidden = !(pedeSensor && modo === 'inicio'); };
+const mostrarSensor = () => { $('#ligar-gravidade').hidden = !(pedeSensor && modo === 'inicio' && atual?.olho); }; // `modo` só muda depois que a tela troca
 const prumo = criarPrumo((sim) => { pedeSensor = sim; mostrarSensor(); });
 $('#ligar-gravidade').onclick = async () => {
   const veio = await prumo.pedir().catch(() => 'negado');
@@ -910,7 +912,7 @@ function decolar() {
   if (voo) { passoDoVoo(1); voo = null; }
   fechar(false); frear(); giro.enabled = false;
   document.body.classList.add('nave'); dePerto(true);
-  $('#faixa').hidden = $('footer').hidden = $('#entrar-nave').hidden = $('#mostrar-tudo').hidden = $('#ver-partes').hidden = true;
+  $('#faixa').hidden = $('footer').hidden = $('#entrar-nave').hidden = $('#mostrar-tudo').hidden = true;
   nave.ligar({ limite: distancia() * 1.1, tamanho: atual.zoom ? 0 : atual.raio * 0.8, minimo: atual.zoom?.minimo ?? (atual.zoom ? 0.03 : atual.raio * 0.045), escala: camera.position.distanceTo(giro.target) });
   ajustar();
 }
@@ -943,12 +945,9 @@ function lugarDe(id) {
   if (dados.cenas[etapa].partes.includes(id)) return null;
   return Object.keys(dados.niveis).find((n) => raizDe(n) === etapa && dados.niveis[n].partes.includes(id)) ?? null;
 }
-let quadro = null; // corpo cujas partes o quadro mostra; null é a busca em tudo
 function buscar() {
   const q = simples($('#termo').value.trim());
-  // no quadro de partes, só o corpo aberto, separado por camada
-  const fontes = quadro ? CAMADAS.map(([c, nome]) => [c, nome, LISTA.find((l) => l[0] === quadro)[2].filter((x) => dados.estruturas[x.id].camada === c)]) : LISTA;
-  const blocos = fontes.flatMap(([, titulo, itens]) => {
+  const blocos = LISTA.flatMap(([, titulo, itens]) => {
     const ok = itens.filter(({ id }) => { const e = dados.estruturas[id]; return simples(`${e.nome} ${e.latim} ${e.ingles}`).includes(q); });
     if (!ok.length) return [];
     return [Object.assign(document.createElement('h3'), { textContent: titulo }), ...ok.map((x) => {
@@ -970,14 +969,7 @@ function buscar() {
   $('#achados').replaceChildren(...(blocos.length ? blocos : [Object.assign(document.createElement('p'), { textContent: 'Nenhuma estrutura com esse nome neste protótipo.' })]));
 }
 $('#termo').oninput = buscar;
-function abrirBusca(corpo) {
-  quadro = corpo; $('#termo').value = ''; buscar();
-  $('#busca').setAttribute('aria-label', corpo ? 'Partes para consulta' : 'Buscar estrutura');
-  $('#termo').placeholder = corpo ? `Partes do corpo ${corpo}` : 'Nome em português, latim ou inglês';
-  $('#busca').showModal(); $('#achados').scrollTop = 0;
-}
-for (const b of document.querySelectorAll('.abre-busca')) b.onclick = () => abrirBusca(null);
-$('#ver-partes').onclick = () => abrirBusca(modo);
+for (const b of document.querySelectorAll('.abre-busca')) b.onclick = () => { $('#termo').value = ''; buscar(); $('#busca').showModal(); };
 $('#fontes').replaceChildren(...Object.values(dados.fontes).sort((a, b) => a.titulo.localeCompare(b.titulo)).map((f) => { const li = document.createElement('li'); li.append(ligacao(f)); return li; }));
 $('#abrir-sobre').onclick = () => $('#sobre').showModal();
 $('#abrir-ajuda').onclick = () => $('#ajuda').showModal();
