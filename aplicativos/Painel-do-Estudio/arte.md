@@ -4,7 +4,7 @@ Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem
 
 - **Posição:** celular em pé.
 - **Claro:** os quatro blocos do ícone são as quatro etapas, com a quantidade de projetos em cada uma. A numeração mostra o que é subetapa de quê.
-- **Resumo:** a primeira tela de qualquer projeto, igual para jogo e aplicativo: frase, três palavras, próximo passo, evolução do projeto e das quatro etapas, Testar e Abrir o pedido. Só mostra o que já está gravado.
+- **Resumo:** a primeira tela de qualquer projeto, igual para jogo e aplicativo: frase, três palavras, o que espera o Tales (ou o próximo passo), Continuar e Testar, evolução do projeto e das quatro etapas e Abrir o pedido. Em **Esperando você** entram os itens em Testando, os com material para ver e a aprovação da etapa; cada linha abre direto o item, e mais de quatro ficam atrás de um toque. Só mostra o que já está gravado.
 - **Imagem do projeto:** no alto de todas as telas dele, no lugar do azul, com um véu escuro para o texto. Vale `fundo.jpg` na pasta do projeto; sem ela, `arte/referencia.jpg` ou `.png`, e depois a primeira imagem do pedido guardada neste repositório. Sem nenhuma, fica o azul.
 - **Etapa:** a evolução no alto e, embaixo, a lista das subetapas. Nenhuma abre no meio da lista.
 - **Subetapa:** igual à etapa: a evolução no alto e a lista dos itens, cada um com a sua situação. O guia e a ferramenta ficam no fim.
