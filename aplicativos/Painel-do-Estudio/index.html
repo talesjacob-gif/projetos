@@ -31,7 +31,6 @@ header.inicio.comFoto{background:linear-gradient(rgba(14,19,56,.62),rgba(14,19,5
 header.inicio.comFoto .troca{background:rgba(14,19,56,.62)}
 header.inicio h1{font-size:22px}
 .troca button{display:flex;align-items:center;justify-content:center;gap:8px}
-.troca i{font-style:normal;min-width:24px;height:24px;border-radius:12px;padding:0 7px;background:var(--ambar);color:var(--tinta);font-size:15px;font-weight:800;display:grid;place-items:center}
 .destaque{display:flex;flex-direction:column;align-items:flex-start;width:100%;color:#fff;padding-top:14px}
 .comFoto .destaque,.reserva .destaque{min-height:320px;justify-content:flex-end}
 .destaque .titulo{gap:14px}
@@ -39,7 +38,6 @@ header.inicio h1{font-size:22px}
 .destaque .icone{width:60px;height:60px;border-radius:14px}
 .destaque p{margin:12px 0 0;font-size:17px}
 .destaque .abrir{margin-top:14px;width:100%;min-height:50px;border-radius:14px;background:#fff;color:var(--azul);font-weight:700;display:flex;align-items:center;justify-content:center}
-.aviso{display:inline-block;background:var(--ambar);color:var(--tinta);font-size:15px;font-weight:700;border-radius:9px;padding:4px 10px;margin-bottom:10px}
 /* As quatro etapas em uma faixa só. Âmbar é sempre "aqui, agora". */
 .faixaEtapas{display:grid;grid-template-columns:repeat(4,auto);background:var(--papel);border-radius:18px;padding:5px;margin-bottom:20px}
 .faixaEtapas button{border-radius:14px;padding:9px 2px 8px;text-align:center;font-size:clamp(11px,3.25vw,14px);font-weight:600;line-height:1.15;color:var(--cinza);white-space:nowrap}
@@ -63,7 +61,6 @@ button.projeto{display:grid;grid-template-columns:104px 1fr;overflow:hidden;padd
 .projeto .corpo{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:14px 16px}
 .projeto .nome{margin-bottom:10px;line-height:1.2}
 .projeto p{margin-top:10px}
-.projeto .aviso{margin:11px 0 0;align-self:flex-start}
 .estante{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin-bottom:12px}
 .estante>div{display:flex;flex-direction:column;min-width:0}
 .estante button{flex:1;display:flex;flex-direction:column;width:100%;font-weight:650;line-height:1.25;min-width:0}
@@ -114,21 +111,82 @@ h1:focus{outline:none}
 .passo .acoes{margin:14px 0 0}.passo .acoes>*{width:auto;min-width:0;min-height:50px}
 .passo>strong:has(+.acoes){margin-bottom:0}
 .passo .nota{margin:10px 0 0;font-size:15px}
-.esperando{margin:12px -18px 0;border-bottom:1px solid var(--linha)}
-.passo .espera{display:grid;grid-template-columns:1fr 12px;gap:1px 12px;align-items:center;width:100%;min-height:60px;padding:9px 14px 10px 18px;border-top:1px solid var(--linha)}
-.espera b{font-weight:650;line-height:1.3}
-.espera span{color:var(--cinza);font-size:15px;line-height:1.3}
-.espera::after{content:"›";grid-column:2;grid-row:1/3;color:var(--azul);font-size:22px;font-weight:700}
-.passo .mais{width:100%;min-height:48px;color:var(--azul);font-weight:650;border-top:1px solid var(--linha);text-align:center}
-.linhaEtapa{display:grid;grid-template-columns:28px 1fr auto 12px;gap:7px 10px;align-items:center;width:100%;min-height:66px;padding:12px 14px 14px 16px;border-top:1px solid var(--linha)}
-.linhaEtapa b{width:28px;height:28px;border-radius:9px;background:#e3e7f4;color:var(--azul);display:grid;place-items:center;font-size:16px}
-.linhaEtapa .aqui{background:var(--ambar);color:var(--tinta)}
-.linhaEtapa .ok{background:var(--verde);color:#fff}
-.linhaEtapa strong{font-size:17px;line-height:1.3;font-weight:650}
-.linhaEtapa span{color:var(--cinza);font-size:16px;font-variant-numeric:tabular-nums}
-.linhaEtapa .medidor{grid-column:2/4;height:8px;margin:0}
-.linhaEtapa::after{content:"›";grid-column:4;grid-row:1/3;color:var(--azul);font-size:22px;font-weight:700}
-.doProjeto{padding-bottom:0;overflow:hidden}.doProjeto>p{margin-bottom:16px}.doProjeto .linhaEtapa{width:auto;min-width:calc(100% + 36px);margin:0 -18px}
+/* Projeto completo: um quadro por etapa. Tracejado é o que ainda não existe. */
+.quadros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.quadro{display:flex;flex-direction:column;min-width:0;aspect-ratio:1/1.16;border-radius:20px;background:var(--papel);overflow:hidden}
+.quadro.aqui{box-shadow:0 0 0 4px var(--ambar)}
+.rotulo{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px 10px;font-size:clamp(13px,3.9vw,16px);font-weight:700;line-height:1.15}
+.rotulo b{flex:none;width:24px;height:24px;border-radius:8px;background:#e3e7f4;color:var(--azul);display:grid;place-items:center;font-size:14px}
+.rotulo .aqui{background:var(--ambar);color:var(--tinta)}
+.rotulo .ok{background:var(--verde);color:#fff}
+.blocos{flex:1;min-height:0;display:grid;gap:4px;padding:5px 5px 0}
+.b0{grid-template-rows:minmax(0,1fr) minmax(44px,auto)}
+.b1{grid-template:minmax(0,3fr) minmax(0,1.1fr)/1fr 1fr}.b1>:first-child{grid-column:1/3}
+.b2{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
+.b3{grid-template-rows:repeat(4,minmax(0,1fr))}
+.bloco{min-width:0;min-height:0;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:3px;padding:3px;text-align:center;font-size:clamp(11px,3.3vw,14px);line-height:1.12;font-weight:600;overflow-wrap:normal}
+.blocos>.bloco:first-child{border-radius:15px 15px 10px 10px}.b2>.bloco:first-child{border-radius:15px 10px 10px}.b2>.bloco:nth-child(2){border-radius:10px 15px 10px 10px}
+.bloco svg{flex:none;width:13px;height:13px;fill:currentColor}
+.bloco.falta{border:2px dashed #a3abd0;color:var(--cinza);font-weight:500}
+.bloco.anda{background:#fff3d6;color:#6b4300}
+.bloco.feito{background:#e2f0e7;color:var(--verde)}
+.bloco.nada{background:#eceff6;color:var(--cinza);font-weight:500}
+.bloco.reprova{background:#fbe6e3;color:#a8261b}
+.bloco.som,.bloco.texto{background:var(--fundo-azul);color:#fff}
+.bloco.liga{background:#e3e7f4;color:var(--azul)}
+.bloco.img{padding:0;background:#141a3c}.bloco.img img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.bloco.texto{align-items:flex-end;justify-content:flex-start;text-align:left;padding:10px;font-size:clamp(13px,3.9vw,16px);line-height:1.18;font-weight:700}
+.bloco.tres{background:var(--ambar);color:var(--tinta);justify-content:flex-start;text-align:left;padding:6px 10px;font-weight:700}
+.bloco.texto span,.bloco.tres span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;min-width:0;overflow-wrap:anywhere}.bloco.tres span{-webkit-line-clamp:2}
+.b2 .bloco{font-size:clamp(9.5px,2.95vw,13.5px);padding:1px;letter-spacing:-.015em}
+.b3 .bloco span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b3 .bloco{justify-content:flex-start;text-align:left;padding:2px 8px}
+/* O quadro aberto: cresce até a tela inteira e mostra o resumo da etapa. Só para ver; quem muda é a tela da etapa. */
+dialog.cheia{position:fixed;inset:0;margin:0;background:var(--mesa);color:var(--tinta);overflow:hidden}
+dialog.cheia[open]{display:flex;flex-direction:column}
+dialog.cheia::backdrop{background:none}
+.semRolar{overflow:hidden}
+.cheia .miolo{width:100%}
+.cheia>.cheiaTopo{flex:none;background:var(--azul);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 0 16px;touch-action:none}
+.cheia>.cheiaTopo.ok{background:var(--verde)}
+.puxa{display:block;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.5);margin:0 auto 2px}
+.cheiaTopo button{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cheiaTopo h2{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:4px 0}
+.cheiaTopo p{margin:0}
+.cheia>.cheiaCorpo{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;padding:16px 0 24px;overflow-wrap:anywhere}
+.parteVista{margin-bottom:20px}.parteVista>h3{margin:0 0 7px;font-size:16px;font-weight:600;color:var(--cinza)}
+.ideia{margin:0;background:var(--fundo-azul);color:#fff;border-radius:20px;padding:48px 18px 20px;font-size:clamp(20px,6.4vw,27px);line-height:1.16;font-weight:700;letter-spacing:-.015em;white-space:pre-line}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0}.chips span{background:var(--ambar);border-radius:13px;padding:9px 15px;font-size:19px;font-weight:700;line-height:1.2}
+.escrito{margin:0;font-size:18px;line-height:1.4;white-space:pre-line}
+.aindaNao{margin:0;display:grid;place-items:center;text-align:center;min-height:76px;border:2px dashed #a3abd0;border-radius:16px;padding:10px;color:var(--cinza)}
+.fotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+.fotos figure{margin:0;min-width:0}.fotos figure:last-child:nth-child(odd){grid-column:1/3}
+.cheia .fotos button{display:block;width:100%;border-radius:16px;overflow:hidden;background:#141a3c}
+.fotos img{display:block;width:100%;aspect-ratio:1/1.25;object-fit:cover;object-position:50% 25%}
+.fotos figure:last-child:nth-child(odd) img{aspect-ratio:1.3}.fotos figure:only-child img{aspect-ratio:1/1.1}
+.fotos figcaption{font-size:15px;line-height:1.3;padding:6px 2px 0}
+.marcaPeca{display:block;color:#8a4b00;font-weight:600;font-size:15px}
+.linhaPeca{position:relative;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;background:var(--papel);border-radius:16px;padding:8px 14px 8px 8px;margin-top:8px;color:inherit;text-decoration:none;font-weight:650;line-height:1.3}
+.linhaPeca:has([aria-pressed=true]){background:var(--ambar)}
+.cheia .linhaPeca .mini{position:static;overflow:visible;border-radius:13px;background:var(--azul);color:#fff}
+.linhaPeca button.mini::after{content:"";position:absolute;inset:0;border-radius:16px}
+.linhaPeca small{display:block;color:var(--cinza);font-size:15px;font-weight:400}.linhaPeca:has([aria-pressed=true]) small{color:var(--tinta)}
+.parteVista video{display:block;width:100%;max-height:60vh;background:#0e1338;border-radius:14px;margin-top:8px}
+.parteVista>.nota{margin:8px 0 0}
+.cheia .maisDaParte{width:100%;min-height:48px;margin-top:8px;border-radius:14px;text-align:center;background:#e3e7f4;color:var(--azul);font-weight:700}
+.tudo h2{font-size:22px;margin:28px 0 2px}.tudo:first-child h2{margin-top:0}.tudo>p{margin:0 0 12px;color:var(--cinza);font-size:16px}
+.tudo details{border-bottom:1px solid var(--linha)}
+.tudo summary{grid-template-columns:1fr auto 12px;min-height:58px}.tudo summary strong{font-weight:650;min-width:0}
+.tudo summary::after{content:"›";color:var(--azul);font-size:22px;font-weight:700;transition:transform .15s}.tudo details[open] summary::after{transform:rotate(90deg)}
+.lido{padding:12px 16px 14px;border-top:1px solid var(--linha)}
+.lido strong{display:block;font-weight:650;line-height:1.3;margin-bottom:4px}
+.lido p{margin:0 0 6px;white-space:pre-line}
+.lido .ia{margin:10px 0 0;padding-top:10px;white-space:pre-line}
+.cheia>.cheiaPe{flex:none;background:var(--papel);border-top:1px solid var(--linha);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px)}
+.cheiaPe .miolo{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px}
+.cheiaPe button{min-height:48px;text-align:center;border-radius:14px;padding:8px 4px;font-weight:700;background:#e3e7f4;color:var(--azul)}
+.cheiaPe button:disabled{background:#e3e6ef;color:#858ba3}
+.cheiaPe .editar{background:var(--azul);color:#fff}
 .linhaSub{display:grid;grid-template-columns:auto 1fr auto 12px;gap:8px 10px;align-items:center;width:100%;min-height:62px;padding:10px 14px 12px 16px;border-bottom:1px solid var(--linha)}
 .linhaSub strong{font-weight:650;overflow-wrap:break-word}
 .linhaSub .medidor{grid-column:2/4;height:8px;margin:0}
@@ -186,10 +244,10 @@ button.mini{background:var(--azul);color:#fff}
 .decisao .sim[aria-pressed=true]{background:var(--verde);color:#fff}
 .decisao .nao[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e1338}
-dialog div{width:100%;height:100%;overflow:auto;display:grid;place-items:center}
-dialog img{max-width:100%;max-height:100dvh;display:block}
-dialog img.perto{max-width:none;max-height:none;width:220vw}
-dialog button{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;background:#fff;color:var(--azul);font-weight:700;border-radius:14px;padding:0 18px;z-index:1}
+.amplia div{width:100%;height:100%;overflow:auto;display:grid;place-items:center}
+.amplia img{max-width:100%;max-height:100dvh;display:block}
+.amplia img.perto{max-width:none;max-height:none;width:220vw}
+.amplia button{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;background:#fff;color:var(--azul);font-weight:700;border-radius:14px;padding:0 18px;z-index:1}
 summary{list-style:none;min-height:56px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 16px;cursor:pointer}
 summary::-webkit-details-marker{display:none}
 .grupo{margin:0;padding:12px 16px 10px;font-size:16px;font-weight:700;background:#e9edf6;border-bottom:1px solid var(--linha)}
@@ -636,7 +694,7 @@ let subVista=null,itemVisto=null;
 // Tela nova: volta ao alto e leva o leitor de tela ao título. A mesma tela refeita não se mexe.
 function mostrarTela(qual){
   const nova=qual!==telaAgora,primeira=!telaAgora;telaAgora=qual;if(!nova)return;
-  parar();tela.querySelectorAll("video").forEach(v=>v.pause());
+  parar();aberto?.fechar(true);tela.querySelectorAll("video").forEach(v=>v.pause());
   scrollTo(0,0);if(primeira)return;
   const h=topo.querySelector("h1");h.tabIndex=-1;h.focus({preventScroll:true});
 }
@@ -657,13 +715,6 @@ const encher=(m,v)=>{m.firstElementChild.style.width=v+"%"};
 // "Quem, data: motivo" vira título e texto.
 function pintarIA(m,ia){const v=ia?.match(/^([^:]{1,60}): ([\s\S]*)$/);m.hidden=!ia;m.replaceChildren(no("b","Anotação da IA"+(v?", "+v[1]:"")),v?v[2]:ia||"")}
 const reprovados=p=>PARTES[p.tipo][3].reduce((s,x)=>s+x.itens.filter(n=>item(p,3,x.nome,n).situacao==="Reprovado").length,0);
-// O que só anda com o Tales, na etapa atual: material para ver, item em teste ou a aprovação da etapa.
-function esperando(p){
-  const e=p.etapa;if(e===null||e>3||p.fora)return [];
-  if(!pendentes(p,e))return [{nome:"Aprovar a etapa",onde:ETAPAS[e]+", tudo pronto"}];
-  return PARTES[p.tipo][e].flatMap(x=>x.itens.map(nome=>({x,nome,d:item(p,e,x.nome,nome)}))).filter(i=>i.d.situacao==="Testando"||paraVer(i.d,i.nome))
-    .map(({x,nome,d})=>({parte:x.nome,nome,onde:(x.nome===nome?"":x.nome+" · ")+(paraVer(d,nome)?escolhe(nome)?"escolher um":paraVer(d,nome)+" para ver":"testar")}));
-}
 function proximo(p){
   if(p.etapa===null)return "Definir em que etapa está";
   if(p.etapa>3)return "Nada pendente";
@@ -716,23 +767,21 @@ function faixas(){
   if(falha)por(falha,"Tentar de novo",e=>{e.currentTarget.disabled=true;sincronizar()});
 }
 const feito4=p=>[0,1,2,3].reduce((s,e)=>s+evolucao(p,e),0),abrirProjeto=p=>p.fora?projeto(p,Math.min(p.etapa??0,3)):capa(p);
-const contaEspera=n=>n===1?"1 esperando você":n+" esperando você";
 let estanteToda=false;
 // Tela inicial: um projeto em destaque, os outros em andamento e a estante dos prontos.
 function lista(){
   const foco=focoAtual();atual=null;avisar=()=>{};gravar=()=>{};barra.hidden=true;tela.inert=false;
-  const doTipo=projetos.filter(p=>p.tipo===tipo),andando=doTipo.filter(p=>p.etapa!==4),prontos=doTipo.filter(p=>p.etapa===4),espera=new Map(projetos.map(p=>[p,esperando(p).length]));
+  const doTipo=projetos.filter(p=>p.tipo===tipo),andando=doTipo.filter(p=>p.etapa!==4),prontos=doTipo.filter(p=>p.etapa===4);
   if(coluna!==undefined&&!andando.some(p=>p.etapa===coluna))coluna=undefined;
-  // Em destaque: o que mais espera o Tales; sem nenhum esperando, o mais adiantado.
-  const destaque=andando.filter(p=>!p.fora&&p.etapa!==null).sort((a,b)=>espera.get(b)-espera.get(a)||b.etapa-a.etapa||feito4(b)-feito4(a))[0];
+  // Em destaque: o projeto mais adiantado.
+  const destaque=andando.filter(p=>!p.fora&&p.etapa!==null).sort((a,b)=>b.etapa-a.etapa||feito4(b)-feito4(a))[0];
   const troca=no("div",null,"troca");
   for(const [nome,v] of [["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){
-    const b=botao(nome,()=>{tipo=v;coluna=undefined;estanteToda=false;lista()}),n=projetos.filter(p=>p.tipo===v).reduce((s,p)=>s+espera.get(p),0);
-    if(n){b.append(no("i",String(n)));b.setAttribute("aria-label",`${nome}, ${contaEspera(n)}`)}b.setAttribute("aria-pressed",tipo===v);b.dataset.foco=v;troca.append(b)}
+    const b=botao(nome,()=>{tipo=v;coluna=undefined;estanteToda=false;lista()});
+    b.setAttribute("aria-pressed",tipo===v);b.dataset.foco=v;troca.append(b)}
   const id=destaque&&idDe(destaque);fundo(destaque,"inicio"+(id&&fundos.get(id)!==""&&comImagem.includes(id)?" reserva":""));topo.replaceChildren(no("h1","Painel do Estúdio"),troca);
   if(destaque){
-    const b=botao("",()=>abrirProjeto(destaque),"destaque"),t=no("span",null,"titulo"),n=espera.get(destaque);t.append(icone(destaque),no("strong",destaque.nome));b.dataset.foco="destaque";
-    if(n)b.append(no("span",contaEspera(n),"aviso"));
+    const b=botao("",()=>abrirProjeto(destaque),"destaque"),t=no("span",null,"titulo");t.append(icone(destaque),no("strong",destaque.nome));b.dataset.foco="destaque";
     b.append(t,no("p",`Etapa ${destaque.etapa+1} de 4 · ${ETAPAS[destaque.etapa]}`),no("span","Abrir projeto","abrir"));topo.append(b);
   }
   faixas();tela.replaceChildren();
@@ -744,11 +793,11 @@ function lista(){
   else if(vistos.length){cabeca.append(no("h2",destaque?"Também em andamento":"Em andamento"));tela.append(cabeca)}
   if(!andando.length&&!prontos.length)tela.append(no("p",projetos.length?`Nenhum ${tipo==="Jogo"?"jogo":"aplicativo"} aqui.`:aviso,"vazio"));
   for(const p of vistos){
-    const c=botao("",()=>abrirProjeto(p),"projeto"),q=no("span",null,"corpo"),n=no("span",null,"nome"),trilha=no("span",null,"trilha"),passo=no("p","Próximo passo: "),x=espera.get(p);
+    const c=botao("",()=>abrirProjeto(p),"projeto"),q=no("span",null,"corpo"),n=no("span",null,"nome"),trilha=no("span",null,"trilha"),passo=no("p","Próximo passo: ");
     n.append(no("strong",p.nome));
     ETAPAS.forEach((_,i)=>trilha.append(no("i",null,p.etapa===null||i>p.etapa?"":i<p.etapa?"ok":"aqui")));
     trilha.setAttribute("role","img");trilha.setAttribute("aria-label",p.etapa===null?"Sem etapa":`Etapa ${p.etapa+1} de 4`);
-    passo.append(no("b",proximo(p)));q.append(n,trilha,x?no("span",contaEspera(x),"aviso"):passo);if(p.pendente&&(numeroIssue(p)||p.fora))q.append(no("p",(p.fora?"Fora da lista de pedidos abertos. ":"")+"Não salvo no GitHub","falta"));c.append(arte(p),q);tela.append(c);
+    passo.append(no("b",proximo(p)));q.append(n,trilha,passo);if(p.pendente&&(numeroIssue(p)||p.fora))q.append(no("p",(p.fora?"Fora da lista de pedidos abertos. ":"")+"Não salvo no GitHub","falta"));c.append(arte(p),q);tela.append(c);
   }
   if(coluna===undefined&&prontos.length){
     const cab=no("div",null,"cabeca"),g=no("div",null,"estante"),mostra=estanteToda||prontos.length<=6?prontos:prontos.slice(0,4);cab.append(no("h2",`Prontos (${prontos.length})`));
@@ -801,29 +850,150 @@ function arte(p){
 function capa(p){
   const foco=focoAtual();atual=p;etapaVista=null;subVista=itemVisto=null;avisar=()=>{};gravar=()=>{};barra.hidden=true;tela.inert=false;
   const voltar=botao("‹ Projetos",()=>{tipo=p.tipo;if(coluna!==p.etapa)coluna=undefined;lista()},"volta"),titulo=no("div",null,"titulo");titulo.append(icone(p),no("h1",p.nome));
-  const palavras=PARTES[p.tipo][0].find(x=>x.nome.startsWith("Três palavras")),tres=palavras.itens.map(n=>item(p,0,palavras.nome,n).nota.trim()).filter(x=>x&&x.length<25);
+  const tres=tresPalavras(p);
   topo.replaceChildren(voltar,titulo,...p.frase?[no("p",p.frase,"frase")]:[],...tres.length?[no("p",tres.join(" · "),"palavras")]:[]);
   faixas();tela.replaceChildren();
   const atualE=p.etapa===null?0:Math.min(p.etapa,3),passo=no("div",null,"passo");
-  const espera=esperando(p),nos=testar(p,"leve"),botoes=no("div",null,"acoes");botoes.append(botao("Continuar",()=>projeto(p,atualE),"cheio"),...nos.filter(x=>x.tagName==="A"));
-  passo.append(no("p",p.etapa===null?"Sem etapa":`Etapa ${p.etapa+1} de 4 · ${ETAPAS[p.etapa]}`),no("strong",espera.length?espera.length===1?"1 item esperando você":espera.length+" itens esperando você":(p.etapa===null?"":"Próximo passo: ")+proximo(p)));
-  if(espera.length){
-    // Cada linha abre direto o item. Mais de três ficam atrás de um toque.
-    const l=no("div",null,"esperando"),linhas=espera.map(i=>{const b=botao("",()=>projeto(p,atualE,i),"espera");b.append(no("b",i.nome),no("span",i.onde));return b}),corta=linhas.length>4&&!p.verTudo;
-    l.append(...corta?linhas.slice(0,3):linhas);if(corta)l.append(botao(`Ver os outros ${linhas.length-3}`,()=>{p.verTudo=true;capa(p)},"mais"));passo.append(l);
-  }
+  const nos=testar(p,"leve"),botoes=no("div",null,"acoes");botoes.append(botao("Continuar",()=>projeto(p,atualE),"cheio"),...nos.filter(x=>x.tagName==="A"));
+  passo.append(no("p",p.etapa===null?"Sem etapa":`Etapa ${p.etapa+1} de 4 · ${ETAPAS[p.etapa]}`),no("strong",(p.etapa===null?"":"Próximo passo: ")+proximo(p)));
   passo.append(botoes,...nos.filter(x=>x.tagName==="P"));
   if(p.pendente&&(numeroIssue(p)||p.fora))passo.append(no("p","Há mudanças não salvas no GitHub","faltando"));
-  const q=no("div",null,"evolucao doProjeto"),alto=no("div"),m=medidor(),tudo=[0,1,2,3].reduce((s,e)=>s+total(p,e),0),ok=[0,1,2,3].reduce((s,e)=>s+prontos(p,e),0),v=Math.floor(100*ok/tudo);
-  alto.append(no("h2","Projeto inteiro"),no("strong",v+"%"));encher(m,v);q.append(alto,m,no("p",p.etapa>3?"Projeto pronto":`${p.etapa??0} de 4 etapas aprovadas`));
-  ETAPAS.forEach((n,e)=>{
-    const passou=p.etapa!==null&&e<p.etapa,l=botao("",()=>projeto(p,e),"linhaEtapa"),b=medidor(),x=evolucao(p,e);encher(b,x);
-    l.append(no("b",passou?"✓":String(e+1),passou?"ok":e===p.etapa?"aqui":""),no("strong",n),no("span",x+"%"),b);l.dataset.foco="etapa"+e;
-    l.setAttribute("aria-label",`${e+1}. ${n}${passou?", aprovada":e===p.etapa?", etapa atual":""}, ${x}% pronta`);q.append(l)});
+  const q=no("div",null,"quadros");q.append(...ETAPAS.map((_,e)=>quadroDe(p,e)));
   const acoes=no("div",null,"acoes");acoes.append(...p.etapa>3?nos.filter(x=>x.tagName==="A"):[],...p.issue?[link("Abrir o pedido",p.issue,"leve")]:[]);
-  tela.append(...p.etapa>3?[]:[passo],q,acoes,...p.etapa>3?nos.filter(x=>x.tagName==="P"):[]);
+  tela.append(...p.etapa>3?[]:[passo],no("h2","Projeto completo"),q,acoes,...p.etapa>3?nos.filter(x=>x.tagName==="P"):[]);
   telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,campos:()=>capa(p)};
   fundo(p,"alto");mostrarTela(idDe(p));devolverFoco(foco);
+  if(aberto)aberto.p===p?aberto.pintar():aberto.fechar(true);
+}
+const tresPalavras=p=>{const x=PARTES[p.tipo][0].find(x=>x.nome.startsWith("Três palavras"));return x.itens.map(n=>item(p,0,x.nome,n).nota.trim()).filter(x=>x&&x.length<25)};
+// ---------- Projeto completo: um quadro por etapa, com o que ela já trouxe ----------
+// O que aparece em cada quadro, da Pré-produção e da Produção: a parte do processo e o nome curto dela.
+const VITRINE={Jogo:[null,[["Direção de arte","Visual"],["Direção de áudio","Som"],["Protótipos","Protótipo"]],[["Personagens","Personagens"],["Level design","Fases"],["Interface","Telas"],["Som","Sons"]]],
+  Aplicativo:[null,[["Telas e identidade visual","Visual"],["Som (só se o aplicativo usar)","Som"],["Protótipos","Protótipo"]],[["Visual","Visual"],["Interface","Telas"],["Programação das funções e dados","Funções"],["Versão Beta","Versão Beta"]]]};
+const PROVAS=[[/^Quem nunca/,"Entende sozinho"],[/^Cada ação/,"Cada ação"],[/iPhone/,"No iPhone"],[/direção criativa/,"Direção criativa"]];
+const TROUXE=["O que o projeto é","Como ele vai ser","O projeto de verdade","A certeza de que funciona"];
+const parteDe=(p,e,nome)=>PARTES[p.tipo][e].find(x=>x.nome===nome);
+const ideiaDe=p=>item(p,0,"Direção criativa","A ideia central, em uma frase").nota.trim();
+// Numa escolha, vale a escolhida; enquanto não há, as opções esperam por ela.
+const faltaEscolher=(d,nome)=>escolhe(nome)&&pecas(d).length>0&&!escolhida(d,nome);
+const pecasDe=(p,e,x)=>x.itens.flatMap(n=>{const d=item(p,e,x.nome,n),ficou=escolhida(d,n);return (ficou?[ficou]:pecas(d)).map(m=>({...m,item:n,opcao:faltaEscolher(d,n)}))});
+// Bloco sem peça para mostrar: diz só a situação, com desenho ou contorno além da cor.
+function blocoDe(p,nome,s){
+  const c=feito(s)?s==="Pronto"?"feito":"nada":p.etapa>3?"nada":s==="Reprovado"?"reprova":s==="A fazer"?"falta":"anda",b=no("span",null,"bloco "+c);
+  if(c==="feito"||c==="reprova")b.innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true">${DESENHO[s]}</svg>`;b.append(no("span",nome+(s==="Não tem"?": não tem":"")));return b;
+}
+function fotoDe(u,senao){const b=no("span",null,"bloco img"),i=no("img");i.alt="";i.decoding="async";i.onerror=()=>b.replaceWith(senao);i.src=u;b.append(i);return b}
+function blocoParte(p,e,parte,nome){
+  const x=parteDe(p,e,parte),s=situacaoParte(p,e,x),simples=blocoDe(p,nome,s),l=pecasDe(p,e,x).filter(m=>m.decisao!=="mudar"&&!m.opcao),de=t=>l.filter(m=>tipoDe(m.arquivo)===t);
+  const foto=de("imagem").find(m=>m.decisao==="gostei")||de("imagem")[0],sons=de("som").length;
+  if(foto)return fotoDe(enderecoDe(foto.arquivo),simples);
+  if(x.itens.some(n=>faltaEscolher(item(p,e,x.nome,n),n)))return no("span",nome+": escolher um","bloco anda");
+  if(sons||l.length){const b=no("span",null,"bloco "+(sons?"som":"liga"));b.innerHTML=sons||de("video").length?figura("toca"):"";b.append(sons?sons+(sons>1?" sons":" som"):nome);return b}
+  // Projeto pronto de antes do Painel: a imagem publicada dele é o visual que ficou.
+  let fica=simples;if(p.etapa>3&&nome==="Visual")imagemDe(p,u=>{if(!u)return;const f=fotoDe(u,simples);if(simples.parentNode)simples.replaceWith(f);else fica=f});
+  return fica;
+}
+function blocosDe(p,e){
+  if(!e){
+    const ideia=ideiaDe(p),tres=tresPalavras(p),a=ideia?no("span",null,"bloco texto"):blocoDe(p,"Ideia central",item(p,0,"Direção criativa","A ideia central, em uma frase").situacao),b=tres.length?no("span",null,"bloco tres"):blocoDe(p,"Três palavras",situacaoParte(p,0,PARTES[p.tipo][0].find(x=>x.nome.startsWith("Três palavras"))));
+    if(ideia)a.append(no("span",ideia));if(tres.length)b.append(no("span",tres.join(", ")));return [a,b];
+  }
+  if(e<3)return VITRINE[p.tipo][e].map(([parte,nome])=>blocoParte(p,e,parte,nome));
+  // Na Qualidade, o que foi reprovado aparece antes de tudo.
+  const x=PARTES[p.tipo][3][0],l=x.itens.map(n=>({n,s:item(p,3,x.nome,n).situacao})),curto=n=>PROVAS.find(([r])=>r.test(n))?.[1]||n;
+  return [...new Set([...l.filter(i=>i.s==="Reprovado"),...PROVAS.map(([r])=>l.find(i=>r.test(i.n)))])].slice(0,4).map(i=>blocoDe(p,curto(i.n),i.s));
+}
+function quadroDe(p,e){
+  const passou=p.etapa!==null&&e<p.etapa,aqui=e===p.etapa,b=botao("",()=>abrirQuadro(p,e),"quadro"+(aqui?" aqui":"")),d=no("span",null,"blocos b"+e),r=no("span",null,"rotulo");
+  d.append(...blocosDe(p,e));r.append(no("b",passou?"✓":String(e+1),passou?"ok":aqui?"aqui":""),CURTAS[e]);b.append(d,r);b.dataset.foco="etapa"+e;
+  b.setAttribute("aria-label",`${e+1}. ${ETAPAS[e]}${passou?", aprovada":aqui?", etapa atual":""}, ${evolucao(p,e)}% pronta`);return b;
+}
+let aberto=null;
+function abrirQuadro(p,e){
+  if(aberto)return;
+  const d=no("dialog",null,"cheia"),abertas=new Set(),calmo=matchMedia("(prefers-reduced-motion:reduce)").matches;let assinatura="",fechando=false;d.setAttribute("aria-labelledby","nomeDoQuadro");
+  const ir=alvo=>{fechar(true);projeto(p,e,alvo)};
+  function vista(nome,...l){const s=no("section",null,"parteVista");s.append(no("h3",nome),...l);return s}
+  const ainda=nome=>vista(nome,no("p",p.etapa>3?"Sem registro no Painel":"Ainda não existe","aindaNao"));
+  // Uma parte com material: imagens lado a lado, o resto em linhas. O que passar de quatro fica na tela do item.
+  function comPecas(x,nome){
+    const l=pecasDe(p,e,x),s=vista(nome),imgs=l.filter(m=>tipoDe(m.arquivo)==="imagem"),resto=l.filter(m=>!imgs.includes(m)),aviso=no("p",null,"nota");aviso.hidden=true;aviso.setAttribute("role","status");
+    const falhou=()=>{aviso.textContent=naoAbriu();aviso.hidden=false},marca=m=>m.opcao?m.decisao==="mudar"?"Mudança pedida":"Opção":m.decisao==="mudar"?"Mudança pedida":"";
+    if(imgs.length){
+      const g=no("div",null,"fotos");for(const m of imgs.slice(0,4)){
+        const f=no("figure"),u=enderecoDe(m.arquivo),b=botao("",()=>ampliar(u,m.nome)),i=no("img"),c=no("figcaption",m.nome);i.alt="Ampliar "+m.nome;i.loading="lazy";i.onerror=()=>{b.hidden=true;falhou()};i.src=u;b.append(i);if(marca(m))c.append(no("span",marca(m),"marcaPeca"));f.append(b,c);g.append(f)}
+      s.append(g);
+    }
+    for(const m of resto.slice(0,4)){
+      const t=tipoDe(m.arquivo),u=enderecoDe(m.arquivo),li=t==="link"?link("",u,"linhaPeca"):no("div",null,"linhaPeca"),mini=t==="link"?no("span",null,"mini"):botao("",()=>{aviso.hidden=true;if(t==="som")ouvir(mini,u,falhou);else{const f=no("div");li.replaceWith(f);filme(f,u,m.arquivo,m.nome,()=>{f.replaceWith(li);falhou()})}},"mini"),n=no("span",m.nome);
+      mini.innerHTML=figura(t==="link"?"link":"toca");if(t!=="link")mini.setAttribute("aria-label",(t==="som"?"Ouvir ":"Ver ")+m.nome);if(m.quando)n.append(no("small",m.quando));if(marca(m))n.append(no("span",marca(m),"marcaPeca"));li.append(mini,n);s.append(li);
+    }
+    s.append(aviso);const escolher=l.find(m=>m.opcao),mais=imgs.length>4||resto.length>4;
+    if(escolher||mais)s.append(botao(escolher?"Escolher um":`Ver tudo (${l.length})`,()=>ir({parte:x.nome,nome:(escolher||l[0]).item}),"maisDaParte"));
+    return s;
+  }
+  function destaques(){
+    if(!e){
+      const ideia=ideiaDe(p),tres=tresPalavras(p),q=no("p",null,"chips");q.append(...tres.map(x=>no("span",x)));
+      const [nome,parte,qual]=p.tipo==="Jogo"?["História","História","Resumo: quem é o personagem, onde está e o que quer"]:["Quem vai usar","Usuário e problema","Quem vai usar"],texto=item(p,0,parte,qual).nota.trim();
+      return [ideia?vista("Ideia central",no("p",ideia,"ideia")):ainda("Ideia central"),tres.length?vista("Três palavras",q):ainda("Três palavras"),texto?vista(nome,no("p",texto,"escrito")):ainda(nome)];
+    }
+    if(e<3){
+      const nomes=VITRINE[p.tipo][e],curto=x=>nomes.find(([n])=>n===x.nome)?.[1]||x.nome,l=[...nomes.map(([n])=>parteDe(p,e,n)),...PARTES[p.tipo][e].filter(x=>!nomes.some(([n])=>n===x.nome))];
+      return l.flatMap(x=>pecasDe(p,e,x).length?[comPecas(x,curto(x))]:nomes.some(([n])=>n===x.nome)&&!feito(situacaoParte(p,e,x))?[ainda(curto(x))]:[]);
+    }
+    const u=p.etapa>2&&(p.teste?.url||p.link);return u?[vista(p.etapa>3?"Versão final":"Versão para testar",link("Abrir",u,"cheio"))]:[];
+  }
+  // Tudo da etapa: cada parte do processo abre ali mesmo, com o texto e a situação de cada item.
+  function lido(x,n){
+    const v=item(p,e,x.nome,n),l=no("div",null,"lido"),s=no("span");l.append(no("strong",n));if(v.nota.trim())l.append(no("p",v.nota.trim()));
+    if(p.etapa>3&&!feito(v.situacao))s.append(no("span","Sem registro","estado"));else pintarEstado(s,v.situacao);l.append(s);
+    if(v.ia){const i=no("div",null,"ia");pintarIA(i,v.ia);l.append(i)}return l;
+  }
+  function tudo(){
+    const s=no("section",null,"tudo"),t=total(p,e),n=pendentes(p,e),c=no("div",null,"painel"),partes=PARTES[p.tipo][e];
+    s.append(no("h2","Tudo desta etapa"),no("p",(p.etapa>3&&n?`${t-n} de ${t} itens marcados`:deTantos(t-n,t))+(partes.length>1?". Toque em uma parte para ler.":"")));
+    if(partes.length===1)c.append(...partes[0].itens.map(n=>lido(partes[0],n)));
+    else partes.forEach((x,k)=>{
+      const q=no("details"),z=no("summary"),m=no("span"),f=feitos(p,e,x),st=situacaoParte(p,e,x);
+      if(x.itens.length===1&&!(p.etapa>3&&!feito(st))||feito(st))pintarEstado(m,st);else{m.className="estado";m.textContent=`${f} de ${x.itens.length}`}
+      z.dataset.foco="parte"+k;z.append(no("strong",x.nome),m);q.append(z,...x.itens.map(n=>lido(x,n)));q.open=abertas.has(e+x.nome);q.ontoggle=()=>abertas[q.open?"add":"delete"](e+x.nome);c.append(q)});
+    s.append(c);return s;
+  }
+  // Só refaz quando algo desta etapa muda, para não cortar um som nem mexer na leitura.
+  function pintar(){
+    const nova=JSON.stringify([e,p.etapa,p.nome,p.link,p.teste,PARTES[p.tipo][e].map(x=>x.itens.map(n=>item(p,e,x.nome,n)))]);if(nova===assinatura)return;
+    const mesma=assinatura.startsWith(`[${e},`),foco=d.contains(document.activeElement)?focoAtual():"",rolou=mesma?d.querySelector(".cheiaCorpo")?.scrollTop||0:0;assinatura=nova;if(tocando&&d.contains(tocando))parar();
+    const n=pendentes(p,e),passou=p.etapa!==null&&e<p.etapa,alto=no("div",null,"cheiaTopo"+(passou&&(!n||p.etapa>3)?" ok":"")),a=no("div",null,"miolo"),corpo=no("div",null,"cheiaCorpo"),m=no("div",null,"miolo"),pe=no("div",null,"cheiaPe"),b=no("div",null,"miolo"),h=no("h2",ETAPAS[e]);h.id="nomeDoQuadro";
+    const estado=p.etapa===null?"projeto sem etapa":p.etapa>3?"projeto pronto":passou?n?`aprovada, ${n>1?`faltam ${n} itens`:"falta 1 item"}`:"completa":e===p.etapa?n?"em andamento":"esperando a sua aprovação":"ainda não começou";
+    const volta=botao("‹ "+p.nome,()=>fechar(),""),ant=botao("‹ Anterior",()=>trocar(-1)),edita=botao("Editar",()=>ir(),"editar"),pro=botao("Próxima ›",()=>trocar(1));
+    volta.dataset.foco="voltaQuadro";ant.dataset.foco="antQuadro";edita.dataset.foco="editaQuadro";pro.dataset.foco="proQuadro";ant.disabled=!e;pro.disabled=e>2;
+    a.append(no("span",null,"puxa"),volta,h,no("p",TROUXE[e]+" · "+estado));alto.append(a);m.append(...destaques(),tudo());corpo.append(m);b.append(ant,edita,pro);pe.append(b);
+    d.replaceChildren(alto,corpo,pe);corpo.scrollTop=rolou;
+    if(foco){const f=d.querySelector(`[data-foco="${foco}"]`);(f&&!f.disabled?f:volta).focus({preventScroll:true})}
+  }
+  const trocar=v=>{if(fechando||e+v<0||e+v>3)return;e+=v;parar();pintar();if(!calmo)d.querySelector(".cheiaCorpo").animate([{transform:`translateX(${v*60}px)`,opacity:0},{transform:"none",opacity:1}],{duration:240,easing:"ease-out"})};
+  // O quadro tocado cresce até a tela inteira e, ao fechar, volta para o lugar dele.
+  const oQuadro=()=>tela.querySelector(`.quadro[data-foco="etapa${e}"]`),lugar=()=>{const r=oQuadro().getBoundingClientRect();return {left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",borderRadius:"20px"}},inteira=()=>({left:"0px",top:"0px",width:innerWidth+"px",height:innerHeight+"px",borderRadius:"0px"});
+  function mover(abrindo,fim){
+    if(calmo||!oQuadro())return fim();
+    const copia=oQuadro().cloneNode(true),t={duration:260,fill:"both"},some=[{opacity:1},{opacity:0}],vem=[{opacity:0},{opacity:1}];
+    copia.removeAttribute("data-foco");copia.setAttribute("aria-hidden","true");copia.tabIndex=-1;copia.style.cssText="position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:#fff;box-shadow:none;pointer-events:none;display:flex";
+    [...d.children].forEach(x=>x.animate(abrindo?vem:some,{...t,duration:abrindo?260:120,delay:abrindo?120:0}));d.append(copia);copia.animate(abrindo?some:vem,t);
+    const a=d.animate(abrindo?[lugar(),inteira()]:[inteira(),lugar()],{duration:360,easing:"cubic-bezier(.3,.9,.3,1)"});a.onfinish=a.oncancel=()=>{copia.remove();fim()};
+  }
+  function fechar(ja){
+    if(fechando&&!ja)return;fechando=true;parar();
+    const fim=()=>{if(aberto?.d!==d)return;aberto=null;document.body.classList.remove("semRolar");d.close();d.remove();if(!ja)oQuadro()?.focus({preventScroll:true})};
+    if(ja)return fim();oQuadro()?.scrollIntoView({block:"nearest"});mover(false,fim);
+  }
+  d.oncancel=x=>{if(x.target!==d)return;x.preventDefault();fechar()};
+  // Dedo: para o lado troca de etapa; para baixo, com o resumo no começo, fecha.
+  let dedo=null;
+  d.addEventListener("touchstart",x=>{const c=d.querySelector(".cheiaCorpo"),t=x.touches[0];dedo=x.touches.length===1&&!x.target.closest("video")?{x:t.clientX,y:t.clientY,alto:!c.contains(x.target)||c.scrollTop<=0}:null},{passive:true});
+  d.addEventListener("touchend",x=>{if(!dedo)return;const t=x.changedTouches[0],h=t.clientX-dedo.x,v=t.clientY-dedo.y,alto=dedo.alto;dedo=null;if(Math.abs(h)>60&&Math.abs(h)>1.6*Math.abs(v))trocar(h<0?1:-1);else if(alto&&v>90&&v>1.6*Math.abs(h))fechar()},{passive:true});
+  d.addEventListener("touchcancel",()=>{dedo=null},{passive:true});
+  aberto={p,d,pintar,fechar};pintar();document.body.append(d);document.body.classList.add("semRolar");d.showModal();d.querySelector(".cheiaTopo button").focus({preventScroll:true});mover(true,()=>{});
 }
 function projeto(p,e,alvo){
   const foco=focoAtual();if(atual!==p||etapaVista!==e)subVista=itemVisto=null;atual=p;etapaVista=e;
@@ -1018,9 +1188,15 @@ function ouvir(b,u,falhou){
   som.play().catch(()=>{if(tocando===b){parar();delete som.dataset.u;falhou()}});
 }
 function ampliar(u,nome){
-  const d=no("dialog"),c=no("div"),i=no("img");d.setAttribute("aria-label",nome);i.src=u;i.alt=nome;i.onclick=()=>i.classList.toggle("perto");
+  const d=no("dialog",null,"amplia"),c=no("div"),i=no("img");d.setAttribute("aria-label",nome);i.src=u;i.alt=nome;i.onclick=()=>i.classList.toggle("perto");
   c.append(i);d.append(botao("Fechar",()=>d.close()),c);d.onclose=()=>d.remove();document.body.append(d);d.showModal();
 }
+// O GitHub entrega o vídeo sem dizer que é vídeo, e o Safari recusa. Por isso ele é baixado antes.
+function filme(onde,u,a,nome,falhou){
+  const v=no("video"),espera=no("p","Abrindo o vídeo…","nota");v.controls=v.playsInline=true;v.setAttribute("aria-label",nome);v.hidden=true;onde.append(v,espera);
+  fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(x=>{v.src=URL.createObjectURL(new Blob([x],{type:/mov$/i.test(a)?"video/quicktime":"video/mp4"}));v.hidden=false;espera.remove()}).catch(()=>{espera.remove();falhou()});
+}
+const naoAbriu=()=>navigator.onLine?"Este arquivo não abriu. Avise quem produziu.":"Sem internet, o arquivo não abre.";
 // d() devolve o item; mudou(decidiu) avisa a tela do projeto. Sem material, nada aparece.
 function material(d,mudou,umSo){
   const caixa=no("section",null,"material"+(umSo?" escolha":""));let assinatura="",aberta="",so=false,busca="",telas=[],conta;
@@ -1030,7 +1206,7 @@ function material(d,mudou,umSo){
   function umaPeca({nome,quando,arquivo:a}){
     const tipo=tipoDe(a),u=enderecoDe(a),peca=no("div",null,"peca"),topo=no("div",null,"topo"),dentro=no("div",null,"aberta"),cabeca=botao("",()=>{aberta=dentro.hidden?nome:"";telas.forEach(x=>x.abrir(x.nome===aberta))},"nomePeca"),marca=no("span"),aviso=no("p",null,"nota");
     let mini,montado=false,repetir=false,pintarDentro=()=>{};aviso.hidden=true;aviso.setAttribute("role","status");
-    const falhou=()=>{aviso.textContent=navigator.onLine?"Este arquivo não abriu. Avise quem produziu.":"Sem internet, o arquivo não abre.";aviso.hidden=false;repetir=true;aberta=nome;telas.forEach(x=>x.abrir(x.nome===nome))};
+    const falhou=()=>{aviso.textContent=naoAbriu();aviso.hidden=false;repetir=true;aberta=nome;telas.forEach(x=>x.abrir(x.nome===nome))};
     if(tipo==="som"){mini=botao("",()=>{aviso.hidden=true;ouvir(mini,u,falhou)},"mini");mini.innerHTML=figura("toca");mini.setAttribute("aria-label","Ouvir "+nome);mini.setAttribute("aria-pressed","false")}
     else{mini=no("span",null,"mini");if(tipo==="imagem"){const i=no("img");i.alt="";i.loading="lazy";i.src=u;mini.append(i)}else mini.innerHTML=figura(tipo==="link"?"link":"toca")}
     cabeca.append(no("strong",nome),...quando?[no("small",quando)]:[],marca);topo.append(mini,cabeca);peca.append(topo,dentro);
@@ -1038,9 +1214,7 @@ function material(d,mudou,umSo){
       if(tipo==="imagem"){const b=botao("",()=>ampliar(u,nome),"ver"),i=no("img");i.alt="Ampliar "+nome;i.onerror=()=>{b.hidden=true;falhou()};i.src=u;b.append(i);dentro.append(b)}
       else if(tipo==="link")dentro.append(link("Abrir",u,"leve"),no("p","Se aparecer um aviso, toque em Open the page.","nota"));
       else if(tipo==="video"){
-        // O GitHub entrega o vídeo sem dizer que é vídeo, e o Safari recusa. Por isso ele é baixado antes.
-        const v=no("video"),espera=no("p","Abrindo o vídeo…","nota");v.controls=v.playsInline=true;v.setAttribute("aria-label",nome);v.hidden=true;dentro.append(v,espera);
-        fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(x=>{v.src=URL.createObjectURL(new Blob([x],{type:/mov$/i.test(a)?"video/quicktime":"video/mp4"}));v.hidden=false;espera.remove()}).catch(()=>{espera.remove();falhou()});
+        filme(dentro,u,a,nome,falhou);
       }else{
         const q=no("div",null,"tocador"),b=no("input"),s=no("span","0:00");b.type="range";b.min=0;b.max=1;b.step=.001;b.value=0;b.setAttribute("aria-label","Posição em "+nome);q.append(b,s);dentro.append(q);
         const meu=()=>som.dataset.u===u&&som.duration;
