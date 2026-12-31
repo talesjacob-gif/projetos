@@ -16,7 +16,7 @@ Vale para todas as etapas e subetapas, em jogo e em aplicativo. Nada começa do 
 
 **Projeto em andamento:** o padrão vale para a próxima peça nova. O que já foi aprovado não é refeito por causa dele.
 
-**Sem acesso à internet:** usar os [exemplos](exemplos/README.md) e as [referências](REFERENCIAS.md) do repositório e dizer na issue o que não deu para pesquisar.
+**Sem acesso à internet:** não parar. Seguir com os [exemplos](exemplos/README.md), as [referências](REFERENCIAS.md) e os projetos do repositório, dizer na issue que a busca está pendente e não dar a parte como pronta. A busca é feita antes de o Tales aprovar a etapa, por quem tiver acesso.
 
 ### O que dá para copiar
 
@@ -24,8 +24,9 @@ Vale para todas as etapas e subetapas, em jogo e em aplicativo. Nada começa do 
 | --- | --- |
 | **Livre:** CC0, MIT, OFL, CC BY | Copiar e adaptar. Guardar a origem e a licença, com o crédito quando ela pedir. |
 | **Livre com condição:** GPL, CC BY-SA e parecidas | Perguntar ao Tales antes: podem obrigar a abrir o projeto ou a peça. |
-| **Protegido:** jogo, aplicativo, filme, marca | Levar a ideia: a mecânica, o ritmo, a composição, o jeito de guiar o olhar. Nunca a arte, o personagem, o nome, o texto, a música, a fase ou a tela. |
-| **Sem licença clara, ou só para uso não comercial** | Tratar como protegido. |
+| **Comprado, encomendado ou com permissão por escrito** | Usar só dentro do que a licença permite, com o ok do Tales antes de qualquer gasto. Guardar a licença ou a permissão. |
+| **Protegido, sem permissão:** jogo, aplicativo, filme, marca | Levar a ideia: a mecânica, o ritmo, a composição, o jeito de guiar o olhar. Nunca a arte, o personagem, o nome, o texto, a música, a fase ou a tela. |
+| **Sem licença clara, ou só para uso não comercial** | Tratar como protegido, sem permissão. |
 
 ### Onde procurar
 
@@ -33,13 +34,17 @@ A licença é a de cada arquivo, não a do site.
 
 | Parte | Por onde começar |
 | --- | --- |
+| Nome | Busca nas lojas de aplicativos e na internet, para não repetir nome de outro jogo, aplicativo ou marca |
 | Ideia, história e Flow | Premiados do [Apple Design Awards](https://developer.apple.com/design/awards/), do BAFTA Games e do IGF. Fora dos jogos: cinema, museu, arquitetura, natureza |
 | Mecânica, protótipo e fases | Os jogos mais elogiados do gênero, [estudados jogando](guias/01-criacao-e-diversao.md#estudar-uma-referência-jogável) ou em vídeo de partida. Os [exemplos](exemplos/README.md) e a [biblioteca do Godot](https://godotengine.org/asset-library/asset) |
 | Visual e interface | [Game UI Database](https://www.gameuidatabase.com) para jogo, [Mobbin](https://mobbin.com) para aplicativo. Letras: [Google Fonts](https://fonts.google.com) |
 | Personagem, cenário e 3D | Peças: [Kenney](https://kenney.nl/assets), [Quaternius](https://quaternius.com), [Poly Haven](https://polyhaven.com). Movimento: [referências do Estúdio](REFERENCIAS.md) |
 | Som | [Freesound](https://freesound.org), com o filtro CC0, e [Kenney](https://kenney.nl/assets) |
-| Função, dados e programação | Como os melhores resolvem o mesmo problema. Código pronto, livre e com manutenção |
+| Função e dados de aplicativo | Os aplicativos mais bem avaliados que resolvem o mesmo problema: o fluxo, no [Mobbin](https://mobbin.com), e as queixas, nas avaliações da App Store |
+| Programação | O [projeto base](godot-base/) e os [exemplos](exemplos/README.md). Depois, código livre e com manutenção no [GitHub](https://github.com/search), conferindo a licença |
 | Qualidade | As mesmas referências, lado a lado com o projeto |
+
+**Três palavras** e **Reprova se** não pedem busca: saem da ideia central e do que o Tales quer.
 
 ### Onde arriscar
 
@@ -94,6 +99,6 @@ Quem revisa olha o projeto pronto ao lado do caminho escolhido e responde em "Co
 - Alguma tela, som ou aviso parece de outro projeto?
 - Entrou algo que não podia parecer?
 - Ao lado das referências escolhidas, o acabamento está à altura?
-- Alguma peça copia o que é protegido, ou usa material livre sem origem e licença registradas?
+- Alguma peça copia o que é protegido sem permissão, ou está sem origem e licença registradas?
 
-Reprove dizendo a peça e o que está fora. Gosto pessoal não reprova: a medida é o caminho que o Tales escolheu. Cópia de material protegido reprova sempre.
+Reprove dizendo a peça e o que está fora. Gosto pessoal não reprova: a medida é o caminho que o Tales escolheu. Cópia de material protegido, sem permissão, reprova sempre.
