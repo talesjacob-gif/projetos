@@ -74,7 +74,7 @@ de um jogo específico, nunca na marca, na vitrine ou nos ícones do Estúdio.
 
 Todo jogo, aplicativo ou ferramenta novo recebe ícone próprio desde a criação. A regra se aplica também a protótipos e a recursos internos. Em projetos já iniciados, preserve o trabalho em andamento e adote o padrão na próxima revisão de identidade.
 
-- **Pedido.** No `arte.md` do jogo (em aplicativo, nas orientações da ficha), descreva o símbolo, as cores e o vínculo com a proposta. A equipe que cria o projeto entrega a arte junto da primeira versão, mesmo que a arte das cenas venha depois.
+- **Pedido.** No `arte.md` do projeto, descreva o símbolo, as cores e o vínculo com a proposta. A equipe que cria o projeto entrega a arte junto da primeira versão, mesmo que a arte das cenas venha depois.
 - **Composição.** Um elemento central reconhecível, silhueta simples, bom contraste e fundo preenchido até as bordas. Mantenha os detalhes importantes na zona segura das máscaras. Evite siglas, texto miúdo, captura de tela, recorte automático da capa e ícone padrão do motor. A marca do Estúdio permanece reservada ao Estúdio.
 - **Matriz.** Na raiz do projeto mantenha `icone/icone-1024.png`, 1024 × 1024 px, PNG RGB em sRGB, opaco, quadrado, sem cantos arredondados gravados. Guarde a fonte editável e os direitos de uso junto ao material de criação. A matriz deve ser original em alta resolução.
 - **Central e instalação.** Exporte da matriz `icone/icone-512.png` para a Central e a web, `icone/icone-192.png` para a web e `icone/icone-180.png` para a Tela de Início do iPhone. Quando houver PWA, vincule as variantes ao manifesto e ao `apple-touch-icon`. Para Godot, derive também os arquivos de [exportação](GODOT.md), incluindo 144 px. Preserve os nomes exigidos pelo motor.

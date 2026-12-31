@@ -53,7 +53,7 @@ test("item do Tales vai no máximo até Testando, e o Pronto dele fica",()=>{
   assert.equal(registrarAndamento({...plano(),etapa:2},andar([`| ${FINO} | Não tem | sem personagem |`]),"Jogo","x").itens[k].situacao,"Testando");
   const dele={situacao:"Pronto",nota:"eu ajustei"};
   assert.deepEqual(registrarAndamento({...plano(),etapa:2,itens:{[k]:dele}},andar([`| ${FINO} | Fazendo | de novo |`]),"Jogo","x").itens[k],dele);
-  assert.deepEqual(["Jogo","Aplicativo"].flatMap(t=>[1,2].flatMap(e=>nomes(t,e))).filter(doTales).length,7);
+  assert.deepEqual(["Jogo","Aplicativo"].flatMap(t=>[1,2].flatMap(e=>nomes(t,e))).filter(doTales).length,9);
 });
 test("andamento recusa o que está errado, com o motivo",()=>{
   const l=[`| ${PROG} | Pronto | ok |`];
@@ -94,6 +94,15 @@ test("material errado é recusado, com o motivo",()=>{
   nega(`| ${CLIMA} | Vento | | ${LINK.replace(".mp3",".zip")} |`,/não abre o tipo/);nega(`| ${CLIMA} | Vento | | ${LINK.replace("jogos","..")} |`,/não está certo/);
   nega(`| ${CLIMA} | ${"x".repeat(61)} | | ${LINK} |`,/Encurte/);nega(`| ${CLIMA} | a | b | ${LINK} | c |`,/colunas demais/);
   assert.throws(()=>pecasDe([`| ${CLIMA} | Vento | | ${LINK} |`,`| ${CLIMA} | vento | | ${LINK} |`]),/duas vezes/);
+});
+test("item de escolha fecha com uma opção, e opção refeita volta a esperar",()=>{
+  const n="Três caminhos para o visual e o ícone, para o Tales escolher",k=chave("Jogo",1,n),fim=t=>texto(t).split("<!-- dados")[0];
+  const L=(s,a)=>`https://github.com/talesjacob-gif/projetos/blob/${s.repeat(40)}/jogos/x/${a}.png`,pre=()=>({...plano(),etapa:1});
+  const manda=(p,...m)=>registrarAndamento(p,andar([`| ${n} | Pronto | três caminhos |`,"","| Item | Material | Quando ou onde | Arquivo |","| --- | --- | --- | --- |",...m.map(([nome,s])=>`| ${n} | ${nome} | | ${L(s,nome)} |`)],{etapa:"Pré-produção"}),"Jogo","x");
+  const p=manda(pre(),["Forno","a"],["Neblina","a"],["Papel","a"]);assert.equal(p.itens[k].situacao,"Testando");assert.match(fim(p),/Opções: 3\. O Tales ainda não escolheu/);
+  p.itens[k].material[1].decisao="gostei";p.itens[k].situacao="Pronto";assert.match(fim(p),/O Tales escolheu \*\*Neblina\*\*/);
+  assert.equal(manda(p,["Forno","b"]).itens[k].situacao,"Pronto");
+  const q=manda(p,["Neblina","b"]);assert.equal(q.itens[k].situacao,"Testando");assert.match(fim(q),/ainda não escolheu/);
 });
 test("só conta o título sozinho na linha, e um bloco por comentário",()=>{
   assert.equal(acharBloco("Publique `### Painel: andamento` depois."),null);

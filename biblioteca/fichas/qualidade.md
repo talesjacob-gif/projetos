@@ -10,6 +10,7 @@ Copie para um comentário na issue do projeto e mantenha atualizada. Situação:
 | Resposta às ações | a fazer | |
 | Resultado e erro claros | a fazer | |
 | Dificuldade ou dados | a fazer | |
+| Fiel à direção criativa | a fazer | |
 | Teste no iPhone | a fazer | |
 | Revisão de outra IA | a fazer | |
 | Reprova se | a fazer | |

@@ -57,6 +57,14 @@ body:
     validations:
       required: true
   - type: textarea
+    id: criativa
+    attributes:
+      label: Direção criativa
+      description: "A ideia central em uma frase, que só serve para este projeto. As referências e o que aproveitar de cada uma. O que não pode parecer. A IA propõe três ideias e o Tales escolhe."
+      placeholder: "Ex.: uma padaria que só existe de madrugada, iluminada pelo forno. Não pode parecer jogo de cozinha comum."
+    validations:
+      required: true
+  - type: textarea
     id: usuario
     attributes:
       label: Usuário e problema (só aplicativo)

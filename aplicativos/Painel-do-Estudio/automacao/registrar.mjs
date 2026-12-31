@@ -133,11 +133,11 @@ export function registrarAndamento(plano,andamento,tipo,data){
     else d.situacao=situacao;
     anotar(d,andamento.quem,data,motivo);
   }
-  const chegou=new Set();
-  for(const m of andamento.material||[]){const d=item(p,andamento.etapa,m.parte,m.item);if(guardarPeca(d,m))chegou.add(d)}
+  const chegou=new Map();
+  for(const m of andamento.material||[]){const d=item(p,andamento.etapa,m.parte,m.item);if(guardarPeca(d,m))chegou.set(d,m.item)}
   // Com peça que o Tales ainda não viu, o item não fecha pela IA nem continua fechado por causa das antigas.
-  const daIA=Object.entries(andamento.itens).filter(([n])=>!doTales(n)).map(([n,{parte}])=>item(p,andamento.etapa,parte,n));
-  for(const d of new Set([...chegou,...daIA]))if(fechado(d.situacao)&&paraVer(d))d.situacao="Testando";
+  const daIA=Object.entries(andamento.itens).filter(([n])=>!doTales(n)).map(([n,{parte}])=>[item(p,andamento.etapa,parte,n),n]);
+  for(const [d,nome] of new Map([...chegou,...daIA]))if(fechado(d.situacao)&&paraVer(d,nome))d.situacao="Testando";
   return p;
 }
 // O planejamento inteiro mora num comentário, e o GitHub aceita até 65.536 letras. Sobra um pouco para o Tales escrever.

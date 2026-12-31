@@ -31,11 +31,13 @@ A segunda tabela é obrigatória quando o item tem algo para ver, ouvir ou testa
 
 - **Arquivo:** o link dele no GitHub, com o **número completo do envio** (commit), nunca com o nome do ramo. Envie antes de publicar o bloco. Vale mesmo sem merge.
 - **Tipos:** imagem (png, jpg, webp, gif, svg), som (mp3 ou wav; ogg pode não tocar em iPhone antigo), vídeo curto (mp4) e página (o `index.html` do protótipo ou da demo).
+- **Compare antes de publicar.** Cada peça que se vê ou se ouve passa antes pela [conferência da direção criativa](DIRECAO-CRIATIVA.md#3-produção-conferir-antes-de-mostrar).
 - **Use o arquivo que já está no projeto.** Não faça cópia só para o Painel. Se faltar uma imagem ou um vídeo para mostrar o resultado, crie um leve, na pasta do projeto.
 - **Nome e quando ou onde:** curtos e em português simples, como o Tales chamaria. Um som diz quando toca; uma tela, onde aparece.
 - **Peça refeita:** publique de novo com o mesmo nome e o link do envio novo. Ela volta a esperar o Tales.
 - **Peça que saiu do projeto:** escreva `Retirar` no lugar do arquivo.
 - **Peça por ver não fecha o item:** se o bloco disser Pronto, o Painel mostra Testando até o Tales decidir. Ao gostar de tudo, o item vira Pronto.
+- **Item de escolha:** em "Três caminhos para o visual e o ícone", publique uma imagem por caminho. O Tales escolhe uma, e o item fecha. O escolhido aparece no comentário do Painel. Só então monte a tela de amostra.
 - **Antes de continuar, leia as mudanças pedidas.** Elas aparecem no comentário do Painel, na issue, como "Mudança pedida em", embaixo de cada item.
 - **Jogo grande:** cabem cerca de 150 peças por projeto. Junte as parecidas, como os quadros de uma mesma animação em um vídeo.
 
@@ -57,6 +59,7 @@ Use os nomes dos itens exatamente como estão abaixo.
 - Regras
 - Habilidade
 - Chance
+- Três caminhos para o visual e o ícone, para o Tales escolher **(do Tales)**
 - Definir a identidade visual do jogo, proposta já no protótipo
 - Definir a identidade sonora
 - Pedaço do jogo pronto
@@ -74,6 +77,7 @@ Use os nomes dos itens exatamente como estão abaixo.
 - Cálculos e regras
 - O que acontece sem internet e no erro
 - Privacidade
+- Três caminhos para o visual e o ícone, para o Tales escolher **(do Tales)**
 - Identidade própria do aplicativo e ícone
 - Som do aplicativo
 - O fluxo principal funcionando

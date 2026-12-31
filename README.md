@@ -37,6 +37,7 @@ Cada novo pedido de produção deve ser registrado em uma issue, com a cara do [
 - Nome: se é provisório ou definitivo. Precisa estar definitivo para abrir a Produção.
 - Categoria. Aplicativo usa a categoria Aplicativos.
 - Três palavras que definem a experiência.
+- Direção criativa: a ideia central, as referências e o que não pode parecer.
 - Flow: o equilíbrio entre o que o jogo exige e o que o jogador sabe.
 - História: quem é o personagem, onde está e o que quer; surge ou é contada; linear ou com escolhas.
 - Reprova se: de 3 a 5 itens observáveis no teste que reprovam a entrega, escritos antes da produção. Quem produz confere a lista e declara, item por item, que passou; se um item reprovar, corrige antes de entregar ao Tales.
