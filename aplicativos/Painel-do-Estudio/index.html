@@ -648,9 +648,9 @@ function link(texto,url,classe){const a=no("a",texto,classe);a.href=url;a.target
 function campo(rotulo,ajuda,valor,aoMudar,marca){const l=no("label",rotulo),c=no(marca||"textarea");c.value=valor||"";c.placeholder=ajuda;c.oninput=()=>{aoMudar(c.value);salvar()};l.append(c);return l}
 const feitos=(p,e,x)=>x.itens.filter(n=>feito(item(p,e,x.nome,n).situacao)).length;
 const pendentes=(p,e)=>PARTES[p.tipo][e].reduce((s,x)=>s+x.itens.length-feitos(p,e,x),0);
-// Quanto de cada etapa e subetapa já está pronto. Etapa que já passou conta como cheia.
+// Quanto de cada etapa e subetapa já está pronto. Só projeto pronto conta como cheio: etapa aprovada mostra o que ainda falta.
 const total=(p,e)=>PARTES[p.tipo][e].reduce((s,x)=>s+x.itens.length,0);
-const evolucao=(p,e)=>p.etapa!==null&&e<p.etapa?100:Math.floor(100*(total(p,e)-pendentes(p,e))/total(p,e));
+const prontos=(p,e)=>p.etapa>3?total(p,e):total(p,e)-pendentes(p,e),evolucao=(p,e)=>Math.floor(100*prontos(p,e)/total(p,e));
 const deTantos=(n,t)=>`${n} de ${t} ${t>1?"itens prontos":"item pronto"}`;
 function medidor(){const m=no("span",null,"medidor");m.setAttribute("aria-hidden","true");m.append(no("i"));return m}
 const encher=(m,v)=>{m.firstElementChild.style.width=v+"%"};
@@ -814,7 +814,7 @@ function capa(p){
   }
   passo.append(botoes,...nos.filter(x=>x.tagName==="P"));
   if(p.pendente&&(numeroIssue(p)||p.fora))passo.append(no("p","Há mudanças não salvas no GitHub","faltando"));
-  const q=no("div",null,"evolucao doProjeto"),alto=no("div"),m=medidor(),tudo=[0,1,2,3].reduce((s,e)=>s+total(p,e),0),ok=[0,1,2,3].reduce((s,e)=>s+(p.etapa!==null&&e<p.etapa?total(p,e):total(p,e)-pendentes(p,e)),0),v=Math.floor(100*ok/tudo);
+  const q=no("div",null,"evolucao doProjeto"),alto=no("div"),m=medidor(),tudo=[0,1,2,3].reduce((s,e)=>s+total(p,e),0),ok=[0,1,2,3].reduce((s,e)=>s+prontos(p,e),0),v=Math.floor(100*ok/tudo);
   alto.append(no("h2","Projeto inteiro"),no("strong",v+"%"));encher(m,v);q.append(alto,m,no("p",p.etapa>3?"Projeto pronto":`${p.etapa??0} de 4 etapas aprovadas`));
   ETAPAS.forEach((n,e)=>{
     const passou=p.etapa!==null&&e<p.etapa,l=botao("",()=>projeto(p,e),"linhaEtapa"),b=medidor(),x=evolucao(p,e);encher(b,x);
@@ -919,11 +919,12 @@ function projeto(p,e,alvo){
     if(!numeroIssue(p))return dizer("Este projeto não tem pedido aberto, e a aprovação precisa ficar registrada no GitHub. Abra um pedido para ele primeiro.");
     decidirEtapa("Você, Tales, aprova esta etapa?",()=>para(e+1,{aprovacoes:[...p.aprovacoes.filter(a=>a.etapa!==e),{etapa:e,data:hoje()}]}),podeAprovar);
   },"cheio decide");
+  const oQueFalta=()=>{const l=PARTES[p.tipo][e].filter(x=>x.itens.some(n=>!feito(item(p,e,x.nome,n).situacao))).map(x=>x.nome),fim=l.length>4?`mais ${l.length-3} partes`:l.at(-1);return [l.slice(0,l.length>4?3:-1).join(", "),fim].filter(Boolean).join(" e ")};
   function atualizar(){
     const n=pendentes(p,e),t=total(p,e),passou=p.etapa!==null&&e<p.etapa,v=evolucao(p,e),r=e===p.etapa&&e<3?reprovados(p):0;
     [...abas.children].forEach((b,i)=>{b.querySelector("em i").style.width=evolucao(p,i)+"%";b.setAttribute("aria-label",`${i+1}. ${ETAPAS[i]}${p.etapa!==null&&i<p.etapa?", aprovada":i===p.etapa?", etapa atual":""}, ${evolucao(p,i)}% pronta`)});
-    resumo.por(v,passou&&n?`${t-n} de ${t} itens marcados`:deTantos(t-n,t));
-    falta.textContent=(p.etapa===null?"Escolha primeiro em que etapa o projeto está.":p.etapa>3?"Projeto pronto.":passou?n?"Etapa aprovada, mesmo sem todos os itens marcados.":"Etapa aprovada.":e>p.etapa?"Você já pode planejar; a aprovação só vem quando chegar aqui.":n?"":"Tudo pronto, esperando a sua aprovação.")+(r?`A Qualidade reprovou ${r===1?"1 item":r+" itens"}: veja o motivo em 4. Qualidade.`:"");
+    resumo.por(v,p.etapa>3&&n?`${t-n} de ${t} itens marcados`:deTantos(t-n,t));
+    falta.textContent=(p.etapa===null?"Escolha primeiro em que etapa o projeto está.":p.etapa>3?"Projeto pronto.":passou?"Etapa aprovada."+(n?` Falta: ${oQueFalta()}.`:""):e>p.etapa?"Você já pode planejar; a aprovação só vem quando chegar aqui.":n?"":"Tudo pronto, esperando a sua aprovação.")+(r?`A Qualidade reprovou ${r===1?"1 item":r+" itens"}: veja o motivo em 4. Qualidade.`:"");
     falta.hidden=!falta.textContent;
     subs.forEach(({x,linha,conta,barraSub,evolui})=>{
       const f=feitos(p,e,x),q=x.itens.length,s=situacaoParte(p,e,x),texto=deTantos(f,q);encher(barraSub,100*f/q);
@@ -953,7 +954,8 @@ function projeto(p,e,alvo){
       const d=()=>item(p,e,x.nome,nome),n=itens.length,det=no("section",null,"item"),linha=botao("",()=>abrirItem(n),"linhaItem"),marca=no("span");
       linha.append(no("span",String.fromCharCode(97+i)+")","num"),no("strong",nome),marca);lista.append(linha);
       const l=no("label","Situação"),s=no("select");s.setAttribute("aria-label","Situação de "+nome);
-      for(const v of SITUACOES)if(v!=="Reprovado"||e===3)s.append(no("option",v));s.disabled=e!==p.etapa;
+      for(const v of SITUACOES)if(v!=="Reprovado"||e===3)s.append(no("option",v));// Em etapa aprovada, só o que ficou aberto pode ser completado.
+      const livre=e===p.etapa||p.etapa<4&&e<p.etapa&&!feito(d().situacao);s.disabled=!livre;
       s.onchange=()=>{d().situacao=s.value;salvar();if(feito(s.value))det.querySelector(".faltando")?.remove();marcar();atualizar()};
       const marcar=()=>{const v=d(),n=paraVer(v,nome);pintarEstado(marca,v.situacao,n?`${v.situacao} · ${escolhe(nome)?"escolher um":n+" para ver"}`:"")};
       // O campo cresce com o texto, para dar para ler tudo.
@@ -964,7 +966,7 @@ function projeto(p,e,alvo){
       // tudo do seu gosto, e a IA já tendo entregado (Testando), vira Pronto.
       let antes="";
       const mat=material(d,x=>{
-        if(x&&e===p.etapa){
+        if(x&&livre){
           const v=d(),ficou=escolhida(v,nome),tem=pecas(v).some(m=>m.decisao==="mudar");
           if(ficou){v.situacao="Pronto";det.querySelector(".faltando")?.remove()}
           else if(tem){if(v.situacao!=="Fazendo"){antes=v.situacao==="Pronto"?"Testando":v.situacao;v.situacao="Fazendo"}}
