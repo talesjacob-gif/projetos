@@ -14,7 +14,7 @@ Responder em frases curtas:
 
 ## 2. Pedir
 
-Descrever ou mandar uma imagem. Listar os movimentos que o jogo exige antes de desenhar. O personagem é original: silhueta, cores e nome próprios.
+Descrever ou mandar uma imagem. Listar os movimentos que o jogo exige antes de desenhar. Antes, [procurar personagens que se destacam](../DIRECAO-CRIATIVA.md#padrão-do-estúdio-partir-do-melhor-que-existe) e dizer o que aproveitar: a silhueta forte, o jeito de andar, a expressão. O personagem é original: silhueta, cores e nome próprios. Modelo livre pode servir de base, com a licença registrada.
 
 ## 3. Testar
 

@@ -4,7 +4,7 @@ Copie para um comentário na issue do projeto e mantenha atualizada. Situação:
 
 **Link ou passo de teste:**
 
-| Parte | Situação | Prova ou observação |
+| Parte | Situação | Prova, referência de partida e observação |
 | --- | --- | --- |
 | Programação | a fazer | |
 | Personagens | a fazer | |
