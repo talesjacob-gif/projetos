@@ -106,6 +106,9 @@ Use os nomes dos itens exatamente como estão abaixo.
 ## Itens da Produção de aplicativo
 
 - Programar o que foi definido na Pré-produção
+- Identidade aplicada em todas as telas
+- Ícone e imagem do projeto
+- Movimento e acabamento
 - Telas, menus, botões e formulários
 - Textos e avisos claros
 - Versão Beta
