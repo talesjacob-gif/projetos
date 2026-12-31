@@ -4,6 +4,8 @@ Obrigatório para qualquer IA, na categoria Aplicativos. Quatro etapas, nesta or
 
 **Ficha de visualização:** cada etapa tem a sua, com a situação de cada parte (a fazer, fazendo, testando, pronto) e o link ou passo de teste.
 
+**Partir do melhor que existe:** em cada parte, antes de criar, a IA [procura o que já se destaca](DIRECAO-CRIATIVA.md#padrão-do-estúdio-partir-do-melhor-que-existe), aproveita o que é livre e registra de onde veio. Nada começa do zero nem sai igual à média do mercado.
+
 ## 1. Planejamento inicial
 
 Ficha: a [ficha de pedido](../.github/ISSUE_TEMPLATE/ficha-de-pedido.yml), categoria Aplicativos.

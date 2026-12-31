@@ -28,7 +28,7 @@ Num jogo que já existe, trocar uma peça por modelo do Blender é mudança de v
 
 ## 2. Como trabalhar
 
-O Tales não precisa abrir o Blender. A IA escreve uma **receita**, que é um arquivo Python que constrói o modelo do zero, e o Tales aprova imagens.
+O Tales não precisa abrir o Blender. A IA escreve uma **receita**, que é um arquivo Python que constrói o modelo, e o Tales aprova imagens. Antes, ela [procura um modelo livre](DIRECAO-CRIATIVA.md#padrão-do-estúdio-partir-do-melhor-que-existe) que sirva de base ou de referência, com a licença registrada.
 
 1. Abrir `arte/referencia.jpg` e listar as peças 3D, com o tamanho em que cada uma aparece na tela.
 2. Escrever a receita. Medidas e cores ficam em constantes, com nomes em português, como manda o guia do Godot.

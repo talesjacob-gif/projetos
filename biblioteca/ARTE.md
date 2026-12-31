@@ -8,7 +8,7 @@ Vale para todo jogo, com ou sem personagem. No protótipo, registre a proposta n
 
 Cada jogo tem identidade própria. Parta das três palavras da ficha e do que o jogador precisa perceber durante a partida. A [marca do Estúdio](IDENTIDADE.md) fica fora das decisões de estilo do jogo.
 
-1. **Proponha.** No `arte.md`, ligue cada palavra a uma escolha visível. Defina o que vai distinguir o jogo mesmo sem o título. Escolha um estilo que funcione em movimento no celular e que a equipe consiga manter nas demais fases.
+1. **Procure e proponha.** Parta das [referências que se destacam](DIRECAO-CRIATIVA.md#padrão-do-estúdio-partir-do-melhor-que-existe). No `arte.md`, ligue cada palavra a uma escolha visível. Defina o que vai distinguir o jogo mesmo sem o título. Escolha um estilo que funcione em movimento no celular e que a equipe consiga manter nas demais fases.
 2. **Esboce.** Antes de produzir as peças, desenhe uma cena com a interface. Mostre onde o olhar deve ir primeiro, o que aceita toque e como se percebe o resultado. Combine forma, contraste e movimento para que a leitura não dependa só da cor.
 3. **Confira na amostra.** No celular, veja se a cena transmite as três palavras e se a ação principal continua clara com o dedo sobre a tela. Ajuste o que atrapalhar a jogada antes de repetir o estilo em outras cenas.
 
@@ -39,6 +39,7 @@ Na pasta do jogo, com frases curtas.
 - **Interface.** Como reconhecer ações, estados e resultados na tela.
 - **Personagens:** quem são, como parecem e como se mexem.
 - **Cenários:** os lugares e o que aparece neles.
+- **Referências e licenças.** De onde partiu cada escolha, com link, e a licença de cada peça livre usada.
 - **Capa e ícone.** Elemento reconhecível do jogo, símbolo e cores. Siga as [especificações de ícones](IDENTIDADE.md#ícones-de-projeto).
 
 Jogo que já existia antes deste guia não precisa ser refeito. Num ajuste, mude só o que foi pedido.
@@ -80,7 +81,7 @@ O personagem precisa parecer vivo o tempo todo, e não um desenho que toca uma a
 
 ## Em aplicativo
 
-A identidade é própria do aplicativo, parte da ideia central e das três palavras e fica escrita no `arte.md`, na pasta dele, como em jogo. Onde este guia fala em jogo, partida, personagem ou cenário, ler: as telas do fluxo principal. A tela de amostra é feita na tecnologia da ficha, não precisa ser Godot. Priorizar leitura: texto legível, contraste, o mesmo botão sempre igual e movimento só para mostrar o que mudou.
+A identidade é própria do aplicativo, parte da ideia central e das três palavras e fica escrita no `arte.md`, na pasta dele, como em jogo. Onde este guia fala em jogo, partida, personagem ou cenário, ler: as telas do fluxo principal. A tela de amostra é feita na tecnologia da ficha, não precisa ser Godot. Aplicativo também tem direito a uma cara marcante: cartão branco, letra comum e barra de progresso são a média, não o ponto de partida. A [ousadia](DIRECAO-CRIATIVA.md#onde-arriscar) fica na composição, na imagem, na letra dos títulos, no som e no movimento. A leitura não se negocia: texto legível, contraste e o mesmo botão sempre igual.
 
 Na Produção, a parte **Visual** confere se a identidade aprovada na Pré-produção chegou ao aplicativo inteiro:
 

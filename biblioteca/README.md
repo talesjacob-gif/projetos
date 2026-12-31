@@ -5,7 +5,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | Quando | Ler |
 | --- | --- |
 | Antes de tudo | [Processo de jogos](PROCESSO-JOGOS.md) ou, na categoria Aplicativos, [processo de aplicativos](PROCESSO-APLICATIVOS.md) |
-| Sempre | [Direção criativa](DIRECAO-CRIATIVA.md), [Manual](MANUAL.md) (só em jogo), [Qualidade](QUALIDADE.md), [Andamento no Painel](PAINEL.md), [Índice dos guias](guias/LEIA-ME.md), [Guia Apple](APPLE-DEVELOPER.md), [Ícones de projeto](IDENTIDADE.md#ícones-de-projeto) |
+| Sempre | [Direção criativa](DIRECAO-CRIATIVA.md), que abre com o padrão de partir do melhor que existe, [Manual](MANUAL.md) (só em jogo), [Qualidade](QUALIDADE.md), [Andamento no Painel](PAINEL.md), [Índice dos guias](guias/LEIA-ME.md), [Guia Apple](APPLE-DEVELOPER.md), [Ícones de projeto](IDENTIDADE.md#ícones-de-projeto) |
 | Marca, Central, moldura da Vitrine e materiais institucionais | [Identidade visual do Estúdio](IDENTIDADE.md) |
 | Ação | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Quebra-cabeça | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
@@ -18,7 +18,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | História com escolhas | [Narrativa e arte](guias/02-narrativa-e-arte.md), [Guia do ink](guias/fontes/ink/WritingWithInk.md) |
 | Feito no Godot (todo jogo novo) | [Guia do Godot](GODOT.md), [Cenas](guias/fontes/godot/scene_organization.rst), [Entradas](guias/fontes/godot/input_examples.rst), [Áudio](guias/fontes/godot/audio_buses.rst), [Desempenho](guias/fontes/godot/general_optimization.rst); no [índice de exemplos](exemplos/README.md), só o que o jogo precisar |
 | Todo jogo | [Identidade visual de cada jogo](ARTE.md#identidade-visual-de-cada-jogo) desde a proposta. Após o protótipo, siga o restante do [guia de arte e fluidez](ARTE.md). |
-| Ao buscar referências, comparar uma gravação ou registrar um aprendizado | [Seis áreas e ficha de observação](REFERENCIAS.md) · [Pousos do filhote na neve](referencias/01-animais/README.md#filhote-acompanhando-um-adulto) · [Pinguim E, comparação dos ritmos e ensaio no iPhone](referencias/06-projetos/pinguim-e.md) |
+| Ao estudar movimento, anatomia ou materiais, comparar uma gravação ou registrar um aprendizado | [Seis áreas e ficha de observação](REFERENCIAS.md) · [Pousos do filhote na neve](referencias/01-animais/README.md#filhote-acompanhando-um-adulto) · [Pinguim E, comparação dos ritmos e ensaio no iPhone](referencias/06-projetos/pinguim-e.md) |
 | Criar, revisar ou levar um avatar ao jogo | [Movimentos e modelos 3D](../aplicativos/Laboratorio-de-Avatares-3D/movimentos/README.md) · [Fidelidade entre visor e jogo](AVATARES-3D.md#fidelidade-entre-visor-e-jogo) · [Produção de avatares 3D](AVATARES-3D.md) · [Estudo do Pasqualin](referencias/06-projetos/pasqualin.md) |
 | Com objeto, cenário ou personagem em 3D | [Guia do Blender](BLENDER.md), antes de criar qualquer modelo; no protótipo, não |
 | Jogo com personagem | [Criação de personagens](guias/07-personagens.md) |
