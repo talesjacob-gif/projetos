@@ -14,11 +14,16 @@ Vale para todas as etapas e subetapas, em jogo e em aplicativo. Nada começa do 
 
 **Tamanho da busca:** ideia, visual, som, personagem e mecânica pedem a busca inteira. Peça pequena, que segue um padrão já escolhido, usa as referências dele. Ajuste ou correção não pede busca nova.
 
+**Projeto em andamento:** o padrão vale para a próxima peça nova. O que já foi aprovado não é refeito por causa dele.
+
+**Sem acesso à internet:** usar os [exemplos](exemplos/README.md) e as [referências](REFERENCIAS.md) do repositório e dizer na issue o que não deu para pesquisar.
+
 ### O que dá para copiar
 
 | O que é | O que fazer |
 | --- | --- |
 | **Livre:** CC0, MIT, OFL, CC BY | Copiar e adaptar. Guardar a origem e a licença, com o crédito quando ela pedir. |
+| **Livre com condição:** GPL, CC BY-SA e parecidas | Perguntar ao Tales antes: podem obrigar a abrir o projeto ou a peça. |
 | **Protegido:** jogo, aplicativo, filme, marca | Levar a ideia: a mecânica, o ritmo, a composição, o jeito de guiar o olhar. Nunca a arte, o personagem, o nome, o texto, a música, a fase ou a tela. |
 | **Sem licença clara, ou só para uso não comercial** | Tratar como protegido. |
 
