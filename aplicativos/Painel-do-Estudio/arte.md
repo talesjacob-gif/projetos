@@ -1,6 +1,6 @@
 # Identidade visual do Painel do Estúdio
 
-Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem do projeto aprovados em 30/12/2026. A referência é o próprio aplicativo.
+Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem do projeto aprovados em 30/12/2026. Material do item aprovado em 31/12/2026. A referência é o próprio aplicativo.
 
 - **Posição:** celular em pé.
 - **Claro:** os quatro blocos do ícone são as quatro etapas, com a quantidade de projetos em cada uma. A numeração mostra o que é subetapa de quê.
@@ -9,6 +9,7 @@ Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem
 - **Etapa:** a evolução no alto e, embaixo, a lista das subetapas. Nenhuma abre no meio da lista.
 - **Subetapa:** igual à etapa: a evolução no alto e a lista dos itens, cada um com a sua situação. O guia e a ferramenta ficam no fim.
 - **Item:** uma tela só dele, com situação, texto do Tales e anotação da IA. Subetapa de um item só abre direto nele.
+- **Material:** o que a IA entregou aparece no alto do item, igual em qualquer projeto: imagem abre grande, som e vídeo tocam ali, link abre fora. Cada peça tem **Gostei** e **Pedir mudança**. Com mais de seis, a lista ganha busca e o filtro Esperando você. Item sem material não mostra nada.
 - **Anterior, Salvar e Próxima:** fixos embaixo, na subetapa e no item.
 - **Evolução:** porcentagem, barra verde e conta juntas, iguais na etapa e na subetapa. Só conta item Pronto ou Não tem. Etapa aprovada aparece cheia.
 - **Rápido:** o próximo passo aparece no cartão do projeto, e Salvar fica fixo embaixo, perto do polegar.

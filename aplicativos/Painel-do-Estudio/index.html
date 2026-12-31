@@ -107,6 +107,44 @@ h1:focus{outline:none}
 .item .faltando{margin:0 0 14px}
 .item label:first-of-type{margin-top:0}
 .item textarea{min-height:130px}
+/* Material: o que a IA entregou no item. Cada tipo de arquivo tem um jeito só de aparecer, em qualquer projeto. */
+.material{margin:0 -18px 14px;border-bottom:1px solid var(--linha)}
+.material h2{margin:0;padding:0 18px 2px}
+.material>p{margin:0;padding:0 18px 12px;color:var(--cinza);font-size:16px}
+.material .busca{padding:0 18px 12px}
+.material .busca input{margin:0}
+.filtros{display:flex;gap:8px;padding:0 18px 14px}
+.filtros button{flex:1;text-align:center;border-radius:12px;background:#e3e7f4;color:var(--azul);font-size:15px;font-weight:600}
+.filtros button[aria-pressed=true]{background:var(--azul);color:#fff}
+.peca{border-top:1px solid var(--linha)}
+.peca .topo{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:10px 18px}
+.mini{width:52px;height:52px;border-radius:13px;background:#e3e7f4;color:var(--azul);display:grid;place-items:center;overflow:hidden;padding:0;position:relative}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}
+.mini svg{width:24px;height:24px;fill:currentColor}
+button.mini{background:var(--azul);color:#fff}
+.nomePeca{min-width:0;min-height:52px;width:100%;display:grid;grid-template-columns:1fr 12px;gap:0 10px;align-items:center;align-content:center}
+.nomePeca strong{font-weight:650;line-height:1.3}
+.nomePeca small{grid-column:1;color:var(--cinza);font-size:15px;line-height:1.3}
+.nomePeca .estado{grid-column:1;margin-top:4px}
+.item .aberta>label{margin-top:16px}
+.nomePeca::after{content:"›";grid-column:2;grid-row:1/4;color:var(--azul);font-size:22px;font-weight:700;transition:transform .15s}
+.nomePeca[aria-expanded=true]::after{transform:rotate(90deg)}
+.aberta{padding:2px 18px 18px}
+.aberta img,.aberta video{display:block;width:100%;max-height:42vh;object-fit:contain;background:#0e1338;border-radius:14px}
+.aberta .ver{width:100%;padding:0}
+.aberta a.leve{width:100%}
+.tocador{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;color:var(--cinza);font-size:15px;font-variant-numeric:tabular-nums}
+.tocador input{margin:0;padding:0;border:0;min-height:44px;accent-color:var(--azul)}
+.aberta .nota{margin:12px 0 0}
+.decisao{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.decisao button{text-align:center;border-radius:14px;min-height:50px;font-weight:650;background:#e3e7f4;color:var(--azul)}
+.decisao .sim[aria-pressed=true]{background:var(--verde);color:#fff}
+.decisao .nao[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e1338}
+dialog div{width:100%;height:100%;overflow:auto;display:grid;place-items:center}
+dialog img{max-width:100%;max-height:100dvh;display:block}
+dialog img.perto{max-width:none;max-height:none;width:220vw}
+dialog button{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;background:#fff;color:var(--azul);font-weight:700;border-radius:14px;padding:0 18px;z-index:1}
 summary{list-style:none;min-height:56px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 16px;cursor:pointer}
 summary::-webkit-details-marker{display:none}
 .grupo{margin:0;padding:12px 16px 10px;font-size:16px;font-weight:700;background:#e9edf6;border-bottom:1px solid var(--linha)}
@@ -194,13 +232,22 @@ function ler(c){
   const datas=l=>l===undefined||Array.isArray(l)&&l.every(a=>a&&Number.isInteger(a.etapa)&&typeof a.data==="string");
   const etapa=d?.etapa??null;
   if(!d||!(etapa===null||[0,1,2,3,4].includes(etapa))||!d.itens||typeof d.itens!=="object"||Array.isArray(d.itens)
-    ||!Object.values(d.itens).every(i=>i&&SITUACOES.includes(i.situacao)&&typeof i.nota==="string"&&["string","undefined"].includes(typeof i.ia))||!datas(d.aprovacoes)||!datas(d.reprovacoes))
+    ||!Object.values(d.itens).every(i=>i&&SITUACOES.includes(i.situacao)&&typeof i.nota==="string"&&["string","undefined"].includes(typeof i.ia)&&materialCerto(i.material))||!datas(d.aprovacoes)||!datas(d.reprovacoes))
     throw new Error("O planejamento no GitHub está num formato que não dá para ler.");
   return {etapa,itens:d.itens,aprovacoes:validas(etapa,d.aprovacoes),reprovacoes:d.reprovacoes||[]};
 }
-const cheio=d=>!!d&&(d.nota!==""||d.situacao!=="A fazer"||!!d.ia);
+// Material: as peças que a IA entregou no item. "arquivo" é o envio e o caminho neste repositório, então
+// nunca muda por baixo da decisão do Tales: peça refeita é arquivo novo e volta a esperar por ele.
+const TIPOS={imagem:/\.(png|jpe?g|webp|gif|svg)$/i,som:/\.(mp3|wav|m4a|ogg)$/i,video:/\.(mp4|mov)$/i,link:/\.html$/i};
+const tipoDe=a=>Object.keys(TIPOS).find(k=>TIPOS[k].test(a));
+const pecaCerta=m=>!!m&&typeof m.nome==="string"&&m.nome!==""&&["quando","pedido"].every(k=>["string","undefined"].includes(typeof m[k]))&&[undefined,"","gostei","mudar"].includes(m.decisao)
+  &&typeof m.arquivo==="string"&&/^[0-9a-f]{40}(\/[^\/\\?#]+)+$/.test(m.arquivo)&&!/\/\.\.?(\/|$)/.test(m.arquivo)&&!!tipoDe(m.arquivo);
+const materialCerto=l=>l===undefined||Array.isArray(l)&&l.every(pecaCerta)&&new Set(l.map(m=>m.nome)).size===l.length;
+const pecas=d=>d?.material||[];
+const paraVer=d=>pecas(d).filter(m=>!m.decisao).length;
+const cheio=d=>!!d&&(d.nota!==""||d.situacao!=="A fazer"||!!d.ia||pecas(d).length>0);
 // Só os itens preenchidos, sempre na mesma ordem, para comparar duas versões.
-const resumoItens=itens=>JSON.stringify(Object.entries(itens||{}).filter(([,d])=>cheio(d)).map(([k,d])=>[k,d.situacao,d.nota,d.ia||""]).sort((a,b)=>a[0]<b[0]?-1:1));
+const resumoItens=itens=>JSON.stringify(Object.entries(itens||{}).filter(([,d])=>cheio(d)).map(([k,d])=>[k,d.situacao,d.nota,d.ia||"",...pecas(d).map(m=>[m.nome,m.arquivo,m.quando||"",m.decisao||"",m.pedido||""])]).sort((a,b)=>a[0]<b[0]?-1:1));
 // Texto legível para o Tales, o Claude e o Codex. Sem "@", para não acionar automação.
 function legivel(p){
   const limpo=s=>String(s).replace(/@/g,"@\u200b").replace(/</g,"&lt;").replace(/\s+/g," ").trim();
@@ -210,6 +257,9 @@ function legivel(p){
     for(const {x,num} of numerar(p.tipo,e))for(const nome of x.itens){
       const d=item(p,e,x.nome,nome);
       if(cheio(d))linhas.push(`- **${num} ${x.nome}** · ${nome}: _${d.situacao}_${d.nota.trim()?" · "+limpo(d.nota):""}${d.ia?" · IA: "+limpo(d.ia):""}`);
+      if(!pecas(d).length)continue;
+      const gostou=pecas(d).filter(m=>m.decisao==="gostei").length;
+      linhas.push(`  - Material: ${pecas(d).length} no total, ${gostou} com "Gostei", ${paraVer(d)} esperando o Tales`,...pecas(d).filter(m=>m.decisao==="mudar").map(m=>`  - Mudança pedida em **${limpo(m.nome)}**: ${limpo(m.pedido||"sem explicação")}`));
     }
     if(linhas.length)l.push("",`## ${e+1}. ${ETAPAS[e]}`,...linhas);
   }
@@ -264,6 +314,19 @@ function juntarNotas(m,b,d){
   const [x,y]=[d||"(vazio)",m||"(vazio)"];
   return y.split(SEPARA).includes(x)?y:x.split(SEPARA).includes(y)?x:x+SEPARA+y;
 }
+// Peças: a lista e os arquivos vêm da IA; a decisão é do Tales e só vale para o arquivo que ele viu.
+function juntarMaterial(meu,base,dele){
+  const acha=(l,n)=>l.find(m=>m.nome===n),lista=[...dele,...meu.filter(m=>!acha(dele,m.nome))];let dois=0;
+  const juntas=lista.map(({nome})=>{
+    const m=acha(meu,nome),b=acha(base,nome),d=acha(dele,nome);
+    if(!m)return d;if(!d)return b?null:m;
+    const n={...(m.arquivo===(b||m).arquivo?d:m)};
+    n.pedido=juntarNotas(m.pedido||"",b?.pedido||"",d.pedido||"");if(n.pedido!==(m.pedido||"")&&n.pedido!==(d.pedido||""))dois++;
+    if(m.arquivo===d.arquivo){const [x,y,z]=[m.decisao||"",b?.arquivo===m.arquivo?b.decisao||"":"",d.decisao||""];n.decisao=x===z||x===y?z:z===y?x:"mudar"}
+    return n;
+  }).filter(Boolean);
+  return {juntas,dois};
+}
 // Junta duas versões a partir da última em comum. Se o mesmo texto mudou nas duas, ficam os dois.
 function juntarItens(meus,base,deles){
   const vazio={situacao:"A fazer",nota:""},itens={};let dois=0;
@@ -273,6 +336,9 @@ function juntarItens(meus,base,deles){
     const ia=(m.ia||"")===(b.ia||"")?d.ia:m.ia;if(ia)n.ia=ia;
     // Situações diferentes nas duas: vale a que ainda pede trabalho.
     n.situacao=m.situacao===d.situacao||m.situacao===b.situacao?d.situacao:d.situacao===b.situacao||feito(d.situacao)?m.situacao:d.situacao;
+    const mat=juntarMaterial(pecas(m),pecas(b),pecas(d));dois+=mat.dois;if(mat.juntas.length)n.material=mat.juntas;
+    // Chegou peça nova num item que eu tinha acabado de dar como pronto: falta ver.
+    if(m.situacao!==d.situacao&&feito(n.situacao)&&paraVer(d)&&pecas(d).some(x=>!pecas(m).some(y=>y.arquivo===x.arquivo)))n.situacao="Testando";
     itens[k]=n;
   }
   return {itens,dois};
@@ -292,6 +358,8 @@ async function conferir(p){
     const {itens,etapa,aprovacoes,reprovacoes}=ler(c);if(etapa!==p.etapa)p.chegou=(p.chegou||0)+1;
     Object.assign(p,{etapa,aprovacoes,reprovacoes});
     for(const k in itens)if(itens[k].ia)(p.itens[k]=p.itens[k]||{situacao:"A fazer",nota:""}).ia=itens[k].ia;
+    // Versão antiga do aplicativo guardou sem o material: volta do GitHub.
+    for(const k in itens)if(pecas(itens[k]).length&&!p.itens[k]?.material)(p.itens[k]=p.itens[k]||{situacao:"A fazer",nota:""}).material=copiaItens(itens[k].material);
   }
   p.conferido=true;return c;
 }
@@ -515,6 +583,7 @@ let subVista=null,itemVisto=null;
 // Tela nova: volta ao alto e leva o leitor de tela ao título. A mesma tela refeita não se mexe.
 function mostrarTela(qual){
   const nova=qual!==telaAgora,primeira=!telaAgora;telaAgora=qual;if(!nova)return;
+  parar();tela.querySelectorAll("video").forEach(v=>v.pause());
   scrollTo(0,0);if(primeira)return;
   const h=topo.querySelector("h1");h.tabIndex=-1;h.focus({preventScroll:true});
 }
@@ -712,7 +781,7 @@ function projeto(p,e){
       voltarUm.textContent="‹ "+(i&&s.x.itens.length>1?s.x.nome:ETAPAS[e]);
       anterior.disabled=!onde;proxima.disabled=onde===(i?itens:subs).length-1;topo.replaceChildren(cima,nomeSub);
     }else topo.replaceChildren(voltar,titulo,abas);
-    atualizar();mostrarTela([idDe(p),e,...s?[subVista]:[],...i?[itemVisto]:[]].join("/"));i?.crescer();
+    atualizar();mostrarTela([idDe(p),e,...s?[subVista]:[],...i?[itemVisto]:[]].join("/"));i?.crescer();i?.mostrar();
   };
   const abrirItem=n=>{itemVisto=n;subVista=itens[n].sub;ver()};
   // Subetapa de um item só abre direto nele.
@@ -788,13 +857,28 @@ function projeto(p,e){
       linha.append(no("span",String.fromCharCode(97+i)+")","num"),no("strong",nome),marca);lista.append(linha);
       const l=no("label","Situação"),s=no("select");s.setAttribute("aria-label","Situação de "+nome);
       for(const v of SITUACOES)if(v!=="Reprovado"||e===3)s.append(no("option",v));s.disabled=e!==p.etapa;
-      s.onchange=()=>{d().situacao=s.value;salvar();if(feito(s.value))det.querySelector(".faltando")?.remove();pintarEstado(marca,s.value);atualizar()};
+      s.onchange=()=>{d().situacao=s.value;salvar();if(feito(s.value))det.querySelector(".faltando")?.remove();marcar();atualizar()};
+      const marcar=()=>{const v=d(),n=paraVer(v);pintarEstado(marca,v.situacao,n?`${v.situacao} · ${n} para ver`:"")};
       // O campo cresce com o texto, para dar para ler tudo.
       const crescer=()=>{if(nota.scrollHeight>nota.clientHeight)nota.style.height=nota.scrollHeight+2+"px"};
       const texto=campo("O que será feito","Escreva o plano",d().nota,v=>{d().nota=v;crescer()}),nota=texto.querySelector("textarea"),daIA=no("div",null,"ia");
-      l.append(s);det.append(l,texto,daIA);
-      const pintar=()=>{const v=d();if(nota.value!==v.nota){nota.value=v.nota;crescer()}pintarIA(daIA,v.ia);s.value=v.situacao;pintarEstado(marca,v.situacao)};
-      itens.push({nome,d,det,linha,sub:k,pintar,crescer});
+      l.append(s);
+      // Na etapa atual, a decisão sobre o material muda a situação: mudança pedida volta para Fazendo;
+      // tudo do seu gosto, e a IA já tendo entregado (Testando), vira Pronto.
+      let antes="";
+      const mat=material(d,x=>{
+        if(x&&e===p.etapa){
+          const v=d(),tem=pecas(v).some(m=>m.decisao==="mudar");
+          if(tem){if(v.situacao!=="Fazendo"){antes=v.situacao==="Pronto"?"Testando":v.situacao;v.situacao="Fazendo"}}
+          else{if(x.era==="mudar"&&antes){v.situacao=antes;antes=""}
+            if(v.situacao==="Testando"&&!paraVer(v)){v.situacao="Pronto";det.querySelector(".faltando")?.remove()}
+            else if(v.situacao==="Pronto"&&paraVer(v))v.situacao="Testando"}
+        }
+        salvar();pintar();atualizar();
+      });
+      det.append(mat.caixa,l,texto,daIA);
+      const pintar=()=>{const v=d();if(nota.value!==v.nota){nota.value=v.nota;crescer()}pintarIA(daIA,v.ia);s.value=v.situacao;marcar();mat.pintar()};
+      itens.push({nome,d,det,linha,sub:k,pintar,crescer,mostrar:()=>mat.pintar(true)});
     });
     for(const g of x.guias){apoios.append(link("Guia: "+GUIA[g][0],GUIAS+GUIA[g][1],"guia"))}
     if(x.ferramenta)apoios.append(no("p","Ferramenta: "+x.ferramenta,"apoio"));
@@ -817,6 +901,86 @@ function projeto(p,e){
   if(grava&&SEGURO){avisar=mostrar;mostrar()}else{avisar=()=>atualizar();atualizar()}
   faixas();fundo(p,"baixo");ver();devolverFoco(foco);
 }
+// ---------- Material do item: um jeito só de ver, ouvir e decidir, em qualquer projeto ----------
+const enderecoDe=a=>`https://raw.${tipoDe(a)==="link"?"githack":"githubusercontent"}.com/${DONO}/projetos/${a.split("/").map(encodeURIComponent).join("/")}`;
+const FIGURA={toca:'<path d="M7 4.5v15l12-7.5z"/>',para:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',link:'<path d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14zM5 6h6v2H7v9h9v-4h2v6H5z"/>'};
+const figura=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${FIGURA[n]}</svg>`;
+const relogio=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+// Um som por vez, no aplicativo inteiro.
+const som=new Audio();let tocando=null;
+function parar(){som.pause();if(tocando){tocando.innerHTML=figura("toca");tocando.setAttribute("aria-pressed","false")}tocando=null}
+som.onended=parar;
+function ouvir(b,u,falhou){
+  const era=tocando===b;parar();if(era)return;
+  if(som.dataset.u!==u){som.src=u;som.dataset.u=u}
+  tocando=b;b.innerHTML=figura("para");b.setAttribute("aria-pressed","true");
+  som.play().catch(()=>{if(tocando===b){parar();delete som.dataset.u;falhou()}});
+}
+function ampliar(u,nome){
+  const d=no("dialog"),c=no("div"),i=no("img");d.setAttribute("aria-label",nome);i.src=u;i.alt=nome;i.onclick=()=>i.classList.toggle("perto");
+  c.append(i);d.append(botao("Fechar",()=>d.close()),c);d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+}
+// d() devolve o item; mudou(decidiu) avisa a tela do projeto. Sem material, nada aparece.
+function material(d,mudou){
+  const caixa=no("section",null,"material");let assinatura="",aberta="",so=false,busca="",telas=[],conta;
+  const acha=nome=>pecas(d()).find(m=>m.nome===nome);
+  const filtrar=()=>telas.forEach(x=>{const m=acha(x.nome);x.peca.hidden=so&&!!m.decisao&&!x.agora||!(m.nome+" "+(m.quando||"")).toLowerCase().includes(busca)});
+  const contar=()=>{const n=paraVer(d()),m=pecas(d()).filter(x=>x.decisao==="mudar").length;conta.textContent=(n?n+" esperando você":"Você já viu tudo")+(m?` · ${m} com mudança pedida`:"")};
+  function umaPeca({nome,quando,arquivo:a}){
+    const tipo=tipoDe(a),u=enderecoDe(a),peca=no("div",null,"peca"),topo=no("div",null,"topo"),dentro=no("div",null,"aberta"),cabeca=botao("",()=>{aberta=dentro.hidden?nome:"";telas.forEach(x=>x.abrir(x.nome===aberta))},"nomePeca"),marca=no("span"),aviso=no("p",null,"nota");
+    let mini,montado=false,repetir=false,pintarDentro=()=>{};aviso.hidden=true;aviso.setAttribute("role","status");
+    const falhou=()=>{aviso.textContent=navigator.onLine?"Este arquivo não abriu. Avise quem produziu.":"Sem internet, o arquivo não abre.";aviso.hidden=false;repetir=true;aberta=nome;telas.forEach(x=>x.abrir(x.nome===nome))};
+    if(tipo==="som"){mini=botao("",()=>{aviso.hidden=true;ouvir(mini,u,falhou)},"mini");mini.innerHTML=figura("toca");mini.setAttribute("aria-label","Ouvir "+nome);mini.setAttribute("aria-pressed","false")}
+    else{mini=no("span",null,"mini");if(tipo==="imagem"){const i=no("img");i.alt="";i.loading="lazy";i.src=u;mini.append(i)}else mini.innerHTML=figura(tipo==="link"?"link":"toca")}
+    cabeca.append(no("strong",nome),...quando?[no("small",quando)]:[],marca);topo.append(mini,cabeca);peca.append(topo,dentro);
+    const montar=()=>{
+      if(tipo==="imagem"){const b=botao("",()=>ampliar(u,nome),"ver"),i=no("img");i.alt="Ampliar "+nome;i.onerror=()=>{b.hidden=true;falhou()};i.src=u;b.append(i);dentro.append(b)}
+      else if(tipo==="link")dentro.append(link("Abrir",u,"leve"),no("p","Se aparecer um aviso, toque em Open the page.","nota"));
+      else if(tipo==="video"){
+        // O GitHub entrega o vídeo sem dizer que é vídeo, e o Safari recusa. Por isso ele é baixado antes.
+        const v=no("video"),espera=no("p","Abrindo o vídeo…","nota");v.controls=v.playsInline=true;v.setAttribute("aria-label",nome);v.hidden=true;dentro.append(v,espera);
+        fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(x=>{v.src=URL.createObjectURL(new Blob([x],{type:/mov$/i.test(a)?"video/quicktime":"video/mp4"}));v.hidden=false;espera.remove()}).catch(()=>{espera.remove();falhou()});
+      }else{
+        const q=no("div",null,"tocador"),b=no("input"),s=no("span","0:00");b.type="range";b.min=0;b.max=1;b.step=.001;b.value=0;b.setAttribute("aria-label","Posição em "+nome);q.append(b,s);dentro.append(q);
+        const meu=()=>som.dataset.u===u&&som.duration;
+        mini.andar=()=>{if(meu()){b.value=som.currentTime/som.duration;s.textContent=relogio(som.currentTime)+" de "+relogio(Math.ceil(som.duration))}};
+        b.oninput=()=>{if(meu())som.currentTime=b.value*som.duration};
+      }
+      const dois=no("div",null,"decisao"),antes=no("p",null,"nota"),pedido=campo("O que mudar","Escreva a mudança","",v=>{acha(nome).pedido=v}),texto=pedido.querySelector("textarea");
+      const decide=v=>{const m=acha(nome),era=m.decisao||"";m.decisao=era===v?"":v;telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
+      const sim=botao("Gostei",()=>decide("gostei"),"sim"),nao=botao("Pedir mudança",()=>decide("mudar"),"nao");dois.append(sim,nao);dentro.append(aviso,antes,dois,pedido);
+      pintarDentro=()=>{const m=acha(nome),x=m.decisao||"";sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";antes.hidden=!m.pedido||x!=="";antes.textContent="Você tinha pedido: "+(m.pedido||"")};
+    };
+    const pintar=()=>{const x=acha(nome).decisao||"";marca.hidden=!x;if(x)pintarEstado(marca,x==="gostei"?"Pronto":"Fazendo",x==="gostei"?"Gostei":"Mudança pedida");cabeca.setAttribute("aria-label",`${nome}, ${x?marca.textContent:"esperando você"}`);pintarDentro()};
+    const abrir=v=>{if(v&&!montado){montado=true;montar();pintar()}dentro.hidden=!v;cabeca.setAttribute("aria-expanded",v);if(v)return;dentro.querySelector("video")?.pause();
+      // O que não abriu é tentado de novo na próxima vez.
+      if(repetir){repetir=montado=false;aviso.hidden=true;pintarDentro=()=>{};dentro.replaceChildren()}};
+    return {nome,peca,pintar,abrir};
+  }
+  function refazer(){
+    const l=pecas(d());if(tocando&&caixa.contains(tocando))parar();
+    conta=no("p");caixa.replaceChildren(no("h2","Material"),conta);caixa.hidden=!l.length;telas=l.map(umaPeca);
+    // Lista grande ganha busca e filtro.
+    if(l.length>6){
+      const b=no("div",null,"busca"),i=no("input"),f=no("div",null,"filtros");i.type="search";i.placeholder="Buscar no material";i.setAttribute("aria-label","Buscar no material");i.value=busca;i.oninput=()=>{busca=i.value.trim().toLowerCase();filtrar()};b.append(i);
+      const bs=[["Todos",false],["Esperando você",true]].map(([n,v])=>{const x=botao(n,()=>{so=v;telas.forEach(y=>{y.agora=false});bs.forEach(y=>y.setAttribute("aria-pressed",y===x));filtrar()});x.setAttribute("aria-pressed",v===so);return x});f.append(...bs);caixa.append(b,f);
+    }else{so=false;busca=""}
+    caixa.append(...telas.map(x=>x.peca));
+    if(l.length===1)aberta=l[0].nome;
+  }
+  // Só refaz a lista quando as peças mudam; o resto é pintado no lugar.
+  const pintar=v=>{
+    const nova=JSON.stringify(pecas(d()).map(m=>[m.nome,m.quando,m.arquivo])),mudaram=nova!==assinatura;
+    if(mudaram){assinatura=nova;refazer()}
+    if(!telas.length)return;
+    telas.forEach(x=>x.pintar());contar();filtrar();
+    // Os arquivos só são baixados quando o item está na tela.
+    if(v)visto=true;if(visto)telas.forEach(x=>x.abrir(x.nome===aberta));
+  };
+  let visto=false;
+  return {caixa,pintar};
+}
+som.ontimeupdate=()=>tocando?.andar?.();
 // Traz o que está no GitHub e reenvia o que ficou pendente, sem passar por cima de ninguém.
 async function atualizarLista(){
   const quando=()=>copia.data?"Lista de "+new Date(copia.data).toLocaleString("pt-BR"):"Ainda sem lista neste aparelho";
