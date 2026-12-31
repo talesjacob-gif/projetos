@@ -79,3 +79,9 @@ O personagem precisa parecer vivo o tempo todo, e não um desenho que toca uma a
 ## Em aplicativo
 
 A identidade é própria do aplicativo e parte das três palavras. Onde este guia fala em jogo, partida, personagem ou cenário, ler: as telas do fluxo principal. A tela de amostra é feita na tecnologia da ficha, não precisa ser Godot. Priorizar leitura: texto legível, contraste, o mesmo botão sempre igual e movimento só para mostrar o que mudou.
+
+Na Produção, a parte **Visual** confere se a identidade aprovada na Pré-produção chegou ao aplicativo inteiro:
+
+- **Identidade aplicada em todas as telas:** as mesmas cores, letra, botões e espaços em cada tela, também nas vazias, nas de erro e nas de espera. Mostrar capturas de todas, lado a lado com a tela aprovada.
+- **Ícone e imagem do projeto:** as versões finais, na pasta do projeto. O ícone é conferido pequeno, na Tela de Início do iPhone.
+- **Movimento e acabamento:** cada toque responde na hora, nada pula nem corta, e a animação respeita quem pediu menos movimento no aparelho. Mostrar um vídeo curto do fluxo principal.
