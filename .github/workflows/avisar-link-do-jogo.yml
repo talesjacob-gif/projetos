@@ -45,6 +45,9 @@ jobs:
           jq -r --arg r "$REPO" '[.data.repository.object.associatedPullRequests.nodes[]
             | select(.merged) | .closingIssuesReferences.nodes[]
             | select(.repository.nameWithOwner==$r) | .number] | unique | .[]' pr.json > issues-do-pr.txt
+          # As pastas que o _config.yml tira do site abrem só pelo link do GitHub.
+          gh api "repos/$REPO/contents/_config.yml?ref=$DEPOIS" --jq .content | base64 -d \
+            | sed -n 's/^ *- *//p' > fora-do-site.txt
           while IFS= read -r caminho; do
             projeto=${caminho##*/}
             pasta=$(jq -rn --arg c "$caminho" '$c|split("/")|map(@uri)|join("/")')
@@ -52,15 +55,20 @@ jobs:
             [ -s issues-do-pr.txt ] || { echo "$projeto: o pull request não fecha nenhuma issue"; continue; }
             link="https://$DONO.github.io/$NOME/$pasta/"
             aviso="O link pode levar mais alguns minutos para abrir."
-            for _ in $(seq 40); do
+            instalar="Para instalar no iPhone: abra o link no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início."
+            if grep -qxF -- "$caminho" fora-do-site.txt; then
+              link="https://raw.githack.com/$REPO/$DEPOIS/$pasta/index.html"
+              aviso="Este projeto fica fora do site, pelo tamanho. O link abre a versão guardada no GitHub."
+              instalar=""
+            else for _ in $(seq 40); do
               if [ "$(curl -s -o /dev/null -w '%{http_code}' "$link" || true)" = 200 ]; then aviso=""; break; fi
               sleep 10
-            done
+            done; fi
             {
               echo "@$DONO **$projeto** está na versão principal. Para abrir: $link"
               echo
               [ -z "$aviso" ] || { echo "$aviso"; echo; }
-              echo "Para instalar no iPhone: abra o link no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início."
+              [ -z "$instalar" ] || echo "$instalar"
             } > comentario.md
             for issue in $(cat issues-do-pr.txt); do
               gh api "repos/$REPO/issues/$issue/comments" -F body=@comentario.md --jq .html_url
