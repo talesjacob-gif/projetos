@@ -14,6 +14,8 @@ export async function mudar(acao){
 }
 export const aoMudar=f=>{addEventListener("storage",e=>{if(e.key===CHAVE||e.key===null)f()});addEventListener("pageshow",f)};
 export function recomecar(){memoria=null;for(const k of Object.keys(localStorage))if(k.startsWith("mago-dos-fretes-"))localStorage.removeItem(k)}
+// Quem está testando vale por aba: dá para abrir dois motoristas lado a lado.
+export const quemSou=v=>{try{if(v)sessionStorage.setItem("mago-dos-fretes-motorista",v);return sessionStorage.getItem("mago-dos-fretes-motorista")||lembrado("motorista")}catch(e){return null}};
 const guarda=k=>"mago-dos-fretes-"+k;
 export const lembrar=(k,v)=>{try{localStorage.setItem(guarda(k),JSON.stringify(v))}catch(e){}};
 export const lembrado=k=>{try{return JSON.parse(localStorage.getItem(guarda(k)))}catch(e){return null}};

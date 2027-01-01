@@ -1,7 +1,7 @@
 import {VEICULOS,MOTORISTAS,PASSOS,aceitar,avancar,abertosPara} from "./regras.js";
-import {ler,mudar,aoMudar,lembrar,lembrado} from "./dados.js";
+import {ler,mudar,aoMudar,lembrar,quemSou} from "./dados.js";
 import {$,canhoto,avisar,conectado,preparar,aoTocar} from "./comum.js";
-let eu=MOTORISTAS.find(m=>m.id===lembrado("motorista"))||MOTORISTAS[0],aberto=null;
+let eu=MOTORISTAS.find(m=>m.id===quemSou())||MOTORISTAS[0],aberto=null;
 const DIZ=["","Esperando o agenciador aprovar.","Aprovado. Pode ir carregar.","Boa viagem. Carimbe na entrega.","Entrega concluída."];
 
 function pintar(){
@@ -16,11 +16,11 @@ function pintar(){
     +nao.map(x=>`<p class="vazio">O agenciador não aprovou você no frete nº ${x.id}.</p>`).join(""))||'<p class="vazio">O frete que você aceitar fica guardado aqui.</p>';
 }
 $("eu").innerHTML=MOTORISTAS.map(m=>`<option value="${m.id}"${m===eu?" selected":""}>${m.nome} · ${VEICULOS[m.veiculo]}</option>`).join("");
-$("eu").onchange=e=>{eu=MOTORISTAS.find(m=>m.id===e.target.value);lembrar("motorista",eu.id);aberto=null;pintar()};
+$("eu").onchange=e=>{eu=MOTORISTAS.find(m=>m.id===e.target.value);lembrar("motorista",eu.id);quemSou(eu.id);aberto=null;pintar()};
 const voltar=()=>{aberto=null;pintar()};$("voltar").onclick=voltar;
 aoTocar(document.querySelector("main"),{
   abrir:id=>{aberto=id;pintar();scrollTo(0,0);$("voltar").focus({preventScroll:true})},
   aceitar:async id=>{if(!conectado())return;try{await mudar(s=>aceitar(s,id,eu));aberto=null;avisar("Frete aceito. Agora o agenciador confere e aprova.")}catch(e){aberto=null;throw e}finally{pintar();scrollTo(0,$("meus").offsetTop-90)}},
   carimbar:async(id,b)=>{if(!conectado())return;const p=+b.dataset.passo;try{await mudar(s=>avancar(s,id,eu,p));avisar(`Carimbado: ${PASSOS[p]}.`)}finally{pintar()}}
 });
-preparar();pintar();aoMudar(pintar);
+quemSou(eu.id);preparar();pintar();aoMudar(pintar);

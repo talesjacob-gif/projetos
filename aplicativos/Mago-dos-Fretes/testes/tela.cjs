@@ -22,13 +22,13 @@ const srv=http.createServer((q,r)=>fs.readFile(path.join(raiz,path.normalize(q.u
   // Aceite em dois toques, com o que ele precisa saber à vista; os dois ao mesmo tempo.
   await j.tap('#livres [data-id="4"] .abrir');const t=await j.locator("#frete").textContent();for(const x of ["Londrina/PR","Cuiabá/MT","6.500,00","Carreta, 5 eixos","1.000 km","Peças","carrega"])assert.ok(t.includes(x),x);await foto(j,"4-frete-aberto");ok("valor, rota, veículo e data aparecem antes de aceitar");
   await ana.tap('#livres [data-id="4"] .abrir');
-  await Promise.all([j,ana].map(p=>p.evaluate(()=>document.querySelector("[data-acao=aceitar]").click())));await a.waitForTimeout(400);
+  await Promise.all((process.env.PRIMEIRO==="ana"?[ana,j]:[j,ana]).map(p=>p.evaluate(()=>document.querySelector("[data-acao=aceitar]").click())));await a.waitForTimeout(400);
   const ficou=await Promise.all([j,ana].map(p=>p.locator('#meus [data-id="4"]').count()));assert.equal(ficou[0]+ficou[1],1);const [dono,outro]=ficou[0]?[j,ana]:[ana,j];assert.match(await aviso(outro),/primeiro|sair da lista/);assert.equal(await outro.locator('#livres [data-id="4"]').count(),0);await foto(outro,"5-outro-aceitou");ok("dois aceites ao mesmo tempo: só um fica");
   // Decisão e carimbos nos dois lados.
   assert.equal(await a.locator("#conta").textContent(),"(1)");await foto(a,"6-decidir");await a.tap("[data-acao=aprovar]");
   for(const p of ["Carregado","Entregue"]){await dono.getByRole("button",{name:"Carimbar: "+p}).tap();await a.locator(`#lista [data-id="4"] .carimbos[aria-label="Situação: ${p}"]`).waitFor()}
   await foto(dono,"7-entregue");ok("aprovar e carimbar aparecem nos dois aplicativos");
-  await dono.reload();assert.equal(await dono.locator('#meus [data-id="4"]').count(),1);ok("fechar e abrir não perde nem duplica");
+  await dono.reload();await outro.reload();assert.notEqual(await j.inputValue("#eu"),await ana.inputValue("#eu"));assert.equal(await dono.locator('#meus [data-id="4"]').count(),1);ok("fechar e abrir não perde nem duplica");
   await dono.tap('#livres [data-id="1"] .abrir');await dono.tap("[data-acao=aceitar]");await a.tap("[data-acao=recusar]");await outro.locator('#livres [data-id="1"]').waitFor();assert.equal(await dono.locator('#livres [data-id="1"]').count(),0);ok("recusado: volta para os outros, não para o mesmo");
   // Telas: nada cortado, toque de 44 pontos.
   const i=await abrir("index.html");await foto(i,"0-escolha");
