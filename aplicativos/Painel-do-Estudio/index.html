@@ -801,7 +801,8 @@ const partesDe=(p,e)=>PARTES[p.tipo][e].flatMap(x=>e===3?x.itens.map(n=>({nome:n
 // Personagem ou objeto recortado sai da moldura; o resto entra na diagonal. Recortado é o que tem a borda de cima e a metade alta dos lados
 // quase toda transparente: o pé pode encostar embaixo, e canto arredondado não conta.
 const recortes=new Map();
-function peca(m,onde,antes){
+// Enquanto uma imagem carrega, a peça pode mudar: só entra se ainda for a da vez.
+function peca(m,onde,antes,daVez=()=>true){
   const u=enderecoDe(m.arquivo),b=botao("",()=>ampliar(u,m.nome)),i=no("img");i.alt="Ampliar "+m.nome;b.append(i);
   const por=()=>{if(recortes.get(u)){b.className="recorte";onde.prepend(b)}else{b.className="diagonal";antes.before(b)}};
   i.onerror=()=>b.remove();
@@ -809,7 +810,7 @@ function peca(m,onde,antes){
   i.crossOrigin="anonymous";i.onload=()=>{
     const c=no("canvas"),d=c.width=c.height=24,x=c.getContext("2d");let corte=false;
     try{x.drawImage(i,0,0,d,d);const q=x.getImageData(0,0,d,d).data,vazio=pontos=>pontos.filter(([a,z])=>q[(z*d+a)*4+3]<12).length>=pontos.length/2,um=[...Array(d).keys()],meia=um.slice(0,d/2);corte=vazio(um.map(a=>[a,0]))&&vazio(meia.map(z=>[0,z]))&&vazio(meia.map(z=>[d-1,z]))}catch(e){}
-    recortes.set(u,corte);if(onde.isConnected)por();
+    recortes.set(u,corte);if(onde.isConnected&&daVez())por();
   };i.src=u;
 }
 // Resumo: a primeira tela de qualquer projeto, um cartaz por etapa. Só mostra o que já está no pedido e no planejamento.
@@ -985,7 +986,7 @@ function projeto(p,e,alvo){
     const linha=botao("",()=>abrirSub(k),"linhaSub"+(x.grupo?" dentro":"")),conta=no("span"),barraSub=medidor(),secao=no("section",null,"sub"),evolui=quadro("Evolução"),lista=no("div",null,"painel"),apoios=no("div",null,"apoios");
     linha.append(no("span",num,"num"),no("strong",x.nome),conta,barraSub);corpo.append(linha);secao.append(evolui.d,lista,apoios);
     // A melhor imagem que a subetapa já recebeu abre a tela dela.
-    let vista="";const arteDela=()=>{const [m]=imagensDe(p,e,x),q=m?m.nome+m.arquivo:"";if(q===vista)return;vista=q;secao.querySelectorAll(".recorte,.diagonal").forEach(b=>b.remove());if(m)peca(m,evolui.d,lista)};
+    let vista="",vez=0;const arteDela=()=>{const [m]=imagensDe(p,e,x),q=m?m.nome+m.arquivo:"";if(q===vista)return;vista=q;const minha=++vez;secao.querySelectorAll(".recorte,.diagonal").forEach(b=>b.remove());if(m)peca(m,evolui.d,lista,()=>minha===vez)};
     x.itens.forEach((nome,i)=>{
       const d=()=>item(p,e,x.nome,nome),n=itens.length,det=no("section",null,"item"),linha=botao("",()=>abrirItem(n),"linhaItem"),marca=no("span");
       linha.append(no("span",String.fromCharCode(97+i)+")","num"),no("strong",nome),marca);lista.append(linha);
