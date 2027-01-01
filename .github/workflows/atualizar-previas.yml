@@ -54,5 +54,17 @@ jobs:
           if [[ "$estado" != "$sha built" && "$estado" != "$sha building" && "$estado" != "$sha queued" ]]; then
             gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
           fi
+      # O site leva uns 2 minutos para atualizar. Espera até 4, e só então a conferência decide.
+      - name: Esperar o site atualizar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          for _ in $(seq 24); do
+            estado=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit,.status] | join(" ")' || true)
+            [ "$estado" != "$sha built" ] || exit 0
+            sleep 10
+          done
+          echo "O site ainda não confirmou esta versão."
       - name: Conferir a publicação sem credenciais
         run: python3 -B publicacao/conferir.py --atualizacao
