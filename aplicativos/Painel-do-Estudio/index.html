@@ -143,7 +143,7 @@ body.inicio{--w:min(100vw,560px);background:var(--ambar)}
 .selo .arte{position:absolute;inset:0;transform:skewX(9deg) scale(1.22);background-color:transparent}.selo .arte>.icone{width:100%;height:100%;border-radius:0}.selo .arte>.letra{font-size:30px;font-stretch:100%;color:inherit}
 .xadrez{display:block;height:24px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/24px 24px}
 .raias{position:relative;margin-bottom:70px;background:#0c1147}.raias>.meta{position:absolute;right:0;top:0;bottom:0;width:28px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/28px 28px;pointer-events:none}
-.raias>p{padding:30px 46px 34px 18px;font-size:18px}
+.raias>p{margin:0;padding:30px 46px 34px 18px;font-size:18px}
 .corre{position:relative;width:100%;border-top:5px solid #0c1147;text-align:left}
 .raias .corre{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:12px 28px 14px 14px;background:var(--escuro);overflow:hidden}
 .corre .feito{position:absolute;left:0;top:0;bottom:0;width:calc(var(--v)*(100% - 28px)/100);background:var(--azul)}
@@ -661,7 +661,8 @@ function nomeDe(p){
 }
 // Os projetos vêm do GitHub. No aparelho ficam a última lista e o que foi planejado aqui.
 let copia={data:null,projetos:[]};try{copia=JSON.parse(localStorage.getItem(CHAVE_LISTA))||copia}catch(e){}
-let projetos=[],aviso="Buscando a lista no GitHub…",etapaVista=0,telaAgora="",rodando=null;
+const BUSCANDO="Buscando a lista no GitHub…";
+let projetos=[],aviso=BUSCANDO,etapaVista=0,telaAgora="",rodando=null;
 let atual=null,telaProjeto=null;
 // Mostra o que mudou nos dados. Na mesma etapa só troca os campos, para não atrapalhar quem escreve.
 function renovar(p){
@@ -813,7 +814,7 @@ function lista(){
     if(parado&&falta)b.append(no("span",falta,"falta"));
     b.setAttribute("aria-label",nomeDe(p)+(parado?", sem etapa":`: ${v}% do projeto, ${deTantos(soma(p,prontos),soma(p,total))}. Etapa atual: ${ETAPAS[p.etapa]}. Próximo passo: ${proximo(p)}`)+(falta?". "+falta:""));linhas.set(p,b);return b;
   };
-  raias.append(...correm.map(raia));if(projetos.length&&!andando.length)raias.append(no("p","Nenhum projeto em andamento aqui."));if(raias.childElementCount){raias.append(no("span",null,"meta"));ladeira.append(raias)}
+  raias.append(...correm.map(raia));if(!andando.length)raias.append(no("p",projetos.length?"Nenhum projeto em andamento aqui.":aviso===BUSCANDO?"Os projetos estão chegando…":"Nenhum projeto na lista ainda."));if(raias.childElementCount){raias.append(no("span",null,"meta"));ladeira.append(raias)}
   const parados=andando.filter(p=>p.etapa===null);if(parados.length){largada.append(...parados.map(raia));ladeira.append(largada)}
   const fim=no("div",null,"rodape"),chave=caixaChave();chave.classList.add("chave");fim.append(chave,no("p",aviso,"nota"));
   // A lista pode ser refeita no meio do movimento: ele continua de onde a raia está na tela.
