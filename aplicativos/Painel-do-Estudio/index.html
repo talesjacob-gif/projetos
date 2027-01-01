@@ -143,7 +143,7 @@ body.inicio{--w:min(100vw,560px);background:var(--ambar)}
 .selo .arte{position:absolute;inset:0;transform:skewX(9deg) scale(1.22);background-color:transparent}.selo .arte>.icone{width:100%;height:100%;border-radius:0}.selo .arte>.letra{font-size:30px;font-stretch:100%;color:inherit}
 .xadrez{display:block;height:24px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/24px 24px}
 .raias{position:relative;margin-bottom:70px;background:#0c1147}.raias>.meta{position:absolute;right:0;top:0;bottom:0;width:28px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/28px 28px;pointer-events:none}
-.raias>p{padding:30px 46px 34px 18px;font-size:18px}
+.raias>p{margin:0;padding:30px 46px 34px 18px;font-size:18px}
 .corre{position:relative;width:100%;border-top:5px solid #0c1147;text-align:left}
 .raias .corre{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:12px 28px 14px 14px;background:var(--escuro);overflow:hidden}
 .corre .feito{position:absolute;left:0;top:0;bottom:0;width:calc(var(--v)*(100% - 28px)/100);background:var(--azul)}
@@ -661,7 +661,8 @@ function nomeDe(p){
 }
 // Os projetos vêm do GitHub. No aparelho ficam a última lista e o que foi planejado aqui.
 let copia={data:null,projetos:[]};try{copia=JSON.parse(localStorage.getItem(CHAVE_LISTA))||copia}catch(e){}
-let projetos=[],aviso="Buscando a lista no GitHub…",etapaVista=0,telaAgora="",rodando=null;
+const BUSCANDO="Buscando a lista no GitHub…";
+let projetos=[],aviso=BUSCANDO,etapaVista=0,telaAgora="",rodando=null;
 let atual=null,telaProjeto=null;
 // Mostra o que mudou nos dados. Na mesma etapa só troca os campos, para não atrapalhar quem escreve.
 function renovar(p){
@@ -718,14 +719,19 @@ function situacaoParte(p,e,x){
 }
 // Ícone da pasta publicada do projeto; sem ele, a primeira letra do nome.
 const ICONES=["icone/icone-192.png","index.apple-touch-icon.png","icon.svg","icons/icon-192.svg"],achados=new Map();
+// Ícone que a IA já entregou como material, para o projeto que ainda não foi publicado. O de que o Tales gostou vem primeiro.
+function iconeRecebido(p){
+  const l=Object.entries(p.itens||{}).filter(([k])=>!escolhe(k.split("|")[2])).flatMap(([,d])=>pecas(d)).filter(m=>tipoDe(m.arquivo)==="imagem"&&m.decisao!=="mudar"&&/^ícone(\s|$)/i.test(m.nome.trim().normalize()));
+  return (l.find(m=>m.decisao==="gostei")||l[0])?.arquivo||"";
+}
 function icone(p){
   const letra=no("span",nomeDe(p)[0].toUpperCase(),"icone letra");letra.setAttribute("aria-hidden","true");
   const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:"");
-  const inicio=achados.get(base)??0;if(!base||inicio>=ICONES.length)return letra;
+  const recebido=iconeRecebido(p),l=[...base?ICONES.map(f=>base+f):[],...recebido?[enderecoDe(recebido)]:[]],id=base+"|"+recebido,inicio=achados.get(id)??0;if(inicio>=l.length)return letra;
   const img=no("img",null,"icone");img.alt="";let n=inicio;
-  img.onload=()=>{achados.set(base,n);letra.replaceWith(img)};
-  img.onerror=()=>{if(++n<ICONES.length)img.src=base+ICONES[n];else if(navigator.onLine)achados.set(base,n)};
-  img.src=base+ICONES[n];return letra;
+  img.onload=()=>{achados.set(id,n);letra.replaceWith(img)};
+  img.onerror=()=>{if(++n<l.length)img.src=l[n];else if(navigator.onLine)achados.set(id,n)};
+  img.src=l[n];return letra;
 }
 const CURTAS=["Planejamento","Pré-produção","Produção","Qualidade"];
 // Um símbolo por etapa: linhas de texto, formas, blocos e lupa com visto.
@@ -813,7 +819,7 @@ function lista(){
     if(parado&&falta)b.append(no("span",falta,"falta"));
     b.setAttribute("aria-label",nomeDe(p)+(parado?", sem etapa":`: ${v}% do projeto, ${deTantos(soma(p,prontos),soma(p,total))}. Etapa atual: ${ETAPAS[p.etapa]}. Próximo passo: ${proximo(p)}`)+(falta?". "+falta:""));linhas.set(p,b);return b;
   };
-  raias.append(...correm.map(raia));if(projetos.length&&!andando.length)raias.append(no("p","Nenhum projeto em andamento aqui."));if(raias.childElementCount){raias.append(no("span",null,"meta"));ladeira.append(raias)}
+  raias.append(...correm.map(raia));if(!andando.length)raias.append(no("p",projetos.length?"Nenhum projeto em andamento aqui.":aviso===BUSCANDO?"Os projetos estão chegando…":"Nenhum projeto na lista ainda."));if(raias.childElementCount){raias.append(no("span",null,"meta"));ladeira.append(raias)}
   const parados=andando.filter(p=>p.etapa===null);if(parados.length){largada.append(...parados.map(raia));ladeira.append(largada)}
   const fim=no("div",null,"rodape"),chave=caixaChave();chave.classList.add("chave");fim.append(chave,no("p",aviso,"nota"));
   // A lista pode ser refeita no meio do movimento: ele continua de onde a raia está na tela.
@@ -864,20 +870,19 @@ function campoChave(depois){
   return d;
 }
 const naoFoi=(p,x)=>`Não enviado${p.solto?" e não guardado: copie antes de fechar":", continua neste aparelho"}. `+(x instanceof TypeError?"Sem internet.":x.message);
-// Imagem do projeto: a peça "Imagem do projeto" que o Tales aprovou, mesmo antes do merge; depois a da pasta dele, a do pedido
-// e o melhor visual já recebido; sem nenhuma, fica só o ícone.
+// Imagem do projeto: a peça "Imagem do projeto" que o Tales aprovou, mesmo antes do merge; depois a da pasta dele e a do pedido.
+// Sem nenhuma, fica só o ícone: material para conferir não representa o projeto.
 const FUNDOS=["fundo.jpg","arte/referencia.jpg","arte/referencia.png"],fundos=new Map();
 const aprovada=p=>Object.values(p.itens||{}).flatMap(pecas).find(m=>m.decisao==="gostei"&&tipoDe(m.arquivo)==="imagem"&&m.nome.trim().toLowerCase()==="imagem do projeto")?.arquivo||"";
-const melhorVisual=p=>aprovada(p)||(p.itens?[...visuais(p,2),...visuais(p,1)]:[])[0]?.arquivo||"";
 function imagemDe(p,pronta){
-  const a=aprovada(p),v=melhorVisual(p),id=idDe(p)+"|"+v;if(fundos.has(id))return pronta(fundos.get(id));
-  const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:""),l=[...a?[enderecoDe(a)]:[],...base?FUNDOS.map(f=>base+f):[],...p.imagem?[p.imagem]:[],...v?[enderecoDe(v)]:[]],img=new Image();let n=0;
+  const a=aprovada(p),id=idDe(p)+"|"+a;if(fundos.has(id))return pronta(fundos.get(id));
+  const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:""),l=[...a?[enderecoDe(a)]:[],...base?FUNDOS.map(f=>base+f):[],...p.imagem?[p.imagem]:[]],img=new Image();let n=0;
   img.onload=()=>{fundos.set(id,l[n]);pronta(l[n])};
   img.onerror=()=>{if(++n<l.length)img.src=l[n];else if(navigator.onLine)fundos.set(id,"")};
   if(l.length)img.src=l[0];
 }
 // A arte já carregada é reaproveitada, para os cartões não piscarem a cada atualização da lista.
-const artes=new Map(),chaveDaArte=(p,onde)=>[idDe(p),onde,melhorVisual(p),nomeDe(p)[0]].join("|");
+const artes=new Map(),chaveDaArte=(p,onde)=>[idDe(p),onde,aprovada(p),iconeRecebido(p),nomeDe(p)[0]].join("|");
 // Cada lugar tem a sua, porque a mesma pode estar em dois ao mesmo tempo. Trocou o visual que representa o projeto, a arte é outra.
 function arte(p,onde=""){
   const id=chaveDaArte(p,onde),pronta=artes.get(id);if(pronta&&(pronta.classList.contains("foto")||pronta.querySelector(":scope>img")))return pronta;

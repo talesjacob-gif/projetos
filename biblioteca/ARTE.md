@@ -28,7 +28,7 @@ Aparece no alto do projeto no [Painel do Estúdio](https://talesjacob-gif.github
 - **De onde vem:** da tela de amostra aprovada, com a mesma identidade. O Tales aprova junto, no Painel: registre a imagem como [material](PAINEL.md#material-para-o-tales-ver).
 - **Como é:** quadrada, 1080 × 1080, com o principal na metade de cima. Na metade de baixo entram o nome e a frase, sobre um véu escuro.
 - **Sem texto**, logo, botão ou borda na imagem.
-- **Onde fica:** `fundo.jpg` na pasta do projeto, com até 300 KB. No Painel, só aparece depois do merge. Até lá, o projeto fica com o fundo atual.
+- **Onde fica:** `fundo.jpg` na pasta do projeto, com até 300 KB. No Painel, a peça precisa se chamar **Imagem do projeto**: com o Gostei do Tales, aparece na raia e no resumo mesmo antes do merge. Até lá, fica o ícone, que também vale antes do merge se o nome da peça começar por **Ícone**. Nenhum outro material entra no lugar.
 
 ## Guia de arte de cada jogo (`arte.md`)
 
