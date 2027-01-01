@@ -8,7 +8,7 @@
 
 - Celular em pé, com som ligado. Comece tocando na tela escura.
 - O jogo guarda a partida sozinho. Para recomeçar do escuro no meio dela, segure a lâmpada do teto por uns três segundos. No fim, basta tocar na tela.
-- É um protótipo de formas simples e sons provisórios.
+- É um protótipo de formas simples e sons provisórios. A partida guardada na versão anterior não serve nesta: ela recomeça do escuro.
 
 ## Origem dos recursos
 

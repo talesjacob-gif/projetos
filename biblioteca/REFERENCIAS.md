@@ -2,6 +2,8 @@
 
 **[Comece pelo Pinguim E](referencias/06-projetos/pinguim-e.md)** · Compare os apoios das duas patas, veja como o olhar acompanha o dedo e consulte o roteiro de teste no iPhone.
 
+Esta página é para estudar movimento, corpo, objetos e materiais. Para achar referências de ideia, visual, som ou mecânica, siga o [padrão do Estúdio](DIRECAO-CRIATIVA.md#padrão-do-estúdio-partir-do-melhor-que-existe).
+
 ## Seis áreas
 
 | Área | Pergunta de partida |

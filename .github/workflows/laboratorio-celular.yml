@@ -1,0 +1,61 @@
+name: Testar o Laboratório de Avatares 3D
+on:
+  push:
+    branches: ['ficha/Laboratorio-de-Avatares-3D']
+    paths:
+      - 'aplicativos/Laboratorio-de-Avatares-3D/**'
+      - '.github/workflows/laboratorio-celular.yml'
+permissions:
+  contents: read
+jobs:
+  celular:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Preparar navegador
+        run: |
+          python -m pip install playwright
+          python -m playwright install chromium
+      - name: Conferir o catálogo
+        run: python aplicativos/Laboratorio-de-Avatares-3D/testes/catalogo.py
+      - name: Testar pelo celular simulado
+        run: |
+          set -eu
+          python -m http.server 3097 --bind 127.0.0.1 >"$RUNNER_TEMP/servidor.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          url=http://127.0.0.1:3097/aplicativos/Laboratorio-de-Avatares-3D/
+          curl -fsS --retry 6 --retry-connrefused "$url" >/dev/null
+          mkdir -p "$RUNNER_TEMP/telas"
+          cd aplicativos/Laboratorio-de-Avatares-3D
+          python -u testes/celular.py "$url" "$RUNNER_TEMP/telas"
+      - name: Importar e reexportar a V3 no Godot
+        working-directory: aplicativos/Laboratorio-de-Avatares-3D
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -qo godot.zip
+          mkdir -p validar
+          printf 'config_version=5\n[application]\nconfig/name="Laboratorio"\n' > validar/project.godot
+          cd "$GITHUB_WORKSPACE/aplicativos/Laboratorio-de-Avatares-3D"
+          timeout 60 "$RUNNER_TEMP/Godot_v4.8-stable_linux.x86_64" --headless --path "$RUNNER_TEMP/validar" --script "$PWD/testes/godot.gd" -- "$PWD/pasqualin/v3/Pasqualin.glb" | tee "$RUNNER_TEMP/godot.log"
+          grep -q "Importação e reexportação OK" "$RUNNER_TEMP/godot.log"
+      - name: Verificar o link da revisão pública pelo celular
+        if: ${{ !cancelled() && github.event.repository.private == false }}
+        working-directory: aplicativos/Laboratorio-de-Avatares-3D
+        run: |
+          python -u testes/link.py "https://rawcdn.githack.com/${{ github.repository }}/${{ github.sha }}/aplicativos/Laboratorio-de-Avatares-3D/" || python -u testes/link.py "https://raw.githack.com/${{ github.repository }}/${{ github.sha }}/aplicativos/Laboratorio-de-Avatares-3D/"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: telas-celular
+          path: ${{ runner.temp }}/telas
+          if-no-files-found: warn
+          retention-days: 14

@@ -4,23 +4,27 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 
 | Quando | Ler |
 | --- | --- |
-| Sempre | [Manual](MANUAL.md), [Qualidade](QUALIDADE.md), [Índice dos guias](guias/LEIA-ME.md), [Guia Apple](APPLE-DEVELOPER.md), [Identidade visual](IDENTIDADE.md) |
+| Antes de tudo | [Processo de jogos](PROCESSO-JOGOS.md) ou, na categoria Aplicativos, [processo de aplicativos](PROCESSO-APLICATIVOS.md) |
+| Sempre | [Direção criativa](DIRECAO-CRIATIVA.md), que abre com o padrão de partir do melhor que existe, [Manual](MANUAL.md) (só em jogo), [Qualidade](QUALIDADE.md), [Andamento no Painel](PAINEL.md), [Índice dos guias](guias/LEIA-ME.md), [Guia Apple](APPLE-DEVELOPER.md), [Ícones de projeto](IDENTIDADE.md#ícones-de-projeto) |
+| Marca e materiais institucionais | [Identidade visual do Estúdio](IDENTIDADE.md) |
 | Ação | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Quebra-cabeça | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Aventura e RPG | [Criação e diversão](guias/01-criacao-e-diversao.md), [Narrativa e arte](guias/02-narrativa-e-arte.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Estratégia e Tabuleiro | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Esporte e Corrida | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Casual e Simulação | [Criação e diversão](guias/01-criacao-e-diversao.md), [Narrativa e arte](guias/02-narrativa-e-arte.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
-| Aplicativos | [Manual](MANUAL.md), [Qualidade](QUALIDADE.md), [Identidade visual](IDENTIDADE.md); guias de controles, áudio ou programação só quando o aplicativo tiver interface, som ou desempenho em jogo. Godot só se a ficha disser |
+| Aplicativos | [Telas, fluxo e dados](guias/08-aplicativos-telas-fluxo-e-dados.md) e, em cada um destes, a parte de aplicativo: [Qualidade](QUALIDADE.md#em-aplicativo), [Arte](ARTE.md#em-aplicativo), [Controles](guias/03-jogabilidade-e-controles.md#em-aplicativo), [Programação](guias/05-programacao-e-desempenho.md#em-aplicativo); [Áudio](guias/04-audio-animacao-e-efeitos.md) só se tiver som. O Manual é de jogo. Godot só se a ficha disser |
 | Testes | [Criação e diversão](guias/01-criacao-e-diversao.md), [Narrativa e arte](guias/02-narrativa-e-arte.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | História com escolhas | [Narrativa e arte](guias/02-narrativa-e-arte.md), [Guia do ink](guias/fontes/ink/WritingWithInk.md) |
 | Feito no Godot (todo jogo novo) | [Guia do Godot](GODOT.md), [Cenas](guias/fontes/godot/scene_organization.rst), [Entradas](guias/fontes/godot/input_examples.rst), [Áudio](guias/fontes/godot/audio_buses.rst), [Desempenho](guias/fontes/godot/general_optimization.rst); no [índice de exemplos](exemplos/README.md), só o que o jogo precisar |
-| Com imagem aprovada ou personagem que se mexe | [Arte e fluidez](ARTE.md); no protótipo de jogo grande, não |
-| Ao buscar referências, comparar uma gravação ou registrar um aprendizado | [Seis áreas e ficha de observação](REFERENCIAS.md) · [Pousos do filhote na neve](referencias/01-animais/README.md#filhote-acompanhando-um-adulto) · [Pinguim E, comparação dos ritmos e ensaio no iPhone](referencias/06-projetos/pinguim-e.md) |
-| Com objeto, cenário ou personagem em 3D | [Guia do Blender](BLENDER.md), antes de criar qualquer modelo; no protótipo de jogo grande, não |
+| Todo jogo | [Identidade visual de cada jogo](ARTE.md#identidade-visual-de-cada-jogo) desde a proposta. Após o protótipo, siga o restante do [guia de arte e fluidez](ARTE.md). |
+| Ao estudar movimento, anatomia ou materiais, comparar uma gravação ou registrar um aprendizado | [Seis áreas e ficha de observação](REFERENCIAS.md) · [Pousos do filhote na neve](referencias/01-animais/README.md#filhote-acompanhando-um-adulto) · [Pinguim E, comparação dos ritmos e ensaio no iPhone](referencias/06-projetos/pinguim-e.md) |
+| Criar, revisar ou levar um avatar ao jogo | [Movimentos e modelos 3D](../aplicativos/Laboratorio-de-Avatares-3D/movimentos/README.md) · [Fidelidade entre visor e jogo](AVATARES-3D.md#fidelidade-entre-visor-e-jogo) · [Produção de avatares 3D](AVATARES-3D.md) · [Estudo do Pasqualin](referencias/06-projetos/pasqualin.md) |
+| Com objeto, cenário ou personagem em 3D | [Guia do Blender](BLENDER.md), antes de criar qualquer modelo; no protótipo, não |
+| Jogo com personagem | [Criação de personagens](guias/07-personagens.md) |
 | Publicar em loja | [Publicação](guias/06-publicacao-e-comercializacao.md) |
 
-A categoria e a história com escolhas são respondidas na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Na categoria Aplicativos, os guias de jogo só valem no que a ficha pedir. Os jogos antigos, feitos em HTML, continuam em HTML quando receberem ajuste. Publicação em loja só vale quando o pedido falar dela.
+A categoria e o tipo de história são respondidos na ficha de pedido. Se o pedido não disser a categoria, leia os guias de Testes. Na categoria Aplicativos, os guias de jogo só valem no que a ficha pedir. Os jogos antigos, feitos em HTML, continuam em HTML quando receberem ajuste. Publicação em loja só vale quando o pedido falar dela.
 
 ### Como testar a ação principal
 

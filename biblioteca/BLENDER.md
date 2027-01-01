@@ -10,7 +10,7 @@ A regra é uma só: **usar o Blender apenas quando o jogador vai notar a diferen
 | --- | --- |
 | Jogo em 2D com imagem aprovada | A própria imagem. Sem Blender |
 | Animar personagem 2D | [Estúdio de Personagens](../ferramentas/estudio-personagens/README.md) |
-| Protótipo de jogo Grande | Formas simples do Godot. Sem Blender |
+| Protótipo | Formas simples do Godot. Sem Blender |
 | Peça 3D simples, ou que aparece pequena na tela | Formas do Godot, por código |
 | Forma que o jogo calcula, como um aro que abre de tamanhos diferentes | Código do Godot |
 | Objeto ou cenário 3D com detalhe, visto de perto, girado ou em destaque | **Blender** |
@@ -28,7 +28,7 @@ Num jogo que já existe, trocar uma peça por modelo do Blender é mudança de v
 
 ## 2. Como trabalhar
 
-O Tales não precisa abrir o Blender. A IA escreve uma **receita**, que é um arquivo Python que constrói o modelo do zero, e o Tales aprova imagens.
+O Tales não precisa abrir o Blender. A IA escreve uma **receita**, que é um arquivo Python que constrói o modelo, e o Tales aprova imagens. Antes, ela [procura um modelo livre](DIRECAO-CRIATIVA.md#padrão-do-estúdio-partir-do-melhor-que-existe) que sirva de base ou de referência, com a licença registrada.
 
 1. Abrir `arte/referencia.jpg` e listar as peças 3D, com o tamanho em que cada uma aparece na tela.
 2. Escrever a receita. Medidas e cores ficam em constantes, com nomes em português, como manda o guia do Godot.

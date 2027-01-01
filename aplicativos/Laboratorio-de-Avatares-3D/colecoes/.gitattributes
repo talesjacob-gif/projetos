@@ -1,0 +1,3 @@
+# Preservar inclusive a tabulação original das licenças.
+medieval/LICENSE.txt -whitespace
+moveis/LICENSE.txt -whitespace

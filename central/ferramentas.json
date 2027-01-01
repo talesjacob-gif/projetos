@@ -1,9 +1,0 @@
-[
-  {"nome":"Estúdio de Personagens", "descricao":"Camadas, poses, movimento e versões", "url":"/ferramentas/estudio-personagens/"},
-  {"nome":"Banco de ideias", "descricao":"Conceitos do Estúdio e anotações", "url":"#ideias"},
-  {"nome":"Arte", "descricao":"Referências e pedidos de imagem", "url":"#arte"},
-  {"nome":"Godot", "descricao":"Exportações e resultados no GitHub", "url":"https://github.com/talesjacob-gif/projetos/actions/workflows/gerar-jogo-godot.yml"},
-  {"nome":"Blender", "descricao":"Modelos 3D: quando usar e exemplo", "url":"https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/BLENDER.md"},
-  {"nome":"Biblioteca", "descricao":"Guias de produção e qualidade", "url":"https://github.com/talesjacob-gif/projetos/tree/main/biblioteca"},
-  {"nome":"Automações", "descricao":"Histórico de execuções", "url":"https://github.com/talesjacob-gif/projetos/actions"}
-]

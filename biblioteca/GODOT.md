@@ -13,6 +13,7 @@ Vale para todo jogo do Estúdio feito no Godot, para que qualquer IA trabalhe do
 ```
 jogos/Categoria/Nome-do-Jogo/
   README.md      link para jogar e link da issue
+  fundo.jpg      imagem do projeto no Painel, da Direção de arte
   arte/
     referencia.jpg   imagem que o Tales escolheu; não mudar nem apagar
   godot/         o projeto; é aqui que se trabalha
@@ -69,15 +70,17 @@ camada.add_child(joystick)  # dentro de um CanvasLayer
 
 Este é o caminho quando o Claude produz. A diferença para o Codex está no fim desta parte.
 
-1. Abrir o pedido não gera imagens. Em jogo Curto, `/arte` gera três, só com autorização do Tales, porque gasta crédito. Em jogo Grande, elas chegam quando ele aprova o protótipo. O Tales escolhe uma das imagens, e `/arte` pede outras. Ela fica em `arte/referencia.jpg`, na pasta do jogo.
-2. A escolha só guarda a imagem. Para começar a produção ou pedir ajuste, alguém da equipe marca `@claude` na mesma issue, quando o Tales mandar.
+1. A arte segue o `arte.md` do jogo. Jogos antigos podem ter uma imagem em `arte/referencia.jpg`.
+2. Para começar ou seguir uma etapa, ou pedir ajuste, alguém da equipe marca `@claude` na mesma issue, quando o Tales mandar.
 3. O Claude trabalha em uma cópia separada e muda só a pasta do jogo. Se houver imagem escolhida, abre antes de programar e usa a própria arte no jogo, como manda o [guia de arte](ARTE.md). Se não der para usar, para e avisa o Tales.
 4. A automação passa o jogo pelo Godot e abre o pull request com `Closes #número`.
-5. O Codex procura erros na primeira versão, e o Claude corrige os que forem reais, sem mudar mais nada. O link da versão corrigida chega na issue, e a prévia aparece depois na Central, em **Hoje → Testar agora**.
+5. O Codex procura erros na Versão Beta, e o Claude corrige os que forem reais, sem mudar mais nada. O link da versão corrigida chega na issue, e a prévia aparece depois no [Painel](https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html), no botão **Testar**.
 6. O Tales joga. Se quiser mudar algo, comenta na mesma issue começando com `Feedback`. O Claude responde com sugestões e só muda o jogo depois que o Tales aprovar, marcando `@claude`.
-7. As rodadas se repetem até a versão definitiva. A do Tales é opcional. O merge dele publica.
+7. As rodadas se repetem até a versão definitiva. A do Tales é opcional. Ele aprova cada etapa no Painel e faz o merge, que publica, depois da Qualidade.
 
-Os pilares aprovados ficam na issue do jogo, e as paradas do jogo grande seguem o [README](../README.md).
+As três palavras ficam na issue do jogo, e as paradas seguem o [README](../README.md).
+
+**Demo de cada jogo (`demo.md`, na pasta do jogo):** o que o jogador faz no começo, no meio e no fim, os gestos, o que acontece se errar, a duração e o que fica de fora.
 
 A imagem vale só para aquele jogo. Sem imagem escolhida, seguir o que a issue descreve.
 

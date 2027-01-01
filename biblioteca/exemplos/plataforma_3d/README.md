@@ -13,8 +13,6 @@ This package includes a basic template for a 3D platformer game in Godot 4.6. In
 
 ### Screenshot
 
-<p align="center"><img src="screenshots/screenshot.png"/></p>
-
 ### License
 
 MIT License

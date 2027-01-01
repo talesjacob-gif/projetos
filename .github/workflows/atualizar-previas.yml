@@ -1,0 +1,70 @@
+name: Atualizar o catálogo e as prévias
+
+# Mantém as três listas que o Painel do Estúdio lê: catalogo.json, aplicativos.json e previas.json.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Gerar jogo do Godot]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ['jogos/**', 'aplicativos/*/PROTOTIPO.md', 'aplicativos.json']
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  pages: write
+
+concurrency:
+  group: distribuicao-projetos
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: >-
+      github.repository_id == '1507707017' && github.repository_owner_id == '370084813' &&
+      github.ref == 'refs/heads/main' && !github.event.repository.private &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&
+      (github.event_name != 'workflow_dispatch' || github.actor == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 2
+      - name: Atualizar somente as listas e as prévias
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -B publicacao/entregas.py
+          git add -- catalogo.json aplicativos.json previas.json testes
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Atualizar o catálogo e as prévias'
+            # Nunca forçar o envio se outra entrega já tiver avançado a main.
+            git push origin HEAD:main
+          fi
+          # Um push com o token temporário não dispara o Pages automaticamente.
+          sha=$(git rev-parse HEAD)
+          estado=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit,.status] | join(" ")')
+          if [[ "$estado" != "$sha built" && "$estado" != "$sha building" && "$estado" != "$sha queued" ]]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
+      # O site leva uns 2 minutos para atualizar. Espera até 4, e só então a conferência decide.
+      - name: Esperar o site atualizar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          for _ in $(seq 24); do
+            estado=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '[.commit,.status] | join(" ")' || true)
+            [ "$estado" != "$sha built" ] || exit 0
+            sleep 10
+          done
+          echo "O site ainda não confirmou esta versão."
+      - name: Conferir a publicação sem credenciais
+        run: python3 -B publicacao/conferir.py --atualizacao

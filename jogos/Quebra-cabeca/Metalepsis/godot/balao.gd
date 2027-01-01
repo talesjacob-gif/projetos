@@ -5,6 +5,7 @@ extends Node2D
 const LETRA := 30
 const LARGURA := 460.0
 const POR_LETRA := 0.032
+const ACIMA_DA_ESTANTE := 474.0
 const FUNDO := Color(0.05, 0.06, 0.07, 0.94)
 const TINTA := Color(0.95, 0.87, 0.74)
 
@@ -64,15 +65,18 @@ func _draw() -> void:
 		larga = maxf(larga, fonte.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, LETRA).x)
 	var caixa := Vector2(larga + 36, linhas.size() * 28.0 + 20)
 	var x := clampf(cabeca.x - caixa.x * 0.5, 34.0, 506.0 - caixa.x)
-	var y := cabeca.y - 24 - caixa.y
+	var base := cabeca.y - 12
+	if base > ACIMA_DA_ESTANTE and cabeca.y < 640.0:  # em pé, não pode tapar as peças da estante
+		base = ACIMA_DA_ESTANTE
+	var y := base - caixa.y
 	# Cantos em degrau, como os pixels da sala
 	draw_rect(Rect2(x + 4, y - 2, caixa.x - 8, caixa.y + 4), TINTA)
 	draw_rect(Rect2(x - 2, y + 4, caixa.x + 4, caixa.y - 8), TINTA)
 	draw_rect(Rect2(x, y + 2, caixa.x, caixa.y - 4), TINTA)
 	draw_rect(Rect2(x + 4, y, caixa.x - 8, caixa.y), FUNDO)
 	draw_rect(Rect2(x, y + 4, caixa.x, caixa.y - 8), FUNDO)
-	draw_rect(Rect2(cabeca.x - 5, cabeca.y - 18, 10, 8), TINTA)
-	draw_rect(Rect2(cabeca.x - 2, cabeca.y - 6, 5, 5), TINTA)
+	draw_rect(Rect2(cabeca.x - 5, base + 4, 8, 6), TINTA)
+	draw_rect(Rect2(cabeca.x - 1, (base + cabeca.y) * 0.5 + 5, 5, 4), TINTA)
 	var faltam := int(visiveis)
 	for i in linhas.size():
 		var parte := linhas[i].left(maxi(0, faltam))

@@ -1,0 +1,93 @@
+main.galeria{display:block;max-width:1080px}
+.secao,.filtros,.links{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.galeria a,.links a{display:inline-flex;align-items:center;color:var(--acento);font-weight:700;min-height:44px}
+.galeria p,.detalhes p,.galeria small{font-size:15px;color:#506254}
+.galeria h2,.detalhes h2{font-size:clamp(24px,4vw,34px)}
+.filtros{margin:14px 0 10px}
+select,input[type=search]{font:inherit;min-height:44px;border:1px solid #c6d6cf;color:var(--verde);background:white;border-radius:14px;padding:8px 12px}
+#busca{min-width:0;flex:1}
+#tipo{max-width:42%}
+#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(43%,188px),1fr));gap:22px 14px;margin:17px 0 44px}
+.cartao{display:block;text-align:left;padding:0;white-space:normal;align-self:start;min-width:0;border-radius:18px}
+.cartao:hover .quadro{box-shadow:0 0 0 2px var(--acento)}
+.quadro{display:block;position:relative;width:100%;aspect-ratio:1;background:linear-gradient(145deg,#f0f8f4,#dcebe6);border-radius:18px;overflow:hidden}
+.quadro img{position:absolute;object-fit:contain;width:100%;height:100%;top:0;left:0}
+.cartao strong,.cartao small{display:block;font-size:17px;line-height:1.23;margin-top:8px}
+.cartao small{font-weight:500;font-size:13px;margin-top:3px}
+.quadro b{position:absolute;bottom:8px;left:8px;border-radius:9px;padding:4px 8px;background:#06231cee;color:white;font:700 12px/1.2 system-ui}
+.quadro b.modelo{background:var(--menta);color:var(--verde)}
+#biblioteca{border-top:1px solid var(--linha);padding-top:28px}
+#biblioteca p{max-width:680px;margin:10px 0}
+#pacotes{display:grid;gap:0 26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#pacotes article{display:flex;flex-direction:column;align-items:start;border-bottom:1px solid var(--linha);padding:12px 0}
+#pacotes article a:first-child{color:var(--verde);font-size:18px}
+#pacotes article a:last-child{margin-top:auto}
+dialog{border:0;padding:0;border-radius:24px;width:min(92vw,455px);color:inherit;max-height:91dvh}
+dialog::backdrop{background:#041c16a8}
+body:has(dialog[open]){overflow:hidden}
+#fechar{position:absolute;top:12px;right:12px;background:white;font-size:26px;z-index:1}
+#retrato{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:#ebf4ef}
+#retrato>*{width:min(100%,48dvh);aspect-ratio:1;border-radius:0}
+.detalhes{padding:18px 20px}
+.detalhes h2{margin:4px 0 8px}
+#jogo{color:var(--acento);font-weight:650}
+.links{margin-top:14px;flex-wrap:wrap;font-size:15px}
+.links a:first-child{background:var(--verde);color:white;border-radius:28px;padding:0 15px}
+@media(max-width:740px){.topo .acervo{padding:0 10px}.cartao strong{font-size:16px}}
+@media(max-width:360px){#grade{gap:18px 10px}.topo h1{font-size:13px}.topo .acervo{font-size:13px}}
+
+/* A ficha 3D usa o mesmo palco do Pasqualin. Mantém o Acervo e seus filtros ao fundo. */
+dialog.ampla{width:min(94vw,1032px);max-width:none;max-height:94dvh;overscroll-behavior:contain}
+.ampla #fechar{background:#eff4f2;color:var(--verde);top:16px;right:16px}
+#filhote{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(316px,1fr);gap:28px;padding:18px 28px 26px}
+#filhote .faixa{gap:8px;margin-bottom:12px}
+#filhote .escolha button{font-size:15px}
+#filhote aside{padding-top:58px}
+#filhote .palco{background:#002a2a;max-width:max(300px,94dvh - 320px);margin:auto}
+#filhote[data-versao="c"] #mundo{background:radial-gradient(ellipse at 50% 58%,#f5fcf7,#c4ded7)}
+#filhote #sombra{display:none}
+#filhote[data-versao="c"] #sombra{display:block;top:91%;width:54%;height:5%}
+#filhote .palco .quadro{aspect-ratio:auto;border-radius:0;background:#002a2a}
+#filhote .palco img{object-fit:contain}
+#filhote #comparar.dupla .anterior{right:50%;width:50%;clip-path:none}
+#filhote #comparar.dupla .novo{left:50%;width:50%}
+#filhote .palco:has(#comparar.dupla:not([hidden])){aspect-ratio:1.4}
+#filhote #expressao{gap:8px}
+#pausa{background:var(--menta);color:var(--verde);border-color:transparent}
+#clipes button{cursor:pointer;font-size:14px;padding:0 8px}
+#clipes .movimentos,#gestos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+#clipes .movimentos button,#gestos button,#sequencia{border:1px solid var(--linha);border-radius:14px}
+#gestos{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px}
+.subtitulo{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+.subtitulo h3{font-size:19px;margin:0}
+#sequencia{font-weight:700;color:var(--acento)}
+#sequencia[aria-pressed=true]{color:var(--menta)}
+@media(max-width:800px){
+  dialog.ampla{width:min(100vw,534px);max-height:100dvh}
+  #filhote{display:block;padding:max(10px,env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))}
+  .ampla #fechar{top:max(10px,env(safe-area-inset-top));right:14px}
+  #filhote .identidade{padding-right:56px}
+  #filhote .identidade h2{font-size:25px}
+  #filhote aside{padding-top:10px}
+  #filhote .faixa{gap:5px;margin-bottom:9px}
+  #filhote .palco{max-width:max(238px,53dvh);margin:auto}
+  #filhote nav{margin:8px auto 5px}
+  #filhote #dica{font-size:13px;min-height:20px}
+}
+@media(max-width:534px){
+  dialog.ampla{height:100dvh;border-radius:0}
+}
+@media(max-height:490px) and (min-width:560px){
+  dialog.ampla{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}
+  #filhote{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(254px,1fr);padding:8px max(14px,env(safe-area-inset-left)) 12px}
+  #filhote .palco{max-width:max(206px,100dvh - 130px)}
+  #filhote .identidade{padding-right:0}
+  #filhote aside{padding-top:54px}
+  #filhote .escolha button,#clipes button{font-size:13px}
+  .ampla #fechar{right:max(14px,env(safe-area-inset-right))}
+}
+@media(max-width:360px){
+  #filhote .escolha button,#clipes button{font-size:13px}
+  #filhote .subtitulo h3{font-size:17px}
+  #filhote #baseVersao{width:45%;font-size:14px}
+}

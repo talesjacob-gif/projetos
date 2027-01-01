@@ -14,7 +14,7 @@ Comece pelo que o jogador fará e sentirá. Uma boa ideia de jogo pode ser expli
 - Escolha a emoção principal que deseja provocar (curiosidade, tensão, alegria, descoberta, domínio de uma habilidade, tranquilidade ou outra).
 - Imagine três maneiras diferentes de realizar essa experiência. Compare originalidade, viabilidade e potencial de diversão.
 - Analise referências e identifique o motivo pelo qual suas mecânicas funcionam. Use esse aprendizado para criar soluções próprias.
-- Estabeleça até três pilares criativos que orientarão as decisões de produção. Os pilares aprovados ficam na issue do jogo, e as paradas do jogo grande seguem o [README](../README.md).
+- Defina três palavras para a experiência, que orientarão as decisões de produção. Elas ficam na issue do jogo, e as paradas seguem o [README](../README.md).
 - Delimite o conteúdo da primeira versão de acordo com a capacidade da equipe.
 
 **Exemplo original** — O jogador cultiva um jardim suspenso em uma cidade acima das nuvens. A chuva é escassa e precisa ser distribuída entre plantas que oferecem benefícios diferentes. A experiência pretende combinar tranquilidade, descoberta e decisões de planejamento.
@@ -127,12 +127,15 @@ Planeje o que acontece ao longo de cada partida, fase ou sessão e varie a inten
 | Transição | Dar sentido à próxima etapa ou concluir a experiência. |
 
 - Apresente uma dificuldade quando o jogador já dispõe das informações e habilidades necessárias para enfrentá-la.
+- Em cada fase ou momento, compare o que o jogador já sabe com o que o jogo exige. Ansiedade indica difícil demais; tédio indica fácil demais.
+- Dê um objetivo claro e uma resposta imediata a cada ação.
+- Confira se cada fase reforça as três palavras da ficha.
 - Alterne momentos de atividade intensa com períodos compatíveis de descanso, contemplação ou planejamento.
 - Distribua novidades ao longo do jogo e reutilize mecânicas conhecidas em situações diferentes.
 - Permita que erros ensinem algo e ofereça uma recuperação adequada ao gênero.
 - Observe repetições excessivas, esperas, picos inesperados de dificuldade e pontos de abandono. Ajuste espaços, duração, frequência e ordem dos acontecimentos.
 
-**Entrega:** mapa de fases ou sessões, indicando objetivo, novidade, intensidade, duração estimada e resultado de cada trecho.
+**Entrega:** mapa de fases ou sessões (ou de momentos, em jogo sem fases), indicando o que o jogador já sabe, o que o jogo exige, objetivo, novidade, intensidade, duração estimada e resultado de cada trecho.
 
 **Critério de qualidade:** a experiência apresenta evolução compreensível, variedade e momentos de destaque. O desafio e as pausas têm duração e intensidade adequadas ao público.
 
@@ -157,16 +160,7 @@ Reserve tempo de produção para refinar o jogo inteiro depois que a jogabilidad
 
 ## 8. Ordem de produção
 
-| Etapa | Resultado esperado |
-| --- | --- |
-| Conceito | Visão criativa, público, pilares e escopo definidos. |
-| Protótipo | Mecânica central jogável, controles básicos e aprendizado a partir de sessões de jogo. |
-| Amostra de produção (*vertical slice*) | Pequena seção integrada com jogabilidade, arte, interface, som e ritmo próximos ao resultado final. |
-| Produção | Expansão das mecânicas e criação das fases, cenas, personagens e recursos previstos. |
-| Refinamento | Jogo completo, correções de problemas e ajustes de diversão, ritmo, equilíbrio e apresentação. |
-| Versão final | Experiência integral disponível, com limitações conhecidas registradas e critérios de qualidade atendidos. |
-
-Em um jogo pequeno, as etapas podem ser breves e parcialmente simultâneas. Use a amostra de produção para definir o padrão de qualidade e estimar o esforço necessário antes de multiplicar o conteúdo.
+A ordem e as passagens são as do [processo de jogos](PROCESSO-JOGOS.md): Planejamento inicial, Pré-produção, Produção e Qualidade. A amostra de produção corresponde à demo, no fim da Pré-produção.
 
 Escala recomendada, sem reduzir acabamento:
 - **Pequeno:** uma ideia principal bem acabada, com percurso completo e validação no aparelho-alvo.
@@ -195,13 +189,13 @@ Adapte o trabalho ao repositório e ao quadro de produção existentes no Estúd
 
 Os registros do jogo devem ficar dentro da pasta do próprio jogo no repositório, para preservar histórico e contexto no mesmo lugar da entrega.
 
-| Registro sugerido (na pasta do jogo) | Conteúdo |
+| Registro | Conteúdo |
 | --- | --- |
-| `docs/design-do-jogo.md` | Documento de design (GDD) com conceito, pilares, regras, ciclo principal, narrativa, controles e progressão. |
-| `docs/direcao-de-arte.md` | Diretrizes visuais e sonoras, imagens de referência e exemplos da identidade. |
-| `docs/playtests.md` | Resultados de sessões, versões jogadas, observações e decisões. |
-| Issue única do jogo | Objetivo, aprovações, ajustes, impedimentos e resultados ao longo da produção. |
-| Pull request do jogo | Entrega vinculada à issue, com mudanças, evidências e versão jogável quando aplicável. |
+| Issue única do jogo | Ficha de pedido, as fichas de cada etapa, aprovações, ajustes e resultados de teste. |
+| `arte.md`, na pasta do jogo | Identidade visual, personagens, cenários e ícone. |
+| `audio.md`, na pasta do jogo | Música e sons. |
+| `demo.md`, na pasta do jogo | Jogabilidade, mecânicas e sistemas, controles, duração e o que fica de fora. |
+| Pull request do jogo | Entrega vinculada à issue, com evidências e versão jogável. |
 
 Use GitHub Projects para acompanhar o estado das issues e entregas, se já fizer parte da organização do Estúdio. Preserve as decisões criativas no repositório e atualize os registros conforme o jogo evolui.
 

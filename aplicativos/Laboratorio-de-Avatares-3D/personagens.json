@@ -1,0 +1,45 @@
+{
+  "pasqualin": {
+    "versao": "V9.1",
+    "estado": "Final",
+    "visor": "index.html",
+    "tela": "tela",
+    "arte": "pasqualin/referencia.png",
+    "render": "pasqualin/v9.1/Pasqualin.png",
+    "argila": "pasqualin/v9.1/argila.png",
+    "anterior": "pasqualin/v9/Pasqualin.png",
+    "modelo": "pasqualin/v9.1/Pasqualin.glb",
+    "blender": "pasqualin/v9.1/Pasqualin.blend",
+    "dna": "Olhar de lado, arco contínuo das narinas à crista, papo claro, pintas e cauda em espiral.",
+    "anatomia": "Verificar o focinho de perfil, a passagem da coroa para a nuca e a oposição dos dedos. Manter as pálpebras inferiores apoiadas nos globos.",
+    "expressoes": ["desconfiado","curioso","sorriso"],
+    "jogo": {
+      "nome": "Caça à Mosquinha",
+      "viewport": [390, 780],
+      "recorte": [12, 333, 366, 366],
+      "referencia": "qualidade/pasqualin-visor.png",
+      "fase": "qualidade/pasqualin-jogo.png",
+      "antes": "qualidade/pasqualin-jogo-anterior.png",
+      "recorteAnterior": [12, 365, 366, 366],
+      "regioes": {
+        "corpo": [0, 0, 732, 732, 10],
+        "olho E": [119, 190, 286, 365, 14],
+        "olho D": [378, 134, 503, 303, 14],
+        "focinho": [276, 212, 422, 377, 12],
+        "coroa": [130, 54, 401, 173, 12]
+      }
+    }
+  },
+  "pinguim": {
+    "versao": "E",
+    "estado": "Em estudo",
+    "visor": "acervo.html#pinguim",
+    "tela": "animacao",
+    "arte": "pinguim/web/arte.jpg",
+    "render": "acervo/pinguim-e.png",
+    "anterior": "pinguim/web/anterior.png",
+    "blender": "pinguim/gerado/Filhote-E.blend",
+    "dna": "Olhos pequenos e escuros, bico curto, máscara clara, ombros arredondados e penugem prateada.",
+    "anatomia": "Conferir o volume das costas, a inclinação da cabeça e o contato alternado dos pés na marcha."
+  }
+}

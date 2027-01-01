@@ -1,11 +1,10 @@
 name: Claude
 run-name: ${{ github.event.issue.title || format('Jogo da issue {0}', inputs.issue) }}
 
-# Quando o Tales ou um colaborador escreve @claude numa issue, o Claude faz o jogo no Godot numa
-# cópia separada. Depois esta automação abre o pull request e chama a do Godot
+# Quando o Tales ou um colaborador escreve @claude numa issue, o Claude faz a etapa em que o projeto
+# está, numa cópia separada: jogo no Godot, aplicativo na tecnologia da ficha. Depois esta automação abre o pull request e chama a do Godot
 # (gerar-jogo-godot.yml), que comenta o link na mesma issue.
 # Também começa sozinha quando o Codex acha erros numa revisão que o Tales pediu (revisao.yml).
-# Escolher uma imagem (arte.yml) só guarda a imagem: não começa nada.
 # Comentário que começa com "Feedback" chama só para sugerir (feedback.yml): nada muda no jogo.
 # Outro @claude na issue ajusta o mesmo pull request, seja ele do Claude ou do Codex.
 # O Claude salva cada etapa pronta. Se a rodada parar no meio, o próximo @claude continua
@@ -141,7 +140,7 @@ jobs:
               echo "O Tales comentou um feedback sobre este jogo. Responda só com sugestões e não mude nenhum arquivo."
               echo "Leia o feedback dele nos comentários da equipe, no fim deste texto, e veja no código do jogo o que causa cada ponto."
               echo "Responda a todos os pontos ainda não resolvidos, um por um: o que você entendeu, o que sugere mudar, como fica para quem joga e o que é difícil ou gasta crédito."
-              echo "Se a issue tiver pilares, diga em cada sugestão se ela combina com os pilares, é neutra ou bate de frente, e com qual pilar. Se bater, mostre as duas saídas: não fazer ou mudar o pilar. Erro do jogo se corrige sem passar por isso."
+              echo "Diga em cada sugestão se ela combina com as três palavras da issue, é neutra ou bate de frente, e com qual. Se bater, mostre as duas saídas: não fazer ou mudar a palavra. Erro do jogo se corrige sem passar por isso."
               echo "Se discordar de um ponto ou houver opção melhor, diga com franqueza. Não conte a história do jogo além do que ele já citou."
               echo "Termine dizendo que, para aprovar, basta comentar nesta issue quais sugestões fazer e marcar o Claude com arroba."
             elif [ -n "$REVISAO" ]; then
@@ -157,11 +156,11 @@ jobs:
               gh api --paginate "repos/$REPO/pulls/$PR/comments?per_page=100" --jq '.[] | select(.pull_request_review_id == '"$REVISAO"')
                 | "\n## \(.path), linha \(.line // .original_line // "?")\n\n" + (.body | gsub("<[^>]*>"; "") | gsub("!\\[(?<t>[^]]*)\\]\\([^)]*\\)"; "[\(.t)]"))'
             else
-              echo "O Tales escolheu a arte deste jogo, e isso é a ordem para produzir."
-              echo "Produza o jogo que a issue abaixo pede, usando nele a arte aprovada, que é a imagem arte/referencia.jpg da pasta dele, como manda o biblioteca/ARTE.md."
-              echo "Se o jogo já existir, mantenha o que funciona e leve o visual para essa imagem."
-              echo "Se a pasta do jogo tiver o arquivo PROTOTIPO.md, o Tales já aprovou o protótipo: complete o jogo em cima dele e apague esse arquivo."
-              echo "Se a issue disser que o tamanho é Grande e ainda não houver protótipo nem jogo na pasta, faça só o protótipo e pare."
+              echo "O Tales chamou você para produzir este jogo: faça o que o comentário dele pede."
+              echo "Veja a Categoria da issue. Aplicativos segue biblioteca/PROCESSO-APLICATIVOS.md; as demais seguem biblioteca/PROCESSO-JOGOS.md. Faça só a etapa em que o projeto está e pare no fim dela. A etapa é a do comentário com o título Planejamento (Painel do Estúdio), quando houver."
+              echo "Se o projeto já existir, mantenha o que funciona."
+              echo "Se já houver protótipo, veja nos comentários o que o Tales aprovou: aprovado o protótipo, complete a Pré-produção até a demo e pare; com o projeto em Produção, vá até a Versão Beta e só então apague PROTOTIPO.md."
+              echo "Se ainda não houver protótipo nem projeto na pasta, faça só o protótipo e pare."
             fi
             echo
             [ "$FEEDBACK" = sim ] || echo "Você já está na sua cópia, no ramo $NOVO. Para salvar, use git add, git commit e git push origin HEAD."
@@ -303,7 +302,7 @@ jobs:
             --allowedTools "Bash(godot:*)"
             ${{ (inputs.feedback == 'sim' || steps.escopo.outputs.parecer == 'sim') && '--allowedTools "Read,Glob,Grep,LS" --disallowedTools "Edit,Write,NotebookEdit,Bash"' || '' }}
             ${{ github.event_name == 'workflow_dispatch' && inputs.feedback != 'sim' && '--permission-mode auto --allowedTools "Read,Glob,Grep,LS,Bash(git add:*),Bash(git rm:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git push origin HEAD)"' || '' }}
-            --append-system-prompt "Se o pedido atual começa com @claude review, faça somente uma revisão de leitura e responda com um parecer, sem alterar arquivos, criar commit, fazer push ou produzir o jogo. As orientações de execução a seguir só se aplicam a um pedido de produção. Leia AGENTS.md e biblioteca/README.md e siga os arquivos que ele indica para o jogo, inclusive os de jogo feito no Godot. Na primeira entrega do jogo ou do protótipo, ponha na resposta o título Biblioteca aplicada, sozinho na linha, com um item para cada guia que você abriu e o que ele mudou neste jogo, como o biblioteca/README.md explica. Faça só o que a issue e o comentário que chamou você pedem, na ordem de trabalho escrita na issue. Leia sempre todos os comentários do Tales. O que o Codex apontar numa revisão, corrija direto. Feedback do Tales, que é o relato do que ele achou do jogo, não é ordem: responda com sugestões e só mude o jogo no que ele já tiver aprovado. Se houver feedback dele, termine a resposta com o título Seu feedback e uma lista com cada ponto, sem deixar nenhum de fora: Feito, se ele aprovou e você fez, ou Sugestão, com o que você propõe. Se não houver, escreva nesse título que não encontrou feedback. Siga os pilares da issue, quando houver: só o Tales muda um pilar. Se a issue disser que o tamanho é Grande e ainda não houver protótipo nem jogo na pasta, faça só o protótipo e pare, mesmo que já exista imagem escolhida: a ação principal jogável do começo ao fim de um trecho curto, com formas simples e sem arte. Ao fazer um protótipo, crie na pasta do jogo o arquivo PROTOTIPO.md, com uma linha dizendo o que ele testa. Em ajuste de protótipo, mantenha esse arquivo. Apague só quando completar o jogo. Mude apenas a pasta do jogo, jogos/Categoria/Nome, com o nome que está no título da issue. Nunca mude a pasta .github. Faça o jogo no Godot 4.8, com GDScript, e ponha o projeto na subpasta godot, com um .gitignore para a pasta .godot. Use o renderizador gl_compatibility, também no celular. Crie o export_presets.cfg com uma exportação de nome Web para ../index.html, sem threads, com PWA ligado e ícones de 144, 180 e 512. Tudo tem que funcionar com o dedo no Safari do iPhone. Se houver arte/referencia.jpg na pasta do jogo, é a imagem que o Tales aprovou: abra antes de programar e siga o biblioteca/ARTE.md: a própria arte entra no jogo, e é proibido refazer personagem ou cenário com formas básicas. Se não der para usar a arte, pare antes de programar e diga na issue o que falta. Sempre que parar sem entregar o que foi pedido, ponha na resposta, antes do Seu feedback, um título Para continuar, exatamente com esse nome, e embaixo dele só isto, em até 80 palavras: uma linha com o Motivo e, se precisar de uma decisão do Tales, as opções em lista, cada uma começando com uma letra, A, B, C. A automação copia essa parte para o aviso que ele recebe. Não use esse título quando entregar o jogo ou o protótipo. No fim, compare uma captura do jogo com ela e corrija o que ficou longe. Se não conseguir, pare e avise, em vez de entregar uma versão parecida. Isso não vale para protótipo de jogo Grande, nem obriga a refazer jogo que já existia: em ajuste, mude só o que foi pedido. O comando godot já está instalado: importe, exporte e teste antes de terminar, mas não guarde os arquivos index gerados. Salve o trabalho no GitHub (add, commit e push) assim que o projeto abrir sem erro e de novo ao fim de cada etapa, sem esperar o final, e confira se cada push deu certo. Se já houver trabalho desta issue na pasta do jogo, continue dele em vez de recomeçar. Não abra pull request, não faça merge e nunca comente APROVADO API: a automação gera o jogo, abre o pull request e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
+            --append-system-prompt "Se o pedido atual começa com @claude review, faça somente uma revisão de leitura e responda com um parecer, sem alterar arquivos, criar commit, fazer push ou produzir o jogo. As orientações de execução a seguir só se aplicam a um pedido de produção. Leia AGENTS.md e biblioteca/README.md e siga os arquivos que ele indica para o projeto. Veja a Categoria da issue. Siga o processo dela, biblioteca/PROCESSO-JOGOS.md ou biblioteca/PROCESSO-APLICATIVOS.md, faça só a etapa em que o projeto está, escreva na resposta a ficha dessa etapa e pare. A etapa é a do comentário da issue com o título Planejamento (Painel do Estúdio), quando houver: só o Tales a muda. No fim da resposta, ponha o bloco que atualiza o Painel, com o título e a tabela exatamente no formato do guia: numa produção, o de andamento, do biblioteca/PAINEL.md; num parecer de projeto que está em Qualidade, o de revisão, do biblioteca/QUALIDADE.md. Na categoria Aplicativos, mude só aplicativos/Nome, use a tecnologia da ficha, e ignore abaixo tudo o que é de jogo ou de Godot. Na primeira entrega do jogo ou do protótipo, ponha na resposta o título Biblioteca aplicada, sozinho na linha, com um item para cada guia que você abriu e o que ele mudou neste jogo, como o biblioteca/README.md explica. Faça só o que a issue e o comentário que chamou você pedem, na ordem de trabalho escrita na issue. Leia sempre todos os comentários do Tales. O que o Codex apontar numa revisão, corrija direto. Feedback do Tales, que é o relato do que ele achou do jogo, não é ordem: responda com sugestões e só mude o jogo no que ele já tiver aprovado. Se houver feedback dele, termine a resposta com o título Seu feedback e uma lista com cada ponto, sem deixar nenhum de fora: Feito, se ele aprovou e você fez, ou Sugestão, com o que você propõe. Se não houver, escreva nesse título que não encontrou feedback. Siga as três palavras e o Reprova se da issue: só o Tales os muda. Leia arte.md, audio.md e demo.md na pasta do jogo, quando houver. Em jogo novo, se ainda não houver protótipo nem jogo na pasta, faça só o protótipo e pare, mesmo que já exista imagem escolhida: a ação principal jogável do começo ao fim de um trecho curto, com formas simples e sem arte. Ao fazer um protótipo, crie na pasta do jogo o arquivo PROTOTIPO.md, com uma linha dizendo o que ele testa, e a proposta de arte.md (com as palavras celular em pé ou celular deitado), audio.md e demo.md, em frases curtas. Mantenha esse arquivo até a Versão Beta e apague só quando ela estiver completa. Mude apenas a pasta do jogo, jogos/Categoria/Nome, com o nome que está no título da issue. Nunca mude a pasta .github. Faça o jogo no Godot 4.8, com GDScript, e ponha o projeto na subpasta godot, com um .gitignore para a pasta .godot. Use o renderizador gl_compatibility, também no celular. Crie o export_presets.cfg com uma exportação de nome Web para ../index.html, sem threads, com PWA ligado e ícones de 144, 180 e 512. Tudo tem que funcionar com o dedo no Safari do iPhone. Se o arte.md indicar tela de amostra aprovada, ou em jogo antigo houver arte/referencia.jpg, é a referência que o Tales aprovou: abra antes de programar e siga o biblioteca/ARTE.md: a própria arte entra no jogo, e é proibido refazer personagem ou cenário com formas básicas. Se não der para usar a arte, pare antes de programar e diga na issue o que falta. Sempre que parar sem entregar o que foi pedido, ponha na resposta, antes do Seu feedback, um título Para continuar, exatamente com esse nome, e embaixo dele só isto, em até 80 palavras: uma linha com o Motivo e, se precisar de uma decisão do Tales, as opções em lista, cada uma começando com uma letra, A, B, C. A automação copia essa parte para o aviso que ele recebe. Não use esse título quando entregar o jogo ou o protótipo. No fim, compare uma captura do jogo com ela e corrija o que ficou longe. Se não conseguir, pare e avise, em vez de entregar uma versão parecida. Isso não vale para protótipo, nem obriga a refazer jogo que já existia: em ajuste, mude só o que foi pedido. O comando godot já está instalado: importe, exporte e teste antes de terminar, mas não guarde os arquivos index gerados. Salve o trabalho no GitHub (add, commit e push) assim que o projeto abrir sem erro e de novo ao fim de cada etapa, sem esperar o final, e confira se cada push deu certo. Se já houver trabalho desta issue na pasta do jogo, continue dele em vez de recomeçar. Não abra pull request, não faça merge e nunca comente APROVADO API: a automação gera o jogo, abre o pull request e manda o link. Responda em português simples, para quem não programa, dizendo o que foi feito, o que foi testado e o que não foi."
 
       - name: Postar a resposta do Claude
         if: always() && github.event_name == 'workflow_dispatch' && steps.claude.outputs.execution_file != ''
@@ -320,6 +319,37 @@ jobs:
             printf '\n\n⚠️ **O Claude não falou do seu feedback.** Se você comentou algum, ele pode ter ficado sem resposta.\n' >> "$RUNNER_TEMP/resposta.md"
           fi
           gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@"$RUNNER_TEMP/resposta.md" --jq .html_url
+
+      # Comentário feito por esta automação não aciona a registrar-no-painel.yml. Por isso o que o Claude
+      # diz ao Painel passa por aqui, com o mesmo programa, sempre o da versão publicada.
+      # Chamado por comentário, ele responde num comentário próprio, que traz o número desta rodada.
+      - name: Registrar no Painel
+        id: painel
+        if: always() && steps.claude.outputs.execution_file != '' && inputs.feedback != 'sim'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SAIDA: ${{ steps.claude.outputs.execution_file }}
+          RESPOSTA: ${{ runner.temp }}/painel.md
+          ACEITA: ${{ steps.escopo.outputs.parecer == 'sim' && 'revisao' || 'andamento' }}
+        run: |
+          set -euo pipefail
+          # Sem o bloco, ou com erro antes de o programa rodar, o passo do fim avisa na issue.
+          trap 'echo "falta=programa" >> "$GITHUB_OUTPUT"' ERR
+          tem_bloco() { grep -qiE '^#{1,6}[[:space:]]+painel:' "$RESPOSTA"; }
+          jq -r '[.[] | select(.type == "result")][-1].result // empty' "$SAIDA" > "$RESPOSTA"
+          if ! tem_bloco; then
+            gh api --paginate "repos/$REPO/issues/$ISSUE/comments?per_page=100" --jq '.[]
+              | select(.user.login | IN("claude[bot]","github-actions[bot]"))
+              | select(.body | contains("/actions/runs/'"$GITHUB_RUN_ID"'")) | .body' > "$RESPOSTA"
+          fi
+          tem_bloco || { echo "falta=bloco" >> "$GITHUB_OUTPUT"; exit 0; }
+          mkdir -p "$RUNNER_TEMP/painel"
+          git fetch --depth 1 origin "$PADRAO"
+          git archive FETCH_HEAD aplicativos/Painel-do-Estudio | tar -x -C "$RUNNER_TEMP/painel"
+          # Daqui em diante, o próprio programa avisa na issue.
+          trap - ERR
+          node "$RUNNER_TEMP/painel/aplicativos/Painel-do-Estudio/automacao/registrar.mjs"
 
       # Mostra os guias que o Claude abriu, pelo registro da rodada, e não pelo que ele diz.
       # Só comenta na primeira entrega. Em ajuste, a lista fica no resumo da execução.
@@ -406,6 +436,7 @@ jobs:
           cd entrega
           git rev-parse -q --verify "origin/$NOVO" >/dev/null || sem_entrega
           git diff --quiet "origin/${ABERTO:-$PADRAO}...origin/$NOVO" && sem_entrega
+          touch "$RUNNER_TEMP/entregou"
           git checkout -q "$NOVO"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -433,7 +464,7 @@ jobs:
           else
             git push -q origin "HEAD:refs/heads/$NOVO"
             link=$(gh pr create --repo "$REPO" --base "$PADRAO" --head "$NOVO" --title "$TITULO" \
-              --body "Closes #$ISSUE"$'\n\n'"Produzido pelo Claude a pedido do Tales. O merge publica o jogo.")
+              --body "Closes #$ISSUE"$'\n\n'"Produzido pelo Claude a pedido do Tales. O merge só vem com o aceite do Tales.")
             NUMERO=${link##*/}
           fi
 
@@ -452,9 +483,42 @@ jobs:
           elif [ -n "$MOTIVO" ]; then
             parou "O ajuste parou antes de terminar." "o que foi pedido ainda não está completo."
           else
+            # Aplicativo que abre no navegador ganha o link de teste, como o jogo.
+            teste=
+            envio=$(git rev-parse HEAD)
+            while IFS= read -r pasta; do
+              [ ! -f "$pasta/index.html" ] || teste="$teste"$'\n\n'"Para testar: https://raw.githack.com/$REPO/$envio/$(jq -rn --arg c "$pasta" '$c|split("/")|map(@uri)|join("/")')/index.html"
+            done < <(awk -F/ '$1=="aplicativos" && NF>2 {print $1 "/" $2}' "$RUNNER_TEMP/mudou.txt" | sort -u)
             gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
-              -f body="@$DONO ✅ **Pronto para conferir:** https://github.com/$REPO/pull/$NUMERO"
+              -f body="@$DONO ✅ **Pronto para conferir:** https://github.com/$REPO/pull/$NUMERO$teste"$'\n\n'"As aprovações são no Painel, e o merge só vem depois da Qualidade: https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html"
           fi
+
+      # Só cobra o bloco de quem tinha de mandar: numa produção, com arquivos entregues; num parecer, na Qualidade.
+      - name: Avisar se o Painel não foi atualizado
+        if: always() && steps.painel.outputs.falta != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FALTA: ${{ steps.painel.outputs.falta }}
+          PARECER: ${{ steps.escopo.outputs.parecer }}
+        run: |
+          set -euo pipefail
+          motivo="A automação não conseguiu registrar o que o Claude informou. Detalhes: $REGISTRO"
+          if [ "$FALTA" = bloco ]; then
+            etapa=$(gh api --paginate "repos/$REPO/issues/$ISSUE/comments?per_page=100" --jq '.[]
+              | select(.author_association == "OWNER") | select(.body | startswith("<!-- painel -->")) | .body' \
+              | tr -d '\r' | awk '/^\*\*Etapa atual:\*\* / && !e { sub(/^\*\*Etapa atual:\*\* /, ""); e = $0 } END { print e }')
+            if [ "$PARECER" = sim ]; then
+              [ "$etapa" = Qualidade ] || exit 0
+            else
+              case "$etapa" in Pré-produção|Produção) ;; *) exit 0 ;; esac
+              [ -f "$RUNNER_TEMP/entregou" ] || exit 0
+            fi
+            motivo="O Claude terminou sem dizer o andamento de cada item."
+            [ "$PARECER" != sim ] || motivo="O Claude deu o parecer sem o resultado de cada item."
+          fi
+          gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+            -f body="@$DONO ⚠️ **O Painel não foi atualizado nesta rodada.** $motivo"$'\n\n'"O que foi entregue continua no GitHub: só os itens do Painel ficaram como estavam. Para corrigir, peça aqui ao Claude o bloco do Painel que faltou."
 
       - name: Avisar se deu erro
         if: (failure() || cancelled()) && steps.inicio.outcome == 'success'

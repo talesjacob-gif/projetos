@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        O título é o nome do jogo ou do aplicativo, e também o nome da pasta dele neste repositório. Aplicativo usa a categoria Aplicativos, fica em `aplicativos/<Nome>`, pode entrar na Vitrine se tiver versão web e não é obrigatoriamente feito no Godot: a tecnologia e o teste são definidos na ficha. Preencha todos os campos. Se não se aplica, escreva "Não tem".
+        O título é o nome do jogo ou do aplicativo, e também o nome da pasta dele neste repositório. Aplicativo usa a categoria Aplicativos, fica em `aplicativos/<Nome>` e não é obrigatoriamente feito no Godot: a tecnologia e o teste são definidos na ficha. Preencha todos os campos. Se não se aplica, escreva "Não tem".
 
         **O pedido tem que ficar com a cara do [modelo da ficha](https://github.com/talesjacob-gif/projetos/tree/main/.github/modelo-da-ficha), com imagens e fácil de revisar no celular.**
 
@@ -14,12 +14,15 @@ body:
 
         **Ao abrir o pedido, marque só o Tales (@talesjacob-gif) como cessionário e mande o link da issue para ele na própria conversa em que ele fez o pedido.**
 
-        **Fluxo quando o Tales escolhe o Claude para produzir. Para o Codex desenvolver, envie a ficha no aplicativo. Com o jogo pronto, comente `@claude review` na issue: o Claude só dá o parecer, e o Codex corrige.**
-        0. **Só em jogo Grande: comente `@claude` para fazer o protótipo.** Ele não tem arte, e gasta a franquia do Claude. O Tales joga e toca em aprovar no aviso: as três imagens chegam sozinhas, sem comentar `/arte`. Se quiser mudar algo antes, comenta começando com `Feedback`.
-        1. **Abrir a issue não gasta crédito de imagem.** Para gerar três opções em jogo Curto, comente `/arte` só com autorização do Tales. Esse comando consome o crédito da API da OpenAI.
-        2. **O Tales toca na caixinha da imagem que quer.** Ela fica guardada, e nada começa sozinho. Para produzir, comente `@claude faça o jogo completo com a imagem escolhida`. Isso gasta a franquia do Claude.
-        3. **O Codex procura erros na primeira versão, e o Claude corrige.** Se faltar o pedido, chega um aviso no pull request, e o próprio Tales comenta lá `@codex review`. Na issue o Codex não atende. Isso gasta a franquia dos dois.
-        4. **O link da versão corrigida chega na mesma issue.** A prévia também aparece na Central, em **Hoje → Testar agora**. Para mudar algo, comente começando com a palavra `Feedback`. O Claude responde com sugestões, e nada muda até o Tales aprovar, comentando o que fazer e marcando `@claude`. As rodadas podem se repetir até a versão definitiva.
+        **Jogo segue o [processo de jogos](https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/PROCESSO-JOGOS.md); aplicativo, o [de aplicativos](https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/PROCESSO-APLICATIVOS.md).** Esta ficha é só o planejamento inicial. Visual, sons, controles e ícone são definidos na pré-produção, nos arquivos `arte.md`, `audio.md` e `demo.md` da pasta do jogo.
+
+        **Pedido aberto, o Tales abre o projeto no [Painel do Estúdio](https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html), toca em Salvar e aprova cada etapa por lá.**
+
+        **Fluxo quando o Tales escolhe o Claude para produzir. Para o Codex desenvolver, envie a ficha no aplicativo. Na Qualidade, comente `@claude review` na issue: o Claude só dá o parecer, e o Codex corrige.**
+        1. **Pré-produção: todo jogo novo começa pelo protótipo.** Comente `@claude`. O protótipo não tem arte, gasta a franquia do Claude e traz a proposta de `arte.md`, `audio.md` e `demo.md`. O Tales joga e marca no Painel. Depois, `@claude pode continuar` completa a etapa até a demo.
+        2. **Produção:** com a Pré-produção aprovada no Painel, comente `@claude pode continuar`. O Claude vai até a Versão Beta. O Codex procura erros nela, e o Claude corrige. Se faltar o pedido, chega um aviso no pull request, e o próprio Tales comenta lá `@codex review`.
+        3. **Qualidade:** com a Produção aprovada no Painel, outra IA revisa e o Tales testa no iPhone. Reprovou, volta para a Produção. Aprovou, o Tales faz o merge.
+        4. **Para mudar algo em qualquer etapa,** comente começando com a palavra `Feedback`. Nada muda até o Tales aprovar e marcar `@claude`. Aprovar não começa nada sozinho.
   - type: dropdown
     id: categoria
     attributes:
@@ -37,104 +40,56 @@ body:
     validations:
       required: true
   - type: dropdown
-    id: historia
+    id: nome
     attributes:
-      label: Tem história com escolhas?
-      description: Marque Sim só se as escolhas do jogador mudam a história.
+      label: Nome
+      description: O nome é o título deste pedido. Diga se ele é provisório ou definitivo. Precisa estar definitivo para abrir a Produção.
       options:
-        - "Não"
-        - "Sim"
-    validations:
-      required: true
-  - type: dropdown
-    id: tamanho
-    attributes:
-      label: Tamanho do jogo
-      description: "Curto: até uns 15 minutos, uma ideia só, entregue inteiro. Grande: mais longo ou com vários sistemas, tem protótipo antes."
-      options:
-        - Curto
-        - Grande
+        - Provisório
+        - Definitivo
     validations:
       required: true
   - type: textarea
-    id: pilares
+    id: palavras
     attributes:
-      label: Pilares
-      description: A IA que preencher mostra esta parte ao Tales e só abre o pedido depois do ok dele. Em jogo surpresa, não conte a história aqui.
-      value: |
-        **O jogo em uma frase:**
-        **O que o jogador mais faz:**
-        **Pilares (até três, e cada um tem que servir para recusar uma ideia):**
-        **O que este jogo não é:**
-        **Duração e o que fica de fora:**
+      label: Três palavras
+      description: Três palavras que definem a experiência. Cada fase e a história precisam reforçá-las.
+      placeholder: "Ex.: aconchego, curiosidade, humor."
     validations:
       required: true
   - type: textarea
-    id: objetivo
+    id: criativa
     attributes:
-      label: Objetivo do pedido
-      description: O que você quer e para quê?
-      placeholder: "Ex.: recriar o jogo Fagulha como um teste pequeno do Estúdio."
+      label: Direção criativa
+      description: "A ideia central em uma frase, que só serve para este projeto. As referências e o que aproveitar de cada uma. O que não pode parecer. A IA propõe três ideias e o Tales escolhe."
+      placeholder: "Ex.: uma padaria que só existe de madrugada, iluminada pelo forno. Não pode parecer jogo de cozinha comum."
     validations:
       required: true
   - type: textarea
-    id: imagens
+    id: usuario
     attributes:
-      label: Imagens da ideia
-      description: "Capa, personagens principais e cenas de começo, meio e fim. Arraste as imagens para cá. Vídeo curto, se precisar."
+      label: Usuário e problema (só aplicativo)
+      description: "Quem vai usar, o que precisa resolver e como resolve hoje. Comece cada linha com o rótulo, que o Painel lê: **Quem usa:**, **Precisa:** e **Hoje:**."
+  - type: textarea
+    id: fluxo
+    attributes:
+      label: Fluxo principal (só aplicativo)
+      description: "Os passos até o resultado e, na última linha, **Toques:** com o menor número de toques."
+  - type: textarea
+    id: flow
+    attributes:
+      label: Flow (só jogo)
+      description: "O equilíbrio entre o que o jogo exige e o que o jogador sabe. Para cada fase ou momento: o que ele já sabe, o que o jogo exige, o objetivo e a resposta que ele recebe na hora. Difícil demais dá ansiedade; fácil demais dá tédio."
+      placeholder: "Ex.: fase 2. Já sabe assar. Exige atender dois clientes. Objetivo: esvaziar a fila. Resposta: sininho e suspiro."
     validations:
-      required: true
+      required: false
   - type: textarea
     id: enredo
     attributes:
-      label: História
-      description: "O que acontece, em poucas frases. Em jogo surpresa, escreva só Surpresa."
+      label: História (só jogo)
+      description: "Quem é o personagem, onde está e o que quer. Diga se a história surge do jogo ou é contada e, se for contada, se é linear ou com escolhas. Em jogo surpresa, escreva só Surpresa."
     validations:
-      required: true
-  - type: textarea
-    id: personagens
-    attributes:
-      label: Personagens
-      description: "Quem são, como parecem e como se mexem."
-    validations:
-      required: true
-  - type: textarea
-    id: cenarios
-    attributes:
-      label: Cenários
-      description: "Os lugares do jogo e o que aparece neles."
-    validations:
-      required: true
-  - type: textarea
-    id: jogabilidade
-    attributes:
-      label: Jogabilidade e controles
-      description: "O que o jogador faz no começo, no meio e no fim, com que gestos, e o que acontece se errar."
-    validations:
-      required: true
-  - type: textarea
-    id: sons
-    attributes:
-      label: Sons e música
-      description: "A música e o som de cada momento importante."
-    validations:
-      required: true
-  - type: textarea
-    id: visual
-    attributes:
-      label: Como o jogo deve parecer
-      description: Modelo (2D ou 3D, câmera), celular em pé ou celular deitado, estilo, lugar, cores e clima. Em 3D, diga quais personagens e objetos aparecem de perto. A IA de imagem usa este texto para criar as três propostas.
-      placeholder: "Ex.: 2D pintado, celular deitado, vila de pescadores à noite, chuva, cores frias com luzes quentes, clima de mistério."
-    validations:
-      required: true
-  - type: textarea
-    id: entrega
-    attributes:
-      label: Entrega esperada
-      description: Descreva o ícone próprio do projeto (símbolo e cores), o que será entregue e como testar. A primeira versão já inclui a matriz de 1024 px e as reduções para a Central e o celular.
-      placeholder: "Ex.: jogo jogável no celular, com começo e fim claros e um link para testar."
-    validations:
-      required: true
+      required: false
   - type: textarea
     id: reprova_se
     attributes:
@@ -153,23 +108,11 @@ body:
 
         1. Comece por esta issue. O pedido inteiro está aqui: a ficha e todos os comentários. Não dependa de conversa de fora nem peça ao Tales para repetir.
         2. Leia as regras em [AGENTS.md](https://github.com/talesjacob-gif/projetos/blob/main/AGENTS.md) e, no [índice da biblioteca](https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/README.md), os guias indicados para este jogo. Na entrega, mostre o que leu no bloco Biblioteca aplicada, como o índice explica.
-        3. Se o Tales escolheu uma imagem, o comentário da escolha diz em que pasta e ramo ela está. Use essa arte.
-        4. Jogo Curto: entregue o jogo completo. Jogo Grande: entregue primeiro só o protótipo e pare.
+        3. Leia `arte.md`, `audio.md` e `demo.md` na pasta do jogo, quando houver. Se o Tales escolheu uma imagem, o comentário da escolha diz em que pasta e ramo ela está. Use essa arte.
+        4. Siga o processo da categoria, uma etapa por vez, com a ficha dela na issue. Projeto novo: entregue primeiro só o protótipo (em jogo, com a proposta de `arte.md`, `audio.md` e `demo.md`) e pare.
         5. Entregue num pull request, com o projeto Godot na pasta do jogo. A primeira linha da descrição é Closes # com o número desta issue. Se foi a automação do GitHub que chamou você, só salve o trabalho: ela abre o pull request.
         6. **Só terminou quando o link para jogar no navegador estiver nos comentários desta issue.** A automação gera e posta esse link depois do pull request. Confira se chegou e se o jogo abre. Se não chegou, comente aqui o que faltou.
         7. Antes de entregar, confira a lista **Reprova se** desta ficha e declare, item por item, que passou. Se um item reprovar, corrija antes de entregar ao Tales.
-        8. **Em aplicativo (categoria Aplicativos):** os itens de Godot e link para jogar só valem se esta ficha disser. Vale a entrega definida nesta ficha, na pasta `aplicativos/<Nome>`. Para incluir a versão web na Vitrine, siga VITRINE.md.
+        8. **Em aplicativo (categoria Aplicativos):** os itens de Godot e link para jogar só valem se esta ficha disser. Vale a entrega definida nesta ficha, na pasta `aplicativos/<Nome>`.
     validations:
       required: true
-  - type: checkboxes
-    id: revisao
-    attributes:
-      label: Revisão do Tales
-      description: Deixe em branco. O Tales marca depois de ler. Marcar não chama ninguém.
-      options:
-        - label: A ideia e os pilares
-        - label: História e personagens
-        - label: Cenários e visual
-        - label: Jogabilidade
-        - label: Sons
-        - label: "**Ficha aprovada**"

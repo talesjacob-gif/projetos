@@ -1,0 +1,58 @@
+.biblioteca { display:grid; grid-template-columns:minmax(0,1.28fr) minmax(320px,1fr); gap:22px 5%; align-items:start }
+.explorar { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 12px; font-size:14px; font-weight:700; color:var(--verde); background:#e7f6ee; border-radius:14px }
+.explorar span { color:var(--acento) }
+#colecao { margin:0; max-width:540px; grid-column:1/-1 }
+#colecao button { flex:1; padding:0 5px }
+#visual, #escolhas { min-width:0 }
+#cena { position:relative; isolation:isolate; aspect-ratio:1; overflow:hidden; border-radius:26px; background:radial-gradient(ellipse at 42% 34%, #fffde2, #d7e2bb 53%, #9eb37d) }
+#cena[data-grupo=pinguim] { background:radial-gradient(ellipse at 42% 34%,white,#d9f1f3 58%,#a6cdd6) }
+#cena[data-grupo=character] { background:radial-gradient(ellipse at 42% 34%,#fff7dc,#eeeace 56%,#d7dbbc) }
+#piso { position:absolute; z-index:-1; width:76%; height:11%; left:12%; top:84%; background:radial-gradient(ellipse,#25321f4d,transparent 70%) }
+#animacao { display:block; width:100%; height:100%; touch-action:none; cursor:grab; user-select:none; -webkit-touch-callout:none }
+#animacao:active { cursor:grabbing }
+#animacao:focus-visible { outline-offset:-4px }
+.subtitulo { display:flex; gap:6px; justify-content:space-between; align-items:baseline; flex-wrap:wrap; margin-bottom:12px }
+.biblioteca .subtitulo h2 { margin:0 }
+.subtitulo #versao { color:var(--verde); background:#eef5ef; border-radius:28px; font-size:13px; font-weight:700; padding:5px 10px }
+#girar { position:absolute; top:10px; right:10px; padding:0 11px; font-size:14px; background:#ffffffdf; color:var(--verde) }
+#aviso { position:absolute; inset:0; display:grid; place-items:center; padding:40px; text-align:center; background:#eef5e8; font-weight:650 }
+#controle { display:flex; gap:10px; align-items:center; margin-top:12px }
+#tocar { color:white; background:var(--verde); padding:0; border-radius:50% }
+#tocar svg { fill:currentColor; stroke-width:1 }
+#tempo { width:0; flex:1; min-width:60px; margin:0; height:44px; accent-color:var(--acento) }
+#duracao { white-space:nowrap; font-variant-numeric:tabular-nums; font-size:13px; font-weight:600 }
+.biblioteca select { min-height:44px; border:1px solid var(--linha); padding:0 8px; border-radius:14px; font:inherit; font-weight:650; color:var(--verde); background:white }
+#ritmo { width:66px; font-size:16px }
+.biblioteca h2 { font-size:25px; margin:0 0 14px }
+#gestos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+#gestos button { border-radius:14px; gap:8px; font-size:15px; padding:0 10px; min-height:50px; display:flex; justify-content:space-between }
+#gestos button:not([aria-pressed=true]) { background:#eff4f2; color:var(--verde) }
+#gestos span { font-size:12px; font-weight:500; opacity:.83; white-space:nowrap }
+#gestos [aria-pressed=true] span { color:var(--menta); opacity:1 }
+#explicacao { font-size:15px; line-height:1.55; color:#334a40; margin:14px 0 22px }
+#kits { margin-bottom:14px }
+#kits label { display:block; margin-bottom:5px; font-size:14px; font-weight:700 }
+#modeloKit { width:100% }
+.downloads { display:flex; gap:8px }
+.downloads a { display:grid; place-items:center; padding:0 10px; flex:1; min-height:48px; font-weight:700; background:#eef5f2; color:var(--verde); border-radius:15px }
+#glb { background:var(--menta); flex:1.3 }
+#credito { margin:14px 0 5px; color:#405749; font-size:14px }
+#fonte { color:var(--acento); display:inline-flex; align-items:center; min-height:44px; font-weight:650 }
+#fontes { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,1fr); gap:0 5%; padding-top:10px }
+#fontes h2 { grid-column:1/-1; font-size:21px }
+#fontes a { border-top:1px solid var(--linha); padding:16px 0; display:grid; gap:3px; color:var(--acento) }
+#fontes span { font-size:14px; color:#405749 }
+@media (max-width:790px) {
+  .biblioteca { width:min(92%,480px); grid-template-columns:100%; gap:17px; padding-top:14px }
+  #fontes { grid-template-columns:100% }
+  #cena { max-width:min(100%,49svh); margin:auto }
+  .biblioteca h2 { font-size:21px; margin-bottom:10px }
+  #gestos button { min-height:46px; font-size:14px; padding:0 10px }
+  #controle { margin-top:9px }
+}
+@media (max-width:365px) {
+  #gestos button { padding:0 6px; font-size:13px; gap:2px }
+  #gestos span { font-size:11px }
+  #controle { gap:6px }
+  #colecao button { font-size:13px }
+}

@@ -97,7 +97,9 @@ def bate(f, d, cai):
 def gravar(nome, s, pico, q=0.45):
     s = s - s.mean()
     s = s / np.max(np.abs(s)) * pico
-    sf.write(SAIDA / f"{nome}.ogg", s.astype(np.float32), TAXA, format="OGG", subtype="VORBIS", compression_level=1 - q)
+    with sf.SoundFile(SAIDA / f"{nome}.ogg", "w", TAXA, 1, format="OGG", subtype="VORBIS", compression_level=1 - q) as arquivo:
+        for i in range(0, s.size, TAXA):  # aos poucos: um som longo de uma vez só derruba a biblioteca
+            arquivo.write(s[i:i + TAXA].astype(np.float32))
     print(f"{nome:12s} {s.size / TAXA:6.2f} s  pico {pico:.2f}")
 
 
@@ -130,6 +132,59 @@ def efeitos():
     gravar("vidro", vidro, 0.22)
     gravar("letra", ruido(0.05, 3, 120) + bate(1200, 0.05, 120) * 0.4, 0.16)
     gravar("lampiao", ruido(0.5, 30, 12) * 0.5 + bate(320, 0.5, 14) * 0.5, 0.30)
+
+
+def clique(f, d=0.5):
+    """Toque seco, de coisa pequena."""
+    s = ruido(d, 6, 110) * 0.5
+    for m, c, p in ((1, 16, 1), (2.3, 26, 0.45), (4.1, 40, 0.2)):
+        s += bate(f * m, d, c) * p
+    return s
+
+
+def impressora():
+    """Uma linha saindo na máquina: motor curto e agulhas batendo depressa. Tem o seu próprio sorteio."""
+    d = 0.42
+    t = tempo(d)
+    s = np.sin(2 * np.pi * 118 * t) * np.sin(np.pi * t / d) * 0.12
+    chiado = np.random.default_rng(129).normal(size=t.size)
+    for k in range(9):
+        i = int((0.02 + k * 0.038) * TAXA)
+        q = np.arange(t.size - i) / TAXA
+        s[i:] += (chiado[i:] * 0.35 + np.sin(2 * np.pi * (1500 if k % 2 else 1240) * q)) * np.exp(-q * 190)
+    fim = int(0.37 * TAXA)
+    s[fim:] += bate(230, d, 60)[:t.size - fim] * 0.8
+    gravar("impressora", s * np.minimum((d - t) / 0.02, 1), 0.24)
+
+
+def risco():
+    """Um rastro entrando na tela."""
+    s = np.zeros(int(0.5 * TAXA))
+    for i in (0.0, 0.19):
+        g = ruido(0.16, 3, 2)
+        por(s, g * np.sin(np.pi * np.arange(g.size) / g.size) ** 1.5, i, 1)
+    gravar("risco", s, 0.3)
+
+
+def varrer():
+    """A tela se apagando: um sopro que corre da esquerda para a direita. Tem o seu próprio sorteio."""
+    d = 0.85
+    t = tempo(d)
+    s = np.random.default_rng(128).normal(size=t.size)
+    grave = np.convolve(s, np.ones(60) / 60, "same") * 3
+    fio = np.sin(2 * np.pi * np.cumsum(300 + 900 * (t / d) ** 2) / TAXA) * 0.18
+    env = np.minimum(t / 0.08, 1) * (1 - t / d) ** 1.4
+    gravar("varrer", (s * 0.12 + grave + fio) * env, 0.32)
+
+
+def muitos_ao_longe(base):
+    """No afastamento os rastros de todos se multiplicam até virarem chuva, e a chuva some ao longe."""
+    cliques = [np.convolve(clique(f), np.ones(k) / k, "same") for f, k in ((294, 8), (262, 10), (349, 12), (220, 14), (440, 18))]
+    t = 8.5
+    while t < 31.0:
+        perto = max(0.0, 1 - (t - 8.5) / 23)
+        por(base, cliques[acaso.integers(len(cliques))], t, 0.05 + 0.30 * perto ** 1.5)
+        t += acaso.exponential(0.55 * np.exp(-(t - 8.5) / 4.2) + 0.012)
 
 
 def notas():
@@ -171,12 +226,41 @@ def musica():
         if 2 <= i <= 6:  # cada fileira de salas soma uma camada
             raiz = NOTA[BAIXOS[i]]
             por(fim, coro([raiz * 2, raiz * 3, raiz * 4][: i - 1], passo + 2.2, 1.0), t0, 0.35 + 0.13 * i)
-    por(fim, piano(NOTA["A4"], 4.5, 0.5), 29.2, 0.6)
+    muitos_ao_longe(fim)
+    # Tudo se afasta junto com a imagem; no preto fica só uma nota, e depois o silêncio
+    instante = np.arange(fim.size) / TAXA
+    fim *= np.clip(1 - (instante - 22.0) / 9.5, 0, 1) ** 1.3
+    por(fim, piano(NOTA["A4"], 4.0, 0.5), 30.0, 0.45)
     gravar("zoom", sala(fim, 2.4, 0.34)[: int(36 * TAXA)], 0.62)
+
+
+def terra():
+    """O lado de fora: o mesmo motivo, agora em fá maior e com todos os instrumentos juntos."""
+    d = 50.0
+    base = np.zeros(int(d * TAXA))
+    acordes = [("F3", ["F4", "A4", "C5"]), ("C3", ["E4", "G4", "C5"]), ("D3", ["F4", "A4", "D5"]), ("Bb2", ["F4", "Bb4", "D5"]),
+               ("F3", ["A4", "C5", "F5"]), ("C3", ["G4", "C5", "E4"]), ("Bb2", ["D5", "Bb4", "F5"]), ("F3", ["C5", "A4", "F4"])]
+    passo = 5.4
+    for i, (baixo, notas_do_acorde) in enumerate(acordes):
+        t0 = i * passo
+        cresce = min(1.0, 0.35 + i * 0.14)
+        por(base, piano(NOTA[baixo], 6.0, 0.6), t0, 0.8)
+        por(base, coro([NOTA[baixo], NOTA[baixo] * 2] + [NOTA[n] / 2 for n in notas_do_acorde], passo + 3.0, 1.0), t0, 0.9 * cresce)
+        for k, n in enumerate(notas_do_acorde + notas_do_acorde[1::-1]):
+            por(base, piano(NOTA[n], 4.5, 0.6), t0 + k * passo / 5, 0.55)
+        if i >= 1:
+            por(base, arco(NOTA[notas_do_acorde[-1]] / 2, passo, 1.0, 0.9), t0, 0.55 * cresce)
+    instante = np.arange(base.size) / TAXA
+    base *= np.clip((d - 0.5 - instante) / 6.0, 0, 1)
+    gravar("terra", sala(base, 2.6, 0.36)[: int(d * TAXA)], 0.55)
 
 
 if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     efeitos()
+    risco()
+    impressora()
+    varrer()
     notas()
     musica()
+    terra()

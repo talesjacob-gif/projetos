@@ -3,7 +3,8 @@ name: Gerar jogo do Godot
 # Quando um pull request muda o projeto Godot de um jogo
 # (jogos/categoria/jogo/godot), seja do Claude, do Codex ou de quem for, passa o
 # jogo pelo Godot, guarda a versão de navegador no mesmo pull request e comenta
-# o link na issue. O merge publica. Não usa IA nem API.
+# o link na issue. Não usa IA nem API. As aprovações são no Painel do Estúdio, e o
+# merge, que publica, só vem depois da Qualidade.
 # Quando falta pedir a revisão do Codex, o pedido vai no pull request, porque em issue ele não
 # atende. O link para jogar chega sempre na issue.
 on:
@@ -24,6 +25,7 @@ permissions:
 
 env:
   GODOT: "4.8"
+  PAINEL: https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html
 
 jobs:
   gerar:
@@ -138,17 +140,11 @@ jobs:
           issue=$(jq -r '.body // ""' "$RUNNER_TEMP/pr.json" | grep -oiE 'closes #[0-9]+' | head -1 | grep -oE '[0-9]+' || true)
           destino=${issue:-$NUMERO}
           if [ "$RESULTADO" = success ]; then
-            privada=$(jq -r '.base.repo.private' "$RUNNER_TEMP/pr.json")
             : > "$RUNNER_TEMP/link.md"
             while IFS= read -r pasta; do
               [ -f "$pasta/index.html" ] || continue
               caminho=$(jq -rn --arg c "$pasta" '$c|split("/")|map(@uri)|join("/")')
-              if [ "$privada" = false ]; then
-                echo "https://raw.githack.com/$REPO/$COMMIT/$caminho/index.html" >> "$RUNNER_TEMP/link.md"
-              else
-                echo "aguarde o link do Estúdio Play nesta issue." >> "$RUNNER_TEMP/link.md"
-                echo "<!-- estudio-play pr=$NUMERO versao=$COMMIT pasta=$caminho -->" >> "$RUNNER_TEMP/link.md"
-              fi
+              echo "https://raw.githack.com/$REPO/$COMMIT/$caminho/index.html" >> "$RUNNER_TEMP/link.md"
             done < "$RUNNER_TEMP/jogos.txt"
             # A primeira versão de um jogo passa pelo Codex antes de chegar ao Tales.
             # Protótipo não vai para o Codex: o Tales joga antes, para não gastar revisão com rascunho.
@@ -168,21 +164,38 @@ jobs:
             if [ "$primeira" = sim ] && [ -n "$CHAVE_CODEX" ]; then
               if GH_TOKEN="$CHAVE_CODEX" gh api "repos/$REPO/issues/$NUMERO/comments" -f body='@codex review' --jq .html_url; then chamado=sim; fi
             fi
+            # A etapa vem do comentário que o Painel do Estúdio grava na issue, pela conta do dono.
+            etapa=
+            if [ -n "$issue" ]; then
+              etapa=$(gh api --paginate "repos/$REPO/issues/$issue/comments?per_page=100" --jq '.[]
+                | select(.author_association == "OWNER") | select(.body | startswith("<!-- painel -->")) | .body' \
+                | tr -d '\r' | awk '/^\*\*Etapa atual:\*\* / && !e { sub(/^\*\*Etapa atual:\*\* /, ""); e = $0 } END { print e }' || true)
+            fi
+            # O merge é o último passo: antes dele, cada etapa é aprovada no Painel.
+            case "$etapa" in
+              "Planejamento inicial"|Pré-produção) gostou="**Gostou?** Marque no Painel o que você testou. O merge só vem depois da Qualidade: $PAINEL" ;;
+              Produção) gostou="**Gostou?** Aprove a Produção no Painel, que abre a Qualidade. O merge só vem depois dela: $PAINEL" ;;
+              Qualidade) gostou="**Gostou?** Confira a Qualidade no Painel. Com tudo aprovado, faça o merge: https://github.com/$REPO/pull/$NUMERO" ;;
+              *) gostou="**Gostou?** Em ajuste de projeto já pronto, faça o merge: https://github.com/$REPO/pull/$NUMERO"$'\n\n'"Projeto novo passa antes pelas etapas do Painel: $PAINEL" ;;
+            esac
             {
               if [ "$prototipo" = sim ]; then
-                echo "@$DONO 🧱 **O protótipo está pronto para jogar.** Ele é feio de propósito. Responda só uma coisa: dá vontade de continuar jogando?"
+                # PROTOTIPO.md fica na pasta até a Versão Beta: serve para o protótipo, a demo e as partes da Produção.
+                if [ "$etapa" = Produção ]; then
+                  echo "@$DONO 🛠️ **Há uma versão nova para testar.** Ainda não é a Versão Beta."
+                else
+                  echo "@$DONO 🧱 **Há uma versão nova para testar.** Se for o protótipo, ele é feio de propósito. Responda só uma coisa: dá vontade de continuar jogando?"
+                fi
                 echo
                 echo "Para jogar: $(cat "$RUNNER_TEMP/link.md")"
                 echo
-                # O arte.yml reconhece esta marca e o texto da caixinha. Mudou aqui? Mude lá e no arte.py.
-                echo "<!-- prototipo -->"
-                echo "**Gostou?** Toque na caixinha. Chegam três imagens para você escolher, e isso gasta o crédito da OpenAI."
+                echo "**Gostou?** Marque no Painel o que você testou e, com a etapa pronta, aprove: $PAINEL"
                 echo
-                echo "- [ ] **Aprovar o protótipo e ver as três imagens**"
+                echo "**Para seguir:** chame quem produz. Se for o Claude, comente aqui na issue \`@claude pode continuar\`. Nada começa sozinho."
                 echo
-                echo "**Quer mudar algo?** Comente começando com a palavra **Feedback**. O Claude responde com sugestões, você aprova o que quiser e chega um protótipo novo."
+                echo "**Quer mudar algo?** Comente começando com a palavra **Feedback**. O Claude responde com sugestões, você aprova o que quiser e chega uma versão nova."
                 echo
-                echo "Não faça o merge ainda: ele publicaria o protótipo."
+                echo "Não faça o merge: ele publicaria um jogo incompleto."
               elif [ "$chamado" = sim ]; then
                 echo "@$DONO 🔎 **A primeira versão ficou pronta, e o Codex está procurando erros.** Espere: a versão corrigida chega aqui."
                 echo
@@ -194,11 +207,11 @@ jobs:
               else
                 echo "@$DONO ✅ **Pronto para testar.**"
                 echo
-                echo "Para jogar antes do merge: $(cat "$RUNNER_TEMP/link.md")"
+                echo "Para jogar: $(cat "$RUNNER_TEMP/link.md")"
                 echo
                 [ -z "$issue" ] || { echo "Quer mudar algo? Comente aqui na issue começando com a palavra **Feedback**. O Claude responde com sugestões, e nada muda até você aprovar."; echo; }
-                echo "Gostou? Faça o merge aqui: https://github.com/$REPO/pull/$NUMERO"
-                [ -z "$issue" ] || { echo; echo "Quer outra rodada do Codex? Abra o pull request, no link acima, e comente lá \`@codex review\`. Na issue ele não atende."; }
+                echo "$gostou"
+                [ -z "$issue" ] || { echo; echo "Quer outra rodada do Codex? Comente \`@codex review\` no pull request: https://github.com/$REPO/pull/$NUMERO. Na issue ele não atende."; }
               fi
               echo
               echo "Esta prévia é pública. Para instalar, aguarde o link da versão final."
@@ -213,7 +226,7 @@ jobs:
                 echo
                 echo "Falta o Codex procurar erros. Para pedir, abra o pull request e copie o texto que está no aviso de lá: https://github.com/$REPO/pull/$NUMERO"
                 echo
-                echo "Espere a versão corrigida, que chega aqui, antes de fazer o merge."
+                echo "Espere a versão corrigida, que chega aqui, antes de aprovar a Versão Beta no Painel."
                 echo
                 echo "Esta prévia é pública. Para instalar, aguarde o link da versão final."
               } > "$RUNNER_TEMP/aviso.md"

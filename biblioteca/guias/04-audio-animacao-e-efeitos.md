@@ -6,6 +6,19 @@
 - [Godot — Audio buses (original)](fontes/godot/audio_buses.rst): roteamento, níveis e processamento.
 - [Apple — Games, áudio e interação](https://developer.apple.com/games/get-started/).
 
+## Guia de áudio de cada jogo (`audio.md`)
+Na pasta do jogo, com frases curtas:
+
+- **Identidade sonora:** uma frase, ligada às três palavras da ficha.
+- **Música:** onde toca e que sensação passa.
+- **Sons:** uma linha por momento (entrada, ação, acerto, erro, vitória, derrota) com o que se ouve.
+
+**Como fazer:** usar bibliotecas livres para uso comercial (como as da Kenney e os sons CC0 do Freesound), registrando a origem e a licença, ou gerar os sons por código, como os [geradores do Balcão Nove](../../jogos/Aventura-e-RPG/Balcao-Nove/godot/ferramentas/gerar_sons.py), do [Metalepsis](../../jogos/Quebra-cabeca/Metalepsis/receitas/gerar_sons.py) e do [O Faroleiro](../../jogos/Testes/O-Faroleiro-Godot/godot/ferramentas/gerar_sons.gd).
+
+Em produção mais elaborada, o ElevenLabs (pago) é uma opção: só com o ok do Tales, plano que permita uso comercial e a chave fora do repositório.
+
+**Como o Tales aprova:** ele ouve pelo link, no celular, e aprova ou comenta. Cada música e som precisa reforçar as três palavras.
+
 ## Oficina
 Criar mapa audiovisual de eventos: entrada, interação, impactos, coleta, erros, vitória e derrota. Definir camadas de música, ambiente, efeitos e voz separadas. O áudio de uma ação deve coincidir com o evento visível que o jogador percebe, não com pontuação posterior, fim de animação ou outro evento indireto. Efeitos visuais devem diferenciar importância sem encobrir o jogo. Dar previsibilidade com antecipação, ação e recuperação, evitando atrasar o comando.
 
