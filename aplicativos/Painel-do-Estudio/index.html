@@ -1021,7 +1021,7 @@ function folhaResumo(p,ir,decide){
 // Rascunho que não está mais na lista: dá para recuperar o texto.
 function rascunho(p){
   const d=no("div",null,"caixa"),b=no("div",null,"acoes");
-  const apagar=botao("Apagar texto",()=>{if(!confirm(`Apagar o rascunho de ${nomeDe(p)} deste aparelho? Não dá para desfazer.`))return;try{localStorage.removeItem(PREFIXO+idDe(p))}catch(x){}conhecidos.delete(idDe(p));projetos=projetos.filter(x=>x!==p);lista()},"leve");apagar.hidden=!p.pendente;
+  const apagar=botao("Apagar o rascunho",()=>{if(!confirm(`Apagar o rascunho de ${nomeDe(p)} deste aparelho? Não dá para desfazer.`))return;try{localStorage.removeItem(PREFIXO+idDe(p))}catch(x){}conhecidos.delete(idDe(p));projetos=projetos.filter(x=>x!==p);lista()},"leve");apagar.hidden=!p.pendente;
   b.append(botao("Copiar o texto",x=>copiar([p],x.currentTarget),"leve"),apagar);
   d.append(no("strong",numeroIssue(p)?"O pedido deste projeto não está mais aberto":"Este rascunho não está ligado a um pedido"),no("p","Aqui só dá para recuperar o texto; a etapa não muda. "+(!p.pendente?"O texto já está salvo na issue.":numeroIssue(p)?"O que você escreveu ainda não foi salvo. Salve, copie ou apague.":"Copie o que quiser aproveitar e depois apague."),"nota"),b);return d;
 }
