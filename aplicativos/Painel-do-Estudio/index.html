@@ -78,7 +78,7 @@ h1{font-size:26px;line-height:1.05}h2{font-size:22px;line-height:1.1}
 .rotulo[aria-expanded] small::after{content:"";display:inline-block;width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin-left:8px}.rotulo[aria-expanded=true] small::after{transform:rotate(-135deg)}
 .estados{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:6px 0 8px 18px}.estados button{min-height:60px;display:grid;justify-items:center;align-content:center;gap:5px;font:800 min(4.1vw,16px)/1 Cartaz,sans-serif;font-stretch:58%;white-space:nowrap;background:color-mix(in srgb,currentColor 11%,transparent)}.estados svg{width:20px;height:20px}
 .estados [aria-pressed=true]{background:#111;color:#fff}[data-s="A fazer"] .estados [aria-pressed=true],[data-s="Fazendo"] .estados [aria-pressed=true]{background:#fff;color:#111}
-.escrito{display:block;margin:2px 0 0;padding:4px 0 2px 18px;min-height:0;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:none;color:inherit;font:500 18px/1.4 -apple-system,system-ui,sans-serif;-webkit-appearance:none}.escrito::placeholder{color:inherit;opacity:.8}
+.escrito{display:block;margin:2px 0 0;padding:4px 0 2px 18px;min-height:44px;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:none;color:inherit;font:500 18px/1.4 -apple-system,system-ui,sans-serif;-webkit-appearance:none}.escrito::placeholder{color:inherit;opacity:.8}
 .media .escrito{font:800 25px/1.14 Cartaz,sans-serif;font-stretch:80%}.gigante .escrito{font:900 var(--g)/1.02 Cartaz,sans-serif;font-stretch:96%;letter-spacing:-.025em;padding-top:8px}
 .regua{position:absolute;visibility:hidden;white-space:pre;font:900 100px/1 Cartaz,sans-serif;font-stretch:96%;letter-spacing:-.025em}
 .item>.faltando{margin:4px 0 8px 18px}.sub .apoios{padding:14px 18px 0}
@@ -125,7 +125,7 @@ textarea{min-height:80px;display:block}select:disabled{background:var(--mesa);co
 .tocador{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;color:var(--cinza);font-size:15px;font-variant-numeric:tabular-nums}.tocador input{margin:0;padding:0;border:0;min-height:44px;accent-color:var(--azul)}
 .aberta .nota{margin:12px 0 0}
 .decisao{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.decisao button{text-align:center;border-radius:4px;min-height:52px;font:800 17px/1.1 Cartaz,sans-serif;font-stretch:82%;background:var(--claro);color:var(--fundo-azul)}
-.decisao .sim[aria-pressed=true]{background:var(--verde);color:#fff}.decisao .nao[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}
+.decisao .sim[aria-pressed=true]{background:var(--verde);color:#fff}.decisao .nao[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}.decisao button:disabled:not([aria-pressed=true]){display:none}
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e1338}dialog div{width:100%;height:100%;overflow:auto;display:grid;place-items:center}
 dialog img{max-width:100%;max-height:100dvh;display:block}dialog img.perto{max-width:none;max-height:none;width:220vw}
 dialog button{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;background:#fff;color:#111;font-weight:700;border-radius:4px;padding:0 18px;z-index:1}
@@ -134,7 +134,7 @@ body.inicio{--w:min(100vw,560px);background:var(--ambar)}
 .inicio header{z-index:1;background:var(--ambar);color:#111;padding-top:calc(env(safe-area-inset-top) + 8px)}.inicio h1{font-size:20px}
 .inicio main{background:var(--azul);padding-bottom:0}.inicio #faixas{position:relative;z-index:1}.inicio #faixas .faixa{margin:0;box-shadow:inset 0 0 0 2px #111}.inicio #faixas .faixa+.faixa{margin-top:8px}
 .filtro{display:flex;align-items:center;gap:16px}
-.filtro button{font:900 min(6.6vw,30px)/1 Cartaz,sans-serif;font-stretch:54%;text-transform:uppercase;white-space:nowrap;opacity:.72}.filtro [aria-pressed=true]{font-stretch:130%;opacity:1}
+.filtro button{min-width:48px;text-align:left;font:900 min(6.6vw,30px)/1 Cartaz,sans-serif;font-stretch:54%;text-transform:uppercase;white-space:nowrap;opacity:.72}.filtro [aria-pressed=true]{font-stretch:130%;opacity:1}
 .ladeira{margin:0 -18px;transform:skewY(-7deg);transform-origin:0 0;display:flow-root}
 .chegada{display:block;width:100%;position:relative;background:var(--ambar);color:#111;padding:44px 0 0}.chegada::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:400px;background:var(--ambar)}
 .inicio .chegada{margin-top:-1px}.chegada strong{display:block;margin:0 14px;font:900 min(10.9vw,60px)/1 Cartaz,sans-serif;font-stretch:122%;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}.chegada strong b{display:inline-block}
@@ -173,6 +173,7 @@ body.inicio{--w:min(100vw,560px);background:var(--ambar)}
 /* Resumo: a imagem, a ordem do próximo passo, o total e as quatro etapas. */
 .folha>.foto{flex:1 0 min(25dvh,260px);position:relative;background:var(--azul);clip-path:polygon(0 0,100% 0,100% calc(100% - 70px),0 100%);margin-bottom:-96px;overflow:hidden}
 .folha>.foto i{position:absolute;inset:0;background:center/cover}.folha>.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,4,24,.66),rgba(8,4,24,0) 130px)}
+.folha>.foto .oIcone{position:absolute;right:20px;top:calc(50% - 20px);height:min(64%,210px);aspect-ratio:1;transform:translateY(-50%) skewX(-9deg);box-shadow:-14px 14px 0 rgba(0,0,0,.34);object-fit:cover}
 .folha>.foto svg{position:absolute;right:-12%;top:54%;height:min(92%,400px);aspect-ratio:1;transform:translateY(-54%) rotate(-10deg)}.folha>.foto .cheia{fill:#fff;stroke:none}
 .tira{align-self:flex-start;max-width:100%;position:relative;z-index:1;background:var(--ambar);color:#111;font:800 min(4.8vw,19px)/1.05 Cartaz,sans-serif;font-stretch:80%;padding:12px 30px 12px 18px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
 .manchete{padding:0 18px;position:relative}.manchete .palavra{--m:.44}
@@ -266,6 +267,8 @@ const pecas=d=>d?.material||[];
 const escolhe=nome=>/para o Tales escolher$/.test(nome||""),escolhida=(d,nome)=>escolhe(nome)?pecas(d).find(m=>m.decisao==="gostei"):undefined;
 const paraVer=(d,nome)=>escolhida(d,nome)?0:pecas(d).filter(m=>!m.decisao).length;
 const porMudar=(d,nome)=>escolhida(d,nome)?0:pecas(d).filter(m=>m.decisao==="mudar").length;
+// O que impede aprovar um item já marcado como Pronto.
+const emAberto=(d,nome)=>d.situacao==="Pronto"&&escolhe(nome)&&pecas(d).length&&!escolhida(d,nome)?"Falta escolher uma das opções deste item.":porMudar(d,nome)?"Este item ainda tem mudança pedida. Toque em Gostei, se já serve, ou espere a peça nova.":"";
 const cheio=d=>!!d&&(d.nota!==""||d.situacao!=="A fazer"||!!d.ia||pecas(d).length>0);
 // Só os itens preenchidos, sempre na mesma ordem, para comparar duas versões.
 const resumoItens=itens=>JSON.stringify(Object.entries(itens||{}).filter(([,d])=>cheio(d)).map(([k,d])=>[k,d.situacao,d.nota,d.ia||"",...pecas(d).map(m=>[m.nome,m.arquivo,m.quando||"",m.decisao||"",m.pedido||""])]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -383,35 +386,39 @@ function juntarNotas(m,b,d){
   return y.split(SEPARA).includes(x)?y:x.split(SEPARA).includes(y)?x:x+SEPARA+y;
 }
 // Peças: a lista e os arquivos vêm da IA; a decisão é do Tales e só vale para o arquivo que ele viu.
-function juntarMaterial(meu,base,dele){
+// O último envio pode ter chegado sem a resposta voltar. Em cada campo, se o que está lá é o que foi enviado, a
+// base é o envio: assim, desfazer a edição também conta como mudança.
+const baseDe=(enviado,base,la)=>enviado!==undefined&&enviado===la?enviado:base;
+function juntarMaterial(meu,base,dele,envio=[]){
   const acha=(l,n)=>l.find(m=>m.nome===n),lista=[...dele,...meu.filter(m=>!acha(dele,m.nome))];let dois=0,ficaram=0;
   const juntas=lista.map(({nome})=>{
-    const m=acha(meu,nome),b=acha(base,nome),d=acha(dele,nome);
+    const m=acha(meu,nome),b=acha(base,nome),d=acha(dele,nome),t=acha(envio,nome);
     if(!m)return d;
     // A IA retirou a peça. Ela só sai se o Tales não deixou nela uma resposta que ainda falta enviar.
     if(!d){if(!b)return m;if((m.decisao||"")===(b.decisao||"")&&(m.pedido||"")===(b.pedido||""))return null;ficaram++;return m}
     const n={...(m.arquivo===(b||m).arquivo?d:m)};
-    n.pedido=juntarNotas(m.pedido||"",b?.pedido||"",d.pedido||"");if(n.pedido!==(m.pedido||"")&&n.pedido!==(d.pedido||""))dois++;
-    if(m.arquivo===d.arquivo){const [x,y,z]=[m.decisao||"",b?.arquivo===m.arquivo?b.decisao||"":"",d.decisao||""];n.decisao=x===z||x===y?z:z===y?x:"mudar"}
+    n.pedido=juntarNotas(m.pedido||"",baseDe(t&&(t.pedido||""),b?.pedido||"",d.pedido||""),d.pedido||"");if(n.pedido!==(m.pedido||"")&&n.pedido!==(d.pedido||""))dois++;
+    if(m.arquivo===d.arquivo){const z=d.decisao||"",x=m.decisao||"",y=baseDe(t?.arquivo===m.arquivo?t.decisao||"":undefined,b?.arquivo===m.arquivo?b.decisao||"":"",z);n.decisao=x===z||x===y?z:z===y?x:"mudar"}
     return n;
   }).filter(Boolean);
   return {juntas,dois,ficaram};
 }
 // Junta duas versões a partir da última em comum. Se o mesmo texto mudou nas duas, ficam os dois.
-function juntarItens(meus,base,deles){
+function juntarItens(meus,base,deles,envio){
   const vazio={situacao:"A fazer",nota:""},itens={};let dois=0,ficaram=0;
   for(const k of new Set([...Object.keys(meus),...Object.keys(deles)])){
-    const m=meus[k]||vazio,b=base?.[k]||vazio,d=deles[k]||vazio,n={};
-    n.nota=juntarNotas(m.nota,b.nota,d.nota);if(n.nota!==m.nota&&n.nota!==d.nota)dois++;
+    const m=meus[k]||vazio,b=base?.[k]||vazio,d=deles[k]||vazio,t=envio&&(envio[k]||vazio),n={},situacao=baseDe(t?.situacao,b.situacao,d.situacao);
+    n.nota=juntarNotas(m.nota,baseDe(t?.nota,b.nota,d.nota),d.nota);if(n.nota!==m.nota&&n.nota!==d.nota)dois++;
     const ia=(m.ia||"")===(b.ia||"")?d.ia:m.ia;if(ia)n.ia=ia;if(m.ficha||d.ficha)n.ficha=true;
     // Situações diferentes nas duas: vale a que ainda pede trabalho.
-    n.situacao=m.situacao===d.situacao||m.situacao===b.situacao?d.situacao:d.situacao===b.situacao||feito(d.situacao)?m.situacao:d.situacao;
-    const mat=juntarMaterial(pecas(m),pecas(b),pecas(d));dois+=mat.dois;ficaram+=mat.ficaram;if(mat.juntas.length)n.material=mat.juntas;
+    n.situacao=m.situacao===d.situacao||m.situacao===situacao?d.situacao:d.situacao===situacao||feito(d.situacao)?m.situacao:d.situacao;
+    const mat=juntarMaterial(pecas(m),pecas(b),pecas(d),pecas(t));dois+=mat.dois;ficaram+=mat.ficaram;if(mat.juntas.length)n.material=mat.juntas;
     if(mat.ficaram&&feito(n.situacao)&&porMudar(n,k.split("|")[2]))n.situacao="Fazendo";
     // Escolhas diferentes em dois aparelhos: fica só a deste.
     const nome=k.split("|")[2];if(escolhe(nome)&&pecas(n).filter(x=>x.decisao==="gostei").length>1){const minha=escolhida(m,nome)?.nome;n.material=pecas(n).map(x=>x.decisao==="gostei"&&x.nome!==minha?{...x,decisao:""}:x)}
     // Chegou peça nova num item que eu tinha acabado de dar como pronto: falta ver.
-    if(n.situacao===m.situacao&&m.situacao!==b.situacao&&m.situacao!==d.situacao&&feito(m.situacao)&&paraVer(d,nome)&&pecas(d).some(x=>!pecas(m).some(y=>y.arquivo===x.arquivo)))n.situacao="Testando";
+    if(n.situacao===m.situacao&&m.situacao!==situacao&&m.situacao!==d.situacao&&feito(m.situacao)&&paraVer(d,nome)&&pecas(d).some(x=>!pecas(m).some(y=>y.arquivo===x.arquivo)))n.situacao="Testando";
+    const antes=[m,d].find(x=>x.antes&&x.situacao===n.situacao)?.antes;if(antes)n.antes=antes;
     itens[k]=n;
   }
   return {itens,dois,ficaram};
@@ -420,7 +427,7 @@ function juntarItens(meus,base,deles){
 function receber(p,c){
   const d=ler(c),igualAo=i=>i&&resumoItens(i)===resumoItens(d.itens);
   // A resposta do último envio pode ter se perdido no caminho: se é o que está lá, esta é a base.
-  const base=!p.pendente?p.itens:igualAo(p.tentativa)?p.tentativa:p.base,{itens,dois,ficaram}=juntarItens(p.itens,base,d.itens);
+  const base=!p.pendente?p.itens:igualAo(p.tentativa)?p.tentativa:p.base,{itens,dois,ficaram}=juntarItens(p.itens,base,d.itens,p.pendente&&p.tentativa);
   Object.assign(p,{itens,etapa:d.etapa,aprovacoes:d.aprovacoes,reprovacoes:d.reprovacoes,versao:c.updated_at,base:copiaItens(d.itens),tentativa:undefined,juntou:(p.juntou||0)+dois,ficaram:(p.ficaram||0)+ficaram,chegou:(p.chegou||0)+1});
   p.pendente=!igualAo(itens);p.enviar=p.enviar&&p.pendente;salvarAqui(p);
 }
@@ -728,12 +735,12 @@ function iconeRecebido(p){
   const l=Object.entries(p.itens||{}).filter(([k])=>!escolhe(k.split("|")[2])).flatMap(([,d])=>pecas(d)).filter(m=>tipoDe(m.arquivo)==="imagem"&&m.decisao!=="mudar"&&/^ícone(\s|$)/i.test(m.nome.trim().normalize()));
   return (l.find(m=>m.decisao==="gostei")||l[0])?.arquivo||"";
 }
-function icone(p){
+function icone(p,achou){
   const letra=no("span",nomeDe(p)[0].toUpperCase(),"icone letra");letra.setAttribute("aria-hidden","true");
   const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:"");
   const recebido=iconeRecebido(p),l=[...base?ICONES.map(f=>base+f):[],...recebido?[enderecoDe(recebido)]:[]],id=base+"|"+recebido,inicio=achados.get(id)??0;if(inicio>=l.length)return letra;
   const img=no("img",null,"icone");img.alt="";let n=inicio;
-  img.onload=()=>{achados.set(id,n);letra.replaceWith(img)};
+  img.onload=()=>{achados.set(id,n);letra.replaceWith(img);achou?.(img)};
   img.onerror=()=>{if(++n<l.length)img.src=l[n];else if(navigator.onLine)achados.set(id,n)};
   img.src=l[n];return letra;
 }
@@ -870,7 +877,9 @@ function caixaChave(){
   d.append(campoChave(lista));return d;
 }
 function campoChave(depois){
-  const d=no("div"),c=no("input"),g=botao("Guardar neste aparelho",()=>{if(!c.value.trim()){c.focus();return}localStorage.setItem(CHAVE_GH,c.value.trim());depois()},"cheio");
+  const d=no("div"),c=no("input"),g=botao("Guardar neste aparelho",()=>{if(!c.value.trim()){c.focus();return}localStorage.setItem(CHAVE_GH,c.value.trim());depois();
+    // Com a chave, a ficha do pedido já pode preencher o Planejamento: confere de novo, depois do que estiver em andamento.
+    (rodando||Promise.resolve()).catch(()=>{}).then(sincronizar)},"cheio");
   c.type="password";c.autocomplete="off";c.placeholder="Cole a chave aqui";c.setAttribute("aria-label","Chave do GitHub");c.style.marginBottom="10px";g.style.width="100%";
   d.append(no("p","Crie uma chave só para o repositório projetos, com permissão apenas para Issues.","nota"),link("Criar a chave no GitHub","https://github.com/settings/personal-access-tokens/new","guia"),c,g);
   return d;
@@ -965,7 +974,9 @@ function folhaResumo(p,ir,decide){
   const f=no("article",null,"folha oResumo"),foto=no("div",null,"foto"),manchete=no("div",null,"manchete"),pe=no("div",null,"pe"),q=passo(p),nome=no("h1",nomeDe(p),"tira"),feitosTudo=soma(p,prontos),tudo=soma(p,total);
   if(p.etapa!==null&&p.etapa<4)f.dataset.etapa=p.etapa;
   foto.append(desenho(q.parte?.nome,Math.min(p.etapa??0,3)));
-  imagemDe(p,u=>{if(!u)return;const i=no("i");i.style.backgroundImage=`url("${u}")`;foto.replaceChildren(i)});
+  // Sem imagem do projeto, o ícone dele; sem ícone, o desenho do próximo passo.
+  let temImagem=false;icone(p,i=>{if(!temImagem){i.className="oIcone";foto.replaceChildren(i)}});
+  imagemDe(p,u=>{if(!u)return;temImagem=true;const i=no("i");i.style.backgroundImage=`url("${u}")`;foto.replaceChildren(i)});
   manchete.append(gigante("h2",q.ordem));
   const quanto=no("p",null,"quanto"),lado=no("div",null,"lado");quanto.append(porcento(doTodo(p)));lado.append(no("p",`Projeto: ${feitosTudo}/${tudo} itens`));
   if(q.rotulo){const b=botao(q.rotulo,()=>q.parte?projeto(p,q.etapa,q.parte.alvo):ir(q.etapa+1,true),"cheio");b.dataset.foco="passo";lado.append(b)}
@@ -1104,7 +1115,7 @@ function decisoes(p,e,refazer){
   };
   // Confere pelos mesmos dados que serão enviados, e leva ao primeiro item que falta.
   const podeAprovar=()=>{
-    const l=PARTES[p.tipo][e].flatMap(x=>x.itens.filter(n=>!feito(item(p,e,x.nome,n).situacao)).map(nome=>({parte:x.nome,nome})));
+    const l=PARTES[p.tipo][e].flatMap(x=>x.itens.filter(n=>{const d=item(p,e,x.nome,n);return !feito(d.situacao)||!!emAberto(d,n)}).map(nome=>({parte:x.nome,nome})));
     if(!l.length)return true;projeto(p,e,{...l[0],faltam:l.length});return false;
   };
   return {
@@ -1184,10 +1195,20 @@ const marcaDe=s=>`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke
 function umItem(p,e,x,nome,tocou,mudou){
   const d=()=>item(p,e,x.nome,nome),caixa=no("section",null,"item"),cab=no("div",null,"cab"),marca=botao("",()=>{tocou();situar(d().situacao!=="Pronto"?"Pronto":antesDoPronto||(e<3&&d().nota.trim()?"Fazendo":"A fazer"))},"marcar"),rotulo=botao("",()=>{tocou();abrir(estados.hidden)},"rotulo"),diz=no("small"),estados=no("div",null,"estados"),nota=no("textarea",null,"escrito"),daIA=no("div",null,"ia");
   // Em etapa aprovada, só o que ficou aberto pode ser completado.
-  const livre=e===p.etapa||p.etapa<4&&e<p.etapa&&!feito(d().situacao),preso=livre?"":p.etapa===null?"escolha a etapa no Resumo":p.etapa>3?"projeto pronto":e<p.etapa?"etapa aprovada":"etapa futura";
-  let antes="",antesDoPronto="",sozinho=false;
-  const por=s=>{if(s==="Pronto"&&d().situacao!=="Pronto")antesDoPronto=d().situacao;d().situacao=s;if(feito(s))caixa.querySelector(".faltando")?.remove()};
-  const situar=s=>{sozinho=false;por(s);pintar();mudou()};
+  const livre=e===p.etapa||p.etapa<4&&e<p.etapa&&(!feito(d().situacao)||paraVer(d(),nome)>0),preso=livre?"":p.etapa===null?"escolha a etapa no Resumo":p.etapa>3?"projeto pronto":e<p.etapa?"etapa aprovada":"etapa futura";
+  let antesDoPronto="",sozinho=false;
+  const por=s=>{const v=d();if(s==="Pronto"&&v.situacao!=="Pronto")antesDoPronto=v.situacao;v.situacao=s;delete v.antes;if(feito(s))caixa.querySelector(".faltando")?.remove()};
+  const recado=t=>{caixa.querySelector(".faltando")?.remove();const m=no("p",t,"faltando");m.setAttribute("role","alert");caixa.prepend(m);return m};
+  const situar=s=>{
+    const v=d(),abertas=pecas(v).filter(m=>m.decisao==="mudar");
+    if(s==="Pronto"&&escolhe(nome)&&pecas(v).length&&!escolhida(v,nome))return recado("Escolha uma das opções. O item fica Pronto sozinho.");
+    // Fechar o item encerra a mudança pedida, e isso é dito antes.
+    if(feito(s)&&!feito(v.situacao)&&porMudar(v,nome)){
+      if(!confirm(`Você pediu mudança em ${abertas.map(m=>`"${m.nome}"`).join(", ")}. Marcar ${s} encerra o pedido e aceita como está. Continuar?`))return;
+      mat.aceitar(abertas);
+    }
+    sozinho=false;por(s);pintar();mudou();
+  };
   // Um item aberto por vez: as situações aparecem acima do texto, e ele não sai do lugar.
   const abrir=v=>{if(!livre||v===!estados.hidden)return;semPulo(nota,()=>{if(v)caixa.parentNode.querySelectorAll(".estados:not([hidden])").forEach(z=>{z.hidden=true;z.parentNode.querySelector(".rotulo").setAttribute("aria-expanded",false)});estados.hidden=!v;rotulo.setAttribute("aria-expanded",v)})};
   rotulo.append(no("strong",nome===x.nome?"Situação":nome),diz);marca.disabled=rotulo.disabled=!livre;if(livre)rotulo.setAttribute("aria-expanded",false);
@@ -1216,13 +1237,14 @@ function umItem(p,e,x,nome,tocou,mudou){
       const v=d(),tem=pecas(v).some(m=>m.decisao==="mudar");
       sozinho=false;
       if(escolhida(v,nome))por("Pronto");
-      else if(tem){if(v.situacao!=="Fazendo"){antes=v.situacao==="Pronto"?"Testando":v.situacao;por("Fazendo")}}
-      else{if(q.era==="mudar"&&antes){por(antes);antes=""}
+      else if(tem){if(v.situacao!=="Fazendo"){const antes=v.situacao==="Pronto"?"Testando":v.situacao;por("Fazendo");v.antes=antes}}
+      // A situação de antes do pedido fica guardada no item, para a resposta ser a mesma ao voltar depois.
+      else{if(q.era==="mudar"&&v.situacao==="Fazendo"&&SITUACOES.includes(v.antes))por(v.antes)
         if(v.situacao==="Testando"&&!paraVer(v,nome))por("Pronto");
         else if(v.situacao==="Pronto"&&paraVer(v,nome))por("Testando")}
     }
     pintar();mudou();
-  },escolhe(nome));
+  },escolhe(nome),{livre,id:[idDe(p),e,x.nome,nome].join("|"),enviado:n=>pecas(p.base?.[[e,x.nome,nome].join("|")]).find(m=>m.nome===n)?.pedido||""});
   const pintar=()=>{
     const v=d(),n=paraVer(v,nome);caixa.dataset.s=v.situacao;marca.innerHTML=marcaDe(v.situacao);marca.setAttribute("aria-label","Pronto: "+nome);marca.setAttribute("aria-pressed",v.situacao==="Pronto");
     diz.textContent=[v.situacao,...v.ficha&&v.nota&&v.nota===p.ficha?.[["0",x.nome,nome].join("|")]&&!e?["veio do pedido"]:[],...n?[escolhe(nome)?"escolher um":n+" para ver"]:[],...preso?[preso]:[]].join(" · ");
@@ -1230,7 +1252,7 @@ function umItem(p,e,x,nome,tocou,mudou){
     if(nota.value!==v.nota){nota.value=v.nota;medir()}pintarIA(daIA,v.ia);mat.pintar();
   };
   cab.append(marca,rotulo);caixa.append(cab,estados,mat.caixa,nota,daIA);
-  return {nome,caixa,pintar,medir,mostrar:()=>mat.pintar(true),avisar:n=>{const m=no("p",n>1?`Ainda não dá para aprovar: faltam ${n} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.","faltando");m.setAttribute("role","alert");m.append(" Quando terminar, mude a situação para Pronto ou Não tem.");caixa.prepend(m);abrir(true)}};
+  return {nome,caixa,pintar,medir,mostrar:()=>mat.pintar(true),avisar:n=>{recado(n>1?`Ainda não dá para aprovar: faltam ${n} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.").append(" "+(feito(d().situacao)&&emAberto(d(),nome)||"Quando terminar, mude a situação para Pronto ou Não tem."));abrir(true)}};
 }
 // ---------- Material do item: um jeito só de ver, ouvir e decidir, em qualquer projeto ----------
 const enderecoDe=a=>`https://raw.${tipoDe(a)==="link"?"githack":"githubusercontent"}.com/${DONO}/projetos/${a.split("/").map(encodeURIComponent).join("/")}`;
@@ -1252,9 +1274,18 @@ function ampliar(u,nome){
   c.append(i);d.append(botao("Fechar",()=>d.close()),c);d.onclose=()=>d.remove();document.body.append(d);d.showModal();
 }
 // d() devolve o item; mudou(decidiu) avisa a tela do projeto. Sem material, nada aparece.
-function material(d,mudou,umSo){
-  const caixa=no("section",null,"material"+(umSo?" escolha":""));let assinatura="",aberta="",so=false,busca="",telas=[],conta;
+// Pedido de mudança que o Tales trocou por Gostei antes de enviar: fica só aqui, e volta se ele pedir mudança de novo.
+const rascunhos=new Map();
+function material(d,mudou,umSo,{livre,id,enviado}){
+  const caixa=no("section",null,"material"+(umSo?" escolha":""));let assinatura="",aberta="",so=false,busca="",telas=[],conta,procura=[];const trilho=no("div",null,"trilho");
   const acha=nome=>pecas(d()).find(m=>m.nome===nome);
+  // A issue é pública: o texto que saiu da tela sem ser enviado não vai junto com a decisão.
+  const decidido=(m,v)=>{
+    const era=m.decisao||"",r=id+"|"+m.nome;m.decisao=v;
+    if(era==="mudar"&&v!=="mudar"){const foi=enviado(m.nome);if((m.pedido||"")!==foi){rascunhos.set(r,m.pedido||"");m.pedido=foi}}
+    if(v==="mudar"&&rascunhos.has(r)){m.pedido=rascunhos.get(r);rascunhos.delete(r)}
+    return era;
+  };
   // As opções de uma escolha ficam todas abertas, lado a lado; no resto, uma peça por vez.
   const abrirTodas=()=>telas.forEach(x=>x.abrir(umSo||x.nome===aberta));
   const filtrar=()=>telas.forEach(x=>{const m=acha(x.nome);x.peca.hidden=so&&!!m.decisao&&!x.agora||!(m.nome+" "+(m.quando||"")).toLowerCase().includes(busca)});
@@ -1280,25 +1311,30 @@ function material(d,mudou,umSo){
         b.oninput=()=>{if(meu())som.currentTime=b.value*som.duration};
       }
       const dois=no("div",null,"decisao"),antes=no("p",null,"nota"),pedido=campo("O que mudar","Escreva a mudança","",v=>{acha(nome).pedido=v}),texto=pedido.querySelector("textarea");
-      const decide=v=>{const m=acha(nome),era=m.decisao||"";m.decisao=era===v?"":v;if(umSo&&m.decisao==="gostei")pecas(d()).forEach(x=>{if(x!==m&&x.decisao==="gostei")x.decisao=""});telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
-      const sim=botao(umSo?"Escolher este":"Gostei",()=>decide("gostei"),"sim"),nao=botao("Pedir mudança",()=>decide("mudar"),"nao");dois.append(sim,nao);dentro.append(aviso,antes,dois,pedido);
+      const decide=v=>{const m=acha(nome),era=decidido(m,m.decisao===v?"":v);if(umSo&&m.decisao==="gostei")pecas(d()).forEach(x=>{if(x!==m&&x.decisao==="gostei")x.decisao=""});telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
+      const sim=botao(umSo?"Escolher este":"Gostei",()=>decide("gostei"),"sim"),nao=botao("Pedir mudança",()=>decide("mudar"),"nao");dois.append(sim,nao);sim.disabled=nao.disabled=texto.readOnly=!livre;dentro.append(aviso,antes,dois,pedido);
       pintarDentro=()=>{const m=acha(nome),x=m.decisao||"";sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";antes.hidden=!m.pedido||x!=="";antes.textContent="Você tinha pedido: "+(m.pedido||"")};
     };
     const pintar=()=>{const x=acha(nome).decisao||"";marca.hidden=!x;if(x)pintarEstado(marca,x==="gostei"?"Pronto":"Fazendo",x==="gostei"?umSo?"Escolhido":"Gostei":"Mudança pedida");if(!umSo)cabeca.setAttribute("aria-label",`${nome}, ${x?marca.textContent:"esperando você"}`);pintarDentro()};
     const abrir=v=>{if(v&&!montado){montado=true;montar();pintar()}dentro.hidden=!v;if(!umSo)cabeca.setAttribute("aria-expanded",v);if(v)return;dentro.querySelector("video")?.pause();
       // O que não abriu é tentado de novo na próxima vez.
       if(repetir){repetir=montado=false;aviso.hidden=true;pintarDentro=()=>{};dentro.replaceChildren()}};
-    return {nome,peca,pintar,abrir};
+    return {nome,peca,pintar,abrir,chave:[nome,quando,a].join("|")};
   }
   function refazer(){
-    const l=pecas(d());if(tocando&&caixa.contains(tocando))parar();
-    conta=no("p");caixa.replaceChildren(no("h2","Material"),conta);caixa.hidden=!l.length;telas=l.map(umaPeca);
+    const l=pecas(d()),chave=m=>[m.nome,m.quando,m.arquivo].join("|");
+    if(!conta){conta=no("p");caixa.append(no("h2","Material"),conta);if(umSo)caixa.append(trilho)}
+    caixa.hidden=!l.length;
+    // Peça que continua igual não sai do lugar: quem está escrevendo nela não perde o teclado.
+    for(const x of telas)if(!l.some(m=>chave(m)===x.chave)){if(tocando&&x.peca.contains(tocando))parar();x.peca.remove()}
+    telas=l.map(m=>telas.find(x=>x.chave===chave(m))||umaPeca(m));
     // Lista grande ganha busca e filtro.
-    if(l.length>6){
+    if(l.length>6&&!procura.length){
       const b=no("div",null,"busca"),i=no("input"),f=no("div",null,"filtros");i.type="search";i.placeholder="Buscar no material";i.setAttribute("aria-label","Buscar no material");i.value=busca;i.oninput=()=>{busca=i.value.trim().toLowerCase();filtrar()};b.append(i);
-      const bs=[["Todos",false],["Esperando você",true]].map(([n,v])=>{const x=botao(n,()=>{so=v;telas.forEach(y=>{y.agora=false});bs.forEach(y=>y.setAttribute("aria-pressed",y===x));filtrar()});x.setAttribute("aria-pressed",v===so);return x});f.append(...bs);caixa.append(b,f);
-    }else{so=false;busca=""}
-    const lugar=umSo?no("div",null,"trilho"):caixa;lugar.append(...telas.map(x=>x.peca));if(umSo)caixa.append(lugar);
+      const bs=[["Todos",false],["Esperando você",true]].map(([n,v])=>{const x=botao(n,()=>{so=v;telas.forEach(y=>{y.agora=false});bs.forEach(y=>y.setAttribute("aria-pressed",y===x));filtrar()});x.setAttribute("aria-pressed",v===so);return x});f.append(...bs);procura=[b,f];conta.after(b,f);
+    }else if(l.length<7){procura.forEach(x=>x.remove());procura=[];so=false;busca=""}
+    let depois=umSo?trilho.firstChild:(procura[1]||conta).nextSibling;
+    for(const {peca} of telas)if(peca===depois)depois=peca.nextSibling;else (umSo?trilho:caixa).insertBefore(peca,depois);
     if(l.length===1)aberta=l[0].nome;
   }
   // Só refaz a lista quando as peças mudam; o resto é pintado no lugar.
@@ -1311,7 +1347,7 @@ function material(d,mudou,umSo){
     if(v)visto=true;if(visto)abrirTodas();
   };
   let visto=false;
-  return {caixa,pintar};
+  return {caixa,pintar,aceitar:l=>l.forEach(m=>decidido(m,"gostei"))};
 }
 som.ontimeupdate=()=>tocando?.andar?.();
 // Traz o que está no GitHub e reenvia o que ficou pendente, sem passar por cima de ninguém.
