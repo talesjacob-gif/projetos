@@ -1,0 +1,258 @@
+// O Painel inteiro num navegador de verdade, com GitHub simulado e dados fictícios. Nada aqui toca no GitHub real.
+// Cada caso saiu de um parecer de Qualidade da issue 166. Precisa do Playwright com o Chromium.
+// Uso: node --test aplicativos/Painel-do-Estudio/testes/aplicativo.test.mjs
+// PAINEL_HTML=/caminho/index.html confere outra versão do aplicativo.
+import {describe,it,before,after} from "node:test";
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {createRequire} from "node:module";
+import {readFileSync} from "node:fs";
+import {ETAPAS,PARTES,item,ler,texto,registrarAndamento} from "../automacao/registrar.mjs";
+
+const {chromium}=createRequire(import.meta.url)("playwright");
+// A espera de conferência do GitHub é encurtada só aqui, para o teste não demorar.
+const original=readFileSync(process.env.PAINEL_HTML||new URL("../index.html",import.meta.url),"utf8"),html=original.replace("const CONFERE=2000;","const CONFERE=60;");
+assert.notEqual(html,original,"Não achei a espera de conferência no index.html.");
+const TIPO="Aplicativo",A="a".repeat(40)+"/x/lua.png",B="b".repeat(40)+"/x/lua.png",C="c".repeat(40)+"/x/sol.png";
+const IDENTIDADE=["Visual","Identidade aplicada em todas as telas"],PROGRAMAR=["Programação das funções e dados","Programar o que foi definido na Pré-produção"],CAMINHOS=["Telas e identidade visual","Três caminhos para o visual e o ícone, para o Tales escolher"];
+const PIXEL=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==","base64");
+
+let servidor,porta,navegador;
+before(async()=>{
+  servidor=createServer((q,r)=>{r.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});r.end(html)});
+  await new Promise(r=>servidor.listen(0,r));porta=servidor.address().port;navegador=await chromium.launch();
+});
+after(async()=>{await navegador?.close();servidor?.close()});
+
+// Um GitHub de mentira com um projeto, o 900. "muda" prepara o planejamento que já está salvo.
+async function abrir(t,{etapa=2,muda=()=>{},chave=true,corpo="### Categoria\n\nAplicativos\n",largura=390}={}){
+  const plano={tipo:TIPO,etapa,itens:{},aprovacoes:[],reprovacoes:[]};
+  for(let e=0;e<etapa;e++)plano.aprovacoes.push({etapa:e,data:"01/01/2027"});
+  muda(plano);
+  let relogio=Date.parse("2027-01-01T10:00:00Z");const agora=()=>new Date(relogio+=1000).toISOString().replace(".000","");
+  const gh={escritas:[],antesDeGravar:null,
+    comentario:{id:1,author_association:"OWNER",body:texto(plano),updated_at:agora()},
+    lido:()=>ler(gh.comentario),
+    peca:([parte,nome],n,e=2)=>gh.lido().itens[[e,parte,nome].join("|")]?.material?.find(m=>m.nome===n),
+    item:([parte,nome],e=2)=>gh.lido().itens[[e,parte,nome].join("|")],
+    gravar(body){gh.comentario={...gh.comentario,body,updated_at:agora()}},
+    // O que uma IA publica passa pela automação de verdade.
+    andamento({itens={},material=[]}){gh.gravar(texto(registrarAndamento({...gh.lido(),tipo:TIPO},{quem:"Claude",etapa:gh.lido().etapa,itens,material},TIPO,"02/01/2027")))}};
+  const contexto=await navegador.newContext({viewport:{width:largura,height:844},hasTouch:true,isMobile:true,serviceWorkers:"block",reducedMotion:"reduce"});
+  t.after(()=>contexto.close());
+  const json=(rota,dado,status=200)=>rota.fulfill({status,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"*"},body:JSON.stringify(dado)});
+  const issue={number:900,title:"Projeto-Teste",state:"open",author_association:"OWNER",html_url:"https://github.com/talesjacob-gif/projetos/issues/900",body:corpo};
+  await contexto.route(u=>u.hostname!=="localhost",async rota=>{
+    const q=rota.request(),u=new URL(q.url()),c=u.pathname.replace("/repos/talesjacob-gif/projetos","");
+    if(q.method()==="OPTIONS")return json(rota,{});
+    if(u.hostname==="raw.githubusercontent.com")return rota.fulfill({contentType:"image/png",body:PIXEL});
+    if(u.hostname!=="api.github.com")return u.pathname.endsWith(".json")?json(rota,u.pathname.endsWith("previas.json")?{}:[]):rota.fulfill({status:404,headers:{"Access-Control-Allow-Origin":"*"}});
+    if(u.pathname==="/user")return json(rota,{login:"talesjacob-gif"});
+    if(c==="/issues")return json(rota,[issue]);
+    if(c==="/issues/900")return json(rota,issue);
+    if(c==="/issues/900/comments")return json(rota,[gh.comentario]);
+    if(c==="/issues/comments/1"){
+      if(q.method()!=="PATCH")return json(rota,gh.comentario);
+      const body=JSON.parse(q.postData()).body,como=await gh.antesDeGravar?.();
+      if(como==="recusar")return json(rota,{},403);
+      gh.escritas.push(body);gh.gravar(body);
+      return como==="perder a resposta"?rota.abort():json(rota,gh.comentario);
+    }
+    return json(rota,[]);
+  });
+  if(chave)await contexto.addInitScript(()=>localStorage.setItem("painel-estudio-chave","chave-ficticia"));
+  const tela={gh,contexto};
+  tela.carregar=async()=>{
+    await tela.pagina?.close();const g=tela.pagina=await contexto.newPage();tela.perguntas=[];tela.responder=true;
+    g.on("dialog",d=>{tela.perguntas.push(d.message());tela.responder?d.accept():d.dismiss()});
+    g.setDefaultTimeout(8000);await g.goto(`http://localhost:${porta}/`);
+    await g.locator('[data-foco="projeto i900"]').click();await tela.parado();
+  };
+  // Espera a conferência com o GitHub terminar.
+  tela.parado=()=>tela.pagina.waitForFunction(()=>rodando===null&&!atual?.enviando);
+  tela.sincronizar=async()=>{await tela.pagina.evaluate(()=>sincronizar());await tela.parado()};
+  tela.ir=async([parte],e=2)=>{const k=PARTES[TIPO][e].findIndex(x=>x.nome===parte);await tela.pagina.evaluate(([e,parte])=>projeto(atual,e,{parte}),[e,parte]);tela.folha=tela.pagina.locator("#rolo > .folha").nth(k);await tela.folha.waitFor()};
+  tela.item=([,nome])=>tela.folha.locator(".item").filter({has:tela.pagina.getByRole("textbox",{name:nome,exact:true})});
+  tela.nota=onde=>tela.item(onde).getByRole("textbox",{name:onde[1],exact:true});
+  tela.peca=(onde,nome)=>tela.item(onde).locator(".peca").filter({has:tela.pagina.locator("strong",{hasText:new RegExp(`^${nome}$`)})});
+  tela.mostrar=async(onde,nome)=>{const c=tela.peca(onde,nome).locator("button.nomePeca");if(await c.getAttribute("aria-expanded")!=="true")await c.click()};
+  tela.toque=(onde,nome,b)=>tela.peca(onde,nome).getByRole("button",{name:b,exact:true}).click();
+  tela.oQueMudar=(onde,nome)=>tela.peca(onde,nome).getByLabel("O que mudar");
+  tela.barra=()=>tela.pagina.locator("#avisoBarra");
+  tela.diz=t=>tela.pagina.waitForFunction(t=>document.getElementById("avisoBarra").textContent.startsWith(t),t);
+  tela.salvar=async(m="Salvo no GitHub.")=>{await tela.pagina.locator("#barra .salvar").click();await tela.diz(m)};
+  tela.reabrir=async(onde,e)=>{await tela.carregar();await tela.ir(onde,e)};
+  await tela.carregar();return tela;
+}
+// Prepara um item com as peças dadas: [nome, arquivo, decisão, pedido].
+const com=([parte,nome],situacao,lista=[],nota="",e=2)=>p=>{Object.assign(item(p,e,parte,nome),{situacao,nota,...lista.length&&{material:lista.map(([nome,arquivo,decisao,pedido])=>({nome,arquivo,...decisao&&{decisao},...pedido&&{pedido}}))}})};
+const juntos=(...l)=>p=>l.forEach(f=>f(p));
+const tudoPronto=e=>p=>{for(const x of PARTES[TIPO][e])for(const n of x.itens){const d=item(p,e,x.nome,n);if(d.situacao==="A fazer")d.situacao="Pronto"}};
+const testando=(onde,...m)=>({itens:{[onde[1]]:{parte:onde[0],situacao:"Testando",motivo:"Para ver."}},material:m.map(([nome,arquivo,quando=""])=>({parte:onde[0],item:onde[1],nome,arquivo,quando}))});
+// Uma gravação que só continua quando o teste deixar.
+const segurar=gh=>{let soltar,chegou;const espera=new Promise(r=>{soltar=r}),veio=new Promise(r=>{chegou=r});gh.antesDeGravar=async()=>{gh.antesDeGravar=null;chegou();return espera};return {soltar,veio}};
+const semTexto=(gh,t)=>{for(const b of gh.escritas)for(const d of Object.values(ler({body:b}).itens))assert.ok(!JSON.stringify(d).includes(t),`"${t}" foi para a issue pública`)};
+
+describe("Sexto parecer",{concurrency:4},()=>{
+  for(const [caso,reabre] of [["com o Painel aberto",false],["fechando o Painel antes",true]])
+  it("rascunho não vai junto com o Gostei quando a peça é refeita, "+caso,async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Rascunho A");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();if(reabre)await a.reabrir(IDENTIDADE);
+    assert.equal(gh.escritas.length,0);
+    // O que ele escreveu não se perde, mas aparece como não enviado.
+    await a.peca(IDENTIDADE,"Lua").getByText("Você escreveu para outra versão e não enviou: Rascunho A").waitFor();
+    assert.equal(await a.peca(IDENTIDADE,"Lua").getByText("Você tinha pedido").isVisible(),false);
+    await a.toque(IDENTIDADE,"Lua","Gostei");await a.salvar();
+    assert.deepEqual([gh.peca(IDENTIDADE,"Lua").arquivo,gh.peca(IDENTIDADE,"Lua").decisao,gh.peca(IDENTIDADE,"Lua").pedido||""],[B,"gostei",""]);semTexto(gh,"Rascunho A");
+    await a.reabrir(IDENTIDADE);assert.equal(await a.pagina.evaluate(()=>atual.pendente),false);
+    assert.equal(await a.pagina.evaluate(()=>JSON.stringify(localStorage).includes("Rascunho A")),false);
+  });
+  it("o pedido já enviado continua no histórico da peça refeita, e o rascunho fica à parte",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Fazendo",[["Lua",A,"mudar","Mais luz"]])}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.oQueMudar(IDENTIDADE,"Lua").fill("Mais luz e cor");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();
+    await a.peca(IDENTIDADE,"Lua").getByText("Você tinha pedido: Mais luz",{exact:true}).waitFor();
+    await a.toque(IDENTIDADE,"Lua","Gostei");await a.salvar();
+    assert.equal(gh.peca(IDENTIDADE,"Lua").pedido,"Mais luz");semTexto(gh,"e cor");
+  });
+  it("o rascunho da versão anterior só é enviado se ele tocar em Usar este texto",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Rascunho A");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();
+    await a.toque(IDENTIDADE,"Lua","Usar este texto");assert.equal(await a.oQueMudar(IDENTIDADE,"Lua").inputValue(),"Rascunho A");
+    await a.salvar();assert.deepEqual([gh.peca(IDENTIDADE,"Lua").decisao,gh.peca(IDENTIDADE,"Lua").pedido,gh.item(IDENTIDADE).situacao],["mudar","Rascunho A","Fazendo"]);
+  });
+  it("etapa aprovada: a situação e a decisão já tomada ficam presas, e só a peça por ver pode ser decidida",async t=>{
+    const a=await abrir(t,{etapa:3,muda:juntos(com(IDENTIDADE,"Pronto",[["Lua",A,"gostei"],["Sol",C]]),tudoPronto(2))}),{gh}=a;await a.ir(IDENTIDADE);
+    const i=a.item(IDENTIDADE),livre=(n,b)=>a.peca(IDENTIDADE,n).locator(b).isEnabled();
+    assert.equal(await i.locator(".marcar").isEnabled(),false);assert.equal(await i.locator(".rotulo").isEnabled(),false);
+    await a.mostrar(IDENTIDADE,"Lua");assert.equal(await livre("Lua",".sim"),false);assert.equal(await livre("Lua",".nao"),false);
+    await a.mostrar(IDENTIDADE,"Sol");await a.toque(IDENTIDADE,"Sol","Gostei");assert.equal(await livre("Sol",".sim"),true,"ainda dá para corrigir o toque");
+    await a.nota(IDENTIDADE).fill("Anotação livre");await a.salvar();
+    assert.deepEqual([gh.item(IDENTIDADE).situacao,gh.item(IDENTIDADE).nota,gh.peca(IDENTIDADE,"Lua").decisao,gh.peca(IDENTIDADE,"Sol").decisao],["Pronto","Anotação livre","gostei","gostei"]);
+    assert.equal(await livre("Sol",".sim"),false,"depois de gravada, a decisão fica presa");assert.equal(gh.lido().aprovacoes.length,3);
+  });
+  it("etapa aprovada: pedir mudança na peça por ver não muda a situação do item",async t=>{
+    const a=await abrir(t,{etapa:3,muda:juntos(com(IDENTIDADE,"Pronto",[["Lua",A,"gostei"],["Sol",C]]),tudoPronto(2))}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.mostrar(IDENTIDADE,"Sol");await a.toque(IDENTIDADE,"Sol","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Sol").fill("Clarear");await a.salvar();
+    assert.deepEqual([gh.item(IDENTIDADE).situacao,gh.peca(IDENTIDADE,"Sol").pedido,gh.lido().etapa],["Pronto","Clarear",3]);
+  });
+  it("Gostei durante o envio preserva a explicação que o GitHub aceitou",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Mais luz");
+    const envio=segurar(gh);await a.pagina.locator("#barra .salvar").click();await envio.veio;
+    await a.toque(IDENTIDADE,"Lua","Gostei");envio.soltar();await a.diz("Há mudanças");await a.salvar();
+    assert.deepEqual([gh.escritas.length,gh.peca(IDENTIDADE,"Lua").decisao,gh.peca(IDENTIDADE,"Lua").pedido],[2,"gostei","Mais luz"]);
+    await a.reabrir(IDENTIDADE);await a.toque(IDENTIDADE,"Lua","Pedir mudança");assert.equal(await a.oQueMudar(IDENTIDADE,"Lua").inputValue(),"Mais luz");
+  });
+  for(const reabre of [false,true])
+  it("Gostei depois da resposta perdida preserva a explicação"+(reabre?", também reabrindo":""),async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Mais luz");
+    gh.antesDeGravar=()=>{gh.antesDeGravar=null;return "perder a resposta"};await a.salvar("Não enviado");
+    await a.toque(IDENTIDADE,"Lua","Gostei");if(reabre)await a.reabrir(IDENTIDADE);await a.salvar();
+    assert.deepEqual([gh.peca(IDENTIDADE,"Lua").decisao,gh.peca(IDENTIDADE,"Lua").pedido],["gostei","Mais luz"]);
+  });
+  it("Gostei depois de um envio recusado mantém a explicação privada",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Mais luz");
+    gh.antesDeGravar=()=>{gh.antesDeGravar=null;return "recusar"};await a.salvar("");await a.parado();assert.equal(gh.escritas.length,0);
+    await a.toque(IDENTIDADE,"Lua","Gostei");await a.salvar();assert.equal(gh.peca(IDENTIDADE,"Lua").decisao,"gostei");semTexto(gh,"Mais luz");
+  });
+  it("mudar a legenda da peça não tira o foco nem o cursor",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");const c=a.oQueMudar(IDENTIDADE,"Lua");await c.fill("Tom");await c.evaluate(x=>x.setSelectionRange(2,2));
+    gh.andamento({material:testando(IDENTIDADE,["Lua",A,"Agora"]).material});await a.sincronizar();
+    await a.peca(IDENTIDADE,"Lua").getByText("Agora",{exact:true}).waitFor();
+    assert.deepEqual(await c.evaluate(x=>[document.activeElement===x,x.selectionStart]),[true,2]);
+    await a.pagina.keyboard.type("!");await a.salvar();assert.equal(gh.peca(IDENTIDADE,"Lua").pedido,"To!m");
+  });
+  it("o rascunho trocado por Gostei volta no mesmo arquivo, mas não na peça refeita",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Antigo");await a.toque(IDENTIDADE,"Lua","Gostei");await a.salvar();semTexto(gh,"Antigo");
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");assert.equal(await a.oQueMudar(IDENTIDADE,"Lua").inputValue(),"Antigo");await a.toque(IDENTIDADE,"Lua","Gostei");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");assert.equal(await a.oQueMudar(IDENTIDADE,"Lua").inputValue(),"");
+  });
+  it("aprovar sem a escolha já diz para escolher",async t=>{
+    const a=await abrir(t,{etapa:1,muda:juntos(com(CAMINHOS,"Testando",[["Lua",A],["Sol",C]],"",1),tudoPronto(1))});
+    await a.pagina.locator('[data-foco="aba2"]').click();await a.pagina.locator('.folha[data-etapa="1"]').getByRole("button",{name:"Aprovar esta etapa"}).click();
+    const aviso=a.pagina.locator(".item .faltando");await aviso.waitFor();assert.match(await aviso.textContent(),/Escolha uma das opções/);assert.doesNotMatch(await aviso.textContent(),/mude a situação/);
+    assert.deepEqual([a.perguntas.length,a.gh.escritas.length],[0,0]);
+  });
+});
+
+describe("Quinto parecer",{concurrency:4},()=>{
+  for(const certo of ["Original",""])
+  it(certo?"desfazer o texto depois da resposta perdida continua valendo":"apagar o texto depois da resposta perdida continua valendo",async t=>{
+    const a=await abrir(t,{muda:com(PROGRAMAR,"Fazendo",[],"Original")}),{gh}=a;await a.ir(PROGRAMAR);
+    await a.nota(PROGRAMAR).fill("Texto errado");gh.antesDeGravar=()=>{gh.antesDeGravar=null;return "perder a resposta"};await a.salvar("Não enviado");
+    await a.nota(PROGRAMAR).fill(certo);gh.andamento(testando(IDENTIDADE,["Lua",A]));await a.salvar();
+    assert.deepEqual([gh.item(PROGRAMAR).nota,gh.peca(IDENTIDADE,"Lua").arquivo],[certo,A]);
+    await a.reabrir(PROGRAMAR);assert.equal(await a.nota(PROGRAMAR).inputValue(),certo);
+  });
+  it("pedido trocado por Gostei antes de salvar não vai para a issue",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])});await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Mudar");await a.toque(IDENTIDADE,"Lua","Gostei");await a.salvar();semTexto(a.gh,"Mudar");
+  });
+  it("a escolha de uma etapa aprovada não muda, e a nota continua livre",async t=>{
+    const a=await abrir(t,{muda:juntos(com(CAMINHOS,"Pronto",[["Lua",A,"gostei"],["Sol",C]],"",1),tudoPronto(1))});await a.ir(CAMINHOS,1);
+    for(const n of ["Lua","Sol"])assert.equal(await a.peca(CAMINHOS,n).locator(".sim").isEnabled(),false);
+    await a.nota(CAMINHOS).fill("Nota");await a.salvar();assert.deepEqual([a.gh.peca(CAMINHOS,"Lua",1).decisao,a.gh.item(CAMINHOS,1).nota],["gostei","Nota"]);
+  });
+  it("marcar Pronto com mudança pedida pergunta antes",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Fazendo",[["Lua",A,"mudar","Mais luz"]])});await a.ir(IDENTIDADE);
+    a.responder=false;await a.item(IDENTIDADE).locator(".marcar").click();assert.match(a.perguntas[0],/"Lua"/);assert.equal(await a.item(IDENTIDADE).getAttribute("data-s"),"Fazendo");
+    a.responder=true;await a.item(IDENTIDADE).locator(".marcar").click();await a.salvar();assert.deepEqual([a.gh.item(IDENTIDADE).situacao,a.gh.peca(IDENTIDADE,"Lua").decisao,a.gh.peca(IDENTIDADE,"Lua").pedido],["Pronto","gostei","Mais luz"]);
+  });
+  it("Gostei depois de sair e voltar também fecha o item",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])});await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.ir(PROGRAMAR);await a.ir(IDENTIDADE);await a.toque(IDENTIDADE,"Lua","Gostei");
+    assert.equal(await a.item(IDENTIDADE).getAttribute("data-s"),"Pronto");
+  });
+  it("peça nova não tira o foco de quem escreve",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])});await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");const c=a.oQueMudar(IDENTIDADE,"Lua");await c.fill("Alterar");
+    a.gh.andamento({material:testando(IDENTIDADE,["Sol",C]).material});await a.sincronizar();await a.peca(IDENTIDADE,"Sol").waitFor();
+    assert.equal(await c.evaluate(x=>document.activeElement===x),true);
+  });
+  it("guardar a chave preenche a ficha, sem gravar sozinho",async t=>{
+    const a=await abrir(t,{etapa:0,chave:false,corpo:"### Nome\n\nProvisório.\n\n### Categoria\n\nAplicativos\n\n### Direção criativa\n\n- **Ideia central:** uma corrida.\n"});
+    await a.pagina.getByRole("button",{name:"Informar a chave"}).click();const c=a.pagina.locator("#chaveAqui");await c.getByLabel("Chave do GitHub").fill("chave-ficticia");await c.getByRole("button",{name:"Guardar neste aparelho"}).click();
+    await a.pagina.waitForFunction(()=>Object.values(atual.itens).some(i=>i.ficha));assert.equal(a.gh.escritas.length,0);
+  });
+  for(const largura of [320,390,430])
+  it(`campos e botões da peça têm 44 px ou mais em ${largura} px`,async t=>{
+    const a=await abrir(t,{largura,muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Rascunho A");gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();
+    for(const l of [a.nota(IDENTIDADE),a.item(IDENTIDADE).locator(".marcar"),...["Gostei","Pedir mudança","Usar este texto"].map(n=>a.peca(IDENTIDADE,"Lua").getByRole("button",{name:n}))]){const c=await l.boundingBox();assert.ok(c.height>=44&&c.width>=44&&c.x>=0&&c.x+c.width<=largura,JSON.stringify(c))}
+  });
+});
+
+describe("O que não pode quebrar",{concurrency:4},()=>{
+  it("aprovar avança uma etapa só, e cancelar não avança",async t=>{
+    const a=await abrir(t,{muda:tudoPronto(2)}),b=()=>a.pagina.locator('.folha[data-etapa="2"]').getByRole("button",{name:"Aprovar esta etapa"});
+    await a.pagina.locator('[data-foco="aba3"]').click();a.responder=false;await b().click();await a.parado();assert.equal(a.gh.escritas.length,0);
+    a.responder=true;await b().click();await a.diz("Salvo no GitHub");assert.deepEqual([a.gh.escritas.length,ETAPAS[a.gh.lido().etapa],a.gh.lido().aprovacoes.length],[1,"Qualidade",3]);
+  });
+  it("o que é escrito durante o envio espera outro Salvar e sobrevive ao fechar",async t=>{
+    const a=await abrir(t,{muda:com(PROGRAMAR,"Fazendo",[],"Antes")}),{gh}=a;await a.ir(PROGRAMAR);await a.nota(PROGRAMAR).fill("Alfa");
+    const envio=segurar(gh);await a.pagina.locator("#barra .salvar").click();await envio.veio;await a.nota(PROGRAMAR).fill("Beta");envio.soltar();await a.diz("Há mudanças");
+    assert.equal(gh.item(PROGRAMAR).nota,"Alfa");await a.reabrir(PROGRAMAR);assert.equal(await a.nota(PROGRAMAR).inputValue(),"Beta");await a.salvar();assert.equal(gh.item(PROGRAMAR).nota,"Beta");
+  });
+  it("a mesma nota mudada nos dois lados fica com as duas versões",async t=>{
+    const a=await abrir(t,{muda:com(PROGRAMAR,"Fazendo",[],"Antes")}),{gh}=a;await a.ir(PROGRAMAR);await a.nota(PROGRAMAR).fill("Daqui");
+    const d=gh.lido();d.itens["2|"+PROGRAMAR.join("|")].nota="De lá";gh.gravar(texto({...d,tipo:TIPO}));await a.sincronizar();
+    assert.equal(await a.nota(PROGRAMAR).inputValue(),"De lá\n\n[Outra versão]\nDaqui");
+  });
+  it("duas abas: o rascunho guardado aparece nas duas, e o que uma usou some da outra",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    const b=await a.contexto.newPage();await b.goto(`http://localhost:${porta}/`);await b.waitForFunction(()=>rodando===null);
+    const sobras=()=>b.evaluate(()=>{const p=projetos.find(p=>numeroIssue(p)==="900");reler(p);return Object.values(p.sobras||{})});
+    await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Rascunho A");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();assert.deepEqual(await sobras(),["Rascunho A"]);
+    await a.toque(IDENTIDADE,"Lua","Usar este texto");assert.deepEqual(await sobras(),[]);
+    assert.equal(await b.evaluate(()=>Object.values(projetos.find(p=>numeroIssue(p)==="900").itens).flatMap(pecas)[0].pedido),"Rascunho A");
+  });
+});
