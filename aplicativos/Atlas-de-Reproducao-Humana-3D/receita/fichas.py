@@ -1,6 +1,7 @@
 """Escreve dados/fichas.json. Cada campo clínico aponta para as fontes que o sustentam.
 Campo sem fonte conferida não entra: o aplicativo só mostra o que está aqui."""
 import json
+import re
 from pathlib import Path
 
 N = "https://www.ncbi.nlm.nih.gov/books/"
@@ -805,6 +806,39 @@ for i, e in E.items():
 for partes in [CAMADAS_EMBRIAO] + [c[3] for c in CENAS] + [n[4] for n in NIVEIS.values()]:
     for p in partes:
         assert p in E, p
+# ----- No corte: o que o desenho da face cortada representa -----
+# Conferido por trechos devolvidos pela busca (o NCBI barra a leitura automática das páginas). Falta a leitura por um profissional.
+FONTES.update({
+    "hBexiga": ("Histology, Bladder. StatPearls", N + "NBK540963/"),
+    "hUtero": ("Physiology, Uterus. PubMed", "https://pubmed.ncbi.nlm.nih.gov/32491507/"),
+    "hVagina": ("Female Reproductive System. Duke Histology", "https://histology.oit.duke.edu/NormalBody/FemaleRepro/FemaleRepro.html"),
+    "hUreter": ("Urinary system: Ureter. Leeds Histology Guide", "https://www.histology.leeds.ac.uk/urinary/ureter.php"),
+    "hOvario": ("Ovary. Leeds Histology Guide", "https://histology.leeds.ac.uk/home/female/ovary/"),
+    "hOsso": ("Anatomy, Bones. StatPearls", N + "NBK537199/"),
+    "hProst": ("Male Reproductive Organ Anatomy. Medscape", "https://emedicine.medscape.com/article/1899075-overview"),
+    "hMasc": ("Male Reproductive System. GWU Histology", "https://blogs.gwu.edu/smhs-histology/male-reproductive-system/"),
+    "hEscroto": ("Anatomy, Abdomen and Pelvis, Scrotum. PubMed", "https://pubmed.ncbi.nlm.nih.gov/31751083/"),
+})
+CORTE_AVISO = " Desenho ilustrativo: cores e espessuras não são medidas."
+def no_corte(padrao, texto, fontes):
+    for ident, e in E.items():
+        if re.fullmatch(padrao, ident):
+            e["campos"].append(dict(titulo="No corte", texto=texto + CORTE_AVISO, fontes=fontes.split()))
+no_corte(r"(osso_quadril|sacro)_[fm]", "Por fora, a camada compacta (cortical); por dentro, o osso esponjoso (trabecular).", "hOsso")
+no_corte(r"bexiga_[fm]", "De dentro para fora: urotélio e lâmina própria, músculo detrusor em três subcamadas e a camada externa (serosa ou adventícia).", "hBexiga")
+no_corte(r"reto_[fm]", "De dentro para fora: mucosa, submucosa, músculo circular, músculo longitudinal e a camada externa.", "reto")
+no_corte(r"(fundo|corpo|istmo|colo)_utero|corno_uterino", "De dentro para fora: endométrio, miométrio (músculo liso, a camada espessa) e perimétrio.", "hUtero")
+no_corte(r"vagina", "De dentro para fora: mucosa de epitélio escamoso estratificado, com pregas; músculo liso; e adventícia.", "hVagina")
+no_corte(r"ureter_[fm]", "De dentro para fora: urotélio e lâmina própria, músculo liso e adventícia.", "hUreter")
+no_corte(r"ducto_deferente", "De dentro para fora: mucosa, músculo liso espesso (uma camada circular entre duas longitudinais) e adventícia.", "deferente")
+no_corte(r"ovario", "Córtex na periferia, com os folículos logo abaixo da túnica albugínea, e medula no centro, com os vasos.", "hOvario")
+no_corte(r"testiculo", "A túnica albugínea envolve o testículo, e septos finos o dividem em lóbulos.", "testis")
+no_corte(r"epididimo", "Um ducto muito enovelado, cortado várias vezes no mesmo plano.", "testis")
+no_corte(r"prostata", "Glândulas ramificadas dentro de um estroma de fibras e músculo.", "hProst hMasc")
+no_corte(r"vesicula_seminal", "Estrutura tubuloalveolar, vista em várias cavidades no mesmo corte.", "hMasc")
+no_corte(r"corpo_(cavernoso|esponjoso)", "Tecido erétil: uma rede de espaços vasculares que se enchem de sangue na ereção.", "hProst")
+no_corte(r"escroto", "Pele e, logo abaixo, o músculo dartos; mais fundo, as fáscias que envolvem o testículo.", "hEscroto")
+
 def pecas(nome):
     b = (Path(__file__).resolve().parent.parent / "modelos" / f"{nome}.glb").read_bytes()
     j = json.loads(b[20:20 + int.from_bytes(b[12:16], "little")])

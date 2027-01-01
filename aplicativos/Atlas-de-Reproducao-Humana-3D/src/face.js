@@ -132,9 +132,17 @@ const ESTILOS = [
   }],
   [/tuba|fimbria|ampola|infundibulo/, (t) => { cheio(t, '#b9555c'); pregas(t, '#f0aca4', 0.009, 0.008); parede(t, '#e3928b', 0.004); borda(t, '#8d3a40'); }],
   [/^ovario/, (t) => {
-    cheio(t, '#ecdcc0');
-    espalhar(t, 0.016, (x, y) => bolha(t, x, y, 0.002, 0.002, 0, '#cbb089'));
-    espalhar(t, 0.035, (x, y, i) => { const r = 0.004 + t.sorte() * 0.01; bolha(t, x, y, r, r, 0, i === 1 ? '#e9b23c' : '#fbf6e8', '#a98a63'); bolha(t, x, y, r * 0.25, r * 0.25, 0, '#b9777a'); });
+    cheio(t, '#ecdcc0'); // córtex
+    const [cx, cy] = meio(t), { a, b } = t.caixa, g = t.g;
+    dentro(t, () => { g.fillStyle = '#d9a99a'; g.beginPath(); g.ellipse(cx, cy, a * 0.2, b * 0.2, 0, 0, 6.3); g.fill(); }); // medula
+    for (let i = 0; i < 9; i++) bolha(t, cx + (t.sorte() - 0.5) * a * 0.28, cy + (t.sorte() - 0.5) * b * 0.28, 0.0025, 0.0025, 0, '#a4473f'); // vasos
+    dentro(t, () => {
+      for (let i = 0; i < 22; i++) { // folículos no córtex: os pequenos junto da borda, os maiores mais fundo
+        const ang = (i / 22) * 6.283 + t.sorte() * 0.2, grande = i % 7 === 3, f = grande ? 0.3 : 0.38 + t.sorte() * 0.04;
+        const x = cx + Math.cos(ang) * a * f, y = cy + Math.sin(ang) * b * f, r = grande ? 0.012 : 0.0035 + t.sorte() * 0.003;
+        bolha(t, x, y, r, r, 0, i === 10 ? '#e9b23c' : '#fbf6e8', '#a98a63'); bolha(t, x, y, r * 0.25, r * 0.25, 0, '#b9777a');
+      }
+    });
     parede(t, '#f7eeda', 0.005); borda(t, '#8f7a55');
   }],
   [/^testiculo/, (t) => {

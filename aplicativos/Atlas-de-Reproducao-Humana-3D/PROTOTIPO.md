@@ -1,6 +1,6 @@
 # Protótipo
 
-Este aplicativo está em protótipo. Ele para aqui até o Tales testar no iPhone.
+Este aplicativo está em Versão Beta. Este arquivo fica até o Tales aprovar a Beta no iPhone.
 
 ## O que já tem
 
@@ -12,11 +12,12 @@ Este aplicativo está em protótipo. Ele para aqui até o Tales testar no iPhone
 - Tela inicial com um espermatozoide nadando dentro da tuba uterina, sempre para o alto de verdade, pelo sensor de inclinação do celular, tema próprio com fundo preto e barra de baixo sem rolagem.
 - Nave para voar entre as células, com embalo, freio, som e botão para desligar o som.
 - Zoom contínuo no espermatozoide e no ovócito, na mesma imagem, até o interior da mitocôndria, da cauda e do fuso.
-- 106 estruturas com ficha e 122 fontes.
+- 121 estruturas com ficha e 157 fontes.
 
 ## O que falta conferir
 
-- Textura e espessura na face cortada: é desenho ilustrativo (os modelos trazem só a superfície) e pede fonte e leitura de um profissional.
+- Face cortada: desenho ilustrativo (os modelos trazem só a superfície). As camadas citadas em "No corte" foram conferidas por trechos devolvidos pela busca; falta a leitura por um profissional.
+- Bexiga, reto e útero: os modelos têm falhas na superfície, e o corte usa a borda externa.
 - Uso sem internet, instalação na Tela de Início e o ícone num iPhone real.
 - Fluidez do mergulho, do giro e do zoom num iPhone real, o zoom contínuo do espermatozoide e do ovócito, a nave (comandos com os dois polegares e som), o filme e a linha do tempo da formação. Até aqui só houve teste em navegador de computador simulando a tela do iPhone 14.
 - Semana em que surgem a vesícula seminal e em que somem os túbulos mesonéfricos no feminino. Falta fonte, e a ficha avisa.
