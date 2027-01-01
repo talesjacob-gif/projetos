@@ -1,4 +1,5 @@
 Desenhos das subetapas: coleção Phosphor Icons (https://phosphoricons.com), estilo Fill, usados dentro de index.html.
+Figura do ícone do aplicativo (icone/): person-simple-run, estilo Bold, engrossada e com a cabeça preenchida.
 
 MIT License
 
