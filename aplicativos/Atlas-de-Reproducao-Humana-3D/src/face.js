@@ -3,6 +3,8 @@ import * as THREE from 'three';
 /** Face cortada desenhada como em livro de anatomia: cada estrutura que o plano atravessa mostra parede, miolo e textura.
  *  Os modelos são só a casca; o interior é desenho ilustrativo. As espessuras são frações da largura da peça de pele. */
 const LADO = 2048;
+/** Opacidade das partes em volta da isolada, na malha e na face cortada. */
+export const APAGADA = 0.1;
 
 /** Contornos de uma peça no plano, em pares de coordenadas (u, w). */
 function fatiar(malhas, plano, u, w, passo) {
@@ -34,6 +36,19 @@ function fatiar(malhas, plano, u, w, passo) {
     if (volta.length > 2) voltas.push(volta);
   }
   return { voltas, segs };
+}
+
+/** Num órgão desenhado inteiro, a região de uma parte só: os pontos mais perto do contorno dela que do das vizinhas. */
+function regiao(daParte, dasOutras, { x, y, a, b }, px) {
+  const emTela = (segs) => segs.map(([p, q]) => [...px(p), ...px(q)]), minhas = emTela(daParte), outras = emTela(dasOutras), c = new Path2D(), P = 2;
+  const perto = (segs, u, w) => { let m = Infinity; for (const [x0, y0, x1, y1] of segs) { const dx = x1 - x0, dy = y1 - y0, k = Math.max(0, Math.min(1, ((u - x0) * dx + (w - y0) * dy) / (dx * dx + dy * dy || 1))), d = (u - x0 - k * dx) ** 2 + (w - y0 - k * dy) ** 2; if (d < m) m = d; } return m; };
+  const M = 6, x0 = Math.floor(x) - M, fim = x + a + M;
+  for (let w = Math.floor(y) - M; w < y + b + M; w += P) for (let u = x0, ini = null; ; u += P) { // linha a linha, em faixas
+    const meu = u < fim && perto(minhas, u + P / 2, w + P / 2) <= perto(outras, u + P / 2, w + P / 2);
+    if (meu) ini ??= u; else if (ini !== null) { c.rect(ini, w, u - ini, P); ini = null; }
+    if (u >= fim) break;
+  }
+  return c;
 }
 
 /** No osso, o contorno de dentro que acompanha o de fora é a parede da casca, e fica preenchido; o que se afasta é um furo. */
@@ -167,6 +182,8 @@ const ESTILOS = [
   [/^(esfincter|levantador|musculo)/, (t) => { cheio(t, '#b7574f'); espalhar(t, 0.008, (x, y) => risco(t, x, y, 0.5 + t.sorte() * 0.25, 0.013, t.sorte() < 0.6 ? '#8a3532' : '#dc8b80', 2.5)); borda(t, '#6e2826'); }],
 ];
 
+const doUtero = (m) => /^(fundo|corpo|colo|corno|istmo)_(do_)?uter|_utero$/.test(m.userData.id);
+
 export function criarFace(pecas, larg, genital, corDe) {
   const tela = document.createElement('canvas'); tela.width = tela.height = LADO;
   const g = tela.getContext('2d'), textura = new THREE.CanvasTexture(tela);
@@ -175,8 +192,8 @@ export function criarFace(pecas, larg, genital, corDe) {
   malha.name = 'face'; malha.frustumCulled = false; malha.raycast = () => {}; // o toque passa para a estrutura
   const caixa = new THREE.Box3(); pecas.forEach((m) => caixa.expandByObject(m));
   let feita = '';
-  const assinatura = (plano) => `${plano.normal.toArray()} ${plano.constant} ${pecas.map((m) => (m.visible ? 1 : 0)).join('')}`;
-  /** Redesenha se o plano ou o que está ligado mudou. */
+  const assinatura = (plano) => `${plano.normal.toArray()} ${plano.constant} ${pecas.map((m) => (m.visible ? (m.userData.apagada ? 2 : 1) : 0)).join('')}`;
+  /** Redesenha se o plano, o que está ligado ou o que está isolado mudou. */
   malha.refazer = (plano) => {
     if (assinatura(plano) === feita) return false;
     feita = assinatura(plano);
@@ -184,44 +201,60 @@ export function criarFace(pecas, larg, genital, corDe) {
     const lado = Math.max(caixa.max[u] - caixa.min[u], caixa.max[w] - caixa.min[w]), u0 = (caixa.min[u] + caixa.max[u] - lado) / 2, w0 = (caixa.min[w] + caixa.max[w] - lado) / 2, k = LADO / lado, l = larg * k;
     const px = (q) => [(q.x - u0) * k, LADO - (q.y - w0) * k];
     g.clearRect(0, 0, LADO, LADO);
-    const lista = [];
-    // os pedaços de um mesmo órgão são fatiados juntos, para o contorno fechar sem riscos no meio
-    const grupos = new Map();
-    for (const m of pecas) if (m.visible) { const id = /^(fundo|corpo|colo|corno|istmo)_(do_)?uter|_utero$/.test(m.userData.id) ? 'corpo_utero' : m.userData.id; if (!grupos.has(id)) grupos.set(id, []); grupos.get(id).push(m); }
-    for (const [id, malhas] of grupos) {
-      const pele = /^pele_[fm]$/.test(id);
-      const { voltas, segs } = fatiar(malhas, plano, u, w, larg * 0.0012);
-      if (pele) { // a pele é só um contorno com a sua espessura, onde não há pele própria
-        g.lineCap = 'round';
-        for (const [cor, e] of [['#96603f', 0.011], ['#e0a882', 0.008]]) {
-          g.strokeStyle = cor; g.lineWidth = e * l; g.beginPath();
-          for (const [a, b] of segs) { const meioSeg = new THREE.Vector3(); meioSeg[u] = a.x; meioSeg[w] = a.y; meioSeg[eixo] = plano.constant; if (genital.containsPoint(meioSeg)) continue; g.moveTo(...px(a)); g.lineTo(...px(b)); }
-          g.stroke();
-        }
-        continue;
-      }
-      let usar = /^(osso_quadril|sacro)/.test(id) ? semCasca(voltas, larg) : voltas;
-      if (/utero|bexiga|^reto|^canal_anal/.test(id)) {
-        const deTela = ([x, y]) => new THREE.Vector2(x / k + u0, (LADO - y) / k + w0);
-        // a peça em tubo é aberta nas pontas: a boca de cada contorno entra como traço, para a silhueta fechar
-        const bocas = voltas.map((c) => [c[c.length - 1], c[0]]);
-        const fora = silhueta([...segs, ...bocas], px).map((c) => c.map(deTela));
-        // bexiga e reto: o próprio estilo desenha parede e interior. No útero a cavidade fica aberta: longe da borda e fechada
-        usar = /utero/.test(id) ? semCasca([...fora, ...voltas.filter((c) => c[0].distanceTo(c[c.length - 1]) < larg * 0.03)], larg * 0.2) : fora; // o útero é bem menor que o osso: a folga também
-      }
-      if (!usar.length) continue;
-      const caminho = new Path2D(); let x0 = LADO, y0 = LADO, x1 = 0, y1 = 0, area = 0;
-      for (const c of usar) {
-        c.forEach((q, i) => { const [x, y] = px(q); if (i) caminho.lineTo(x, y); else caminho.moveTo(x, y); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
-        caminho.closePath(); area += Math.abs(THREE.ShapeUtils.area(c));
-      }
-      const ordem = /^(pele_penis|escroto)/.test(id) ? 0 : /^(osso_quadril|sacro)/.test(id) ? 1 : /^(esfincter|levantador)/.test(id) ? 2 : 3;
-      lista.push({ id, ordem, area, caminho, caixa: { x: x0, y: y0, a: x1 - x0, b: y1 - y0 } });
+    // ao isolar, as outras partes vão primeiro, e o desenho delas todo desbota; a isolada vem por cima, inteira
+    const vistas = pecas.filter((m) => m.visible), apagadas = vistas.filter((m) => m.userData.apagada);
+    malha.material.depthWrite = !apagadas.length; // desbotada, a face não tapa o que está atrás
+    if (apagadas.length) {
+      desenhar(apagadas);
+      g.save(); g.globalCompositeOperation = 'destination-in'; g.fillStyle = `rgba(0,0,0,${APAGADA})`; g.fillRect(0, 0, LADO, LADO); g.restore();
     }
-    for (const x of lista.sort((a, b) => a.ordem - b.ordem || b.area - a.area)) {
-      let n = 11; const t = { g, caminho: x.caminho, caixa: x.caixa, l, sorte: () => (n = (n * 16807) % 2147483647) / 2147483647 };
-      const estilo = ESTILOS.find(([re]) => re.test(x.id));
-      if (estilo) estilo[1](t); else { cheio(t, corDe(x.id)); parede(t, 'rgba(255,255,255,.35)', 0.004); borda(t, 'rgba(60,20,20,.6)'); }
+    desenhar(vistas.filter((m) => !m.userData.apagada));
+    function desenhar(quais) {
+      const lista = [];
+      // os pedaços de um mesmo órgão são fatiados juntos, para o contorno fechar sem riscos no meio
+      const grupos = new Map();
+      for (const m of quais) { const id = doUtero(m) ? 'corpo_utero' : m.userData.id; if (!grupos.has(id)) grupos.set(id, []); grupos.get(id).push(m); }
+      for (const [id, doGrupo] of grupos) {
+        // o útero é desenhado sempre inteiro, para a parede não mudar de forma; isolada uma parte, só a região dela aparece viva
+        const malhas = id === 'corpo_utero' ? vistas.filter(doUtero) : doGrupo, outras = malhas.filter((m) => !doGrupo.includes(m));
+        const pele = /^pele_[fm]$/.test(id);
+        const { voltas, segs } = fatiar(malhas, plano, u, w, larg * 0.0012);
+        if (pele) { // a pele é só um contorno com a sua espessura, onde não há pele própria
+          g.lineCap = 'round';
+          for (const [cor, e] of [['#96603f', 0.011], ['#e0a882', 0.008]]) {
+            g.strokeStyle = cor; g.lineWidth = e * l; g.beginPath();
+            for (const [a, b] of segs) { const meioSeg = new THREE.Vector3(); meioSeg[u] = a.x; meioSeg[w] = a.y; meioSeg[eixo] = plano.constant; if (genital.containsPoint(meioSeg)) continue; g.moveTo(...px(a)); g.lineTo(...px(b)); }
+            g.stroke();
+          }
+          continue;
+        }
+        let usar = /^(osso_quadril|sacro)/.test(id) ? semCasca(voltas, larg) : voltas;
+        if (/utero|bexiga|^reto|^canal_anal/.test(id)) {
+          const deTela = ([x, y]) => new THREE.Vector2(x / k + u0, (LADO - y) / k + w0);
+          // a peça em tubo é aberta nas pontas: a boca de cada contorno entra como traço, para a silhueta fechar
+          const bocas = voltas.map((c) => [c[c.length - 1], c[0]]);
+          const fora = silhueta([...segs, ...bocas], px).map((c) => c.map(deTela));
+          // bexiga e reto: o próprio estilo desenha parede e interior. No útero a cavidade fica aberta: longe da borda e fechada
+          usar = /utero/.test(id) ? semCasca([...fora, ...voltas.filter((c) => c[0].distanceTo(c[c.length - 1]) < larg * 0.03)], larg * 0.2) : fora; // o útero é bem menor que o osso: a folga também
+        }
+        if (!usar.length) continue;
+        const caminho = new Path2D(); let x0 = LADO, y0 = LADO, x1 = 0, y1 = 0, area = 0;
+        for (const c of usar) {
+          c.forEach((q, i) => { const [x, y] = px(q); if (i) caminho.lineTo(x, y); else caminho.moveTo(x, y); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+          caminho.closePath(); area += Math.abs(THREE.ShapeUtils.area(c));
+        }
+        const ordem = /^(pele_penis|escroto)/.test(id) ? 0 : /^(osso_quadril|sacro)/.test(id) ? 1 : /^(esfincter|levantador)/.test(id) ? 2 : 3;
+        const caixa = { x: x0, y: y0, a: x1 - x0, b: y1 - y0 }, contorno = (ms) => fatiar(ms, plano, u, w, larg * 0.0012).segs;
+        const recorte = outras.length && !doGrupo[0].userData.apagada ? regiao(contorno(doGrupo), contorno(outras), caixa, px) : null;
+        lista.push({ id, ordem, area, caminho, caixa, recorte });
+      }
+      for (const x of lista.sort((a, b) => a.ordem - b.ordem || b.area - a.area)) {
+        let n = 11; const t = { g, caminho: x.caminho, caixa: x.caixa, l, sorte: () => (n = (n * 16807) % 2147483647) / 2147483647 };
+        g.save(); if (x.recorte) g.clip(x.recorte);
+        const estilo = ESTILOS.find(([re]) => re.test(x.id));
+        if (estilo) estilo[1](t); else { cheio(t, corDe(x.id)); parede(t, 'rgba(255,255,255,.35)', 0.004); borda(t, 'rgba(60,20,20,.6)'); }
+        g.restore();
+      }
     }
     textura.needsUpdate = true;
     // o quadrado vai um fio à frente do plano, no lugar que o desenho ocupa

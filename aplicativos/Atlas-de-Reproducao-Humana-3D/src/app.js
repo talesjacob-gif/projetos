@@ -4,6 +4,7 @@ import { GLTFLoader } from '../bibliotecas/three/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '../bibliotecas/three/environments/RoomEnvironment.js';
 import { tecido, membrana } from './materiais.js';
 import { CORTES, criarCorte, apontar, arrumar, noPlano } from './corte.js';
+import { APAGADA } from './face.js';
 import { criarCena } from './celulas.js';
 import { criarEspermatozoide } from './espermatozoide.js';
 import { criarOvocito } from './ovocito.js';
@@ -82,6 +83,7 @@ function pintar() {
   for (const m of atual.pecas) {
     const sel = escolha && eDa(m, escolha.chave), some = isolado && escolha && !sel, alfa = m.userData.alfa ?? 1;
     m.visible = !m.userData.fora && (visivel(m) || Boolean(sel));
+    m.userData.apagada = Boolean(some); // a face cortada também desbota
     if (m.userData.vidro) m.material = sel && isolado ? m.userData.cheio : m.userData.vidro;
     const mat = m.material;
     if (mat.userData.membrana) {
@@ -92,7 +94,7 @@ function pintar() {
       mat.emissiveIntensity = sel ? 0.42 : 0;
       const vaza = some || alfa < 0.99;
       if (mat.transparent !== vaza) { mat.transparent = vaza; mat.needsUpdate = true; }
-      mat.opacity = (some ? 0.1 : 1) * alfa;
+      mat.opacity = (some ? APAGADA : 1) * alfa;
       mat.depthWrite = !vaza || (!some && alfa > 0.5);
     }
   }

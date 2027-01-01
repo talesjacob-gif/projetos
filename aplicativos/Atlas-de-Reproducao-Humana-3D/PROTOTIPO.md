@@ -12,7 +12,7 @@ Este aplicativo está em Versão Beta. Este arquivo fica até o Tales aprovar a 
 - Tela inicial com um espermatozoide nadando dentro da tuba uterina, sempre para o alto de verdade, pelo sensor de inclinação do celular, tema próprio com fundo preto e barra de baixo sem rolagem.
 - Nave para voar entre as células, com embalo, freio, som e botão para desligar o som.
 - Zoom contínuo no espermatozoide e no ovócito, na mesma imagem, até o interior da mitocôndria, da cauda e do fuso.
-- 121 estruturas com ficha e 157 fontes.
+- 121 estruturas com ficha e 159 fontes.
 
 ## O que falta conferir
 

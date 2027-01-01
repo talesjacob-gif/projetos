@@ -600,6 +600,14 @@
    "titulo": "Physiology, Uterus. PubMed",
    "link": "https://pubmed.ncbi.nlm.nih.gov/32491507/"
   },
+  "hColo": {
+   "titulo": "Cervix, Vagina and Vestibule. Histology at SIU",
+   "link": "https://histology.siu.edu/erg/cervix.htm"
+  },
+  "hColoG": {
+   "titulo": "Cervix. Histology Guide",
+   "link": "https://histologyguide.com/slideview/MHS-207-cervix/18-slide-1.html"
+  },
   "hVagina": {
    "titulo": "Female Reproductive System. Duke Histology",
    "link": "https://histology.oit.duke.edu/NormalBody/FemaleRepro/FemaleRepro.html"
@@ -847,9 +855,10 @@
     },
     {
      "titulo": "No corte",
-     "texto": "De dentro para fora: endométrio, miométrio (músculo liso, a camada espessa) e perimétrio. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "texto": "A mucosa endocervical, de epitélio colunar simples, com criptas e glândulas de muco, reveste o canal. A parede é um estroma sobretudo fibroso, denso, rico em colágeno e fibras elásticas, com pouco músculo liso entremeado, ao contrário do miométrio do corpo. Nesta imagem, o colo usa a mesma textura do corpo do útero. Desenho ilustrativo: cores e espessuras não são medidas.",
      "fontes": [
-      "hUtero"
+      "hColo",
+      "hColoG"
      ]
     }
    ],

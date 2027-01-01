@@ -811,6 +811,8 @@ for partes in [CAMADAS_EMBRIAO] + [c[3] for c in CENAS] + [n[4] for n in NIVEIS.
 FONTES.update({
     "hBexiga": ("Histology, Bladder. StatPearls", N + "NBK540963/"),
     "hUtero": ("Physiology, Uterus. PubMed", "https://pubmed.ncbi.nlm.nih.gov/32491507/"),
+    "hColo": ("Cervix, Vagina and Vestibule. Histology at SIU", "https://histology.siu.edu/erg/cervix.htm"),
+    "hColoG": ("Cervix. Histology Guide", "https://histologyguide.com/slideview/MHS-207-cervix/18-slide-1.html"),
     "hVagina": ("Female Reproductive System. Duke Histology", "https://histology.oit.duke.edu/NormalBody/FemaleRepro/FemaleRepro.html"),
     "hUreter": ("Urinary system: Ureter. Leeds Histology Guide", "https://www.histology.leeds.ac.uk/urinary/ureter.php"),
     "hOvario": ("Ovary. Leeds Histology Guide", "https://histology.leeds.ac.uk/home/female/ovary/"),
@@ -827,7 +829,8 @@ def no_corte(padrao, texto, fontes):
 no_corte(r"(osso_quadril|sacro)_[fm]", "Por fora, a camada compacta (cortical); por dentro, o osso esponjoso (trabecular).", "hOsso")
 no_corte(r"bexiga_[fm]", "De dentro para fora: urotélio e lâmina própria, músculo detrusor em três subcamadas e a camada externa (serosa ou adventícia).", "hBexiga")
 no_corte(r"reto_[fm]", "De dentro para fora: mucosa, submucosa, músculo circular, músculo longitudinal e a camada externa.", "reto")
-no_corte(r"(fundo|corpo|istmo|colo)_utero|corno_uterino", "De dentro para fora: endométrio, miométrio (músculo liso, a camada espessa) e perimétrio.", "hUtero")
+no_corte(r"(fundo|corpo|istmo)_utero|corno_uterino", "De dentro para fora: endométrio, miométrio (músculo liso, a camada espessa) e perimétrio.", "hUtero")
+no_corte(r"colo_utero", "A mucosa endocervical, de epitélio colunar simples, com criptas e glândulas de muco, reveste o canal. A parede é um estroma sobretudo fibroso, denso, rico em colágeno e fibras elásticas, com pouco músculo liso entremeado, ao contrário do miométrio do corpo. Nesta imagem, o colo usa a mesma textura do corpo do útero.", "hColo hColoG")
 no_corte(r"vagina", "De dentro para fora: mucosa de epitélio escamoso estratificado, com pregas; músculo liso; e adventícia.", "hVagina")
 no_corte(r"ureter_[fm]", "De dentro para fora: urotélio e lâmina própria, músculo liso e adventícia.", "hUreter")
 no_corte(r"ducto_deferente", "De dentro para fora: mucosa, músculo liso espesso (uma camada circular entre duas longitudinais) e adventícia.", "deferente")

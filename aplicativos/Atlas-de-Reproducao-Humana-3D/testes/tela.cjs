@@ -291,6 +291,13 @@ const srv = http.createServer((q, s) => {
         const v0 = await lugar(), um = m === 'masculino' ? 'prostata' : 'corpo_utero';
         await p.click(`[data-nome=${um}]`); await quadro(); await foto(`72-${m}-ficha`);
         ok(await p.evaluate((x) => atlas.escolha?.id === x && document.querySelector('#nomes').hidden, um), `${m}: tocar no nome abre a ficha`);
+        { // isolar desbota também a face cortada: em volta quase some, a parte isolada continua inteira
+          const conta = () => p.evaluate(() => { const c = atlas.atual.fatia.face.material.map.image, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let cheios = 0, fracos = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) cheios++; else if (d[i] > 5 && d[i] < 40) fracos++; return { cheios, fracos }; });
+          const a = await conta(); await p.click('#isolar'); await quadro(); await quadro(); await foto(`72-${m}-isolada`);
+          const b = await conta(); await p.click('#isolar'); await quadro(); await quadro(); const c = await conta();
+          ok(b.cheios > 500 && b.cheios < a.cheios * 0.5 && b.fracos > a.cheios * 0.3, `${m}: isolar no corte desbota as outras partes da face (${a.cheios} pontos cheios, depois ${b.cheios}, com ${b.fracos} desbotados)`);
+          ok(Math.abs(c.cheios - a.cheios) < a.cheios * 0.02 && c.fracos < a.cheios * 0.02, /* a folga é da suavização das bordas, que muda depois da primeira leitura */ `${m}: desligar Isolar devolve a face inteira (${a.cheios} e ${c.cheios}; ${a.fracos} e ${c.fracos})`);
+        }
         await p.click('#fechar-ficha'); await pronto(); ok(await lugar() === v0, `${m}: fechar a ficha volta ao corte`);
         const x0 = await p.evaluate(() => atlas.atual.fatia.valor), n0 = await p.evaluate(() => atlas.nomes.map((x) => x.id).join());
         await p.fill('#fundo input', '250'); await p.waitForTimeout(500); await foto(`73-${m}-mover`);
