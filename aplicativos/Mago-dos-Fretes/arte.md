@@ -14,7 +14,9 @@
 - **Canhoto:** papel claro picotado dos lados, em um talão. Um frete por vez. Rota e valor mandam; data, veículo e carga cabem em uma linha.
 - **Carimbo:** tinta roxa, uma forma por passo: círculo cheio, retângulo, hexágono, oval e círculo cheio. O nome vem escrito. O carimbo desce e bate; quem pediu menos movimento vê só a marca.
 - **Luz e material:** mesa lilás com luz de cima à esquerda, papel com fibra, sombra curta.
-- **Dois lados:** os dois aplicativos usam o mesmo canhoto. Muda o ícone: canhoto claro em fundo roxo no agenciador, canhoto roxo em fundo claro no motorista.
+- **Listas:** com muitos fretes, cada um vira uma tira do mesmo papel. O canhoto inteiro aparece na chamada, no frete aberto e no frete em andamento.
+- **Chamada:** toma a tela inteira, em mesa roxa, com o canhoto tremendo de leve. Botão de aceitar com 72 pontos.
+- **Dois lados:** mesa roxa no agenciador, mesa clara no motorista. O ícone também muda: canhoto claro em fundo roxo no agenciador, canhoto roxo em fundo claro no motorista.
 - **Logo:** `marca/`, redesenhado em vetor sobre a imagem do site. Trocar pelo arquivo original quando a empresa enviar.
 - **Ícones:** canhoto picotado com o chapéu do logo e um visto, sem letras. Agenciador em `icone/`, motorista em `icone/motorista/`.
 - **Imagem do projeto:** `fundo.jpg`, o carimbo batendo no canhoto.

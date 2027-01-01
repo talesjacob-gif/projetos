@@ -1,16 +1,19 @@
-import {VEICULOS,PASSOS,dinheiro} from "./regras.js";
+import {VEICULOS,dinheiro} from "./regras.js";
 import {recomecar} from "./dados.js";
 export const $=id=>document.getElementById(id);
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-export const dataCurta=d=>new Date(d+"T12:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".","");
-// O canhoto: o frete inteiro, com um carimbo em cada passo que já aconteceu.
-export function canhoto(f,{quem="",botoes="",abre=false}={}){
-  const corpo=`<span class="rota">${esc(f.origem)} <i aria-label="até">→</i> ${esc(f.destino)}</span>
-    <span class="valor">${dinheiro(f.valor)}</span>
-    <span class="detalhes">${VEICULOS[f.veiculo]} · ${f.km.toLocaleString("pt-BR")} km<br>${esc(f.carga)} · carrega ${dataCurta(f.data)}</span>`;
-  const passos=`<ol class="carimbos" aria-label="Situação: ${PASSOS[f.passo]}">${PASSOS.map((p,n)=>`<li class="${n<=f.passo?"feito":""}"><span aria-hidden="true">${n<=f.passo?"✓":""}</span>${p}</li>`).join("")}</ol>`;
-  return `<article class="canhoto" data-id="${f.id}"><small>Frete nº ${f.id}${quem?" · "+esc(quem):""}</small>${abre?`<button class="abrir" data-acao="abrir">${corpo}<b class="ver">Ver frete ›</b></button>`:`<div class="abrir">${corpo}</div>`}${passos}${botoes?`<div class="botoes">${botoes}</div>`:""}</article>`;
+export const semana=(d,o)=>new Date(d).toLocaleDateString("pt-BR",{weekday:"short",...o}).replace(".","").replace(",","");
+export const dataCurta=d=>semana(d+"T12:00",{day:"2-digit",month:"2-digit"});
+// Por que este motorista foi indicado. Diz a distância, nunca onde ele está.
+export function motivo(a,voce){
+  const quando=a.quando&&a.quando>Date.now()?`, ${new Date(a.quando).toDateString()===new Date().toDateString()?"hoje":semana(a.quando)} às ${new Date(a.quando).getHours()}h`:"";
+  return (a.km?`${voce?"Você fica":"Fica"} vazio a ${a.km.toLocaleString("pt-BR")} km da coleta`:`${voce?"Você fica":"Fica"} vazio na cidade da coleta`)+quando;
 }
+export const falta=(ate,agora=Date.now())=>{const s=Math.max(0,Math.ceil((ate-agora)/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`};
+// Um frete em poucas linhas. O canhoto inteiro abre com um toque.
+export const linha=(f,{nota="",selo="",botoes=""}={})=>`<article class="tira" data-id="${f.id}"><button class="linha" type="button" data-acao="abrir">${selo?`<b class="selo">${selo}</b>`:""}
+  <span class="rota">${esc(f.origem)} <i aria-label="até">→</i> ${esc(f.destino)}</span><span class="preco">${dinheiro(f.valor)}</span>
+  <span class="info">${VEICULOS[f.veiculo]} · ${esc(f.carga)} · ${dataCurta(f.data)}</span>${nota?`<span class="nota">${nota}</span>`:""}</button>${botoes?`<div class="botoes">${botoes}</div>`:""}</article>`;
 let some;
 export function avisar(texto,erro){const a=$("aviso");a.textContent=texto;a.className=erro?"erro":"";a.hidden=false;clearTimeout(some);some=setTimeout(()=>{a.hidden=true},6000)}
 // Publicar, aceitar e decidir dependem de conexão. Sem ela, nada muda e nada do que foi escrito se perde.

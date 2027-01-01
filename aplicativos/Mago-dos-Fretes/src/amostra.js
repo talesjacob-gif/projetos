@@ -4,9 +4,10 @@ import {canhotoDePapel,carimbar} from "./papel.js";
 const $=id=>document.getElementById(id),eu=MOTORISTAS[0],DIZ=["","Aceito. Agora o agenciador aprova.","Aprovado. Pode ir carregar.","Carregado. Boa viagem.","Entregue. Obrigado!"];
 let estado,meu,n;
 function comecar(){
-  estado=inicial();meu=null;n=0;
+  estado={...inicial(),fretes:[],proximo:1};meu=null;n=0;
+  publicar(estado,{origem:"Ribeirão Preto/SP",destino:"Goiânia/GO",km:"700",data:dia(3),carga:"Açúcar ensacado",veiculo:"carreta",valor:"5.200"});
   publicar(estado,{origem:"Londrina/PR",destino:"Cuiabá/MT",km:"1.000",data:dia(5),carga:"Peças",veiculo:"carreta",valor:"6.500"});
-  publicar(estado,{origem:"São José do Rio Preto/SP",destino:"Vitória da Conquista/BA",km:"1.400",data:dia(7),carga:"Móveis",veiculo:"carreta",valor:"10.800"});pintar();
+  publicar(estado,{origem:"São José do Rio Preto/SP",destino:"Vitória da Conquista/BA",km:"1.400",data:dia(7),carga:"Móveis",veiculo:"carreta",valor:"10.800"});for(const f of estado.fretes)f.inicio=0;pintar();
 }
 function pintar(lado){
   const l=meu?[meu]:abertosPara(estado,eu);n=Math.min(n,l.length-1);

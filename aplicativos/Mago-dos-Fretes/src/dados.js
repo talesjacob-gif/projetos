@@ -1,6 +1,6 @@
 // Protótipo: tudo fica neste navegador. No aplicativo de verdade, este arquivo conversa com o servidor.
 import {inicial} from "./regras.js";
-const CHAVE="mago-dos-fretes-prototipo-2";
+const CHAVE="mago-dos-fretes-demo-1";
 let memoria=null;
 export function ler(){
   try{const s=JSON.parse(localStorage.getItem(CHAVE));if(Array.isArray(s?.fretes)&&s.minimos)return s}catch(e){}

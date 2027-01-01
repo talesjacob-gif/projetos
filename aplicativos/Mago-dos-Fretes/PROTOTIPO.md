@@ -1,21 +1,12 @@
-# Protótipo
+# Demonstração
 
-Este aplicativo está em protótipo. Ele para aqui até o Tales testar no iPhone. As telas são simples de propósito e serão refeitas.
-
-## O que já tem
-
-- Publicar, aceitar, aprovar ou recusar, e carimbar Carregado e Entregue.
-- Bloqueio de frete abaixo do mínimo cadastrado, por veículo e quilômetro.
-- Marca e lista de veículos do site da empresa.
-- Quatro motoristas inventados, dois com o mesmo veículo, para disputar o mesmo frete.
-
-## Como testar
-
-No Safari, sem instalar na Tela de Início: instalado, cada aplicativo guarda os próprios dados, e um não vê o outro. Para trocar de lado, use o atalho no alto da tela.
+Este aplicativo está na demo, no fim da Pré-produção. Ele para aqui até o Tales aprovar no iPhone. O que a demo faz está no [demo.md](demo.md).
 
 ## O que falta
 
 - Servidor, para funcionar entre dois celulares. Só com o ok do Tales.
+- Localização real. Com a tela apagada ou outro aplicativo aberto, pede aplicativo de loja para o motorista.
+- Distância por estrada. Hoje é linha reta mais 25%, entre 46 cidades.
 - Entrada com senha para cada pessoa.
 - Abrir sem internet depois de fechado.
 - O arquivo original do logo.
