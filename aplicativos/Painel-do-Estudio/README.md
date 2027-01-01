@@ -30,4 +30,4 @@ A chave do GitHub fica só no aparelho do Tales. Nunca vai para o repositório, 
 - `sw.js`: abre o Painel sem internet e avisa quando há versão nova.
 - `automacao/registrar.mjs`: lê o bloco da issue com as mesmas regras do aplicativo. Teste: `node --test aplicativos/Painel-do-Estudio/automacao/registrar.test.mjs`.
 - `arte.md`: a identidade visual aprovada.
-- `LETRA.txt`: a licença da letra dos cartazes.
+- `LETRA.txt` e `DESENHOS.txt`: as licenças da letra e dos desenhos.
