@@ -980,7 +980,8 @@ function barraDe(p,atualizar,refazer,nasFolhas){
     if(!c){c=no("div",null,"caixa");c.id="chaveAqui";c.append(no("strong","Chave do GitHub"),campoChave(()=>{c.remove();refazer()}));if(nasFolhas)rolo.children[folhaVista].querySelector(".recado,.pe").after(c);else tela.prepend(c)}
     c.scrollIntoView({block:"center"});c.querySelector("input").focus({preventScroll:true});
   };
-  const semChave=numeroIssue(p)&&SEGURO&&!grava,some=m=>{if(nasFolhas)barra.hidden=!(m||semChave||p.pendente||p.enviando)};
+  // Nas folhas a barra só aparece quando há o que fazer: falta a chave, o primeiro registro ou enviar uma mudança.
+  const some=m=>{if(nasFolhas)barra.hidden=!(m||numeroIssue(p)&&SEGURO&&(!grava||!p.versao)||p.pendente||p.enviando)};
   const mostrar=m=>{
     acao.disabled=!!p.enviando||!p.pendente&&!!p.versao;some(m);
     avisoBarra.textContent=p.enviando?"Enviando…":m||(p.pendente?"Há mudanças não enviadas":rodando&&!p.conferido?"Conferindo no GitHub…":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não foi salvo no GitHub");
