@@ -953,7 +953,9 @@ function marcarFolha(n){
   const e=n?n-1:atual.etapa!==null&&atual.etapa<4?atual.etapa:null;vestir(e,true);if(e===null)delete cheia.dataset.etapa;else cheia.dataset.etapa=e;
   altoCheia.lastChild.hidden=!n;altoCheia.classList.toggle("rolou",rolo.children[n]?.scrollTop>24);[...abas.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===n));
   // As folhas vizinhas só saem do alcance do teclado depois que o dedo solta.
-  clearTimeout(parada);const quieta=()=>[...rolo.children].forEach((f,k)=>{f.inert=k!==folhaVista});rolo.children[n].inert=false;parada=setTimeout(quieta,250);
+  clearTimeout(parada);rolo.children[n].inert=false;
+  // Quem já voltou para a estante ou para o início não tem mais folhas para aquietar.
+  parada=setTimeout(()=>{if(aberta===atual)[...rolo.children].forEach((f,k)=>{f.inert=k!==folhaVista})},250);
 }
 rolo.onscroll=()=>{if(aberta&&aberta!=="prontos"&&rolo.clientWidth)marcarFolha(Math.round(rolo.scrollLeft/rolo.clientWidth))};
 addEventListener("resize",()=>{if(aberta&&aberta!=="prontos")rolo.scrollLeft=folhaVista*rolo.clientWidth});
