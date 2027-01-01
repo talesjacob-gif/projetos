@@ -389,15 +389,27 @@ function juntarNotas(m,b,d){
 // O último envio pode ter chegado sem a resposta voltar. Em cada campo, se o que está lá é o que foi enviado, a
 // base é o envio: assim, desfazer a edição também conta como mudança.
 const baseDe=(enviado,base,la)=>enviado!==undefined&&enviado===la?enviado:base;
+// Texto de mudança que ainda não foi enviado, guardado à parte com o arquivo de que ele fala. Só existe no aparelho.
+function guardarRascunho(m,texto,de){
+  if(!texto||m.rascunho===texto&&m.rascunhoDe===de)return;
+  m.rascunho=m.rascunho&&!texto.includes(m.rascunho)?m.rascunho+"\n"+texto:texto;m.rascunhoDe=de;
+}
+const semRascunho=m=>{delete m.rascunho;delete m.rascunhoDe};
+// Rascunho sobre um arquivo que já foi trocado: a tela mostra, para o texto não sumir.
+const rascunhoVelho=m=>!!m.rascunho&&m.rascunhoDe!==m.arquivo;
 function juntarMaterial(meu,base,dele,envio=[]){
   const acha=(l,n)=>l.find(m=>m.nome===n),lista=[...dele,...meu.filter(m=>!acha(dele,m.nome))];let dois=0,ficaram=0;
   const juntas=lista.map(({nome})=>{
     const m=acha(meu,nome),b=acha(base,nome),d=acha(dele,nome),t=acha(envio,nome);
     if(!m)return d;
     // A IA retirou a peça. Ela só sai se o Tales não deixou nela uma resposta que ainda falta enviar.
-    if(!d){if(!b)return m;if((m.decisao||"")===(b.decisao||"")&&(m.pedido||"")===(b.pedido||""))return null;ficaram++;return m}
+    if(!d){if(!b)return m;if((m.decisao||"")===(b.decisao||"")&&(m.pedido||"")===(b.pedido||"")&&!rascunhoVelho(m))return null;ficaram++;return m}
     const n={...(m.arquivo===(b||m).arquivo?d:m)};
-    n.pedido=juntarNotas(m.pedido||"",baseDe(t&&(t.pedido||""),b?.pedido||"",d.pedido||""),d.pedido||"");if(n.pedido!==(m.pedido||"")&&n.pedido!==(d.pedido||""))dois++;
+    const la=d.pedido||"",meuPedido=m.pedido||"",antes=baseDe(t&&(t.pedido||""),b?.pedido||"",la);
+    if(m.rascunho)guardarRascunho(n,m.rascunho,m.rascunhoDe);
+    // Arquivo novo: o texto que faltava enviar era sobre o anterior, e não vira pedido deste.
+    if(d.arquivo!==m.arquivo&&m.arquivo===(b||m).arquivo){n.pedido=la;if(meuPedido!==antes&&meuPedido!==la)guardarRascunho(n,meuPedido,m.arquivo)}
+    else{n.pedido=juntarNotas(meuPedido,antes,la);if(n.pedido!==meuPedido&&n.pedido!==la)dois++}
     if(m.arquivo===d.arquivo){const z=d.decisao||"",x=m.decisao||"",y=baseDe(t?.arquivo===m.arquivo?t.decisao||"":undefined,b?.arquivo===m.arquivo?b.decisao||"":"",z);n.decisao=x===z||x===y?z:z===y?x:"mudar"}
     return n;
   }).filter(Boolean);
@@ -446,8 +458,19 @@ async function conferir(p){
 // O GitHub não avisa quando duas gravações se cruzam: a segunda apaga a primeira. Por isso, só vale depois de
 // reler. Se outra entrou por cima, junta as duas e devolve o comentário de lá, para gravar de novo.
 const CONFERE=2000;
+// A issue é pública. Com Gostei, ou sem decisão, só continua nela o pedido de mudança que já estava lá: o texto
+// que nunca foi enviado volta a ser rascunho. É aqui, na hora de enviar, que se sabe o que o GitHub recebeu.
+function recolherRascunhos(p,c){
+  const la=c&&c.updated_at>=(p.versao||"")?ler(c).itens:p.base||{};
+  for(const [k,i] of Object.entries(p.itens))for(const m of pecas(i)){
+    const foi=pecas(la[k]).find(x=>x.nome===m.nome)?.pedido||"";
+    if(m.decisao!=="mudar"&&(m.pedido||"")!==foi){guardarRascunho(m,m.pedido,m.arquivo);m.pedido=foi}
+  }
+}
 async function escrever(p,c,muda={}){
-  const itens=copiaItens(p.itens),corpo={body:texto({...p,...muda,itens})};
+  recolherRascunhos(p,c);
+  const itens=copiaItens(p.itens);Object.values(itens).flatMap(pecas).forEach(semRascunho);
+  const corpo={body:texto({...p,...muda,itens})};
   p.tentativa=itens;salvarAqui(p);
   const feito=c?await gh(REPO+"issues/comments/"+c.id,{metodo:"PATCH",corpo}):await gh(`${REPO}issues/${numeroIssue(p)}/comments`,{metodo:"POST",corpo});
   if(feito.author_association!=="OWNER")throw Object.assign(new Error("O GitHub não reconheceu a conta do dono. Confira a chave."),{status:200});
@@ -998,7 +1021,7 @@ function folhaResumo(p,ir,decide){
 // Rascunho que não está mais na lista: dá para recuperar o texto.
 function rascunho(p){
   const d=no("div",null,"caixa"),b=no("div",null,"acoes");
-  const apagar=botao("Apagar o rascunho",()=>{if(!confirm(`Apagar o rascunho de ${nomeDe(p)} deste aparelho? Não dá para desfazer.`))return;try{localStorage.removeItem(PREFIXO+idDe(p))}catch(x){}conhecidos.delete(idDe(p));projetos=projetos.filter(x=>x!==p);lista()},"leve");apagar.hidden=!p.pendente;
+  const apagar=botao("Apagar texto",()=>{if(!confirm(`Apagar o rascunho de ${nomeDe(p)} deste aparelho? Não dá para desfazer.`))return;try{localStorage.removeItem(PREFIXO+idDe(p))}catch(x){}conhecidos.delete(idDe(p));projetos=projetos.filter(x=>x!==p);lista()},"leve");apagar.hidden=!p.pendente;
   b.append(botao("Copiar o texto",x=>copiar([p],x.currentTarget),"leve"),apagar);
   d.append(no("strong",numeroIssue(p)?"O pedido deste projeto não está mais aberto":"Este rascunho não está ligado a um pedido"),no("p","Aqui só dá para recuperar o texto; a etapa não muda. "+(!p.pendente?"O texto já está salvo na issue.":numeroIssue(p)?"O que você escreveu ainda não foi salvo. Salve, copie ou apague.":"Copie o que quiser aproveitar e depois apague."),"nota"),b);return d;
 }
@@ -1195,7 +1218,7 @@ const marcaDe=s=>`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke
 function umItem(p,e,x,nome,tocou,mudou){
   const d=()=>item(p,e,x.nome,nome),caixa=no("section",null,"item"),cab=no("div",null,"cab"),marca=botao("",()=>{tocou();situar(d().situacao!=="Pronto"?"Pronto":antesDoPronto||(e<3&&d().nota.trim()?"Fazendo":"A fazer"))},"marcar"),rotulo=botao("",()=>{tocou();abrir(estados.hidden)},"rotulo"),diz=no("small"),estados=no("div",null,"estados"),nota=no("textarea",null,"escrito"),daIA=no("div",null,"ia");
   // Em etapa aprovada, só o que ficou aberto pode ser completado.
-  const livre=e===p.etapa||p.etapa<4&&e<p.etapa&&(!feito(d().situacao)||paraVer(d(),nome)>0),preso=livre?"":p.etapa===null?"escolha a etapa no Resumo":p.etapa>3?"projeto pronto":e<p.etapa?"etapa aprovada":"etapa futura";
+  const livre=e===p.etapa||p.etapa<4&&e<p.etapa&&!feito(d().situacao),preso=livre?"":p.etapa===null?"escolha a etapa no Resumo":p.etapa>3?"projeto pronto":e<p.etapa?"etapa aprovada":"etapa futura";
   let antesDoPronto="",sozinho=false;
   const por=s=>{const v=d();if(s==="Pronto"&&v.situacao!=="Pronto")antesDoPronto=v.situacao;v.situacao=s;delete v.antes;if(feito(s))caixa.querySelector(".faltando")?.remove()};
   const recado=t=>{caixa.querySelector(".faltando")?.remove();const m=no("p",t,"faltando");m.setAttribute("role","alert");caixa.prepend(m);return m};
@@ -1231,6 +1254,7 @@ function umItem(p,e,x,nome,tocou,mudou){
   nota.onfocus=()=>{tocou();nota.closest(".folha").classList.add("escrevendo");caixa.classList.add("escreve");abrir(true)};nota.onblur=()=>caixa.classList.remove("escreve");
   // Na etapa atual, a decisão sobre o material muda a situação: mudança pedida volta para Fazendo;
   // tudo do seu gosto, e a IA já tendo entregado (Testando), vira Pronto.
+  const enviadas=()=>pecas(p.base?.[[e,x.nome,nome].join("|")]);
   const mat=material(d,q=>{
     tocou();
     if(q&&livre){
@@ -1244,7 +1268,9 @@ function umItem(p,e,x,nome,tocou,mudou){
         else if(v.situacao==="Pronto"&&paraVer(v,nome))por("Testando")}
     }
     pintar();mudou();
-  },escolhe(nome),{livre,id:[idDe(p),e,x.nome,nome].join("|"),enviado:n=>pecas(p.base?.[[e,x.nome,nome].join("|")]).find(m=>m.nome===n)?.pedido||""});
+  },escolhe(nome),{livre,salvarRascunho:()=>salvarAqui(p),enviado:n=>enviadas().find(m=>m.nome===n)?.pedido||"",
+    // Em etapa aprovada, só a peça que ficou sem decisão ainda pode receber Gostei. O que já foi decidido fica.
+    resta:n=>!livre&&p.etapa!==null&&p.etapa<4&&e<p.etapa&&(escolhe(nome)?!enviadas().some(m=>m.decisao==="gostei"):!enviadas().find(m=>m.nome===n)?.decisao)});
   const pintar=()=>{
     const v=d(),n=paraVer(v,nome);caixa.dataset.s=v.situacao;marca.innerHTML=marcaDe(v.situacao);marca.setAttribute("aria-label","Pronto: "+nome);marca.setAttribute("aria-pressed",v.situacao==="Pronto");
     diz.textContent=[v.situacao,...v.ficha&&v.nota&&v.nota===p.ficha?.[["0",x.nome,nome].join("|")]&&!e?["veio do pedido"]:[],...n?[escolhe(nome)?"escolher um":n+" para ver"]:[],...preso?[preso]:[]].join(" · ");
@@ -1252,7 +1278,7 @@ function umItem(p,e,x,nome,tocou,mudou){
     if(nota.value!==v.nota){nota.value=v.nota;medir()}pintarIA(daIA,v.ia);mat.pintar();
   };
   cab.append(marca,rotulo);caixa.append(cab,estados,mat.caixa,nota,daIA);
-  return {nome,caixa,pintar,medir,mostrar:()=>mat.pintar(true),avisar:n=>{recado(n>1?`Ainda não dá para aprovar: faltam ${n} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.").append(" "+(feito(d().situacao)&&emAberto(d(),nome)||"Quando terminar, mude a situação para Pronto ou Não tem."));abrir(true)}};
+  return {nome,caixa,pintar,medir,mostrar:()=>mat.pintar(true),avisar:n=>{recado(n>1?`Ainda não dá para aprovar: faltam ${n} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.").append(" "+(escolhe(nome)&&pecas(d()).length&&!escolhida(d(),nome)?"Escolha uma das opções deste item.":feito(d().situacao)&&emAberto(d(),nome)||"Quando terminar, mude a situação para Pronto ou Não tem."));abrir(true)}};
 }
 // ---------- Material do item: um jeito só de ver, ouvir e decidir, em qualquer projeto ----------
 const enderecoDe=a=>`https://raw.${tipoDe(a)==="link"?"githack":"githubusercontent"}.com/${DONO}/projetos/${a.split("/").map(encodeURIComponent).join("/")}`;
@@ -1274,29 +1300,22 @@ function ampliar(u,nome){
   c.append(i);d.append(botao("Fechar",()=>d.close()),c);d.onclose=()=>d.remove();document.body.append(d);d.showModal();
 }
 // d() devolve o item; mudou(decidiu) avisa a tela do projeto. Sem material, nada aparece.
-// Pedido de mudança que o Tales trocou por Gostei antes de enviar: fica só aqui, e volta se ele pedir mudança de novo.
-const rascunhos=new Map();
-function material(d,mudou,umSo,{livre,id,enviado}){
+function material(d,mudou,umSo,{livre,resta,enviado,salvarRascunho}){
   const caixa=no("section",null,"material"+(umSo?" escolha":""));let assinatura="",aberta="",so=false,busca="",telas=[],conta,procura=[];const trilho=no("div",null,"trilho");
   const acha=nome=>pecas(d()).find(m=>m.nome===nome);
-  // A issue é pública: o texto que saiu da tela sem ser enviado não vai junto com a decisão.
-  const decidido=(m,v)=>{
-    const era=m.decisao||"",r=id+"|"+m.nome;m.decisao=v;
-    if(era==="mudar"&&v!=="mudar"){const foi=enviado(m.nome);if((m.pedido||"")!==foi){rascunhos.set(r,m.pedido||"");m.pedido=foi}}
-    if(v==="mudar"&&rascunhos.has(r)){m.pedido=rascunhos.get(r);rascunhos.delete(r)}
-    return era;
-  };
+  // O rascunho deste mesmo arquivo volta quando o Tales pede mudança de novo.
+  const decidido=(m,v)=>{const era=m.decisao||"";m.decisao=v;if(v==="mudar"&&m.rascunho&&!rascunhoVelho(m)){m.pedido=m.rascunho;semRascunho(m)}return era};
   // As opções de uma escolha ficam todas abertas, lado a lado; no resto, uma peça por vez.
   const abrirTodas=()=>telas.forEach(x=>x.abrir(umSo||x.nome===aberta));
-  const filtrar=()=>telas.forEach(x=>{const m=acha(x.nome);x.peca.hidden=so&&!!m.decisao&&!x.agora||!(m.nome+" "+(m.quando||"")).toLowerCase().includes(busca)});
+  const filtrar=()=>telas.forEach(x=>{const m=acha(x.nome);if(m)x.peca.hidden=so&&!!m.decisao&&!x.agora||!(m.nome+" "+(m.quando||"")).toLowerCase().includes(busca)});
   const contar=()=>{const n=paraVer(d()),m=pecas(d()).filter(x=>x.decisao==="mudar").length,x=umSo&&pecas(d()).find(x=>x.decisao==="gostei");conta.textContent=x?"Você escolheu: "+x.nome:umSo&&n?"Veja todos e escolha um"+(m?` · ${m} com mudança pedida`:""):(n?n+" esperando você":"Você já viu tudo")+(m?` · ${m} com mudança pedida`:"")};
-  function umaPeca({nome,quando,arquivo:a}){
-    const tipo=tipoDe(a),u=enderecoDe(a),peca=no("div",null,"peca "+tipo),topo=no("div",null,"topo"),dentro=no("div",null,"aberta"),cabeca=umSo?no("div",null,"nomePeca"):botao("",()=>{aberta=dentro.hidden?nome:"";abrirTodas()},"nomePeca"),marca=no("span"),aviso=no("p",null,"nota");
+  function umaPeca({nome,arquivo:a}){
+    const legenda=no("small"),tipo=tipoDe(a),u=enderecoDe(a),peca=no("div",null,"peca "+tipo),topo=no("div",null,"topo"),dentro=no("div",null,"aberta"),cabeca=umSo?no("div",null,"nomePeca"):botao("",()=>{aberta=dentro.hidden?nome:"";abrirTodas()},"nomePeca"),marca=no("span"),aviso=no("p",null,"nota");
     let mini,montado=false,repetir=false,pintarDentro=()=>{};aviso.hidden=true;aviso.setAttribute("role","status");
     const falhou=()=>{aviso.textContent=navigator.onLine?"Este arquivo não abriu. Avise quem produziu.":"Sem internet, o arquivo não abre.";aviso.hidden=false;repetir=true;aberta=nome;abrirTodas()};
     if(tipo==="som"){mini=botao("",()=>{aviso.hidden=true;ouvir(mini,u,falhou)},"mini");mini.innerHTML=figura("toca");mini.setAttribute("aria-label","Ouvir "+nome);mini.setAttribute("aria-pressed","false")}
     else{mini=no("span",null,"mini");if(tipo==="imagem"){const i=no("img");i.alt="";i.loading="lazy";i.src=u;mini.append(i)}else mini.innerHTML=figura(tipo==="link"?"link":"toca")}
-    cabeca.append(no("strong",nome),...quando?[no("small",quando)]:[],marca);topo.append(mini,cabeca);peca.append(topo,dentro);
+    cabeca.append(no("strong",nome),legenda,marca);topo.append(mini,cabeca);peca.append(topo,dentro);
     const montar=()=>{
       if(tipo==="imagem"){const b=botao("",()=>ampliar(u,nome),"ver"),i=no("img");i.alt="Ampliar "+nome;i.onerror=()=>{b.hidden=true;falhou()};i.src=u;b.append(i);dentro.append(b)}
       else if(tipo==="link")dentro.append(link("Abrir",u,"leve"),no("p","Se aparecer um aviso, toque em Open the page.","nota"));
@@ -1310,19 +1329,24 @@ function material(d,mudou,umSo,{livre,id,enviado}){
         mini.andar=()=>{if(meu()){b.value=som.currentTime/som.duration;s.textContent=relogio(som.currentTime)+" de "+relogio(Math.ceil(som.duration))}};
         b.oninput=()=>{if(meu())som.currentTime=b.value*som.duration};
       }
-      const dois=no("div",null,"decisao"),antes=no("p",null,"nota"),pedido=campo("O que mudar","Escreva a mudança","",v=>{acha(nome).pedido=v}),texto=pedido.querySelector("textarea");
-      const decide=v=>{const m=acha(nome),era=decidido(m,m.decisao===v?"":v);if(umSo&&m.decisao==="gostei")pecas(d()).forEach(x=>{if(x!==m&&x.decisao==="gostei")x.decisao=""});telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
-      const sim=botao(umSo?"Escolher este":"Gostei",()=>decide("gostei"),"sim"),nao=botao("Pedir mudança",()=>decide("mudar"),"nao");dois.append(sim,nao);sim.disabled=nao.disabled=texto.readOnly=!livre;dentro.append(aviso,antes,dois,pedido);
-      pintarDentro=()=>{const m=acha(nome),x=m.decisao||"";sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";antes.hidden=!m.pedido||x!=="";antes.textContent="Você tinha pedido: "+(m.pedido||"")};
+      const dois=no("div",null,"decisao"),antes=no("p",null,"nota"),pedido=campo("O que mudar","Escreva a mudança","",v=>{const m=acha(nome);if(m)m.pedido=v}),texto=pedido.querySelector("textarea");
+      const decide=v=>{const m=acha(nome);if(!m)return mudou();const era=decidido(m,m.decisao===v?"":v);if(umSo&&m.decisao==="gostei")pecas(d()).forEach(x=>{if(x!==m&&x.decisao==="gostei")x.decisao=""});telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
+      const sim=botao(umSo?"Escolher este":"Gostei",()=>decide("gostei"),"sim"),nao=botao("Pedir mudança",()=>decide("mudar"),"nao");dois.append(sim,nao);nao.disabled=texto.readOnly=!livre;
+      // Chegou arquivo novo antes de o texto ser enviado: ele fica à vista, com a origem, e só volta se o Tales quiser.
+      const velho=no("div"),dele=no("p",null,"nota"),usar=no("div",null,"decisao");velho.append(dele,usar);
+      usar.append(botao("Usar este texto",()=>{const m=acha(nome),t=m?.rascunho;if(!t)return;semRascunho(m);if(m.decisao!=="mudar")decide("mudar");m.pedido=m.pedido&&m.pedido!==enviado(nome)&&!t.includes(m.pedido)?m.pedido+"\n"+t:t;mudou();texto.focus()}),botao("Apagar texto",()=>{const m=acha(nome);if(!m)return;semRascunho(m);salvarRascunho();pintarDentro()}));
+      dentro.append(aviso,antes,velho,dois,pedido);
+      pintarDentro=()=>{const m=acha(nome),x=m.decisao||"";sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";const foi=enviado(nome);antes.hidden=!foi||x!=="";antes.textContent="Você tinha pedido: "+foi;sim.disabled=!livre&&!resta(nome);velho.hidden=!livre||!rascunhoVelho(m)||x==="gostei";dele.textContent="Seu rascunho sobre a versão anterior, que não foi enviado: "+(m.rascunho||"")};
     };
-    const pintar=()=>{const x=acha(nome).decisao||"";marca.hidden=!x;if(x)pintarEstado(marca,x==="gostei"?"Pronto":"Fazendo",x==="gostei"?umSo?"Escolhido":"Gostei":"Mudança pedida");if(!umSo)cabeca.setAttribute("aria-label",`${nome}, ${x?marca.textContent:"esperando você"}`);pintarDentro()};
+    // A IA pode ter retirado a peça um instante antes de a tela saber: nada a pintar, e a lista se refaz em seguida.
+    const pintar=()=>{const agora=acha(nome);if(!agora)return;const {quando,decisao:x=""}=agora;legenda.textContent=quando||"";legenda.hidden=!quando;marca.hidden=!x;if(x)pintarEstado(marca,x==="gostei"?"Pronto":"Fazendo",x==="gostei"?umSo?"Escolhido":"Gostei":"Mudança pedida");if(!umSo)cabeca.setAttribute("aria-label",`${nome}, ${x?marca.textContent:"esperando você"}`);pintarDentro()};
     const abrir=v=>{if(v&&!montado){montado=true;montar();pintar()}dentro.hidden=!v;if(!umSo)cabeca.setAttribute("aria-expanded",v);if(v)return;dentro.querySelector("video")?.pause();
       // O que não abriu é tentado de novo na próxima vez.
       if(repetir){repetir=montado=false;aviso.hidden=true;pintarDentro=()=>{};dentro.replaceChildren()}};
-    return {nome,peca,pintar,abrir,chave:[nome,quando,a].join("|")};
+    return {nome,peca,pintar,abrir,chave:nome+"|"+a};
   }
   function refazer(){
-    const l=pecas(d()),chave=m=>[m.nome,m.quando,m.arquivo].join("|");
+    const l=pecas(d()),chave=m=>m.nome+"|"+m.arquivo;
     if(!conta){conta=no("p");caixa.append(no("h2","Material"),conta);if(umSo)caixa.append(trilho)}
     caixa.hidden=!l.length;
     // Peça que continua igual não sai do lugar: quem está escrevendo nela não perde o teclado.
@@ -1339,7 +1363,7 @@ function material(d,mudou,umSo,{livre,id,enviado}){
   }
   // Só refaz a lista quando as peças mudam; o resto é pintado no lugar.
   const pintar=v=>{
-    const nova=JSON.stringify(pecas(d()).map(m=>[m.nome,m.quando,m.arquivo])),mudaram=nova!==assinatura;
+    const nova=JSON.stringify(pecas(d()).map(m=>[m.nome,m.arquivo])),mudaram=nova!==assinatura;
     if(mudaram){assinatura=nova;refazer()}
     if(!telas.length)return;
     telas.forEach(x=>x.pintar());contar();filtrar();

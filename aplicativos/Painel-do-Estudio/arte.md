@@ -65,8 +65,9 @@ Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem
   - **Escrever:** direto na tira. Texto curto fica gigante e a letra diminui conforme ele cresce. Escrever em um item A fazer muda para Fazendo; apagar tudo desfaz.
   - **Pronto:** um toque no quadrado marca, outro desmarca.
   - **Outras situações:** tocar no nome ou no texto mostra as cinco em botões. Não há menu.
-  - **Preso:** item que não pode mudar diz o motivo ao lado da situação. Em etapa aprovada, a situação e a decisão sobre o material ficam presas; o texto continua livre.
+  - **Preso:** item que não pode mudar diz o motivo ao lado da situação. Em etapa aprovada, a situação e a decisão sobre o material ficam presas; o texto continua livre. Só a peça que chegou à aprovação sem decisão ainda aceita Gostei.
   - **Mudança aberta ou escolha faltando:** a etapa não chega à aprovação. Marcar Pronto com mudança pedida pergunta antes se o pedido pode ser encerrado.
+  - **Rascunho:** pedido de mudança que não foi enviado fica só no aparelho. Se a peça for trocada antes do envio, o texto aparece com a origem, e o Tales escolhe usar ou apagar.
 - **Material:** o que a IA entregou aparece na tira do item, acima do texto, igual em qualquer projeto: imagem abre grande, som e vídeo tocam ali, link abre fora. Cada peça tem **Gostei** e **Pedir mudança**. Com mais de seis, a lista ganha busca e o filtro Esperando você. Item sem material não mostra nada.
 - **Escolha:** quando a IA traz opções, elas aparecem abertas, lado a lado, cada uma com o botão **Escolher este**. Uma escolhida fecha o item.
 - **Evolução:** porcentagem, itens prontos do total e barra, iguais em todo lugar. A moldura da barra é sempre o total, 100%, e o branco é o que já foi feito; na tela inicial, a moldura é a raia e o feito é a cor dela; na escada do resumo, a etapa atual usa o âmbar. A porcentagem é sempre escrita com o sinal %. Só conta item Pronto ou Não tem. Etapa aprovada ganha o ✓, mostra a porcentagem de verdade e diz o que falta; o item aberto pode ser completado ali mesmo. Só projeto pronto aparece cheio.
