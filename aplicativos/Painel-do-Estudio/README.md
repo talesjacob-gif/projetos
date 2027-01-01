@@ -2,7 +2,7 @@
 
 [Pedido #166](https://github.com/talesjacob-gif/projetos/issues/166) · [Abrir o Painel](https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html)
 
-O único lugar de gestão do Estúdio. Cada jogo e aplicativo passa aqui por quatro etapas: Planejamento inicial, Pré-produção, Produção e Qualidade. O Tales preenche, vê o material, testa e aprova. As IAs só avisam o que fizeram.
+O único lugar de gestão do Estúdio. Na tela, o aplicativo se chama **Estúdio de criação**. Cada jogo e aplicativo passa aqui por quatro etapas: Planejamento inicial, Pré-produção, Produção e Qualidade. O Tales preenche, vê o material, testa e aprova. As IAs só avisam o que fizeram.
 
 ## Como um projeto anda
 

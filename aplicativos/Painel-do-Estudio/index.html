@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#3340b5">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="painel-versao" content="3">
-<title>Painel do Estúdio</title>
+<title>Estúdio de criação</title>
 <link rel="apple-touch-icon" href="icone/icone-180.png">
 <link rel="icon" href="icone/icone-192.png">
 <style>
@@ -28,10 +28,8 @@ header{position:relative;overflow-x:clip;padding:calc(env(safe-area-inset-top) +
 main{overflow-x:clip;padding:0 0 calc(env(safe-area-inset-bottom) + 130px);overflow-wrap:anywhere}
 h1,h2{font-family:Cartaz,sans-serif;font-weight:800;font-stretch:82%;margin:0}
 h1{font-size:26px;line-height:1.05}h2{font-size:22px;line-height:1.1}
-/* O papel atrás de tudo: a cor da etapa cortada na diagonal pelo tom escuro, com a imagem do projeto tingida. */
-.papel{position:fixed;inset:0;height:100lvh;z-index:-2;background:var(--azul);isolation:isolate;overflow:hidden}
-.papel i{position:absolute;inset:0;background:var(--escuro);clip-path:polygon(0 38%,100% 24%,100% 100%,0 100%)}
-.papel b{position:absolute;inset:0;background:center 20%/cover;mix-blend-mode:luminosity;opacity:.2}
+/* O fundo atrás da tela inicial: âmbar no alto, azul embaixo. */
+.papel{position:fixed;inset:0;height:100lvh;z-index:-2;background:linear-gradient(var(--ambar) 50%,#3340b5 50%)}
 /* O desenho grande no alto: o símbolo da etapa ou o da subetapa. */
 .simbolo{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .marca{position:absolute;z-index:-1;right:max(-34px,calc(50% - 314px));top:calc(env(safe-area-inset-top) + 20px);width:210px;height:210px;color:#fff;opacity:.16;transform:rotate(-8deg);pointer-events:none}
@@ -40,15 +38,12 @@ h1{font-size:26px;line-height:1.05}h2{font-size:22px;line-height:1.1}
 .palavra{--w:min(100vw,560px);--f:min((var(--w) - 18px)/(var(--k) + var(--n)*.13 - .05),96px,(var(--w)*var(--m,.58))/(var(--n)*.86));display:block;margin:calc(var(--f)*var(--k)*.13 + 4px) -12px 0 calc(var(--f)*(var(--n)*.13 - .05) - 11px);font:900 var(--f)/.86 Cartaz,sans-serif;font-stretch:150%;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;transform:rotate(-8deg);transform-origin:0 100%}
 .palavra span{display:block}
 .completo{margin:12px 0 0;font-weight:600}
-.doItem{margin:10px 0 0;font-size:42px;font-weight:900;line-height:.98;font-stretch:76%;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:anywhere}.doItem.medio{font-size:33px}.doItem.longo{font-size:26px;line-height:1.06;font-stretch:84%}
 .ideia{margin:34px 0 0;font:900 clamp(33px,11vw,54px)/.98 Cartaz,sans-serif;font-stretch:72%;letter-spacing:-.025em;white-space:pre-line;transform:rotate(-5deg);transform-origin:0 50%;text-wrap:balance}
 
 .tres{margin:26px 0 0;color:var(--ambar);font:800 21px/1.25 Cartaz,sans-serif;font-stretch:85%}
-.volta,.cima button{font-weight:600;margin-left:-4px}
-.titulo{display:flex;align-items:center;gap:12px;padding-top:2px}.titulo h1{min-width:0;overflow-wrap:anywhere;font-size:24px}
+.volta,.voltar{font-weight:600;margin-left:-4px}
 .icone{width:44px;height:44px;border-radius:10px;flex:none;object-fit:cover;background:#dfe4f3}
 .letra{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--azul)}
-.titulo .icone{width:38px;height:38px;border-radius:9px;font-size:19px}
 /* Número gigante com o sinal menor, no alto. */
 .quanto strong,.evolucao strong{display:block;font:900 min(35vw,146px)/.76 Cartaz,sans-serif;font-stretch:50%;letter-spacing:.015em;margin-left:-3px;white-space:nowrap}
 .quanto i,.evolucao i{font-style:normal}.quanto strong i,.evolucao strong i{font-size:.5em;line-height:0;vertical-align:.6em;margin-left:.06em;font-stretch:70%}
@@ -57,34 +52,45 @@ h1{font-size:26px;line-height:1.05}h2{font-size:22px;line-height:1.1}
 .diagonal{display:block;width:calc(100% + 36px);margin:20px -18px -6px;height:clamp(180px,58vw,320px);clip-path:polygon(0 15%,100% 0,100% 85%,0 100%);background:var(--escuro)}.diagonal img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
 /* Evolução: o número, a conta e a barra juntos, na etapa e na subetapa. */
 .evolucao{position:relative;padding:24px 0 20px}.evolucao>div:first-child{display:flex;align-items:flex-end;gap:14px}
-.evolucao h2{order:2;padding-bottom:1px}.evolucao p{margin:12px 0 0;font-weight:600}.evolucao .nota{font-weight:500;margin-top:6px}
-.sub .evolucao h2{display:none}
+.evolucao p{margin:12px 0 0;font-weight:600}
 /* Listas em tiras: cada subetapa e cada item. Pronto é branco; em teste, âmbar; o resto, só a marca da cor. */
-.painel{margin:0 -18px}.grupo{margin:16px 0 8px;padding:0 18px;font:800 20px/1.1 Cartaz,sans-serif;font-stretch:82%}
-.linhaSub,.linhaItem{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;width:calc(100% - 12px);min-height:62px;padding:10px 30px 10px 18px;margin-bottom:5px;background:color-mix(in srgb,var(--azul) 62%,var(--escuro));clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%)}
-.linhaSub:focus-visible,.linhaItem:focus-visible,.corre:focus-visible,.degrau:focus-visible,.chegada:focus-visible,#abas button:focus-visible,.filtro button:focus-visible{outline-offset:-5px}
-.linhaSub strong,.linhaItem strong{font:800 19px/1.12 Cartaz,sans-serif;font-stretch:82%;overflow-wrap:break-word;min-width:0}.linhaItem strong{font-size:18px}
-.linhaItem{grid-template-columns:auto 1fr}.linhaItem .estado{grid-column:2}.linhaSub{grid-template-columns:20px 1fr auto;min-height:54px}.linhaSub svg{width:18px;height:18px}[data-s="Reprovado"]>svg{color:#a8261b}
-.num{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
+.grupo{margin:16px 0 8px;padding:0 18px;font:800 20px/1.1 Cartaz,sans-serif;font-stretch:82%}
+.linhaSub{display:grid;grid-template-columns:20px 1fr auto;gap:5px 10px;align-items:center;width:calc(100% - 12px);min-height:54px;padding:10px 30px 10px 18px;margin-bottom:5px;clip-path:polygon(0 0,100% 0,calc(100% - 15px) 100%,0 100%)}
+.linhaSub,.item{background:color-mix(in srgb,var(--azul) 62%,var(--escuro))}
+.linhaSub:focus-visible,.item button:focus-visible,.seguinte:focus-visible,.corre:focus-visible,.degrau:focus-visible,.chegada:focus-visible,#abas button:focus-visible,.filtro button:focus-visible{outline-offset:-5px}
+.linhaSub strong{font:800 19px/1.12 Cartaz,sans-serif;font-stretch:82%;overflow-wrap:break-word;min-width:0}.linhaSub svg{width:18px;height:18px}[data-s="Reprovado"]>svg{color:#a8261b}
 [data-s="Pronto"],[data-s="Não tem"],[data-s="Reprovado"]{background:#fff;color:#111}[data-s="Testando"]{background:var(--ambar);color:#111}
-[data-s="Testando"] .estado svg :first-child{fill:#111}[data-s="Testando"] .estado svg :last-child{fill:var(--ambar)}
 .estado{display:inline-flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}.estado svg{width:19px;height:19px;flex:none}
-[data-s] .estado.Pronto,.peca .estado.Pronto{color:var(--verde)}.estado.Reprovado{color:#a8261b}
+.peca .estado.Pronto{color:var(--verde)}.estado.Reprovado{color:#a8261b}
 .apoios{padding:12px 0 0}.apoio{margin:0;padding:0 0 8px;font-size:16px}
 .guia{display:flex;align-items:center;min-height:44px;color:#fff;font-weight:600}
 .cima{display:flex;justify-content:space-between;align-items:center;gap:16px}.cima>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto}.cima button{flex:none;max-width:70%}.cima span{font-size:16px}
-/* Onde se escreve e decide, o papel é branco, com o alto cortado. */
-.item,.caixa,.faixa,.faltando{color:var(--tinta)}
-.item{margin:20px -18px 0;background:var(--branco);padding:40px 18px 24px;clip-path:polygon(0 22px,100% 0,100% 100%,0 100%)}
-.item .faltando{margin:0 0 14px}.item label:first-of-type{margin-top:0}.item textarea{min-height:130px}
+.caixa,.faixa,.faltando{color:var(--tinta)}
+/* Subetapa: o cartaz dela e os itens em tiras, com o texto escrito na própria tira. */
+.folha.sub{overflow-anchor:none;padding-bottom:28px;background:linear-gradient(176deg,var(--azul) 220px,var(--escuro) 221px)}.folha.escrevendo{padding-bottom:50vh}
+.sub .dentro .palavra{--m:.4}.sub>.marca{z-index:0;right:-34px;top:20px;width:230px;height:230px}
+.placar{position:relative;display:flex;align-items:center;gap:14px;padding:18px 4px 22px 0}.placar strong{font:900 46px/.8 Cartaz,sans-serif;font-stretch:52%}.placar strong i{font-style:normal;font-size:.5em;line-height:0;vertical-align:.62em;font-stretch:70%}.placar .medida{flex:1;height:16px}
+.placar:has(.recorte){display:grid;grid-template-columns:42% 1fr;align-content:end;gap:16px 12px;min-height:200px}.placar .recorte{width:52%;height:214px;bottom:0}
+.item{position:relative;margin:0 0 6px;padding:8px 26px 16px 0;width:calc(100% - 10px);clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.item.escreve::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--ambar)}.item[data-s="Testando"].escreve::before{background:#111}
+.cab{display:grid;grid-template-columns:58px 1fr}.marcar{height:52px;display:grid;place-items:center}.marcar svg{width:28px;height:28px}[data-s="Pronto"] .marcar{color:var(--verde)}[data-s="Reprovado"] .marcar{color:#a8261b}
+.rotulo{padding:7px 0 4px}.rotulo:disabled,.marcar:disabled{cursor:default}.rotulo strong{display:block;font:800 17px/1.15 Cartaz,sans-serif;font-stretch:82%}.rotulo small{display:block;font-size:15px;margin-top:2px}
+.rotulo[aria-expanded] small::after{content:"";display:inline-block;width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);margin-left:8px}.rotulo[aria-expanded=true] small::after{transform:rotate(-135deg)}
+.estados{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:6px 0 8px 18px}.estados button{min-height:60px;display:grid;justify-items:center;align-content:center;gap:5px;font:800 min(4.1vw,16px)/1 Cartaz,sans-serif;font-stretch:58%;white-space:nowrap;background:color-mix(in srgb,currentColor 11%,transparent)}.estados svg{width:20px;height:20px}
+.estados [aria-pressed=true]{background:#111;color:#fff}[data-s="A fazer"] .estados [aria-pressed=true],[data-s="Fazendo"] .estados [aria-pressed=true]{background:#fff;color:#111}
+.escrito{display:block;margin:2px 0 0;padding:4px 0 2px 18px;min-height:0;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:none;color:inherit;font:500 18px/1.4 -apple-system,system-ui,sans-serif;-webkit-appearance:none}.escrito::placeholder{color:inherit;opacity:.8}
+.media .escrito{font:800 25px/1.14 Cartaz,sans-serif;font-stretch:80%}.gigante .escrito{font:900 var(--g)/1.02 Cartaz,sans-serif;font-stretch:96%;letter-spacing:-.025em;padding-top:8px}
+.regua{position:absolute;visibility:hidden;white-space:pre;font:900 100px/1 Cartaz,sans-serif;font-stretch:96%;letter-spacing:-.025em}
+.item>.faltando{margin:4px 0 8px 18px}.sub .apoios{padding:14px 18px 0}
+.seguinte{display:flex;justify-content:space-between;align-items:center;width:calc(100% - 36px);margin:18px 18px 0;padding:12px 16px;min-height:60px;box-shadow:inset 0 0 0 2px #fff;font:800 20px/1.1 Cartaz,sans-serif;font-stretch:84%}
 .caixa{background:var(--branco);border-radius:4px;padding:16px;margin-bottom:12px}.caixa>summary{padding:0;min-height:44px;grid-template-columns:1fr auto}
-.caixa .guia,.item .guia{color:var(--azul)}
+.caixa .guia{color:var(--azul)}
 summary{list-style:none;min-height:56px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 16px;cursor:pointer}summary::-webkit-details-marker{display:none}
-.nota{font-size:15px;margin:0 0 12px}.caixa .nota,.item .nota{color:var(--cinza)}.resumo .nota{margin:12px 0 0}
+.nota{font-size:15px;margin:0 0 12px}.caixa .nota,.material .nota{color:var(--cinza)}
 label{display:block;font-weight:600;font-size:16px;margin-top:10px}
 input,textarea,select{width:100%;font:inherit;font-weight:400;font-size:17px;color:var(--tinta);background:#fff;border:2px solid #6f7690;border-radius:4px;padding:10px 12px;margin-top:5px;min-height:48px}
 textarea{min-height:80px;display:block}select:disabled{background:var(--mesa);color:var(--cinza)}
-.ia{display:block;margin:18px 0 0;padding-top:14px;border-top:2px solid var(--linha);color:var(--cinza);font-size:16px}.ia b{display:block;font-size:15px;font-weight:600;color:var(--tinta)}
+.ia{margin:12px 0 0 18px;padding-top:10px;border-top:2px solid color-mix(in srgb,currentColor 22%,transparent);font-size:16px;white-space:pre-line}.ia b{display:block;font-size:15px}
 .faltando{background:#fff3d6;border-radius:4px;padding:10px 12px;margin:14px 0 8px;font-size:16px;font-weight:600}
 .faixa{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff3d6;border-radius:4px;padding:12px 12px 12px 16px;margin:12px 0;font-size:16px}.faixa span{min-width:0}
 .faixa button{background:var(--azul);color:#fff;font-weight:700;border-radius:4px;padding:8px 16px;white-space:nowrap;flex:none}
@@ -92,19 +98,15 @@ textarea{min-height:80px;display:block}select:disabled{background:var(--mesa);co
 .acoes{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
 .leve,.cheio{flex:1;min-width:140px;min-height:50px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:4px;padding:10px 16px;font:800 18px/1.1 Cartaz,sans-serif;font-stretch:84%;text-decoration:none}
 .cheio{background:#fff;color:#111}.leve{color:#fff;box-shadow:inset 0 0 0 2px #fff}
-.caixa .cheio,.item .cheio{background:var(--azul);color:#fff}.caixa .leve,.item .leve{background:var(--claro);color:var(--fundo-azul);box-shadow:none}
+.caixa .cheio{background:var(--azul);color:#fff}.caixa .leve,.material .leve{background:var(--claro);color:var(--fundo-azul);box-shadow:none}
 .cheio:disabled,.leve:disabled{opacity:.55}
 .mudar{width:100%;text-align:center;font-weight:600;margin-top:6px}
 .barra{position:fixed;left:0;right:0;bottom:0;z-index:2;background:var(--escuro);padding:10px 0 calc(env(safe-area-inset-bottom) + 10px);box-shadow:0 -2px 0 rgba(255,255,255,.22)}
 .barra .miolo{display:flex;align-items:center;justify-content:space-between;gap:12px}.barra span{font-size:15px}
 .barra button{font:800 17px/1.1 Cartaz,sans-serif;font-stretch:80%;border-radius:4px;white-space:nowrap}
-.salvar{background:#fff;color:#111;padding:12px 22px}.salvar:disabled,.passar:disabled{background:rgba(255,255,255,.16);color:rgba(255,255,255,.72);box-shadow:none}
-.passar{display:none;box-shadow:inset 0 0 0 2px #fff}
-/* Na subetapa, a barra tem o aviso em cima e três botões embaixo. */
-.naSub .miolo{flex-wrap:wrap;gap:6px 8px}.naSub span{flex:1 0 100%;text-align:center;font-size:14px;order:-2}
-.naSub button{flex:1;display:block;min-height:48px;text-align:center;padding:8px 4px}.naSub .passar{order:-1}.naSub .proxima{order:1}
+.salvar{background:#fff;color:#111;padding:12px 22px}.salvar:disabled{background:rgba(255,255,255,.16);color:rgba(255,255,255,.72);box-shadow:none}
 /* Material: o que a IA entregou no item. Cada tipo de arquivo tem um jeito só de aparecer, em qualquer projeto. */
-.material{margin:0 -18px 14px;border-bottom:2px solid var(--linha)}.material h2{padding:0 18px 2px}.material>p{margin:0;padding:0 18px 12px;color:var(--cinza);font-size:16px}
+.material{margin:6px -26px 8px 0;padding:14px 20px 4px 0;background:#fff;color:var(--tinta)}.material h2{padding:0 18px 2px}.material>p{margin:0;padding:0 18px 12px;color:var(--cinza);font-size:16px}
 .material .busca{padding:0 18px 12px}.material .busca input{margin:0}
 .filtros{display:flex;gap:8px;padding:0 18px 14px}.filtros button{flex:1;text-align:center;border-radius:4px;background:var(--claro);color:var(--fundo-azul);font-size:15px;font-weight:600}.filtros button[aria-pressed=true]{background:var(--azul);color:#fff}
 .peca{border-top:2px solid var(--linha)}.peca .topo{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;padding:10px 18px 10px 0}
@@ -112,8 +114,12 @@ textarea{min-height:80px;display:block}select:disabled{background:var(--mesa);co
 .mini img{width:100%;height:100%;object-fit:cover;display:block}.mini svg{width:24px;height:24px;fill:currentColor}button.mini{background:var(--azul);color:#fff}
 .nomePeca{min-width:0;min-height:52px;width:100%;display:grid;grid-template-columns:1fr 12px;gap:0 10px;align-items:center;align-content:center}
 .nomePeca strong{font:800 18px/1.2 Cartaz,sans-serif;font-stretch:84%}.nomePeca small{grid-column:1;color:var(--cinza);font-size:15px;line-height:1.3}
-.escolha .topo{grid-template-columns:112px 1fr}.escolha .mini{width:112px;height:132px}
-.nomePeca .estado{grid-column:1;margin-top:4px;color:var(--cinza)}.item .aberta>label{margin-top:16px}
+/* Escolha: as opções lado a lado, grandes, com os botões em cada uma. */
+.material.escolha{background:none;color:inherit}.escolha>p{color:inherit}.trilho{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-left:18px;padding:0 18px 4px;scrollbar-width:none}.trilho::-webkit-scrollbar{display:none}
+.trilho .peca{flex:0 0 74%;min-width:0;scroll-snap-align:start;border:0;background:#111;color:#fff;display:flex;flex-direction:column}.trilho .peca:only-child{flex-basis:100%}.trilho .imagem .mini{display:none}.trilho .topo{padding:12px;order:1}.trilho .imagem .topo{grid-template-columns:1fr}
+.trilho .nomePeca{grid-template-columns:1fr}.trilho .nomePeca::after{display:none}.trilho .nomePeca small,.trilho .nota,.trilho .nomePeca .estado,.trilho .tocador{color:#d5d9ea}.trilho .nomePeca .estado.Pronto{color:#8fe0b0}
+.trilho .aberta{display:contents}.trilho .aberta[hidden]{display:none}.trilho .aberta>*{order:2;margin:0 12px 12px;width:auto}.trilho .aberta>.ver{order:0;margin:0}.trilho .aberta img{height:min(46vh,340px);max-height:none;object-fit:cover;object-position:50% 0}.trilho .decisao{grid-template-columns:1fr;margin-top:auto!important}.trilho .decisao button{background:#fff;color:#111}.trilho .decisao .sim[aria-pressed=true]{background:var(--verde);color:#fff}.trilho .decisao .nao[aria-pressed=true]{background:var(--ambar);color:#111}
+.nomePeca .estado{grid-column:1;margin-top:4px;color:var(--cinza)}.aberta>label{margin-top:16px}
 .nomePeca::after{content:"›";grid-column:2;grid-row:1/4;color:var(--azul);font-size:22px;font-weight:700;transition:transform .15s}.nomePeca[aria-expanded=true]::after{transform:rotate(90deg)}
 .aberta{padding:2px 18px 18px}.aberta img,.aberta video{display:block;width:100%;max-height:42vh;object-fit:contain;background:var(--escuro)}.aberta .ver{width:100%;padding:0}.aberta a.leve{width:100%}
 .tocador{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;color:var(--cinza);font-size:15px;font-variant-numeric:tabular-nums}.tocador input{margin:0;padding:0;border:0;min-height:44px;accent-color:var(--azul)}
@@ -125,7 +131,6 @@ dialog img{max-width:100%;max-height:100dvh;display:block}dialog img.perto{max-w
 dialog button{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;background:#fff;color:#111;font-weight:700;border-radius:4px;padding:0 18px;z-index:1}
 /* Tela inicial: as quatro pistas sobem do Planejamento, embaixo, até a chegada dos prontos, no alto. */
 body.inicio{--w:min(100vw,560px);background:var(--ambar)}
-.inicio .papel{background:linear-gradient(var(--ambar) 50%,#3340b5 50%)}.inicio .papel i,.inicio .papel b{display:none}
 .inicio header{z-index:1;background:var(--ambar);color:#111;padding-top:calc(env(safe-area-inset-top) + 8px)}.inicio h1{font-size:20px}
 .inicio main{background:var(--azul);padding-bottom:0}.inicio #faixas{position:relative;z-index:1}.inicio #faixas .faixa{margin:0;box-shadow:inset 0 0 0 2px #111}.inicio #faixas .faixa+.faixa{margin-top:8px}
 .filtro{display:flex;align-items:center;gap:16px}
@@ -156,7 +161,7 @@ body.inicio{--w:min(100vw,560px);background:var(--ambar)}
 /* Tela cheia, por cima da inicial: o projeto em folhas e a estante dos prontos. */
 .folheia{overflow:hidden}
 #cheia{--w:min(100vw,560px);position:fixed;z-index:3;inset:0;display:flex;flex-direction:column;background:var(--escuro)}
-#altoCheia{position:absolute;z-index:3;top:0;left:50%;width:var(--w);margin-left:calc(var(--w)/-2);padding:calc(env(safe-area-inset-top) + 8px) 18px 0;font:800 20px/1.1 Cartaz,sans-serif}#altoCheia .volta{font-weight:800}#altoCheia span{font-size:17px;font-stretch:80%}#altoCheia.rolou{background:var(--escuro);padding-bottom:4px}
+#altoCheia{position:absolute;z-index:3;top:0;left:50%;width:var(--w);margin-left:calc(var(--w)/-2);padding:calc(env(safe-area-inset-top) + 8px) 18px 0;font:800 20px/1.1 Cartaz,sans-serif}#altoCheia button{font-weight:800}#altoCheia span{font-size:17px;font-stretch:80%}#altoCheia.rolou{background:var(--escuro);padding-bottom:4px}
 #rolo{flex:1;min-height:0;width:var(--w);margin:auto;display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}#rolo::-webkit-scrollbar,.folha::-webkit-scrollbar{display:none}
 .folha{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:var(--escuro);position:relative;display:flex;flex-direction:column;overflow-wrap:anywhere}.folha>*{flex:none}
 .folha .caixa{margin:18px 18px 0}
@@ -187,6 +192,9 @@ body.inicio{--w:min(100vw,560px);background:var(--ambar)}
 #abas span{display:block;transform:skewX(9deg);font:800 16px/1.1 Cartaz,sans-serif;font-stretch:62%;white-space:nowrap}
 #abas svg{display:block;width:24px;height:24px;margin:0 auto 4px}#abas em{display:none;font-style:normal;font-stretch:60%;font-size:min(4.6vw,18px);margin-bottom:5px}
 #abas button[aria-pressed=true]{flex:2;background:#fff;color:#111}#abas [aria-pressed=true] em{display:block}#abas [aria-pressed=true] svg{display:none}#abas [aria-pressed=true] span{font-stretch:80%}#abas .aqui::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--ambar)}
+#abas.deSubs{overflow-x:auto;scrollbar-width:none;width:var(--w);left:0;transform:none;gap:0}#abas.deSubs::-webkit-scrollbar{display:none}
+.deSubs svg{fill:currentColor;stroke:none}#abas.deSubs button{flex:1 0 62px;margin-left:-5px;padding:0 10px env(safe-area-inset-bottom);background:var(--fundo-azul);transform:none;clip-path:polygon(11px 0,100% 0,calc(100% - 11px) 100%,0 100%)}#abas.deSubs .feito{background:var(--azul)}#abas.deSubs span{transform:none}#abas.deSubs b{font-weight:800}
+#abas.deSubs button:first-child{margin-left:0;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}#abas.deSubs button:last-child{clip-path:polygon(11px 0,100% 0,100% 100%,0 100%)}#abas.deSubs [aria-pressed=true]{flex:2 0 auto;padding:0 20px env(safe-area-inset-bottom);background:#fff}
 #peCheia .barra{position:static;padding:10px 0;box-shadow:none}
 /* Prontos: a estante, no amarelo da chegada. */
 .osProntos{background:var(--ambar);color:#111;padding-top:calc(env(safe-area-inset-top) + 56px)}.osProntos h1{margin:6px 14px 16px;font:900 min(10.9vw,60px)/1 Cartaz,sans-serif;font-stretch:122%;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
@@ -200,12 +208,12 @@ body.inicio{--w:min(100vw,560px);background:var(--ambar)}
 .arte>.icone{position:relative;width:76px;height:76px;border-radius:18px}.arte>.letra{background:none;color:#fff;font:900 92px/1 Cartaz,sans-serif;font-stretch:120%}.arte.foto>*{display:none}
 details.chave:not([open]){background:none;padding:0;margin:0;color:#fff}.chave strong{font-size:16px;font-weight:600}.inicio .rodape>.nota{color:#fff}
 /* Movimento: a palavra entra de lado, as barras correm até onde estão e quem foi aprovado salta de pista. */
-@media(prefers-reduced-motion:no-preference){header .palavra,.anda .palavra{animation:entra .36s cubic-bezier(.1,.9,.2,1)}.anda .tira{animation:sobe .3s backwards .05s}.marca.cheia{animation:cresce .4s cubic-bezier(.2,1.3,.4,1)}.filtro button{transition:font-stretch .3s}#abas button{transition:flex .25s}.corre .medida>i{transition:width .9s cubic-bezier(.25,1.15,.4,1)}.corre .selo{transition:left .9s cubic-bezier(.25,1.15,.4,1)}.largada .medida>i,.largada .selo{transition:none}.chega .selo{animation:chega .45s}.vence .xadrez{animation:corre .5s linear 3}.vence strong b{animation:chega .6s}}
+@media(prefers-reduced-motion:no-preference){.anda .palavra{animation:entra .36s cubic-bezier(.1,.9,.2,1)}.anda .tira{animation:sobe .3s backwards .05s}.anda .marca{animation:cresce .4s cubic-bezier(.2,1.3,.4,1)}.filtro button{transition:font-stretch .3s}#abas button{transition:flex .25s}.corre .medida>i{transition:width .9s cubic-bezier(.25,1.15,.4,1)}.corre .selo{transition:left .9s cubic-bezier(.25,1.15,.4,1)}.largada .medida>i,.largada .selo{transition:none}.chega .selo{animation:chega .45s}.vence .xadrez{animation:corre .5s linear 3}.vence strong b{animation:chega .6s}}
 @keyframes entra{from{translate:-70vw 0}}@keyframes sobe{from{translate:-40px 0;opacity:0}}@keyframes cresce{from{scale:.6;opacity:0}}@keyframes chega{40%{scale:1.4}}@keyframes corre{to{background-position:48px 0}}
 </style>
 </head>
 <body>
-<div class="papel" id="papel" aria-hidden="true"><i></i><b></b></div>
+<div class="papel"></div>
 <header><div class="miolo" id="topo"></div></header>
 <main><div class="miolo" id="faixas" role="status"></div><div class="miolo" id="tela"></div></main>
 <section id="cheia" hidden aria-label="Projeto"><div class="cima" id="altoCheia"></div><div id="rolo"></div><div id="peCheia"><nav id="abas" aria-label="Resumo e etapas"></nav></div></section>
@@ -598,6 +606,11 @@ function montar(l){
 }
 
 // ---------- Telas ----------
+// O nome digitado no item Nome vale em todas as telas; enquanto ele está vazio, vale o título do pedido.
+function nomeDe(p){
+  const x=PARTES[p.tipo]?.[0][0],n=x&&p.itens?.[["0",x.nome,x.itens[0]].join("|")]?.nota||"";
+  return n.split(SEPARA).map(v=>v.trim().split("\n")[0]).find(v=>v&&v!=="(vazio)"&&v.length<=60)||p.nome;
+}
 // Os projetos vêm do GitHub. No aparelho ficam a última lista e o que foi planejado aqui.
 let copia={data:null,projetos:[]};try{copia=JSON.parse(localStorage.getItem(CHAVE_LISTA))||copia}catch(e){}
 let projetos=[],aviso="Buscando a lista no GitHub…",etapaVista=0,telaAgora="",rodando=null;
@@ -614,12 +627,12 @@ function renovar(p){
 // Toda mudança feita na tela fica pendente até ser enviada.
 function salvar(){if(!atual)return;atual.pendente=true;atual.enviar=false;salvarAqui(atual);avisar()}
 let avisar=()=>{},gravar=()=>{};
-// Subetapa e item abertos na tela; sem os dois, aparece a lista da etapa.
-let subVista=null,itemVisto=null;
+// Subetapa aberta; sem ela, aparece a folha da etapa.
+let subVista=null;
 // Tela nova: volta ao alto e leva o leitor de tela ao título. A mesma tela refeita não se mexe.
 function mostrarTela(qual,h=topo.querySelector("h1")){
   const nova=qual!==telaAgora,primeira=!telaAgora;telaAgora=qual;if(!nova)return;
-  parar();tela.querySelectorAll("video").forEach(v=>v.pause());
+  parar();rolo.querySelectorAll("video").forEach(v=>v.pause());
   scrollTo(0,0);if(primeira)return;
   h.tabIndex=-1;h.focus({preventScroll:true});
 }
@@ -658,7 +671,7 @@ function situacaoParte(p,e,x){
 // Ícone da pasta publicada do projeto; sem ele, a primeira letra do nome.
 const ICONES=["icone/icone-192.png","index.apple-touch-icon.png","icon.svg","icons/icon-192.svg"],achados=new Map();
 function icone(p){
-  const letra=no("span",p.nome[0].toUpperCase(),"icone letra");letra.setAttribute("aria-hidden","true");
+  const letra=no("span",nomeDe(p)[0].toUpperCase(),"icone letra");letra.setAttribute("aria-hidden","true");
   const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:"");
   const inicio=achados.get(base)??0;if(!base||inicio>=ICONES.length)return letra;
   const img=no("img",null,"icone");img.alt="";let n=inicio;
@@ -672,14 +685,14 @@ const SIMBOLOS=['<path d="M4 6h16M4 12h12M4 18h7"/>','<circle cx="7.5" cy="7.5" 
 function simbolo(e,mais){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","simbolo"+(mais?" "+mais:""));s.setAttribute("aria-hidden","true");s.innerHTML=SIMBOLOS[e];return s}
 // Um desenho por subetapa, da coleção Phosphor (licença livre, em DESENHOS.txt). Vale o começo do nome.
 const DESENHOS={"Nome":"M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63ZM84,96A12,12,0,1,1,96,84,12,12,0,0,1,84,96Z","Três palavras":"M169.57,72.59A80,80,0,0,0,16,104v64a16,16,0,0,0,16,16H86.67A80.15,80.15,0,0,0,160,232h64a16,16,0,0,0,16-16V152A80,80,0,0,0,169.57,72.59ZM224,216H160a64.14,64.14,0,0,1-55.68-32.43A79.93,79.93,0,0,0,174.7,89.71,64,64,0,0,1,224,152Z","Direção criativa":"M213.85,125.46l-112,120a8,8,0,0,1-13.69-7l14.66-73.33L45.19,143.49a8,8,0,0,1-3-13l112-120a8,8,0,0,1,13.69,7L153.18,90.9l57.63,21.61a8,8,0,0,1,3,12.95Z","Flow":"M120,56a32,32,0,1,1,32,32A32,32,0,0,1,120,56Zm103.28,74.08a8,8,0,0,0-10.6-4c-.25.12-26.71,10.72-72.18-20.19-52.29-35.54-88-7.77-89.51-6.57a8,8,0,1,0,10,12.48c.26-.21,25.12-19.5,64.07,3.27-4.25,13.35-12.76,31.82-25.25,47-18.56,22.48-41.11,32.56-67,30A8,8,0,0,0,31.2,208a92.29,92.29,0,0,0,9.34.47c27.38,0,52-12.38,71.63-36.18.57-.69,1.14-1.4,1.69-2.1C133.31,175.29,168,190.3,168,232a8,8,0,0,0,16,0c0-24.65-10.08-45.35-29.15-59.86a104.29,104.29,0,0,0-31.31-15.81A169.31,169.31,0,0,0,139,124c26.14,16.09,46.84,20,60.69,20,12.18,0,19.06-3,19.67-3.28A8,8,0,0,0,223.28,130.08Z","História":"M240,56V200a8,8,0,0,1-8,8H160a24,24,0,0,0-24,23.94,7.9,7.9,0,0,1-5.12,7.55A8,8,0,0,1,120,232a24,24,0,0,0-24-24H24a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H88a32,32,0,0,1,32,32v87.73a8.17,8.17,0,0,0,7.47,8.25,8,8,0,0,0,8.53-8V80a32,32,0,0,1,32-32h64A8,8,0,0,1,240,56Z","Usuário":"M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z","Fluxo":"M246,117.35,212.33,154.7a16,16,0,0,1-11.89,5.3H136v64a8,8,0,0,1-16,0V160H40a16,16,0,0,1-16-16V80A16,16,0,0,1,40,64h80V32a8,8,0,0,1,16,0V64h64.44a16,16,0,0,1,11.89,5.3L246,106.65A8,8,0,0,1,246,117.35Z","Reprova":"M200,128a71.69,71.69,0,0,1-15.78,44.91L83.09,71.78A71.95,71.95,0,0,1,200,128ZM56,128a71.95,71.95,0,0,0,116.91,56.22L71.78,83.09A71.69,71.69,0,0,0,56,128Zm180,0A108,108,0,1,1,128,20,108.12,108.12,0,0,1,236,128Zm-20,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z","Mecânica principal":"M247.44,173.75a.68.68,0,0,0,0-.14L231.05,89.44c0-.06,0-.12,0-.18A60.08,60.08,0,0,0,172,40H83.89a59.88,59.88,0,0,0-59,49.52L8.58,173.61a.68.68,0,0,0,0,.14,36,36,0,0,0,60.9,31.71l.35-.37L109.52,160h37l39.71,45.09c.11.13.23.25.35.37A36.08,36.08,0,0,0,212,216a36,36,0,0,0,35.43-42.25ZM104,112H96v8a8,8,0,0,1-16,0v-8H72a8,8,0,0,1,0-16h8V88a8,8,0,0,1,16,0v8h8a8,8,0,0,1,0,16Zm40-8a8,8,0,0,1,8-8h24a8,8,0,0,1,0,16H152A8,8,0,0,1,144,104Zm84.37,87.47a19.84,19.84,0,0,1-12.9,8.23A20.09,20.09,0,0,1,198,194.31L167.8,160H172a60,60,0,0,0,51-28.38l8.74,45A19.82,19.82,0,0,1,228.37,191.47Z","Função principal":"M64,64a48,48,0,0,1,96,0,8,8,0,0,1-16,0,32,32,0,0,0-64,0,8,8,0,0,1-16,0Zm143.23,56c-8.61.4-15.23,7.82-15.23,16.43v7.28a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V120.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,144,120v15.73a8.17,8.17,0,0,1-7.47,8.25,8,8,0,0,1-8.53-8V64.45c0-8.61-6.62-16-15.23-16.43A16,16,0,0,0,96,64V183.74a8.19,8.19,0,0,1-6.72,8.16l-.12,0a6.09,6.09,0,0,1-6-3.09l-21-36.44c-4.3-7.46-13.74-10.57-21.4-6.62A16,16,0,0,0,34.15,168L65.1,228.05A8,8,0,0,0,72,232H208a8,8,0,0,0,7.16-4.42c.36-.72,8.84-15.06,8.84-40.65V136A16,16,0,0,0,207.23,120Z","Protótipos":"M165.78,224H208a16,16,0,0,0,16-16V170.35A8,8,0,0,0,212.94,163a23.37,23.37,0,0,1-8.94,1.77c-13.23,0-24-11.1-24-24.73s10.77-24.73,24-24.73a23.37,23.37,0,0,1,8.94,1.77A8,8,0,0,0,224,109.65V72a16,16,0,0,0-16-16H171.78a35.36,35.36,0,0,0,.22-4,36,36,0,0,0-72,0,35.36,35.36,0,0,0,.22,4H64A16,16,0,0,0,48,72v32.22a35.36,35.36,0,0,0-4-.22,36,36,0,0,0,0,72,35.36,35.36,0,0,0,4-.22V208a16,16,0,0,0,16,16h42.22","Mecânicas":"M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z","Dados":"M128,24C74.17,24,32,48.6,32,80v96c0,31.4,42.17,56,96,56s96-24.6,96-56V80C224,48.6,181.83,24,128,24Zm80,104c0,9.62-7.88,19.43-21.61,26.92C170.93,163.35,150.19,168,128,168s-42.93-4.65-58.39-13.08C55.88,147.43,48,137.62,48,128V111.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64Zm-21.61,74.92C170.93,211.35,150.19,216,128,216s-42.93-4.65-58.39-13.08C55.88,195.43,48,185.62,48,176V159.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64V176C208,185.62,200.12,195.43,186.39,202.92Z","Direção de arte":"M232,32a8,8,0,0,0-8-8c-44.08,0-89.31,49.71-114.43,82.63A60,60,0,0,0,32,164c0,30.88-19.54,44.73-20.47,45.37A8,8,0,0,0,16,224H92a60,60,0,0,0,57.37-77.57C182.3,121.31,232,76.08,232,32ZM124.42,113.55q5.14-6.66,10.09-12.55A76.23,76.23,0,0,1,155,121.49q-5.9,4.94-12.55,10.09A60.54,60.54,0,0,0,124.42,113.55Zm42.7-2.68a92.57,92.57,0,0,0-22-22c31.78-34.53,55.75-45,69.9-47.91C212.17,55.12,201.65,79.09,167.12,110.87Z","Telas":"M232,32a8,8,0,0,0-8-8c-44.08,0-89.31,49.71-114.43,82.63A60,60,0,0,0,32,164c0,30.88-19.54,44.73-20.47,45.37A8,8,0,0,0,16,224H92a60,60,0,0,0,57.37-77.57C182.3,121.31,232,76.08,232,32ZM124.42,113.55q5.14-6.66,10.09-12.55A76.23,76.23,0,0,1,155,121.49q-5.9,4.94-12.55,10.09A60.54,60.54,0,0,0,124.42,113.55Zm42.7-2.68a92.57,92.57,0,0,0-22-22c31.78-34.53,55.75-45,69.9-47.91C212.17,55.12,201.65,79.09,167.12,110.87Z","Direção de áudio":"M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z","Som":"M160,32.25V223.69a8.29,8.29,0,0,1-3.91,7.18,8,8,0,0,1-9-.56l-65.57-51A4,4,0,0,1,80,176.16V79.84a4,4,0,0,1,1.55-3.15l65.57-51a8,8,0,0,1,10,.16A8.27,8.27,0,0,1,160,32.25ZM60,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H60a4,4,0,0,0,4-4V84A4,4,0,0,0,60,80Zm126.77,20.84a8,8,0,0,0-.72,11.3,24,24,0,0,1,0,31.72,8,8,0,1,0,12,10.58,40,40,0,0,0,0-52.88A8,8,0,0,0,186.74,100.84Zm40.89-26.17a8,8,0,1,0-11.92,10.66,64,64,0,0,1,0,85.34,8,8,0,1,0,11.92,10.66,80,80,0,0,0,0-106.66Z","Demo":"M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z","Programação":"M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM92.8,145.6a8,8,0,1,1-9.6,12.8l-32-24a8,8,0,0,1,0-12.8l32-24a8,8,0,0,1,9.6,12.8L69.33,128Zm58.89-71.4-32,112a8,8,0,1,1-15.38-4.4l32-112a8,8,0,0,1,15.38,4.4Zm53.11,60.2-32,24a8,8,0,0,1-9.6-12.8L186.67,128,163.2,110.4a8,8,0,1,1,9.6-12.8l32,24a8,8,0,0,1,0,12.8Z","Personagens":"M128,24a96.11,96.11,0,0,0-96,96v96a8,8,0,0,0,13.07,6.19l24.26-19.85L93.6,222.19a8,8,0,0,0,10.13,0L128,202.34l24.27,19.85a8,8,0,0,0,10.13,0l24.27-19.85,24.26,19.85A8,8,0,0,0,224,216V120A96.11,96.11,0,0,0,128,24ZM100,128a12,12,0,1,1,12-12A12,12,0,0,1,100,128Zm56,0a12,12,0,1,1,12-12A12,12,0,0,1,156,128Z","Level design":"M216,216H200V115.31L211.31,104A15.86,15.86,0,0,0,216,92.69V48a16,16,0,0,0-16-16H180a8,8,0,0,0-8,8V64H148V40a8,8,0,0,0-8-8H116a8,8,0,0,0-8,8V64H84V40a8,8,0,0,0-8-8H56A16,16,0,0,0,40,48V92.69A15.86,15.86,0,0,0,44.69,104L56,115.31V216H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM112,168a16,16,0,0,1,32,0v48H112Z","Visual":"M247.31,124.76c-.35-.79-8.82-19.58-27.65-38.41C194.57,61.26,162.88,48,128,48S61.43,61.26,36.34,86.35C17.51,105.18,9,124,8.69,124.76a8,8,0,0,0,0,6.5c.35.79,8.82,19.57,27.65,38.4C61.43,194.74,93.12,208,128,208s66.57-13.26,91.66-38.34c18.83-18.83,27.3-37.61,27.65-38.4A8,8,0,0,0,247.31,124.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z","Interface":"M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM80,32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z","Versão Beta":"M101.85,191.14C97.34,201,82.29,224,40,224a8,8,0,0,1-8-8c0-42.29,23-57.34,32.86-61.85a8,8,0,0,1,6.64,14.56c-6.43,2.93-20.62,12.36-23.12,38.91,26.55-2.5,36-16.69,38.91-23.12a8,8,0,1,1,14.56,6.64Zm122-144a16,16,0,0,0-15-15c-12.58-.75-44.73.4-71.4,27.07h0L88,108.7A8,8,0,0,1,76.67,97.39l26.56-26.57A4,4,0,0,0,100.41,64H74.35A15.9,15.9,0,0,0,63,68.68L28.7,103a16,16,0,0,0,9.07,27.16l38.47,5.37,44.21,44.21,5.37,38.49a15.94,15.94,0,0,0,10.78,12.92,16.11,16.11,0,0,0,5.1.83A15.91,15.91,0,0,0,153,227.3L187.32,193A16,16,0,0,0,192,181.65V155.59a4,4,0,0,0-6.83-2.82l-26.57,26.56a8,8,0,0,1-11.71-.42,8.2,8.2,0,0,1,.6-11.1l49.27-49.27h0C223.45,91.86,224.6,59.71,223.85,47.12Z","Conferência":"M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-52.2,6.84-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"};
-// O desenho grande no alto: o da subetapa aberta ou, nas telas da etapa, o símbolo dela.
-function marcarAlto(e,parte){
-  const alto=topo.parentNode,d=parte&&DESENHOS[Object.keys(DESENHOS).find(k=>parte.startsWith(k))];alto.querySelector(".marca")?.remove();if(e===null)return;
-  const s=simbolo(e,"marca");if(d){s.setAttribute("viewBox","0 0 256 256");s.classList.add("cheia");s.innerHTML=`<path d="${d}"/>`}alto.prepend(s);
+// O desenho da subetapa; sem um só dela, o símbolo da etapa.
+function desenho(parte,e,mais){
+  const s=simbolo(e,mais),d=DESENHOS[Object.keys(DESENHOS).find(k=>parte?.startsWith(k))];
+  if(d){s.setAttribute("viewBox","0 0 256 256");s.classList.add("cheia");s.innerHTML=`<path d="${d}"/>`}return s;
 }
 // A cor da etapa vale para a tela inteira; sem etapa, fica o azul do Estúdio.
-function vestir(e,resumo){
-  const c=document.body;c.classList.remove("inicio");c.classList.toggle("resumo",!!resumo);if(e===null)delete c.dataset.etapa;else c.dataset.etapa=e;marcarAlto(resumo?null:e);
+function vestir(e){
+  const c=document.body;c.classList.remove("inicio");if(e===null)delete c.dataset.etapa;else c.dataset.etapa=e;
   document.querySelector('meta[name="theme-color"]').content=getComputedStyle(c).getPropertyValue("--azul").trim();
 }
 // Largura de cada letra no cartaz, em centésimos, para a palavra encher a tela sem medir nada.
@@ -701,7 +714,7 @@ let tipo="Tudo";
 // Avisos no alto: versão nova e texto não guardado em qualquer tela; o resto, na inicial.
 let versaoNova=false,versaoErro=false,falha="";
 async function copiar(l,onde){
-  const t=l.map(p=>p.nome+"\n"+legivel(p)).join("\n\n");
+  const t=l.map(p=>nomeDe(p)+"\n"+legivel(p)).join("\n\n");
   try{await navigator.clipboard.writeText(t);onde.textContent="Copiado"}
   catch(e){const c=no("textarea");c.value=t;c.readOnly=true;c.setAttribute("aria-label","Texto para copiar");onde.closest(".faixa,.caixa").after(c);c.focus();c.select()}
 }
@@ -709,15 +722,15 @@ function faixas(){
   const f=avisos;f.replaceChildren();
   const por=(texto,rotulo,acao)=>{const d=no("div",null,"faixa");d.append(no("span",texto),botao(rotulo,acao));f.append(d)};
   const perdidos=[...new Set([...projetos,atual])].filter(p=>p?.solto);
-  if(perdidos.length)por("Este aparelho não está guardando o que você escreve. Copie antes de fechar o Painel.","Copiar",e=>copiar(perdidos,e.currentTarget));
-  if(versaoNova)por("Há uma versão nova do Painel.","Atualizar",()=>location.reload());
+  if(perdidos.length)por("Este aparelho não está guardando o que você escreve. Copie antes de fechar o aplicativo.","Copiar",e=>copiar(perdidos,e.currentTarget));
+  if(versaoNova)por("Há uma versão nova do aplicativo.","Atualizar",()=>location.reload());
   for(const p of [...new Set([atual,...projetos])].filter(p=>p?.juntou&&(!atual||p===atual)))
-    por(`${p.nome}: ${p.juntou>1?p.juntou+" textos mudaram":"um texto mudou"} em dois lugares. Ficaram os dois no item, separados por “[Outra versão]”. Confira.`,"Entendi",()=>{p.juntou=0;salvarAqui(p);faixas()});
+    por(`${nomeDe(p)}: ${p.juntou>1?p.juntou+" textos mudaram":"um texto mudou"} em dois lugares. Ficaram os dois no item, separados por “[Outra versão]”. Confira.`,"Entendi",()=>{p.juntou=0;salvarAqui(p);faixas()});
   if(atual)return;
   if(versaoErro&&!versaoNova&&!falha&&navigator.onLine)por("Não deu para conferir se há versão nova.","Tentar de novo",e=>{e.currentTarget.disabled=true;verificarVersao()});
   const abrir=p=>()=>abrirProjeto(p);
   const soltos=projetos.filter(p=>p.pendente&&(numeroIssue(p)||p.fora));
-  if(soltos.length)por(soltos.length>1?`${soltos.length} projetos têm mudanças que não foram salvas no GitHub.`:`${soltos[0].nome} tem mudanças que não foram salvas no GitHub.`,"Abrir",abrir(soltos[0]));
+  if(soltos.length)por(soltos.length>1?`${soltos.length} projetos têm mudanças que não foram salvas no GitHub.`:`${nomeDe(soltos[0])} tem mudanças que não foram salvas no GitHub.`,"Abrir",abrir(soltos[0]));
   if(falha)por(falha,"Tentar de novo",e=>{e.currentTarget.disabled=true;sincronizar()});
 }
 const soma=(p,f)=>[0,1,2,3].reduce((s,e)=>s+f(p,e),0),conta=(p,e)=>`${prontos(p,e)}/${total(p,e)}`,porCento=v=>v+"%";
@@ -730,11 +743,11 @@ const ondeEstava=new Map();let largou=false;
 // Tela inicial: os projetos sobem as quatro pistas, do Planejamento, embaixo, até os prontos, no alto.
 function lista(){
   if(!saindo&&aberta!=="prontos")tampar();
-  const foco=focoAtual();atual=null;etapaVista=null;avisar=()=>{};gravar=()=>{};document.body.append(barra);barra.hidden=true;tela.inert=false;vestir(null);fundo(null);document.body.classList.add("inicio");document.querySelector("main").prepend(avisos);
+  const foco=focoAtual();atual=null;etapaVista=null;avisar=()=>{};gravar=()=>{};document.body.append(barra);barra.hidden=true;vestir(null);document.body.classList.add("inicio");document.querySelector("main").prepend(avisos);
   const filtro=no("div",null,"filtro");filtro.setAttribute("role","group");filtro.setAttribute("aria-label","Mostrar");
   for(const [nome,v] of [["Tudo","Tudo"],["Jogos","Jogo"],["Aplicativos","Aplicativo"]]){
     const b=botao(nome,()=>{tipo=v;largou=false;lista()});b.setAttribute("aria-pressed",tipo===v);b.dataset.foco=v;filtro.append(b)}
-  topo.replaceChildren(no("h1","Painel do Estúdio"),filtro);faixas();
+  topo.replaceChildren(no("h1","Estúdio de criação"),filtro);faixas();
   const ladeira=no("div",null,"ladeira"),chegaram=jaProntos(),chegada=botao("",()=>abrirProntos(chegada),"chegada"),titulo=no("strong","Prontos "),ja=no("span",null,"ja"),larga=!largou&&projetos.length>0;
   const comArte=p=>!artes.get(chaveDaArte(p,"pronto"))?.classList.contains("foto");
   if(projetos.length)titulo.append(no("b",String(chegaram.length)));ja.append(...chegaram.slice(0,12).sort((a,b)=>comArte(a)-comArte(b)).map(p=>selo(p,"pronto")));chegada.append(titulo,ja,no("span",null,"xadrez"));chegada.disabled=!chegaram.length;chegada.dataset.foco="prontos";chegada.setAttribute("aria-label",`Prontos: ${chegaram.length}`);ladeira.append(chegada);
@@ -744,10 +757,10 @@ function lista(){
     if(e!==null){s.dataset.etapa=e;s.append(simbolo(e))}s.append(no("h2",nome));
     for(const p of l){
       const v=e===null?0:evolucao(p,e),b=botao("",()=>abrirProjeto(p,s),"corre"+(larga?" largada":"")),falta=p.pendente&&(numeroIssue(p)||p.fora)?(p.fora?"Fora da lista de pedidos abertos. ":"")+"Não salvo no GitHub":"";
-      b.dataset.foco="projeto "+idDe(p);b.append(no("span",p.nome,"nome"));
+      b.dataset.foco="projeto "+idDe(p);b.append(no("span",nomeDe(p),"nome"));
       if(e===null)b.append(no("span","Escolher","conta"));else b.append(no("span",conta(p,e),"conta"),no("span",porCento(v),"por"),moldura(v,selo(p)));
       if(falta)b.append(no("span",falta,"falta"));
-      b.setAttribute("aria-label",p.nome+(e===null?", sem etapa":`: ${ETAPAS[e]}, ${deTantos(prontos(p,e),total(p,e))}, ${v}%. Próximo passo: ${proximo(p)}`)+(falta?". "+falta:""));linhas.set(p,b);s.append(b);
+      b.setAttribute("aria-label",nomeDe(p)+(e===null?", sem etapa":`: ${ETAPAS[e]}, ${deTantos(prontos(p,e),total(p,e))}, ${v}%. Próximo passo: ${proximo(p)}`)+(falta?". "+falta:""));linhas.set(p,b);s.append(b);
     }
     ladeira.append(s);
   };
@@ -787,22 +800,18 @@ function campoChave(depois){
   return d;
 }
 const naoFoi=(p,x)=>`Não enviado${p.solto?" e não guardado: copie antes de fechar":", continua neste aparelho"}. `+(x instanceof TypeError?"Sem internet.":x.message);
-// Imagem do projeto: a da pasta dele, depois a do pedido, depois o melhor visual já recebido; sem nenhuma, fica só a cor.
+// Imagem do projeto: a da pasta dele, depois a do pedido, depois o melhor visual já recebido; sem nenhuma, fica só o ícone.
 const FUNDOS=["fundo.jpg","arte/referencia.jpg","arte/referencia.png"],fundos=new Map();
-function fundo(p){
-  const id=p?idDe(p):"",b=papel.querySelector("b");topo.parentNode.className="";
-  if(papel.dataset.de!==id){papel.dataset.de=id;b.style.backgroundImage=""}if(p)imagemDe(p,(u,print)=>{if(papel.dataset.de===id&&u&&!print)b.style.backgroundImage=`url("${u}")`});
-}
 const melhorVisual=p=>(p.itens?[...visuais(p,2),...visuais(p,1)]:[])[0]?.arquivo||"";
 function imagemDe(p,pronta){
-  const v=melhorVisual(p),print=v?enderecoDe(v):"",dar=u=>pronta(u,!!u&&u===print),id=idDe(p)+"|"+v;if(fundos.has(id))return dar(fundos.get(id));
-  const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:""),l=[...base?FUNDOS.map(f=>base+f):[],...p.imagem?[p.imagem]:[],...v?[print]:[]],img=new Image();let n=0;
-  img.onload=()=>{fundos.set(id,l[n]);dar(l[n])};
+  const v=melhorVisual(p),id=idDe(p)+"|"+v;if(fundos.has(id))return pronta(fundos.get(id));
+  const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:""),l=[...base?FUNDOS.map(f=>base+f):[],...p.imagem?[p.imagem]:[],...v?[enderecoDe(v)]:[]],img=new Image();let n=0;
+  img.onload=()=>{fundos.set(id,l[n]);pronta(l[n])};
   img.onerror=()=>{if(++n<l.length)img.src=l[n];else if(navigator.onLine)fundos.set(id,"")};
   if(l.length)img.src=l[0];
 }
 // A arte já carregada é reaproveitada, para os cartões não piscarem a cada atualização da lista.
-const artes=new Map(),chaveDaArte=(p,onde)=>[idDe(p),onde,melhorVisual(p)].join("|");
+const artes=new Map(),chaveDaArte=(p,onde)=>[idDe(p),onde,melhorVisual(p),nomeDe(p)[0]].join("|");
 // Cada lugar tem a sua, porque a mesma pode estar em dois ao mesmo tempo. Trocou o visual que representa o projeto, a arte é outra.
 function arte(p,onde=""){
   const id=chaveDaArte(p,onde),pronta=artes.get(id);if(pronta&&(pronta.classList.contains("foto")||pronta.querySelector(":scope>img")))return pronta;
@@ -824,7 +833,7 @@ const recortes=new Map();
 // Enquanto uma imagem carrega, a peça pode mudar: só entra se ainda for a da vez.
 function peca(m,onde,antes,daVez=()=>true){
   const u=enderecoDe(m.arquivo),b=botao("",()=>ampliar(u,m.nome)),i=no("img");i.alt="Ampliar "+m.nome;b.append(i);
-  const por=()=>{if(recortes.get(u)){b.className="recorte";onde.prepend(b)}else{b.className="diagonal";antes.before(b)}};
+  const por=()=>{if(recortes.get(u)){b.className="recorte";onde.prepend(b)}else if(antes){b.className="diagonal";antes.before(b)}};
   i.onerror=()=>b.remove();
   if(recortes.has(u)||!/\.(png|webp)$/i.test(u)){i.src=u;return por()}
   i.crossOrigin="anonymous";i.onload=()=>{
@@ -861,11 +870,11 @@ function alto(titulo){
 }
 function pintarProntos(){
   const f=no("article",null,"folha osProntos"),g=no("div",null,"estante"),l=jaProntos(),rolagem=rolo.querySelector(".osProntos")?.scrollTop||0;
-  for(const p of l){const d=no("div"),b=botao("",()=>abrirProjeto(p)),u=p.teste?.url||p.link;b.dataset.foco="pronto "+idDe(p);b.append(arte(p,"estante"),no("span",p.nome));d.append(b);if(u){const a=link(p.teste?.url?"Testar em teste":"Testar",u,"testar");a.setAttribute("aria-label",`Testar ${p.nome}`);d.append(a)}g.append(d)}
+  for(const p of l){const d=no("div"),b=botao("",()=>abrirProjeto(p)),u=p.teste?.url||p.link;b.dataset.foco="pronto "+idDe(p);b.append(arte(p,"estante"),no("span",nomeDe(p)));d.append(b);if(u){const a=link(p.teste?.url?"Testar em teste":"Testar",u,"testar");a.setAttribute("aria-label",`Testar ${nomeDe(p)}`);d.append(a)}g.append(d)}
   f.append(no("h1",`Prontos ${l.length}`),g);delete cheia.dataset.etapa;alto("");altoCheia.classList.add("rolou");abas.hidden=true;rolo.replaceChildren(f);f.scrollTop=rolagem;capaDe=null;
   document.querySelector('meta[name="theme-color"]').content="#ffc857";
 }
-const MARCAS={ok:'<path d="M2 8.5l4 4L14 4"/>',Testando:'<path d="M4 2l9 6-9 6z" fill="currentColor" stroke="none"/>',Reprovado:'<path d="M3 3l10 10M13 3L3 13"/>',Fazendo:'<path d="M2.3 2.3h11.4v11.4H2.3z"/><path d="M2.3 8h11.4v5.7H2.3z" fill="currentColor"/>',"A fazer":'<path d="M2.3 2.3h11.4v11.4H2.3z"/>'};
+const MARCAS={Pronto:'<path d="M2 8.5l4 4L14 4"/>',Testando:'<path d="M4 2l9 6-9 6z" fill="currentColor" stroke="none"/>',Reprovado:'<path d="M3 3l10 10M13 3L3 13"/>',"Não tem":'<path d="M2 8h12"/>',Fazendo:'<path d="M2.3 2.3h11.4v11.4H2.3z"/><path d="M2.3 8h11.4v5.7H2.3z" fill="currentColor"/>',"A fazer":'<path d="M2.3 2.3h11.4v11.4H2.3z"/>'};
 // O próximo passo como ordem curta, e a parte que ele abre.
 function passo(p){
   const e=p.etapa;if(e===null)return {ordem:"Escolher a etapa"};if(e>3)return {ordem:"Pronto"};
@@ -876,9 +885,9 @@ function passo(p){
 }
 // Resumo: uma folha só por projeto, com o próximo passo, o total e as quatro etapas.
 function folhaResumo(p,ir,decide){
-  const f=no("article",null,"folha oResumo"),foto=no("div",null,"foto"),manchete=no("div",null,"manchete"),pe=no("div",null,"pe"),q=passo(p),d=q.parte&&DESENHOS[Object.keys(DESENHOS).find(k=>q.parte.nome.startsWith(k))],nome=no("h1",p.nome,"tira"),feitosTudo=soma(p,prontos),tudo=soma(p,total);
+  const f=no("article",null,"folha oResumo"),foto=no("div",null,"foto"),manchete=no("div",null,"manchete"),pe=no("div",null,"pe"),q=passo(p),nome=no("h1",nomeDe(p),"tira"),feitosTudo=soma(p,prontos),tudo=soma(p,total);
   if(p.etapa!==null&&p.etapa<4)f.dataset.etapa=p.etapa;
-  const s=simbolo(Math.min(p.etapa??0,3));if(d){s.setAttribute("viewBox","0 0 256 256");s.classList.add("cheia");s.innerHTML=`<path d="${d}"/>`}foto.append(s);
+  foto.append(desenho(q.parte?.nome,Math.min(p.etapa??0,3)));
   imagemDe(p,u=>{if(!u)return;const i=no("i");i.style.backgroundImage=`url("${u}")`;foto.replaceChildren(i)});
   manchete.append(gigante("h2",q.ordem));
   const quanto=no("p",null,"quanto"),lado=no("div",null,"lado");quanto.append(porcento(Math.floor(100*feitosTudo/tudo)));lado.append(no("p",`Projeto: ${feitosTudo}/${tudo} itens`));
@@ -901,7 +910,7 @@ function folhaResumo(p,ir,decide){
 // Rascunho que não está mais na lista: dá para recuperar o texto.
 function rascunho(p){
   const d=no("div",null,"caixa"),b=no("div",null,"acoes");
-  const apagar=botao("Apagar o rascunho",()=>{if(!confirm(`Apagar o rascunho de ${p.nome} deste aparelho? Não dá para desfazer.`))return;try{localStorage.removeItem(PREFIXO+idDe(p))}catch(x){}conhecidos.delete(idDe(p));projetos=projetos.filter(x=>x!==p);lista()},"leve");apagar.hidden=!p.pendente;
+  const apagar=botao("Apagar o rascunho",()=>{if(!confirm(`Apagar o rascunho de ${nomeDe(p)} deste aparelho? Não dá para desfazer.`))return;try{localStorage.removeItem(PREFIXO+idDe(p))}catch(x){}conhecidos.delete(idDe(p));projetos=projetos.filter(x=>x!==p);lista()},"leve");apagar.hidden=!p.pendente;
   b.append(botao("Copiar o texto",x=>copiar([p],x.currentTarget),"leve"),apagar);
   d.append(no("strong",numeroIssue(p)?"O pedido deste projeto não está mais aberto":"Este rascunho não está ligado a um pedido"),no("p","Aqui só dá para recuperar o texto; a etapa não muda. "+(!p.pendente?"O texto já está salvo na issue.":numeroIssue(p)?"O que você escreveu ainda não foi salvo. Salve, copie ou apague.":"Copie o que quiser aproveitar e depois apague."),"nota"),b);return d;
 }
@@ -915,7 +924,7 @@ function folhaEtapa(p,e,decide){
   partesDe(p,e).forEach(({nome,s,alvo},k)=>{
     if(grupos[k]?.grupo)l.append(no("h3",grupos[k].x.grupo,"grupo"));
     const x=PARTES[p.tipo][e][k],t=e===3?1:x.itens.length,feitas=e===3?+feito(s):feitos(p,e,x),b=botao("",()=>projeto(p,e,alvo),"linhaSub");b.dataset.s=s;b.dataset.foco=`parte${e}-${k}`;
-    b.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6">${MARCAS[feito(s)?"ok":s]}</svg>`;b.append(no("strong",naTira(nome)));if(e<3)b.append(no("span",`${feitas}/${t}`,"conta"));
+    b.innerHTML=marcaDe(feito(s)?"Pronto":s);b.append(no("strong",naTira(nome)));if(e<3)b.append(no("span",`${feitas}/${t}`,"conta"));
     b.setAttribute("aria-label",`${nome}, ${s}${e<3?", "+deTantos(feitas,t):""}`);l.append(b)});
   f.append(simbolo(e,"marca"),dentro,l);
   const [m]=visuais(p,e);if(m)peca(m,quadro,l);
@@ -926,10 +935,9 @@ function capa(p,i){
   const mesma=aberta===p,foco=focoAtual(),antes=capaDe;if(i===undefined)i=mesma?folhaVista:0;
   // A etapa foi aprovada: quem estava nela segue para a próxima.
   if(mesma&&atual===p&&antes!==undefined&&antes!==p.etapa&&folhaVista===(antes??-1)+1)i=p.etapa>3?0:(p.etapa??-1)+1;
-  // A subetapa que estava aberta sai de baixo da folha.
-  if(etapaVista!==null){parar();topo.replaceChildren();tela.replaceChildren()}
-  capaDe=p.etapa;atual=p;etapaVista=null;subVista=itemVisto=null;tela.inert=false;
-  destampar(p);peCheia.prepend(avisos,barra);abas.hidden=false;alto(p.nome);
+  if(etapaVista!==null)parar();
+  capaDe=p.etapa;atual=p;etapaVista=null;subVista=null;
+  destampar(p);peCheia.prepend(avisos,barra);abas.hidden=false;abas.className="";abas.setAttribute("aria-label","Resumo e etapas");alto(nomeDe(p));
   const ir=(n,fim)=>{const f=rolo.children[n];if(!f)return;f.scrollTop=0;rolo.scrollTo({left:n*rolo.clientWidth,behavior:calmo()?"auto":"smooth"});if(fim)f.querySelector(".decide")?.scrollIntoView({block:"center"})};
   const aoDecidir=e=>decisoes(p,e,()=>capa(p)),novas=[folhaResumo(p,ir,aoDecidir(Math.min(p.etapa??0,3))),...[0,1,2,3].map(e=>folhaEtapa(p,e,aoDecidir(e)))];
   if(mesma&&rolo.children.length===5)novas.forEach((f,n)=>{
@@ -940,7 +948,7 @@ function capa(p,i){
   abas.replaceChildren(...["Resumo",...CURTAS].map((t,n)=>{
     const e=n-1,b=botao("",()=>ir(n),n&&e===p.etapa?"aqui":""),s=no("span"),passou=n&&p.etapa!==null&&e<p.etapa,geral=Math.floor(100*soma(p,prontos)/soma(p,total));let desenho;if(n){b.dataset.etapa=e;desenho=simbolo(e)}else{desenho=simbolo(0);desenho.innerHTML='<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'}
     s.append(desenho,no("em",t),n?conta(p,e):porCento(geral));b.append(s);b.dataset.foco="aba"+n;b.setAttribute("aria-label",n?`${n}. ${ETAPAS[e]}${passou?", aprovada":e===p.etapa?", etapa atual":""}, ${deTantos(prontos(p,e),total(p,e))}`:`Resumo, ${geral}% do projeto`);return b}));
-  const {avisa}=barraDe(p,()=>{},()=>capa(p),true);avisa();faixas();
+  const {avisa}=barraDe(p,()=>capa(p));avisa();faixas();
   rolo.inert=abas.inert=!!p.decidindo;
   telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,campos:()=>capa(p)};
   if(!mesma||telaAgora!==idDe(p))rolo.scrollLeft=i*rolo.clientWidth;else if(i!==folhaVista)ir(i);
@@ -951,24 +959,27 @@ function capa(p,i){
 let parada;
 function marcarFolha(n){
   if(aberta!==atual||!atual||n===folhaVista)return;folhaVista=n;
-  const e=n?n-1:atual.etapa!==null&&atual.etapa<4?atual.etapa:null;vestir(e,true);if(e===null)delete cheia.dataset.etapa;else cheia.dataset.etapa=e;
+  const e=n?n-1:atual.etapa!==null&&atual.etapa<4?atual.etapa:null;vestir(e);if(e===null)delete cheia.dataset.etapa;else cheia.dataset.etapa=e;
   altoCheia.lastChild.hidden=!n;altoCheia.classList.toggle("rolou",rolo.children[n]?.scrollTop>24);[...abas.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===n));
   // As folhas vizinhas só saem do alcance do teclado depois que o dedo solta.
   clearTimeout(parada);rolo.children[n].inert=false;
   // Quem já voltou para a estante ou para o início não tem mais folhas para aquietar.
   parada=setTimeout(()=>{if(aberta===atual)[...rolo.children].forEach((f,k)=>{f.inert=k!==folhaVista})},250);
 }
-rolo.onscroll=()=>{if(aberta&&aberta!=="prontos"&&rolo.clientWidth)marcarFolha(Math.round(rolo.scrollLeft/rolo.clientWidth))};
-addEventListener("resize",()=>{if(aberta&&aberta!=="prontos")rolo.scrollLeft=folhaVista*rolo.clientWidth});
+rolo.onscroll=()=>{if(!aberta||aberta==="prontos"||!rolo.clientWidth)return;const n=Math.round(rolo.scrollLeft/rolo.clientWidth);if(aberta==="subs")telaProjeto.mostrar(n);else marcarFolha(n)};
+const naTela=()=>aberta==="subs"?subVista:folhaVista;
+let largo=innerWidth;
+// Abrir o teclado só muda a altura: as letras só são medidas de novo quando a largura muda.
+addEventListener("resize",()=>{if(!aberta||aberta==="prontos"||largo===innerWidth)return;largo=innerWidth;if(aberta==="subs")telaProjeto.medir();rolo.scrollLeft=naTela()*rolo.clientWidth});
 // No computador, as setas fazem o papel do dedo e Esc volta.
 addEventListener("keydown",e=>{
   if(!aberta||document.querySelector("dialog[open]")||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  if(e.key==="Escape")return voltarInicio();const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d||aberta==="prontos")return;
-  e.preventDefault();abas.children[folhaVista+d]?.click();
+  if(e.key==="Escape")return altoCheia.querySelector("button").click();const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d||aberta==="prontos")return;
+  e.preventDefault();abas.children[naTela()+d]?.click();
 });
 // Barra de baixo: sempre diz se o que está aqui já foi para o GitHub. Nas folhas, só aparece quando há algo a dizer.
-function barraDe(p,atualizar,refazer,nasFolhas){
-  barra.hidden=false;barra.classList.remove("naSub");barra.querySelectorAll("button").forEach(b=>b.remove());
+function barraDe(p,refazer){
+  barra.hidden=false;barra.querySelectorAll("button").forEach(b=>b.remove());
   const aqui=()=>atual===p;
   gravar=async()=>{
     p.enviar=true;salvarAqui(p);const envio=enviar(p);avisar();let m;
@@ -978,22 +989,21 @@ function barraDe(p,atualizar,refazer,nasFolhas){
   const acao=botao("Salvar",()=>gravar(),"salvar"),grava=!!numeroIssue(p)&&!!chaveGH();
   const pedirChave=()=>{
     let c=document.getElementById("chaveAqui");
-    if(!c){c=no("div",null,"caixa");c.id="chaveAqui";c.append(no("strong","Chave do GitHub"),campoChave(()=>{c.remove();refazer()}));if(nasFolhas)rolo.children[folhaVista].querySelector(".recado,.pe").after(c);else tela.prepend(c)}
+    if(!c){c=no("div",null,"caixa");c.id="chaveAqui";c.append(no("strong","Chave do GitHub"),campoChave(()=>{c.remove();refazer()}));rolo.children[naTela()].querySelector(".recado,.pe,.dentro").after(c)}
     c.scrollIntoView({block:"center"});c.querySelector("input").focus({preventScroll:true});
   };
   // Nas folhas a barra só aparece quando há o que fazer: falta a chave, o primeiro registro ou enviar uma mudança.
-  const some=m=>{if(nasFolhas)barra.hidden=!(m||numeroIssue(p)&&SEGURO&&(!grava||!p.versao)||p.pendente||p.enviando)};
+  const some=m=>{barra.hidden=!(m||numeroIssue(p)&&SEGURO&&(!grava||!p.versao)||p.pendente||p.enviando)};
   const mostrar=m=>{
     acao.disabled=!!p.enviando||!p.pendente&&!!p.versao;some(m);
     avisoBarra.textContent=p.enviando?"Enviando…":m||(p.pendente?"Há mudanças não enviadas":rodando&&!p.conferido?"Conferindo no GitHub…":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não foi salvo no GitHub");
-    atualizar();
   };
   if(!numeroIssue(p))avisoBarra.textContent=p.fora?"Rascunho sem pedido: só neste aparelho":"Sem pedido aberto: fica só neste aparelho";
   else if(!SEGURO)avisoBarra.textContent="Endereço de teste: aqui não dá para salvar no GitHub";
   else if(grava)barra.firstElementChild.append(acao);
   else{avisoBarra.textContent="Para salvar, falta a chave";barra.firstElementChild.append(botao("Informar a chave",pedirChave,"salvar"))}
   const dizer=m=>{avisoBarra.textContent=m;barra.hidden=false};
-  avisar=grava&&SEGURO?mostrar:()=>{some();atualizar()};
+  avisar=grava&&SEGURO?mostrar:()=>some();
   return {acao,pedirChave,dizer,avisa:()=>avisar()};
 }
 // O que só o Tales decide: aprovar, reprovar, voltar e escolher a etapa.
@@ -1006,9 +1016,9 @@ function decisoes(p,e,refazer){
     recado.hidden=true;
     if(!numeroIssue(p)){if(!confirm(pergunta))return;Object.assign(p,muda());salvar();return renovar(p)}
     if(!SEGURO)return dizer("Endereço de teste: aqui a etapa não muda.");
-    const {pedirChave,acao,dizer:naBarra}=barraDe(p,()=>{},refazer,true);
+    const {pedirChave,acao,dizer:naBarra}=barraDe(p,refazer);
     if(!chaveGH()){pedirChave();return naBarra("Só você decide a etapa: informe a chave")}
-    const aqui=()=>atual===p,travar=v=>{document.querySelectorAll(".decide").forEach(b=>{b.disabled=v});rolo.inert=abas.inert=tela.inert=v};
+    const aqui=()=>atual===p,travar=v=>{document.querySelectorAll(".decide").forEach(b=>{b.disabled=v});rolo.inert=abas.inert=v};
     let m="";const feitoAgora=decidir(p,{pode,pergunta,muda});
     // Enquanto o GitHub não confirma, nada muda nesta tela.
     travar(true);acao.disabled=true;naBarra("Conferindo no GitHub…");
@@ -1026,7 +1036,7 @@ function decisoes(p,e,refazer){
       // Só as quatro etapas podem ser escolhidas; pronto vem da aprovação ou da publicação.
       if(p.etapa===null||p.etapa>3){const o=no("option",p.etapa===null?"Escolha a etapa":"Pronto");o.value=String(p.etapa);o.disabled=true;sel.append(o)}
       ETAPAS.forEach((n,i)=>{const o=no("option",`${i+1}. ${n}`);o.value=String(i);sel.append(o)});
-      sel.value=String(p.etapa);sel.className="decide";sel.onchange=async()=>{const n=+sel.value;sel.blur();await decidirEtapa(`Mudar ${p.nome} para "${ETAPAS[n]}"?`,()=>para(n));sel.value=String(p.etapa)};
+      sel.value=String(p.etapa);sel.className="decide";sel.onchange=async()=>{const n=+sel.value;sel.blur();await decidirEtapa(`Mudar ${nomeDe(p)} para "${ETAPAS[n]}"?`,()=>para(n));sel.value=String(p.etapa)};
       l.append(sel);c.append(l,recado);return c;
     },
     fim(){
@@ -1037,92 +1047,113 @@ function decisoes(p,e,refazer){
         decidirEtapa("Você, Tales, aprova esta etapa?",()=>para(e+1,{aprovacoes:[...p.aprovacoes.filter(a=>a.etapa!==e),{etapa:e,data:hoje()}]}),podeAprovar);
       },"cheio decide"));
       if(e===3)l.append(botao("Reprovou: voltar para a Produção",()=>decidirEtapa("Reprovar e voltar para a Produção? A aprovação da Produção é desfeita.",()=>para(2,{reprovacoes:[...p.reprovacoes,{etapa:3,data:hoje()}]})),"leve decide"));
-      f.append(l,recado);if(e>0&&e<3)f.append(botao("Voltar para a etapa anterior",()=>decidirEtapa(`Voltar ${p.nome} para ${ETAPAS[e-1]}? A aprovação dela é desfeita.`,()=>para(e-1)),"mudar decide"));return f;
+      f.append(l,recado);if(e>0&&e<3)f.append(botao("Voltar para a etapa anterior",()=>decidirEtapa(`Voltar ${nomeDe(p)} para ${ETAPAS[e-1]}? A aprovação dela é desfeita.`,()=>para(e-1)),"mudar decide"));return f;
     }};
 }
-// Subetapa e item: cada um tem a tela dele. A lista das subetapas fica na folha da etapa.
+// Subetapas da etapa, lado a lado. Os itens são tiras, e o texto se escreve na própria tira, sem abrir outra tela.
 function projeto(p,e,alvo){
   if(!alvo&&(atual!==p||etapaVista!==e||subVista===null))return capa(p,e+1);
-  const foco=focoAtual(),subs=[],itens=[];if(alvo)subVista=itemVisto=null;
-  vestir(e);tampar();atual=p;etapaVista=e;document.querySelector("main").prepend(avisos);document.body.append(barra);tela.replaceChildren();
-  barraDe(p,()=>atualizar(),()=>projeto(p,e));
-
-  // Alto da subetapa e do item: voltar um passo e o nome.
-  const cima=no("div",null,"cima"),voltarUm=botao("",()=>fechar(),"voltar"),doProjeto=no("span",p.nome);cima.append(voltarUm,doProjeto);
-  const passar=n=>itemVisto===null?abrirSub(subVista+n):abrirItem(itemVisto+n);
-  const anterior=botao("‹ Anterior",()=>passar(-1),"passar"),proxima=botao("Próxima ›",()=>passar(1),"passar proxima");
-  barra.firstElementChild.append(anterior,proxima);barra.classList.add("naSub");
-  // O item volta para a lista da subetapa. Na Qualidade, e em subetapa de um item só, volta direto para a folha da etapa.
-  const temLista=s=>e<3&&s.x.itens.length>1;
-  // Trocar de tela só mostra e esconde: nada do que foi escrito é refeito.
-  const ver=()=>{
-    const s=subs[subVista],i=itens[itemVisto],onde=i?itemVisto:subVista;
-    subs.forEach(x=>{x.secao.hidden=x!==s||!!i});itens.forEach(x=>{x.det.hidden=x!==i});
-    const curto=naTira(s.x.nome),nomeSub=i?no("h1",i.nome,"doItem"+(i.nome.length>70?" longo":i.nome.length>32?" medio":"")):gigante("h1",curto),inteiro=i||curto===s.x.nome?[]:[no("p",s.x.nome,"completo")];marcarAlto(e,s.x.nome);doProjeto.hidden=!!i&&temLista(s);doProjeto.textContent=i&&e<3?s.x.nome:p.nome;
-    voltarUm.textContent="‹ "+(i&&temLista(s)?curto:CURTAS[e]);
-    anterior.disabled=!onde;proxima.disabled=onde===(i?itens:subs).length-1;topo.replaceChildren(cima,nomeSub,...inteiro);
-    atualizar();mostrarTela([idDe(p),e,subVista,...i?[itemVisto]:[]].join("/"));i?.crescer();i?.mostrar();
-  };
-  const abrirItem=n=>{itemVisto=n;subVista=itens[n].sub;ver()};
-  // Subetapa de um item só abre direto nele.
-  const abrirSub=k=>{subVista=k;itemVisto=subs[k].x.itens.length>1?null:itens.findIndex(x=>x.sub===k);ver()};
-  const fechar=()=>{
-    let l;
-    if(itemVisto!==null&&temLista(subs[subVista])){l=itens[itemVisto].linha;itemVisto=null;ver()}
-    else{const tira=`parte${e}-${e===3?itemVisto:subVista}`;capa(p,e+1);l=rolo.querySelector(`[data-foco="${tira}"]`)}
-    l.scrollIntoView({block:"center"});l.focus({preventScroll:true});
-  };
-
-  // O quadro da subetapa: porcentagem, barra e conta.
-  const quadro=nome=>{const d=no("div",null,"evolucao"),alto=no("div"),v=porcento(0),b=moldura(0),conta=no("p");alto.append(no("h2",nome),v);d.append(alto,b,conta);return {d,por:(n,texto)=>{v.firstChild.data=n;b.style.setProperty("--v",n);conta.textContent=texto}}};
-  function atualizar(){subs.forEach(({x,evolui,arteDela})=>{const f=feitos(p,e,x),q=x.itens.length;arteDela();evolui.por(Math.floor(100*f/q),deTantos(f,q))})}
-  PARTES[p.tipo][e].forEach((x,k)=>{
-    const secao=no("section",null,"sub"),evolui=quadro("Evolução"),lista=no("div",null,"painel"),apoios=no("div",null,"apoios");secao.append(evolui.d,lista,apoios);
-    // A melhor imagem que a subetapa já recebeu abre a tela dela.
-    let vista="",vez=0;const arteDela=()=>{const [m]=imagensDe(p,e,x),q=m?m.nome+m.arquivo:"";if(q===vista)return;vista=q;const minha=++vez;secao.querySelectorAll(".recorte,.diagonal").forEach(b=>b.remove());if(m)peca(m,evolui.d,lista,()=>minha===vez)};
-    x.itens.forEach((nome,i)=>{
-      const d=()=>item(p,e,x.nome,nome),n=itens.length,det=no("section",null,"item"),linha=botao("",()=>abrirItem(n),"linhaItem"),marca=no("span");
-      linha.append(no("span",String.fromCharCode(97+i)+")","num"),no("strong",nome),marca);lista.append(linha);
-      const l=no("label","Situação"),s=no("select");s.setAttribute("aria-label","Situação de "+nome);
-      for(const v of SITUACOES)if(v!=="Reprovado"||e===3)s.append(no("option",v));// Em etapa aprovada, só o que ficou aberto pode ser completado.
-      const livre=e===p.etapa||p.etapa<4&&e<p.etapa&&!feito(d().situacao);s.disabled=!livre;
-      s.onchange=()=>{d().situacao=s.value;salvar();if(feito(s.value))det.querySelector(".faltando")?.remove();marcar();atualizar()};
-      const marcar=()=>{const v=d(),n=paraVer(v,nome);linha.dataset.s=v.situacao;pintarEstado(marca,v.situacao,n?`${v.situacao} · ${escolhe(nome)?"escolher um":n+" para ver"}`:"")};
-      // O campo cresce com o texto, para dar para ler tudo.
-      const crescer=()=>{if(nota.scrollHeight>nota.clientHeight)nota.style.height=nota.scrollHeight+2+"px"};
-      const texto=campo("O que será feito","Escreva o plano",d().nota,v=>{d().nota=v;crescer()}),nota=texto.querySelector("textarea"),daIA=no("div",null,"ia");
-      l.append(s);
-      // Na etapa atual, a decisão sobre o material muda a situação: mudança pedida volta para Fazendo;
-      // tudo do seu gosto, e a IA já tendo entregado (Testando), vira Pronto.
-      let antes="";
-      const mat=material(d,x=>{
-        if(x&&livre){
-          const v=d(),ficou=escolhida(v,nome),tem=pecas(v).some(m=>m.decisao==="mudar");
-          if(ficou){v.situacao="Pronto";det.querySelector(".faltando")?.remove()}
-          else if(tem){if(v.situacao!=="Fazendo"){antes=v.situacao==="Pronto"?"Testando":v.situacao;v.situacao="Fazendo"}}
-          else{if(x.era==="mudar"&&antes){v.situacao=antes;antes=""}
-            if(v.situacao==="Testando"&&!paraVer(v,nome)){v.situacao="Pronto";det.querySelector(".faltando")?.remove()}
-            else if(v.situacao==="Pronto"&&paraVer(v,nome))v.situacao="Testando"}
-        }
-        salvar();pintar();atualizar();
-      },escolhe(nome));
-      det.append(mat.caixa,l,texto,daIA);
-      const pintar=()=>{const v=d();if(nota.value!==v.nota){nota.value=v.nota;crescer()}pintarIA(daIA,v.ia);s.value=v.situacao;marcar();mat.pintar()};
-      itens.push({nome,d,det,linha,sub:k,pintar,crescer,mostrar:()=>mat.pintar(true)});
-    });
-    for(const g of x.guias){apoios.append(link("Guia: "+GUIA[g][0],GUIAS+GUIA[g][1]+(g==="criativa"?CRIATIVA[e]:""),"guia"))}
-    if(x.ferramenta)apoios.append(no("p","Ferramenta: "+x.ferramenta,"apoio"));
-    subs.push({x,secao,evolui,arteDela});
+  const partes=PARTES[p.tipo][e],mesma=aberta==="subs"&&!alvo,foco=focoAtual(),rolagem=mesma?[...rolo.children].map(f=>f.scrollTop):[];
+  if(alvo)subVista=Math.max(0,partes.findIndex(x=>x.nome===(alvo.parte||alvo.sub)));
+  let ultimo=0,levar=false;parar();atual=p;etapaVista=e;destampar("subs");vestir(e);cheia.dataset.etapa=e;peCheia.prepend(avisos,barra);
+  // Volta para a folha da etapa, na tira de onde saiu.
+  const fechar=()=>{const tira=`parte${e}-${e===3?ultimo:subVista}`;capa(p,e+1);const l=rolo.querySelector(`[data-foco="${tira}"]`);l.scrollIntoView({block:"center"});l.focus({preventScroll:true})};
+  const doProjeto=no("span",nomeDe(p));altoCheia.replaceChildren(botao("‹ "+CURTAS[e],fechar,"voltar"),doProjeto);
+  const ir=k=>rolo.scrollTo({left:k*rolo.clientWidth,behavior:calmo()?"auto":"smooth"});
+  const subs=partes.map((x,k)=>{
+    const f=no("article",null,"folha sub"+(k===subVista&&!mesma?" anda":"")),alto=no("div",null,"dentro"),placar=no("div",null,"placar"),v=porcento(0),b=moldura(0),c=no("span",null,"conta"),curto=naTira(x.nome),h=gigante("h1",curto),apoios=no("div",null,"apoios");
+    f.dataset.etapa=e;alto.append(h);if(curto!==x.nome)alto.append(no("p",x.nome,"completo"));placar.append(v,b,c);alto.append(placar);f.append(desenho(x.nome,e,"marca"),alto);
+    const aba=botao("",()=>ir(k)),s=no("span"),n=no("b");s.append(desenho(x.nome,e),no("em",curto),n);aba.append(s);aba.dataset.foco="sub"+k;
+    let visto=false;const contar=()=>{const a=feitos(p,e,x),q=x.itens.length,m=Math.floor(100*a/q);v.firstChild.data=m;b.style.setProperty("--v",m);n.textContent=c.textContent=`${a}/${q}`;c.setAttribute("aria-label",deTantos(a,q));aba.classList.toggle("feito",a===q);aba.setAttribute("aria-label",`${x.nome}, ${deTantos(a,q)}`);if(visto)arteDela()};
+    // O personagem ou objeto recortado que a subetapa já recebeu sai da moldura, ao lado do número.
+    // O recorte entra quando a imagem chega: a folha compensa, para o item em uso não sair do lugar.
+    let antes=0;new ResizeObserver(()=>{const agora=placar.offsetHeight;if(antes&&agora&&f.scrollTop>placar.offsetTop)f.scrollTop+=agora-antes;antes=agora}).observe(placar);
+    let vista="",vez=0;const arteDela=()=>{const m=imagensDe(p,e,x).find(m=>/\.(png|webp)$/i.test(m.arquivo)),q=m?m.nome+m.arquivo:"";if(q===vista)return;vista=q;const minha=++vez;placar.querySelector(".recorte")?.remove();if(m)peca(m,placar,null,()=>minha===vez)};
+    const itens=x.itens.map(nome=>{const i=umItem(p,e,x,nome,()=>{ultimo=itens.indexOf(i)},()=>{salvar();contar();doProjeto.textContent=nomeDe(p)});f.append(i.caixa);return i});
+    for(const g of x.guias)apoios.append(link("Guia: "+GUIA[g][0],GUIAS+GUIA[g][1]+(g==="criativa"?CRIATIVA[e]:""),"guia"));
+    if(x.ferramenta)apoios.append(no("p","Ferramenta: "+x.ferramenta,"apoio"));if(apoios.children.length)f.append(apoios);
+    if(partes[k+1]){const q=botao(naTira(partes[k+1].nome),()=>{levar=true;ir(k+1)},"seguinte");q.append(no("span","›"));q.setAttribute("aria-label","Próxima: "+partes[k+1].nome);f.append(q)}
+    f.onscroll=()=>{if(rolo.children[subVista]===f)altoCheia.classList.toggle("rolou",f.scrollTop>24)};
+    return {f,h,aba,itens,contar,abrir:()=>{visto=true;itens.forEach(i=>i.mostrar());arteDela()}};
   });
-  tela.append(...subs.map(s=>s.secao),...itens.map(x=>x.det));
-  tela.inert=!!p.decidindo;
-  telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,campos:()=>{itens.forEach(x=>x.pintar());faixas();avisar()}};
-  itens.forEach(x=>x.pintar());
-  avisar();
-  const n=alvo?.parte?itens.findIndex(i=>i.nome===alvo.nome&&subs[i.sub].x.nome===alvo.parte):-1;
-  faixas();fundo(p);const k=alvo?.sub?subs.findIndex(s=>s.x.nome===alvo.sub):-1;
-  if(alvo?.faltam){const m=no("p",alvo.faltam>1?`Ainda não dá para aprovar: faltam ${alvo.faltam} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.","faltando");m.setAttribute("role","alert");m.append(" Quando terminar, mude a situação para Pronto ou Não tem.");itens[n].det.prepend(m)}
-  if(n>=0)abrirItem(n);else if(k>=0)abrirSub(k);else ver();devolverFoco(foco);
+  rolo.replaceChildren(...subs.map(s=>s.f));abas.replaceChildren(...subs.map(s=>s.aba));abas.className="deSubs";abas.hidden=subs.length<2;abas.setAttribute("aria-label","Subetapas");
+  const pintar=()=>subs.forEach(s=>{s.itens.forEach(i=>i.pintar());s.contar()});
+  // A aba, o som e os arquivos acompanham a subetapa que está na tela.
+  const mostrar=(k,primeira)=>{
+    if(k===subVista&&!primeira||!subs[k])return;
+    if(!primeira){parar();rolo.querySelectorAll("video").forEach(v=>v.pause());telaAgora=chave(k);ultimo=0}
+    subVista=k;const {f,h,aba,abrir}=subs[k];
+    // Quem estava em um controle da folha anterior, ou tocou na próxima, segue no título da nova.
+    if(!primeira&&(levar||rolo.contains(document.activeElement))){f.inert=false;h.tabIndex=-1;h.focus({preventScroll:true})}levar=false;altoCheia.classList.toggle("rolou",f.scrollTop>24);subs.forEach((s,n)=>s.aba.setAttribute("aria-pressed",n===k));
+    abas.scrollTo({left:aba.offsetLeft-(abas.clientWidth-aba.offsetWidth)/2,behavior:primeira||calmo()?"auto":"smooth"});abrir();
+    clearTimeout(parada);f.inert=false;parada=setTimeout(()=>{if(aberta==="subs"&&f.isConnected)subs.forEach((s,n)=>{s.f.inert=n!==subVista})},250);
+  };
+  const chave=k=>[idDe(p),e,k].join("/"),medir=()=>subs.forEach(s=>s.itens.forEach(i=>i.medir()));
+  telaProjeto={etapa:p.etapa,id:idDe(p),fora:!!p.fora,mostrar,medir,campos:()=>{pintar();doProjeto.textContent=nomeDe(p);faixas();avisar()}};
+  barraDe(p,()=>projeto(p,e));avisar();faixas();pintar();medir();
+  rolo.inert=abas.inert=!!p.decidindo;
+  rolo.scrollLeft=subVista*rolo.clientWidth;rolagem.forEach((y,k)=>{rolo.children[k].scrollTop=y});
+  const aqui=subs[subVista];mostrar(subVista,true);mostrarTela(chave(subVista),aqui.h);
+  const i=alvo?.parte?aqui.itens.find(i=>i.nome===alvo.nome):null;
+  if(i){ultimo=aqui.itens.indexOf(i);if(alvo.faltam)i.avisar(alvo.faltam);if(ultimo||alvo.faltam)aqui.f.scrollTop=i.caixa.offsetTop-altoCheia.offsetHeight-12}
+  devolverFoco(foco);
+}
+// Muda algo na folha sem tirar do lugar o que está debaixo do dedo.
+function semPulo(no,muda){const f=no.closest(".folha"),antes=no.getBoundingClientRect().top;muda();if(f)f.scrollTop+=no.getBoundingClientRect().top-antes}
+const regua=no("span",null,"regua");cheia.append(regua);
+const larguraDe=x=>{regua.textContent=x;return regua.offsetWidth/100};
+const marcaDe=s=>`<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6">${MARCAS[s]}</svg>`;
+// Um item: marcar, escrever e decidir na mesma tira.
+function umItem(p,e,x,nome,tocou,mudou){
+  const d=()=>item(p,e,x.nome,nome),caixa=no("section",null,"item"),cab=no("div",null,"cab"),marca=botao("",()=>{tocou();situar(d().situacao!=="Pronto"?"Pronto":antesDoPronto||(e<3&&d().nota.trim()?"Fazendo":"A fazer"))},"marcar"),rotulo=botao("",()=>{tocou();abrir(estados.hidden)},"rotulo"),diz=no("small"),estados=no("div",null,"estados"),nota=no("textarea",null,"escrito"),daIA=no("div",null,"ia");
+  // Em etapa aprovada, só o que ficou aberto pode ser completado.
+  const livre=e===p.etapa||p.etapa<4&&e<p.etapa&&!feito(d().situacao),preso=livre?"":p.etapa===null?"escolha a etapa no Resumo":p.etapa>3?"projeto pronto":e<p.etapa?"etapa aprovada":"etapa futura";
+  let antes="",antesDoPronto="",sozinho=false;
+  const por=s=>{if(s==="Pronto"&&d().situacao!=="Pronto")antesDoPronto=d().situacao;d().situacao=s;if(feito(s))caixa.querySelector(".faltando")?.remove()};
+  const situar=s=>{sozinho=false;por(s);pintar();mudou()};
+  // Um item aberto por vez: as situações aparecem acima do texto, e ele não sai do lugar.
+  const abrir=v=>{if(!livre||v===!estados.hidden)return;semPulo(nota,()=>{if(v)caixa.parentNode.querySelectorAll(".estados:not([hidden])").forEach(z=>{z.hidden=true;z.parentNode.querySelector(".rotulo").setAttribute("aria-expanded",false)});estados.hidden=!v;rotulo.setAttribute("aria-expanded",v)})};
+  rotulo.append(no("strong",nome===x.nome?"Situação":nome),diz);marca.disabled=rotulo.disabled=!livre;if(livre)rotulo.setAttribute("aria-expanded",false);
+  estados.hidden=true;estados.setAttribute("role","group");estados.setAttribute("aria-label","Situação de "+nome);
+  for(const s of SITUACOES)if(s!=="Reprovado"||e===3){const b=botao("",()=>{situar(s);abrir(false);rotulo.focus({preventScroll:true})});b.innerHTML=marcaDe(s);b.append(s);b.dataset.v=s;estados.append(b)}
+  // Texto curto vira título gigante; a letra diminui conforme ele cresce, e o campo mostra tudo.
+  const medir=()=>{
+    const s=nota.value.trim(),l=nota.clientWidth-24,f=nota.closest(".folha"),y=f?.scrollTop;let z=0;
+    if(s&&s.length<=28&&!s.includes("\n")&&l>0){const w=s.split(/\s+/).map(larguraDe),vao=larguraDe(" ");for(z=72;z>28;z--){let linhas=1,soma=0;for(const a of w){const q=soma?soma+vao+a:a;if(soma&&q*z>l){linhas++;soma=a}else soma=q}if(linhas<3&&Math.max(...w)*z<=l)break}if(z<=28)z=0}
+    caixa.classList.toggle("gigante",z>0);caixa.classList.toggle("media",!z&&s.length<=70);if(z)caixa.style.setProperty("--g",z+"px");
+    nota.style.height="auto";nota.style.height=nota.scrollHeight+"px";if(f)f.scrollTop=y;
+  };
+  nota.rows=1;nota.placeholder=e===3?"Toque para anotar":"Toque para escrever";nota.setAttribute("aria-label",nome);nota.dataset.foco="nota "+x.nome+nome;
+  nota.oninput=()=>{
+    d().nota=nota.value;const tem=!!nota.value.trim();
+    // Começou a escrever: o item passa para Fazendo. Apagou tudo: volta.
+    if(livre&&e<3)if(tem&&d().situacao==="A fazer"){por("Fazendo");sozinho=true;pintar()}else if(!tem&&sozinho&&d().situacao==="Fazendo"){por("A fazer");sozinho=false;pintar()}
+    medir();mudou();
+  };
+  nota.onfocus=()=>{tocou();nota.closest(".folha").classList.add("escrevendo");caixa.classList.add("escreve");abrir(true)};nota.onblur=()=>caixa.classList.remove("escreve");
+  // Na etapa atual, a decisão sobre o material muda a situação: mudança pedida volta para Fazendo;
+  // tudo do seu gosto, e a IA já tendo entregado (Testando), vira Pronto.
+  const mat=material(d,q=>{
+    tocou();
+    if(q&&livre){
+      const v=d(),tem=pecas(v).some(m=>m.decisao==="mudar");
+      sozinho=false;
+      if(escolhida(v,nome))por("Pronto");
+      else if(tem){if(v.situacao!=="Fazendo"){antes=v.situacao==="Pronto"?"Testando":v.situacao;por("Fazendo")}}
+      else{if(q.era==="mudar"&&antes){por(antes);antes=""}
+        if(v.situacao==="Testando"&&!paraVer(v,nome))por("Pronto");
+        else if(v.situacao==="Pronto"&&paraVer(v,nome))por("Testando")}
+    }
+    pintar();mudou();
+  },escolhe(nome));
+  const pintar=()=>{
+    const v=d(),n=paraVer(v,nome);caixa.dataset.s=v.situacao;marca.innerHTML=marcaDe(v.situacao);marca.setAttribute("aria-label","Pronto: "+nome);marca.setAttribute("aria-pressed",v.situacao==="Pronto");
+    diz.textContent=[v.situacao,...n?[escolhe(nome)?"escolher um":n+" para ver"]:[],...preso?[preso]:[]].join(" · ");
+    for(const b of estados.children)b.setAttribute("aria-pressed",b.dataset.v===v.situacao);
+    if(nota.value!==v.nota){nota.value=v.nota;medir()}pintarIA(daIA,v.ia);mat.pintar();
+  };
+  cab.append(marca,rotulo);caixa.append(cab,estados,mat.caixa,nota,daIA);
+  return {nome,caixa,pintar,medir,mostrar:()=>mat.pintar(true),avisar:n=>{const m=no("p",n>1?`Ainda não dá para aprovar: faltam ${n} itens. Este é o primeiro.`:"Ainda não dá para aprovar: falta só este item.","faltando");m.setAttribute("role","alert");m.append(" Quando terminar, mude a situação para Pronto ou Não tem.");caixa.prepend(m);abrir(true)}};
 }
 // ---------- Material do item: um jeito só de ver, ouvir e decidir, em qualquer projeto ----------
 const enderecoDe=a=>`https://raw.${tipoDe(a)==="link"?"githack":"githubusercontent"}.com/${DONO}/projetos/${a.split("/").map(encodeURIComponent).join("/")}`;
@@ -1147,12 +1178,14 @@ function ampliar(u,nome){
 function material(d,mudou,umSo){
   const caixa=no("section",null,"material"+(umSo?" escolha":""));let assinatura="",aberta="",so=false,busca="",telas=[],conta;
   const acha=nome=>pecas(d()).find(m=>m.nome===nome);
+  // As opções de uma escolha ficam todas abertas, lado a lado; no resto, uma peça por vez.
+  const abrirTodas=()=>telas.forEach(x=>x.abrir(umSo||x.nome===aberta));
   const filtrar=()=>telas.forEach(x=>{const m=acha(x.nome);x.peca.hidden=so&&!!m.decisao&&!x.agora||!(m.nome+" "+(m.quando||"")).toLowerCase().includes(busca)});
   const contar=()=>{const n=paraVer(d()),m=pecas(d()).filter(x=>x.decisao==="mudar").length,x=umSo&&pecas(d()).find(x=>x.decisao==="gostei");conta.textContent=x?"Você escolheu: "+x.nome:umSo&&n?"Veja todos e escolha um"+(m?` · ${m} com mudança pedida`:""):(n?n+" esperando você":"Você já viu tudo")+(m?` · ${m} com mudança pedida`:"")};
   function umaPeca({nome,quando,arquivo:a}){
-    const tipo=tipoDe(a),u=enderecoDe(a),peca=no("div",null,"peca"),topo=no("div",null,"topo"),dentro=no("div",null,"aberta"),cabeca=botao("",()=>{aberta=dentro.hidden?nome:"";telas.forEach(x=>x.abrir(x.nome===aberta))},"nomePeca"),marca=no("span"),aviso=no("p",null,"nota");
+    const tipo=tipoDe(a),u=enderecoDe(a),peca=no("div",null,"peca "+tipo),topo=no("div",null,"topo"),dentro=no("div",null,"aberta"),cabeca=umSo?no("div",null,"nomePeca"):botao("",()=>{aberta=dentro.hidden?nome:"";abrirTodas()},"nomePeca"),marca=no("span"),aviso=no("p",null,"nota");
     let mini,montado=false,repetir=false,pintarDentro=()=>{};aviso.hidden=true;aviso.setAttribute("role","status");
-    const falhou=()=>{aviso.textContent=navigator.onLine?"Este arquivo não abriu. Avise quem produziu.":"Sem internet, o arquivo não abre.";aviso.hidden=false;repetir=true;aberta=nome;telas.forEach(x=>x.abrir(x.nome===nome))};
+    const falhou=()=>{aviso.textContent=navigator.onLine?"Este arquivo não abriu. Avise quem produziu.":"Sem internet, o arquivo não abre.";aviso.hidden=false;repetir=true;aberta=nome;abrirTodas()};
     if(tipo==="som"){mini=botao("",()=>{aviso.hidden=true;ouvir(mini,u,falhou)},"mini");mini.innerHTML=figura("toca");mini.setAttribute("aria-label","Ouvir "+nome);mini.setAttribute("aria-pressed","false")}
     else{mini=no("span",null,"mini");if(tipo==="imagem"){const i=no("img");i.alt="";i.loading="lazy";i.src=u;mini.append(i)}else mini.innerHTML=figura(tipo==="link"?"link":"toca")}
     cabeca.append(no("strong",nome),...quando?[no("small",quando)]:[],marca);topo.append(mini,cabeca);peca.append(topo,dentro);
@@ -1174,8 +1207,8 @@ function material(d,mudou,umSo){
       const sim=botao(umSo?"Escolher este":"Gostei",()=>decide("gostei"),"sim"),nao=botao("Pedir mudança",()=>decide("mudar"),"nao");dois.append(sim,nao);dentro.append(aviso,antes,dois,pedido);
       pintarDentro=()=>{const m=acha(nome),x=m.decisao||"";sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";antes.hidden=!m.pedido||x!=="";antes.textContent="Você tinha pedido: "+(m.pedido||"")};
     };
-    const pintar=()=>{const x=acha(nome).decisao||"";marca.hidden=!x;if(x)pintarEstado(marca,x==="gostei"?"Pronto":"Fazendo",x==="gostei"?umSo?"Escolhido":"Gostei":"Mudança pedida");cabeca.setAttribute("aria-label",`${nome}, ${x?marca.textContent:umSo&&pecas(d()).some(m=>m.decisao==="gostei")?"não escolhido":"esperando você"}`);pintarDentro()};
-    const abrir=v=>{if(v&&!montado){montado=true;montar();pintar()}dentro.hidden=!v;cabeca.setAttribute("aria-expanded",v);if(v)return;dentro.querySelector("video")?.pause();
+    const pintar=()=>{const x=acha(nome).decisao||"";marca.hidden=!x;if(x)pintarEstado(marca,x==="gostei"?"Pronto":"Fazendo",x==="gostei"?umSo?"Escolhido":"Gostei":"Mudança pedida");if(!umSo)cabeca.setAttribute("aria-label",`${nome}, ${x?marca.textContent:"esperando você"}`);pintarDentro()};
+    const abrir=v=>{if(v&&!montado){montado=true;montar();pintar()}dentro.hidden=!v;if(!umSo)cabeca.setAttribute("aria-expanded",v);if(v)return;dentro.querySelector("video")?.pause();
       // O que não abriu é tentado de novo na próxima vez.
       if(repetir){repetir=montado=false;aviso.hidden=true;pintarDentro=()=>{};dentro.replaceChildren()}};
     return {nome,peca,pintar,abrir};
@@ -1188,7 +1221,7 @@ function material(d,mudou,umSo){
       const b=no("div",null,"busca"),i=no("input"),f=no("div",null,"filtros");i.type="search";i.placeholder="Buscar no material";i.setAttribute("aria-label","Buscar no material");i.value=busca;i.oninput=()=>{busca=i.value.trim().toLowerCase();filtrar()};b.append(i);
       const bs=[["Todos",false],["Esperando você",true]].map(([n,v])=>{const x=botao(n,()=>{so=v;telas.forEach(y=>{y.agora=false});bs.forEach(y=>y.setAttribute("aria-pressed",y===x));filtrar()});x.setAttribute("aria-pressed",v===so);return x});f.append(...bs);caixa.append(b,f);
     }else{so=false;busca=""}
-    caixa.append(...telas.map(x=>x.peca));
+    const lugar=umSo?no("div",null,"trilho"):caixa;lugar.append(...telas.map(x=>x.peca));if(umSo)caixa.append(lugar);
     if(l.length===1)aberta=l[0].nome;
   }
   // Só refaz a lista quando as peças mudam; o resto é pintado no lugar.
@@ -1198,7 +1231,7 @@ function material(d,mudou,umSo){
     if(!telas.length)return;
     telas.forEach(x=>x.pintar());contar();filtrar();
     // Os arquivos só são baixados quando o item está na tela.
-    if(v)visto=true;if(visto)telas.forEach(x=>x.abrir(x.nome===aberta));
+    if(v)visto=true;if(visto)abrirTodas();
   };
   let visto=false;
   return {caixa,pintar};
@@ -1223,7 +1256,7 @@ function sincronizar(){
     for(const p of projetos.filter(numeroIssue).sort((a,b)=>(b===atual)-(a===atual))){
       let m="";
       try{if(p.enviar&&chaveGH()){await enviar(p);m=p.pendente?"":"Salvo no GitHub."}else await naFila(p,()=>conferir(p))}
-      catch(e){m=p.enviar?naoFoi(p,e):"";if(!falha)falha=`O planejamento de ${p.nome} não atualizou. ${e instanceof TypeError?"Sem internet.":e.message}`}
+      catch(e){m=p.enviar?naoFoi(p,e):"";if(!falha)falha=`O planejamento de ${nomeDe(p)} não atualizou. ${e instanceof TypeError?"Sem internet.":e.message}`}
       if(atual===p){renovar(p);if(m)avisar(m)}
     }
   })().finally(()=>{rodando=null;if(!atual)lista();else if(avisoBarra.textContent==="Conferindo no GitHub…")avisar()});
