@@ -89,6 +89,13 @@ test("mudança pedida não fecha só porque a IA disse que está pronto",()=>{
   assert.equal(anda(com([bom])).situacao,"Pronto");
   assert.equal(anda(com([mudar],"Pronto")).situacao,"Pronto");
 });
+test("opção escolhida que sai do projeto tira o Pronto do item",()=>{
+  const nome=nomes("Aplicativo",1).find(n=>/para o Tales escolher$/.test(n)),k=chave("Aplicativo",1,nome),op=(n,decisao)=>({nome:n,arquivo:`${A}/${n}.png`,...decisao&&{decisao}});
+  const tira=(quais,material,linhas=[])=>registrarAndamento({...plano(),etapa:1,itens:{[k]:{situacao:"Pronto",nota:"",material}}},andar([...linhas,"","| Item | Material | Quando ou onde | Arquivo |","| --- | --- | --- | --- |",...quais.map(q=>`| ${nome} | ${q} | | Retirar |`)],{etapa:"Pré-produção",tipo:"Aplicativo"}),"Aplicativo","x").itens[k];
+  const tres=[op("Vento","gostei"),op("Lua"),op("Sol")];
+  assert.equal(tira(["Vento"],tres).situacao,"Testando");assert.equal(tira(["Vento"],tres,[`| ${nome} | Pronto | troquei |`]).situacao,"Testando");
+  assert.equal(tira(["Vento"],[tres[0]]).situacao,"Fazendo");assert.equal(tira(["Lua"],tres).situacao,"Pronto");
+});
 test("o que o Tales pediu aparece no texto que a IA lê",()=>{
   const t=texto({...emProducao({[kc]:{situacao:"Fazendo",nota:"",material:[{nome:"Vento",arquivo:A+"/v.mp3",decisao:"mudar",pedido:"mais baixo @claude"}]}}),tipo:"Jogo"});
   assert.match(t,/Mudança pedida em \*\*Vento\*\*: mais baixo @\u200bclaude/);

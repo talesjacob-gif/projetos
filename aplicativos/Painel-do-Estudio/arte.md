@@ -21,7 +21,7 @@ Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem
   - **Placar:** a porcentagem e os itens prontos do projeto inteiro.
   - **Escada:** as quatro etapas, cada uma na sua cor, com conta, porcentagem e barra. Tocar leva à folha dela.
   - **Ideia:** a ideia central e as três palavras. No fim, Testar e Abrir o pedido.
-- **Imagem do projeto:** em cores na raia, na estante e no resumo; nunca por trás do texto que se lê ou escreve. Vale a peça **Imagem do projeto** com Gostei; sem ela, `fundo.jpg` na pasta do projeto, `arte/referencia.jpg` ou `.png`, e depois a primeira imagem do pedido guardada neste repositório. Sem nenhuma, fica o ícone. Material para conferir nunca entra no lugar.
+- **Imagem do projeto:** em cores na raia, na estante e no resumo; nunca por trás do texto que se lê ou escreve. Vale a peça **Imagem do projeto** com Gostei; sem ela, `fundo.jpg` na pasta do projeto, `arte/referencia.jpg` ou `.png`, e depois a primeira imagem do pedido guardada neste repositório. Sem nenhuma, fica o ícone; no resumo, inclinado como um cartaz. Sem ícone, o resumo mostra o desenho do próximo passo. Material para conferir nunca entra no lugar.
 - **Identidade de cada etapa:** cor e símbolo, iguais em qualquer projeto. A cor vale para a etapa, as subetapas, os itens e os botões; o resumo veste a cor da etapa atual, e a raia da tela inicial também. Etapas vizinhas têm cores bem diferentes, também para quem confunde cores.
 
   | Etapa | Cor | Tom escuro | Símbolo |
@@ -65,7 +65,8 @@ Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem
   - **Escrever:** direto na tira. Texto curto fica gigante e a letra diminui conforme ele cresce. Escrever em um item A fazer muda para Fazendo; apagar tudo desfaz.
   - **Pronto:** um toque no quadrado marca, outro desmarca.
   - **Outras situações:** tocar no nome ou no texto mostra as cinco em botões. Não há menu.
-  - **Preso:** item que não pode mudar diz o motivo ao lado da situação.
+  - **Preso:** item que não pode mudar diz o motivo ao lado da situação. Em etapa aprovada, a situação e a decisão sobre o material ficam presas; o texto continua livre.
+  - **Mudança aberta ou escolha faltando:** a etapa não chega à aprovação. Marcar Pronto com mudança pedida pergunta antes se o pedido pode ser encerrado.
 - **Material:** o que a IA entregou aparece na tira do item, acima do texto, igual em qualquer projeto: imagem abre grande, som e vídeo tocam ali, link abre fora. Cada peça tem **Gostei** e **Pedir mudança**. Com mais de seis, a lista ganha busca e o filtro Esperando você. Item sem material não mostra nada.
 - **Escolha:** quando a IA traz opções, elas aparecem abertas, lado a lado, cada uma com o botão **Escolher este**. Uma escolhida fecha o item.
 - **Evolução:** porcentagem, itens prontos do total e barra, iguais em todo lugar. A moldura da barra é sempre o total, 100%, e o branco é o que já foi feito; na tela inicial, a moldura é a raia e o feito é a cor dela; na escada do resumo, a etapa atual usa o âmbar. A porcentagem é sempre escrita com o sinal %. Só conta item Pronto ou Não tem. Etapa aprovada ganha o ✓, mostra a porcentagem de verdade e diz o que falta; o item aberto pode ser completado ali mesmo. Só projeto pronto aparece cheio.
