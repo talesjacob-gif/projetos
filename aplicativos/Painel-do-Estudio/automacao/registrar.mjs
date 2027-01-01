@@ -7,7 +7,7 @@ import {fileURLToPath} from "node:url";
 // As mesmas regras do aplicativo: lidas do próprio index.html, para nunca ficarem diferentes.
 const pagina=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const nucleo=pagina.match(/\/\/ <nucleo>[\s\S]*?\/\/ <\/nucleo>/)[0];
-export const {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,tipoDe,pecaCerta,lerFicha,preencherDaFicha}=new Function(nucleo+"\nreturn {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,tipoDe,pecaCerta,lerFicha,preencherDaFicha};")();
+export const {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,porMudar,tipoDe,pecaCerta,lerFicha,preencherDaFicha}=new Function(nucleo+"\nreturn {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,porMudar,tipoDe,pecaCerta,lerFicha,preencherDaFicha};")();
 
 const PRE=1,PRODUCAO=2,QUALIDADE=3;
 export const SO_TALES="Teste no iPhone";
@@ -126,9 +126,9 @@ function guardarPeca(d,{nome,quando,arquivo}){
 }
 // Andamento: só mexe nos itens listados, na etapa em que o projeto está. Nunca muda a etapa.
 export function registrarAndamento(plano,andamento,tipo,data){
-  conferirEtapa(plano,andamento.etapa);const p={...structuredClone(plano),tipo};
+  conferirEtapa(plano,andamento.etapa);const p={...structuredClone(plano),tipo},eram=new Set();
   for(const [nome,{parte,situacao,motivo}] of Object.entries(andamento.itens)){
-    const d=item(p,andamento.etapa,parte,nome);
+    const d=item(p,andamento.etapa,parte,nome);if(fechado(d.situacao))eram.add(d);
     if(doTales(nome)){if(fechado(d.situacao))continue;d.situacao=fechado(situacao)?"Testando":situacao}
     else d.situacao=situacao;
     anotar(d,andamento.quem,data,motivo);
@@ -138,6 +138,8 @@ export function registrarAndamento(plano,andamento,tipo,data){
   // Com peça que o Tales ainda não viu, o item não fecha pela IA nem continua fechado por causa das antigas.
   const daIA=Object.entries(andamento.itens).filter(([n])=>!doTales(n)).map(([n,{parte}])=>[item(p,andamento.etapa,parte,n),n]);
   for(const [d,nome] of new Map([...chegou,...daIA]))if(fechado(d.situacao)&&paraVer(d,nome))d.situacao="Testando";
+  // Mudança pedida fecha com a peça refeita ou retirada, nunca só com a palavra da IA. Item que o Tales já tinha fechado fica.
+  for(const [d,nome] of daIA)if(fechado(d.situacao)&&!eram.has(d)&&porMudar(d,nome))d.situacao="Fazendo";
   return p;
 }
 // O planejamento inteiro mora num comentário, e o GitHub aceita até 65.536 letras. Sobra um pouco para o Tales escrever.

@@ -82,6 +82,13 @@ test("peça refeita volta a esperar, e a igual mantém a decisão",()=>{
   assert.equal("material" in reg([`| ${CLIMA} | Vento | | retirar |`,`| ${CLIMA} | Chuva | | retirar |`]),false);
   assert.deepEqual(velho.material[0].decisao,"mudar");
 });
+test("mudança pedida não fecha só porque a IA disse que está pronto",()=>{
+  const com=(material,situacao="Fazendo")=>emProducao({[kc]:{situacao,nota:"",material}}),anda=p=>registrarAndamento(p,andar([`| ${CLIMA} | Pronto | feito |`]),"Jogo","x").itens[kc];
+  const mudar={nome:"Vento",arquivo:A+"/v.mp3",decisao:"mudar",pedido:"mais baixo"},bom={nome:"Chuva",arquivo:A+"/c.mp3",decisao:"gostei"};
+  let d=anda(com([mudar,bom]));assert.equal(d.situacao,"Fazendo");assert.equal(d.material[0].pedido,"mais baixo");
+  assert.equal(anda(com([bom])).situacao,"Pronto");
+  assert.equal(anda(com([mudar],"Pronto")).situacao,"Pronto");
+});
 test("o que o Tales pediu aparece no texto que a IA lê",()=>{
   const t=texto({...emProducao({[kc]:{situacao:"Fazendo",nota:"",material:[{nome:"Vento",arquivo:A+"/v.mp3",decisao:"mudar",pedido:"mais baixo @claude"}]}}),tipo:"Jogo"});
   assert.match(t,/Mudança pedida em \*\*Vento\*\*: mais baixo @\u200bclaude/);
