@@ -1,15 +1,19 @@
 # Identidade visual do Mago dos Fretes
 
-**Proposta, ainda sem aprovação.** O visual e o ícone finais saem dos três caminhos que o Tales vai escolher, depois do protótipo.
+**Proposta, ainda sem aprovação.** Os três caminhos visuais, depois do protótipo, ficam todos dentro da marca da empresa.
 
 - **Ideia central:** cada frete é um canhoto que ganha um carimbo a cada passo, até a entrega.
 - **Três palavras:** clareza, confiança e agilidade.
 - **Não pode parecer:** sistema de escritório cheio de tabela.
 - **Posição:** celular em pé.
-- **Canhoto:** papel amarelo de segunda via, picotado. É a única peça amarela da tela, para o frete aparecer primeiro.
-- **Carimbo:** vermelho, um por passo: Publicado, Aceito, Aprovado, Carregado e Entregue. O passo também vem escrito, sem depender da cor.
-- **Dois lados:** azul no agenciador e verde no motorista, para ninguém confundir os dois.
-- **Ícone provisório:** um canhoto amarelo com um carimbo de estrela, sobre azul. A estrela é o Mago; o carimbo, a confiança. Desenho próprio, feito em código, sem arte de terceiros. Fonte em `icone/icone.svg`.
+- **Marca:** a da própria empresa, lida no [site dela](https://www.magodosfretes.com.br) em 01/01/2027. Uso autorizado pelo Tales nesse dia. É da empresa e não pode ser reaproveitada em outro projeto.
+- **Cores:** roxo `#401662`, roxo escuro `#21082f`, lilás `#f3e7f8` e branco. Vermelho só para erro.
+- **Letras:** Georgia nos títulos, como no site; a letra do próprio aparelho nos textos e valores.
+- **Canhoto:** papel claro, picotado na lateral.
+- **Carimbo:** roxo, um por passo: Publicado, Aceito, Aprovado, Carregado e Entregue. O passo também vem escrito, sem depender da cor.
+- **Dois lados:** agenciador em fundo roxo e motorista em fundo claro, para ninguém confundir os dois.
+- **Logo:** `marca/`, redesenhado em vetor sobre a imagem do site. Trocar pelo arquivo original quando a empresa enviar.
+- **Ícone provisório:** só o chapéu e as estrelas do logo, sem letras, para ler em tamanho pequeno. Fonte em `icone/icone.svg`. Falta decidir como diferenciar os ícones dos dois aplicativos.
 
 ## Referências de função
 

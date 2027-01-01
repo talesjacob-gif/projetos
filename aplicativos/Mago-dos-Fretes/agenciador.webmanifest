@@ -6,8 +6,8 @@
   "start_url": "./agenciador.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#eceff5",
-  "theme_color": "#14306b",
+  "background_color": "#401662",
+  "theme_color": "#401662",
   "icons": [
     {
       "src": "icone/icone-192.png",

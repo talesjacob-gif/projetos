@@ -1,15 +1,16 @@
 // Regras do frete, sem tela e sem armazenamento. Valores em centavos.
-export const VEICULOS={truck:"Truck, 3 eixos",carreta5:"Carreta, 5 eixos",carreta6:"Carreta, 6 eixos",bitrem:"Bitrem, 7 eixos"};
+// A lista do site da empresa.
+export const VEICULOS={fiorino:"Fiorino",van:"Van",vuc:"VUC",tresquartos:"3/4",toco:"Toco",truck:"Truck",sider:"Sider",carreta:"Carreta",refrigerado:"Refrigerado"};
 export const PASSOS=["Publicado","Aceito","Aprovado","Carregado","Entregue"];
 // Inventados. Não são a tabela da ANTT. Centavos por quilômetro.
-export const MINIMOS={truck:450,carreta5:600,carreta6:700,bitrem:800};
+export const MINIMOS={fiorino:180,van:220,vuc:280,tresquartos:330,toco:390,truck:450,sider:580,carreta:600,refrigerado:700};
 // Pessoas inventadas, para experimentar cada veículo.
-export const MOTORISTAS=[{id:"joao",nome:"João Teste",veiculo:"carreta5"},{id:"ana",nome:"Ana Modelo",veiculo:"carreta5"},{id:"maria",nome:"Maria Exemplo",veiculo:"truck"},{id:"pedro",nome:"Pedro Ensaio",veiculo:"bitrem"}];
+export const MOTORISTAS=[{id:"joao",nome:"João Teste",veiculo:"carreta"},{id:"ana",nome:"Ana Modelo",veiculo:"carreta"},{id:"maria",nome:"Maria Exemplo",veiculo:"truck"},{id:"pedro",nome:"Pedro Ensaio",veiculo:"refrigerado"}];
 
 export const dia=(soma=0,de=new Date())=>{const d=new Date(de.getFullYear(),de.getMonth(),de.getDate()+soma);return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,"0")).join("-")};
 export const inicial=()=>({minimos:{...MINIMOS},proximo:4,fretes:[
-  {id:1,origem:"Ribeirão Preto/SP",destino:"Goiânia/GO",km:700,carga:"Açúcar ensacado",veiculo:"carreta5",valor:520000,data:dia(3),passo:0,recusados:[]},
-  {id:2,origem:"Uberlândia/MG",destino:"Santos/SP",km:600,carga:"Soja a granel",veiculo:"bitrem",valor:560000,data:dia(4),passo:0,recusados:[]},
+  {id:1,origem:"Ribeirão Preto/SP",destino:"Goiânia/GO",km:700,carga:"Açúcar ensacado",veiculo:"carreta",valor:520000,data:dia(3),passo:0,recusados:[]},
+  {id:2,origem:"Uberlândia/MG",destino:"Santos/SP",km:600,carga:"Carne congelada",veiculo:"refrigerado",valor:560000,data:dia(4),passo:0,recusados:[]},
   {id:3,origem:"Franca/SP",destino:"Curitiba/PR",km:650,carga:"Calçados",veiculo:"truck",valor:340000,data:dia(6),passo:0,recusados:[]}]});
 
 // "4200", "4.200", "4.200,50" e "4200.50" valem. Devolve centavos ou null.

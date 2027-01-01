@@ -6,8 +6,8 @@
   "start_url": "./motorista.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#eceff5",
-  "theme_color": "#0e4f3d",
+  "background_color": "#fdfafd",
+  "theme_color": "#fdfafd",
   "icons": [
     {
       "src": "icone/icone-192.png",

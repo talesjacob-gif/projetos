@@ -10,7 +10,7 @@ for(const a of abas)$("aba-"+a).onclick=()=>ver(a);
 
 function lista(){
   const l=ler().fretes,peso=f=>f.passo===1?0:f.passo===0?1:f.passo<4?2:3,decide=l.filter(f=>f.passo===1).length;
-  $("conta").textContent=decide?`(${decide})`:"";$("aba-fretes").setAttribute("aria-label",decide?`Meus fretes, ${decide} para decidir`:"Meus fretes");
+  $("conta").textContent=decide?`(${decide})`:"";$("aba-fretes").setAttribute("aria-label",decide?`Fretes, ${decide} para decidir`:"Fretes");
   $("lista").innerHTML=[...l].sort((a,b)=>peso(a)-peso(b)||b.id-a.id).map(f=>canhoto(f,{quem:f.motorista?nome(f.motorista):"esperando motorista",
     botoes:f.passo===1?'<button class="cheio" data-acao="aprovar">Aprovar motorista</button><button data-acao="recusar">Recusar</button>':f.passo===0?'<button class="leve" data-acao="retirar">Retirar frete</button>':""})).join("")
     ||'<p class="vazio">Nenhum frete ainda. Toque em <b>Publicar</b> para criar o primeiro.</p>';

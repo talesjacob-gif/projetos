@@ -1,13 +1,13 @@
 // node --test aplicativos/Mago-dos-Fretes/testes/regras.test.mjs
 import test from "node:test";import assert from "node:assert/strict";
 import {inicial,lerValor,lerKm,minimo,conferir,publicar,aceitar,decidir,avancar,retirar,abertosPara,MOTORISTAS,MINIMOS,dia} from "../src/regras.js";
-const [joao,ana,maria]=MOTORISTAS,bom={origem:"A/SP",destino:"B/GO",km:"700",data:dia(2),carga:"Milho",veiculo:"carreta5",valor:"4.200,00"};
+const [joao,ana,maria]=MOTORISTAS,bom={origem:"A/SP",destino:"B/GO",km:"700",data:dia(2),carga:"Milho",veiculo:"carreta",valor:"4.200,00"};
 test("valor e distância escritos do jeito brasileiro",()=>{
   for(const [s,v] of [["4200",420000],["4.200",420000],["4.200,50",420050],["4200.5",420050],["R$ 4.200,00",420000],["",null],["abc",null],["-5",null],["4,200.00",null]])assert.equal(lerValor(s),v,s);
   assert.equal(lerKm("1.200"),1200);assert.equal(lerKm("0"),null);assert.equal(lerKm("12,5"),null);
 });
-test("mínimo: 700 km de carreta de 5 eixos a R$ 6,00 dá R$ 4.200,00",()=>{
-  assert.equal(minimo(700,"carreta5",MINIMOS),420000);assert.deepEqual(conferir(bom,MINIMOS),{});
+test("mínimo: 700 km de carreta a R$ 6,00 dá R$ 4.200,00",()=>{
+  assert.equal(minimo(700,"carreta",MINIMOS),420000);assert.deepEqual(conferir(bom,MINIMOS),{});
   assert.match(conferir({...bom,valor:"4.199,99"},MINIMOS).valor,/Abaixo do mínimo/);
   const e=inicial();assert.throws(()=>publicar(e,{...bom,valor:"100"}));assert.equal(e.fretes.length,3);
 });
