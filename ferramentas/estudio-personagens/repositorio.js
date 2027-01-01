@@ -1,4 +1,4 @@
-// A busca é opcional e usa o servidor quando o editor é aberto pela Central. Nenhuma credencial vai para o navegador.
+// A busca é opcional, só lê o repositório público e não usa credencial.
 const repositorio = 'talesjacob-gif/projetos'
 const formatos = /\.(png|jpe?g|webp|gif|avif|svg|(projeto|personagem)\.json)$/i
 
@@ -6,18 +6,6 @@ const api = 'https://api.github.com/repos/' + repositorio
 export async function listarArquivos(signal, pr = '') {
   let revisao = 'main'
   if (pr && !/^[1-9]\d{0,8}$/.test(pr)) throw Error('Informe o número do PR.')
-  if (document.querySelector('meta[name=central]')) {
-    const local = await fetch('/api/editor/' + (pr || 'main'), { signal })
-    if (!local.ok) throw Error('Atualize a Central e confira o acesso ao repositório.')
-    const { sha, itens } = await local.json()
-    return {
-      versao: (pr ? 'PR #' + pr : 'projetos · main') + ' · ' + sha.slice(0, 7),
-      itens: itens.map(caminho => ({
-        nome: caminho.split('/').at(-1), caminho, projeto: /\.json$/i.test(caminho),
-        url: '/api/material/' + sha + '/' + caminho.split('/').map(encodeURIComponent).join('/'),
-      })).sort((a, b) => Number(b.projeto) - Number(a.projeto) || a.caminho.localeCompare(b.caminho, 'pt-BR')),
-    }
-  }
   if (pr) {
     const resp = await fetch(api + '/pulls/' + pr, { signal, credentials: 'omit', cache: 'no-store' })
     if (!resp.ok) throw Error('Não foi possível consultar o PR. Confira o número e a conexão.')

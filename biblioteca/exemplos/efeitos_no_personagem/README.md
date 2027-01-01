@@ -8,7 +8,3 @@ Language: [Godot shader language](https://docs.godotengine.org/en/latest/tutoria
 Renderer: Compatibility
 
 Check out this demo on the Asset Store: https://store.godotengine.org/asset/godot-foundation/sprite-shaders-demo/
-
-## Screenshots
-
-![Screenshot](screenshots/sprite.png)

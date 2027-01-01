@@ -9,7 +9,3 @@ Language: GDScript
 Renderer: Compatibility
 
 Check out this demo on the Asset Store: https://store.godotengine.org/asset/godot-foundation/lights-and-shadows-2d-demo/
-
-## Screenshots
-
-![Screenshot](screenshots/lights.png)

@@ -43,7 +43,7 @@ Ficha: [produção](fichas/producao.md). Cada parte que muda vai para o [Painel]
 | Programação | Funções e dados definidos na Pré-produção | [Programação](guias/05-programacao-e-desempenho.md#em-aplicativo) | tecnologia da ficha |
 | Visual | Identidade aplicada em todas as telas, ícone e imagem do projeto, movimento e acabamento | [Arte e fluidez](ARTE.md#em-aplicativo) | tecnologia da ficha |
 | Interface | Telas, menus, botões, formulários, textos e avisos claros | [Controles](guias/03-jogabilidade-e-controles.md#em-aplicativo) | editor de telas da tecnologia |
-| Fechamento | Versão Beta | [Qualidade](QUALIDADE.md#em-aplicativo) | link ou Central, em Testar agora |
+| Fechamento | Versão Beta | [Qualidade](QUALIDADE.md#em-aplicativo) | Painel, botão Testar, ou passo de teste |
 
 **Passagem:** Versão Beta aprovada no iPhone abre a Qualidade.
 

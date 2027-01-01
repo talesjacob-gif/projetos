@@ -1,4 +1,6 @@
-name: Atualizar vitrine e prévias
+name: Atualizar o catálogo e as prévias
+
+# Mantém as três listas que o Painel do Estúdio lê: catalogo.json, aplicativos.json e previas.json.
 on:
   workflow_dispatch:
   workflow_run:
@@ -6,7 +8,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ['jogos/**']
+    paths: ['jogos/**', 'aplicativos/*/PROTOTIPO.md', 'aplicativos.json']
 
 permissions:
   contents: write
@@ -32,17 +34,17 @@ jobs:
         with:
           ref: main
           fetch-depth: 2
-      - name: Atualizar somente catálogo, prévias e índice
+      - name: Atualizar somente as listas e as prévias
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 -B central/entregas.py
-          git add -- catalogo.json previas.json testes
+          python3 -B publicacao/entregas.py
+          git add -- catalogo.json aplicativos.json previas.json testes
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Atualizar catálogo e prévias de jogos'
+            git commit -m 'Atualizar o catálogo e as prévias'
             # Nunca forçar o envio se outra entrega já tiver avançado a main.
             git push origin HEAD:main
           fi
@@ -53,4 +55,4 @@ jobs:
             gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
           fi
       - name: Conferir a publicação sem credenciais
-        run: python3 -B central/conferir.py --atualizacao
+        run: python3 -B publicacao/conferir.py --atualizacao

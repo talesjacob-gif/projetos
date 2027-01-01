@@ -1,11 +1,11 @@
-name: Avisar o link do jogo
+name: Avisar o link do projeto
 
-# Quando um jogo entra ou muda na versão principal, espera o site publicar
+# Quando um jogo ou aplicativo entra ou muda na versão principal, espera o site publicar
 # e comenta o link na issue que o pull request fecha.
 on:
   push:
     branches: [main]
-    paths: ["jogos/*/*/**"]
+    paths: ["jogos/*/*/**", "aplicativos/*/**"]
 
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           gh api "repos/$REPO/compare/$ANTES...$DEPOIS" --jq '.files[].filename' \
-            | awk -F/ '$1=="jogos" && NF>3 {print $2 "/" $3}' | sort -u > jogos.txt
+            | awk -F/ '$1=="jogos" && NF>3 {print $1 "/" $2 "/" $3} $1=="aplicativos" && NF>2 {print $1 "/" $2}' | sort -u > projetos.txt
           gh api graphql -f dono="$DONO" -f nome="$NOME" -f sha="$DEPOIS" -f query='
             query($dono: String!, $nome: String!, $sha: GitObjectID!) {
               repository(owner: $dono, name: $nome) {
@@ -46,18 +46,18 @@ jobs:
             | select(.merged) | .closingIssuesReferences.nodes[]
             | select(.repository.nameWithOwner==$r) | .number] | unique | .[]' pr.json > issues-do-pr.txt
           while IFS= read -r caminho; do
-            jogo=${caminho#*/}
+            projeto=${caminho##*/}
             pasta=$(jq -rn --arg c "$caminho" '$c|split("/")|map(@uri)|join("/")')
-            gh api "repos/$REPO/contents/jogos/$pasta/index.html?ref=$DEPOIS" >/dev/null 2>&1 || { echo "$jogo: sem index.html"; continue; }
-            [ -s issues-do-pr.txt ] || { echo "$jogo: o pull request não fecha nenhuma issue"; continue; }
-            link="https://$DONO.github.io/$NOME/jogos/$pasta/"
+            gh api "repos/$REPO/contents/$pasta/index.html?ref=$DEPOIS" >/dev/null 2>&1 || { echo "$projeto: sem index.html"; continue; }
+            [ -s issues-do-pr.txt ] || { echo "$projeto: o pull request não fecha nenhuma issue"; continue; }
+            link="https://$DONO.github.io/$NOME/$pasta/"
             aviso="O link pode levar mais alguns minutos para abrir."
             for _ in $(seq 40); do
               if [ "$(curl -s -o /dev/null -w '%{http_code}' "$link" || true)" = 200 ]; then aviso=""; break; fi
               sleep 10
             done
             {
-              echo "@$DONO o jogo **$jogo** está na versão principal. Para jogar: $link"
+              echo "@$DONO **$projeto** está na versão principal. Para abrir: $link"
               echo
               [ -z "$aviso" ] || { echo "$aviso"; echo; }
               echo "Para instalar no iPhone: abra o link no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início."
@@ -65,4 +65,4 @@ jobs:
             for issue in $(cat issues-do-pr.txt); do
               gh api "repos/$REPO/issues/$issue/comments" -F body=@comentario.md --jq .html_url
             done
-          done < jogos.txt
+          done < projetos.txt

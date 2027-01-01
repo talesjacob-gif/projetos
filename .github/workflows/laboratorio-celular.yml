@@ -1,11 +1,9 @@
-name: Testar o Laboratório e a Oficina
+name: Testar o Laboratório de Avatares 3D
 on:
   push:
     branches: ['ficha/Laboratorio-de-Avatares-3D']
     paths:
       - 'aplicativos/Laboratorio-de-Avatares-3D/**'
-      - 'central/site/**'
-      - 'central/servidor.py'
       - '.github/workflows/laboratorio-celular.yml'
 permissions:
   contents: read
@@ -24,23 +22,19 @@ jobs:
         run: |
           python -m pip install playwright
           python -m playwright install chromium
-      - name: Conferir a Central e o catálogo
-        run: |
-          python -m unittest discover -s central/testes
-          node central/testes/projetos.test.mjs
-          python aplicativos/Laboratorio-de-Avatares-3D/testes/catalogo.py
-      - name: Testar pelo celular simulado com base vazia
+      - name: Conferir o catálogo
+        run: python aplicativos/Laboratorio-de-Avatares-3D/testes/catalogo.py
+      - name: Testar pelo celular simulado
         run: |
           set -eu
-          python central/servidor.py --dados "$RUNNER_TEMP/dados" --porta 3097 >"$RUNNER_TEMP/servidor.log" 2>&1 &
+          python -m http.server 3097 --bind 127.0.0.1 >"$RUNNER_TEMP/servidor.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" || true' EXIT
-          url=http://127.0.0.1:3097
-          curl -fsS --retry 6 --retry-connrefused "$url/api/painel" >/dev/null
+          url=http://127.0.0.1:3097/aplicativos/Laboratorio-de-Avatares-3D/
+          curl -fsS --retry 6 --retry-connrefused "$url" >/dev/null
           mkdir -p "$RUNNER_TEMP/telas"
           cd aplicativos/Laboratorio-de-Avatares-3D
-          python -u testes/oficina.py "$url" "$RUNNER_TEMP/telas"
-          python -u testes/celular.py "$url/laboratorio/" "$RUNNER_TEMP/telas"
+          python -u testes/celular.py "$url" "$RUNNER_TEMP/telas"
       - name: Importar e reexportar a V3 no Godot
         working-directory: aplicativos/Laboratorio-de-Avatares-3D
         run: |

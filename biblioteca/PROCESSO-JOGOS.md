@@ -46,7 +46,7 @@ Ficha: [produção](fichas/producao.md). Cada parte que muda vai para o [Painel]
 | Visual | Bonito não é o mesmo que bom; o estilo segue a experiência; desenhar antes | [Arte e fluidez](ARTE.md) | Godot, para luz e efeitos |
 | Som | Responde às ações, avisa perigo, cria o clima, chama a atenção | [Áudio e animação](guias/04-audio-animacao-e-efeitos.md) | sons livres e código; ElevenLabs (pago) só em produção mais elaborada, com o ok do Tales |
 | Interface | Menus, botões e informações na tela | [Arte e fluidez](ARTE.md) e [Controles](guias/03-jogabilidade-e-controles.md) | editor de interface do Godot |
-| Fechamento | Versão Beta | [Qualidade](QUALIDADE.md) | Central, em Testar agora |
+| Fechamento | Versão Beta | [Qualidade](QUALIDADE.md) | Painel, botão Testar |
 
 **Passagem:** Versão Beta aprovada no iPhone abre a Qualidade.
 

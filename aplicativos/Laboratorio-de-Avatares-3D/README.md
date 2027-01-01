@@ -6,11 +6,11 @@ Em **Coleções 3D**, explore [976 modelos CC0](colecoes), filtre os 459 com ani
 
 Em **Acervo → Biblioteca 3D**, teste a [V10 do Pasqualin](pasqualin/v10), os clipes do Pinguim C e os 15 modelos da Kenney. Veja o [guia de movimentos e downloads](movimentos/README.md). O seletor de versões do visor e a partida continuam na V9.1 aprovada. A V10 tem uma prévia própria em `movimentos.html#pasqualin`.
 
-## Central de personagens
+## Personagens
 
 [Guia de produção](../../biblioteca/AVATARES-3D.md) · [Ficha do Pasqualin](../../biblioteca/referencias/06-projetos/pasqualin.md) · [Caça à Mosquinha](https://github.com/talesjacob-gif/projetos/issues/150)
 
-Na Oficina da Central, abra **Personagens → Editar**. No Laboratório, use **Acervo → Editar fichas**. Cada ficha do catálogo abre a origem e permite editar o retrato, o DNA visual, a anatomia e as etapas de produção. Para iniciar outro personagem, escolha **Criar**, dê um nome e selecione uma imagem no painel Retrato. Arraste para compor o retrato e exporte um PNG de 1024 × 1024. O fundo transparente preserva a transparência da imagem de entrada.
+Use **Acervo → Editar fichas**. Cada ficha do catálogo abre a origem e permite editar o retrato, o DNA visual, a anatomia e as etapas de produção. Para iniciar outro personagem, escolha **Criar**, dê um nome e selecione uma imagem no painel Retrato. Arraste para compor o retrato e exporte um PNG de 1024 × 1024. O fundo transparente preserva a transparência da imagem de entrada.
 
 No visor 3D do Pasqualin ou do Pinguim, gire o modelo, escolha uma expressão e toque em **Editar pose**. A captura vira uma imagem editável. Para esculpir, alterar o esqueleto ou editar a malha, baixe o arquivo do Blender. As fichas de imagens e referências continuam identificadas pelo tipo de origem.
 
@@ -287,7 +287,7 @@ Abra **Pinguim** para ver o filhote E. Pause a marcha, confira os dois perfis e 
 
 As fichas narrativas usam a capa do projeto como referência. Chefes e alvos dividem dois arquivos de imagem e aparecem individualmente no aplicativo.
 
-Na Central atualizada, acesse **Oficina → Personagens**. O Laboratório e a Oficina usam o mesmo [catálogo](catalogo.json). Ao criar um personagem, adicione a imagem local em `acervo/` e uma entrada com identificador único, nome, tipo, origem, caminho da fonte, imagem e legenda. A atualização do aplicativo e da Central deve incluir a nova versão do catálogo. O cadastro é manual.
+O acervo vem do [catálogo](catalogo.json). Ao criar um personagem, adicione a imagem local em `acervo/` e uma entrada com identificador único, nome, tipo, origem, caminho da fonte, imagem e legenda. A atualização do aplicativo deve incluir a nova versão do catálogo. O cadastro é manual.
 
 <details>
 <summary>Abrir as 33 fichas e suas fontes</summary>

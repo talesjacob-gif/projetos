@@ -24,7 +24,7 @@ Falha crítica (perda de dados, cobrança errada, exposição indevida) ou alta 
 | Interrupção e retorno | Sair/voltar pausa corretamente e não duplica áudio ou lógica. | Teste no aparelho com alternância de app. |
 | Progresso e integridade | Fechar/reabrir não perde nem duplica progresso/itens/estado, inclusive interrompendo durante o salvamento. | Antes e depois do teste com registro da versão. |
 | Direção criativa | A [ideia central](DIRECAO-CRIATIVA.md#4-qualidade-continua-fiel) aparece na tela, no som e no ícone, e nada do que não pode parecer entrou. | Capturas ao lado do caminho escolhido, com a ideia central escrita. |
-| Ícone do projeto | A primeira versão tem [ícone próprio](IDENTIDADE.md#ícones-de-projeto) reconhecível a 48 px, matriz opaca de 1024 px e variantes derivadas para a Central e o aparelho. | Caminho da matriz, verificação dos tamanhos e miniatura em fundo claro e escuro. |
+| Ícone do projeto | A primeira versão tem [ícone próprio](IDENTIDADE.md#ícones-de-projeto) reconhecível a 48 px, matriz opaca de 1024 px e variantes derivadas para a web e o aparelho. | Caminho da matriz, verificação dos tamanhos e miniatura em fundo claro e escuro. |
 | Instalação web app | Abre em tela cheia, com ícone, retoma offline e não interfere no cache ou nos dados de outro jogo. | No iPhone, abrir com cache novo, jogar e fechar. Reabrir sem rede antes de qualquer outra visita online. Conferir a fase salva e uma segunda instalação. |
 | Ajustes sem regressão | Após correção, o percurso principal e defeitos antigos são conferidos de novo. | Reexecução registrada (o que foi retestado e resultado). |
 
