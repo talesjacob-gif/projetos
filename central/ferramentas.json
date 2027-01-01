@@ -1,9 +1,0 @@
-[
-  {"nome":"Estúdio de Personagens", "descricao":"Camadas, poses, movimento e versões", "url":"/ferramentas/estudio-personagens/"},
-  {"id":"laboratorio-avatares", "nome":"Laboratório de Avatares 3D", "descricao":"Editar personagens, comparar versões e revisar o giro em 3D", "url":"https://rawcdn.githack.com/talesjacob-gif/projetos/aa7465d3dd35caefd61daf016f3334d9702c323e/aplicativos/Laboratorio-de-Avatares-3D/index.html"},
-  {"nome":"Banco de ideias", "descricao":"Conceitos do Estúdio e anotações", "url":"#ideias"},
-  {"nome":"Godot", "descricao":"Exportações e resultados no GitHub", "url":"https://github.com/talesjacob-gif/projetos/actions/workflows/gerar-jogo-godot.yml"},
-  {"nome":"Blender", "descricao":"Modelos 3D: quando usar e exemplo", "url":"https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/BLENDER.md"},
-  {"nome":"Biblioteca", "descricao":"Guias de produção e qualidade", "url":"https://github.com/talesjacob-gif/projetos/tree/main/biblioteca"},
-  {"nome":"Automações", "descricao":"Histórico de execuções", "url":"https://github.com/talesjacob-gif/projetos/actions"}
-]

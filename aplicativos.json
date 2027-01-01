@@ -3,7 +3,6 @@
     "pasta": "Atlas-de-Reproducao-Humana-3D",
     "nome": "Atlas de Reprodução Humana 3D",
     "frase": "Explore modelos anatômicos e estruturas celulares em 3D.",
-    "prototipo": true,
-    "capa": "atlas.svg"
+    "prototipo": true
   }
 ]

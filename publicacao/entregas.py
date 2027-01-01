@@ -1,4 +1,4 @@
-"""Atualiza o catálogo e adiciona exportações públicas sem executar código dos PRs."""
+"""Atualiza as listas do Painel e adiciona exportações públicas sem executar código dos PRs."""
 import json
 from pathlib import Path
 import re
@@ -8,7 +8,7 @@ import unicodedata
 from urllib.parse import unquote
 
 from publicar import git, pacote, preparar
-from vitrine import limite, montar
+from catalogo import limite, montar
 
 ORIGEM = 1507707017
 LABORATORIO = "aplicativos/Laboratorio-de-Avatares-3D"
@@ -85,12 +85,13 @@ def incluir(pr, raiz, confirmadas):
 
 def atualizar(raiz):
     indice = raiz / "previas.json"
-    catalogo = raiz / "catalogo.json"
-    if indice.is_symlink() or catalogo.is_symlink():
+    listas = [raiz / n for n in ("catalogo.json", "aplicativos.json")]
+    if indice.is_symlink() or any(f.is_symlink() for f in listas):
         raise ValueError("Índice inválido.")
     with TemporaryDirectory() as d:
         montar(git("rev-parse", "HEAD").decode().strip(), Path(d))
-        catalogo.write_bytes(Path(d, "catalogo.json").read_bytes())
+        for f in listas:
+            f.write_bytes(Path(d, f.name).read_bytes())
     confirmadas = json.loads(indice.read_text())
     for pr in paginas("pulls"):
         incluir(pr, raiz, confirmadas)

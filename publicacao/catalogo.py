@@ -1,4 +1,4 @@
-"""Exporta somente a vitrine e os arquivos de execução dos jogos aprovados em main."""
+"""Monta o que o Painel lê, o catálogo dos jogos e a lista de aplicativos, e os arquivos públicos dos projetos em main."""
 import argparse
 import json
 from pathlib import Path
@@ -6,11 +6,9 @@ import re
 
 from publicar import git, pacote
 
-RAIZ = ("index.html", "aplicativos.json", "capas/atlas.svg", "manifest.webmanifest", "icon.png", "apple-touch-icon.png", "logo.svg",
-        "capas/destaque.svg", "capas/fagulha.svg", "capas/o-faroleiro-de-vela-alta.svg",
-        "capas/farol-de-ecos.svg", "capas/o-faroleiro-godot.svg", "capas/pastor-de-nuvens.svg",
-        "capas/pipa-no-vento.svg", "capas/pontes-de-sombra.svg", "capas/trilha-dos-vagalumes.svg",
-        "capas/damas.svg", "capas/pasqualin.svg")
+PAINEL = "aplicativos/Painel-do-Estudio/"
+RAIZ = ("index.html", "icon.png", "apple-touch-icon.png", "logo.svg",
+        *(PAINEL + n for n in ("index.html", "sw.js", "icone/icone-180.png", "icone/icone-192.png", "icone/icone.svg")))
 # Somente os oito jogos HTML já publicados. Jogos novos passam pela validação Godot.
 HTML = {"Acao/Fagulha", "Aventura-e-RPG/O-Faroleiro-de-Vela-Alta", "Testes/Farol-de-Ecos",
         "Testes/Pastor-de-Nuvens", "Testes/Pipa-no-vento", "Testes/Pontes-de-Sombra",
@@ -55,13 +53,14 @@ def montar(versao, raiz):
         arquivo.parent.mkdir(parents=True, exist_ok=True)
         arquivo.write_bytes(dados)
 
-    for app in json.loads(ler("aplicativos.json")):
+    aplicativos = json.loads(ler("aplicativos.json"))
+    for app in aplicativos:
         nome = app["pasta"]
         if not re.fullmatch(r"[A-Za-z0-9_-]+", nome) or nome == "Laboratorio-de-Avatares-3D":
             raise ValueError("Aplicativo inválido")
         base = "aplicativos/" + nome + "/"
-        if bool(app["prototipo"]) != (base + "PROTOTIPO.md" in entradas):
-            raise ValueError("Confira a indicação de protótipo de " + nome)
+        # Quem diz se é protótipo é o arquivo na pasta do projeto.
+        app["prototipo"] = base + "PROTOTIPO.md" in entradas
         gravar(base + "index.html", ler(base + "index.html"))
         for item in entradas:
             if item.startswith(base) and re.fullmatch(
@@ -79,9 +78,8 @@ def montar(versao, raiz):
         if ".." in pasta or pasta + "PROTOTIPO.md" in entradas:
             continue
         ficha = json.loads(ler(nome))
-        if (set(ficha) != {"nome", "tag", "frase", "capa"} or ficha["capa"] != "capa.svg"
-                or not all(isinstance(x, str) for x in ficha.values())):
-            raise ValueError("Confira os campos públicos de " + nome)
+        if not all(isinstance(ficha.get(x), str) and ficha[x].strip() for x in ("nome", "frase")):
+            raise ValueError("Falta o nome ou a frase em " + nome)
         if "/".join(m.groups()) in HTML:
             itens = {n: ler(pasta + n) for n in RECURSOS if pasta + n in entradas}
             if "index.html" not in itens:
@@ -91,14 +89,14 @@ def montar(versao, raiz):
         for n, dados in itens.items():
             gravar(pasta + n, dados)
         gravar(nome, ler(nome))
-        gravar(pasta + "capa.svg", ler(pasta + "capa.svg"))
         catalogo.append(m.groups())
     if not catalogo:
-        raise ValueError("Vitrine vazia.")
+        raise ValueError("Catálogo vazio.")
     for nome in RAIZ:
         gravar(nome, ler(nome))
     gravar(".nojekyll", b"")
     gravar("catalogo.json", (json.dumps(catalogo, indent=2) + "\n").encode())
+    gravar("aplicativos.json", (json.dumps(aplicativos, ensure_ascii=False, indent=2) + "\n").encode())
     print(f"{len(catalogo)} jogos, {limite(raiz)} bytes no site.")
 
 

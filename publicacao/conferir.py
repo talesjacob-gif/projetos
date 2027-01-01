@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import time
 
 from publicar import ARQUIVOS, git
-from vitrine import montar
+from catalogo import montar
 from urllib.parse import quote
 from urllib.request import urlopen
 
@@ -31,11 +31,11 @@ def inventario(raiz):
             links[nome.removesuffix("index.html")] = item
     for cat, jogo in json.loads((raiz / "catalogo.json").read_text()):
         pasta = f"jogos/{cat}/{jogo}/"
-        for sufixo in ("", "vitrine.json", "capa.svg"):
+        for sufixo in ("", "vitrine.json"):
             if pasta + sufixo not in links:
                 raise ValueError("Jogo incompleto: " + pasta)
     if "" not in links or not any(k.startswith("testes/") for k in links):
-        raise ValueError("Falta a vitrine ou o acervo de prévias.")
+        raise ValueError("Falta a entrada do site ou o acervo de prévias.")
     return links
 
 
@@ -70,8 +70,8 @@ def distribuicao(raiz, somente_novas=False):
     with TemporaryDirectory() as d:
         destino = Path(d)
         montar(git("rev-parse", "HEAD").decode().strip(), destino)
-        if (raiz / "catalogo.json").read_bytes() != (destino / "catalogo.json").read_bytes():
-            raise ValueError("Catálogo divergente da vitrine validada.")
+        if any((raiz / n).read_bytes() != (destino / n).read_bytes() for n in ("catalogo.json", "aplicativos.json")):
+            raise ValueError("Lista diferente do que está em main. Rode a automação Atualizar o catálogo e as prévias.")
         (destino / "previas.json").write_bytes((raiz / "previas.json").read_bytes())
         versoes = json.loads((destino / "previas.json").read_text())
         codigos = set()
@@ -98,31 +98,17 @@ def distribuicao(raiz, somente_novas=False):
     if somente_novas:
         alterados = git("diff", "--name-only", "-z", "HEAD^", "HEAD", "--", "testes").decode().split("\0")
         pastas = {nome.rpartition("/")[0] for nome in alterados if nome}
-        links = {k: v for k, v in links.items() if k in ("", "catalogo.json", "previas.json")
+        links = {k: v for k, v in links.items() if k in ("", "catalogo.json", "aplicativos.json", "previas.json")
                  or k.rpartition("/")[0] in pastas}
     return links
 
 
-def preservar(antigos, novos):
-    # A vitrine muda a origem dos links de compartilhamento e o catálogo pode crescer.
-    for caminho, item in antigos.items():
-        if caminho not in novos or (caminho not in ("", "index.html", "catalogo.json")
-                                     and novos[caminho] != item):
-            raise ValueError("Revisar antes de arquivar: " + caminho)
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--legado", type=Path)
     parser.add_argument("--atualizacao", action="store_true")
     parser.add_argument("--local", action="store_true")
     args = parser.parse_args()
     novos = distribuicao(Path("."), args.atualizacao)
-    if args.legado:
-        antigos = inventario(args.legado)
-        preservar(antigos, novos)
-        if not args.local:
-            conferir("estudio-play", antigos)
     print(f"{len(novos)} endereços selecionados no destino.")
     if not args.local:
         conferir("projetos", novos)
