@@ -719,14 +719,19 @@ function situacaoParte(p,e,x){
 }
 // Ícone da pasta publicada do projeto; sem ele, a primeira letra do nome.
 const ICONES=["icone/icone-192.png","index.apple-touch-icon.png","icon.svg","icons/icon-192.svg"],achados=new Map();
+// Ícone que a IA já entregou como material, para o projeto que ainda não foi publicado. O de que o Tales gostou vem primeiro.
+function iconeRecebido(p){
+  const l=Object.entries(p.itens||{}).filter(([k])=>!escolhe(k.split("|")[2])).flatMap(([,d])=>pecas(d)).filter(m=>tipoDe(m.arquivo)==="imagem"&&m.decisao!=="mudar"&&/^ícone(\s|$)/i.test(m.nome.trim().normalize()));
+  return (l.find(m=>m.decisao==="gostei")||l[0])?.arquivo||"";
+}
 function icone(p){
   const letra=no("span",nomeDe(p)[0].toUpperCase(),"icone letra");letra.setAttribute("aria-hidden","true");
   const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:"");
-  const inicio=achados.get(base)??0;if(!base||inicio>=ICONES.length)return letra;
+  const recebido=iconeRecebido(p),l=[...base?ICONES.map(f=>base+f):[],...recebido?[enderecoDe(recebido)]:[]],id=base+"|"+recebido,inicio=achados.get(id)??0;if(inicio>=l.length)return letra;
   const img=no("img",null,"icone");img.alt="";let n=inicio;
-  img.onload=()=>{achados.set(base,n);letra.replaceWith(img)};
-  img.onerror=()=>{if(++n<ICONES.length)img.src=base+ICONES[n];else if(navigator.onLine)achados.set(base,n)};
-  img.src=base+ICONES[n];return letra;
+  img.onload=()=>{achados.set(id,n);letra.replaceWith(img)};
+  img.onerror=()=>{if(++n<l.length)img.src=l[n];else if(navigator.onLine)achados.set(id,n)};
+  img.src=l[n];return letra;
 }
 const CURTAS=["Planejamento","Pré-produção","Produção","Qualidade"];
 // Um símbolo por etapa: linhas de texto, formas, blocos e lupa com visto.
@@ -877,7 +882,7 @@ function imagemDe(p,pronta){
   if(l.length)img.src=l[0];
 }
 // A arte já carregada é reaproveitada, para os cartões não piscarem a cada atualização da lista.
-const artes=new Map(),chaveDaArte=(p,onde)=>[idDe(p),onde,aprovada(p),nomeDe(p)[0]].join("|");
+const artes=new Map(),chaveDaArte=(p,onde)=>[idDe(p),onde,aprovada(p),iconeRecebido(p),nomeDe(p)[0]].join("|");
 // Cada lugar tem a sua, porque a mesma pode estar em dois ao mesmo tempo. Trocou o visual que representa o projeto, a arte é outra.
 function arte(p,onde=""){
   const id=chaveDaArte(p,onde),pronta=artes.get(id);if(pronta&&(pronta.classList.contains("foto")||pronta.querySelector(":scope>img")))return pronta;
