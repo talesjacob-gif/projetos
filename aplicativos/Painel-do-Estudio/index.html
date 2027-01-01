@@ -439,11 +439,21 @@ async function conferir(p){
   }
   p.conferido=true;return c;
 }
+// O GitHub não avisa quando duas gravações se cruzam: a segunda apaga a primeira. Por isso, só vale depois de
+// reler. Se outra entrou por cima, junta as duas e devolve o comentário de lá, para gravar de novo.
+const CONFERE=2000;
 async function escrever(p,c,muda={}){
   const itens=copiaItens(p.itens),corpo={body:texto({...p,...muda,itens})};
   p.tentativa=itens;salvarAqui(p);
   const feito=c?await gh(REPO+"issues/comments/"+c.id,{metodo:"PATCH",corpo}):await gh(`${REPO}issues/${numeroIssue(p)}/comments`,{metodo:"POST",corpo});
   if(feito.author_association!=="OWNER")throw Object.assign(new Error("O GitHub não reconheceu a conta do dono. Confira a chave."),{status:200});
+  await new Promise(r=>setTimeout(r,CONFERE));
+  const la=c?await gh(REPO+"issues/comments/"+feito.id):await registro(p);
+  if(la&&(la.id!==feito.id||la.body!==feito.body&&la.updated_at>=feito.updated_at)){
+    // Dois aparelhos criaram o primeiro comentário: vale o mais antigo.
+    if(la.id!==feito.id)await gh(REPO+"issues/comments/"+feito.id,{metodo:"PATCH",corpo:{body:"Planejamento repetido, sem uso. Vale o outro comentário do Painel do Estúdio."}}).catch(()=>{});
+    receber(p,la);return la;
+  }
   Object.assign(p,muda,{versao:feito.updated_at,base:itens,tentativa:undefined});
   // O que foi escrito durante o envio continua pendente.
   p.pendente=resumoItens(p.itens)!==resumoItens(itens);salvarAqui(p);
@@ -456,9 +466,12 @@ async function enviar(p){
     await naFila(p,async()=>{
       // Sem versão, o projeto nunca foi salvo: grava mesmo sem nada escrito.
       const falta=()=>p.pendente||!p.versao;if(!falta())return;
-      await conferirConta();const c=await conferir(p);
+      await conferirConta();let c=await conferir(p);
       // Se o Tales escreveu mais enquanto conferia, espera outro toque em Salvar.
-      if(falta()&&p.enviar)await escrever(p,c);
+      for(let vez=1;falta()&&p.enviar;vez++){
+        if(vez>5)throw new Error("Outra gravação entrou ao mesmo tempo. Toque em Salvar de novo.");
+        if(!(c=await escrever(p,c)))break;
+      }
     });
     if(p.pedidos===1){p.enviar=false;salvarAqui(p)}
   }finally{p.enviando--;p.pedidos--}
@@ -468,12 +481,14 @@ async function decidir(p,{pode,pergunta,muda}){
   const chegou=p.chegou;p.enviando=(p.enviando||0)+1;p.decidindo=true;
   try{
     return await naFila(p,async()=>{
-      await conferirConta();const c=await conferir(p);
+      await conferirConta();let c=await conferir(p);const mudou=()=>{if(p.chegou!==chegou)throw new Error("O planejamento foi atualizado agora. Confira antes de decidir.")};
       if((await gh(REPO+"issues/"+numeroIssue(p))).state==="closed"){p.fora=true;throw new Error("O pedido foi fechado. A etapa não muda mais.")}
-      if(p.chegou!==chegou)throw new Error("O planejamento foi atualizado agora. Confira antes de decidir.");
-      if(!pode()||!confirm(pergunta))return false;
-      try{await escrever(p,c,muda())}
+      mudou();if(!pode()||!confirm(pergunta))return false;
+      // A pergunta pode ter ficado aberta por um tempo: confere de novo antes de gravar.
+      c=await conferir(p);mudou();const nova=muda();let outra;
+      try{outra=await escrever(p,c,nova)}
       catch(e){if(e instanceof TypeError||!e.status)throw new Error("O sinal caiu no meio. Toque de novo para conferir se a etapa mudou.");throw e}
+      if(outra&&p.etapa!==nova.etapa)throw new Error("Outra gravação entrou ao mesmo tempo, e a etapa não mudou. Confira e toque de novo.");
       if(!p.pedidos){p.enviar=false;salvarAqui(p)}
       return true;
     });
@@ -520,7 +535,8 @@ async function pastas(conhecidos){
   }catch(e){if(g)return g.lista;throw e}
 }
 // Versão em teste: a de um pull request aberto, ainda sem merge. Só vale ramo deste repositório,
-// com "Closes #número" do pedido na primeira linha.
+// com "Closes #número" do pedido na primeira linha. Em ajuste de projeto pronto, o pedido já fechou:
+// vale a pasta que o pull request muda.
 async function lerPublico(caminho){
   try{return await gh(caminho)}catch(e){if(e.status!==403&&e.status!==404)throw e;return gh(caminho,{semChave:true})}
 }
@@ -529,10 +545,16 @@ async function emTeste(lista){
   for(let pagina=1;;pagina++){const lote=await lerPublico(`${REPO}pulls?state=open&per_page=100&page=${pagina}`);prs.push(...lote);if(lote.length<100)break}
   // A prévia já conferida do jogo vale mais que a página do pull request.
   const previas=await arquivo("previas.json").catch(()=>({}));
+  const pedidoDe=x=>(x.body||"").split("\n")[0].trim().match(/^Closes\s+#(\d+)$/i)?.[1];
+  const nossos=prs.filter(x=>x.head.repo?.full_name==="talesjacob-gif/projetos"&&pedidoDe(x)).sort((a,b)=>b.number-a.number);
+  const abertos=new Set(lista.map(numeroIssue)),ajustes=await Promise.all(nossos.filter(x=>!abertos.has(pedidoDe(x))).map(async pr=>{
+    const nomes=[];
+    for(let pagina=1;;pagina++){const lote=await lerPublico(`${REPO}pulls/${pr.number}/files?per_page=100&page=${pagina}`);nomes.push(...lote.map(f=>f.filename));if(lote.length<100||pagina===30)break}
+    return {pr,nomes};
+  }));
   await Promise.all(lista.map(async p=>{
-    const n=numeroIssue(p);if(!n)return;
-    const pr=prs.filter(x=>x.head.repo?.full_name==="talesjacob-gif/projetos"&&new RegExp(`^Closes\\s+#${n}$`,"i").test((x.body||"").split("\n")[0].trim())).sort((a,b)=>b.number-a.number)[0];
-    if(!pr)return;
+    const aberto=numeroIssue(p),pr=aberto?nossos.find(x=>pedidoDe(x)===aberto):p.caminho&&ajustes.find(a=>a.nomes.some(f=>f.startsWith(p.caminho+"/")))?.pr;
+    if(!pr)return;const n=pedidoDe(pr);
     p.teste={pr:pr.number};
     const v=previas[n];
     if(v?.pr===pr.number&&/^[a-f0-9]{24}$/.test(v.codigo)){Object.assign(p.teste,{url:`${SITE}testes/${v.codigo}/`,atrasada:v.versao!==pr.head.sha});return}

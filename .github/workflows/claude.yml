@@ -324,6 +324,7 @@ jobs:
       # diz ao Painel passa por aqui, com o mesmo programa, sempre o da versão publicada.
       # Chamado por comentário, ele responde num comentário próprio, que traz o número desta rodada.
       - name: Registrar no Painel
+        id: painel
         if: always() && steps.claude.outputs.execution_file != '' && inputs.feedback != 'sim'
         continue-on-error: true
         env:
@@ -333,6 +334,8 @@ jobs:
           ACEITA: ${{ steps.escopo.outputs.parecer == 'sim' && 'revisao' || 'andamento' }}
         run: |
           set -euo pipefail
+          # Sem o bloco, ou com erro antes de o programa rodar, o passo do fim avisa na issue.
+          trap 'echo "falta=programa" >> "$GITHUB_OUTPUT"' ERR
           tem_bloco() { grep -qiE '^#{1,6}[[:space:]]+painel:' "$RESPOSTA"; }
           jq -r '[.[] | select(.type == "result")][-1].result // empty' "$SAIDA" > "$RESPOSTA"
           if ! tem_bloco; then
@@ -340,10 +343,12 @@ jobs:
               | select(.user.login | IN("claude[bot]","github-actions[bot]"))
               | select(.body | contains("/actions/runs/'"$GITHUB_RUN_ID"'")) | .body' > "$RESPOSTA"
           fi
-          tem_bloco || { echo 'O Claude não publicou o bloco do Painel.'; exit 0; }
+          tem_bloco || { echo "falta=bloco" >> "$GITHUB_OUTPUT"; exit 0; }
           mkdir -p "$RUNNER_TEMP/painel"
           git fetch --depth 1 origin "$PADRAO"
           git archive FETCH_HEAD aplicativos/Painel-do-Estudio | tar -x -C "$RUNNER_TEMP/painel"
+          # Daqui em diante, o próprio programa avisa na issue.
+          trap - ERR
           node "$RUNNER_TEMP/painel/aplicativos/Painel-do-Estudio/automacao/registrar.mjs"
 
       # Mostra os guias que o Claude abriu, pelo registro da rodada, e não pelo que ele diz.
@@ -431,6 +436,7 @@ jobs:
           cd entrega
           git rev-parse -q --verify "origin/$NOVO" >/dev/null || sem_entrega
           git diff --quiet "origin/${ABERTO:-$PADRAO}...origin/$NOVO" && sem_entrega
+          touch "$RUNNER_TEMP/entregou"
           git checkout -q "$NOVO"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -486,6 +492,33 @@ jobs:
             gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
               -f body="@$DONO ✅ **Pronto para conferir:** https://github.com/$REPO/pull/$NUMERO$teste"$'\n\n'"As aprovações são no Painel, e o merge só vem depois da Qualidade: https://talesjacob-gif.github.io/projetos/aplicativos/Painel-do-Estudio/index.html"
           fi
+
+      # Só cobra o bloco de quem tinha de mandar: numa produção, com arquivos entregues; num parecer, na Qualidade.
+      - name: Avisar se o Painel não foi atualizado
+        if: always() && steps.painel.outputs.falta != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FALTA: ${{ steps.painel.outputs.falta }}
+          PARECER: ${{ steps.escopo.outputs.parecer }}
+        run: |
+          set -euo pipefail
+          motivo="A automação não conseguiu registrar o que o Claude informou. Detalhes: $REGISTRO"
+          if [ "$FALTA" = bloco ]; then
+            etapa=$(gh api --paginate "repos/$REPO/issues/$ISSUE/comments?per_page=100" --jq '.[]
+              | select(.author_association == "OWNER") | select(.body | startswith("<!-- painel -->")) | .body' \
+              | tr -d '\r' | awk '/^\*\*Etapa atual:\*\* / && !e { sub(/^\*\*Etapa atual:\*\* /, ""); e = $0 } END { print e }')
+            if [ "$PARECER" = sim ]; then
+              [ "$etapa" = Qualidade ] || exit 0
+            else
+              case "$etapa" in Pré-produção|Produção) ;; *) exit 0 ;; esac
+              [ -f "$RUNNER_TEMP/entregou" ] || exit 0
+            fi
+            motivo="O Claude terminou sem dizer o andamento de cada item."
+            [ "$PARECER" != sim ] || motivo="O Claude deu o parecer sem o resultado de cada item."
+          fi
+          gh api "repos/$REPO/issues/$ISSUE/comments" --jq .html_url \
+            -f body="@$DONO ⚠️ **O Painel não foi atualizado nesta rodada.** $motivo"$'\n\n'"O que foi entregue continua no GitHub: só os itens do Painel ficaram como estavam. Para corrigir, peça aqui ao Claude o bloco do Painel que faltou."
 
       - name: Avisar se deu erro
         if: (failure() || cancelled()) && steps.inicio.outcome == 'success'
