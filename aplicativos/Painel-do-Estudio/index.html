@@ -1055,7 +1055,7 @@ function projeto(p,e,alvo){
   if(!alvo&&(atual!==p||etapaVista!==e||subVista===null))return capa(p,e+1);
   const partes=PARTES[p.tipo][e],mesma=aberta==="subs"&&!alvo,foco=focoAtual(),rolagem=mesma?[...rolo.children].map(f=>f.scrollTop):[];
   if(alvo)subVista=Math.max(0,partes.findIndex(x=>x.nome===(alvo.parte||alvo.sub)));
-  let ultimo=0;parar();atual=p;etapaVista=e;destampar("subs");vestir(e);cheia.dataset.etapa=e;peCheia.prepend(avisos,barra);
+  let ultimo=0,levar=false;parar();atual=p;etapaVista=e;destampar("subs");vestir(e);cheia.dataset.etapa=e;peCheia.prepend(avisos,barra);
   // Volta para a folha da etapa, na tira de onde saiu.
   const fechar=()=>{const tira=`parte${e}-${e===3?ultimo:subVista}`;capa(p,e+1);const l=rolo.querySelector(`[data-foco="${tira}"]`);l.scrollIntoView({block:"center"});l.focus({preventScroll:true})};
   const doProjeto=no("span",nomeDe(p));altoCheia.replaceChildren(botao("‹ "+CURTAS[e],fechar,"voltar"),doProjeto);
@@ -1072,7 +1072,7 @@ function projeto(p,e,alvo){
     const itens=x.itens.map(nome=>{const i=umItem(p,e,x,nome,()=>{ultimo=itens.indexOf(i)},()=>{salvar();contar();doProjeto.textContent=nomeDe(p)});f.append(i.caixa);return i});
     for(const g of x.guias)apoios.append(link("Guia: "+GUIA[g][0],GUIAS+GUIA[g][1]+(g==="criativa"?CRIATIVA[e]:""),"guia"));
     if(x.ferramenta)apoios.append(no("p","Ferramenta: "+x.ferramenta,"apoio"));if(apoios.children.length)f.append(apoios);
-    if(partes[k+1]){const q=botao(naTira(partes[k+1].nome),()=>ir(k+1),"seguinte");q.append(no("span","›"));q.setAttribute("aria-label","Próxima: "+partes[k+1].nome);f.append(q)}
+    if(partes[k+1]){const q=botao(naTira(partes[k+1].nome),()=>{levar=true;ir(k+1)},"seguinte");q.append(no("span","›"));q.setAttribute("aria-label","Próxima: "+partes[k+1].nome);f.append(q)}
     f.onscroll=()=>{if(rolo.children[subVista]===f)altoCheia.classList.toggle("rolou",f.scrollTop>24)};
     return {f,h,aba,itens,contar,abrir:()=>{visto=true;itens.forEach(i=>i.mostrar());arteDela()}};
   });
@@ -1081,8 +1081,10 @@ function projeto(p,e,alvo){
   // A aba, o som e os arquivos acompanham a subetapa que está na tela.
   const mostrar=(k,primeira)=>{
     if(k===subVista&&!primeira||!subs[k])return;
-    if(!primeira){parar();rolo.querySelectorAll("video").forEach(v=>v.pause());if(rolo.contains(document.activeElement))document.activeElement.blur();telaAgora=chave(k);ultimo=0}
-    subVista=k;const {f,aba,abrir}=subs[k];altoCheia.classList.toggle("rolou",f.scrollTop>24);subs.forEach((s,n)=>s.aba.setAttribute("aria-pressed",n===k));
+    if(!primeira){parar();rolo.querySelectorAll("video").forEach(v=>v.pause());telaAgora=chave(k);ultimo=0}
+    subVista=k;const {f,h,aba,abrir}=subs[k];
+    // Quem estava em um controle da folha anterior, ou tocou na próxima, segue no título da nova.
+    if(!primeira&&(levar||rolo.contains(document.activeElement))){f.inert=false;h.tabIndex=-1;h.focus({preventScroll:true})}levar=false;altoCheia.classList.toggle("rolou",f.scrollTop>24);subs.forEach((s,n)=>s.aba.setAttribute("aria-pressed",n===k));
     abas.scrollTo({left:aba.offsetLeft-(abas.clientWidth-aba.offsetWidth)/2,behavior:primeira||calmo()?"auto":"smooth"});abrir();
     clearTimeout(parada);f.inert=false;parada=setTimeout(()=>{if(aberta==="subs"&&f.isConnected)subs.forEach((s,n)=>{s.f.inert=n!==subVista})},250);
   };
@@ -1135,6 +1137,7 @@ function umItem(p,e,x,nome,tocou,mudou){
     tocou();
     if(q&&livre){
       const v=d(),tem=pecas(v).some(m=>m.decisao==="mudar");
+      sozinho=false;
       if(escolhida(v,nome))por("Pronto");
       else if(tem){if(v.situacao!=="Fazendo"){antes=v.situacao==="Pronto"?"Testando":v.situacao;por("Fazendo")}}
       else{if(q.era==="mudar"&&antes){por(antes);antes=""}
