@@ -816,20 +816,22 @@ function lista(){
   raias.append(...correm.map(raia));if(projetos.length&&!andando.length)raias.append(no("p","Nenhum projeto em andamento aqui."));if(raias.childElementCount){raias.append(no("span",null,"meta"));ladeira.append(raias)}
   const parados=andando.filter(p=>p.etapa===null);if(parados.length){largada.append(...parados.map(raia));ladeira.append(largada)}
   const fim=no("div",null,"rodape"),chave=caixaChave();chave.classList.add("chave");fim.append(chave,no("p",aviso,"nota"));
+  // A lista pode ser refeita no meio do movimento: ele continua de onde a raia está na tela.
+  const visto=new Map();for(const b of tela.querySelectorAll(".raias .corre"))visto.set(b.dataset.foco,{v:100*b.querySelector(".feito").getBoundingClientRect().width/(b.getBoundingClientRect().width-28),y:b.offsetTop+new DOMMatrix(getComputedStyle(b).transform).m42});
   tela.replaceChildren(ladeira,fim);
   // Nome comprido estreita a letra; se ainda assim não couber, continua na linha de baixo.
   for(const b of linhas.values()){const n=b.querySelector(".nome"),cabe=()=>n.scrollWidth<=n.clientWidth,t=p=>{n.style.fontStretch=p[0]+"%";n.style.fontSize=p[1]+"px"},l=b.dataset.etapa?[[96,25],[84,24],[72,23],[64,22]]:[[84,20],[72,19],[62,18]];if(!l.some(p=>(t(p),cabe()))){t([72,20]);n.classList.add("duas")}}
   const cruzou=[],espere=saindo?320:0;
   correm.forEach((p,i)=>{
-    const b=linhas.get(p),foi=ondeEstava.get(idDe(p)),v=doTodo(p),de=larga?0:foi?foi.v:v;if(calmo()||de===v&&!larga)return;
+    const b=linhas.get(p),foi=ondeEstava.get(idDe(p)),v=doTodo(p),de=larga?0:visto.get(b.dataset.foco)?.v??foi?.v??v;if(calmo()||Math.abs(de-v)<.5)return;
     // Anda de onde estava até onde está agora.
     b.style.setProperty("--v",de);b.offsetHeight;b.classList.add("solta");setTimeout(()=>b.style.setProperty("--v",v),larga?120+i*90:espere);
   });
   for(const p of projetos){
-    const id=idDe(p),foi=ondeEstava.get(id),b=linhas.get(p),y=b&&p.etapa!==null?b.offsetTop:null;
+    const id=idDe(p),foi=ondeEstava.get(id),b=linhas.get(p),y=b&&p.etapa!==null?b.offsetTop:null,de=(b&&visto.get(b.dataset.foco)?.y)??foi?.y;
     if(foi&&p.etapa===4&&foi.etapa!==4&&vale(p))cruzou.push([p,foi.y]);
     // Passou ou foi passado: a raia desliza até a posição nova.
-    if(foi&&!larga&&!calmo()&&y!==null&&foi.y!==null&&foi.tipo===tipo&&foi.y!==y)b.animate([{transform:`translateY(${foi.y-y}px)`},{transform:"none"}],{duration:600,delay:espere,easing:"cubic-bezier(.3,.9,.3,1)",fill:"backwards"});
+    if(foi&&!larga&&!calmo()&&y!==null&&de!==null&&foi.tipo===tipo&&Math.abs(de-y)>1)b.animate([{transform:`translateY(${de-y}px)`},{transform:"none"}],{duration:600,delay:espere,easing:"cubic-bezier(.3,.9,.3,1)",fill:"backwards"});
     ondeEstava.set(id,{etapa:p.etapa,v:p.etapa===null?0:doTodo(p),y,tipo});
   }
   if(larga)largou=true;
