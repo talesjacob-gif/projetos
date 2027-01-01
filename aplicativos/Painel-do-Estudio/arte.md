@@ -77,7 +77,7 @@ Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem
 - **Ícone:** um cartaz âmbar inclinado, com uma figura correndo, e as quatro etapas como rastro, cada uma na sua cor, mais clara para aparecer no fundo escuro. Escolhido pelo Tales entre três em 01/01/2027, por juntar o cartaz, a corrida e as etapas. Os outros dois eram a faixa de chegada e a letra E.
   - **De onde vem:** a ideia central e o movimento dos cartazes do Grande Prêmio da Suíça. A figura é da coleção Phosphor (licença livre, em `DESENHOS.txt`).
   - **Evitar:** visto, quadradinhos e cartão branco, que lembram lista de tarefas.
-- **Ícone de cada projeto:** o publicado na pasta dele; sem ícone, a primeira letra do nome.
+- **Ícone de cada projeto:** o publicado na pasta dele; antes do merge, a peça que a IA entregou com nome começado por **Ícone**; sem nenhum, a primeira letra do nome.
 - **Imagem deste aplicativo (`fundo.jpg`):** dois cartazes com pernas, com a arte de jogos do Estúdio, correndo nas raias até a chegada quadriculada.
 - **Pista sem projetos:** a raia continua na tela e diz o que acontece: os projetos estão chegando, ou não há nenhum na lista.
 - **Movimento:** o projeto cresce a partir da raia e volta para ela; as folhas das etapas e das subetapas seguem o dedo; a arte avança de onde estava até o ponto novo, a raia desliza quando um projeto passa o outro, e o projeto aprovado no fim cruza a chegada. Tudo em cerca de um segundo ou menos. Aparelho com movimento reduzido não anima.
