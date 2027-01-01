@@ -5,7 +5,7 @@ Atlas de consulta para profissional de saúde. A tela inicial tem duas entradas,
 ## Como usar
 
 - Um dedo gira, dois dedos aproximam, um toque na estrutura abre a ficha. Tocar de novo na aba aberta volta ao enquadramento inicial.
-- Os círculos azuis sobre os órgãos mergulham no microscópico: testículo (túbulo seminífero), ovário (ovócito), tuba (fecundação) e útero (blastocisto). O nome no alto à esquerda sobe um degrau. O aparelho só desenha a etapa aberta.
+- Os círculos azuis sobre os órgãos mergulham no microscópico: testículo (o órgão em corte, depois o túbulo seminífero e o espermatozoide), ovário (ovócito), tuba (fecundação) e útero (blastocisto). O caminho no alto à esquerda volta a qualquer camada já atravessada. O aparelho só desenha a etapa aberta.
 - No ovócito e nas etapas do embrião, a linha do tempo fica embaixo dos desenhos das etapas. O botão ao lado toca um filme de cerca de 25 segundos: o folículo, a ovulação, a fecundação, as divisões e a implantação, numa imagem contínua. A barra vai a qualquer dia, o desenho da etapa acende conforme o filme anda, tocar numa estrutura pausa e abre a ficha, e o mapa pequeno mostra o lugar no corpo.
 - No túbulo seminífero, Isolar tira tudo em volta e abre só o espermatozoide.
 - No corpo, Formação no embrião começa pelo embrião inteiro, abre as camadas até as gônadas e os ductos, e mostra como eles seguem para menino ou menina, da semana 6 à 12. A outra aba mostra o outro sexo desde o começo da linha do tempo. A ficha do órgão adulto leva à estrutura que o originou, e a da estrutura leva ao órgão.
@@ -41,7 +41,7 @@ Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio. `tubulo.js` é o túbulo seminífero, `formacao.js`, a formação dos órgãos no embrião, e `filme.js`, o filme da ovulação à implantação. `corte.js` é o corte do corpo e a escolha dos nomes à vista. O mergulho fica em `app.js` |
+| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio. `testiculo.js` é o testículo em corte, `tubulo.js` é o túbulo seminífero, `formacao.js`, a formação dos órgãos no embrião, e `filme.js`, o filme da ovulação à implantação. `corte.js` é o corte do corpo e a escolha dos nomes à vista. O mergulho fica em `app.js` |
 | `fontes/`, `img/` | As letras (Sora e Fraunces) e a imagem da tela inicial |
 | `modelos/` | Os dois corpos e o embrião, em GLB, gerados pela receita |
 | `dados/fichas.json` | Textos e fontes, gerados pela receita. Não editar à mão |

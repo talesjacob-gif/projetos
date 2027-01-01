@@ -92,6 +92,10 @@
    "titulo": "Anatomy, Abdomen and Pelvis: Bones (Ilium, Ischium, and Pubis). StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK519524/"
   },
+  "seer": {
+   "titulo": "Testes. SEER Training Modules, National Cancer Institute",
+   "link": "https://training.seer.cancer.gov/anatomy/reproductive/male/testes.html"
+  },
   "testis": {
    "titulo": "Anatomy, Abdomen and Pelvis: Testes. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK470201/"
@@ -1606,7 +1610,7 @@
     "id": "em_gonada",
     "semana": 8
    },
-   "mergulho": "tubulo"
+   "mergulho": "testiculo"
   },
   "epididimo": {
    "nome": "Epidídimo",
@@ -4233,6 +4237,106 @@
     }
    ]
   },
+  "tu_albuginea": {
+   "nome": "Túnica albugínea",
+   "latim": "Tunica albuginea",
+   "ingles": "Tunica albuginea",
+   "camada": "celulas",
+   "cor": "#e4dccd",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Cápsula branca e resistente, de tecido conjuntivo, que envolve o testículo e manda septos para dentro.",
+     "fontes": [
+      "seer"
+     ]
+    }
+   ]
+  },
+  "tu_septos": {
+   "nome": "Septos e lóbulos",
+   "latim": "Septula testis",
+   "ingles": "Septa and lobules",
+   "camada": "celulas",
+   "cor": "#c9b79a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Os septos saem da cápsula e dividem o testículo em cerca de 250 lóbulos.",
+     "fontes": [
+      "seer"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foram desenhados poucos lóbulos, para o corte ficar legível.",
+     "fontes": []
+    }
+   ]
+  },
+  "tu_tubulos": {
+   "nome": "Túbulos seminíferos",
+   "latim": "Tubuli seminiferi",
+   "ingles": "Seminiferous tubules",
+   "camada": "celulas",
+   "cor": "#d9807f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Cada lóbulo tem de um a quatro túbulos muito enrolados. Eles se juntam num trecho reto, que leva à rede testicular.",
+     "fontes": [
+      "seer"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "É onde os espermatozoides são produzidos.",
+     "fontes": [
+      "seer"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados mais grossos e em menor número do que são.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "tubulo"
+  },
+  "tu_rede": {
+   "nome": "Rede testicular",
+   "latim": "Rete testis",
+   "ingles": "Rete testis",
+   "camada": "celulas",
+   "cor": "#b96f8e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Rede de canais que recebe os túbulos e leva aos dúctulos eferentes.",
+     "fontes": [
+      "seer",
+      "eferE"
+     ]
+    }
+   ]
+  },
+  "tu_eferentes": {
+   "nome": "Dúctulos eferentes",
+   "latim": "Ductuli efferentes testis",
+   "ingles": "Efferent ductules",
+   "camada": "celulas",
+   "cor": "#e0b052",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Canais curtos que saem do testículo e formam a maior parte da cabeça do epidídimo.",
+     "fontes": [
+      "seer",
+      "eferE"
+     ]
+    }
+   ]
+  },
   "ts_parede": {
    "nome": "Células peritubulares",
    "latim": "Cellulae myoideae peritubulares",
@@ -5097,6 +5201,22 @@
  },
  "cenas": [
   {
+   "id": "testiculo",
+   "nome": "Testículo",
+   "quando": "Corte de lado, esquemático",
+   "partes": [
+    "tu_albuginea",
+    "tu_septos",
+    "tu_tubulos",
+    "tu_rede",
+    "tu_eferentes",
+    "epididimo",
+    "ducto_deferente"
+   ],
+   "dica": "Toque nos túbulos seminíferos para entrar neles",
+   "orgao": "testiculo"
+  },
+  {
    "id": "tubulo",
    "nome": "Túbulo seminífero",
    "quando": "Cerca de 180 µm de diâmetro",
@@ -5111,7 +5231,8 @@
     "ts_leydig"
    ],
    "dica": "Toque em Isolar para estudar só o espermatozoide",
-   "orgao": "testiculo"
+   "orgao": "testiculo",
+   "pai": "testiculo"
   },
   {
    "id": "espermatozoide",
@@ -5429,7 +5550,7 @@
    "corpo": "masculino",
    "nome": "Testículo",
    "lado": "E",
-   "cena": "tubulo"
+   "cena": "testiculo"
   },
   "ovario": {
    "corpo": "feminino",

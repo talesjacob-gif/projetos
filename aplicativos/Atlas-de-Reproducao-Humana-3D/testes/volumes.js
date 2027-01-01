@@ -5,6 +5,7 @@ const ZONA = 0.88; // a zona pelúcida vai de 0,88 a 1 do raio dela
 /** Peças que são uma coisa só, ou que no corpo se atravessam de verdade. */
 const JUNTAS = [
   ['fe_penetra', 'ov_zona'], // é o espermatozoide que está atravessando a zona
+  ['tu_tubulos', 'tu_rede'], ['tu_septos', 'tu_rede'], ['tu_eferentes', 'tu_rede'], ['tu_eferentes', 'epididimo'], ['epididimo', 'ducto_deferente'], // no testículo, um canal continua no outro, e os septos saem do mediastino
   ['fu_microtubulos', 'fu_cromossomos'], ['fu_microtubulos', 'fu_cinetocoros'], ['fu_cinetocoros', 'fu_cromossomos'], // as fibras se prendem ao cromossomo
   ...['ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_barreira'].map((x) => ['ts_sertoli', x]), // encaixadas na célula de Sertoli
   ['em_muller', 'em_canal'], ['em_wolff', 'em_mesonefro'], ['em_gonada', 'em_mesonefro'], ['em_gonada', 'em_gubernaculo'], ['em_wolff', 'em_vesicula'], ...['em_wolff', 'em_muller', 'em_canal', 'em_prostata'].map((x) => ['em_seio', x]), // um nasce do outro ou chega a ele

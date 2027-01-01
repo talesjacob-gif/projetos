@@ -30,6 +30,7 @@ FONTES = {
     "traumaGU": ("Lower Genitourinary Trauma. StatPearls", N + "NBK557527/"),
     "reto": ("Anatomy, Abdomen and Pelvis, Rectum. StatPearls", N + "NBK537245/"),
     "ossos": ("Anatomy, Abdomen and Pelvis: Bones (Ilium, Ischium, and Pubis). StatPearls", N + "NBK519524/"),
+    "seer": ("Testes. SEER Training Modules, National Cancer Institute", "https://training.seer.cancer.gov/anatomy/reproductive/male/testes.html"),
     "testis": ("Anatomy, Abdomen and Pelvis: Testes. StatPearls", N + "NBK470201/"),
     "escroto": ("Acute Scrotum Pain. StatPearls", N + "NBK470335/"),
     "fisioM": ("Physiology, Male Reproductive System. StatPearls", N + "NBK538429/"),
@@ -597,6 +598,19 @@ ficha("mi_dna", "DNA mitocondrial", "DNA mitochondriale", "Mitochondrial DNA", C
       (O, "DNA circular próprio da mitocôndria, separado do DNA do núcleo.", "coopMito"),
       (CLI, "A herança é materna. Um estudo de 2023 não encontrou DNA mitocondrial íntegro no espermatozoide humano. As mitocôndrias dele entram no ovócito, mas são eliminadas no embrião.", "dnaSp mitoHer"))
 
+ficha("tu_albuginea", "Túnica albugínea", "Tunica albuginea", "Tunica albuginea", C, "#e4dccd",
+      (O, "Cápsula branca e resistente, de tecido conjuntivo, que envolve o testículo e manda septos para dentro.", "seer"))
+ficha("tu_septos", "Septos e lóbulos", "Septula testis", "Septa and lobules", C, "#c9b79a",
+      (O, "Os septos saem da cápsula e dividem o testículo em cerca de 250 lóbulos.", "seer"),
+      (NOTA, "Foram desenhados poucos lóbulos, para o corte ficar legível.", ""))
+ficha("tu_tubulos", "Túbulos seminíferos", "Tubuli seminiferi", "Seminiferous tubules", C, "#d9807f",
+      (O, "Cada lóbulo tem de um a quatro túbulos muito enrolados. Eles se juntam num trecho reto, que leva à rede testicular.", "seer"),
+      (FUN, "É onde os espermatozoides são produzidos.", "seer"),
+      (NOTA, "Desenhados mais grossos e em menor número do que são.", ""))
+ficha("tu_rede", "Rede testicular", "Rete testis", "Rete testis", C, "#b96f8e",
+      (O, "Rede de canais que recebe os túbulos e leva aos dúctulos eferentes.", "seer eferE"))
+ficha("tu_eferentes", "Dúctulos eferentes", "Ductuli efferentes testis", "Efferent ductules", C, "#e0b052",
+      (O, "Canais curtos que saem do testículo e formam a maior parte da cabeça do epidídimo.", "seer eferE"))
 ficha("ts_parede", "Células peritubulares", "Cellulae myoideae peritubulares", "Peritubular myoid cells", C, "#b5545c",
       (O, "Células contráteis, parecidas com as do músculo liso. No homem, formam várias camadas em volta do túbulo, com matriz extracelular entre elas.", "peritub peritubC"),
       (D, "O túbulo mede cerca de 180 µm de diâmetro. Num estudo com 43 homens de 50 a 74 anos, os valores foram de 151 a 221 µm.", "tubMed"),
@@ -748,20 +762,21 @@ NIVEIS = {
     "ov_mito": ("Mitocôndria do ovócito", "Redonda, com poucas cristas", "ov_interior", "ov_mitocondrias",
                 ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
 }
-DICAS = {"tubulo": "Toque em Isolar para estudar só o espermatozoide", "ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
+DICAS = {"testiculo": "Toque nos túbulos seminíferos para entrar neles", "tubulo": "Toque em Isolar para estudar só o espermatozoide", "ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
 for k, n in NIVEIS.items():
     assert n[2] in NIVEIS or n[2] in [x for x in DICAS], n[2]
     E[n[3]]["dentro"] = k
 
 # de que órgão do corpo sai cada mergulho. id do órgão: corpo, nome curto, lado do marcador, primeira cena
 LUGARES = {
-    "testiculo": ("masculino", "Testículo", "E", "tubulo"),
+    "testiculo": ("masculino", "Testículo", "E", "testiculo"),
     "ovario": ("feminino", "Ovário", "D", "ovocito"),
     "ampola_tuba": ("feminino", "Tuba uterina", "E", "fecundacao"),
     "corpo_utero": ("feminino", "Útero", None, "blastocisto"),
 }
-ORGAO = dict(tubulo="testiculo", espermatozoide="testiculo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero")  # as outras ficam na tuba
+ORGAO = dict(testiculo="testiculo", tubulo="testiculo", espermatozoide="testiculo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero")  # as outras ficam na tuba
 CENAS = [
+    ["testiculo", "Testículo", "Corte de lado, esquemático", ["tu_albuginea", "tu_septos", "tu_tubulos", "tu_rede", "tu_eferentes", "epididimo", "ducto_deferente"]],
     ["tubulo", "Túbulo seminífero", "Cerca de 180 µm de diâmetro", ["ts_gonia", "ts_citos", "ts_espermatides", "ts_espermatozoides", "ts_sertoli", "ts_barreira", "ts_parede", "ts_leydig"]],
     ["espermatozoide", "Espermatozoide", "Gameta masculino", ["sp_acrossomo", "sp_cabeca", "sp_intermediaria", "sp_cauda"]],
     ["ovocito", "Ovócito (óvulo)", "Liberado na ovulação", ["ov_corona", "ov_zona", "ov_citoplasma", "ov_fuso", "ov_polar1"]],
@@ -779,7 +794,7 @@ CENAS = [
 ]
 # linha do tempo: o texto de cada semana, com as mesmas fontes das fichas
 IGUAL = "Igual nos dois sexos: uma gônada e dois pares de ductos"
-PAI = {"espermatozoide": "tubulo"}  # cena que só se abre de dentro de outra
+PAI = {"espermatozoide": "tubulo", "tubulo": "testiculo"}  # cena que só se abre de dentro de outra
 # antes da semana 6 na barra: o embrião inteiro e as camadas até os órgãos sexuais. Não são semanas, são degraus de aproximação
 ONDE = {4: "O embrião inteiro, com cerca de 11 mm", 4.7: "Por dentro: na frente, coração, fígado e intestino", 5.25: "Atrás deles, junto da coluna: gônadas e ductos"}
 CAMADAS_EMBRIAO = ["em_corpo", "em_coracao", "em_figado", "em_intestino", "em_coluna", "em_gonada", "em_wolff"]
@@ -792,6 +807,7 @@ DIAS = {-1: "Formado antes do nascimento, o ovócito amadurece", -0.62: "Ovulaç
         0.45: "Zigoto: os dois pronúcleos se aproximam", 1.4: "Primeira divisão: 2 células", 2: "Segunda divisão: 4 células", 3: "Terceira divisão: 8 células", 4: "Mórula, na chegada ao útero", 5: "Blastocisto: forma-se uma cavidade", 5.6: "O blastocisto sai da zona pelúcida", 6.12: "Implantação: ele se prende e entra no endométrio"}
 
 E["ts_espermatozoides"]["mergulho"] = "espermatozoide"
+E["tu_tubulos"]["mergulho"] = "tubulo"
 for i, l in LUGARES.items():
     E[i]["mergulho"] = l[3]
 for i, e in E.items():

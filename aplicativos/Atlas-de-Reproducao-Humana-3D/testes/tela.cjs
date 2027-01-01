@@ -310,7 +310,7 @@ const srv = http.createServer((q, s) => {
         await p.evaluate((x) => atlas.abrirModo(x), l.corpo); await chegou(l.corpo);
         await p.click(`[data-mergulho=${l.cena}]`); await chegou('celulas');
         const r = await p.evaluate(() => ({ t: document.querySelector('#titulo-cena strong').textContent, c: document.querySelector('#caminho').textContent, a: document.querySelector('nav [aria-pressed=true]').dataset.aba, d: atlas.giro.maxDistance }));
-        ok(r.t === await p.evaluate((i) => atlas.dados.cenas[i].nome, I[l.cena]) && r.c === l.nome && r.a === l.corpo && Number.isFinite(r.d), `${l.nome}: a marca mergulha em ${r.t}`);
+        ok(r.t === await p.evaluate((i) => atlas.dados.cenas[i].nome, I[l.cena]) && r.c === (l.cena === 'testiculo' ? 'Corpo' : l.nome) && r.a === l.corpo && Number.isFinite(r.d), `${l.nome}: a marca mergulha em ${r.t}`);
         await p.click('#caminho .subir'); await chegou(l.corpo);
         ok(await p.isVisible('#marcas button') && await p.isHidden('#mergulho'), `${l.nome}: subir volta ao corpo, com as marcas`);
         await p.evaluate(([i, lado]) => atlas.escolher(atlas.atual.pecas.find((m) => m.userData.id === i && (!lado || m.userData.lado === lado)).userData.chave), [id, l.lado]);
@@ -321,20 +321,20 @@ const srv = http.createServer((q, s) => {
       await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), I.tubulo); await chegou('celulas');
       ok(await triangulos() < 60000, `túbulo seminífero: ${await triangulos()} triângulos`);
       await p.evaluate(() => atlas.escolher('ts_espermatozoides')); await p.click('#entrar'); await chegou('celulas');
-      ok(await p.textContent('#titulo-cena strong') === 'Espermatozoide' && await p.textContent('#caminho') === 'Túbulo seminífero', 'o espermatozoide do túbulo abre o espermatozoide inteiro, e o caminho lembra de onde veio');
+      ok(await p.textContent('#titulo-cena strong') === 'Espermatozoide' && await p.textContent('#caminho') === 'CorpoTestículoTúbulo', 'o espermatozoide do túbulo abre o espermatozoide inteiro, e o caminho lembra de onde veio');
       ok(await p.isHidden('#etapas'), 'o espermatozoide não tem entrada própria embaixo');
-      await p.click('#caminho .subir'); await chegou('celulas');
+      await p.click('#caminho .subir:last-child'); await chegou('celulas');
       ok(await p.evaluate(() => atlas.atual.pecas.every((m) => m.visible && !m.userData.fora && m.material.opacity === 1)), 'o túbulo volta inteiro depois do isolamento');
       await p.click('#marcas [data-mergulho=espermatozoide]'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Espermatozoide' && await p.isHidden('#marcas'), 'a marca Isolar, no túbulo, abre só o espermatozoide');
-      await p.click('#caminho .subir'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Túbulo seminífero' && await p.textContent('#caminho') === 'Testículo', 'subir volta ao túbulo');
-      await p.click('#caminho .subir'); await chegou('masculino'); ok(await p.locator('#marcas button').count() === 1, 'e subir de novo volta ao corpo, com uma só entrada para o microscópio');
+      await p.click('#caminho .subir:last-child'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Túbulo seminífero' && await p.textContent('#caminho') === 'CorpoTestículo', 'subir volta ao túbulo');
+      await p.click('#caminho .subir:last-child'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Testículo' && await p.textContent('#caminho') === 'Corpo', 'do túbulo se sobe para o órgão aberto'); await p.click('#marcas [data-mergulho=tubulo]'); await chegou('celulas'); await p.click('#caminho .subir:first-child'); await chegou('masculino'); ok(await p.locator('#marcas button').count() === 1, 'e subir de novo volta ao corpo, com uma só entrada para o microscópio');
       // com movimento: a viagem termina no lugar certo e o toque duplo não quebra
       const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), q = await c2.newPage(); q.setDefaultTimeout(60000); q.on('pageerror', (e) => erros.push(e.message)); q.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
       const la = (m) => q.waitForFunction((x) => atlas.modo === x && atlas.atual && !atlas.voando, m), onde = () => q.evaluate(() => [atlas.camera.position.distanceTo(atlas.giro.target), atlas.giro.target.length()]);
       await q.goto(p.url()); await q.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual); await q.evaluate(() => atlas.abrirModo('masculino')); await la('masculino'); const d0 = await onde();
-      await q.evaluate(() => { const x = document.querySelector('[data-mergulho=tubulo]'); x.click(); x.click(); document.querySelector('nav [data-aba=feminino]').click(); });
+      await q.evaluate(() => { const x = document.querySelector('[data-mergulho=testiculo]'); x.click(); x.click(); document.querySelector('nav [data-aba=feminino]').click(); });
       await q.waitForTimeout(500); ok(await q.isVisible('#mergulho') && await q.isHidden('#marcas'), 'durante o mergulho, o véu aparece e as marcas somem'); await la('celulas'); await q.waitForTimeout(300);
-      const d1 = await onde(); ok(await q.evaluate(() => document.querySelector('#titulo-cena strong').textContent) === 'Túbulo seminífero' && d1[0] > 1 && d1[0] < 12 && d1[1] < 0.05 && await q.isHidden('#mergulho'), `com movimento, a chegada enquadra o túbulo inteiro ${d1.map((x) => x.toFixed(2))}`);
+      const d1 = await onde(); ok(await q.evaluate(() => document.querySelector('#titulo-cena strong').textContent) === 'Testículo' && d1[0] > 1 && d1[0] < 12 && d1[1] < 0.05 && await q.isHidden('#mergulho'), `com movimento, a chegada enquadra o testículo inteiro ${d1.map((x) => x.toFixed(2))}`);
       await q.click('#caminho .subir'); await la('masculino'); await q.waitForTimeout(300); const d2 = await onde();
       ok(Math.abs(d0[0] - d2[0]) < 0.02 && d2[1] < 0.02 && await q.isVisible('#marcas button'), `subir termina no corpo inteiro, no enquadramento inicial ${d2.map((x) => x.toFixed(2))}`);
       await c2.close();
@@ -515,7 +515,7 @@ const srv = http.createServer((q, s) => {
     }
     if (parte('zoom')) {
     await p.click('#caminho button'); await esperar(null);
-    ok(await p.textContent('#caminho') === 'Túbulo seminífero', 'o caminho no alto volta ao espermatozoide inteiro e passa a apontar para o túbulo');
+    ok(await p.textContent('#caminho') === 'CorpoTestículoTúbulo', 'o caminho no alto volta ao espermatozoide inteiro e passa a apontar para o túbulo');
     const longe = await dist();
     await p.evaluate(() => atlas.escolher('sp_cauda')); await p.click('#entrar'); await esperar('sp_principal');
     ok(await p.evaluate(() => !atlas.escolha) && await mesma(), 'o botão Ver por dentro leva à cauda, na mesma imagem');
@@ -545,7 +545,7 @@ const srv = http.createServer((q, s) => {
     ok(await p.evaluate(() => atlas.escolha.id) === 'mi_cristas' && await nivel() === 'mitocondria', 'a busca viaja até as cristas da mitocôndria');
     await foto('32-cristas'); await p.click('#fechar-ficha');
     const caixas = () => p.evaluate(() => [...document.querySelectorAll('#etapas button')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); }).join(' ')), antes = await caixas();
-    ok(await p.isHidden('#etapas'), 'no espermatozoide não há fileira de etapas'); await p.click('#caminho button'); await p.waitForFunction(() => !atlas.voando); await quadro();
+    ok(await p.isHidden('#etapas'), 'no espermatozoide não há fileira de etapas'); await p.click('#caminho button:last-child'); await p.waitForFunction(() => !atlas.voando); await quadro();
     { const t = async (i) => { await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), i); await quadro(); return caixas(); }, a = await t(I.ovocito), c = await t(I.morula);
     ok(a === c && new Set(a.split(' ').map((x) => x.split(',')[2])).size === 1, `trocar de etapa não muda o tamanho dos botões ${a}`); await p.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), I.tubulo); await quadro(); }
     ok(await p.evaluate((i) => atlas.nivel === null && document.querySelector('#titulo-cena strong').textContent === atlas.dados.cenas[i].nome, I.tubulo), 'o túbulo abre inteiro depois do espermatozoide');

@@ -27,6 +27,7 @@ const ARQUIVOS = [
   "src/nave.js",
   "src/ovocito.js",
   "src/som.js",
+  "src/testiculo.js",
   "src/tubulo.js",
   "src/zoom.js",
   "bibliotecas/three/three.core.min.js",

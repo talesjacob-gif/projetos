@@ -38,8 +38,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #caminho{display:flex;flex-wrap:wrap;margin:-8px 0 -10px -8px;pointer-events:auto}
 #caminho button{padding:0 8px;font-size:14px;font-weight:600;color:var(--destaque)}
 #caminho button::after{content:"›";margin-left:10px;color:var(--fraco)}
-#caminho .subir::after{content:none}
-#caminho .subir::before{content:"‹";margin-right:6px}
+#caminho .subir:first-child::before{content:"‹";margin-right:6px}
+#caminho .subir:last-child::after{content:none}
 
 /* marcas do mergulho, sobre os órgãos */
 #marcas button{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--vidro);border:2px solid var(--destaque);color:var(--destaque);box-shadow:0 0 12px #e4756a99}
@@ -113,16 +113,6 @@ body.parado :is(.portas,.atalhos,#inicio p,#inicio img){display:none}
 body:is(.nave,:has(#ficha:not([hidden]))) #ocultar-nomes{visibility:hidden}
 #ocultar-nomes[hidden]{display:none}
 #entrar-nave,#ver-formacao{right:12px;display:flex;align-items:center;gap:6px;padding:0 16px 0 12px}
-
-/* trilha do mergulho: em que escala a pessoa está, numa linha só para não tirar espaço do modelo */
-#trilha{display:flex;align-items:center;justify-content:center;height:16px;margin:0;padding:0;list-style:none;font-size:10px;line-height:16px;font-weight:600;color:var(--fraco)}
-#trilha li{display:flex;align-items:center;gap:4px}
-#trilha li+li::before{content:"";width:18px;height:1px;margin:0 2px;background:var(--linha)}
-#trilha li+li::before{order:-2}
-#trilha li::after{content:"";order:-1;width:6px;height:6px;border-radius:50%;background:var(--linha)}
-#trilha .passou::after{background:#d98278}
-#trilha [aria-current]{color:var(--destaque)}
-#trilha [aria-current]::after{width:9px;height:9px;background:radial-gradient(circle at 35% 30%,#ffd6c8,#c4453c);box-shadow:0 0 6px #e4756a}
 
 /* barra de baixo: tudo à vista, sem rolar para o lado */
 footer{grid-area:barra;padding:0 6px 4px}
@@ -223,7 +213,6 @@ input{flex:1;font:inherit;height:48px;padding:0 14px;border-radius:10px;border:1
   #inicio{padding-block:10px}
   h1{font-size:26px;max-width:none;margin:0}
   .portas{margin-top:12px}
-  #trilha{display:none}
   .portas button{min-height:44px;margin-bottom:6px;padding:0 8px;font-size:15px}
   #nave-dica{bottom:auto;top:62px}
   #manche{bottom:12px}#propulsores{bottom:8px}
@@ -242,6 +231,3 @@ input{flex:1;font:inherit;height:48px;padding:0 14px;border-radius:10px;border:1
 @media(orientation:landscape) and (max-height:500px){#ver-formacao{right:auto;bottom:auto;left:12px;top:8px}#cortes{position:fixed;left:auto;right:8px;top:48px;width:220px;translate:none}#cortes button{flex:1}#cortes i{display:none}#cortes span::first-letter{text-transform:uppercase}#nomes button{width:104px;font-size:12px}}
 #camadas button{flex-basis:30%;justify-content:flex-start;padding-left:10px;max-width:none}
 @media(min-width:700px) and (min-height:561px){#camadas button{flex:0 1 auto;padding:0 12px}}
-/* a trilha cabe tirando as folgas do rodapé */
-footer:has(#trilha:not([hidden])){padding-bottom:1px}
-footer:has(#semanas:not([hidden])) #trilha{height:13px;line-height:13px;margin-top:-3px}
