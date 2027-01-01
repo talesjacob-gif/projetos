@@ -12,7 +12,7 @@ Três ideias de direção, para Tales escolher ou combinar. São alternativas pa
 
 - **Retrato vivo.** Na mesma pose, a fotografia dá lugar ao personagem. Arrastar o divisor revela o que veio da foto e o que precisou ser imaginado.
 - **Teste de elenco.** Duas interpretações da mesma cena, lado a lado. Um cachorro corre até a bola, outro observa e só se aproxima depois de ganhar confiança.
-- **História interativa.** Uma linha do tempo permite voltar a um encontro e experimentar outra escolha. A nova lembrança muda o reencontro sem apagar a partida original.
+- **História interativa.** Voltar a um encontro e experimentar outra escolha exigiria ramificar a partida em uma cópia independente, além da memória mínima proposta.
 
 ### Uma entrada, dois editores
 
@@ -35,7 +35,7 @@ Uma foto é a única entrada visual obrigatória. Recorte, marcações, limpeza,
 
 | Classificação do resultado | Intervenção após escolher a foto |
 | --- | --- |
-| Automático | Processo fixo, inclusive seleção da saída, sem intervenção por animal. A aprovação final vem depois da medição. |
+| Automático | Até três tentativas previstas de antemão, com seleção pelo sistema e sem intervenção por animal. A aprovação final vem depois da medição. |
 | Assistido | Alguém orientou, recortou, marcou pontos, pediu nova tentativa ou escolheu entre resultados. |
 | Corrigido à mão | Houve edição de geometria, material, rig, clipe ou código específico para o animal. Prevalece sobre assistido. |
 
@@ -58,6 +58,10 @@ O computador de produção prepara o corpo, os clipes, a voz opcional, as falas 
 
 **Contrato proposto.** Um manifesto identifica projeto, personagem, ficha, visual, comportamento e versão do executor. Registra a combinação aprovada e o SHA-256 de cada arquivo para comparar com a cópia entregue. O pacote leva um recurso visual 2D ou 3D, clipes, sons autorizados e um JSON de comportamento versionado com traços, ações permitidas, conhecimentos, objetivos e falas. Um único executor no Godot 4.8 interpreta os dados também na cena de teste. O visor Web continua servindo à comparação visual. Materiais, luz e expressões que dependam do visor precisam de equivalência na exportação. A receita e os originais editáveis ficam no acervo autorizado.
 
+**Ligação com o corpo.** O executor pede uma ação por nome e identificador, uma vez ou em ciclo. Cada visual informa se a suporta. Uma ação indisponível exige nova decisão. Uma execução aceita informa uma única saída, “concluída”, “interrompida” ou “falhou”, com o mesmo identificador. Um ciclo pode ser interrompido. Uma resposta atrasada não conclui outra ação nem cria uma lembrança.
+
+O [reprodutor 2D atual](../../ferramentas/estudio-personagens/integracao/personagem.gd) oferece repouso contínuo, olhar e reação pontual. Ainda falta o contrato de ciclo e término. A prova comum seria repetir o encontro com Pipa 2D e o cachorro 3D em partidas independentes, usando o mesmo evento “brincou” e a mesma decisão “cumprimentar”. A Pipa move as asas e o cão abana a cauda. Interromper o gesto a meio caminho deve cancelar apenas aquela execução. Só o jogo confirma a brincadeira, uma única vez.
+
 - **Personalidade e emoção.** Coragem e curiosidade mudam pouco. Medo e cansaço mudam durante a cena. Confiança é específica de cada relação. O jogo traduz esses valores em postura, distância, olhar e voz.
 - **Decisão.** A IA de utilidade escolhe entre ações permitidas. O planejamento por objetivos (GOAP) encadeia ações. A árvore de comportamento executa, interrompe e reavalia. Um obstáculo pode impedir que o cachorro alcance a bola. Ele deve procurar uma alternativa possível.
 - **Memória.** Separar contexto imediato, episódios, conhecimento, relações e hábitos aprendidos. Guardar evento, origem, importância e efeito. Resumir ocorrências repetidas, esquecer detalhes de baixo valor e preservar marcos. Uma lembrança só nasce do que o personagem presenciou ou soube no jogo.
@@ -69,10 +73,11 @@ A memória local é separada por perfil, partida e personagem e contém a versã
 
 ## Limites e prova de viabilidade
 
-- **Sem API por interação.** Com os recursos instalados, repetir o encontro em modo avião, encerrar, reabrir e observar o efeito da memória. Repetir com rede e inspecionar as solicitações para detectar chamadas indevidas. Sem substituição automática por IA remota. Medir separadamente equipamento, energia, hospedagem e geração.
-- **Privacidade.** Foto privada só em ambiente próprio com acesso restrito. O endereço público atual é inadequado. Antes de enviar a um computador de produção, pedir autorização e mostrar destino, uso e retenção. Remover metadados. Excluir temporários ao terminar, cancelar ou falhar. GitHub, prévias públicas e registros de diagnóstico ficam sem retratos privados, derivados identificáveis, memórias ou chaves.
+- **Custo e rede.** Zero consulta remota de IA por interação. Com o pacote instalado e sem modelo opcional, testar tudo em modo avião. Repetir com rede e medir todas as solicitações, incluindo o próprio domínio. Exigir zero tráfego causado por ações, decisões, falas e gravações locais, sem recurso a IA remota. Separar custo de preparo, geração por personagem (inclusive falhas) e operação por partida. Energia, hospedagem e distribuição não são gratuitas.
+- **Privacidade nos dois editores.** O [projeto 2D](../../ferramentas/estudio-personagens/README.md) incorpora referências e imagens e tem rascunho automático. Proibir foto privada no 2D até que rascunhos, camadas, versões e exportações tenham os mesmos controles do 3D. O endereço público atual é inadequado para material privado em qualquer formato.
+- **Acesso às provas.** Tales e revisores designados examinam dados privados em ambiente próprio autenticado, com prazo de acesso. Até existir esse ambiente, usar apenas dados fictícios ou liberados para publicação. Painel, issue, GitHub, prévias públicas e diagnósticos recebem apenas resultados sem dados identificáveis. Antes de transferir a um computador de produção, informar destino, uso e retenção e obter autorização. Remover metadados e apagar temporários ao concluir, cancelar ou falhar. Adicionar um derivado identificável ao jogo exige permissão específica de uso e distribuição. A publicação depende de autorização separada.
 - **Histórico.** O editor atual replica a foto nas versões e na exportação. Propor `estudio.ficha.2` com referência privada única, exportação sem foto por padrão e leitura do formato 1. Migrar cópias antigas com verificação e consentimento, remover incorporações depois da conferência. Recusar versão desconhecida sem descartar campos silenciosamente.
-- **Exclusão.** Apagar só a origem remove a foto e miniaturas em todas as versões sob gestão do Estúdio, inclusive as antigas. As referências viram “foto removida”. Mostrar antes de confirmar quais derivados continuam identificáveis. Oferecer exclusão completa também de modelo, texturas, provas, versões e cópias controladas. Indicar falhas pendentes e limites sobre exportações externas. Jamais apagar um projeto ou jogo por efeito colateral.
+- **Exclusão.** Antes de confirmar, listar o alcance em origens, versões, derivados, jogos, partidas e cópias externas conhecidas. Explicar o que não poderá ser retirado. Apagar só a origem elimina foto e miniaturas das versões controladas, inclusive antigas, substituindo referências por “foto removida”. Derivados mantidos podem identificar o retratado. A exclusão completa inclui os derivados e cópias controladas selecionadas. Verificar rascunhos e avisar sobre cópias externas e falhas pendentes. Só a remoção deliberada e confirmada sai da regra de preservação. Nunca apagar o jogo ou outra ficha por efeito colateral.
 - **Comparação honesta.** Usar as mesmas fotos autorizadas nas duas abordagens. Registrar inclusive falhas, intervenção humana, tempo e custo por resultado aproveitável. Comparar a mesma cena com e sem lembrança, mantendo os demais fatores iguais. Verificar isolamento entre partidas e recuperação após interrupção. Teste simulado e teste físico recebem registros distintos.
 
 ### Provas propostas para discussão
@@ -81,11 +86,13 @@ Valores iniciais para comparar resultados, subordinados ao Reprova se oficial. R
 
 | Prova | Passa quando | Reprova ou fica pendente quando |
 | --- | --- | --- |
-| Identidade | Três cães de pelagens distintas, uma foto de entrada por cão, três sinais visíveis anotados antes por animal. Para cada cão, dois de três observadores identificam o modelo em movimento entre a versão adaptada, a matriz sem ajuste e um cão semelhante. Registrar também o resultado da reconstrução livre. | Confundir a matriz genérica com o indivíduo ou usar fotos reservadas para gerar. Sem vistas reservadas, fidelidade oculta fica sem comprovação. |
+| Identidade | Três cães, uma foto de entrada e três traços registrados antes por cão. Para cada método e cão, três observadores independentes comparam clipes em ordem sorteada com a foto. Pelo menos dois identificam o candidato e apontam dois traços registrados. | Usar a cor como pista, revelar a resposta, aproveitar fotos reservadas ou falhar com um cão. Distratores são a matriz só recolorida e um cão semelhante da mesma cor. Sem vistas de controle, fidelidade oculta fica pendente. A amostra não prova generalização. |
 | Ação e aparência | Na exportação, buscar a bola, parar a meio caminho e retomar. Rever em câmera lenta os apoios e duas expressões, com luz e enquadramento fixos. Um clipe adulterado com pata deslizando e uma pele sem pigmentação precisam falhar. | Passar um defeito conhecido, perder a expressão ou apenas reabrir o GLB. O [teste de clipes](testes/movimentos.gd) sozinho não mede a atuação. |
-| Aparelho | Referência proposta de GLB até 5 MB, cena até 50 mil triângulos e pelo menos 95% dos intervalos entre quadros até 20 ms durante 60 s de movimento, visando 60 quadros/s. | Exceder um limite exige rever a proposta. Simulação de tela não confirma a medição. |
-| Lembrança | Com uma semente fixa e demais condições iguais, no reencontro o cachorro que brincou traz a bola. Sem o episódio ele apenas observa. Trocar de perfil não transfere a relação. | Repetir o evento duplica o efeito, a resposta muda por sorte ou depende de rede. |
+| Aparelho | GLB até 5 MB e cena até 50 mil triângulos. Três aberturas a frio com pacote instalado, cada uma jogável em até 5 s. Por execução de 60 s, ao menos 95% dos intervalos entre quadros até 20 ms, nenhum acima de 100 ms e pico adicional até 150 MiB no processo de conteúdo em relação à mesma cena vazia. | Qualquer excesso pede revisão. Sem medição no processo correto, registrar pendência. Simulação não comprova desempenho físico. |
+| Lembrança | Para cada semente fixa (7, 19, 43), comparar a mesma cena com e sem o episódio “brincou”. Só com ele o cão traz a bola no reencontro. Remover o episódio e seus efeitos derivados restaura a resposta inicial de observar. Repetir o cumprimento comum nos dois formatos. | Falha se uma segunda partida no mesmo perfil, outro personagem na mesma partida ou outro perfil herdar a lembrança, se repetir o evento duplicar o efeito ou se o sorteio explicar a diferença. |
 | Autonomia e dados | Após instalar, abrir a frio em modo avião, jogar, fechar e reabrir. Com rede, verificar ausência de chamadas externas da interação. Recuperar uma cópia exportada após limpar os dados do Safari. | Ao faltar espaço ou interromper uma gravação, perder o estado anterior, confirmar gravação inexistente ou recorrer a uma API. |
+
+A decisão local pode ser examinada com uma forma simples no Godot, independente da reconstrução por foto. Apenas a prova conjunta na versão exportada sustenta a promessa de um personagem completo. A animação em um formato não comprova a do outro.
 
 ### Referências para a revisão
 
