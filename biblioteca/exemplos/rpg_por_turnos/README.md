@@ -9,9 +9,3 @@ Language: GDScript
 Renderer: Compatibility
 
 Check out this demo on the Asset Store: https://store.godotengine.org/asset/godot-foundation/role-playing-game-demo/
-
-## Screenshots
-
-![Screenshot](screenshots/object.png)
-
-![Screenshot](screenshots/battle.png)

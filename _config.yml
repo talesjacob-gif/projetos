@@ -1,4 +1,4 @@
-# O Laboratório usa a Central e os arquivos da revisão no GitHub.
-# Preserve os modelos no Git sem replicá-los no site público dos jogos.
+# O Laboratório abre pelos links da revisão no GitHub.
+# Preserve os modelos no Git sem replicá-los no site público.
 exclude:
   - aplicativos/Laboratorio-de-Avatares-3D

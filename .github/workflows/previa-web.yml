@@ -34,5 +34,5 @@ jobs:
         working-directory: fonte
         run: |
           set -euo pipefail
-          python3 central/publicar.py "$VERSAO" "$PASTA" "$RUNNER_TEMP/conferencia"
+          python3 publicacao/publicar.py "$VERSAO" "$PASTA" "$RUNNER_TEMP/conferencia"
           du -ah "$RUNNER_TEMP/conferencia" >> "$GITHUB_STEP_SUMMARY"

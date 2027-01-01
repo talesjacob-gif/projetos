@@ -1,4 +1,4 @@
-// Servir somente a saída de publicar.py em servidor separado da Central.
+// Joga a saída de publicar.py servida por um servidor simples.
 const { chromium } = require('playwright')
 const assert = require('node:assert/strict')
 async function testar() {

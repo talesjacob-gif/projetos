@@ -64,8 +64,9 @@ No exemplo: sem sininho quando o pão fica pronto; fantasma parado, sem flutuar 
 1. Comece por esta issue. O pedido inteiro está aqui: a ficha e todos os comentários. Não dependa de conversa de fora nem peça ao Tales para repetir.
 2. Leia as regras em [AGENTS.md](https://github.com/talesjacob-gif/projetos/blob/main/AGENTS.md) e, no [índice da biblioteca](https://github.com/talesjacob-gif/projetos/blob/main/biblioteca/README.md), os guias indicados para este jogo. Na entrega, mostre o que leu no bloco Biblioteca aplicada, como o índice explica.
 3. Leia `arte.md`, `audio.md` e `demo.md` na pasta do jogo, quando houver. Se o Tales escolheu uma imagem, o comentário da escolha diz em que pasta e ramo ela está. Use essa arte.
-4. Jogo novo: entregue primeiro só o protótipo, com a proposta de `arte.md`, `audio.md` e `demo.md`, e pare.
+4. Siga o processo da categoria, uma etapa por vez, com a ficha dela na issue. Projeto novo: entregue primeiro só o protótipo (em jogo, com a proposta de `arte.md`, `audio.md` e `demo.md`) e pare.
 5. Entregue num pull request, com o projeto Godot na pasta do jogo. A primeira linha da descrição é Closes # com o número desta issue. Se foi a automação do GitHub que chamou você, só salve o trabalho: ela abre o pull request.
 6. **Só terminou quando o link para jogar no navegador estiver nos comentários desta issue.** A automação gera e posta esse link depois do pull request. Confira se chegou e se o jogo abre. Se não chegou, comente aqui o que faltou.
 7. Antes de entregar, confira a lista **Reprova se** desta ficha e declare, item por item, que passou. Se um item reprovar, corrija antes de entregar ao Tales.
+8. **Em aplicativo (categoria Aplicativos):** os itens de Godot e link para jogar só valem se esta ficha disser. Vale a entrega definida nesta ficha, na pasta `aplicativos/<Nome>`.
 

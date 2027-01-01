@@ -7,13 +7,13 @@ Guia de produção do pedido da [issue 132](https://github.com/talesjacob-gif/pr
 
 ## O que ler antes de produzir
 
-Este projeto é um aplicativo, não um jogo, e fica fora da vitrine. Enquanto a biblioteca não tiver uma linha Aplicativos, leia:
+Este projeto é um aplicativo, não um jogo, e não tem versão web. Leia:
 
 1. A issue 132 inteira, com os comentários.
-2. [AGENTS.md](../../AGENTS.md).
+2. [AGENTS.md](../../AGENTS.md) e o [processo de aplicativos](../../biblioteca/PROCESSO-APLICATIVOS.md).
 3. [Identidade visual](../../biblioteca/IDENTIDADE.md), só se houver capa ou tela.
 
-Não se aplicam: Godot, Blender, controles de jogo e publicação na vitrine.
+Não se aplicam: Godot, Blender, controles de jogo e publicação no site.
 
 ## Decisões que são do Tales
 

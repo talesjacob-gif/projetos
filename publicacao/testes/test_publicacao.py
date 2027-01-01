@@ -6,20 +6,19 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import catalogo
 import conferir
-import dados
 import entregas
 import publicar
-import vitrine
 
 SHA = "a" * 40
 PR = {"number": 113, "body": "Closes #112\r\n", "draft": False, "state": "open",
-      "base": {"ref": "main"}, "head": {"repo": {"id": entregas.ORIGEM, "full_name": "talesjacob-gif/estudio-tales"}, "sha": SHA}}
+      "base": {"ref": "main"}, "head": {"repo": {"id": entregas.ORIGEM, "full_name": "talesjacob-gif/projetos"}, "sha": SHA}}
 AVISO = {"id": 50, "user": {"login": entregas.BOT, "id": 41898282},
          "body": f"https://raw.githack.com/talesjacob-gif/projetos/{SHA}/jogos/Acao/Dois%20nomes/index.html"}
 
 
-class Play(unittest.TestCase):
+class Publicacao(unittest.TestCase):
     def test_selecao(self):
         comentarios = [AVISO]
         respostas = {"issues/112/comments": comentarios, "pulls/113/commits": [{"sha": SHA}]}
@@ -67,13 +66,6 @@ class Play(unittest.TestCase):
                 else:
                     self.assertEqual((r / "testes" / versoes["112"]["codigo"] / "index.html").read_bytes(), b"teste")
 
-    def test_migracao(self):
-        antigos = {"": "anterior", "jogos/a/": 1, "testes/123/index.wasm": 2}
-        conferir.preservar(antigos, {**antigos, "": "atual"})
-        for incorreto in ({"": "atual"}, {**antigos, "testes/123/index.wasm": 3}):
-            with self.assertRaises(ValueError):
-                conferir.preservar(antigos, incorreto)
-
     def test_tamanho_do_pages(self):
         with TemporaryDirectory() as d:
             raiz = Path(d)
@@ -81,24 +73,26 @@ class Play(unittest.TestCase):
             lab.mkdir(parents=True)
             (lab / "modelo.blend").write_bytes(b"fonte")
             (lab.parent / "README.md").write_bytes(b"publico")
-            self.assertEqual(vitrine.limite(raiz), 12)
-            self.assertEqual(vitrine.limite(raiz, excluir=(entregas.LABORATORIO,)), 7)
+            self.assertEqual(catalogo.limite(raiz), 12)
+            self.assertEqual(catalogo.limite(raiz, excluir=(entregas.LABORATORIO,)), 7)
             self.assertIn("  - " + entregas.LABORATORIO, Path("_config.yml").read_text().splitlines())
 
-    def test_vitrine(self):
+    def test_site(self):
         versao = publicar.git("rev-parse", "HEAD").decode().strip()
         with TemporaryDirectory() as d:
             r = Path(d)
             (r / "testes").mkdir()
             (r / "testes/preservar").write_text("ok")
-            vitrine.montar(versao, r)
+            catalogo.montar(versao, r)
             self.assertEqual((r / "testes/preservar").read_text(), "ok")
-            self.assertNotIn("api.github.com", (r / "index.html").read_text())
-            esperados = {*vitrine.RAIZ, ".nojekyll", "catalogo.json", "testes/preservar"}
+            self.assertIn(catalogo.PAINEL, (r / "index.html").read_text())
+            # As listas que o Painel lê são as mesmas que estão em main.
+            for lista in ("catalogo.json", "aplicativos.json"):
+                self.assertEqual((r / lista).read_bytes(), Path(lista).read_bytes())
+            esperados = {*catalogo.RAIZ, ".nojekyll", "catalogo.json", "aplicativos.json", "testes/preservar"}
             for app in json.loads((r / "aplicativos.json").read_text()):
                 pasta = r / "aplicativos" / app["pasta"]
                 self.assertTrue((pasta / "index.html").is_file())
-                self.assertTrue((r / "capas" / app["capa"]).is_file())
                 self.assertFalse((pasta / "receita").exists())
                 self.assertFalse((pasta / "testes").exists())
                 esperados.update(str(p.relative_to(r)) for p in pasta.rglob("*") if p.is_file())
@@ -106,18 +100,12 @@ class Play(unittest.TestCase):
                 pasta = f"jogos/{cat}/{nome}"
                 self.assertFalse(Path(pasta, "PROTOTIPO.md").exists())
                 self.assertTrue((r / pasta / "index.html").is_file())
-                recursos = vitrine.RECURSOS if f"{cat}/{nome}" in vitrine.HTML else publicar.ARQUIVOS
-                esperados.update(f"{pasta}/{n}" for n in (*recursos, "capa.svg", "vitrine.json"))
+                recursos = catalogo.RECURSOS if f"{cat}/{nome}" in catalogo.HTML else publicar.ARQUIVOS
+                esperados.update(f"{pasta}/{n}" for n in (*recursos, "vitrine.json"))
             self.assertFalse({str(p.relative_to(r)) for p in r.rglob("*") if p.is_file()} - esperados)
             (r / "atalho").symlink_to("/dev/null")
             with self.assertRaises(ValueError):
-                vitrine.limite(r)
-
-    def test_editor(self):
-        self.assertTrue(dados.arquivo_editor("jogos/Acao/Teste/arte/cauda.png"))
-        for nome in ("central/1.jpg", "jogos/A/../1.jpg", "jogos/A/teste.gd",
-                     "jogos/A/a.png?ref=main", "ideias/a.svg", "jogos/.chaves/a.png"):
-            self.assertFalse(dados.arquivo_editor(nome))
+                catalogo.limite(r)
 
 
 if __name__ == "__main__":

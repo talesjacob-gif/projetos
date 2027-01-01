@@ -182,7 +182,9 @@ async function principal(){
         tentou=true;await api("issues/comments/"+la.id,"PATCH",{body:novo});
         await new Promise(r=>setTimeout(r,1500+Math.random()*1500));
         la=await buscar();const d=ler(la);
-        if(lido.resultado==="reprovado"?d.etapa===PRODUCAO&&d.reprovacoes.length>antes.reprovacoes.length:d.etapa!==antes.etapa||texto({...d,tipo})===texto(registrar(d,lido,tipo,data)))break;
+        // Se o Tales mudou a etapa logo depois, os itens ainda têm de estar lá.
+        const igual={...d,etapa:antes.etapa};
+        if(lido.resultado==="reprovado"?d.etapa===PRODUCAO&&d.reprovacoes.length>antes.reprovacoes.length:texto({...igual,tipo})===texto(registrar(igual,lido,tipo,data)))break;
       }else la=agora;
       if(vez===5)erro("O Painel estava sendo mudado ao mesmo tempo.");
     }

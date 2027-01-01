@@ -6,7 +6,7 @@ Leia e siga o que está nas linhas que valem para o jogo. Não precisa ler o res
 | --- | --- |
 | Antes de tudo | [Processo de jogos](PROCESSO-JOGOS.md) ou, na categoria Aplicativos, [processo de aplicativos](PROCESSO-APLICATIVOS.md) |
 | Sempre | [Direção criativa](DIRECAO-CRIATIVA.md), que abre com o padrão de partir do melhor que existe, [Manual](MANUAL.md) (só em jogo), [Qualidade](QUALIDADE.md), [Andamento no Painel](PAINEL.md), [Índice dos guias](guias/LEIA-ME.md), [Guia Apple](APPLE-DEVELOPER.md), [Ícones de projeto](IDENTIDADE.md#ícones-de-projeto) |
-| Marca, Central, moldura da Vitrine e materiais institucionais | [Identidade visual do Estúdio](IDENTIDADE.md) |
+| Marca e materiais institucionais | [Identidade visual do Estúdio](IDENTIDADE.md) |
 | Ação | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Quebra-cabeça | [Criação e diversão](guias/01-criacao-e-diversao.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
 | Aventura e RPG | [Criação e diversão](guias/01-criacao-e-diversao.md), [Narrativa e arte](guias/02-narrativa-e-arte.md), [Controles](guias/03-jogabilidade-e-controles.md), [Áudio e animação](guias/04-audio-animacao-e-efeitos.md), [Programação](guias/05-programacao-e-desempenho.md) |
