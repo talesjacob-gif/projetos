@@ -1,0 +1,31 @@
+# Protótipo
+
+O Laboratório novo está em protótipo. Ele para aqui até o Tales testar no iPhone. Visual provisório e descartável.
+
+**Pergunta do teste:** ver as duas versões atuando juntas ajuda a escolher?
+
+## O que já tem
+
+- Duas versões do mesmo figurante fazem a mesma cena, lado a lado, no mesmo instante, com a mesma luz e a mesma câmera. Só a atuação muda.
+- Rodar de novo, pausar, girar com um dedo, aproximar com dois e centralizar. Vale sempre para as duas.
+- Escolher pelo toque no personagem ou no nome, **Usar no jogo** e **Desfazer**.
+- Rascunho do guia **Como usar**: abre na primeira vez e pelo botão.
+- Se uma versão não abre, a tela avisa, oferece **Tentar de novo** e a outra continua.
+
+## O que é simulação
+
+- **Usar no jogo** não grava nada e não muda nenhum jogo. Fechar o aplicativo apaga a escolha.
+- A entrada pelo Painel (Produção → Personagens) ainda não existe. O teste abre pelo botão Testar.
+
+## O que falta conferir
+
+- iPhone real: fluidez, toque, pinça e leitura. Até aqui só houve teste em navegador de computador com a tela de um celular.
+- O figurante tem rosto fixo: não pisca nem muda de expressão. Esse ponto do Reprova se será testado com um personagem próprio.
+
+## Peças
+
+- `index.html`, `elenco.js`, `elenco.css`, `elenco.webmanifest` e `icone/`: o protótipo.
+- Figurante e baú: [KayKit](PACOTES.md), CC0, sem alteração nos arquivos.
+- `vendor/three-elenco.js`: Three.js 0.180.0, licença MIT, só com as partes usadas.
+- `visor-anterior.html`: a tela inicial do Laboratório anterior, guardada sem mudança. Neste ramo, os links das outras páginas antigas para `index.html` abrem o protótipo.
+- Teste automático: `testes/elenco.cjs`.
