@@ -736,7 +736,7 @@ function lista(){
     const b=botao(nome,()=>{tipo=v;largou=false;lista()});b.setAttribute("aria-pressed",tipo===v);b.dataset.foco=v;filtro.append(b)}
   topo.replaceChildren(no("h1","Painel do Estúdio"),filtro);faixas();
   const ladeira=no("div",null,"ladeira"),chegaram=jaProntos(),chegada=botao("",()=>abrirProntos(chegada),"chegada"),titulo=no("strong","Prontos "),ja=no("span",null,"ja"),larga=!largou&&projetos.length>0;
-  const comArte=p=>!artes.get(idDe(p)+"|pronto")?.classList.contains("foto");
+  const comArte=p=>!artes.get(chaveDaArte(p,"pronto"))?.classList.contains("foto");
   if(projetos.length)titulo.append(no("b",String(chegaram.length)));ja.append(...chegaram.slice(0,12).sort((a,b)=>comArte(a)-comArte(b)).map(p=>selo(p,"pronto")));chegada.append(titulo,ja,no("span",null,"xadrez"));chegada.disabled=!chegaram.length;chegada.dataset.foco="prontos";chegada.setAttribute("aria-label",`Prontos: ${chegaram.length}`);ladeira.append(chegada);
   const andando=projetos.filter(p=>p.etapa!==4&&vale(p)),linhas=new Map();
   const pista=(e,nome)=>{
@@ -793,18 +793,19 @@ function fundo(p){
   const id=p?idDe(p):"",b=papel.querySelector("b");topo.parentNode.className="";
   if(papel.dataset.de!==id){papel.dataset.de=id;b.style.backgroundImage=""}if(p)imagemDe(p,(u,print)=>{if(papel.dataset.de===id&&u&&!print)b.style.backgroundImage=`url("${u}")`});
 }
+const melhorVisual=p=>(p.itens?[...visuais(p,2),...visuais(p,1)]:[])[0]?.arquivo||"";
 function imagemDe(p,pronta){
-  const [v]=p.itens?[...visuais(p,2),...visuais(p,1)]:[],print=v?enderecoDe(v.arquivo):"",dar=u=>pronta(u,!!u&&u===print),id=idDe(p)+"|"+(v?.arquivo||"");if(fundos.has(id))return dar(fundos.get(id));
+  const v=melhorVisual(p),print=v?enderecoDe(v):"",dar=u=>pronta(u,!!u&&u===print),id=idDe(p)+"|"+v;if(fundos.has(id))return dar(fundos.get(id));
   const base=p.link||(p.tipo==="Aplicativo"?`${SITE}aplicativos/${encodeURIComponent(p.pasta)}/`:""),l=[...base?FUNDOS.map(f=>base+f):[],...p.imagem?[p.imagem]:[],...v?[print]:[]],img=new Image();let n=0;
   img.onload=()=>{fundos.set(id,l[n]);dar(l[n])};
   img.onerror=()=>{if(++n<l.length)img.src=l[n];else if(navigator.onLine)fundos.set(id,"")};
   if(l.length)img.src=l[0];
 }
 // A arte já carregada é reaproveitada, para os cartões não piscarem a cada atualização da lista.
-const artes=new Map();
-// Cada lugar tem a sua, porque a mesma pode estar em dois ao mesmo tempo.
+const artes=new Map(),chaveDaArte=(p,onde)=>[idDe(p),onde,melhorVisual(p)].join("|");
+// Cada lugar tem a sua, porque a mesma pode estar em dois ao mesmo tempo. Trocou o visual que representa o projeto, a arte é outra.
 function arte(p,onde=""){
-  const id=idDe(p)+"|"+onde,pronta=artes.get(id);if(pronta&&(pronta.classList.contains("foto")||pronta.querySelector(":scope>img")))return pronta;
+  const id=chaveDaArte(p,onde),pronta=artes.get(id);if(pronta&&(pronta.classList.contains("foto")||pronta.querySelector(":scope>img")))return pronta;
   const a=no("span",null,"arte"),b=no("span",null,"borrao");b.append(icone(p));a.append(b,icone(p));a.setAttribute("aria-hidden","true");artes.set(id,a);
   imagemDe(p,u=>{if(u){a.style.backgroundImage=`url("${u}")`;a.classList.add("foto")}});return a;
 }
