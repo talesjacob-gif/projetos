@@ -21,7 +21,7 @@ Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem
   - **Placar:** a porcentagem e os itens prontos do projeto inteiro.
   - **Escada:** as quatro etapas, cada uma na sua cor, com conta, porcentagem e barra. Tocar leva à folha dela.
   - **Ideia:** a ideia central e as três palavras. No fim, Testar e Abrir o pedido.
-- **Imagem do projeto:** em cores na raia, na estante e no resumo; nunca por trás do texto que se lê ou escreve. Vale `fundo.jpg` na pasta do projeto; sem ela, `arte/referencia.jpg` ou `.png`, e depois a primeira imagem do pedido guardada neste repositório. Sem essas, a raia e o resumo usam o melhor visual recebido. Sem nenhuma, fica só a cor.
+- **Imagem do projeto:** em cores na raia, na estante e no resumo; nunca por trás do texto que se lê ou escreve. Vale a peça **Imagem do projeto** com Gostei; sem ela, `fundo.jpg` na pasta do projeto, `arte/referencia.jpg` ou `.png`, e depois a primeira imagem do pedido guardada neste repositório. Sem nenhuma, fica o ícone. Material para conferir nunca entra no lugar.
 - **Identidade de cada etapa:** cor e símbolo, iguais em qualquer projeto. A cor vale para a etapa, as subetapas, os itens e os botões; o resumo veste a cor da etapa atual, e a raia da tela inicial também. Etapas vizinhas têm cores bem diferentes, também para quem confunde cores.
 
   | Etapa | Cor | Tom escuro | Símbolo |
@@ -78,4 +78,6 @@ Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem
   - **De onde vem:** a ideia central e o movimento dos cartazes do Grande Prêmio da Suíça. A figura é da coleção Phosphor (licença livre, em `DESENHOS.txt`).
   - **Evitar:** visto, quadradinhos e cartão branco, que lembram lista de tarefas.
 - **Ícone de cada projeto:** o publicado na pasta dele; sem ícone, a primeira letra do nome.
+- **Imagem deste aplicativo (`fundo.jpg`):** dois cartazes com pernas, com a arte de jogos do Estúdio, correndo nas raias até a chegada quadriculada.
+- **Pista sem projetos:** a raia continua na tela e diz o que acontece: os projetos estão chegando, ou não há nenhum na lista.
 - **Movimento:** o projeto cresce a partir da raia e volta para ela; as folhas das etapas e das subetapas seguem o dedo; a arte avança de onde estava até o ponto novo, a raia desliza quando um projeto passa o outro, e o projeto aprovado no fim cruza a chegada. Tudo em cerca de um segundo ou menos. Aparelho com movimento reduzido não anima.
