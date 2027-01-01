@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mago dos Fretes, motorista</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0e4f3d">
+<link rel="manifest" href="motorista.webmanifest">
+<link rel="icon" href="icone/icone-192.png">
+<link rel="apple-touch-icon" href="icone/icone-180.png">
+<link rel="stylesheet" href="src/estilo.css">
+</head>
+<body class="motorista">
+<div class="teste">Protótipo, dados inventados <a href="agenciador.html">Ver como agenciador ›</a><button id="recomecar" type="button">Recomeçar</button></div>
+<p id="rede" role="status" hidden>Sem internet. Dá para ver os fretes, mas não enviar.</p>
+<header><h1>Motorista</h1><p>Mago dos Fretes</p></header>
+<main>
+<div id="inicio">
+<label>Testar como<select id="eu"></select></label>
+<h2>Fretes para o seu veículo</h2><div id="livres"></div>
+<h2>Meus canhotos</h2><div id="meus"></div>
+</div>
+<section id="detalhe" hidden><button id="voltar" type="button" class="leve">‹ Voltar aos fretes</button><div id="frete"></div></section>
+</main>
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+<script type="module" src="src/motorista.js"></script>
+</body>
+</html>
