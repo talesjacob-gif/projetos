@@ -129,34 +129,39 @@ textarea{min-height:80px;display:block}select:disabled{background:var(--mesa);co
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e1338}dialog div{width:100%;height:100%;overflow:auto;display:grid;place-items:center}
 dialog img{max-width:100%;max-height:100dvh;display:block}dialog img.perto{max-width:none;max-height:none;width:220vw}
 dialog button{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;background:#fff;color:#111;font-weight:700;border-radius:4px;padding:0 18px;z-index:1}
-/* Tela inicial: as quatro pistas sobem do Planejamento, embaixo, até a chegada dos prontos, no alto. */
+/* Tela inicial: uma corrida só. Cada projeto é uma raia, a cor enche a raia até o total dele e a chegada fica à direita. */
 body.inicio{--w:min(100vw,560px);background:var(--ambar)}
 .inicio header{z-index:1;background:var(--ambar);color:#111;padding-top:calc(env(safe-area-inset-top) + 8px)}.inicio h1{font-size:20px}
 .inicio main{background:var(--azul);padding-bottom:0}.inicio #faixas{position:relative;z-index:1}.inicio #faixas .faixa{margin:0;box-shadow:inset 0 0 0 2px #111}.inicio #faixas .faixa+.faixa{margin-top:8px}
 .filtro{display:flex;align-items:center;gap:16px}
 .filtro button{font:900 min(6.6vw,30px)/1 Cartaz,sans-serif;font-stretch:54%;text-transform:uppercase;white-space:nowrap;opacity:.72}.filtro [aria-pressed=true]{font-stretch:130%;opacity:1}
 .ladeira{margin:0 -18px;transform:skewY(-7deg);transform-origin:0 0;display:flow-root}
-.chegada{display:block;width:100%;position:relative;background:var(--ambar);color:#111;padding:44px 0 0}.chegada::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:60px;background:var(--ambar)}
+.chegada{display:block;width:100%;position:relative;background:var(--ambar);color:#111;padding:44px 0 0}.chegada::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:400px;background:var(--ambar)}
 .inicio .chegada{margin-top:-1px}.chegada strong{display:block;margin:0 14px;font:900 min(10.9vw,60px)/1 Cartaz,sans-serif;font-stretch:122%;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}.chegada strong b{display:inline-block}
 .ja{display:flex;gap:5px;margin:9px 0 12px 14px;height:44px;overflow:hidden}
 .selo{position:relative;display:block;flex:none;width:44px;height:44px;overflow:hidden;background:#111;color:var(--ambar);transform:skewX(-9deg)}
 .selo .arte{position:absolute;inset:0;transform:skewX(9deg) scale(1.22);background-color:transparent}.selo .arte>.icone{width:100%;height:100%;border-radius:0}.selo .arte>.letra{font-size:30px;font-stretch:100%;color:inherit}
 .xadrez{display:block;height:24px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/24px 24px}
-.pista{position:relative;background:var(--azul);border-top:5px solid #0c1147;padding:9px 0;overflow:hidden}.pista:last-child{padding-bottom:84px}.semEtapa{--azul:#28338f}
-.pista h2{margin:0 14px;font:900 min(7.7vw,40px)/1.05 Cartaz,sans-serif;font-stretch:120%;letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap}
-.pista>.simbolo{position:absolute;right:2px;top:-12px;width:130px;height:130px;opacity:.16;transform:rotate(-8deg);pointer-events:none}
-.corre{position:relative;display:grid;grid-template-columns:1fr auto auto;align-items:end;gap:0 12px;width:100%;padding:6px 18px 4px 14px}
-.corre .nome{min-width:0;font:800 19px/1.2 Cartaz,sans-serif;font-stretch:78%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.corre .conta{padding-bottom:3px}.corre .falta{grid-column:1/4;font-size:15px;font-weight:700;margin-bottom:6px;justify-self:start;padding:3px 8px;background:var(--ambar);color:var(--tinta)}
-.semEtapa .corre{align-items:center}
+.raias{position:relative;margin-bottom:70px;background:#0c1147}.raias>.meta{position:absolute;right:0;top:0;bottom:0;width:28px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/28px 28px;pointer-events:none}
+.raias>p{padding:30px 46px 34px 18px;font-size:18px}
+.corre{position:relative;width:100%;border-top:5px solid #0c1147;text-align:left}
+.raias .corre{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:12px 28px 14px 14px;background:var(--escuro);overflow:hidden}
+.corre .feito{position:absolute;left:0;top:0;bottom:0;width:calc(var(--v)*(100% - 28px)/100);background:var(--azul)}
+.corre .nome{position:relative;min-width:0;font:900 25px/1.02 Cartaz,sans-serif;font-stretch:96%;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap}.corre .nome.duas{white-space:normal;overflow-wrap:anywhere}
+.raias .conta{position:relative;margin:4px 12px 0 0}
+.corre .falta{position:relative;grid-column:1/3;justify-self:start;margin:8px 12px 0 0;padding:3px 8px;font-size:15px;font-weight:700;background:var(--ambar);color:var(--tinta)}
+.corre .vai{position:relative;grid-column:1/3;height:70px;margin:12px 8px 0 0}.falta+.vai{margin-top:18px}
+.vai .selo{position:absolute;top:0;left:calc(var(--v)*(100% - 74px)/100 + 4px)}.corre .selo,.voa{width:66px;height:66px;background:var(--escuro);outline:4px solid var(--ambar);transform:none}.corre .selo .letra,.voa .letra{font-size:44px}
+.corre .por{position:absolute;bottom:-3px;left:calc(var(--v)*(100% - 74px)/100 + 84px);font-size:62px;font-stretch:56%;letter-spacing:-.01em}.corre .por i{font-style:normal;font-size:.5em;line-height:0;vertical-align:.62em}
+.corre.longe .por{left:auto;right:calc((100 - var(--v))*(100% - 74px)/100 + 84px)}
+.naLargada{margin-bottom:70px;background:#28338f;--escuro:#0c1147}.raias+.naLargada{margin-top:-70px}.naLargada h2{padding:16px 14px 8px;border-top:5px solid #0c1147;font:900 25px/1 Cartaz,sans-serif;font-stretch:96%;letter-spacing:-.02em;text-transform:uppercase}
+.naLargada .corre{display:grid;grid-template-columns:44px 1fr;gap:2px 14px;align-items:center;padding:8px 18px 9px;border-top:0}.naLargada .corre .nome{font-size:20px}.naLargada .selo{grid-row:1/3;width:40px;height:40px;outline-width:3px;margin-left:3px}.naLargada .selo .letra{font-size:26px}.naLargada .falta{grid-column:2}
 .conta{font:700 17px/1 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .por{font:900 26px/1 Cartaz,sans-serif;font-stretch:58%;min-width:42px;text-align:right}
 /* A barra vai sempre até 100%: a moldura é o total, o branco é o que já foi concluído. */
 .medida{position:relative;display:block;height:18px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.75);transform:skewX(-9deg)}
 .medida>i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--v)*1%);background:#fff}
-.corre .medida{grid-column:1/4;margin:11px 0 8px}
-.corre .selo{position:absolute;left:calc(var(--v)*(100% - 42px)/100);top:-12px;width:42px;height:42px;background:var(--escuro);outline:4px solid var(--ambar);transform:none}
-.largada .medida>i{width:0}.largada .selo{left:0}
-.voa{position:fixed;z-index:9;width:42px;height:42px;outline:4px solid var(--ambar)}
+.voa{position:fixed;z-index:9}
 .rodape{position:relative;margin-top:-40px;padding-bottom:calc(env(safe-area-inset-bottom) + 18px)}
 /* Tela cheia, por cima da inicial: o projeto em folhas e a estante dos prontos. */
 .folheia{overflow:hidden}
@@ -207,8 +212,8 @@ body.inicio{--w:min(100vw,560px);background:var(--ambar)}
 .arte .borrao{position:absolute;inset:0}.arte .borrao .icone{width:100%;height:100%;border-radius:0;transform:scale(1.8);filter:blur(22px) saturate(1.25)}.arte .borrao .letra{display:none}
 .arte>.icone{position:relative;width:76px;height:76px;border-radius:18px}.arte>.letra{background:none;color:#fff;font:900 92px/1 Cartaz,sans-serif;font-stretch:120%}.arte.foto>*{display:none}
 details.chave:not([open]){background:none;padding:0;margin:0;color:#fff}.chave strong{font-size:16px;font-weight:600}.inicio .rodape>.nota{color:#fff}
-/* Movimento: a palavra entra de lado, as barras correm até onde estão e quem foi aprovado salta de pista. */
-@media(prefers-reduced-motion:no-preference){.anda .palavra{animation:entra .36s cubic-bezier(.1,.9,.2,1)}.anda .tira{animation:sobe .3s backwards .05s}.anda .marca{animation:cresce .4s cubic-bezier(.2,1.3,.4,1)}.filtro button{transition:font-stretch .3s}#abas button{transition:flex .25s}.corre .medida>i{transition:width .9s cubic-bezier(.25,1.15,.4,1)}.corre .selo{transition:left .9s cubic-bezier(.25,1.15,.4,1)}.largada .medida>i,.largada .selo{transition:none}.chega .selo{animation:chega .45s}.vence .xadrez{animation:corre .5s linear 3}.vence strong b{animation:chega .6s}}
+/* Movimento: a palavra entra de lado, as raias enchem até onde estão e quem ficou pronto cruza a chegada. */
+@media(prefers-reduced-motion:no-preference){.anda .palavra{animation:entra .36s cubic-bezier(.1,.9,.2,1)}.anda .tira{animation:sobe .3s backwards .05s}.anda .marca{animation:cresce .4s cubic-bezier(.2,1.3,.4,1)}.filtro button{transition:font-stretch .3s}#abas button{transition:flex .25s}.solta .feito{transition:width .9s cubic-bezier(.3,.9,.3,1)}.solta .selo,.solta .por{transition:left .9s cubic-bezier(.3,.9,.3,1),right .9s cubic-bezier(.3,.9,.3,1)}.vence .xadrez{animation:corre .5s linear 3}.vence strong b{animation:chega .6s}}
 @keyframes entra{from{translate:-70vw 0}}@keyframes sobe{from{translate:-40px 0;opacity:0}}@keyframes cresce{from{scale:.6;opacity:0}}@keyframes chega{40%{scale:1.4}}@keyframes corre{to{background-position:48px 0}}
 </style>
 </head>
@@ -776,14 +781,14 @@ function faixas(){
   if(soltos.length)por(soltos.length>1?`${soltos.length} projetos têm mudanças que não foram salvas no GitHub.`:`${nomeDe(soltos[0])} tem mudanças que não foram salvas no GitHub.`,"Abrir",abrir(soltos[0]));
   if(falha)por(falha,"Tentar de novo",e=>{e.currentTarget.disabled=true;sincronizar()});
 }
-const soma=(p,f)=>[0,1,2,3].reduce((s,e)=>s+f(p,e),0),conta=(p,e)=>`${prontos(p,e)}/${total(p,e)}`,porCento=v=>v+"%";
+const soma=(p,f)=>[0,1,2,3].reduce((s,e)=>s+f(p,e),0),doTodo=p=>Math.floor(100*soma(p,prontos)/soma(p,total)),conta=(p,e)=>`${prontos(p,e)}/${total(p,e)}`,porCento=v=>v+"%";
 // A barra vai sempre até 100%: a moldura é o total, o branco é o que já foi concluído.
 function moldura(v,...dentro){const m=no("span",null,"medida");m.style.setProperty("--v",v);m.setAttribute("aria-hidden","true");m.append(no("i"),...dentro);return m}
 const selo=(p,onde)=>{const s=no("span",null,"selo");s.append(arte(p,onde));s.setAttribute("aria-hidden","true");return s};
 const vale=p=>tipo==="Tudo"||p.tipo===tipo,jaProntos=()=>projetos.filter(p=>p.etapa===4&&vale(p));
-// Etapa em que cada projeto apareceu da última vez: se subiu, ele salta para a pista nova.
+// Como cada projeto apareceu da última vez: etapa, quanto tinha andado e em que altura. Serve para mostrar o que mudou.
 const ondeEstava=new Map();let largou=false;
-// Tela inicial: os projetos sobem as quatro pistas, do Planejamento, embaixo, até os prontos, no alto.
+// Tela inicial: uma corrida só. Todos usam a mesma medida, o projeto inteiro, e quem está mais perto da chegada fica em cima.
 function lista(){
   if(!saindo&&aberta!=="prontos")tampar();
   const foco=focoAtual();atual=null;etapaVista=null;avisar=()=>{};gravar=()=>{};document.body.append(barra);barra.hidden=true;vestir(null);document.body.classList.add("inicio");document.querySelector("main").prepend(avisos);
@@ -795,38 +800,54 @@ function lista(){
   const comArte=p=>!artes.get(chaveDaArte(p,"pronto"))?.classList.contains("foto");
   if(projetos.length)titulo.append(no("b",String(chegaram.length)));ja.append(...chegaram.slice(0,12).sort((a,b)=>comArte(a)-comArte(b)).map(p=>selo(p,"pronto")));chegada.append(titulo,ja,no("span",null,"xadrez"));chegada.disabled=!chegaram.length;chegada.dataset.foco="prontos";chegada.setAttribute("aria-label",`Prontos: ${chegaram.length}`);ladeira.append(chegada);
   const andando=projetos.filter(p=>p.etapa!==4&&vale(p)),linhas=new Map();
-  const pista=(e,nome)=>{
-    const s=no("section",null,"pista"+(e===null?" semEtapa":"")),l=andando.filter(p=>p.etapa===e).sort((a,b)=>e===null?0:evolucao(b,e)-evolucao(a,e));
-    if(e!==null){s.dataset.etapa=e;s.append(simbolo(e))}s.append(no("h2",nome));
-    for(const p of l){
-      const v=e===null?0:evolucao(p,e),b=botao("",()=>abrirProjeto(p,s),"corre"+(larga?" largada":"")),falta=p.pendente&&(numeroIssue(p)||p.fora)?(p.fora?"Fora da lista de pedidos abertos. ":"")+"Não salvo no GitHub":"";
-      b.dataset.foco="projeto "+idDe(p);b.append(no("span",nomeDe(p),"nome"));
-      if(e===null)b.append(no("span","Escolher","conta"));else b.append(no("span",conta(p,e),"conta"),no("span",porCento(v),"por"),moldura(v,selo(p)));
-      if(falta)b.append(no("span",falta,"falta"));
-      b.setAttribute("aria-label",nomeDe(p)+(e===null?", sem etapa":`: ${ETAPAS[e]}, ${deTantos(prontos(p,e),total(p,e))}, ${v}%. Próximo passo: ${proximo(p)}`)+(falta?". "+falta:""));linhas.set(p,b);s.append(b);
+  const raias=no("section",null,"raias"),largada=no("section",null,"naLargada"),correm=andando.filter(p=>p.etapa!==null).sort((a,b)=>soma(b,prontos)/soma(b,total)-soma(a,prontos)/soma(a,total));
+  raias.setAttribute("aria-label","Em andamento");largada.append(no("h2","Na largada"));
+  const raia=p=>{
+    const parado=p.etapa===null,v=parado?0:doTodo(p),b=botao("",()=>abrirProjeto(p,b),"corre"+(v>50?" longe":"")),falta=p.pendente&&(numeroIssue(p)||p.fora)?(p.fora?"Fora da lista de pedidos abertos. ":"")+"Não salvo no GitHub":v===100?"Falta você aprovar":"";
+    b.dataset.foco="projeto "+idDe(p);
+    if(parado)b.append(selo(p),no("span",nomeDe(p),"nome"),no("span","Escolher etapa","conta"));
+    else{
+      const vai=no("span",null,"vai"),por=porcento(v);por.className="por";vai.append(selo(p),por);b.dataset.etapa=p.etapa;b.style.setProperty("--v",v);
+      b.append(no("span",nomeDe(p),"nome"),no("span",`${soma(p,prontos)}/${soma(p,total)}`,"conta"));if(falta)b.append(no("span",falta,"falta"));b.append(vai);b.prepend(no("i",null,"feito"));
     }
-    ladeira.append(s);
+    if(parado&&falta)b.append(no("span",falta,"falta"));
+    b.setAttribute("aria-label",nomeDe(p)+(parado?", sem etapa":`: ${v}% do projeto, ${deTantos(soma(p,prontos),soma(p,total))}. Etapa atual: ${ETAPAS[p.etapa]}. Próximo passo: ${proximo(p)}`)+(falta?". "+falta:""));linhas.set(p,b);return b;
   };
-  for(const e of [3,2,1,0])pista(e,CURTAS[e]);if(andando.some(p=>p.etapa===null))pista(null,"Sem etapa");
+  raias.append(...correm.map(raia));if(projetos.length&&!andando.length)raias.append(no("p","Nenhum projeto em andamento aqui."));if(raias.childElementCount){raias.append(no("span",null,"meta"));ladeira.append(raias)}
+  const parados=andando.filter(p=>p.etapa===null);if(parados.length){largada.append(...parados.map(raia));ladeira.append(largada)}
   const fim=no("div",null,"rodape"),chave=caixaChave();chave.classList.add("chave");fim.append(chave,no("p",aviso,"nota"));
+  // A lista pode ser refeita no meio do movimento: ele continua de onde a raia está na tela.
+  const visto=new Map();for(const b of tela.querySelectorAll(".raias .corre"))visto.set(b.dataset.foco,{v:100*b.querySelector(".feito").getBoundingClientRect().width/(b.getBoundingClientRect().width-28),y:b.offsetTop+new DOMMatrix(getComputedStyle(b).transform).m42});
   tela.replaceChildren(ladeira,fim);
-  // Nome comprido estreita a letra em vez de ser cortado.
-  for(const b of linhas.values()){const n=b.firstChild;for(const [s,f] of [[78,19],[68,19],[60,18],[54,17],[50,16],[50,15]]){n.style.fontStretch=s+"%";n.style.fontSize=f+"px";if(n.scrollWidth<=n.clientWidth)break}}
-  if(larga){largou=true;tela.offsetHeight;[...tela.querySelectorAll(".largada")].reverse().forEach((c,i)=>setTimeout(()=>c.classList.remove("largada"),calmo()?0:120+i*90))}
-  const subiu=[];for(const p of projetos){const antes=ondeEstava.get(idDe(p));if(antes!==undefined&&p.etapa!==null&&p.etapa>antes&&vale(p))subiu.push([p,antes]);ondeEstava.set(idDe(p),p.etapa??-1)}
+  // Nome comprido estreita a letra; se ainda assim não couber, continua na linha de baixo.
+  for(const b of linhas.values()){const n=b.querySelector(".nome"),cabe=()=>n.scrollWidth<=n.clientWidth,t=p=>{n.style.fontStretch=p[0]+"%";n.style.fontSize=p[1]+"px"},l=b.dataset.etapa?[[96,25],[84,24],[72,23],[64,22]]:[[84,20],[72,19],[62,18]];if(!l.some(p=>(t(p),cabe()))){t([72,20]);n.classList.add("duas")}}
+  const cruzou=[],espere=saindo?320:0;
+  correm.forEach((p,i)=>{
+    const b=linhas.get(p),foi=ondeEstava.get(idDe(p)),v=doTodo(p),de=larga?0:visto.get(b.dataset.foco)?.v??foi?.v??v;if(calmo()||Math.abs(de-v)<.5)return;
+    // Anda de onde estava até onde está agora.
+    b.style.setProperty("--v",de);b.offsetHeight;b.classList.add("solta");setTimeout(()=>b.style.setProperty("--v",v),larga?120+i*90:espere);
+  });
+  for(const p of projetos){
+    const id=idDe(p),foi=ondeEstava.get(id),b=linhas.get(p),y=b&&p.etapa!==null?b.offsetTop:null,de=(b&&visto.get(b.dataset.foco)?.y)??foi?.y;
+    if(foi&&p.etapa===4&&foi.etapa!==4&&vale(p))cruzou.push([p,foi.y]);
+    // Passou ou foi passado: a raia desliza até a posição nova.
+    if(foi&&!larga&&!calmo()&&y!==null&&de!==null&&foi.tipo===tipo&&Math.abs(de-y)>1)b.animate([{transform:`translateY(${de-y}px)`},{transform:"none"}],{duration:600,delay:espere,easing:"cubic-bezier(.3,.9,.3,1)",fill:"backwards"});
+    ondeEstava.set(id,{etapa:p.etapa,v:p.etapa===null?0:doTodo(p),y,tipo});
+  }
+  if(larga)largou=true;
   if(aberta==="prontos")pintarProntos();mostrarTela("lista");devolverFoco(foco);
-  for(const [p,antes] of subiu)saltar(p,antes,linhas.get(p)?.querySelector(".selo")||[...ja.children][chegaram.slice(0,12).indexOf(p)],chegada);
+  for(const [p,y] of cruzou)cruzar(p,y,ja.children[chegaram.slice(0,12).indexOf(p)],chegada);
 }
 const calmo=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-// A etapa aprovada vira um salto: o projeto sai da pista antiga e cai na nova, ou cruza a chegada.
-async function saltar(p,antes,alvo,chegada){
+// Projeto aprovado no fim: a arte sai da ponta da raia, junto da chegada, e cai nos prontos.
+async function cruzar(p,y,alvo,chegada){
   if(calmo()||!alvo||document.hidden)return;
   await espera(saindo?320:0);if(!alvo.isConnected)return;
-  const de=(tela.querySelector(`.pista[data-etapa="${antes}"]`)||tela.querySelector(".semEtapa")||tela.querySelector(".pista:last-child"))?.getBoundingClientRect(),para=alvo.getBoundingClientRect(),v=selo(p,"voo");if(!de)return;
-  v.classList.add("voa");v.style.left=de.left+de.width*.45+"px";v.style.top=de.top+de.height/2-21+"px";document.body.append(v);alvo.style.visibility="hidden";
-  const dx=para.left+para.width/2-(de.left+de.width*.45)-21,dy=para.top+para.height/2-(de.top+de.height/2),torto="skewX(-9deg)";
-  try{await v.animate([{transform:torto},{transform:`translate(${dx*.35}px,${Math.min(dy,0)-70}px) ${torto} scale(1.9) rotate(-10deg)`,offset:.55,easing:"ease-in"},{transform:`translate(${dx}px,${dy}px) ${torto}`}],{duration:950,easing:"ease-out"}).finished}catch(x){}
-  v.remove();alvo.style.visibility="";if(p.etapa>3)chegada.classList.add("vence");else alvo.closest(".corre")?.classList.add("chega");
+  const caixa=(tela.querySelector(".raias")||chegada).getBoundingClientRect(),x0=caixa.right-98,y0=caixa.top+(y||0)+46,para=alvo.getBoundingClientRect(),v=selo(p,"voo");
+  v.classList.add("voa");v.style.left=x0+"px";v.style.top=y0+"px";document.body.append(v);alvo.style.visibility="hidden";
+  const dx=para.left+para.width/2-x0-33,dy=para.top+para.height/2-y0-33;
+  try{await v.animate([{transform:"none"},{transform:`translate(${dx*.35}px,${Math.min(dy,0)-60}px) scale(1.5) rotate(-10deg)`,offset:.55,easing:"ease-in"},{transform:`translate(${dx}px,${dy}px) scale(.66)`}],{duration:950,easing:"ease-out"}).finished}catch(x){}
+  v.remove();alvo.style.visibility="";chegada.classList.add("vence");
 }
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 function caixaChave(){
@@ -891,21 +912,21 @@ let aberta=null,saindo=false,veioDosProntos=false,folhaVista=0,capaDe;
 function tampar(){if(cheia.hidden)return;cheia.hidden=true;aberta=null;document.body.classList.remove("folheia");fundoInerte(false)}
 const fundoInerte=v=>document.querySelectorAll("header,main").forEach(x=>{x.inert=v});
 function destampar(quem){aberta=quem;cheia.hidden=false;document.body.classList.add("folheia");fundoInerte(true);cheia.inert=false}
-// A pista tocada cresce até virar a tela inteira; ao voltar, encolhe para a pista do projeto.
-async function crescer(pista,volta){
-  if(calmo()||!pista)return;
-  const r=pista.getBoundingClientRect(),d=pista.offsetWidth*.1228,h=pista.offsetHeight,quadros=[{clipPath:`polygon(0 ${r.top+d}px,100% ${r.top}px,100% ${r.top+h}px,0 ${r.top+d+h}px)`},{clipPath:`polygon(0 0,100% 0,100% ${innerHeight}px,0 ${innerHeight}px)`}];
+// A raia tocada cresce até virar a tela inteira; ao voltar, encolhe para a raia do projeto.
+async function crescer(raia,volta){
+  if(calmo()||!raia)return;
+  const r=raia.getBoundingClientRect(),d=raia.offsetWidth*.1228,h=raia.offsetHeight,quadros=[{clipPath:`polygon(0 ${r.top+d}px,100% ${r.top}px,100% ${r.top+h}px,0 ${r.top+d+h}px)`},{clipPath:`polygon(0 0,100% 0,100% ${innerHeight}px,0 ${innerHeight}px)`}];
   if(volta)quadros.reverse();try{await cheia.animate(quadros,{duration:volta?300:400,easing:"cubic-bezier(.3,.9,.3,1)"}).finished}catch(x){}
 }
-const abrirProjeto=(p,pista)=>{veioDosProntos=aberta==="prontos";capa(p,0);if(!veioDosProntos)crescer(pista)};
-function abrirProntos(pista){aberta="prontos";pintarProntos();destampar("prontos");cheia.querySelector(".folha").scrollTop=0;mostrarTela("prontos",cheia.querySelector("h1"));crescer(pista)}
+const abrirProjeto=(p,raia)=>{veioDosProntos=aberta==="prontos";capa(p,0);if(!veioDosProntos)crescer(raia)};
+function abrirProntos(raia){aberta="prontos";pintarProntos();destampar("prontos");cheia.querySelector(".folha").scrollTop=0;mostrarTela("prontos",cheia.querySelector("h1"));crescer(raia)}
 async function voltarInicio(){
   const p=atual;
   if(veioDosProntos&&p?.etapa===4){veioDosProntos=false;atual=null;aberta="prontos";lista();destampar("prontos");mostrarTela("prontos",cheia.querySelector("h1"));return document.querySelector(`#rolo [data-foco="pronto ${CSS.escape(idDe(p))}"]`)?.focus()}
   // A tela inicial é refeita por baixo, enquanto a folha ainda cobre tudo.
   saindo=true;aberta=null;lista();fundoInerte(false);document.body.classList.remove("folheia");cheia.inert=true;
   const linha=p&&tela.querySelector(`[data-foco="projeto ${CSS.escape(idDe(p))}"]`),onde=linha||tela.querySelector(".chegada");
-  onde.scrollIntoView({block:"nearest"});onde.focus({preventScroll:true});await crescer(linha?linha.closest(".pista"):onde,true);
+  onde.scrollIntoView({block:"nearest"});onde.focus({preventScroll:true});await crescer(onde,true);
   saindo=false;if(!aberta){cheia.hidden=true;cheia.inert=false}
 }
 function alto(titulo){
@@ -933,7 +954,7 @@ function folhaResumo(p,ir,decide){
   foto.append(desenho(q.parte?.nome,Math.min(p.etapa??0,3)));
   imagemDe(p,u=>{if(!u)return;const i=no("i");i.style.backgroundImage=`url("${u}")`;foto.replaceChildren(i)});
   manchete.append(gigante("h2",q.ordem));
-  const quanto=no("p",null,"quanto"),lado=no("div",null,"lado");quanto.append(porcento(Math.floor(100*feitosTudo/tudo)));lado.append(no("p",`Projeto: ${feitosTudo}/${tudo} itens`));
+  const quanto=no("p",null,"quanto"),lado=no("div",null,"lado");quanto.append(porcento(doTodo(p)));lado.append(no("p",`Projeto: ${feitosTudo}/${tudo} itens`));
   if(q.rotulo){const b=botao(q.rotulo,()=>q.parte?projeto(p,q.etapa,q.parte.alvo):ir(q.etapa+1,true),"cheio");b.dataset.foco="passo";lado.append(b)}
   pe.append(quanto,lado);f.append(foto,nome,manchete,pe);
   if(p.etapa===null&&!p.fora){const c=decide.mudar();c.classList.add("escolher");f.append(c)}
@@ -989,7 +1010,7 @@ function capa(p,i){
     velha.className=f.className;if(f.dataset.etapa)velha.dataset.etapa=f.dataset.etapa;else delete velha.dataset.etapa;velha.replaceChildren(...f.childNodes)});
   else{novas.forEach(f=>{f.onscroll=()=>altoCheia.classList.toggle("rolou",rolo.children[folhaVista]?.scrollTop>24)});rolo.replaceChildren(...novas);novas[0].classList.add("anda")}
   abas.replaceChildren(...["Resumo",...CURTAS].map((t,n)=>{
-    const e=n-1,b=botao("",()=>ir(n),n&&e===p.etapa?"aqui":""),s=no("span"),passou=n&&p.etapa!==null&&e<p.etapa,geral=Math.floor(100*soma(p,prontos)/soma(p,total));let desenho;if(n){b.dataset.etapa=e;desenho=simbolo(e)}else{desenho=simbolo(0);desenho.innerHTML='<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'}
+    const e=n-1,b=botao("",()=>ir(n),n&&e===p.etapa?"aqui":""),s=no("span"),passou=n&&p.etapa!==null&&e<p.etapa,geral=doTodo(p);let desenho;if(n){b.dataset.etapa=e;desenho=simbolo(e)}else{desenho=simbolo(0);desenho.innerHTML='<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'}
     s.append(desenho,no("em",t),n?conta(p,e):porCento(geral));b.append(s);b.dataset.foco="aba"+n;b.setAttribute("aria-label",n?`${n}. ${ETAPAS[e]}${passou?", aprovada":e===p.etapa?", etapa atual":""}, ${deTantos(prontos(p,e),total(p,e))}`:`Resumo, ${geral}% do projeto`);return b}));
   const {avisa}=barraDe(p,()=>capa(p));avisa();faixas();
   rolo.inert=abas.inert=!!p.decidindo;
