@@ -7,7 +7,7 @@ O único lugar de gestão do Estúdio. Na tela, o aplicativo se chama **Estúdio
 ## Como um projeto anda
 
 1. O pedido é aberto com a [ficha](../../.github/ISSUE_TEMPLATE/ficha-de-pedido.yml) e aparece no Painel.
-2. O Tales abre o projeto e toca em **Salvar**. O Painel grava tudo em um comentário da issue, que começa com `<!-- painel -->`. Esse comentário diz a etapa oficial. Nenhuma IA o edita.
+2. O Painel preenche o Planejamento inicial com o texto da ficha. O Tales abre o projeto, confere e toca em **Salvar**. O Painel grava tudo em um comentário da issue, que começa com `<!-- painel -->`. Esse comentário diz a etapa oficial. Nenhuma IA o edita.
 3. Quem produz publica o bloco de [andamento](../../biblioteca/PAINEL.md) na issue, com o material para ver e ouvir.
 4. O Tales testa pelo botão **Testar**, toca em **Gostei** ou **Pedir mudança** e aprova a etapa.
 5. Na Qualidade, outra IA publica o bloco de [revisão](../../biblioteca/QUALIDADE.md#registrar-a-revisão-no-painel). Reprovou, o projeto volta para a Produção. Aprovou, o Tales faz o merge.
@@ -17,6 +17,7 @@ O único lugar de gestão do Estúdio. Na tela, o aplicativo se chama **Estúdio
 | O que aparece | De onde vem |
 | --- | --- |
 | Projetos em andamento | As issues abertas do repositório |
+| Textos do Planejamento inicial | A ficha do pedido, pelos [rótulos](../../.github/modelo-da-ficha/README.md#rótulos-que-o-painel-lê). Entram só nos itens em que ninguém mexeu, como Testando. Nada é salvo nem aprovado sem o Tales |
 | Projetos prontos | `catalogo.json` e `aplicativos.json`, mantidos pela [publicação](../../publicacao/README.md) |
 | Botão Testar | O pull request aberto do projeto e as prévias em `previas.json` |
 | Imagem e ícone | `fundo.jpg` e a pasta `icone/` de cada projeto |

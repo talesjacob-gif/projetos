@@ -9,6 +9,20 @@ A ficha é só o planejamento inicial. A IA que escrever o pedido copia os títu
 - **Visual, sons, controles e ícone não vão na ficha.** Eles são definidos na pré-produção: `arte.md` ([guia de arte](../../biblioteca/ARTE.md)), `audio.md` ([guia de áudio](../../biblioteca/guias/04-audio-animacao-e-efeitos.md)) e `demo.md` ([guia do Godot](../../biblioteca/GODOT.md)), na pasta do jogo.
 - **Não mude os nomes dos títulos e não use linha de três traços:** a automação lê o pedido por eles.
 
+## Rótulos que o Painel lê
+
+O [Painel](../../aplicativos/Painel-do-Estudio/README.md) preenche o Planejamento inicial com esta ficha, para o Tales só conferir e aprovar. Dentro de cada título, comece a linha com o rótulo em negrito. Campo sem rótulo fica vazio no Painel.
+
+| Título | Rótulos |
+| --- | --- |
+| Direção criativa | **Ideia central:** · **Referências:** · **Não pode parecer:** |
+| Usuário e problema | **Quem usa:** · **Precisa:** · **Hoje:** |
+| Fluxo principal | A lista dos passos, sem rótulo, e **Toques:** |
+| Flow | A tabela das fases, sem rótulo, e **Equilíbrio:** · **Ansiedade e tédio:** · **Objetivo e resposta:** · **Três palavras:** |
+| História | O resumo, sem rótulo, e **Como aparece:** · **Linear ou com escolhas:** · **Caminhos:** · **Três palavras:** |
+
+Nome, Três palavras e Reprova se não precisam de rótulo.
+
 ## Aplicativos
 
 Categoria **Aplicativos**: projeto que não é jogo, como teste de aplicativo, automação ou ferramenta. Mesma ficha, mesmos títulos e mesma ordem. Onde um campo não se aplica, escrever "Não tem" em vez de apagar o título. A pasta é `aplicativos/<Nome-do-aplicativo>`, fora de `jogos/`. Não é obrigatoriamente Godot: a tecnologia, onde roda e como o Tales testa ficam escritos em Referências e orientações necessárias.
