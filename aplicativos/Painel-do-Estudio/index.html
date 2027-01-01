@@ -265,6 +265,7 @@ const pecas=d=>d?.material||[];
 // Item de escolha: das opções que a IA trouxe, o Tales fica com uma, e as outras deixam de esperar por ele.
 const escolhe=nome=>/para o Tales escolher$/.test(nome||""),escolhida=(d,nome)=>escolhe(nome)?pecas(d).find(m=>m.decisao==="gostei"):undefined;
 const paraVer=(d,nome)=>escolhida(d,nome)?0:pecas(d).filter(m=>!m.decisao).length;
+const porMudar=(d,nome)=>escolhida(d,nome)?0:pecas(d).filter(m=>m.decisao==="mudar").length;
 const cheio=d=>!!d&&(d.nota!==""||d.situacao!=="A fazer"||!!d.ia||pecas(d).length>0);
 // Só os itens preenchidos, sempre na mesma ordem, para comparar duas versões.
 const resumoItens=itens=>JSON.stringify(Object.entries(itens||{}).filter(([,d])=>cheio(d)).map(([k,d])=>[k,d.situacao,d.nota,d.ia||"",...pecas(d).map(m=>[m.nome,m.arquivo,m.quando||"",m.decisao||"",m.pedido||""])]).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -383,41 +384,44 @@ function juntarNotas(m,b,d){
 }
 // Peças: a lista e os arquivos vêm da IA; a decisão é do Tales e só vale para o arquivo que ele viu.
 function juntarMaterial(meu,base,dele){
-  const acha=(l,n)=>l.find(m=>m.nome===n),lista=[...dele,...meu.filter(m=>!acha(dele,m.nome))];let dois=0;
+  const acha=(l,n)=>l.find(m=>m.nome===n),lista=[...dele,...meu.filter(m=>!acha(dele,m.nome))];let dois=0,ficaram=0;
   const juntas=lista.map(({nome})=>{
     const m=acha(meu,nome),b=acha(base,nome),d=acha(dele,nome);
-    if(!m)return d;if(!d)return b?null:m;
+    if(!m)return d;
+    // A IA retirou a peça. Ela só sai se o Tales não deixou nela uma resposta que ainda falta enviar.
+    if(!d){if(!b)return m;if((m.decisao||"")===(b.decisao||"")&&(m.pedido||"")===(b.pedido||""))return null;ficaram++;return m}
     const n={...(m.arquivo===(b||m).arquivo?d:m)};
     n.pedido=juntarNotas(m.pedido||"",b?.pedido||"",d.pedido||"");if(n.pedido!==(m.pedido||"")&&n.pedido!==(d.pedido||""))dois++;
     if(m.arquivo===d.arquivo){const [x,y,z]=[m.decisao||"",b?.arquivo===m.arquivo?b.decisao||"":"",d.decisao||""];n.decisao=x===z||x===y?z:z===y?x:"mudar"}
     return n;
   }).filter(Boolean);
-  return {juntas,dois};
+  return {juntas,dois,ficaram};
 }
 // Junta duas versões a partir da última em comum. Se o mesmo texto mudou nas duas, ficam os dois.
 function juntarItens(meus,base,deles){
-  const vazio={situacao:"A fazer",nota:""},itens={};let dois=0;
+  const vazio={situacao:"A fazer",nota:""},itens={};let dois=0,ficaram=0;
   for(const k of new Set([...Object.keys(meus),...Object.keys(deles)])){
     const m=meus[k]||vazio,b=base?.[k]||vazio,d=deles[k]||vazio,n={};
     n.nota=juntarNotas(m.nota,b.nota,d.nota);if(n.nota!==m.nota&&n.nota!==d.nota)dois++;
     const ia=(m.ia||"")===(b.ia||"")?d.ia:m.ia;if(ia)n.ia=ia;if(m.ficha||d.ficha)n.ficha=true;
     // Situações diferentes nas duas: vale a que ainda pede trabalho.
     n.situacao=m.situacao===d.situacao||m.situacao===b.situacao?d.situacao:d.situacao===b.situacao||feito(d.situacao)?m.situacao:d.situacao;
-    const mat=juntarMaterial(pecas(m),pecas(b),pecas(d));dois+=mat.dois;if(mat.juntas.length)n.material=mat.juntas;
+    const mat=juntarMaterial(pecas(m),pecas(b),pecas(d));dois+=mat.dois;ficaram+=mat.ficaram;if(mat.juntas.length)n.material=mat.juntas;
+    if(mat.ficaram&&feito(n.situacao)&&porMudar(n,k.split("|")[2]))n.situacao="Fazendo";
     // Escolhas diferentes em dois aparelhos: fica só a deste.
     const nome=k.split("|")[2];if(escolhe(nome)&&pecas(n).filter(x=>x.decisao==="gostei").length>1){const minha=escolhida(m,nome)?.nome;n.material=pecas(n).map(x=>x.decisao==="gostei"&&x.nome!==minha?{...x,decisao:""}:x)}
     // Chegou peça nova num item que eu tinha acabado de dar como pronto: falta ver.
     if(n.situacao===m.situacao&&m.situacao!==b.situacao&&m.situacao!==d.situacao&&feito(m.situacao)&&paraVer(d,nome)&&pecas(d).some(x=>!pecas(m).some(y=>y.arquivo===x.arquivo)))n.situacao="Testando";
     itens[k]=n;
   }
-  return {itens,dois};
+  return {itens,dois,ficaram};
 }
 // Recebe o que está no GitHub. A etapa e as aprovações são sempre as de lá; o que falta enviar continua aqui.
 function receber(p,c){
   const d=ler(c),igualAo=i=>i&&resumoItens(i)===resumoItens(d.itens);
   // A resposta do último envio pode ter se perdido no caminho: se é o que está lá, esta é a base.
-  const base=!p.pendente?p.itens:igualAo(p.tentativa)?p.tentativa:p.base,{itens,dois}=juntarItens(p.itens,base,d.itens);
-  Object.assign(p,{itens,etapa:d.etapa,aprovacoes:d.aprovacoes,reprovacoes:d.reprovacoes,versao:c.updated_at,base:copiaItens(d.itens),tentativa:undefined,juntou:(p.juntou||0)+dois,chegou:(p.chegou||0)+1});
+  const base=!p.pendente?p.itens:igualAo(p.tentativa)?p.tentativa:p.base,{itens,dois,ficaram}=juntarItens(p.itens,base,d.itens);
+  Object.assign(p,{itens,etapa:d.etapa,aprovacoes:d.aprovacoes,reprovacoes:d.reprovacoes,versao:c.updated_at,base:copiaItens(d.itens),tentativa:undefined,juntou:(p.juntou||0)+dois,ficaram:(p.ficaram||0)+ficaram,chegou:(p.chegou||0)+1});
   p.pendente=!igualAo(itens);p.enviar=p.enviar&&p.pendente;salvarAqui(p);
 }
 async function conferir(p){
@@ -589,11 +593,11 @@ const PREFIXO="painel-estudio-v4:";
 // Pedido se identifica pelo número da issue; os outros, pela pasta. Nome repetido não mistura.
 const idDe=p=>numeroIssue(p)?"i"+numeroIssue(p):p.caminho||p.tipo+":"+p.pasta;
 const lerCru=id=>{try{return localStorage.getItem(PREFIXO+id)}catch(e){return null}};
-const paraGuardar=p=>JSON.stringify(Object.fromEntries(["nome","tipo","pasta","caminho","issue","etapa","itens","base","tentativa","aprovacoes","reprovacoes","versao","pendente","enviar","juntou"].map(k=>[k,p[k]])));
+const paraGuardar=p=>JSON.stringify(Object.fromEntries(["nome","tipo","pasta","caminho","issue","etapa","itens","base","tentativa","aprovacoes","reprovacoes","versao","pendente","enviar","juntou","ficaram"].map(k=>[k,p[k]])));
 // Outra aba gravou o mesmo projeto: junta, sem perder o que cada uma escreveu.
 function deOutraAba(p,o){
-  const antes=p.cru?JSON.parse(p.cru):{},{itens,dois}=juntarItens(p.itens,antes.itens,o.itens);
-  p.itens=itens;p.juntou=Math.max(p.juntou||0,o.juntou||0)+dois;
+  const antes=p.cru?JSON.parse(p.cru):{},{itens,dois,ficaram}=juntarItens(p.itens,antes.itens,o.itens);
+  p.itens=itens;p.juntou=Math.max(p.juntou||0,o.juntou||0)+dois;p.ficaram=Math.max(p.ficaram||0,o.ficaram||0)+ficaram;
   if((o.versao||"")>(p.versao||""))for(const k of ["versao","base","tentativa","etapa","aprovacoes","reprovacoes"])p[k]=o[k],p.chegou=(p.chegou||0)+1;
   else if(!numeroIssue(p)&&p.etapa===antes.etapa)p.etapa=o.etapa;
   p.pendente=p.versao?resumoItens(p.itens)!==resumoItens(p.base):p.pendente||o.pendente;p.enviar=p.pendente&&(p.enviar||o.enviar);
@@ -780,6 +784,8 @@ function faixas(){
   if(versaoNova)por("Há uma versão nova do aplicativo.","Atualizar",()=>location.reload());
   for(const p of [...new Set([atual,...projetos])].filter(p=>p?.juntou&&(!atual||p===atual)))
     por(`${nomeDe(p)}: ${p.juntou>1?p.juntou+" textos mudaram":"um texto mudou"} em dois lugares. Ficaram os dois no item, separados por “[Outra versão]”. Confira.`,"Entendi",()=>{p.juntou=0;salvarAqui(p);faixas()});
+  for(const p of [...new Set([atual,...projetos])].filter(p=>p?.ficaram&&(!atual||p===atual)))
+    por(`${nomeDe(p)}: a IA retirou ${p.ficaram>1?p.ficaram+" peças":"uma peça"} com resposta sua que ainda não foi enviada. A resposta continua no item. Confira e salve.`,"Entendi",()=>{p.ficaram=0;salvarAqui(p);faixas()});
   if(atual)return;
   if(versaoErro&&!versaoNova&&!falha&&navigator.onLine)por("Não deu para conferir se há versão nova.","Tentar de novo",e=>{e.currentTarget.disabled=true;verificarVersao()});
   const abrir=p=>()=>abrirProjeto(p);
