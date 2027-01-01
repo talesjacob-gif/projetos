@@ -69,12 +69,12 @@ body:
     id: usuario
     attributes:
       label: Usuário e problema (só aplicativo)
-      description: Quem vai usar, o que precisa resolver e como resolve hoje.
+      description: "Quem vai usar, o que precisa resolver e como resolve hoje. Comece cada linha com o rótulo, que o Painel lê: **Quem usa:**, **Precisa:** e **Hoje:**."
   - type: textarea
     id: fluxo
     attributes:
       label: Fluxo principal (só aplicativo)
-      description: Os passos até o resultado, com o menor número de toques.
+      description: "Os passos até o resultado e, na última linha, **Toques:** com o menor número de toques."
   - type: textarea
     id: flow
     attributes:

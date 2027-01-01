@@ -285,6 +285,49 @@ function legivel(p){
   return l.join("\n");
 }
 const texto=p=>`${MARCA}\n${legivel(p)}\n\n<!-- dados ${codificar({etapa:p.etapa,itens:p.itens,aprovacoes:p.aprovacoes,reprovacoes:p.reprovacoes})} -->`;
+// Ficha do pedido: o texto de cada título vira o dos itens do Planejamento. Cada item tem o rótulo em negrito que
+// o preenche, e o texto sem rótulo conhecido vai para o item marcado em "solto". Só vale a ficha atual, com Direção criativa.
+const CAMPOS={"Direção criativa":{rotulos:[/^(a )?ideia/,/^refer/,/^(o que )?nao pode/],solto:0},
+  "Usuário e problema":{rotulos:[/^quem/,/^(o que )?(a pessoa )?precisa/,/^(como resolve )?hoje/],solto:0},
+  "Fluxo principal":{rotulos:[/^(os )?passos/,/^((o )?menor numero de )?toques/],solto:0},
+  "Flow":{rotulos:[/^equilibrio/,/^(em cada )?fase/,/^ansiedade/,/^objetivo/,/^(cada fase reforca as )?tres palavras/],solto:1},
+  "História":{rotulos:[/^(a que surge|como aparece)/,/^(se for contada|linear)/,/^(com escolhas|caminhos)/,/^resumo/,/^(a historia reforca as )?tres palavras/],solto:3},
+  "Reprova se":{rotulos:[],solto:0}};
+const semAcento=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const semMarcas=s=>s.replace(/\[([^\]]*)\]\(([^)\s]*)\)/g,"$1 ($2)").replace(/\*\*|__|`/g,"").split("\n").filter(l=>!/^\s*\|[\s|:-]+$/.test(l))
+  .map(l=>/^\s*\|.*\|\s*$/.test(l)?l.trim().slice(1,-1).split("|").map(c=>c.trim()).join(" · "):l.trimEnd()).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+function lerFicha(corpo,tipo,nome){
+  const titulos={},itens={};let agora="";
+  for(const l of String(corpo||"").replace(/<!--[\s\S]*?-->/g,"").split(/\r?\n/)){
+    const t=l.match(/^#{1,6}\s+(.+?)\s*$/)?.[1];
+    if(t){agora=t.replace(/\s*\(só .*\)$/,"");titulos[agora]=titulos[agora]||[]}else if(agora)titulos[agora].push(l);
+  }
+  const tem=t=>{const x=(titulos[t]||[]).join("\n").trim();return /^_?(no response|sem resposta)_?$/i.test(x)?"":x};
+  if(!tem("Direção criativa"))return itens;
+  const por=(parte,n,v)=>{const x=PARTES[tipo][0].find(x=>x.nome===parte);v=semMarcas(v);if(x?.itens[n]&&v)itens[["0",parte,x.itens[n]].join("|")]=v[0].toUpperCase()+v.slice(1)};
+  if(tem("Nome"))por("Nome",0,nome+"\n"+tem("Nome"));
+  const limpas=l=>l.map(x=>semMarcas(x).replace(/^[-*\d.)\s]+/,"").replace(/[.;,\s]+$/,"")).filter(Boolean);
+  let tres=limpas(tem("Três palavras").split(/[,;\n]/));if(tres.length<3)tres=limpas(tres.flatMap(x=>x.split(/\s+e\s+/)));else tres=tres.map(x=>x.replace(/^e\s+/,""));
+  if(tres.length===3)tres.forEach((v,n)=>por("Três palavras que definem a experiência",n,v));
+  for(const [parte,{rotulos,solto}] of Object.entries(CAMPOS)){
+    const partes=[],resto=[];let onde=-1;
+    for(const l of tem(parte).split("\n")){
+      const m=l.match(/^\s*(?:[-*]\s+)?\*\*(.+?)\*\*:?\s*(.*)$/),n=m?rotulos.findIndex(r=>r.test(semAcento(m[1]))):-1;
+      if(m)onde=n;else if(!l.trim()&&partes[onde]?.some(Boolean))onde=-1;
+      if(onde<0)resto.push(l);else (partes[onde]=partes[onde]||[]).push(m?m[2]:l);
+    }
+    if(!partes[solto])partes[solto]=resto;
+    partes.forEach((l,n)=>por(parte,n,l.join("\n")));
+  }
+  return itens;
+}
+// Completa só o item em que ninguém mexeu. Fica em Testando, à espera do Tales, e a marca "ficha" impede que um
+// texto que ele apagou volte.
+function preencherDaFicha(p,ficha){
+  let n=0;
+  for(const [k,nota] of Object.entries(ficha||{})){const d=p.itens[k];if(d&&(d.ficha||cheio(d)))continue;p.itens[k]={situacao:"Testando",nota,ficha:true};n++}
+  return n;
+}
 // </nucleo>
 
 // O guia da direção criativa abre na parte da etapa.
@@ -352,7 +395,7 @@ function juntarItens(meus,base,deles){
   for(const k of new Set([...Object.keys(meus),...Object.keys(deles)])){
     const m=meus[k]||vazio,b=base?.[k]||vazio,d=deles[k]||vazio,n={};
     n.nota=juntarNotas(m.nota,b.nota,d.nota);if(n.nota!==m.nota&&n.nota!==d.nota)dois++;
-    const ia=(m.ia||"")===(b.ia||"")?d.ia:m.ia;if(ia)n.ia=ia;
+    const ia=(m.ia||"")===(b.ia||"")?d.ia:m.ia;if(ia)n.ia=ia;if(m.ficha||d.ficha)n.ficha=true;
     // Situações diferentes nas duas: vale a que ainda pede trabalho.
     n.situacao=m.situacao===d.situacao||m.situacao===b.situacao?d.situacao:d.situacao===b.situacao||feito(d.situacao)?m.situacao:d.situacao;
     const mat=juntarMaterial(pecas(m),pecas(b),pecas(d));dois+=mat.dois;if(mat.juntas.length)n.material=mat.juntas;
@@ -457,8 +500,8 @@ async function pedidos(){
   const todos=[];
   for(let pagina=1;;pagina++){const lote=await gh(`${REPO}issues?state=open&per_page=100&page=${pagina}`);todos.push(...lote);if(lote.length<100)break}
   return todos.filter(i=>!i.pull_request&&["OWNER","MEMBER","COLLABORATOR"].includes(i.author_association)&&!i.title.startsWith("Infraestrutura")).map(i=>{
-    const corpo=i.body||"",marcada=corpo.match(/Etapa atual:\s*\**\s*(Planejamento inicial|Pré-produção|Produção|Qualidade)/)?.[1];
-    return {nome:i.title.replaceAll("-"," "),pasta:i.title,tipo:/### Categoria\s+Aplicativos/.test(corpo)?"Aplicativo":"Jogo",
+    const corpo=i.body||"",nome=i.title.replaceAll("-"," "),tipo=/### Categoria\s+Aplicativos/.test(corpo)?"Aplicativo":"Jogo",marcada=corpo.match(/Etapa atual:\s*\**\s*(Planejamento inicial|Pré-produção|Produção|Qualidade)/)?.[1];
+    return {nome,pasta:i.title,tipo,ficha:lerFicha(corpo,tipo,nome),
       etapa:marcada?ETAPAS.indexOf(marcada):0,issue:i.html_url,
       frase:(corpo.match(/^> ?(.+)$/m)?.[1]||"").replace(/\*\*|__|`/g,"").trim(),imagem:corpo.match(/!\[[^\]]*\]\((https:\/\/raw\.githubusercontent\.com\/talesjacob-gif\/projetos\/[^)\s"]+)\)/)?.[1]};
   });
@@ -579,7 +622,7 @@ function novoProjeto(x,cru){
 function montar(l){
   const vistos=l.map(x=>{
     const id=idDe(x);let p=conhecidos.get(id);
-    if(p)Object.assign(p,{nome:x.nome,link:x.link,caminho:x.caminho,teste:x.teste,frase:x.frase,imagem:x.imagem,fora:false});
+    if(p)Object.assign(p,{nome:x.nome,link:x.link,caminho:x.caminho,teste:x.teste,frase:x.frase,imagem:x.imagem,ficha:x.ficha,fora:false});
     else{
       const cru=lerCru(id),daPasta=numeroIssue(x)&&x.caminho,velho=daPasta&&(conhecidos.get(x.caminho)||lerCru(x.caminho)&&novoProjeto({},lerCru(x.caminho)));
       if(cru===null&&velho?.pendente){
@@ -1148,7 +1191,7 @@ function umItem(p,e,x,nome,tocou,mudou){
   },escolhe(nome));
   const pintar=()=>{
     const v=d(),n=paraVer(v,nome);caixa.dataset.s=v.situacao;marca.innerHTML=marcaDe(v.situacao);marca.setAttribute("aria-label","Pronto: "+nome);marca.setAttribute("aria-pressed",v.situacao==="Pronto");
-    diz.textContent=[v.situacao,...n?[escolhe(nome)?"escolher um":n+" para ver"]:[],...preso?[preso]:[]].join(" · ");
+    diz.textContent=[v.situacao,...v.ficha&&v.nota&&v.nota===p.ficha?.[["0",x.nome,nome].join("|")]&&!e?["veio do pedido"]:[],...n?[escolhe(nome)?"escolher um":n+" para ver"]:[],...preso?[preso]:[]].join(" · ");
     for(const b of estados.children)b.setAttribute("aria-pressed",b.dataset.v===v.situacao);
     if(nota.value!==v.nota){nota.value=v.nota;medir()}pintarIA(daIA,v.ia);mat.pintar();
   };
@@ -1248,6 +1291,8 @@ async function atualizarLista(){
     projetos=montar(copia.projetos);if(atual)renovar(atual);
   }catch(e){if(!copia.data)projetos=montar([]);aviso=quando()+".";falha=(e instanceof TypeError?"Sem internet. ":"A lista não atualizou. ")+(copia.data?`Esta é a de ${new Date(copia.data).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`:"Ainda não há lista neste aparelho.")}
 }
+// Só no Planejamento, só depois de ver o que já está no GitHub e só onde dá para salvar. Nada é enviado sem o toque em Salvar.
+function completar(p){if(p.etapa===0&&!p.fora&&!p.enviar&&chaveGH()&&preencherDaFicha(p,p.ficha)){p.pendente=true;salvarAqui(p)}}
 let ultima=0;
 function sincronizar(){
   return rodando=rodando||(async()=>{
@@ -1255,7 +1300,7 @@ function sincronizar(){
     // O projeto aberto primeiro, porque é o que está sendo visto.
     for(const p of projetos.filter(numeroIssue).sort((a,b)=>(b===atual)-(a===atual))){
       let m="";
-      try{if(p.enviar&&chaveGH()){await enviar(p);m=p.pendente?"":"Salvo no GitHub."}else await naFila(p,()=>conferir(p))}
+      try{if(p.enviar&&chaveGH()){await enviar(p);m=p.pendente?"":"Salvo no GitHub."}else{await naFila(p,()=>conferir(p));completar(p)}}
       catch(e){m=p.enviar?naoFoi(p,e):"";if(!falha)falha=`O planejamento de ${nomeDe(p)} não atualizou. ${e instanceof TypeError?"Sem internet.":e.message}`}
       if(atual===p){renovar(p);if(m)avisar(m)}
     }

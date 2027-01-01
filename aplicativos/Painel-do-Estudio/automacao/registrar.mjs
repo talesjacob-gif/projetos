@@ -7,7 +7,7 @@ import {fileURLToPath} from "node:url";
 // As mesmas regras do aplicativo: lidas do próprio index.html, para nunca ficarem diferentes.
 const pagina=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const nucleo=pagina.match(/\/\/ <nucleo>[\s\S]*?\/\/ <\/nucleo>/)[0];
-export const {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,tipoDe,pecaCerta}=new Function(nucleo+"\nreturn {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,tipoDe,pecaCerta};")();
+export const {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,tipoDe,pecaCerta,lerFicha,preencherDaFicha}=new Function(nucleo+"\nreturn {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,tipoDe,pecaCerta,lerFicha,preencherDaFicha};")();
 
 const PRE=1,PRODUCAO=2,QUALIDADE=3;
 export const SO_TALES="Teste no iPhone";

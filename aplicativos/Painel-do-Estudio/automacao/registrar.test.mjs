@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {PARTES,ETAPAS,MARCA,SO_TALES,ler,texto,acharBloco,doTales,lerRevisao,lerAndamento,registrarRevisao,registrarAndamento} from "./registrar.mjs";
+import {PARTES,ETAPAS,MARCA,SO_TALES,ler,texto,acharBloco,doTales,lerRevisao,lerAndamento,registrarRevisao,registrarAndamento,lerFicha,preencherDaFicha} from "./registrar.mjs";
 
 const nomes=(t,e=3)=>PARTES[t][e].flatMap(x=>x.itens),chave=(t,e,n)=>`${e}|${PARTES[t][e].find(x=>x.itens.includes(n)).nome}|${n}`;
 const volta=p=>ler({body:texto(p)});
@@ -117,4 +117,27 @@ test("os guias trazem os nomes certos e um exemplo que funciona",()=>{
   }
   const exemplo=s=>acharBloco(s.match(/```markdown\n([\s\S]*?)```/)[1]);
   const lido=lerAndamento(exemplo(a).texto,"Jogo");assert.equal(Object.keys(lido.itens).length,2);assert.equal(lido.material.length,2);assert.equal(exemplo(q).tipo,"revisao");
+});
+const FICHA=["> **Frase.**","### Categoria","Aplicativos","### Nome","Provisório.","### Três palavras","Clareza, confiança e agilidade.","### Direção criativa","- **Ideia central:** um canhoto.","- **Referências:** [Um](https://a.b/c), pela luz;","  outra linha","- **Não pode parecer:** planilha.","","Recado solto.",
+  "### Usuário e problema (só aplicativo)","**Quem usa:** o agenciador.","**Precisa:** achar motorista.","**Hoje:** telefone.","### Fluxo principal","1. Publica.","2. Aceita.","","**Toques:** dois.","### Reprova se","1. Some o frete.","### Referências e orientações necessárias","- **Ideia central:** isto não entra."].join("\r\n");
+test("a ficha do pedido preenche todos os itens do Planejamento de aplicativo",()=>{
+  const f=lerFicha(FICHA,"Aplicativo","App X"),v=n=>f[chave("Aplicativo",0,n)];
+  assert.deepEqual(Object.keys(f).sort(),nomes("Aplicativo",0).map(n=>chave("Aplicativo",0,n)).sort());
+  assert.equal(v("Nome do aplicativo (provisório ou definitivo)"),"App X\nProvisório.");assert.equal(v("Palavra 3"),"Agilidade");
+  assert.equal(v("A ideia central, em uma frase"),"Um canhoto.");assert.equal(v("Referências e o que aproveitar de cada uma"),"Um (https://a.b/c), pela luz;\n  outra linha");
+  assert.equal(v("O que não pode parecer"),"Planilha.");assert.equal(v("Os passos até o resultado"),"1. Publica.\n2. Aceita.");assert.equal(v("O menor número de toques possível"),"Dois.");
+});
+test("os rótulos do modelo preenchem todos os itens de jogo; ficha antiga não preenche nada",()=>{
+  const l=(...r)=>r.map(x=>`- **${x}:** x`).join("\n"),f=lerFicha(`### Nome\nProvisório\n### Três palavras\n- Um\n- Dois\n- Três\n### Direção criativa\n${l("Ideia central","Referências","Não pode parecer")}\n### Flow\n| Fase | Exige |\n| --- | --- |\n| 1 | Assar |\n\n${l("Equilíbrio","Ansiedade e tédio","Objetivo e resposta","Três palavras")}\n### História\nUm robô.\n\n${l("Como aparece","Linear ou com escolhas","Caminhos","Três palavras")}\n### Reprova se\n1. x`,"Jogo","J");
+  assert.deepEqual(Object.keys(f).sort(),nomes("Jogo",0).map(n=>chave("Jogo",0,n)).sort());
+  assert.equal(f[chave("Jogo",0,"Em cada fase ou momento: o que o jogador já sabe e o que o jogo exige")],"Fase · Exige\n1 · Assar");
+  assert.deepEqual(lerFicha("### Pilares\nx\n### História\nx\n### Reprova se\nx","Jogo","J"),{});
+  assert.deepEqual(lerFicha("### Nome\nProvisório\n### Direção criativa\n_No response_","Jogo","J"),{});assert.deepEqual(lerFicha(null,"Jogo","J"),{});
+});
+test("a ficha só completa item intocado, nunca marca Pronto e não traz de volta o que foi apagado",()=>{
+  const f=lerFicha(FICHA,"Aplicativo","App X"),[a,b,c,d]=Object.keys(f),p={etapa:0,tipo:"Aplicativo",aprovacoes:[],reprovacoes:[],itens:{[a]:{situacao:"Pronto",nota:"meu"},[b]:{situacao:"Não tem",nota:""},[c]:{situacao:"A fazer",nota:""}}};
+  assert.equal(preencherDaFicha(p,f),Object.keys(f).length-2);
+  assert.deepEqual([p.itens[a].nota,p.itens[b].nota,p.itens[c].situacao],["meu","","Testando"]);
+  assert.ok(Object.values(p.itens).every(i=>!i.ficha||i.situacao==="Testando"));
+  p.itens[d]={...p.itens[d],situacao:"A fazer",nota:""};const v=volta(p);assert.equal(preencherDaFicha(v,f),0);assert.equal(v.itens[d].nota,"");assert.equal(v.etapa,0);
 });
