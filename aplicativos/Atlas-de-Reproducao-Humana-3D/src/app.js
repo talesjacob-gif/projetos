@@ -11,8 +11,6 @@ import { criarOvocito } from './ovocito.js';
 import { criarTubulo } from './tubulo.js';
 import { criarFormacao } from './formacao.js';
 import { criarFilme } from './filme.js';
-import { criarViagem } from './viagem.js';
-import { criarPrumo } from './prumo.js';
 import { criarNave } from './nave.js';
 import { tocarVu } from './som.js';
 import { ICONES } from './icones.js';
@@ -38,14 +36,13 @@ const FRENTE = [0, 0.12]; // ponto de vista ao abrir
 // ---------- palco ----------
 const tela = $('#palco');
 let render;
-try { render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' }); }
+try { render = new THREE.WebGLRenderer({ canvas: tela, antialias: true, alpha: true, powerPreference: 'high-performance' }); } // sem fundo próprio: aparece o da página
 catch (erro) { parar('Este aparelho ou navegador não abriu o 3D. Atualize o sistema ou tente no Safari ou no Chrome.', erro); }
 render.setPixelRatio(Math.min(devicePixelRatio, 2));
 render.localClippingEnabled = true;
 render.toneMapping = THREE.ACESFilmicToneMapping;
 render.toneMappingExposure = 1.05;
 const cena = new THREE.Scene();
-cena.background = new THREE.Color('#000');
 cena.environment = new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), 0.04).texture;
 cena.environmentIntensity = 0.5;
 const CAMPO = 28, CAMPO_NAVE = 52; // na nave a visão é mais aberta, para sentir a velocidade
@@ -224,9 +221,6 @@ function passoDoVoo(s) {
   camera.position.copy(giro.target).addScaledVector(v0.applyQuaternion(q), d);
 }
 function deFrente(ms) {
-  if (atual.olho) { // na tela inicial a vista é fixa: o alto do tubo fica sempre no alto da tela, de pé ou deitado
-    camera.position.copy(atual.olho); giro.target.copy(atual.alvo); return redesenhar();
-  }
   if (atual.corte) {
     const { meio, meia } = atual.fatia, { l, a } = areaLivre(), h = tela.clientHeight, d = Math.max(meia.a * 2 / (a - 16), meia.l * 2 / (l - 2 * (l > 600 ? 150 : 72))) * h / 2 / Math.tan(THREE.MathUtils.degToRad(CAMPO / 2));
     return voar(meio.clone(), new THREE.Vector3(...CORTES[atual.corte].dir).normalize().multiplyScalar(d).add(meio), ms);
@@ -447,6 +441,12 @@ const abaDe = (m, e) => (m === 'celulas' ? lugarDaCena(e).corpo : m); // toda ce
 /** Etapas da mesma fileira. A cena que se abre de dentro de outra, como o espermatozoide, não tem botão próprio. */
 const irmas = (e) => (dados.cenas[e].semanas ? [] : dados.cenas.map((x, i) => [x, i]).filter(([x, i]) => !eTempo(x) && !x.pai && abaDe('celulas', i) === abaDe('celulas', e)));
 const paiDe = (e) => { const { pai } = dados.cenas[e]; return pai ? dados.cenas.findIndex((c) => c.id === pai) : null; };
+/** A trilha diz a escala: 0 corpo, 1 órgão, 2 tecido, 3 célula. No tempo (embrião e filme) ela some. */
+function marcarTrilha(n) {
+  const t = $('#trilha');
+  t.hidden = n < 0;
+  [...t.children].forEach((li, i) => { li.classList.toggle('passou', i < n); if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+}
 /** Troca o que está à volta do palco: tela inicial, corpo ou células. */
 function vestirTela(novo, etapaNova) {
   const celula = novo === 'celulas', casa = novo === 'inicio', aba = abaDe(novo, etapaNova);
@@ -459,7 +459,8 @@ function vestirTela(novo, etapaNova) {
   if (celula && irmas(etapaNova).length < 2) $('#etapas').hidden = true;
   if (fase) dia = fase[1];
   $('#semanas').hidden = !tempo && !fase; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('formacao', Boolean(tempo && dados.cenas[etapaNova].semanas)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-formacao').hidden = casa || celula; tocando = false;
-  $('#mostrar-tudo').hidden = $('#ligar-gravidade').hidden = true;
+  $('#mostrar-tudo').hidden = true;
+  if (!casa) marcarTrilha(celula ? (['tubulo', 'implantacao'].includes(dados.cenas[etapaNova].id) ? 2 : eTempo(dados.cenas[etapaNova]) ? -1 : 3) : 0);
   if (casa) corte = null;
   $('#cortes').hidden = casa || celula; if (casa || celula) { $('#fundo').hidden = $('#nomes').hidden = true; document.body.classList.remove('corte'); }
   giro.enabled = !casa;
@@ -475,8 +476,8 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
   try {
     if (novo === 'inicio') {
       modo = novo; nivel = null; reserva = 0;
-      mostrar(modelos.inicio ??= { pecas: [], ocultas: new Set(), raio: 1.75, ...criarViagem() });
-      ajustar(); deFrente(0); mostrarSensor();
+      mostrar(modelos.inicio ??= { pecas: [], ocultas: new Set(), raio: 1.75, grupo: new THREE.Group() }); // a imagem da abertura é da página
+      ajustar(); deFrente(0);
     } else if (celula) {
       if (dados.cenas[etapaNova].semanas && !embriao) { $('#aviso').textContent = 'Abrindo o modelo…'; embriao = await abrirEmbriao(); if (senha !== pedidoModelo) return; }
       const jaAberta = modo === novo && etapa === etapaNova && atual;
@@ -764,7 +765,7 @@ async function atravessar({ alvo, posicao, cor, subindo, abrir, chegada }) {
   if (mergulhando) return;
   mergulhando = true;
   const veu = $('#mergulho'), parar = calmo.matches;
-  veu.style.setProperty('--cor', `#${new THREE.Color(cor).multiplyScalar(0.42).getHexString()}`);
+  veu.style.setProperty('--cor', `#${new THREE.Color(cor).lerp(new THREE.Color('#fff'), 0.35).getHexString()}`);
   veu.hidden = false; veu.className = subindo ? 'sobe' : 'desce';
   try {
     if (!parar) {
@@ -814,7 +815,7 @@ async function isolar(cenaNova, ponto, dir) {
   }
   mergulhando = false;
   await atravessar({
-    alvo: meio.clone(), posicao: meio.clone().addScaledVector(dir, modelo.raio * 0.4), cor: '#000',
+    alvo: meio.clone(), posicao: meio.clone().addScaledVector(dir, modelo.raio * 0.4), cor: '#f7e4dd',
     abrir: async () => { await abrirModo('celulas', { etapaNova: dados.cenas.findIndex((c) => c.id === cenaNova) }); deOnde = antes; desenharCaminho(); },
     chegada: (p1, a1) => ({ alvo: a1.clone(), posicao: p1.clone().sub(a1).multiplyScalar(1.6).add(a1) }),
   });
@@ -873,18 +874,6 @@ function moverMarcas() {
 }
 for (const b of document.querySelectorAll('[data-aba]')) b.onclick = () => abrirAba(b.dataset.aba);
 $('#ir-inicio').onclick = () => { if (!mergulhando) abrirModo('inicio'); };
-
-// ---------- gravidade, na tela inicial ----------
-let pedeSensor = false;
-const mostrarSensor = () => { $('#ligar-gravidade').hidden = !(pedeSensor && modo === 'inicio' && atual?.olho); }; // `modo` só muda depois que a tela troca
-const prumo = criarPrumo((sim) => { pedeSensor = sim; mostrarSensor(); });
-$('#ligar-gravidade').onclick = async () => {
-  const veio = await prumo.pedir().catch(() => 'negado');
-  if (veio === 'ligado') { pedeSensor = false; mostrarSensor(); return; }
-  $('#aviso').textContent = veio === 'bloqueado' ? 'Este aplicativo não libera o sensor de movimento. Abra o link no navegador do celular.' : 'O sensor de movimento não foi permitido.';
-  $('#aviso').classList.add('recado');
-  setTimeout(() => { $('#aviso').classList.remove('recado'); if (modo === 'inicio') $('#aviso').textContent = ''; }, 6000);
-};
 
 // ---------- nave ----------
 const bateu = new THREE.Raycaster();
@@ -1036,7 +1025,7 @@ function etiqueta() {
   s.style.left = `${Math.max(meia - x, Math.min(0, tela.clientWidth - meia - x)).toFixed(1)}px`;
   s.style.bottom = y < s.offsetHeight + 24 ? 'auto' : ''; s.style.top = y < s.offsetHeight + 24 ? '16px' : '';
 }
-let tombo = 0, depois = null, nearAntes = 0, tAntes = 0;
+let depois = null, nearAntes = 0, tAntes = 0;
 render.setAnimationLoop((t) => {
   const dt = Math.min(0.05, (t - tAntes) / 1000); tAntes = t;
   if (voo) {
@@ -1048,7 +1037,6 @@ render.setAnimationLoop((t) => {
   if (!voo && !nave.ligada && camera.up.y < 1) { camera.up.lerp(new THREE.Vector3(0, 1, 0), 0.2).normalize(); if (camera.up.y > 0.99999) camera.up.set(0, 1, 0); redesenhar(); } // um toque interrompeu a volta da nave
   if (atual?.corte && atual.fatia.passo(dt)) redesenhar();
   if (nave.ligada) giro.target.copy(nave.passo(dt).alvo); else { giro.update(dt); acompanharZoom(); }
-  if (modo === 'inicio' && atual?.olho) { const a = prumo.angulo(dt); if (a) { camera.rotateZ(a); if (Math.abs(a - tombo) > 1e-4) redesenhar(); } tombo = a; } // a cena toda fica no prumo: ele nada para o alto de verdade
   const campo = nave.ligada ? CAMPO_NAVE : atual?.campo ?? CAMPO;
   if (camera.fov !== campo) { camera.fov = calmo.matches || Math.abs(camera.fov - campo) < 0.1 ? campo : camera.fov + (campo - camera.fov) * (1 - Math.exp(-dt * 5)); camera.updateProjectionMatrix(); redesenhar(); }
   camera.near = nave.ligada ? Math.max(0.0006, Math.min(nave.escala, camera.position.distanceTo(giro.target)) * 0.08) : atual?.zoom ? Math.max(0.0006, camera.position.distanceTo(giro.target) * 0.08) : 0.05;

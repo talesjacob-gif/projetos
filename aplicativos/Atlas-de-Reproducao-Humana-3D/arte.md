@@ -23,4 +23,15 @@ As referências foram vistas pela descrição nas páginas, sem abrir as imagens
 Desenho infantil, banco de imagens médicas, modelo 3D solto no fundo preto ou ter tom erótico.
 
 ## Identidade
-Fundo preto, painéis `#14171a`, texto `#f4f6f8` e `#a9b1b9`, destaque `#9fd0ff`, fonte do sistema.
+Caminho A, **Corpo de células**, com o fundo **claro** (A3), escolhido pelo Tales na Produção. A preferência é destacar o que é da reprodução, mesmo que osso e pele fiquem mais apagados.
+
+| O quê | Como |
+| --- | --- |
+| Fundo | Claro e rosado, com uma luz suave atrás do modelo (`--cena` em `src/estilo.css`). O 3D é transparente |
+| Cores | Texto vinho `#3a1714` e `#7a453f`, destaque `#9c2f28`, botão marcado em coral (`#ffb89a` a `#e4756a`), painéis `#fdf5f2` |
+| Letras | Fraunces nos títulos, Sora no texto, guardadas no atlas (`fontes/`). Nas listas de partes e camadas, a letra do aparelho |
+| Botões | Arredondados |
+| Abertura | O ovócito com as células que o envolvem (`img/abertura.webp`) |
+| Mergulho | Trilha Corpo, Órgão, Tecido, Célula, no pé da tela |
+
+O ícone e a imagem do projeto continuam os aprovados antes, de fundo escuro.

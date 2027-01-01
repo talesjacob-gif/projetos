@@ -11,7 +11,7 @@ Atlas de consulta para profissional de saúde. A tela inicial tem duas entradas,
 - No corpo, Formação no embrião começa pelo embrião inteiro, abre as camadas até as gônadas e os ductos, e mostra como eles seguem para menino ou menina, da semana 6 à 12. A outra aba mostra o outro sexo desde o começo da linha do tempo. A ficha do órgão adulto leva à estrutura que o originou, e a da estrutura leva ao órgão.
 - A ficha traz função, vascularização, inervação e correlação clínica, cada campo com a fonte. Fechar volta ao mesmo ponto de vista.
 - No espermatozoide e no ovócito, o zoom é contínuo, na mesma imagem. No primeiro, abrem a peça intermediária, a mitocôndria e a cauda. No segundo, a metade da frente se abre e mostra o fuso, os grânulos corticais, as microvilosidades e as mitocôndrias. Afastar fecha. O botão Ver por dentro, na ficha, leva a câmera até a parte.
-- No corpo, Corte de lado e Corte de frente abrem o corpo, desenham a parede e a textura de cada parte cortada (ilustrativas, com a pele transparente e, na ficha, o campo No corte com a fonte das camadas) e escrevem o nome de cada estrutura, ligado por uma linha. Tocar no nome abre a ficha, e Ocultar nomes deixa a imagem limpa. O botão Partes abre a lista de tudo o que o corpo aberto tem para consultar. A barra Mover o corte leva o corte a outro ponto. Trocar de aba mantém o corte, para comparar os dois corpos. Inteiro devolve as camadas de antes.
+- No corpo, Corte de lado e Corte de frente abrem o corpo, desenham a parede e a textura de cada parte cortada (ilustrativas, com a pele transparente e, na ficha, o campo No corte com a fonte das camadas) e escrevem o nome de cada estrutura, ligado por uma linha. Tocar no nome abre a ficha, e Ocultar nomes deixa a imagem limpa. A barra Mover o corte leva o corte a outro ponto. Trocar de aba mantém o corte, para comparar os dois corpos. Inteiro devolve as camadas de antes.
 - São seis camadas no corpo: pele, músculos, ossos, órgãos reprodutores, vias urinárias e reto, vasos e ligamentos. Com o corpo inteiro, a pele é transparente.
 - Aproximar, Isolar e Ocultar ficam na ficha. As camadas, partes e etapas ficam embaixo, todas à vista. A lupa busca por nome em português, latim ou inglês.
 
@@ -25,7 +25,7 @@ O ícone está em `icone/`. A fonte é `icone.svg`, e as reduções saem de `pyt
 
 ## Aparência
 
-Tema próprio, separado da identidade do Estúdio, por decisão do Tales em 28/12/2026: fundo preto, cinzas neutros e um azul claro. As cores ficam no começo de `src/estilo.css`.
+Tema próprio, separado da identidade do Estúdio, por decisão do Tales em 28/12/2026: na época de fundo preto. Na Produção, o Tales escolheu o visual claro e quente descrito em [arte.md](arte.md). As cores e as letras ficam no começo de `src/estilo.css`.
 
 ## Como rodar
 
@@ -41,7 +41,8 @@ Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `viagem.js` é a cena da tela inicial, `prumo.js` lê a inclinação do aparelho para ela, `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio. `tubulo.js` é o túbulo seminífero, `formacao.js`, a formação dos órgãos no embrião, e `filme.js`, o filme da ovulação à implantação. `corte.js` é o corte do corpo e a escolha dos nomes à vista. O mergulho fica em `app.js` |
+| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio. `tubulo.js` é o túbulo seminífero, `formacao.js`, a formação dos órgãos no embrião, e `filme.js`, o filme da ovulação à implantação. `corte.js` é o corte do corpo e a escolha dos nomes à vista. O mergulho fica em `app.js` |
+| `fontes/`, `img/` | As letras (Sora e Fraunces) e a imagem da tela inicial |
 | `modelos/` | Os dois corpos e o embrião, em GLB, gerados pela receita |
 | `dados/fichas.json` | Textos e fontes, gerados pela receita. Não editar à mão |
 | `receita/fichas.py` | Onde os textos e as fontes são editados, e onde se diz de que órgão sai cada cena (`LUGARES` e `ORGAO`), os textos das linhas do tempo (`SEMANAS` e `DIAS`) e a ligação entre embrião e adulto (`ADULTO` e `ORIGEM`). Falha se um campo clínico ficar sem fonte ou se uma ficha do corpo não tiver as quatro seções. O que não se aplica ou está pendente precisa ser declarado |

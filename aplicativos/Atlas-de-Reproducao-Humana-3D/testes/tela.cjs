@@ -14,7 +14,7 @@ if (!process.env.PARTE) {
 const parte = (x) => process.env.PARTE === x;
 const http = require('http'), fs = require('fs'), path = require('path');
 const raiz = path.resolve(__dirname, '..'), saida = process.argv[2];
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const falhas = [];
 const ok = (c, t) => { console.log(`${c ? 'ok   ' : 'FALHA'} ${t}`); if (!c) falhas.push(t); };
 
@@ -93,53 +93,21 @@ const srv = http.createServer((q, s) => {
     });
     if (parte('corpo')) {
     await foto('00-inicio');
-    ok(await p.evaluate(() => ['body', '#sobre'].map((x) => getComputedStyle(document.querySelector(x)).backgroundColor)[0] === 'rgb(0, 0, 0)' && atlas.atual.grupo.parent.background.getHex() === 0), 'o fundo da página e do 3D é preto');
+    ok(await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme.includes('light') && getComputedStyle(document.body).backgroundColor === 'rgb(247, 228, 221)' && !atlas.atual.grupo.parent.background), 'o fundo é o claro da identidade, e o 3D é transparente');
     ok(await p.evaluate(() => [...document.querySelectorAll('.portas button')].map((x) => x.textContent).join()) === 'Feminino,Masculino', 'a tela inicial tem duas entradas: Feminino e Masculino');
     ok(!/Células e embrião/.test(await p.evaluate(() => [...document.querySelectorAll('button, h2, h3')].map((x) => x.textContent).join())), 'o nome Células e embrião saiu dos botões e títulos');
-    { // o espermatozoide sobe sempre: cabeça acima do colo, colo acima da cauda, de pé ou deitado
-      const nada = (q) => q.evaluate(() => {
-        const m = atlas.atual.nadador, g = m.geometry.attributes.position, V = atlas.camera.position.constructor, r = document.querySelector('#palco').getBoundingClientRect(), i = document.querySelector('#inicio').getBoundingClientRect();
-        const f = (k) => { const v = new V(g.getX(k * 16), g.getY(k * 16), g.getZ(k * 16)).applyMatrix4(m.matrixWorld).project(atlas.camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
-        return { ponta: f(0), colo: f(26), cauda: f(80), fim: g.getX(g.count - 1), tri: atlas.render.info.render.triangles, h1: document.querySelector('h1').getBoundingClientRect().bottom, portas: document.querySelector('.portas').getBoundingClientRect().top, direita: i.width < r.width * 0.75 ? i.right : 0, w: innerWidth, h: innerHeight };
+    { // a abertura: a imagem cabe entre o nome e as entradas, de pé e deitado
+      const medir = () => p.evaluate(async () => {
+        await document.fonts.ready;
+        const i = document.querySelector('#inicio img'); await i.decode();
+        const r = i.getBoundingClientRect(), l = document.querySelector('.lema').getBoundingClientRect(), pt = document.querySelector('.portas').getBoundingClientRect();
+        return { ok: r.width > 120 && r.height > 120 && (r.left >= pt.right - 1 || (r.top >= l.bottom - 1 && r.bottom <= pt.top + 1)), letras: document.fonts.check('600 20px Fraunces') && document.fonts.check('400 15px Sora') };
       });
-      const reto = (x) => x.ponta[1] < x.colo[1] - 8 && x.colo[1] < x.cauda[1] - 40 && Math.abs(x.ponta[0] - x.colo[0]) < (x.colo[1] - x.ponta[1]) * 0.7;
-      const livre = (x) => x.ponta[1] > (x.direita ? 0 : x.h1) && x.colo[1] < (x.direita ? x.h : x.portas) && x.ponta[0] > x.direita && x.ponta[0] < x.w;
-      const p0 = await nada(p); await p.waitForTimeout(400); const p1 = await nada(p);
-      ok(reto(p0) && livre(p0) && p0.fim === p1.fim, `na tela inicial, a cabeça fica livre entre o nome e as entradas e aponta para cima; com movimento reduzido, fica parado ${JSON.stringify(p0.ponta.map(Math.round))}`);
-      ok(p0.tri < 50000, `tela inicial: ${p0.tri} triângulos`);
-      const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), p2 = await c2.newPage(), vistos = []; p2.setDefaultTimeout(60000); p2.on('pageerror', (e) => erros.push(e.message)); p2.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
-      await p2.addInitScript(() => { delete DeviceOrientationEvent.requestPermission; });
-      await p2.goto(p.url()); await p2.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual);
-      const deitado = { width: 750, height: 340 }, de_pe = p2.viewportSize();
-      for (const v of [de_pe, deitado, de_pe]) { await p2.setViewportSize(v); for (let i = 0; i < 4; i++) { await p2.waitForTimeout(450); vistos.push(await nada(p2)); } }
-      await p2.waitForTimeout(300); ok(await p2.isHidden('#ligar-gravidade'), 'sem pedido de permissão, o botão da gravidade não aparece');
-      // gravidade: beta e gama do aparelho -> para onde a cabeça aponta na tela
-      for (const [nome, beta, gama, x, y] of [['em pé', 90, 0, 0, -1], ['borda direita para cima', 0, -90, 1, 0], ['borda esquerda para cima', 0, 90, -1, 0], ['de cabeça para baixo', -90, 0, 0, 1]]) {
-        await p2.evaluate(([beta, gamma]) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta, gamma })), [beta, gama]);
-        let n, dx, dy, l; // espera a volta terminar: em máquina lenta ela demora mais
-        for (let i = 0; i < 12; i++) { await p2.waitForTimeout(500); n = await nada(p2); dx = n.ponta[0] - n.cauda[0]; dy = n.ponta[1] - n.cauda[1]; l = Math.hypot(dx, dy); if (i > 1 && (dx * x + dy * y) / l > 0.97) break; }
-        ok((dx * x + dy * y) / l > 0.93 && n.ponta[0] > 0 && n.ponta[0] < n.w && n.ponta[1] > 0 && n.ponta[1] < n.h, `gravidade, ${nome}: a cabeça aponta para o alto de verdade`);
-      }
-      await p2.evaluate(() => { Object.defineProperty(window, 'orientation', { configurable: true, get: () => 90 }); dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 0, gamma: -90 })); });
-      await p2.setViewportSize(deitado); await p2.waitForTimeout(1600); const virou = await nada(p2);
-      ok(reto(virou) && livre(virou), 'gravidade com a tela também girada: a cabeça continua para cima e livre');
-      await c2.close();
-      for (const caso of ['prompt', 'unavailable', 'iphone']) { // pedido do sensor: no link, dentro de um aplicativo que bloqueia, e direto no iPhone
-        const c3 = await b.newContext(iphone), p3 = await c3.newPage(); p3.setDefaultTimeout(60000); p3.on('pageerror', (e) => erros.push(e.message));
-        await p3.addInitScript((caso) => {
-          window.pedidos = [];
-          if (caso === 'iphone') DeviceOrientationEvent.requestPermission = async () => { pedidos.push('aparelho'); return 'granted'; };
-          else { delete DeviceOrientationEvent.requestPermission; let e = caso; window.claude = { use: async () => ({ state: async () => e, request: async (x) => { pedidos.push(x[0]); e = 'granted'; } }) }; }
-        }, caso);
-        await p3.goto(p.url()); await p3.waitForSelector('#ligar-gravidade:not([hidden])');
-        const livreDoNome = await p3.evaluate(() => { const a = document.querySelector('#ligar-gravidade').getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(document.querySelector('h1')); return a.height >= 44 && [...r.getClientRects()].every((q) => q.right <= a.left || q.left >= a.right || q.bottom <= a.top || q.top >= a.bottom); });
-        await p3.click('#ligar-gravidade'); await p3.waitForTimeout(300);
-        const r = await p3.evaluate(() => ({ pedidos: pedidos.join(), some: document.querySelector('#ligar-gravidade').hidden, aviso: document.querySelector('#aviso').textContent }));
-        ok(livreDoNome && (caso === 'unavailable' ? !r.pedidos && r.aviso.includes('navegador do celular') : r.some && !r.aviso && r.pedidos === (caso === 'iphone' ? 'aparelho' : 'motion')), `botão Ligar gravidade, caso ${caso} ${JSON.stringify(r)}`);
-        if (saida) await p3.screenshot({ path: `${saida}/04-gravidade-${caso}.png` }); await c3.close();
-      }
-      ok(vistos.every((x) => reto(x) && livre(x)), `virando o celular, ele continua nadando para cima ${vistos.filter((x) => !reto(x) || !livre(x)).map((x) => JSON.stringify(x))}`);
-      ok(new Set(vistos.map((x) => x.fim.toFixed(4))).size > 8, 'a cauda bate o tempo todo');
+      const de_pe = p.viewportSize(), m = await medir();
+      ok(m.ok && m.letras, 'na tela inicial, a imagem fica entre o nome e as entradas, com as letras da identidade');
+      await p.setViewportSize({ width: 750, height: 340 }); await p.waitForTimeout(400);
+      ok((await medir()).ok, 'deitado, a imagem fica ao lado do nome e das entradas');
+      await p.setViewportSize(de_pe); await p.waitForTimeout(400);
     }
     await p.click('#abrir-ajuda'); ok((await p.textContent('#ajuda')).includes('Frear'), 'Como usar explica os gestos e a nave'); await foto('00-ajuda'); await p.click('#ajuda .icone');
     ok(await p.evaluate(() => [...document.querySelectorAll('#inicio button')].every((x) => x.offsetHeight >= 44 && x.offsetWidth >= 44)), 'botões da tela inicial com 44 px ou mais');

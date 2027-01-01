@@ -63,7 +63,7 @@ export function apontar({ render, cena, camera, pecas, fatia, w, h, margem, topo
   const fundo = cena.background, px = new Uint8Array(L * A * 4);
   cena.background = null; render.setRenderTarget(alvo); render.setClearColor(0, 1); render.clear(); render.render(cena, camera);
   render.readRenderTargetPixels(alvo, 0, 0, L, A, px);
-  render.setRenderTarget(null); cena.background = fundo;
+  render.setRenderTarget(null); render.setClearColor(0, 0); cena.background = fundo;
   // distância até a borda da própria cor, em duas passadas
   const d = new Float32Array(L * A), id = (i) => px[i * 4];
   const liga = (i, j, p) => { d[i] = Math.min(d[i], id(i) === id(j) ? d[j] + p : 0.5); };
