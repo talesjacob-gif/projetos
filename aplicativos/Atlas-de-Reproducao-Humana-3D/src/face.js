@@ -49,6 +49,55 @@ function semCasca(voltas, larg) {
   return fica;
 }
 
+/** Silhueta de uma peça oca. Os modelos têm falhas, e o contorno sai aberto: aqui os segmentos viram traços
+ *  grossos numa tela pequena, o que sobra depois de pintar o lado de fora é a peça, e a borda dela é o contorno. */
+const rascunho = document.createElement('canvas');
+function silhueta(segs, px) {
+  if (!segs.length) return [];
+  const pts = segs.map(([a, b]) => [px(a), px(b)]), xs = pts.flat().map((q) => q[0]), ys = pts.flat().map((q) => q[1]);
+  const M = 16, x0 = Math.floor(Math.min(...xs)) - M, y0 = Math.floor(Math.min(...ys)) - M;
+  const W = Math.ceil(Math.max(...xs)) + M - x0, H = Math.ceil(Math.max(...ys)) + M - y0;
+  rascunho.width = W; rascunho.height = H;
+  const r = rascunho.getContext('2d', { willReadFrequently: true });
+  let mapa = null;
+  for (const grosso of [3, 7, 13, 21]) { // engrossa só até o contorno fechar
+    r.clearRect(0, 0, W, H); r.lineWidth = grosso; r.lineCap = 'round'; r.beginPath();
+    for (const [a, b] of pts) { r.moveTo(a[0] - x0, a[1] - y0); r.lineTo(b[0] - x0, b[1] - y0); }
+    r.stroke();
+    const d = r.getImageData(0, 0, W, H).data, fora = new Uint8Array(W * H), fila = [0];
+    fora[0] = 1;
+    let traco = 0;
+    for (let i = 0; i < W * H; i++) if (d[i * 4 + 3] > 60) traco++;
+    while (fila.length) {
+      const i = fila.pop(), x = i % W;
+      for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * H && !fora[j] && d[j * 4 + 3] <= 60) { fora[j] = 1; fila.push(j); }
+    }
+    mapa = fora.map((f) => (f ? 0 : 1));
+    for (let n = 0; n < grosso >> 1; n++) { const antes = mapa.slice(); for (let i = W; i < W * H - W; i++) if (antes[i] && !(antes[i - 1] && antes[i + 1] && antes[i - W] && antes[i + W])) mapa[i] = 0; }
+    if (mapa.reduce((a, b) => a + b, 0) > traco * 1.2) break;
+  }
+  // borda: lados de ponto de dentro que encostam em ponto de fora, emendados em voltas
+  const prox = new Map(), n = W + 1, liga = (a, b) => { if (!prox.has(a)) prox.set(a, []); prox.get(a).push(b); };
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x; if (!mapa[i]) continue;
+    const c = y * n + x;
+    if (!mapa[i - W]) liga(c, c + 1);
+    if (!mapa[i + 1]) liga(c + 1, c + n + 1);
+    if (!mapa[i + W]) liga(c + n + 1, c + n);
+    if (!mapa[i - 1]) liga(c + n, c);
+  }
+  const voltas = [];
+  for (const ini of prox.keys()) while (prox.get(ini).length) {
+    const c = [];
+    for (let a = ini; prox.get(a)?.length;) { c.push([x0 + (a % n), y0 + Math.floor(a / n)]); a = prox.get(a).pop(); if (a === ini) break; }
+    if (c.length < 24) continue; // ciscos
+    const lisa = [];
+    for (let i = 0; i < c.length; i += 4) { let x = 0, y = 0; for (let k = -4; k <= 4; k++) { const q = c[(i + k + c.length) % c.length]; x += q[0]; y += q[1]; } lisa.push([x / 9, y / 9]); }
+    voltas.push(lisa);
+  }
+  return voltas;
+}
+
 // ---------- o desenho ----------
 // `t` é a tela: g (contexto), caminho, caixa em px, l (largura da pele em px) e um sorteio que sempre repete
 const cheio = (t, cor) => { t.g.fillStyle = cor; t.g.fill(t.caminho, 'evenodd'); };
@@ -143,7 +192,15 @@ export function criarFace(pecas, larg, genital, corDe) {
         }
         continue;
       }
-      const usar = /^(osso_quadril|sacro)/.test(id) ? semCasca(voltas, larg) : voltas;
+      let usar = /^(osso_quadril|sacro)/.test(id) ? semCasca(voltas, larg) : voltas;
+      if (/utero|bexiga|^reto|^canal_anal/.test(id)) {
+        const deTela = ([x, y]) => new THREE.Vector2(x / k + u0, (LADO - y) / k + w0);
+        // a peça em tubo é aberta nas pontas: a boca de cada contorno entra como traço, para a silhueta fechar
+        const bocas = voltas.map((c) => [c[c.length - 1], c[0]]);
+        const fora = silhueta([...segs, ...bocas], px).map((c) => c.map(deTela));
+        // bexiga e reto: o próprio estilo desenha parede e interior. No útero a cavidade fica aberta: longe da borda e fechada
+        usar = /utero/.test(id) ? semCasca([...fora, ...voltas.filter((c) => c[0].distanceTo(c[c.length - 1]) < larg * 0.03)], larg * 0.2) : fora; // o útero é bem menor que o osso: a folga também
+      }
       if (!usar.length) continue;
       const caminho = new Path2D(); let x0 = LADO, y0 = LADO, x1 = 0, y1 = 0, area = 0;
       for (const c of usar) {
