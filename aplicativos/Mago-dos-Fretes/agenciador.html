@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mago dos Fretes, agenciador</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#21082f">
+<link rel="manifest" href="agenciador.webmanifest">
+<link rel="icon" href="icone/icone-192.png">
+<link rel="apple-touch-icon" href="icone/icone-180.png">
+<link rel="stylesheet" href="src/papel.css">
+<link rel="stylesheet" href="src/estilo.css">
+</head>
+<body class="agenciador">
+<div class="teste"><span>Demonstração</span><a href="motorista.html">Ver como motorista ›</a><button id="recomecar" type="button">Recomeçar</button></div>
+<p id="rede" role="status" hidden>Sem internet. Dá para ver os fretes, mas não enviar.</p>
+<header><img src="marca/mago-branco.svg" alt=""><div><h1>Agenciador</h1><p>Mago dos Fretes</p></div></header>
+<nav aria-label="Partes do aplicativo"><button id="aba-fretes" type="button">Fretes <span id="conta"></span></button><button id="aba-novo" type="button">Publicar</button><button id="aba-minimos" type="button">Mínimos</button></nav>
+<main>
+<section id="fretes"><label class="busca">Procurar<input id="busca" type="search" placeholder="Cidade, carga ou motorista" autocomplete="off"></label><div id="lista"></div></section>
+<section id="detalhe" hidden><button id="voltar" type="button" class="leve">‹ Voltar aos fretes</button><div id="frete"></div><p id="situacao" class="diz"></p><div id="botoes" class="botoes"></div><div id="fila"></div></section>
+<section id="novo" hidden><form id="publicar" class="ficha" novalidate>
+<div class="topo"><h2>Publicar frete</h2><button id="exemplo" type="button" class="leve">Preencher exemplo</button></div>
+<label>De onde sai<input name="origem" list="cidades" placeholder="Cidade/UF" maxlength="60" autocomplete="off"><b role="alert" id="erro-origem"></b></label>
+<label>Para onde vai<input name="destino" list="cidades" placeholder="Cidade/UF" maxlength="60" autocomplete="off"><b role="alert" id="erro-destino"></b></label>
+<datalist id="cidades"></datalist>
+<div class="dupla"><label>Distância em km<input name="km" inputmode="numeric" maxlength="5" autocomplete="off"><b role="alert" id="erro-km"></b></label><label>Carrega em<input name="data" type="date" autocomplete="off"><b role="alert" id="erro-data"></b></label></div>
+<label>O que vai levar<input name="carga" maxlength="60" autocomplete="off"><b role="alert" id="erro-carga"></b></label>
+<label>Veículo<select name="veiculo"></select><b role="alert" id="erro-veiculo"></b></label>
+<label>Valor para o motorista, em R$<input name="valor" inputmode="decimal" maxlength="14" autocomplete="off"><b role="alert" id="erro-valor"></b></label>
+<p id="dica"></p>
+<button class="acao">Publicar e chamar</button>
+</form></section>
+<section id="minimos" hidden><form id="tabela" class="ficha" novalidate><div class="topo"><h2>Mínimo por quilômetro</h2></div><p>Frete abaixo disso não é publicado. Valores inventados, não são a tabela da ANTT.</p><div id="valores"></div><button class="acao">Salvar mínimos</button></form></section>
+</main>
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+<script type="module" src="src/agenciador.js"></script>
+</body>
+</html>

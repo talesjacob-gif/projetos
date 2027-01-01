@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mago dos Fretes, tela de amostra</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#21082f">
+<link rel="icon" href="icone/motorista/icone-192.png">
+<link rel="apple-touch-icon" href="icone/motorista/icone-180.png">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fontes/courier-prime-700.woff2">
+<link rel="stylesheet" href="src/papel.css">
+</head>
+<body>
+<div class="teste"><span>Amostra, dados inventados</span><button id="recomecar" type="button">Recomeçar</button></div>
+<header><img src="marca/mago-roxo.svg" alt=""><div><h1 id="titulo">Fretes</h1><p id="conta"></p></div>
+<button class="seta" id="antes" type="button" aria-label="Frete anterior"><svg viewBox="0 0 18 18"><path d="M12 2 5 9l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="seta" id="depois" type="button" aria-label="Próximo frete"><svg viewBox="0 0 18 18"><path d="m6 2 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></header>
+<main id="frete"></main>
+<div class="pe"><p class="diz" id="diz" role="status" hidden></p><button class="acao" id="acao" type="button">Aceitar este frete</button></div>
+<script type="module" src="src/amostra.js"></script>
+</body>
+</html>

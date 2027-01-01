@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mago dos Fretes, motorista</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#21082f">
+<link rel="manifest" href="motorista.webmanifest">
+<link rel="icon" href="icone/motorista/icone-192.png">
+<link rel="apple-touch-icon" href="icone/motorista/icone-180.png">
+<link rel="stylesheet" href="src/papel.css">
+<link rel="stylesheet" href="src/estilo.css">
+</head>
+<body class="motorista">
+<div class="teste"><a href="agenciador.html">Ver como agenciador ›</a><button id="recomecar" type="button">Recomeçar</button><label>Testar como<select id="eu"></select></label></div>
+<p id="rede" role="status" hidden>Sem internet. Dá para ver os fretes, mas não enviar.</p>
+<header><img src="marca/mago-roxo.svg" alt=""><div><h1 id="nome">Motorista</h1><p id="veiculo"></p></div></header>
+<main>
+<div id="inicio">
+<button id="ligado" type="button" role="switch" aria-checked="true" aria-describedby="onde"><span><b id="estado">Disponível</b><small id="onde"></small></span><i aria-hidden="true"></i></button>
+<section id="andamento" hidden><h2>Seu frete</h2><div id="anda"></div></section>
+<h2>Mais indicados para você</h2><div id="livres"></div>
+<section id="feitos" hidden><h2>Canhotos guardados</h2><div id="fim"></div></section>
+</div>
+<section id="detalhe" hidden><button id="voltar" type="button" class="leve">‹ Voltar aos fretes</button><div id="frete"></div><p id="porque" class="diz"></p></section>
+</main>
+<div class="pe" id="pe" hidden><button class="acao" id="aceitar" type="button">Aceitar este frete</button></div>
+<dialog id="chamada" aria-labelledby="ch-titulo" aria-describedby="ch-porque">
+<div class="ch-topo"><h1 id="ch-titulo">Frete para você</h1><p id="ch-porque"></p></div>
+<div id="ch-frete"></div>
+<div class="pe"><p class="tempo">Responda em <b id="ch-tempo"></b><span><i id="ch-barra"></i></span></p><button class="acao" id="ch-aceitar" type="button" data-acao="aceitar">Aceitar este frete</button><button class="leve" type="button" data-acao="passar">Agora não</button></div>
+</dialog>
+<div id="aviso" role="status" aria-live="polite" hidden></div>
+<script type="module" src="src/motorista.js"></script>
+</body>
+</html>

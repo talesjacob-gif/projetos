@@ -1,0 +1,23 @@
+{
+  "id": "./motorista.html",
+  "name": "Mago dos Fretes, motorista",
+  "short_name": "Mago Motorista",
+  "lang": "pt-BR",
+  "start_url": "./motorista.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdfafd",
+  "theme_color": "#fdfafd",
+  "icons": [
+    {
+      "src": "icone/motorista/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icone/motorista/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
