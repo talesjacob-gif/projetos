@@ -22,6 +22,7 @@ const $ = (s) => document.querySelector(s);
 function parar(texto, erro) {
   $('#aviso').textContent = texto;
   $('#aviso').classList.add('recado');
+  document.body.classList.add('parado'); // sem botões que não respondem
   throw erro;
 }
 let dados;
@@ -711,12 +712,12 @@ function acharNomes() {
   if (!atual?.corte || escolha || voo || mergulhando) return;
   const w = tela.clientWidth, h = tela.clientHeight, pecas = atual.pecas.filter((m) => m.visible);
   if (semNomes) { nomes = []; $('#nomes').hidden = true; return; }
-  const topo = noAlto() + 4, cabem = 2 * Math.floor((h - 54 - topo) / 44), peso = (x) => x.area * (dados.estruturas[x.id].camada === 'orgaos' ? 40 : 1);
+  const topo = noAlto() + 4, base = $('#mostrar-tudo').hidden ? 54 : 102, cabem = 2 * Math.floor((h - base - topo) / 44), peso = (x) => x.area * (dados.estruturas[x.id].camada === 'orgaos' ? 40 : 1);
   atual.fatia.face.visible = false; // o desenho da face não entra na conta do que está à vista
-  nomes = apontar({ render, cena, camera, pecas, fatia: atual.fatia, w, h, margem: w > 600 ? 150 : 84, topo, base: 54 })
+  nomes = apontar({ render, cena, camera, pecas, fatia: atual.fatia, w, h, margem: w > 600 ? 150 : 84, topo, base })
     .filter((x) => !/^pele_[fm]$/.test(x.id)).sort((a, b) => peso(b) - peso(a)).slice(0, cabem);
   for (const x of nomes) Object.assign(x, naTela(x.ponto));
-  arrumar(nomes, w, topo, h - 54);
+  arrumar(nomes, w, topo, h - base);
   verFace();
   for (const b of document.querySelectorAll('#nomes button')) b.remove();
   for (const x of nomes) {
@@ -968,7 +969,7 @@ function buscar() {
       return b;
     })];
   });
-  $('#achados').replaceChildren(...(blocos.length ? blocos : [Object.assign(document.createElement('p'), { textContent: 'Nenhuma estrutura com esse nome neste protótipo.' })]));
+  $('#achados').replaceChildren(...(blocos.length ? blocos : [Object.assign(document.createElement('p'), { textContent: 'Nenhuma estrutura com esse nome neste atlas.' })]));
 }
 $('#termo').oninput = buscar;
 for (const b of document.querySelectorAll('.abre-busca')) b.onclick = () => { $('#termo').value = ''; buscar(); $('#busca').showModal(); };

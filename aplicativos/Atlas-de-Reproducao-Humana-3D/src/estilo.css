@@ -97,6 +97,13 @@ body:is(.nave,:has(#ficha:not([hidden]))) :is(#cortes,#fundo){visibility:hidden}
 
 #mostrar-tudo,#entrar-nave,#ver-formacao,#ocultar-nomes{position:absolute;bottom:8px;font-size:14px;font-weight:600;background:#1d2226;border-radius:99px}
 #mostrar-tudo{left:12px}
+/* com outro botão no canto, Mostrar sobe uma linha; no corte, Ocultar nomes vai para a direita */
+body:has(:is(#ver-formacao,#entrar-nave):not([hidden])) #mostrar-tudo{bottom:56px}
+body.corte:has(#mostrar-tudo:not([hidden])) #ocultar-nomes{left:auto;right:12px;translate:none}
+/* todo toque mostra que foi recebido */
+button:active{opacity:.6}
+/* sem 3D ou sem fichas, só a mensagem */
+body.parado :is(.portas,.atalhos,#ligar-gravidade,#inicio p){display:none}
 #ocultar-nomes{left:50%;translate:-50%;bottom:56px;padding:0 12px;white-space:nowrap}
 body:is(.nave,:has(#ficha:not([hidden]))) #ocultar-nomes{visibility:hidden}
 #ocultar-nomes[hidden]{display:none}
