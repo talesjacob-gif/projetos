@@ -74,6 +74,8 @@ Aprovada pelo Tales em 29/12/2026. Telas da etapa e da subetapa, resumo e imagem
 - **Cores:** a da etapa na estrutura e nos botões do material; branco nos botões sobre a cor. Âmbar `#ffc857` só para onde você está e o que está em teste; verde `#17693f` no ✓ de pronto; vermelho `#a8261b` só para reprovado.
 - **Situação:** sempre desenho e palavra juntos, nunca só cor.
 - **Letra:** em nomes, números, tiras e botões, Anybody, que estica e espreme (licença livre, em `LETRA.txt`), dentro do próprio `index.html` para abrir sem internet; nos textos de ler e escrever, a do aparelho. Botões com pelo menos 44 pontos.
-- **Ícone:** quatro blocos com o último conferido.
+- **Ícone:** um cartaz âmbar inclinado, com uma figura correndo, e as quatro etapas como rastro, cada uma na sua cor, mais clara para aparecer no fundo escuro. Escolhido pelo Tales entre três em 01/01/2027, por juntar o cartaz, a corrida e as etapas. Os outros dois eram a faixa de chegada e a letra E.
+  - **De onde vem:** a ideia central e o movimento dos cartazes do Grande Prêmio da Suíça. A figura é da coleção Phosphor (licença livre, em `DESENHOS.txt`).
+  - **Evitar:** visto, quadradinhos e cartão branco, que lembram lista de tarefas.
 - **Ícone de cada projeto:** o publicado na pasta dele; sem ícone, a primeira letra do nome.
 - **Movimento:** o projeto cresce a partir da raia e volta para ela; as folhas das etapas e das subetapas seguem o dedo; a arte avança de onde estava até o ponto novo, a raia desliza quando um projeto passa o outro, e o projeto aprovado no fim cruza a chegada. Tudo em cerca de um segundo ou menos. Aparelho com movimento reduzido não anima.
