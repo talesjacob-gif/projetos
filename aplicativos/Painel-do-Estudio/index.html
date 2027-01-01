@@ -874,7 +874,8 @@ const naTira=n=>TIRAS.find(([r])=>r.test(n))?.[1]||n.replace(/ (\(|que |das ).*/
 const partesDe=(p,e)=>PARTES[p.tipo][e].flatMap(x=>e===3?x.itens.map(n=>({nome:n,s:item(p,e,x.nome,n).situacao,alvo:{parte:x.nome,nome:n}})):[{nome:x.nome,s:situacaoParte(p,e,x),alvo:{sub:x.nome}}]);
 // Largura de cada palavra na letra do cartaz, para ela encher a tela sem medir nada.
 const LARGURA=[12.64,11.89,8.29,8.49,6.33];
-// Personagem ou objeto recortado (fundo transparente nos quatro cantos) sai da moldura; o resto entra na diagonal.
+// Personagem ou objeto recortado sai da moldura; o resto entra na diagonal. Recortado é o que tem a borda de cima e a metade alta dos lados
+// quase toda transparente: o pé pode encostar embaixo, e canto arredondado não conta.
 const recortes=new Map();
 function peca(m,onde,antes){
   const u=enderecoDe(m.arquivo),b=botao("",()=>ampliar(u,m.nome)),i=no("img");i.alt="Ampliar "+m.nome;b.append(i);
@@ -883,7 +884,7 @@ function peca(m,onde,antes){
   if(recortes.has(u)||!/\.(png|webp)$/i.test(u)){i.src=u;return por()}
   i.crossOrigin="anonymous";i.onload=()=>{
     const c=no("canvas"),d=c.width=c.height=24,x=c.getContext("2d");let corte=false;
-    try{x.drawImage(i,0,0,d,d);corte=[[0,0],[d-1,0]].every(([a,z])=>x.getImageData(a,z,1,1).data[3]<12)}catch(e){}
+    try{x.drawImage(i,0,0,d,d);const q=x.getImageData(0,0,d,d).data,vazio=pontos=>pontos.filter(([a,z])=>q[(z*d+a)*4+3]<12).length>=pontos.length/2,um=[...Array(d).keys()],meia=um.slice(0,d/2);corte=vazio(um.map(a=>[a,0]))&&vazio(meia.map(z=>[0,z]))&&vazio(meia.map(z=>[d-1,z]))}catch(e){}
     recortes.set(u,corte);if(onde.isConnected)por();
   };i.src=u;
 }
