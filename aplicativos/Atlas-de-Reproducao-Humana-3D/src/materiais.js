@@ -7,6 +7,9 @@ float r3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
 mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float tec(vec3 p){return r3(p)*.62+r3(p*2.7+7.)*.38;}`;
+// sorteio sem repetição visível, para superfícies grandes e planas
+const RUIDO_AMPLO = RUIDO.replace(/float h3[^\n]*\n/, 'float h3(vec3 p){vec3 q=fract(p*.1031);q+=dot(q,q.zyx+31.32);return fract((q.x+q.y)*q.z);}\n')
+  .replace(/float tec[^\n]*$/, 'float tec(vec3 p){p=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64)*p;return r3(p)*.5+r3(p.yzx*2.03+7.)*.3+r3(p.zxy*4.1+3.)*.2;}');
 
 /** Janela que abre uma parede para mostrar o que está dentro. Vale no espaço de repouso da peça:
  *  `centro` e `meia` são a altura e a meia altura, `dir` é para onde ela abre, `cos` a largura, `abre` vai de 0 a 1. */
@@ -23,8 +26,19 @@ const CORTE = 'uniform vec3 cNorma;uniform float cAbre;varying vec3 vCor;';
 const CORTAR = 'if(cAbre>0.&&dot(vCor,cNorma)>0.&&tec(vCor*7.)<cAbre*1.05)discard;';
 const ligarCorte = (u, c) => Object.assign(u, { cNorma: c.norma, cAbre: c.abre });
 
+/** Onde está a câmera: a página atualiza a cada quadro. */
+export const olho = new THREE.Vector3(0, 0, 9);
+const NA_FRENTE = 0.43; // cosseno do ângulo em que a peça já sumiu pela metade
+const fC = new THREE.Vector3(), fI = new THREE.Vector3(), fM = new THREE.Matrix4();
+/** A peça repetida sumiu por estar na frente? O toque passa por ela. */
+export function sumiuNaFrente({ object: o, instanceId: i, point }) {
+  fC.setFromMatrixPosition(o.matrixWorld);
+  if (i === undefined) fI.copy(point); else { o.getMatrixAt(i, fM); fI.setFromMatrixPosition(fM).applyMatrix4(o.matrixWorld); }
+  return fI.sub(fC).normalize().dot(fC.subVectors(olho, fC).normalize()) > NA_FRENTE;
+}
+
 /** Tecido: brilho úmido, manchas suaves e relevo fino. `escala` é a frequência da textura. */
-export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela = null, repouso = false, some = null, corte = null } = {}) {
+export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela = null, repouso = false, some = null, corte = null, amplo = false, fatia = false, frente = false } = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     color: cor, roughness: osso ? 0.78 : 0.46, clearcoat: osso ? 0 : 0.4, clearcoatRoughness: 0.38,
     sheen: osso ? 0 : 0.35, sheenColor: new THREE.Color(cor).lerp(new THREE.Color('#fff'), 0.4), sheenRoughness: 0.5,
@@ -36,7 +50,7 @@ export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela =
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLocal;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal=position;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vLocal;uniform float uEscala,uRelevo;${RUIDO}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vLocal;uniform float uEscala,uRelevo;${amplo ? RUIDO_AMPLO : RUIDO}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float mancha=tec(vLocal*uEscala);
         diffuseColor.rgb*=mix(vec3(.80,.70,.70),vec3(1.12,1.10,1.08),mancha);`)
@@ -80,18 +94,44 @@ export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela =
       s.fragmentShader = s.fragmentShader.replace('varying vec3 vLocal;', `varying vec3 vLocal;${CORTE}`).replace('float mancha=', `${CORTAR}\nfloat mancha=`);
     };
   }
-  m.customProgramCacheKey = () => `tecido${janela ? 'J' : ''}${repouso ? 'R' : ''}${some ? 'S' : ''}${corte ? 'C' : ''}`;
+  if (frente) { // peças repetidas em volta de um centro: as que ficam entre ele e a câmera encolhem até sumir, de qualquer lado que se olhe
+    const antes = m.onBeforeCompile;
+    m.onBeforeCompile = (s) => {
+      antes(s);
+      s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#ifdef USE_INSTANCING
+        vec3 fC=modelMatrix[3].xyz,fI=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz-fC;
+        transformed*=1.-smoothstep(${NA_FRENTE - 0.07},${NA_FRENTE + 0.07},dot(fI,cameraPosition-fC)/max(1e-6,length(fI)*length(cameraPosition-fC)));
+        #endif
+        #include <project_vertex>`);
+    };
+  }
+  if (fatia) { // corte por um plano: o avesso ganha cor lisa, e a peça parece maciça
+    const antes = m.onBeforeCompile, liso = fatia === true ? 'diffuseColor.rgb*.72' : `vec3(${new THREE.Color(fatia).toArray().map((x) => (x * 0.72).toFixed(4))})`;
+    m.onBeforeCompile = (s) => {
+      antes(s);
+      s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'if(!gl_FrontFacing)outgoingLight=' + liso + '+totalEmissiveRadiance;\n#include <opaque_fragment>');
+    };
+  }
+  m.customProgramCacheKey = () => `tecido${janela ? 'J' : ''}${repouso ? 'R' : ''}${some ? 'S' : ''}${corte ? 'C' : ''}${amplo ? 'A' : ''}${fatia ? `F${fatia}` : ''}${frente ? 'E' : ''}`;
   return m;
 }
 
 /** Membrana transparente: quase invisível de frente e marcada na borda, como no microscópio. */
 export function membrana(cor, { centro = 0.06, borda = 0.85, curva = 2.2, dentro = false, janela = null, corte = null } = {}) {
   const m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: dentro ? THREE.BackSide : THREE.FrontSide,
+    transparent: true, depthWrite: false, clipping: true, side: dentro ? THREE.BackSide : THREE.FrontSide,
     uniforms: { cor: { value: new THREE.Color(cor) }, centro: { value: centro }, borda: { value: borda }, curva: { value: curva }, realce: { value: 0 }, opacidade: { value: 1 } },
-    vertexShader: `varying vec3 n,v,vRep,vCor;void main(){vRep=vCor=position;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}`,
+    vertexShader: `varying vec3 n,v,vRep,vCor;
+      #include <clipping_planes_pars_vertex>
+      void main(){vRep=vCor=position;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;
+      vec4 mvPosition=p;
+      #include <clipping_planes_vertex>
+      }`,
     fragmentShader: `uniform vec3 cor;uniform float centro,borda,curva,realce,opacidade;varying vec3 n,v;${janela ? JANELA : ''}${corte ? CORTE : ''}${janela || corte ? RUIDO : ''}
-      void main(){${janela ? ABRIR : ''}${corte ? CORTAR : ''}float f=pow(1.-abs(dot(normalize(n),normalize(v))),curva);
+      #include <clipping_planes_pars_fragment>
+      void main(){
+      #include <clipping_planes_fragment>
+      ${janela ? ABRIR : ''}${corte ? CORTAR : ''}float f=pow(1.-abs(dot(normalize(n),normalize(v))),curva);
       vec3 c=mix(cor,vec3(.45,.76,1.),realce*.7);
       gl_FragColor=vec4(c*(.75+.45*f),clamp(mix(centro,borda,f)+realce*.12,0.,1.)*opacidade);
       #include <colorspace_fragment>

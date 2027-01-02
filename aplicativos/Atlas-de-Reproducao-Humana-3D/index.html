@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Atlas de Reprodução Humana</title>
-<meta name="claude:search" content="Atlas 3D interativo da reprodução humana, para profissionais de saúde. O macroscópico traz a anatomia feminina e masculina; o microscópico, os gametas e o desenvolvimento, da fecundação à implantação. A pessoa gira, aproxima até a mitocôndria, toca numa estrutura para ler a ficha com a fonte e pode voar entre as células numa nave. Fundo preto.">
+<meta name="claude:search" content="Atlas 3D interativo da reprodução humana, para profissionais de saúde. A pessoa escolhe o corpo feminino ou masculino e mergulha a partir de um órgão: do testículo ao túbulo seminífero e ao espermatozoide, do ovário ao ovócito, da tuba às células com cílios e do útero às células do endométrio. Uma linha do tempo mostra os primeiros dias, da ovulação à implantação. Também acompanha a formação dos órgãos no embrião, da semana 6 à 12. Gira, aproxima até a mitocôndria, toca numa estrutura para ler a ficha com a fonte e pode voar entre as células numa nave. Visual claro e quente.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#fbeee8">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Atlas">
 <link rel="stylesheet" href="src/estilo.css">
 <script type="importmap">{"imports":{"three":"./bibliotecas/three/three.module.min.js"}}</script>
 </head>
@@ -16,18 +19,23 @@
   <nav id="modos" aria-label="Modelo">
     <button data-aba="feminino" aria-pressed="false"><span>Feminino</span></button>
     <button data-aba="masculino" aria-pressed="false"><span>Masculino</span></button>
-    <button data-aba="gametas" aria-pressed="false"><span>Gametas</span></button>
-    <button data-aba="desenvolvimento" aria-pressed="false"><span>Desenvolvimento</span></button>
   </nav>
   <button id="abrir-busca" class="icone abre-busca" aria-label="Buscar estrutura"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
 </header>
 <main>
   <canvas id="palco" aria-label="Modelo em 3D. Arraste para girar, pince para aproximar e toque numa estrutura. A busca traz a mesma lista em texto."></canvas>
+  <div id="marcas" role="group" aria-label="Mergulhar no microscópico"></div>
+  <div id="nomes" role="group" aria-label="Estruturas no corte" hidden><svg aria-hidden="true"><path class="halo"/><path class="fio"/></svg></div>
+  <div id="cortes" role="group" aria-label="Como ver o corpo" hidden><button data-campo="inteiro" aria-pressed="true"><span>Inteiro</span></button><button data-campo="cortes" aria-pressed="false"><span>Cortes</span></button><button data-campo="formacao" id="ver-formacao" aria-label="Formação no embrião" aria-pressed="false"><span>Formação<i> no embrião</i></span></button></div>
+  <div id="fundo" role="group" aria-label="Corte" hidden><button data-corte="lado" aria-label="Corte de lado" aria-pressed="false"><span>De lado</span></button><button data-corte="frente" aria-label="Corte de frente" aria-pressed="false"><span>De frente</span></button><input type="range" min="0" max="1000" step="1" aria-label="Mover o corte"></div>
   <div id="etiqueta" hidden><i></i><span></span></div>
   <p id="aviso" role="status">Abrindo…</p>
-  <div id="titulo-cena" hidden><div id="caminho" role="group" aria-label="Níveis acima" hidden></div><strong></strong> <span></span><em></em></div>
+  <div id="titulo-cena" hidden><div id="caminho" role="group" aria-label="Níveis acima"></div><strong></strong> <span></span><em></em></div>
+  <button id="ocultar-nomes" hidden>Ocultar nomes</button>
   <button id="mostrar-tudo" hidden>Mostrar tudo</button>
   <button id="entrar-nave" hidden><svg viewBox="0 0 24 24"><path d="M12 3c3.2 2.6 4.6 6 4.6 9.6L12 16l-4.6-3.4C7.4 9 8.8 5.6 12 3ZM7.6 11 4 14.5V19l4.5-3M16.4 11l3.6 3.5V19l-4.5-3M12 18.5V21"/></svg>Nave</button>
+  <button id="ver-dias" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2.5"/></svg>Primeiros dias</button>
+  <svg id="mapa" viewBox="0 0 120 84" role="img" aria-label="Lugar no corpo" hidden><path class="corpo" d="M60 22c10 0 19 3 22 9 3 8-9 17-12 27-1 6-2 14-3 20H53c-1-6-2-14-3-20-3-10-15-19-12-27 3-6 12-9 22-9ZM81 28c9-5 16-14 24-13 8 2 7 12 2 17M39 28c-9-5-16-14-24-13-8 2-7 12-2 17"/><ellipse class="corpo" cx="97" cy="39" rx="9" ry="6.5"/><ellipse class="corpo" cx="23" cy="39" rx="9" ry="6.5"/><path class="caminho" d="M97 39 107 32c5-5 6-15-2-17-8-1-15 8-24 13-6 3-12 4-17 5l-4 9"/><circle r="4.2" cx="97" cy="39"/></svg>
   <div id="nave" role="group" aria-label="Controles da nave" hidden>
     <div class="alto">
       <button id="nave-sair"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>Sair da nave</button>
@@ -35,7 +43,7 @@
     </div>
     <button id="nave-norte" class="icone" aria-label="Virar a nave para o modelo" hidden><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
     <i id="mira"></i><i id="rumo" hidden></i>
-    <p id="nave-dica">Manche: acelera. Arraste a tela: olha em volta. Segure Frear: para a nave.</p>
+    <p id="nave-dica">Manche: acelera; ao soltar, a nave freia. Arraste a tela: olha em volta.</p>
     <div id="manche" aria-label="Manche: acelera para a frente, para trás e para os lados"><i></i></div>
     <div id="velocidade" role="meter" aria-label="Velocidade" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
     <div id="propulsores">
@@ -44,24 +52,27 @@
       <button id="nave-desce"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>Descer</button>
     </div>
   </div>
-  <button id="ligar-gravidade" hidden><svg viewBox="0 0 24 24"><path d="M12 20V5M6.5 10.5 12 5l5.5 5.5"/></svg>Ligar gravidade</button>
   <section id="inicio" aria-label="Início">
     <h1>Atlas de Reprodução Humana</h1>
+    <p class="lema">Um só mergulho, do corpo até a célula</p>
+    <img src="img/abertura.webp" width="825" height="818" alt="Ovócito com as células que o envolvem">
     <div class="portas">
-      <div role="group" aria-labelledby="p-macro"><h2 id="p-macro">Macroscópico</h2>
-        <button data-aba="feminino">Feminino</button><button data-aba="masculino">Masculino</button></div>
-      <div role="group" aria-labelledby="p-micro"><h2 id="p-micro">Microscópico</h2>
-        <button data-aba="gametas">Gametas</button><button data-aba="desenvolvimento">Desenvolvimento</button></div>
+      <button data-aba="feminino">Feminino</button><button data-aba="masculino">Masculino</button>
     </div>
     <div class="atalhos"><button class="abre-busca">Buscar</button><button id="abrir-ajuda">Como usar</button><button id="abrir-sobre">Sobre e fontes</button></div>
-    <p>Células e embrião são modelos esquemáticos. Protótipo para estudo de profissionais de saúde.</p>
+    <p>Comece pelo corpo e mergulhe até a célula. Células e embrião são modelos esquemáticos. Versão Beta, para estudo de profissionais de saúde.</p>
   </section>
 </main>
 <footer hidden>
   <div id="camadas" role="group" aria-label="Camadas"></div>
   <div id="partes" role="group" aria-label="Partes desta etapa" hidden></div>
   <div id="etapas" role="group" aria-label="Etapas" hidden></div>
+  <div id="semanas" role="group" aria-label="Linha do tempo" hidden>
+    <button id="tocar" class="icone" aria-pressed="false" aria-label="Ver onde ficam e como se formam, até a semana 12"><svg viewBox="0 0 24 24"><path class="toca" d="M8 5.5v13l10-6.5Z"/><path class="para" d="M8.5 6v12M15.5 6v12"/></svg></button>
+    <div><input id="semana" type="range" min="6" max="12" step="0.05" value="6" aria-label="Semana"><p aria-hidden="true"><span>6</span><span>8</span><span>10</span><span>12</span></p></div>
+  </div>
 </footer>
+<div id="mergulho" aria-hidden="true" hidden><i></i></div>
 <section id="ficha" aria-label="Ficha da estrutura" tabindex="-1" hidden>
   <div class="topo">
     <div><h2></h2><p class="outros"></p></div>
@@ -79,10 +90,17 @@
   <div class="texto">
     <h3>Ver</h3>
     <ul><li><b>Girar:</b> arraste um dedo.</li><li><b>Aproximar:</b> afaste dois dedos sobre o ponto que interessa.</li><li><b>Ler a ficha:</b> toque na estrutura ou no nome dela embaixo.</li><li><b>Voltar ao enquadramento inicial:</b> toque de novo na aba aberta, no alto.</li></ul>
-    <h3>Gravidade, na tela inicial</h3>
-    <p>No celular, o espermatozoide nada sempre para o alto, mesmo com o aparelho virado. Se aparecer o botão Ligar gravidade, toque nele e permita o sensor de movimento.</p>
+    <h3>Cortar o corpo</h3>
+    <p>No corpo, toque em Cortes e escolha De lado ou De frente. O corpo se abre, cada parte cortada mostra a parede e a textura, em desenho ilustrativo, e tem o nome. Toque num nome para ler a ficha. Ocultar nomes deixa a imagem limpa. A barra ao lado leva o corte para outro ponto do corpo. As abas Feminino e Masculino comparam os dois no mesmo corte.</p>
+    <p>Os quadradinhos embaixo ligam e desligam as camadas: pele, músculos, ossos, órgãos, vias urinárias e vasos. Com o corpo inteiro, a pele fica transparente, para mostrar onde ficam os órgãos.</p>
+    <h3>Mergulhar até a célula</h3>
+    <p>No corpo, toque num dos círculos sobre os órgãos. No testículo, o mergulho vai por camadas: o órgão em corte, o túbulo seminífero e o espermatozoide. No ovário: o órgão em corte, o folículo maduro e o ovócito. Na tuba: o órgão aberto, a parede e as células com cílios. No útero: o órgão em corte, o endométrio e as células dele. Para voltar, toque no caminho no alto à esquerda.</p>
+    <h3>Filme da ovulação à implantação</h3>
+    <p>No corpo feminino, toque em Primeiros dias. Em menos de meio minuto, o ovócito amadurece, é fecundado, se divide e chega ao útero. Arraste a barra para ir a qualquer dia. Os desenhos das etapas acendem conforme o filme anda, e tocar num deles abre aquela etapa de perto. Toque numa estrutura para abrir a ficha. O desenho pequeno mostra em que parte do corpo ele está.</p>
+    <h3>Formação no embrião</h3>
+    <p>No alto, ao lado de Cortes, toque em Formação no embrião. Primeiro aparece o embrião inteiro. Depois, camada por camada, onde ficam os órgãos sexuais. Da semana 6 à 12, eles seguem para menino ou menina. Arraste a linha do tempo ou toque no botão ao lado. As abas Feminino e Masculino comparam os dois na mesma semana. Na ficha, No adulto leva ao órgão formado, e Ver a formação faz o caminho de volta.</p>
     <h3>Nave, no microscópico</h3>
-    <ul><li><b>Manche, à esquerda:</b> acelera para a frente, para trás e para os lados.</li><li><b>Subir e Descer:</b> aceleram na vertical.</li><li><b>Frear:</b> segure até parar. Sem frear, a nave continua no embalo.</li><li><b>Olhar em volta:</b> arraste a tela. Gire dois dedos para inclinar a nave.</li><li><b>Saber o nome:</b> toque na estrutura.</li><li><b>Achar o modelo:</b> quando ele sai da tela, toque na seta que aparece.</li></ul>
+    <ul><li><b>Manche, à esquerda:</b> acelera para a frente, para trás e para os lados.</li><li><b>Subir e Descer:</b> aceleram na vertical.</li><li><b>Frear:</b> a nave freia sozinha quando você solta o manche, Subir e Descer. O botão Frear para mesmo com eles apertados.</li><li><b>Olhar em volta:</b> arraste a tela. Gire dois dedos para inclinar a nave.</li><li><b>Saber o nome:</b> toque na estrutura.</li><li><b>Achar o modelo:</b> quando ele sai da tela, toque na seta que aparece.</li></ul>
     <p>A nave vai mais devagar perto das estruturas. Os pontos claros ao redor só mostram o movimento e não representam nada do corpo.</p>
     <p>No computador: W, A, S e D, espaço para subir, Shift para descer, X para frear, Q e E para inclinar.</p>
   </div>
@@ -90,13 +108,14 @@
 <dialog id="sobre" aria-label="Sobre o atlas">
   <form method="dialog"><h2>Sobre este atlas</h2><button class="icone" aria-label="Fechar"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
   <div class="texto">
-    <p><b>Protótipo.</b> Material de consulta e estudo para profissional de saúde. Não faz diagnóstico nem define conduta para um paciente.</p>
+    <p><b>Versão Beta.</b> Material de consulta e estudo para profissional de saúde. Não faz diagnóstico nem define conduta para um paciente.</p>
     <h3>O que ainda não é representado</h3>
-    <p>Pele, músculos, nervos, ureteres e genitália externa feminina. A inervação aparece só no texto. Os corpos de referência são de um único indivíduo cada, então a forma e o lado variam de pessoa para pessoa.</p>
-    <p>Células, embrião, implantação e o interior do espermatozoide e do ovócito são modelos esquemáticos, feitos para este atlas, sem escala entre uma etapa e outra. O tamanho real aparece na legenda, quando há fonte.</p>
-    <p>A tela inicial é uma ilustração em câmera lenta: um espermatozoide sobe entre as pregas da tuba uterina. Formas e cores são uma interpretação.</p>
+    <p>Nervos, genitália externa feminina, levantador do ânus no corpo feminino, músculos da parede do abdome e gordura em separado. A inervação aparece só no texto. Os corpos de referência são de um único indivíduo cada, então a forma e o lado variam de pessoa para pessoa.</p>
+    <p>O testículo, o ovário, a tuba e o útero em corte, o folículo, o túbulo seminífero, o endométrio, a formação no embrião, as células, o embrião, a implantação e o interior do espermatozoide e do ovócito são modelos esquemáticos, feitos para este atlas, sem escala entre uma etapa e outra. O tamanho real aparece na legenda, quando há fonte.</p>
+    <p>A imagem da tela inicial é o modelo esquemático de um ovócito e das células que o envolvem. Formas e cores são uma interpretação.</p>
+    <p><b>Letras:</b> Sora e Fraunces, SIL Open Font License.</p>
     <h3>Modelos e licenças</h3>
-    <p><b>Feminino:</b> Human Reference Atlas 3D Reference Organs (HuBMAP), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Peças reduzidas e recoloridas.</p>
+    <p><b>Feminino:</b> Human Reference Atlas 3D Reference Organs (HuBMAP), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Peças reduzidas e recoloridas. A uretra, o canal anal e o esfíncter foram modelados para este atlas.</p>
     <p><b>Masculino:</b> BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>. Peças suavizadas e recoloridas. O corpo e a cauda do epidídimo foram modelados para este atlas.</p>
     <p><b>Programa 3D:</b> three.js, licença MIT.</p>
     <h3>Fontes do conteúdo</h3>
@@ -104,5 +123,9 @@
   </div>
 </dialog>
 <script type="module" src="src/app.js"></script>
+<script>
+// Guarda o atlas no aparelho para abrir sem internet. Fica de fora do link de teste com os modelos em texto.
+if ('serviceWorker' in navigator && !document.documentElement.dataset.modelos) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // Modelo esquemático feito por código para este atlas. 1 µm vale MU; mitocôndrias, grânulos e microvilosidades seguem medidas publicadas.
 import * as THREE from 'three';
 import { mergeGeometries } from '../bibliotecas/three/utils/BufferGeometryUtils.js';
-import { tecido, membrana, novoCorte } from './materiais.js';
+import { tecido, membrana, novoCorte, sumiuNaFrente } from './materiais.js';
 import { V, sorteio, direcoes, peca, varias, bolha, apontar } from './celulas.js';
 import { suave, existe, andar } from './zoom.js';
 import { interiorMitocondria, RE, E } from './mitocondria.js';
@@ -93,8 +93,7 @@ export function criarOvocito() {
 
   // ----- por fora -----
   const s = sorteio(2), celulas = [], juntas = [];
-  for (const camada of [0, 1]) for (const d of direcoes(camada ? 250 : 210)) { // corona, com uma janela na frente
-    if (d.dot(V(0.18, 0.12, 0.98)) > 0.42) continue;
+  for (const camada of [0, 1]) for (const d of direcoes(camada ? 250 : 210)) { // corona inteira: as células da frente somem conforme a câmera gira
     let e = 0.066 + s() * 0.016;
     const dir = d.clone().add(V(s() - 0.5, s() - 0.5, s() - 0.5).multiplyScalar(0.09)).normalize(), p = dir.clone().multiplyScalar(1.005 + e * 1.6 + camada * 0.17 + s() * 0.025);
     // a célula encolhe até caber entre as vizinhas, sem atravessar nenhuma
@@ -102,14 +101,14 @@ export function criarOvocito() {
     while (juntas.some(bate)) e *= 0.96;
     juntas.push({ p, e }); celulas.push(apontar(dir, p.length(), V(e, e * 1.6, e)));
   }
-  const corona = cortada(varias('ov_corona', new THREE.SphereGeometry(1, 8, 6), tecido('#f2c879', { escala: 3, corte }), celulas), null, somInteira);
+  const corona = cortada(varias('ov_corona', new THREE.SphereGeometry(1, 8, 6), tecido('#f2c879', { escala: 3, corte, frente: true }), celulas), null, (h) => sumiuNaFrente(h) || somInteira(h));
   cortada(peca('ov_zona', new THREE.SphereGeometry(1, 48, 32), membrana('#bfe6ee', { centro: 0.05, borda: 0.95, curva: 2.4, corte })));
   cortada(peca('ov_zona', new THREE.SphereGeometry(ZI, 48, 32), membrana('#d9f4f7', { centro: 0, borda: 0.5, curva: 4, corte })));
   cortada(peca('ov_citoplasma', new THREE.SphereGeometry(R, 60, 40), membrana('#f3a88e', { centro: 0.42, borda: 1, curva: 1.3, corte })));
   const graos = [], postos = [];
   while (graos.length < 420) {
     const p = V(s() * 2 - 1, s() * 2 - 1, s() * 2 - 1), l = p.length(), e = 0.008 + s() * 0.012;
-    if (l > 0.93 || l < 0.25 || postos.some((q) => q.p.distanceTo(p.clone().multiplyScalar(R)) < q.e + e)) continue;
+    if (l > 0.93 || l < 0.25 || Math.hypot(p.x * R - EIXO.x * FUSO, p.y * R - EIXO.y * FUSO, p.z * R - EIXO.z * FUSO) < 0.13 || postos.some((q) => q.p.distanceTo(p.clone().multiplyScalar(R)) < q.e + e)) continue;
     postos.push({ p: p.multiplyScalar(R), e }); graos.push(new THREE.Matrix4().compose(p, RETO, V(e, e, e)));
   }
   const grosso = cortada(varias('ov_citoplasma', new THREE.IcosahedronGeometry(1, 0), tecido('#ffd9c4', { escala: 2, corte }), graos), null, somInteira);

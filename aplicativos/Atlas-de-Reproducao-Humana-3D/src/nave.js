@@ -1,4 +1,4 @@
-// Voo livre entre as células. A nave tem embalo: sem propulsor, segue na mesma direção até frear.
+// Voo livre entre as células. A nave tem um pouco de embalo e freia sozinha quando o propulsor é solto.
 // O mundo vai do ovócito inteiro à mitocôndria, então a velocidade é medida em "distâncias até o que está perto" por segundo:
 // longe a nave atravessa a cena; rente a uma mitocôndria, anda devagar.
 import * as THREE from 'three';
@@ -105,7 +105,7 @@ export function criarNave({ camera, tela, cena, radar, raio, avisar, sair }) {
     a.set(mx, mz, -my); const n = a.length(); if (n > 1) a.divideScalar(n);
     v.addScaledVector(a.applyQuaternion(camera.quaternion), FORCA * dt).clampLength(0, TETO);
     let vel = v.length();
-    const freia = (presos.has('freia') || tem('KeyX')) && vel > 0;
+    const freia = (n === 0 || presos.has('freia') || tem('KeyX')) && vel > 0;
     if (freia) { vel = Math.max(0, vel - FREIO * dt); v.setLength(vel); if (vel < 1e-3) v.set(0, 0, 0); }
 
     // o que está perto manda no ritmo

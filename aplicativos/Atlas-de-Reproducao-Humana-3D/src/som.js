@@ -1,3 +1,21 @@
+/** Sopro curto do mergulho: sobe de tom ao entrar e desce ao sair. Respeita o botão de som da nave. */
+let sopros = null;
+export function tocarVu(subindo) {
+  try { if (localStorage.getItem('atlas-som') === 'nao') return; } catch { /* sem armazenamento: toca */ }
+  const Contexto = window.AudioContext ?? window.webkitAudioContext;
+  if (!Contexto) return;
+  const c = sopros ??= new Contexto(), dura = 1.7, n = Math.floor(c.sampleRate * dura), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+  c.resume();
+  for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+  const fonte = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime, pico = t + 0.85;
+  fonte.buffer = b; f.type = 'bandpass'; f.Q.value = 1.1;
+  const [grave, agudo] = [160, 1500];
+  f.frequency.setValueAtTime(subindo ? 900 : grave, t); f.frequency.exponentialRampToValueAtTime(subindo ? 420 : agudo, pico); f.frequency.exponentialRampToValueAtTime(subindo ? grave : 260, t + dura);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.42, pico); g.gain.exponentialRampToValueAtTime(0.0001, t + dura);
+  fonte.connect(f).connect(g).connect(c.destination); fonte.start(t);
+  fonte.onended = () => c.suspend();
+}
+
 // Som dos propulsores, feito na hora pelo aparelho: um sopro grave de ruído filtrado. Nenhum arquivo de áudio.
 /** Só pode nascer depois de um toque; antes disso o iPhone não deixa tocar nada. */
 export function criarSom() {

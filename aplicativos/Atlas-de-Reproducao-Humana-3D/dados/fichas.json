@@ -92,6 +92,66 @@
    "titulo": "Anatomy, Abdomen and Pelvis: Bones (Ilium, Ischium, and Pubis). StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK519524/"
   },
+  "folEst": {
+   "titulo": "Physiology, Ovarian Follicle Development. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK532300/"
+  },
+  "doisCel": {
+   "titulo": "Physiology, Ovarian Follicle. StatPearls",
+   "link": "https://www.statpearls.com/point-of-care/26448"
+  },
+  "leeds": {
+   "titulo": "Ovarian follicles. Histology Guide, University of Leeds",
+   "link": "https://www.histology.leeds.ac.uk/female/FRS_ovarian_fol.php"
+  },
+  "hOvario": {
+   "titulo": "Ovary. Leeds Histology Guide",
+   "link": "https://histology.leeds.ac.uk/home/female/ovary/"
+  },
+  "hTuba": {
+   "titulo": "Oviduct. Leeds Histology Guide",
+   "link": "https://www.histology.leeds.ac.uk/female/oviduct.php"
+  },
+  "hTubaP": {
+   "titulo": "Fallopian tube. Dictionary of normal tissue, Human Protein Atlas",
+   "link": "https://v20.proteinatlas.org/learn/dictionary/normal/fallopian+tube"
+  },
+  "hTubaS": {
+   "titulo": "Oviduct. Histology at SIU",
+   "link": "https://histology.siu.edu/erg/oviduct.htm"
+  },
+  "hUteroL": {
+   "titulo": "Uterus. Leeds Histology Guide",
+   "link": "https://histology.leeds.ac.uk/home/female/uterus/"
+  },
+  "hUteroS": {
+   "titulo": "Uterus. Histology at SIU",
+   "link": "https://histology.siu.edu/erg/uterus.htm"
+  },
+  "hUteroM": {
+   "titulo": "Uterus. Histology Guide, University of Minnesota",
+   "link": "https://histologyguide.com/slideview/MHS-223-uterus/18-slide-1.html"
+  },
+  "hEndS": {
+   "titulo": "Endometrium, secretory. Histology at SIU",
+   "link": "https://histology.siu.edu/erg/RE023b.htm"
+  },
+  "hCiclo": {
+   "titulo": "Uterine Cycle. Anatomy and Physiology, UEN Pressbooks",
+   "link": "https://uen.pressbooks.pub/anatomyphysiology2/chapter/uterine-cycle/"
+  },
+  "endAtlas": {
+   "titulo": "Single-cell transcriptomic atlas of the human endometrium. bioRxiv",
+   "link": "https://www.biorxiv.org/content/biorxiv/early/2019/05/08/350538.full.pdf"
+  },
+  "decid": {
+   "titulo": "Decidualization of the human endometrium. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6046526/"
+  },
+  "seer": {
+   "titulo": "Testes. SEER Training Modules, National Cancer Institute",
+   "link": "https://training.seer.cancer.gov/anatomy/reproductive/male/testes.html"
+  },
   "testis": {
    "titulo": "Anatomy, Abdomen and Pelvis: Testes. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK470201/"
@@ -179,6 +239,114 @@
   "albFec": {
    "titulo": "Fertilization. Molecular Biology of the Cell, 4ª ed. NCBI Bookshelf",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK26843/"
+  },
+  "frtA": {
+   "titulo": "New insights into human female reproductive tract development. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5712241/"
+  },
+  "frtB": {
+   "titulo": "Development of the human female reproductive tract. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6234064/"
+  },
+  "prostF": {
+   "titulo": "Development of the human prostate. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6234090/"
+  },
+  "amhD": {
+   "titulo": "Testicular Sertoli Cell Hormones in Differences in Sex Development. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9329667/"
+  },
+  "xxM": {
+   "titulo": "Molecular Characterization of XX Maleness. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6928850/"
+  },
+  "insl": {
+   "titulo": "Expression and Role of INSL3 in the Fetal Testis. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9019166/"
+  },
+  "cripto": {
+   "titulo": "New Insights into the Role of INSL-3 in the Development of Cryptorchidism. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10136475/"
+  },
+  "wolffR": {
+   "titulo": "Regulation of Wolffian duct development. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/17077643/"
+  },
+  "eferE": {
+   "titulo": "Estrogens and development of the rete testis, efferent ductules, epididymis and vas deferens. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8026493/"
+  },
+  "mrkh": {
+   "titulo": "Malformations in a cohort of 284 women with Mayer-Rokitansky-Küster-Hauser syndrome. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3489887/"
+  },
+  "superf": {
+   "titulo": "External surface anatomy of the postfolding human embryo. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8602026/"
+  },
+  "opt": {
+   "titulo": "3 dimensional modelling of early human brain development using optical projection tomography. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC514604/"
+  },
+  "crista": {
+   "titulo": "Early Gonadal Development and Sex Determination in Mammal. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9323860/"
+  },
+  "ooc": {
+   "titulo": "Making a good egg: human oocyte health, aging, and in vitro development. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10625843/"
+  },
+  "apend": {
+   "titulo": "Clinico-histopathologic presentation of a child with torsion of the epididymal appendage. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12337970/"
+  },
+  "gartner": {
+   "titulo": "A Rare Case of Posterior Vaginal Wall Gartner's Duct Cyst Mimicking as Genital Prolapse. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9754739/"
+  },
+  "citoT": {
+   "titulo": "Functional cytology of the human testis. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/1616444/"
+  },
+  "sscH": {
+   "titulo": "Spermatogonial stem cells and spermatogenesis in mice, monkeys and men. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6010318/"
+  },
+  "espDur": {
+   "titulo": "Spermatogenesis in man: an estimate of its duration. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/13953583/"
+  },
+  "espRna": {
+   "titulo": "Decoding the Spermatogenesis Program: New Insights from Transcriptomic Analyses. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10722372/"
+  },
+  "tubMed": {
+   "titulo": "Long-term effect of vasectomy on spermatogenesis in men: a morphometric study. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3739648/"
+  },
+  "scos": {
+   "titulo": "Sertoli cells-only syndrome: current clinical approaches and ongoing research trends. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12757265/"
+  },
+  "scoBar": {
+   "titulo": "Aberrant gene expression by Sertoli cells in infertile men with Sertoli cell-only syndrome. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6508736/"
+  },
+  "noa": {
+   "titulo": "Nonobstructive azoospermia: an etiologic review. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12112933/"
+  },
+  "peritub": {
+   "titulo": "Insights into replicative senescence of human testicular peritubular cells. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6803627/"
+  },
+  "peritubC": {
+   "titulo": "The Molecular Signature of Human Testicular Peritubular Cells Revealed by Single-Cell Analysis. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9688777/"
+  },
+  "reinke": {
+   "titulo": "Reinke crystals: Hallmarks of adult Leydig cells in humans. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/35661438/"
   },
   "morfoSp": {
    "titulo": "Measurement and significance of sperm morphology. PMC",
@@ -376,9 +544,153 @@
    "titulo": "Uterine Rupture by Intended Mode of Delivery in the UK: A National Case-Control Study. PMC, 2012",
    "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3302846/"
   },
+  "escAnat": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Scrotum. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK549893/"
+  },
+  "escRec": {
+   "titulo": "Crafting Contours: A Comprehensive Guide to Scrotal Reconstruction. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10890180/"
+  },
+  "paredeN": {
+   "titulo": "Anatomy, Anterolateral Abdominal Wall Nerves. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK556034/"
+  },
+  "paredeA": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Arteries and Veins. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK560486/"
+  },
+  "pfann": {
+   "titulo": "The Pfannenstiel incision as a source of chronic pain. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/18378742/"
+  },
+  "penisRec": {
+   "titulo": "Normal Penile, Scrotal, and Perineal Anatomy with Reconstructive Considerations. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3312188/"
+  },
+  "ureterA": {
+   "titulo": "Anatomy, Abdomen and Pelvis Ureter. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK532980/"
+  },
+  "litiase": {
+   "titulo": "Ureterolithiasis. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK560674/"
+  },
+  "varic": {
+   "titulo": "Varicocele: A Review. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5005088/"
+  },
+  "dvc": {
+   "titulo": "The progress of dorsal vascular complex control strategy in radical prostatectomy. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9972062/"
+  },
+  "venoOcl": {
+   "titulo": "Abnormal deep dorsal vein resulting in veno-occlusive erectile dysfunction. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5775804/"
+  },
+  "prostRad": {
+   "titulo": "A Review of Surgical Techniques for Radical Prostatectomy. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1477597/"
+  },
+  "canalA": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Anal Canal. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK554531/"
+  },
+  "trianA": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Anal Triangle. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK557585/"
+  },
+  "pudendo": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Pudendal Nerve. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK554736/"
+  },
+  "traumaAn": {
+   "titulo": "Anorectal and Perineal Trauma. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK551636/"
+  },
+  "lacera": {
+   "titulo": "Obstetric Perineal Lacerations. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK559068/"
+  },
+  "levant": {
+   "titulo": "Anatomy, Abdomen and Pelvis: Levator Ani Muscle. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK556078/"
+  },
+  "prolapso": {
+   "titulo": "Pelvic Organ Prolapse. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK563229/"
+  },
+  "esfU": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Sphincter Urethrae. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK482438/"
+  },
+  "vulvaRm": {
+   "titulo": "Under the hood: vulvar anatomy and pathology with a focus on MRI. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13013239/"
+  },
+  "ituM": {
+   "titulo": "Recurrent uncomplicated lower urinary tract infections in women. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12042170/"
+  },
+  "veiaP": {
+   "titulo": "Pelvic venous congestion syndrome: female venous congestive syndromes and endovascular treatment options. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10115924/"
+  },
+  "wertheim": {
+   "titulo": "Troublesome Venous Bleeding During Wertheim's Hysterectomy. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6708032/"
+  },
+  "uretGin": {
+   "titulo": "Safeguarding the Ureter: Strategies to Prevent Intraoperative Ureteric Injury in Gynaecological Surgery. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13222505/"
+  },
+  "ipAlto": {
+   "titulo": "High-level resection of the infundibulopelvic ligament during surgery of epithelial ovarian cancer is necessary. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13215139/"
+  },
   "receptiv": {
    "titulo": "Endometrial Receptivity. StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK587449/"
+  },
+  "hBexiga": {
+   "titulo": "Histology, Bladder. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK540963/"
+  },
+  "hUtero": {
+   "titulo": "Physiology, Uterus. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/32491507/"
+  },
+  "hColo": {
+   "titulo": "Cervix, Vagina and Vestibule. Histology at SIU",
+   "link": "https://histology.siu.edu/erg/cervix.htm"
+  },
+  "hColoG": {
+   "titulo": "Cervix. Histology Guide",
+   "link": "https://histologyguide.com/slideview/MHS-207-cervix/18-slide-1.html"
+  },
+  "hVagina": {
+   "titulo": "Female Reproductive System. Duke Histology",
+   "link": "https://histology.oit.duke.edu/NormalBody/FemaleRepro/FemaleRepro.html"
+  },
+  "hUreter": {
+   "titulo": "Urinary system: Ureter. Leeds Histology Guide",
+   "link": "https://www.histology.leeds.ac.uk/urinary/ureter.php"
+  },
+  "hOsso": {
+   "titulo": "Anatomy, Bones. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK537199/"
+  },
+  "hProst": {
+   "titulo": "Male Reproductive Organ Anatomy. Medscape",
+   "link": "https://emedicine.medscape.com/article/1899075-overview"
+  },
+  "hMasc": {
+   "titulo": "Male Reproductive System. GWU Histology",
+   "link": "https://blogs.gwu.edu/smhs-histology/male-reproductive-system/"
+  },
+  "hEscroto": {
+   "titulo": "Anatomy, Abdomen and Pelvis, Scrotum. PubMed",
+   "link": "https://pubmed.ncbi.nlm.nih.gov/31751083/"
   }
  },
  "estruturas": {
@@ -416,8 +728,27 @@
      "fontes": [
       "uteroF"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de baixo dos ductos de Müller, que se unem na linha média.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: endométrio, miométrio (músculo liso, a camada espessa) e perimétrio. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hUtero"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   }
   },
   "corpo_utero": {
    "nome": "Corpo do útero",
@@ -454,8 +785,28 @@
      "fontes": [
       "uteroF"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de baixo dos ductos de Müller, que se unem na linha média.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: endométrio, miométrio (músculo liso, a camada espessa) e perimétrio. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hUtero"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   },
+   "mergulho": "utero"
   },
   "istmo_utero": {
    "nome": "Istmo do útero (segmento inferior)",
@@ -492,8 +843,27 @@
       "rupInoss",
       "rupUk"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de baixo dos ductos de Müller, que se unem na linha média.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: endométrio, miométrio (músculo liso, a camada espessa) e perimétrio. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hUtero"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   }
   },
   "colo_utero": {
    "nome": "Colo do útero",
@@ -530,8 +900,28 @@
       "colo",
       "colpo"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de baixo dos ductos de Müller, que se unem na linha média.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "A mucosa endocervical, de epitélio colunar simples, com criptas e glândulas de muco, reveste o canal. A parede é um estroma sobretudo fibroso, denso, rico em colágeno e fibras elásticas, com pouco músculo liso entremeado, ao contrário do miométrio do corpo. Nesta imagem, o colo usa a mesma textura do corpo do útero. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hColo",
+      "hColoG"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   }
   },
   "corno_uterino": {
    "nome": "Corno do útero",
@@ -568,6 +958,13 @@
      "fontes": [
       "ectopica",
       "ectSitios"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: endométrio, miométrio (músculo liso, a camada espessa) e perimétrio. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hUtero"
      ]
     }
    ]
@@ -608,8 +1005,27 @@
       "vulva",
       "genF"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Canal uterovaginal e seio urogenital. A parte de cada um é discutida: estudos recentes apontam o seio para o revestimento.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: mucosa de epitélio escamoso estratificado, com pregas; músculo liso; e adventícia. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hVagina"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_canal",
+    "semana": 12
+   }
   },
   "istmo_tuba": {
    "nome": "Istmo da tuba uterina",
@@ -646,8 +1062,19 @@
      "fontes": [
       "ectSitios"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de cima do ducto de Müller.",
+     "fontes": [
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_muller",
+    "semana": 12
+   }
   },
   "ampola_tuba": {
    "nome": "Ampola da tuba uterina",
@@ -685,8 +1112,20 @@
       "ectSitios",
       "ectopica"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de cima do ducto de Müller.",
+     "fontes": [
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_muller",
+    "semana": 12
+   },
+   "mergulho": "tuba"
   },
   "infundibulo_tuba": {
    "nome": "Infundíbulo da tuba uterina",
@@ -722,8 +1161,19 @@
      "fontes": [
       "ectSitios"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de cima do ducto de Müller.",
+     "fontes": [
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_muller",
+    "semana": 12
+   }
   },
   "fimbrias": {
    "nome": "Fímbrias da tuba uterina",
@@ -759,8 +1209,19 @@
      "fontes": [
       "stic"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Parte de cima do ducto de Müller.",
+     "fontes": [
+      "frtB"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_muller",
+    "semana": 12
+   }
   },
   "ovario": {
    "nome": "Ovário",
@@ -797,8 +1258,28 @@
      "fontes": [
       "torcaoO"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Gônada em formação, igual nos dois sexos até cerca de seis semanas.",
+     "fontes": [
+      "amhD",
+      "xxM"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Córtex na periferia, com os folículos logo abaixo da túnica albugínea, e medula no centro, com os vasos. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hOvario"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_gonada",
+    "semana": 12
+   },
+   "mergulho": "ovario"
   },
   "ligamento_ovario": {
    "nome": "Ligamento útero-ovárico",
@@ -921,7 +1402,7 @@
     },
     {
      "titulo": "Sobre este modelo",
-     "texto": "Só o trecho próximo ao útero está representado. O ureter não aparece neste protótipo.",
+     "texto": "Só o trecho próximo ao útero está representado.",
      "fontes": []
     }
    ]
@@ -961,8 +1442,27 @@
       "pelveF",
       "traumaGU"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Seio urogenital.",
+     "fontes": [
+      "frtA",
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: urotélio e lâmina própria, músculo detrusor em três subcamadas e a camada externa (serosa ou adventícia). Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hBexiga"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_seio",
+    "semana": 12
+   }
   },
   "reto_f": {
    "nome": "Reto",
@@ -999,6 +1499,13 @@
      "texto": "Entre o útero e o reto está a escavação retouterina (fundo de saco de Douglas).",
      "fontes": [
       "genF"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: mucosa, submucosa, músculo circular, músculo longitudinal e a camada externa. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "reto"
      ]
     }
    ]
@@ -1037,6 +1544,13 @@
      "texto": "Nas fraturas do anel pélvico, o plexo venoso é fonte comum de sangramento, em cerca de 80% dos casos. O hematoma retroperitoneal pode chegar a 4 litros.",
      "fontes": [
       "anelP"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Por fora, a camada compacta (cortical); por dentro, o osso esponjoso (trabecular). Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hOsso"
      ]
     }
    ]
@@ -1079,6 +1593,13 @@
       "sacroFr",
       "pelve"
      ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Por fora, a camada compacta (cortical); por dentro, o osso esponjoso (trabecular). Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hOsso"
+     ]
     }
    ]
   },
@@ -1120,8 +1641,28 @@
       "epidid",
       "testis"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Gônada em formação, igual nos dois sexos até cerca de seis semanas.",
+     "fontes": [
+      "amhD",
+      "xxM"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "A túnica albugínea envolve o testículo, e septos finos o dividem em lóbulos. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "testis"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_gonada",
+    "semana": 8
+   },
+   "mergulho": "testiculo"
   },
   "epididimo": {
    "nome": "Epidídimo",
@@ -1160,11 +1701,30 @@
      ]
     },
     {
+     "titulo": "Origem no embrião",
+     "texto": "Ducto de Wolff. A maior parte da cabeça vem dos túbulos mesonéfricos.",
+     "fontes": [
+      "eferE",
+      "wolffR"
+     ]
+    },
+    {
      "titulo": "Sobre este modelo",
      "texto": "O acervo de origem só traz a cabeça. O corpo e a cauda foram modelados para este atlas, e o lado direito é o espelho do esquerdo.",
      "fontes": []
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Um ducto muito enovelado, cortado várias vezes no mesmo plano. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "testis"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_wolff",
+    "semana": 12
+   }
   },
   "ducto_deferente": {
    "nome": "Ducto deferente",
@@ -1202,8 +1762,27 @@
      "fontes": [
       "vasect"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Ducto de Wolff, mantido pela testosterona.",
+     "fontes": [
+      "wolffR",
+      "mrkh"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: mucosa, músculo liso espesso (uma camada circular entre duas longitudinais) e adventícia. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "deferente"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_wolff",
+    "semana": 12
+   }
   },
   "vesicula_seminal": {
    "nome": "Vesícula seminal",
@@ -1240,8 +1819,27 @@
      "fontes": [
       "vesicula"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Ducto de Wolff, mantido pela testosterona.",
+     "fontes": [
+      "wolffR",
+      "mrkh"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Estrutura tubuloalveolar, vista em várias cavidades no mesmo corte. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hMasc"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_vesicula",
+    "semana": 12
+   }
   },
   "prostata": {
    "nome": "Próstata",
@@ -1279,8 +1877,27 @@
       "prostata",
       "reto"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Brotos do seio urogenital, por volta da 10ª semana.",
+     "fontes": [
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Glândulas ramificadas dentro de um estroma de fibras e músculo. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hProst",
+      "hMasc"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_prostata",
+    "semana": 12
+   }
   },
   "uretra": {
    "nome": "Uretra masculina",
@@ -1316,8 +1933,19 @@
      "fontes": [
       "sonda"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "A parte prostática vem do seio urogenital.",
+     "fontes": [
+      "prostF"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_seio",
+    "semana": 12
+   }
   },
   "corpo_cavernoso": {
    "nome": "Corpos cavernosos do pênis",
@@ -1352,6 +1980,13 @@
      "texto": "Na doença de Peyronie, uma placa fibrosa na túnica albugínea curva o pênis ereto para o lado afetado.",
      "fontes": [
       "peyronie"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Tecido erétil: uma rede de espaços vasculares que se enchem de sangue na ereção. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hProst"
      ]
     }
    ]
@@ -1390,6 +2025,13 @@
      "texto": "Na ereção, a pressão no corpo esponjoso é cerca de um terço da dos corpos cavernosos, porque a túnica albugínea ali é mais fraca e elástica.",
      "fontes": [
       "erecao"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Tecido erétil: uma rede de espaços vasculares que se enchem de sangue na ereção. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hProst"
      ]
     }
    ]
@@ -1503,8 +2145,27 @@
      "fontes": [
       "sonda"
      ]
+    },
+    {
+     "titulo": "Origem no embrião",
+     "texto": "Seio urogenital.",
+     "fontes": [
+      "frtA",
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: urotélio e lâmina própria, músculo detrusor em três subcamadas e a camada externa (serosa ou adventícia). Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hBexiga"
+     ]
     }
-   ]
+   ],
+   "origem": {
+    "id": "em_seio",
+    "semana": 12
+   }
   },
   "reto_m": {
    "nome": "Reto",
@@ -1538,6 +2199,13 @@
     {
      "titulo": "Correlação clínica",
      "texto": "Essa relação permite palpar a próstata pelo toque retal.",
+     "fontes": [
+      "reto"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: mucosa, submucosa, músculo circular, músculo longitudinal e a camada externa. Desenho ilustrativo: cores e espessuras não são medidas.",
      "fontes": [
       "reto"
      ]
@@ -1579,6 +2247,13 @@
      "fontes": [
       "anelP"
      ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Por fora, a camada compacta (cortical); por dentro, o osso esponjoso (trabecular). Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hOsso"
+     ]
     }
    ]
   },
@@ -1618,6 +2293,657 @@
      "texto": "O risco de lesão neurológica na fratura do sacro cresce em direção à linha média: cerca de 6% na asa, 28% nos forames e 56% no canal sacral, onde pode haver síndrome da cauda equina.",
      "fontes": [
       "sacroFr"
+     ]
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Por fora, a camada compacta (cortical); por dentro, o osso esponjoso (trabecular). Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hOsso"
+     ]
+    }
+   ]
+  },
+  "pele_m": {
+   "nome": "Pele e parede do corpo",
+   "latim": "Integumentum commune",
+   "ingles": "Skin and body wall",
+   "camada": "pele",
+   "cor": "#d9a184",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Contorno do corpo. Serve de referência para localizar os órgãos por dentro.",
+     "fontes": [],
+     "estado": "Não se aplica"
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artérias epigástrica superficial e circunflexa ilíaca superficial, ramos da femoral.",
+     "fontes": [
+      "paredeA"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Na parte baixa do abdome, nervos ílio-hipogástrico e ilioinguinal, ramos de L1. O ilioinguinal também chega ao monte do púbis e à parte anterior do escroto.",
+     "fontes": [
+      "paredeN"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A incisão de Pfannenstiel pode lesar os nervos ilioinguinal e ílio-hipogástrico. Num estudo com 690 mulheres, um terço tinha dor crônica no local da incisão.",
+     "fontes": [
+      "paredeN",
+      "pfann"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Só aparece a faixa do abdome às coxas. No corte, a textura e a espessura de cada parte são um desenho ilustrativo: o modelo traz só a superfície. A espessura real varia conforme o lugar e a pessoa.",
+     "fontes": []
+    }
+   ]
+  },
+  "pele_penis": {
+   "nome": "Pênis (pele)",
+   "latim": "Penis",
+   "ingles": "Penis (skin)",
+   "camada": "pele",
+   "cor": "#cf9379",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Cobre os corpos eréteis e a glande. A pele, a coroa e a glande têm muitas terminações nervosas livres, que formam o nervo dorsal do pênis.",
+     "fontes": [
+      "erecao"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Ramos superficiais e profundos das artérias pudendas externas, que vêm da femoral.",
+     "fontes": [
+      "penis",
+      "penisRec"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Nervo dorsal do pênis, ramo do nervo pudendo (S2 a S4).",
+     "fontes": [
+      "penis"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Glande, sulco coronal e prepúcio são os locais comuns de lesão no câncer de pênis.",
+     "fontes": [
+      "caPenis"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "O acervo não separa o prepúcio.",
+     "fontes": []
+    }
+   ]
+  },
+  "escroto": {
+   "nome": "Escroto",
+   "latim": "Scrotum",
+   "ingles": "Scrotum",
+   "camada": "pele",
+   "cor": "#b9785f",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Abriga os testículos e os mantém alguns graus abaixo da temperatura do corpo, o que é essencial para produzir espermatozoides. O músculo dartos, com o cremaster, ajusta a posição deles.",
+     "fontes": [
+      "escAnat",
+      "escRec"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Ramos das artérias pudendas externa e interna.",
+     "fontes": [
+      "escAnat"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Na frente, nervo ilioinguinal; na parte anterolateral, ramo genital do genitofemoral; atrás, ramos perineais do pudendo; embaixo, ramos do cutâneo femoral posterior.",
+     "fontes": [
+      "dorEsc"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A gangrena de Fournier é uma infecção necrosante dos genitais e do períneo, de progressão rápida e com risco de morte. A drenagem linfática do escroto vai para os linfonodos inguinais, e a do testículo, para os para-aórticos.",
+     "fontes": [
+      "escRec",
+      "testis"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As camadas da parede e o septo não estão separados.",
+     "fontes": []
+    },
+    {
+     "titulo": "No corte",
+     "texto": "Pele e, logo abaixo, o músculo dartos; mais fundo, as fáscias que envolvem o testículo. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hEscroto"
+     ]
+    }
+   ]
+  },
+  "ureter_m": {
+   "nome": "Ureter",
+   "latim": "Ureter",
+   "ingles": "Ureter",
+   "camada": "vizinhos",
+   "cor": "#e2c04f",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Leva a urina do rim à bexiga. Entra na bexiga pela parte de trás.",
+     "fontes": [
+      "ureterA"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Em segmentos: perto do rim, ramos da artéria renal; no meio, da aorta, da ilíaca comum e da gonadal; no trecho final, da ilíaca interna.",
+     "fontes": [
+      "ureterA"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Simpática de T10 a L2 e parassimpática de S2 a S4. A dor é referida nos dermátomos de T12 a L2.",
+     "fontes": [
+      "litiase",
+      "genM"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Os cálculos costumam parar nos três pontos estreitos: a junção com a pelve renal, a borda da pelve e a entrada na bexiga.",
+     "fontes": [
+      "litiase"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Só o trecho da pelve está representado.",
+     "fontes": []
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: urotélio e lâmina própria, músculo liso e adventícia. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hUreter"
+     ]
+    }
+   ]
+  },
+  "veia_testicular": {
+   "nome": "Veia testicular",
+   "latim": "Vena testicularis",
+   "ingles": "Testicular vein",
+   "camada": "vasos",
+   "cor": "#4f74c9",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Recebe o sangue do plexo pampiniforme, que drena o testículo. A direita termina na veia cava inferior, e a esquerda, na veia renal esquerda.",
+     "fontes": [
+      "varic"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Esta ficha é de uma veia. De onde ela vem e para onde drena está em Função.",
+     "fontes": [],
+     "estado": "Não se aplica"
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Falta fonte que descreva as fibras próprias desta veia.",
+     "fontes": [],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Varicocele é a dilatação das veias do plexo pampiniforme. É mais comum à esquerda: a veia desse lado é mais longa e chega à veia renal em ângulo reto.",
+     "fontes": [
+      "varic"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Só o trecho da pelve está representado. O plexo aparece como um vaso único.",
+     "fontes": []
+    }
+   ]
+  },
+  "veia_dorsal_penis": {
+   "nome": "Veia dorsal profunda do pênis",
+   "latim": "Vena dorsalis profunda penis",
+   "ingles": "Deep dorsal vein of penis",
+   "camada": "vasos",
+   "cor": "#4f74c9",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Recebe as veias emissárias, que atravessam a túnica albugínea, e drena os corpos eréteis para o plexo venoso à frente da próstata.",
+     "fontes": [
+      "venoOcl",
+      "dvc"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Esta ficha é de uma veia. De onde ela vem e para onde drena está em Função.",
+     "fontes": [],
+     "estado": "Não se aplica"
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Falta fonte que descreva as fibras próprias desta veia.",
+     "fontes": [],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O plexo que ela forma é fonte de sangramento na prostatectomia radical. A ligadura dele no início da cirurgia reduziu muito a perda de sangue.",
+     "fontes": [
+      "prostRad",
+      "dvc"
+     ]
+    }
+   ]
+  },
+  "esfincter_anal_m": {
+   "nome": "Esfíncter externo do ânus",
+   "latim": "Musculus sphincter ani externus",
+   "ingles": "External anal sphincter",
+   "camada": "musculos",
+   "cor": "#a8484a",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Músculo de controle voluntário. Mantém o canal anal fechado para adiar a evacuação e relaxa para permiti-la.",
+     "fontes": [
+      "traumaAn"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria retal inferior, ramo da pudenda interna.",
+     "fontes": [
+      "canalA"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Nervo retal inferior, ramo do pudendo.",
+     "fontes": [
+      "trianA",
+      "pudendo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A lesão do nervo retal inferior pode causar incontinência fecal.",
+     "fontes": [
+      "pudendo"
+     ]
+    }
+   ]
+  },
+  "levantador_anus_m": {
+   "nome": "Levantador do ânus",
+   "latim": "Musculus levator ani",
+   "ingles": "Levator ani",
+   "camada": "musculos",
+   "cor": "#b4594f",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Assoalho muscular da pelve. Sustenta os órgãos e participa da continência. A parte puborretal faz uma alça em volta da junção entre o reto e o canal anal.",
+     "fontes": [
+      "levant"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Ramos das artérias glútea inferior, vesical inferior e pudenda.",
+     "fontes": [
+      "levant"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Principalmente S3 e S4, pelo nervo do levantador do ânus, com contribuição de S2 e do plexo coccígeo. A origem varia entre as pessoas.",
+     "fontes": [
+      "levant"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na mulher, o parto vaginal pode lesar este músculo, e a lesão se associa a prolapso e incontinência.",
+     "fontes": [
+      "prolapso",
+      "levant"
+     ]
+    }
+   ]
+  },
+  "pele_f": {
+   "nome": "Pele e parede do corpo",
+   "latim": "Integumentum commune",
+   "ingles": "Skin and body wall",
+   "camada": "pele",
+   "cor": "#d9a184",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Contorno do corpo. Serve de referência para localizar os órgãos por dentro.",
+     "fontes": [],
+     "estado": "Não se aplica"
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artérias epigástrica superficial e circunflexa ilíaca superficial, ramos da femoral.",
+     "fontes": [
+      "paredeA"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Na parte baixa do abdome, nervos ílio-hipogástrico e ilioinguinal, ramos de L1. O ilioinguinal também chega ao monte do púbis e à parte anterior dos lábios maiores.",
+     "fontes": [
+      "paredeN"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A incisão de Pfannenstiel pode lesar os nervos ilioinguinal e ílio-hipogástrico. Num estudo com 690 mulheres, um terço tinha dor crônica no local da incisão.",
+     "fontes": [
+      "paredeN",
+      "pfann"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Só aparece a faixa do abdome às coxas. O acervo não traz a genitália externa feminina: clitóris, lábios e aberturas da uretra, da vagina e do ânus não aparecem. No corte, a textura e a espessura de cada parte são um desenho ilustrativo: o modelo traz só a superfície. A espessura real varia conforme o lugar e a pessoa.",
+     "fontes": []
+    }
+   ]
+  },
+  "ureter_f": {
+   "nome": "Ureter",
+   "latim": "Ureter",
+   "ingles": "Ureter",
+   "camada": "vizinhos",
+   "cor": "#e2c04f",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Leva a urina do rim à bexiga. Na mulher, passa por baixo da artéria uterina antes de entrar na bexiga.",
+     "fontes": [
+      "ureterA",
+      "largo"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Em segmentos: perto do rim, ramos da artéria renal; no meio, da aorta, da ilíaca comum e da gonadal; no trecho final, da ilíaca interna.",
+     "fontes": [
+      "ureterA"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Simpática de T10 a L2 e parassimpática de S2 a S4. A dor é referida nos dermátomos de T12 a L2.",
+     "fontes": [
+      "litiase"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na cirurgia ginecológica, os pontos de maior risco de lesão são o ligamento suspensor do ovário, o cruzamento com a artéria uterina e a entrada na bexiga. Os cálculos costumam parar nos três pontos estreitos: a junção com a pelve renal, a borda da pelve e a entrada na bexiga.",
+     "fontes": [
+      "uretGin",
+      "litiase"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Só o trecho da pelve está representado.",
+     "fontes": []
+    },
+    {
+     "titulo": "No corte",
+     "texto": "De dentro para fora: urotélio e lâmina própria, músculo liso e adventícia. Desenho ilustrativo: cores e espessuras não são medidas.",
+     "fontes": [
+      "hUreter"
+     ]
+    }
+   ]
+  },
+  "uretra_f": {
+   "nome": "Uretra feminina",
+   "latim": "Urethra feminina",
+   "ingles": "Female urethra",
+   "camada": "vizinhos",
+   "cor": "#efcf82",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Leva a urina da bexiga para fora. Tem de 3 a 5 cm, conforme a fonte, e se abre atrás do clitóris e à frente da vagina.",
+     "fontes": [
+      "vulvaRm",
+      "ituM"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria vaginal, principal, com contribuição da vesical inferior.",
+     "fontes": [
+      "esfU"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "O esfíncter externo é controlado pelo nervo pudendo (S2 a S4).",
+     "fontes": [
+      "esfU"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Por ser curta, facilita a chegada de bactérias à bexiga, um dos motivos de a infecção urinária ser mais comum na mulher.",
+     "fontes": [
+      "ituM"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "O acervo não traz a uretra. Ela foi modelada para este atlas, do colo da bexiga à pele, com 4,5 cm.",
+     "fontes": []
+    }
+   ]
+  },
+  "canal_anal_f": {
+   "nome": "Canal anal",
+   "latim": "Canalis analis",
+   "ingles": "Anal canal",
+   "camada": "vizinhos",
+   "cor": "#a9705f",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Trecho final do intestino, do reto até a pele. As fontes dão de 2 a 4 cm, conforme o limite usado.",
+     "fontes": [
+      "canalA"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria retal superior, da mesentérica inferior; retal média, da ilíaca interna; e retal inferior, da pudenda interna.",
+     "fontes": [
+      "canalA",
+      "reto"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Abaixo da linha pectínea, ramos do nervo pudendo, com sensibilidade para dor e toque.",
+     "fontes": [
+      "canalA"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A lesão obstétrica de quarto grau atravessa o esfíncter e chega à mucosa.",
+     "fontes": [
+      "lacera"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "O acervo não traz o canal anal feminino. Ele foi modelado para este atlas, do reto à pele.",
+     "fontes": []
+    }
+   ]
+  },
+  "esfincter_anal_f": {
+   "nome": "Esfíncter externo do ânus",
+   "latim": "Musculus sphincter ani externus",
+   "ingles": "External anal sphincter",
+   "camada": "musculos",
+   "cor": "#a8484a",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Músculo de controle voluntário. Mantém o canal anal fechado para adiar a evacuação e relaxa para permiti-la.",
+     "fontes": [
+      "traumaAn"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Artéria retal inferior, ramo da pudenda interna.",
+     "fontes": [
+      "canalA"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Nervo retal inferior, ramo do pudendo.",
+     "fontes": [
+      "trianA",
+      "pudendo"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Pode romper no parto vaginal: as lesões de terceiro e quarto graus ocorrem em cerca de 4% a 11% dos partos vaginais nos Estados Unidos e podem causar incontinência.",
+     "fontes": [
+      "lacera",
+      "traumaAn"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "O acervo não traz músculos da pelve feminina. Este foi modelado para este atlas, como um anel simples. O levantador do ânus falta no corpo feminino.",
+     "fontes": []
+    }
+   ]
+  },
+  "veia_uterina": {
+   "nome": "Veia uterina",
+   "latim": "Vena uterina",
+   "ingles": "Uterine vein",
+   "camada": "vasos",
+   "cor": "#4f74c9",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Drena o plexo venoso do útero para a veia ilíaca interna. Acompanha a artéria uterina dentro do ligamento cardinal.",
+     "fontes": [
+      "veiaP",
+      "genF"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Esta ficha é de uma veia. De onde ela vem e para onde drena está em Função.",
+     "fontes": [],
+     "estado": "Não se aplica"
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Falta fonte que descreva as fibras próprias desta veia.",
+     "fontes": [],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "A veia uterina profunda é ponto de atenção para sangramento na histerectomia radical.",
+     "fontes": [
+      "wertheim"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Só o trecho próximo ao útero está representado.",
+     "fontes": []
+    }
+   ]
+  },
+  "ligamento_suspensor": {
+   "nome": "Ligamento suspensor do ovário",
+   "latim": "Ligamentum suspensorium ovarii",
+   "ingles": "Suspensory ligament of ovary",
+   "camada": "vasos",
+   "cor": "#dcc3a4",
+   "campos": [
+    {
+     "titulo": "Função",
+     "texto": "Prende o ovário à parede lateral da pelve e leva até ele os vasos e nervos ovarianos. Também se chama ligamento infundibulopélvico.",
+     "fontes": [
+      "largo",
+      "ovario"
+     ]
+    },
+    {
+     "titulo": "Vascularização",
+     "texto": "Conduz a artéria e a veia ovarianas.",
+     "fontes": [
+      "largo",
+      "ovario"
+     ]
+    },
+    {
+     "titulo": "Inervação",
+     "texto": "Tem muitos nervos em volta dos vasos. Falta fonte que diga quais são as fibras próprias do ligamento.",
+     "fontes": [
+      "ipAlto"
+     ],
+     "estado": "Pendente"
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O ureter passa perto dele. É um dos pontos de maior risco de lesão do ureter na retirada do ovário.",
+     "fontes": [
+      "uretGin",
+      "ureter"
      ]
     }
    ]
@@ -2962,6 +4288,1652 @@
      ]
     }
    ]
+  },
+  "tu_albuginea": {
+   "nome": "Túnica albugínea",
+   "latim": "Tunica albuginea",
+   "ingles": "Tunica albuginea",
+   "camada": "celulas",
+   "cor": "#e4dccd",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Cápsula branca e resistente, de tecido conjuntivo, que envolve o testículo e manda septos para dentro.",
+     "fontes": [
+      "seer"
+     ]
+    }
+   ]
+  },
+  "tu_septos": {
+   "nome": "Septos e lóbulos",
+   "latim": "Septula testis",
+   "ingles": "Septa and lobules",
+   "camada": "celulas",
+   "cor": "#c9b79a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Os septos saem da cápsula e dividem o testículo em cerca de 250 lóbulos.",
+     "fontes": [
+      "seer"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foram desenhados poucos lóbulos, para o corte ficar legível.",
+     "fontes": []
+    }
+   ]
+  },
+  "tu_tubulos": {
+   "nome": "Túbulos seminíferos",
+   "latim": "Tubuli seminiferi",
+   "ingles": "Seminiferous tubules",
+   "camada": "celulas",
+   "cor": "#d9807f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Cada lóbulo tem de um a quatro túbulos muito enrolados. Eles se juntam num trecho reto, que leva à rede testicular.",
+     "fontes": [
+      "seer"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "É onde os espermatozoides são produzidos.",
+     "fontes": [
+      "seer"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados mais grossos e em menor número do que são.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "tubulo"
+  },
+  "tu_rede": {
+   "nome": "Rede testicular",
+   "latim": "Rete testis",
+   "ingles": "Rete testis",
+   "camada": "celulas",
+   "cor": "#b96f8e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Rede de canais que recebe os túbulos e leva aos dúctulos eferentes.",
+     "fontes": [
+      "seer",
+      "eferE"
+     ]
+    }
+   ]
+  },
+  "tu_eferentes": {
+   "nome": "Dúctulos eferentes",
+   "latim": "Ductuli efferentes testis",
+   "ingles": "Efferent ductules",
+   "camada": "celulas",
+   "cor": "#e0b052",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Canais curtos que saem do testículo e formam a maior parte da cabeça do epidídimo.",
+     "fontes": [
+      "seer",
+      "eferE"
+     ]
+    }
+   ]
+  },
+  "od_albuginea": {
+   "nome": "Túnica albugínea do ovário",
+   "latim": "Tunica albuginea ovarii",
+   "ingles": "Tunica albuginea of ovary",
+   "camada": "celulas",
+   "cor": "#e4d9cc",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada de tecido conjuntivo na superfície do ovário, logo acima do córtex.",
+     "fontes": [
+      "hOvario"
+     ]
+    }
+   ]
+  },
+  "od_cortex": {
+   "nome": "Córtex do ovário",
+   "latim": "Cortex ovarii",
+   "ingles": "Ovarian cortex",
+   "camada": "celulas",
+   "cor": "#e8b7a4",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Parte de fora do ovário, onde ficam os folículos.",
+     "fontes": [
+      "hOvario"
+     ]
+    }
+   ]
+  },
+  "od_medula": {
+   "nome": "Medula do ovário",
+   "latim": "Medulla ovarii",
+   "ingles": "Ovarian medulla",
+   "camada": "celulas",
+   "cor": "#cf7f7f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Parte central do ovário, com os vasos.",
+     "fontes": [
+      "hOvario"
+     ]
+    }
+   ]
+  },
+  "od_crescimento": {
+   "nome": "Folículos em crescimento",
+   "latim": "Folliculi ovarici crescentes",
+   "ingles": "Growing follicles",
+   "camada": "celulas",
+   "cor": "#e6a98e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "O folículo ganha camadas de células em volta do ovócito e, depois, uma cavidade com líquido.",
+     "fontes": [
+      "folEst",
+      "leeds"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados muito aumentados e em pequeno número.",
+     "fontes": []
+    }
+   ]
+  },
+  "od_maduro": {
+   "nome": "Folículo maduro",
+   "latim": "Folliculus ovaricus tertiarius",
+   "ingles": "Mature (Graafian) follicle",
+   "camada": "celulas",
+   "cor": "#e79c8c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Folículo com uma grande cavidade e o ovócito preso à parede pelo cumulus.",
+     "fontes": [
+      "leeds"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Um folículo dominante é escolhido, e a cavidade dele cresce depressa antes da ovulação.",
+     "fontes": [
+      "folEst"
+     ]
+    }
+   ],
+   "mergulho": "foliculo"
+  },
+  "od_luteo": {
+   "nome": "Corpo lúteo",
+   "latim": "Corpus luteum",
+   "ingles": "Corpus luteum",
+   "camada": "celulas",
+   "cor": "#eab945",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Depois da ovulação, o folículo vazio vira o corpo lúteo, com as células da granulosa e da teca transformadas.",
+     "fontes": [
+      "folEst"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Aparece junto do folículo maduro para comparação. No ciclo, vem depois dele.",
+     "fontes": []
+    }
+   ]
+  },
+  "tb_pregas": {
+   "nome": "Pregas da mucosa da tuba",
+   "latim": "Plicae tubariae",
+   "ingles": "Mucosal folds of uterine tube",
+   "camada": "celulas",
+   "cor": "#e77f85",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Dobras da mucosa que correm ao longo da tuba. São muito desenvolvidas na ampola e no infundíbulo, e poucas no istmo.",
+     "fontes": [
+      "hTuba",
+      "hTubaS"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Aproximam do ovócito as células com cílios, que o movem para o lado do útero.",
+     "fontes": [
+      "hTubaS",
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhadas maiores e em menor número do que são.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "tuba_parede"
+  },
+  "tb_serosa": {
+   "nome": "Serosa da tuba",
+   "latim": "Tunica serosa tubae uterinae",
+   "ingles": "Serosa of uterine tube",
+   "camada": "celulas",
+   "cor": "#f0cfc0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada de fora, do peritônio: a tuba corre dentro da borda de cima do ligamento largo.",
+     "fontes": [
+      "hTubaP",
+      "largo"
+     ]
+    }
+   ]
+  },
+  "tb_longitudinal": {
+   "nome": "Músculo longitudinal da tuba",
+   "latim": "Stratum longitudinale",
+   "ingles": "Longitudinal muscle of uterine tube",
+   "camada": "celulas",
+   "cor": "#c9616a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada externa de músculo liso, fina e esparsa. No corte de través, as fibras aparecem como pontos.",
+     "fontes": [
+      "hTubaP"
+     ]
+    }
+   ]
+  },
+  "tb_circular": {
+   "nome": "Músculo circular da tuba",
+   "latim": "Stratum circulare",
+   "ingles": "Circular muscle of uterine tube",
+   "camada": "celulas",
+   "cor": "#b9525a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada interna de músculo liso, a maior parte do músculo da tuba. A parede é fina na ampola e mais grossa no istmo.",
+     "fontes": [
+      "hTubaP",
+      "hTuba"
+     ]
+    }
+   ]
+  },
+  "tb_lamina": {
+   "nome": "Lâmina própria da tuba",
+   "latim": "Lamina propria",
+   "ingles": "Lamina propria of uterine tube",
+   "camada": "celulas",
+   "cor": "#f0c3b0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Tecido conjuntivo rico em vasos, no miolo de cada prega.",
+     "fontes": [
+      "hTuba",
+      "hTubaP"
+     ]
+    }
+   ]
+  },
+  "tb_epitelio": {
+   "nome": "Epitélio da tuba",
+   "latim": "Epithelium tubae uterinae",
+   "ingles": "Epithelium of uterine tube",
+   "camada": "celulas",
+   "cor": "#f08a94",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Uma só camada de células em coluna, ciliadas e secretoras, que forra as pregas.",
+     "fontes": [
+      "hTubaS",
+      "hTubaP"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As células foram desenhadas muito maiores do que são. O desenho mostra a ampola; no istmo as pregas são poucas.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "tuba_celulas"
+  },
+  "te_ciliada": {
+   "nome": "Células ciliadas da tuba",
+   "latim": "Epitheliocyti ciliati",
+   "ingles": "Ciliated cells of uterine tube",
+   "camada": "celulas",
+   "cor": "#f2a0a0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células em coluna com cílios móveis no alto. São mais comuns perto do ovário.",
+     "fontes": [
+      "hTuba",
+      "hTubaP"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "O batimento dos cílios leva o ovócito para o lado do útero. Uma fonte o considera mais importante que a contração do músculo.",
+     "fontes": [
+      "hTubaS"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Numa referência, são 20 a 30% das células do epitélio.",
+     "fontes": [
+      "hTubaP"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Cada célula foi desenhada com poucos cílios, mais grossos do que são. A velocidade do batimento é ilustrativa.",
+     "fontes": []
+    }
+   ]
+  },
+  "te_secretora": {
+   "nome": "Células secretoras da tuba",
+   "latim": "Epitheliocyti secretorii",
+   "ingles": "Secretory cells of uterine tube",
+   "camada": "celulas",
+   "cor": "#f3bf72",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células sem cílios, que produzem o líquido da tuba. Algumas fontes as chamam de células em cavilha (peg cells).",
+     "fontes": [
+      "hTuba",
+      "hTubaP"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Numa referência, são 55 a 60% das células do epitélio. Ficam mais salientes perto da ovulação.",
+     "fontes": [
+      "hTubaP",
+      "hTuba"
+     ]
+    }
+   ]
+  },
+  "te_intercalar": {
+   "nome": "Células intercalares da tuba",
+   "latim": "",
+   "ingles": "Intercalated cells of uterine tube",
+   "camada": "celulas",
+   "cor": "#a97fb4",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células estreitas entre as outras, a menor parte do epitélio. Podem ser uma variação das secretoras: as fontes não concordam.",
+     "fontes": [
+      "hTubaP"
+     ]
+    }
+   ]
+  },
+  "te_lamina": {
+   "nome": "Lâmina própria da prega",
+   "latim": "Lamina propria",
+   "ingles": "Lamina propria of mucosal fold",
+   "camada": "celulas",
+   "cor": "#eeb7a6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Tecido frouxo logo abaixo do epitélio, com células alongadas e esparsas entre as fibras.",
+     "fontes": [
+      "hTubaP"
+     ]
+    }
+   ]
+  },
+  "te_vasos": {
+   "nome": "Vasos da lâmina própria",
+   "latim": "Vasa sanguinea",
+   "ingles": "Blood vessels of lamina propria",
+   "camada": "celulas",
+   "cor": "#d2323b",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vasos pequenos, numerosos nesta camada. Aparecem cortados, com as hemácias dentro.",
+     "fontes": [
+      "hTuba"
+     ]
+    }
+   ]
+  },
+  "ut_perimetrio": {
+   "nome": "Perimétrio",
+   "latim": "Perimetrium",
+   "ingles": "Perimetrium",
+   "camada": "celulas",
+   "cor": "#f3d2c6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada de fora: o peritônio que cobre o útero.",
+     "fontes": [
+      "hCiclo",
+      "hUteroS"
+     ]
+    }
+   ]
+  },
+  "ut_miometrio": {
+   "nome": "Miométrio",
+   "latim": "Myometrium",
+   "ingles": "Myometrium",
+   "camada": "celulas",
+   "cor": "#b9555a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A camada mais grossa: feixes de músculo liso entrelaçados em várias direções, com as artérias arqueadas e radiais.",
+     "fontes": [
+      "hUteroS",
+      "utero"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Contrai no parto.",
+     "fontes": [
+      "uteroF"
+     ]
+    }
+   ]
+  },
+  "ut_endometrio": {
+   "nome": "Endométrio (no corte do útero)",
+   "latim": "Endometrium",
+   "ingles": "Endometrium, in section",
+   "camada": "celulas",
+   "cor": "#e27f83",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Mucosa que forra a cavidade. Tem uma camada basal, fina, e uma camada funcional, mais grossa.",
+     "fontes": [
+      "uteroF",
+      "hCiclo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "A camada funcional engrossa a cada ciclo e se desprende na menstruação. É onde o blastocisto se implanta.",
+     "fontes": [
+      "hCiclo",
+      "sem1"
+     ]
+    }
+   ],
+   "mergulho": "endometrio"
+  },
+  "ut_cavidade": {
+   "nome": "Cavidade do útero",
+   "latim": "Cavitas uteri",
+   "ingles": "Uterine cavity",
+   "camada": "celulas",
+   "cor": "#c9505f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Espaço forrado pelo endométrio. Liga-se às tubas, em cima, e ao canal do colo, embaixo.",
+     "fontes": [
+      "utero",
+      "genF"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhada mais aberta do que é, para mostrar a parede de trás. Os pontos são as bocas das glândulas.",
+     "fontes": []
+    }
+   ]
+  },
+  "en_epitelio": {
+   "nome": "Epitélio da superfície do endométrio",
+   "latim": "Epithelium superficiale",
+   "ingles": "Surface epithelium of endometrium",
+   "camada": "celulas",
+   "cor": "#f4929f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Uma só camada de células em coluna, que se dobra para dentro e forma as glândulas.",
+     "fontes": [
+      "hUteroS"
+     ]
+    }
+   ]
+  },
+  "en_glandulas": {
+   "nome": "Glândulas do endométrio",
+   "latim": "Glandulae uterinae",
+   "ingles": "Endometrial glands",
+   "camada": "celulas",
+   "cor": "#f2849a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Tubos que descem da superfície até a camada basal. Depois da ovulação ficam em saca-rolhas e cheios de secreção.",
+     "fontes": [
+      "hUteroS",
+      "hUteroL",
+      "hEndS"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "O fundo das glândulas fica na camada basal e refaz o revestimento depois da menstruação.",
+     "fontes": [
+      "hCiclo"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhadas mais largas e em menor número do que são.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "endometrio_celulas"
+  },
+  "en_funcional": {
+   "nome": "Camada funcional do endométrio",
+   "latim": "Stratum functionale",
+   "ingles": "Functional layer of endometrium",
+   "camada": "celulas",
+   "cor": "#eeb0a6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A parte de cima e mais grossa. Responde aos hormônios do ciclo e se desprende na menstruação.",
+     "fontes": [
+      "hCiclo",
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "en_basal": {
+   "nome": "Camada basal do endométrio",
+   "latim": "Stratum basale",
+   "ingles": "Basal layer of endometrium",
+   "camada": "celulas",
+   "cor": "#d98a86",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A parte de baixo, junto do músculo. Não se desprende na menstruação e refaz a camada funcional.",
+     "fontes": [
+      "hCiclo",
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "en_espirais": {
+   "nome": "Artérias espirais",
+   "latim": "Arteriae spirales",
+   "ingles": "Spiral arteries",
+   "camada": "celulas",
+   "cor": "#d92f39",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Ramos enrolados das artérias radiais, que levam sangue à camada funcional.",
+     "fontes": [
+      "hCiclo",
+      "utero"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "No fim do ciclo, sem gravidez, elas se contraem; a camada funcional fica sem sangue e se desprende.",
+     "fontes": [
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "en_retas": {
+   "nome": "Artérias basais (retas)",
+   "latim": "Arteriae basales",
+   "ingles": "Straight (basal) arteries",
+   "camada": "celulas",
+   "cor": "#f0703f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Ramos curtos e retos que irrigam a camada basal. Por isso ela resiste à menstruação.",
+     "fontes": [
+      "hCiclo",
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "ee_ciliada": {
+   "nome": "Células ciliadas do endométrio",
+   "latim": "Epitheliocyti ciliati",
+   "ingles": "Ciliated cells of endometrium",
+   "camada": "celulas",
+   "cor": "#f2a0a0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células em coluna com cílios, entre as secretoras. Existem na superfície e também nas glândulas.",
+     "fontes": [
+      "hUteroM",
+      "endAtlas"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "A proporção entre ciliadas e secretoras é ilustrativa.",
+     "fontes": []
+    }
+   ]
+  },
+  "ee_secretora": {
+   "nome": "Células secretoras do endométrio",
+   "latim": "Epitheliocyti secretorii",
+   "ingles": "Secretory cells of endometrium",
+   "camada": "celulas",
+   "cor": "#f6b3a8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células em coluna, sem cílios. Depois da ovulação as glândulas se enchem de glicogênio, mostrado aqui em grãos claros.",
+     "fontes": [
+      "hUteroM",
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "ee_secrecao": {
+   "nome": "Secreção da glândula",
+   "latim": "",
+   "ingles": "Glandular secretion",
+   "camada": "celulas",
+   "cor": "#ffd98a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Na fase depois da ovulação, a luz das glândulas fica larga e cheia de secreção.",
+     "fontes": [
+      "hEndS"
+     ]
+    }
+   ]
+  },
+  "ee_estroma": {
+   "nome": "Estroma do endométrio",
+   "latim": "Stroma endometriale",
+   "ingles": "Endometrial stroma",
+   "camada": "celulas",
+   "cor": "#eeb0a6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Tecido de sustentação entre as glândulas, com muitas células e vasos.",
+     "fontes": [
+      "hUteroS"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Depois da ovulação, a progesterona faz as células do estroma crescerem e se transformarem em células deciduais.",
+     "fontes": [
+      "decid"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As células cheias, em volta da artéria, representam essa mudança; as finas ainda não mudaram.",
+     "fontes": []
+    }
+   ]
+  },
+  "fo_teca": {
+   "nome": "Tecas interna e externa",
+   "latim": "Theca folliculi",
+   "ingles": "Theca interna and externa",
+   "camada": "celulas",
+   "cor": "#e3a48c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camadas de células que se formam em volta do folículo, fora da granulosa.",
+     "fontes": [
+      "leeds",
+      "folEst"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "A teca interna responde ao hormônio LH e produz andrógenos.",
+     "fontes": [
+      "doisCel"
+     ]
+    }
+   ]
+  },
+  "fo_granulosa": {
+   "nome": "Células da granulosa",
+   "latim": "Stratum granulosum",
+   "ingles": "Granulosa cells",
+   "camada": "celulas",
+   "cor": "#d98ca6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Forram a parede do folículo, por dentro das tecas.",
+     "fontes": [
+      "leeds"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Sob o hormônio FSH, transformam os andrógenos da teca em estrogênio.",
+     "fontes": [
+      "doisCel"
+     ]
+    }
+   ]
+  },
+  "fo_antro": {
+   "nome": "Antro folicular",
+   "latim": "Antrum folliculare",
+   "ingles": "Follicular antrum",
+   "camada": "celulas",
+   "cor": "#f3dcae",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A cavidade do folículo, cheia de líquido.",
+     "fontes": [
+      "leeds",
+      "folEst"
+     ]
+    }
+   ]
+  },
+  "fo_cumulus": {
+   "nome": "Cumulus oophorus",
+   "latim": "Cumulus oophorus",
+   "ingles": "Cumulus oophorus",
+   "camada": "celulas",
+   "cor": "#f0bd6e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Monte de células da granulosa que envolve o ovócito. A camada mais interna é a corona radiata.",
+     "fontes": [
+      "leeds",
+      "cumulus"
+     ]
+    }
+   ]
+  },
+  "fo_ovocito": {
+   "nome": "Ovócito no folículo",
+   "latim": "Ovocytus",
+   "ingles": "Oocyte",
+   "camada": "celulas",
+   "cor": "#f28d72",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A célula germinativa feminina, envolvida pela zona pelúcida, dentro do folículo.",
+     "fontes": [
+      "cumulus",
+      "ooc"
+     ]
+    }
+   ],
+   "mergulho": "ovocito"
+  },
+  "ts_parede": {
+   "nome": "Células peritubulares",
+   "latim": "Cellulae myoideae peritubulares",
+   "ingles": "Peritubular myoid cells",
+   "camada": "celulas",
+   "cor": "#b5545c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células contráteis, parecidas com as do músculo liso. No homem, formam várias camadas em volta do túbulo, com matriz extracelular entre elas.",
+     "fontes": [
+      "peritub",
+      "peritubC"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "O túbulo mede cerca de 180 µm de diâmetro. Num estudo com 43 homens de 50 a 74 anos, os valores foram de 151 a 221 µm.",
+     "fontes": [
+      "tubMed"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Transportam os espermatozoides e participam do ambiente que mantém as células-tronco.",
+     "fontes": [
+      "peritub"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Em homens com espermatogênese prejudicada, a parede do túbulo pode ficar fibrosa e acumular células do sistema imune.",
+     "fontes": [
+      "peritub",
+      "peritubC"
+     ]
+    }
+   ]
+  },
+  "ts_sertoli": {
+   "nome": "Células de Sertoli",
+   "latim": "Epitheliocyti sustentantes",
+   "ingles": "Sertoli cells",
+   "camada": "celulas",
+   "cor": "#e2bf97",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vão da base do túbulo até a luz e envolvem as células germinativas.",
+     "fontes": [
+      "citoT"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Dão sustentação física, proteção imunológica e fatores de crescimento às células germinativas.",
+     "fontes": [
+      "citoT",
+      "scos"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na síndrome de células de Sertoli isoladas, o túbulo não tem células germinativas. O diagnóstico definitivo depende de biópsia. Uma revisão a encontra em 26 a 57% dos casos de azoospermia não obstrutiva.",
+     "fontes": [
+      "scos"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhadas como blocos em volta do túbulo, para o corte ficar legível. Os limites reais são muito mais irregulares.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_barreira": {
+   "nome": "Barreira hematotesticular",
+   "latim": "",
+   "ingles": "Blood-testis barrier",
+   "camada": "celulas",
+   "cor": "#f2d64b",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Junções entre células de Sertoli vizinhas. Separam o compartimento da base, onde ficam as espermatogônias, do compartimento voltado para a luz.",
+     "fontes": [
+      "scoBar"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Cria dentro do túbulo o ambiente de que a espermatogênese precisa.",
+     "fontes": [
+      "scoBar"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Num estudo, homens com síndrome de células de Sertoli isoladas não tinham uma barreira funcional.",
+     "fontes": [
+      "scoBar"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Foi desenhada muito mais espessa do que é.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_gonia": {
+   "nome": "Espermatogônias",
+   "latim": "Spermatogonia",
+   "ingles": "Spermatogonia",
+   "camada": "celulas",
+   "cor": "#cf5f8f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células germinativas apoiadas na membrana basal ou perto dela. As do tipo A, escuras ou claras, são indiferenciadas. As do tipo B já iniciaram a diferenciação.",
+     "fontes": [
+      "sscH"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Dividem-se por mitose, mantêm a reserva e dão origem aos espermatócitos.",
+     "fontes": [
+      "sscH"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Uma estimativa clássica calcula 64 dias para toda a espermatogênese. Fontes mais recentes citam 74 dias.",
+     "fontes": [
+      "espDur",
+      "espRna"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Quimioterapia e radiação podem destruir a espermatogênese. No modelo clássico, as espermatogônias A escuras são a reserva que a recompõe, mas o papel delas ainda é discutido.",
+     "fontes": [
+      "sscH"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os tipos A e B não foram diferenciados no desenho.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_citos": {
+   "nome": "Espermatócitos primários",
+   "latim": "Spermatocyti primarii",
+   "ingles": "Primary spermatocytes",
+   "camada": "celulas",
+   "cor": "#8c74d8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células que entraram na meiose. A primeira divisão forma os espermatócitos secundários, e a segunda, as espermátides redondas.",
+     "fontes": [
+      "sscH"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na parada de maturação, a formação para antes do espermatozoide. Num estudo com 276 homens com azoospermia não obstrutiva, foi o padrão da biópsia em 29%.",
+     "fontes": [
+      "noa"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os espermatócitos secundários não foram desenhados.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_espermatides": {
+   "nome": "Espermátides",
+   "latim": "Spermatidia",
+   "ingles": "Spermatids",
+   "camada": "celulas",
+   "cor": "#58b4dc",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células que resultam da meiose. As redondas se alongam e se transformam em espermatozoides, sem nova divisão. Essa etapa é a espermiogênese.",
+     "fontes": [
+      "sscH",
+      "espRna"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Depois de uma marcação do DNA em testículo humano, as espermátides imaturas marcadas apareceram em 32 dias.",
+     "fontes": [
+      "espDur"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As redondas estão no meio da parede, e as alongadas, junto à luz.",
+     "fontes": []
+    }
+   ]
+  },
+  "ts_espermatozoides": {
+   "nome": "Espermatozoides na luz do túbulo",
+   "latim": "Spermatozoa",
+   "ingles": "Spermatozoa in the lumen",
+   "camada": "celulas",
+   "cor": "#f3e2b0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Espermatozoides recém-formados, soltos na luz. Ainda passam pelo epidídimo, onde amadurecem e ganham motilidade.",
+     "fontes": [
+      "testis",
+      "fisioM"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados maiores do que seriam nesta escala, com a cauda encurtada.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "espermatozoide"
+  },
+  "ts_leydig": {
+   "nome": "Células de Leydig",
+   "latim": "Endocrinocyti interstitiales",
+   "ingles": "Leydig cells",
+   "camada": "celulas",
+   "cor": "#e6a13c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Ficam no tecido frouxo entre os túbulos. Cristais de Reinke são característicos das células de Leydig adultas humanas.",
+     "fontes": [
+      "citoT",
+      "reinke"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Produzem testosterona.",
+     "fontes": [
+      "reinke"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Os cristais de Reinke não foram desenhados.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_gonada": {
+   "nome": "Gônada (em formação)",
+   "latim": "",
+   "ingles": "Developing gonad",
+   "camada": "celulas",
+   "cor": "#f0c057",
+   "campos": [
+    {
+     "titulo": "Onde fica",
+     "texto": "Na parede de trás da cavidade abdominal, encostada no mesonefro, o rim provisório do embrião. São duas, uma de cada lado.",
+     "fontes": [
+      "insl",
+      "crista"
+     ]
+    },
+    {
+     "titulo": "O que é",
+     "texto": "Até cerca de seis semanas é igual nos dois sexos e pode seguir para testículo ou para ovário.",
+     "fontes": [
+      "amhD",
+      "xxM"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "Sem o gene SRY, a gônada segue para ovário. As células germinativas começam a meiose entre 11 e 12 semanas.",
+     "fontes": [
+      "xxM",
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "O gene SRY age por volta da 7ª semana. As células de Sertoli formam cordões, e as de Leydig começam a produzir andrógenos entre a 8ª e a 9ª semana.",
+     "fontes": [
+      "amhD",
+      "xxM"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "O testículo desce em duas fases, até o escroto. Quando um ou os dois não chegam lá, é criptorquidia, encontrada em 1,6 a 9% dos meninos ao nascer.",
+     "fontes": [
+      "cripto"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As semanas são contadas desde a fecundação. Pela última menstruação, somam-se cerca de duas. As fontes nem sempre dizem qual contagem usam. Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": [
+      "insl"
+     ]
+    }
+   ],
+   "adulto": {
+    "feminino": "ovario",
+    "masculino": "testiculo"
+   }
+  },
+  "em_mesonefro": {
+   "nome": "Túbulos mesonéfricos",
+   "latim": "Tubuli mesonephrici",
+   "ingles": "Mesonephric tubules",
+   "camada": "celulas",
+   "cor": "#7cc4c0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Pequenos túbulos em S, que se ligam ao ducto de Wolff.",
+     "fontes": [
+      "eferE"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "Formam os ductos eferentes, que são a maior parte da cabeça do epidídimo.",
+     "fontes": [
+      "eferE"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados em menor número. No feminino, somem junto com o ducto de Wolff. Não há fonte lida para a semana exata.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": null,
+    "masculino": "epididimo"
+   }
+  },
+  "em_wolff": {
+   "nome": "Ducto de Wolff (mesonéfrico)",
+   "latim": "Ductus mesonephricus",
+   "ingles": "Mesonephric (Wolffian) duct",
+   "camada": "celulas",
+   "cor": "#5aa9e6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Forma-se nos dois sexos. Por volta do 24º dia já chega à cloaca.",
+     "fontes": [
+      "wolffR",
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "Regride. Podem sobrar restos na parede da vagina.",
+     "fontes": [
+      "wolffR",
+      "frtA"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "A testosterona o mantém. Dá origem ao epidídimo, ao ducto deferente e à vesícula seminal.",
+     "fontes": [
+      "wolffR",
+      "mrkh"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Na mulher, um resto obstruído pode formar o cisto do ducto de Gartner. No homem, o apêndice do epidídimo é outro resto, achado em 20 a 24% das autópsias, e pode sofrer torção.",
+     "fontes": [
+      "gartner",
+      "apend"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": null,
+    "masculino": "ducto_deferente"
+   }
+  },
+  "em_muller": {
+   "nome": "Ducto de Müller (paramesonéfrico)",
+   "latim": "Ductus paramesonephricus",
+   "ingles": "Paramesonephric (Müllerian) duct",
+   "camada": "celulas",
+   "cor": "#ee6f97",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Surge nos dois sexos entre a 5ª e a 6ª semana, como uma dobra do revestimento da cavidade abdominal, e cresce para baixo até o seio urogenital.",
+     "fontes": [
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "As partes de cima viram as tubas uterinas. As de baixo se unem na linha média.",
+     "fontes": [
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "O hormônio antimülleriano, das células de Sertoli, o faz regredir antes da 10ª semana. Sobram o apêndice do testículo, em cima, e o utrículo prostático, embaixo.",
+     "fontes": [
+      "amhD",
+      "apend",
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Mutação no gene desse hormônio ou no receptor causa a síndrome de persistência dos ductos de Müller. Na mulher, a síndrome de Mayer-Rokitansky-Küster-Hauser, em que os ductos faltam, ocorre em 1 a cada 4.500 nascidas.",
+     "fontes": [
+      "amhD",
+      "mrkh"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": "ampola_tuba",
+    "masculino": null
+   }
+  },
+  "em_canal": {
+   "nome": "Canal uterovaginal",
+   "latim": "Canalis uterovaginalis",
+   "ingles": "Uterovaginal canal",
+   "camada": "celulas",
+   "cor": "#c8446f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Os dois ductos de Müller se unem na 8ª semana. O septo entre eles some quase todo na 9ª e deixa um canal único.",
+     "fontes": [
+      "frtA"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "O contorno do corpo do útero já se reconhece entre a 9ª e a 10ª semana. A origem do revestimento da vagina é discutida: estudos recentes apontam o seio urogenital.",
+     "fontes": [
+      "frtA",
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "Correlação clínica",
+     "texto": "Quando a união falha ou o septo permanece, surgem malformações do útero. O útero bicorno sugere que a união começa embaixo e sobe.",
+     "fontes": [
+      "frtB"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas. O septo interno não foi desenhado.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": "corpo_utero",
+    "masculino": null
+   }
+  },
+  "em_seio": {
+   "nome": "Seio urogenital",
+   "latim": "Sinus urogenitalis",
+   "ingles": "Urogenital sinus",
+   "camada": "celulas",
+   "cor": "#e2d5b8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Dá origem à bexiga e à uretra. Os ductos chegam a ele por trás.",
+     "fontes": [
+      "frtA",
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "Seu epitélio cresce para cima na placa vaginal e, segundo estudos recentes, reveste a vagina.",
+     "fontes": [
+      "frtA"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "Dele saem os brotos da próstata, por volta da 10ª semana.",
+     "fontes": [
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": "bexiga_f",
+    "masculino": "bexiga_m"
+   }
+  },
+  "em_gubernaculo": {
+   "nome": "Gubernáculo",
+   "latim": "Gubernaculum",
+   "ingles": "Gubernaculum",
+   "camada": "celulas",
+   "cor": "#b9a3dc",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Ligamento que prende a gônada à região inguinal.",
+     "fontes": [
+      "insl"
+     ]
+    },
+    {
+     "titulo": "No feminino",
+     "texto": "Não engrossa, porque falta o hormônio INSL3. O ovário fica no alto, perto do rim.",
+     "fontes": [
+      "insl"
+     ]
+    },
+    {
+     "titulo": "No masculino",
+     "texto": "O INSL3 faz o gubernáculo inchar entre a 8ª e a 15ª semana e segura o testículo perto da virilha. A segunda fase da descida começa por volta da 25ª.",
+     "fontes": [
+      "amhD"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_prostata": {
+   "nome": "Brotos da próstata",
+   "latim": "",
+   "ingles": "Prostatic buds",
+   "camada": "celulas",
+   "cor": "#d98a4a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Brotos maciços do seio urogenital, logo abaixo da bexiga. Surgem por volta da 10ª semana.",
+     "fontes": [
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": null,
+    "masculino": "prostata"
+   }
+  },
+  "em_vesicula": {
+   "nome": "Vesícula seminal (em formação)",
+   "latim": "",
+   "ingles": "Developing seminal vesicle",
+   "camada": "celulas",
+   "cor": "#3f78c9",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Nasce do ducto de Wolff. No adulto, junta-se ao ducto deferente e forma o ducto ejaculatório.",
+     "fontes": [
+      "wolffR",
+      "prostF"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Nenhuma fonte lida dá a semana em que ela surge. O desenho a mostra a partir da 11ª. Desenho esquemático. A forma e a posição entre as semanas foram simplificadas.",
+     "fontes": []
+    }
+   ],
+   "adulto": {
+    "feminino": null,
+    "masculino": "vesicula_seminal"
+   }
+  },
+  "em_corpo": {
+   "nome": "Embrião inteiro",
+   "latim": "Embryo",
+   "ingles": "Whole embryo",
+   "camada": "celulas",
+   "cor": "#e6ab93",
+   "campos": [
+    {
+     "titulo": "Dimensão",
+     "texto": "Com seis semanas, mede cerca de 11 mm da cabeça às nádegas.",
+     "fontes": [
+      "frtA"
+     ]
+    },
+    {
+     "titulo": "O que é",
+     "texto": "O corpo é curvo, com a cabeça dobrada sobre o peito. As mãos são placas, já com os raios dos dedos, e ainda há cauda.",
+     "fontes": [
+      "superf"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_coracao": {
+   "nome": "Coração (no embrião)",
+   "latim": "Cor",
+   "ingles": "Heart, embryonic",
+   "camada": "celulas",
+   "cor": "#c04a44",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Forma uma saliência grande e lisa na frente do corpo, abaixo da face.",
+     "fontes": [
+      "superf"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_figado": {
+   "nome": "Fígado (no embrião)",
+   "latim": "Hepar",
+   "ingles": "Liver, embryonic",
+   "camada": "celulas",
+   "cor": "#9a4a3e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Já se reconhece no embrião de cerca de 41 dias.",
+     "fontes": [
+      "opt"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_intestino": {
+   "nome": "Intestino (no embrião)",
+   "latim": "Intestinum",
+   "ingles": "Gut, embryonic",
+   "camada": "celulas",
+   "cor": "#e0a58c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Parte da alça do intestino fica dentro do cordão umbilical nesta fase. É uma etapa normal.",
+     "fontes": [
+      "superf"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias.",
+     "fontes": []
+    }
+   ]
+  },
+  "em_coluna": {
+   "nome": "Coluna e medula (no embrião)",
+   "latim": "Columna vertebralis et medulla spinalis",
+   "ingles": "Spine and spinal cord, embryonic",
+   "camada": "celulas",
+   "cor": "#e6e2cf",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "As vértebras em formação e os gânglios ao lado da medula já são visíveis com cerca de 41 dias.",
+     "fontes": [
+      "opt"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenho esquemático, feito para este atlas. As proporções foram conferidas com figuras publicadas de embriões no estágio 17, de cerca de 41 dias. Os ductos e as gônadas ficam na frente dela, um conjunto de cada lado.",
+     "fontes": []
+    }
+   ]
+  },
+  "jo_primordiais": {
+   "nome": "Folículos primordiais",
+   "latim": "Folliculi ovarici primordiales",
+   "ingles": "Primordial follicles",
+   "camada": "celulas",
+   "cor": "#f0a48d",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Cada um é um ovócito parado na meiose, envolvido por células da granulosa. São a reserva do ovário, formada antes do nascimento.",
+     "fontes": [
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "Dimensão",
+     "texto": "Ao fim da gestação, cada menina tem de 500 mil a 1 milhão. Só cerca de 0,1% chega a ovular.",
+     "fontes": [
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados muito aumentados e em pequeno número.",
+     "fontes": []
+    }
+   ]
+  },
+  "jo_foliculo": {
+   "nome": "Folículo em crescimento",
+   "latim": "Folliculus ovaricus",
+   "ingles": "Growing ovarian follicle",
+   "camada": "celulas",
+   "cor": "#e6a98e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células da granulosa em volta de um ovócito. Cresce do estágio primordial ao pré-ovulatório, com cada vez mais camadas de células e, depois, uma cavidade.",
+     "fontes": [
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Na ovulação, em resposta ao hormônio luteinizante (LH), solta o ovócito com as células do cumulus.",
+     "fontes": [
+      "ooc"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Em corte, com o ovário em volta. O crescimento, que é longo, foi resumido em segundos.",
+     "fontes": []
+    }
+   ]
+  },
+  "jo_tuba": {
+   "nome": "Tuba uterina (por dentro)",
+   "latim": "Tuba uterina",
+   "ingles": "Uterine tube, inside",
+   "camada": "celulas",
+   "cor": "#cf6f73",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "As fímbrias captam o ovócito. A fecundação em geral ocorre na ampola, a parte larga. O istmo leva o embrião até o útero.",
+     "fontes": [
+      "tuba",
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Aberta pela frente e fora de escala: o embrião tem perto de 0,1 mm e aparece muito aumentado. O caminho foi encurtado.",
+     "fontes": []
+    }
+   ]
   }
  },
  "modelos": {
@@ -2969,9 +5941,11 @@
    "ampola_tuba",
    "arteria_uterina",
    "bexiga_f",
+   "canal_anal_f",
    "colo_utero",
    "corno_uterino",
    "corpo_utero",
+   "esfincter_anal_f",
    "fimbrias",
    "fundo_utero",
    "infundibulo_tuba",
@@ -2979,11 +5953,16 @@
    "istmo_utero",
    "ligamento_ovario",
    "ligamento_redondo",
+   "ligamento_suspensor",
    "osso_quadril_f",
    "ovario",
+   "pele_f",
    "reto_f",
    "sacro_f",
-   "vagina"
+   "ureter_f",
+   "uretra_f",
+   "vagina",
+   "veia_uterina"
   ],
   "masculino": [
    "arteria_testicular",
@@ -2992,17 +5971,182 @@
    "corpo_esponjoso",
    "ducto_deferente",
    "epididimo",
+   "escroto",
+   "esfincter_anal_m",
    "glande",
+   "levantador_anus_m",
    "osso_quadril_m",
+   "pele_m",
+   "pele_penis",
    "prostata",
    "reto_m",
    "sacro_m",
    "testiculo",
+   "ureter_m",
    "uretra",
+   "veia_dorsal_penis",
+   "veia_testicular",
    "vesicula_seminal"
   ]
  },
  "cenas": [
+  {
+   "id": "ovario",
+   "nome": "Ovário",
+   "quando": "Corte, esquemático",
+   "partes": [
+    "od_albuginea",
+    "od_cortex",
+    "od_medula",
+    "jo_primordiais",
+    "od_crescimento",
+    "od_maduro",
+    "od_luteo"
+   ],
+   "dica": "Toque no folículo maduro para entrar nele",
+   "orgao": "ovario"
+  },
+  {
+   "id": "foliculo",
+   "nome": "Folículo maduro",
+   "quando": "Pouco antes da ovulação",
+   "partes": [
+    "fo_teca",
+    "fo_granulosa",
+    "fo_antro",
+    "fo_cumulus",
+    "fo_ovocito"
+   ],
+   "dica": "Toque no ovócito para ver a célula",
+   "orgao": "ovario",
+   "pai": "ovario"
+  },
+  {
+   "id": "tuba",
+   "nome": "Tuba uterina",
+   "quando": "Aberta pela frente, esquemática",
+   "partes": [
+    "istmo_tuba",
+    "ampola_tuba",
+    "infundibulo_tuba",
+    "fimbrias",
+    "tb_pregas"
+   ],
+   "dica": "Toque nas pregas para ver a parede cortada",
+   "orgao": "ampola_tuba"
+  },
+  {
+   "id": "tuba_parede",
+   "nome": "Parede da tuba",
+   "quando": "Ampola cortada de través",
+   "partes": [
+    "tb_epitelio",
+    "tb_lamina",
+    "tb_circular",
+    "tb_longitudinal",
+    "tb_serosa"
+   ],
+   "dica": "Toque no epitélio para ver as células",
+   "orgao": "ampola_tuba",
+   "pai": "tuba"
+  },
+  {
+   "id": "tuba_celulas",
+   "nome": "Células da tuba",
+   "quando": "O epitélio de perto",
+   "partes": [
+    "te_ciliada",
+    "te_secretora",
+    "te_intercalar",
+    "te_lamina",
+    "te_vasos"
+   ],
+   "dica": "",
+   "orgao": "ampola_tuba",
+   "pai": "tuba_parede"
+  },
+  {
+   "id": "utero",
+   "nome": "Útero",
+   "quando": "Corte de frente, esquemático",
+   "partes": [
+    "ut_perimetrio",
+    "ut_miometrio",
+    "ut_endometrio",
+    "ut_cavidade",
+    "istmo_utero",
+    "colo_utero",
+    "istmo_tuba"
+   ],
+   "dica": "Toque no endométrio para entrar nele",
+   "orgao": "corpo_utero"
+  },
+  {
+   "id": "endometrio",
+   "nome": "Endométrio",
+   "quando": "Depois da ovulação",
+   "partes": [
+    "en_epitelio",
+    "en_glandulas",
+    "en_funcional",
+    "en_basal",
+    "en_espirais",
+    "en_retas",
+    "ut_miometrio"
+   ],
+   "dica": "Toque numa glândula para ver as células",
+   "orgao": "corpo_utero",
+   "pai": "utero"
+  },
+  {
+   "id": "endometrio_celulas",
+   "nome": "Células do endométrio",
+   "quando": "Boca da glândula",
+   "partes": [
+    "ee_ciliada",
+    "ee_secretora",
+    "ee_secrecao",
+    "ee_estroma",
+    "en_espirais"
+   ],
+   "dica": "",
+   "orgao": "corpo_utero",
+   "pai": "endometrio"
+  },
+  {
+   "id": "testiculo",
+   "nome": "Testículo",
+   "quando": "Corte de lado, esquemático",
+   "partes": [
+    "tu_albuginea",
+    "tu_septos",
+    "tu_tubulos",
+    "tu_rede",
+    "tu_eferentes",
+    "epididimo",
+    "ducto_deferente"
+   ],
+   "dica": "Toque nos túbulos seminíferos para entrar neles",
+   "orgao": "testiculo"
+  },
+  {
+   "id": "tubulo",
+   "nome": "Túbulo seminífero",
+   "quando": "Cerca de 180 µm de diâmetro",
+   "partes": [
+    "ts_gonia",
+    "ts_citos",
+    "ts_espermatides",
+    "ts_espermatozoides",
+    "ts_sertoli",
+    "ts_barreira",
+    "ts_parede",
+    "ts_leydig"
+   ],
+   "dica": "Toque em Isolar para estudar só o espermatozoide",
+   "orgao": "testiculo",
+   "pai": "testiculo"
+  },
   {
    "id": "espermatozoide",
    "nome": "Espermatozoide",
@@ -3013,7 +6157,9 @@
     "sp_intermediaria",
     "sp_cauda"
    ],
-   "dica": "Aproxime a peça intermediária ou a cauda para ver por dentro"
+   "dica": "Aproxime a peça intermediária ou a cauda para ver por dentro",
+   "orgao": "testiculo",
+   "pai": "tubulo"
   },
   {
    "id": "ovocito",
@@ -3026,7 +6172,9 @@
     "ov_fuso",
     "ov_polar1"
    ],
-   "dica": "Aproxime o ovócito ou o fuso para ver por dentro"
+   "dica": "Aproxime o ovócito ou o fuso para ver por dentro",
+   "orgao": "ovario",
+   "acima": "foliculo"
   },
   {
    "id": "fecundacao",
@@ -3040,7 +6188,8 @@
     "ov_fuso",
     "ov_polar1"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "zigoto",
@@ -3052,7 +6201,8 @@
     "zi_polares",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "c2",
@@ -3063,7 +6213,8 @@
     "zi_polares",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "c4",
@@ -3074,7 +6225,8 @@
     "zi_polares",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "c8",
@@ -3085,7 +6237,8 @@
     "zi_polares",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "morula",
@@ -3095,7 +6248,8 @@
     "mo_celulas",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "ampola_tuba"
   },
   {
    "id": "blastocisto",
@@ -3107,7 +6261,8 @@
     "bl_cavidade",
     "ov_zona"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "corpo_utero"
   },
   {
    "id": "implantacao",
@@ -3120,9 +6275,216 @@
     "bl_cavidade",
     "im_endometrio"
    ],
-   "dica": ""
+   "dica": "",
+   "orgao": "corpo_utero"
+  },
+  {
+   "id": "formacao_f",
+   "nome": "Formação feminina",
+   "quando": "",
+   "partes": [
+    "em_gonada",
+    "em_muller",
+    "em_canal",
+    "em_wolff",
+    "em_mesonefro",
+    "em_gubernaculo",
+    "em_seio"
+   ],
+   "dica": "",
+   "corpo": "feminino",
+   "semanas": {
+    "6": "Igual nos dois sexos: uma gônada e dois pares de ductos",
+    "7": "Os ductos de Müller crescem para baixo",
+    "8": "Os ductos de Müller começam a se unir no meio",
+    "9": "O septo entre os dois some e fica um canal só",
+    "10": "O canal do útero está formado, e Wolff regride",
+    "12": "Müller formou as tubas, em cima, e o útero, no meio"
+   },
+   "onde": [
+    [
+     4,
+     "O embrião inteiro, com cerca de 11 mm"
+    ],
+    [
+     4.7,
+     "Por dentro: na frente, coração, fígado e intestino"
+    ],
+    [
+     5.25,
+     "Atrás deles, junto da coluna: gônadas e ductos"
+    ]
+   ],
+   "antes": [
+    "em_corpo",
+    "em_coracao",
+    "em_figado",
+    "em_intestino",
+    "em_coluna",
+    "em_gonada",
+    "em_wolff"
+   ]
+  },
+  {
+   "id": "formacao_m",
+   "nome": "Formação masculina",
+   "quando": "",
+   "partes": [
+    "em_gonada",
+    "em_wolff",
+    "em_muller",
+    "em_mesonefro",
+    "em_gubernaculo",
+    "em_seio",
+    "em_prostata",
+    "em_vesicula"
+   ],
+   "dica": "",
+   "corpo": "masculino",
+   "semanas": {
+    "6": "Igual nos dois sexos: uma gônada e dois pares de ductos",
+    "7": "O gene SRY leva a gônada a virar testículo",
+    "8": "Um hormônio do testículo faz Müller regredir",
+    "9": "Müller regride; a testosterona mantém Wolff",
+    "10": "De Müller só restam as pontas; surge a próstata",
+    "12": "Wolff forma epidídimo, deferente e vesícula seminal"
+   },
+   "onde": [
+    [
+     4,
+     "O embrião inteiro, com cerca de 11 mm"
+    ],
+    [
+     4.7,
+     "Por dentro: na frente, coração, fígado e intestino"
+    ],
+    [
+     5.25,
+     "Atrás deles, junto da coluna: gônadas e ductos"
+    ]
+   ],
+   "antes": [
+    "em_corpo",
+    "em_coracao",
+    "em_figado",
+    "em_intestino",
+    "em_coluna",
+    "em_gonada",
+    "em_wolff"
+   ]
+  },
+  {
+   "id": "filme",
+   "nome": "Os primeiros dias",
+   "quando": "",
+   "partes": [
+    "jo_foliculo",
+    "jo_primordiais",
+    "fe_penetra",
+    "ov_citoplasma",
+    "zi_pronucleos",
+    "cl_blastomeros",
+    "mo_celulas",
+    "bl_embrioblasto",
+    "bl_trofoblasto",
+    "im_embrioblasto",
+    "im_sincicio",
+    "im_cito",
+    "ov_corona",
+    "jo_tuba",
+    "ov_zona",
+    "im_endometrio",
+    "zi_polares",
+    "bl_cavidade",
+    "fe_espermatozoides",
+    "zi_celula",
+    "ov_polar1",
+    "ov_fuso"
+   ],
+   "dica": "",
+   "corpo": "feminino",
+   "dias": [
+    [
+     -1,
+     "Formado antes do nascimento, o ovócito amadurece"
+    ],
+    [
+     -0.62,
+     "Ovulação: o folículo se abre e solta o ovócito"
+    ],
+    [
+     -0.4,
+     "As fímbrias levam o ovócito para a tuba"
+    ],
+    [
+     -0.15,
+     "Os espermatozoides chegam pelo lado do útero"
+    ],
+    [
+     0.12,
+     "Fecundação: um deles entra no ovócito"
+    ],
+    [
+     0.45,
+     "Zigoto: os dois pronúcleos se aproximam"
+    ],
+    [
+     1.4,
+     "Primeira divisão: 2 células"
+    ],
+    [
+     2,
+     "Segunda divisão: 4 células"
+    ],
+    [
+     3,
+     "Terceira divisão: 8 células"
+    ],
+    [
+     4,
+     "Mórula, na chegada ao útero"
+    ],
+    [
+     5,
+     "Blastocisto: forma-se uma cavidade"
+    ],
+    [
+     5.6,
+     "O blastocisto sai da zona pelúcida"
+    ],
+    [
+     6.12,
+     "Implantação: ele se prende e entra no endométrio"
+    ]
+   ]
   }
  ],
+ "lugares": {
+  "testiculo": {
+   "corpo": "masculino",
+   "nome": "Testículo",
+   "lado": "E",
+   "cena": "testiculo"
+  },
+  "ovario": {
+   "corpo": "feminino",
+   "nome": "Ovário",
+   "lado": "D",
+   "cena": "ovario"
+  },
+  "ampola_tuba": {
+   "corpo": "feminino",
+   "nome": "Tuba uterina",
+   "lado": "E",
+   "cena": "tuba"
+  },
+  "corpo_utero": {
+   "corpo": "feminino",
+   "nome": "Útero",
+   "lado": null,
+   "cena": "utero"
+  }
+ },
  "niveis": {
   "sp_meio": {
    "nome": "Peça intermediária",
