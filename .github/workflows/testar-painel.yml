@@ -1,0 +1,38 @@
+name: Testar o Painel
+
+# Quando um pull request muda o Painel do Estúdio, abre o aplicativo num navegador, com GitHub simulado e
+# dados fictícios, e repete os casos dos pareceres de Qualidade. Mostra o resultado no pull request.
+# Não usa IA, chave nem o planejamento verdadeiro. Não substitui o parecer de Qualidade nem o teste no iPhone.
+on:
+  pull_request:
+    paths:
+      - 'aplicativos/Painel-do-Estudio/**'
+      - '.github/workflows/testar-painel.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testar-painel-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  testar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar navegador
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install chromium
+      - name: Testar a automação que registra no Painel
+        run: node --test aplicativos/Painel-do-Estudio/automacao/registrar.test.mjs
+      - name: Testar o aplicativo no navegador
+        if: ${{ !cancelled() }}
+        run: node --test aplicativos/Painel-do-Estudio/testes/aplicativo.test.mjs
