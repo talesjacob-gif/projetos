@@ -123,7 +123,7 @@ textarea{min-height:80px;display:block}select:disabled{background:var(--mesa);co
 .nomePeca::after{content:"›";grid-column:2;grid-row:1/4;color:var(--azul);font-size:22px;font-weight:700;transition:transform .15s}.nomePeca[aria-expanded=true]::after{transform:rotate(90deg)}
 .aberta{padding:2px 18px 18px}.aberta img,.aberta video{display:block;width:100%;max-height:42vh;object-fit:contain;background:var(--escuro)}.aberta .ver{width:100%;padding:0}.aberta a.leve{width:100%}
 .tocador{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;color:var(--cinza);font-size:15px;font-variant-numeric:tabular-nums}.tocador input{margin:0;padding:0;border:0;min-height:44px;accent-color:var(--azul)}
-.aberta .nota{margin:12px 0 0}.sobra{white-space:pre-line}.sobra+.sobra{margin-top:16px}.sobra .decisao{margin-top:10px}.soltas{padding:0 18px 18px}
+.aberta .nota{margin:12px 0 0}.sobra{white-space:pre-line}.sobra+.sobra{margin-top:16px}.sobra .decisao{margin-top:10px}.versao{display:flex;gap:12px;align-items:center;margin-top:10px}.versao .nota{margin:0;flex:1}.verVersao{flex:none;width:56px;height:56px;padding:0;overflow:hidden;border-radius:4px}.verVersao[hidden]{display:none}.verVersao img{width:100%;height:100%;max-height:none;object-fit:cover;display:block}.soltas{padding:0 18px 18px}
 .decisao{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.decisao button{text-align:center;border-radius:4px;min-height:52px;font:800 17px/1.1 Cartaz,sans-serif;font-stretch:82%;background:var(--claro);color:var(--fundo-azul)}
 .decisao .sim[aria-pressed=true]{background:var(--verde);color:#fff}.decisao .nao[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}.decisao button:disabled:not([aria-pressed=true]){display:none}
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e1338}dialog div{width:100%;height:100%;overflow:auto;display:grid;place-items:center}
@@ -267,9 +267,10 @@ const pecas=d=>d?.material||[];
 const escolhe=nome=>/para o Tales escolher$/.test(nome||""),escolhida=(d,nome)=>escolhe(nome)?pecas(d).find(m=>m.decisao==="gostei"):undefined;
 const paraVer=(d,nome)=>escolhida(d,nome)?0:pecas(d).filter(m=>!m.decisao).length;
 const porMudar=(d,nome)=>escolhida(d,nome)?0:pecas(d).filter(m=>m.decisao==="mudar").length;
-// O item estava em Fazendo só por uma mudança pedida, e a peça dela saiu: volta ao que era. Sem nada por ver, fica Pronto.
+// O item estava em Fazendo só por uma mudança pedida, e a peça dela saiu: volta ao que era. Sem nada por ver, fica Pronto,
+// mesmo que não sobre peça nenhuma. Só o item de escolha precisa de uma opção para fechar.
 function fecharPedido(d,nome){
-  if(d.situacao!=="Fazendo"||!d.antes||!pecas(d).length||porMudar(d,nome))return;
+  if(d.situacao!=="Fazendo"||!d.antes||escolhe(nome)&&!pecas(d).length||porMudar(d,nome))return;
   d.situacao=d.antes==="Testando"&&!paraVer(d,nome)?"Pronto":d.antes;delete d.antes;
 }
 // O que impede aprovar um item já marcado como Pronto.
@@ -410,9 +411,9 @@ function juntarMaterial(k,meu,base,dele,envio=[]){
   const juntas=lista.map(({nome})=>{
     const m=acha(meu,nome),b=acha(base,nome),d=acha(dele,nome),t=acha(envio,nome);
     if(!m)return d;
-    // A IA retirou a peça. Ela só sai se o Tales não deixou nela uma resposta que ainda falta enviar.
-    if(!d){if(!b)return m;if((m.decisao||"")===(b.decisao||"")&&(m.pedido||"")===(b.pedido||""))return null;ficaram++;return m}
-    const sobra=(de,fica)=>{const x=de.pedido||"";if(de.decisao==="mudar"&&x&&x!==(b?.pedido||"")&&x!==(fica.pedido||""))porSobra(sobras,chaveSobra(k,nome,de.arquivo),x)};
+    const sobra=(de,fica)=>{const x=de.pedido||"";if(de.decisao!=="mudar"||!x||x===(b?.pedido||"")||x===(fica?.pedido||""))return false;porSobra(sobras,chaveSobra(k,nome,de.arquivo),x);return true};
+    // A IA retirou a peça: ela sai sempre. O texto que faltava enviar fica à parte, só no aparelho.
+    if(!d){if(!b)return m;if(sobra(m))ficaram++;return null}
     // Arquivos diferentes: vale o mais novo, com o pedido dele. O texto escrito para o outro não passa para este.
     if(m.arquivo!==d.arquivo){const [novo,velho]=m.arquivo===(b||m).arquivo?[d,m]:[m,d];sobra(velho,novo);return {...novo}}
     const n={...d};
@@ -433,7 +434,6 @@ function juntarItens(meus,base,deles,envio){
     // Situações diferentes nas duas: vale a que ainda pede trabalho.
     n.situacao=m.situacao===d.situacao||m.situacao===situacao?d.situacao:d.situacao===situacao||feito(d.situacao)?m.situacao:d.situacao;
     const mat=juntarMaterial(k,pecas(m),pecas(b),pecas(d),pecas(t));dois+=mat.dois;ficaram+=mat.ficaram;Object.assign(sobras,mat.sobras);if(mat.juntas.length)n.material=mat.juntas;
-    if(mat.ficaram&&feito(n.situacao)&&porMudar(n,k.split("|")[2]))n.situacao="Fazendo";
     // Escolhas diferentes em dois aparelhos: fica só a deste.
     const nome=k.split("|")[2];if(escolhe(nome)&&pecas(n).filter(x=>x.decisao==="gostei").length>1){const minha=escolhida(m,nome)?.nome;n.material=pecas(n).map(x=>x.decisao==="gostei"&&x.nome!==minha?{...x,decisao:""}:x)}
     // Chegou peça nova num item que eu tinha acabado de dar como pronto: falta ver.
@@ -855,7 +855,7 @@ function faixas(){
   for(const p of [...new Set([atual,...projetos])].filter(p=>p?.juntou&&(!atual||p===atual)))
     por(`${nomeDe(p)}: ${p.juntou>1?p.juntou+" textos mudaram":"um texto mudou"} em dois lugares. Ficaram os dois no item, separados por “[Outra versão]”. Confira.`,"Entendi",()=>{p.juntou=0;salvarAqui(p);faixas()});
   for(const p of [...new Set([atual,...projetos])].filter(p=>p?.ficaram&&(!atual||p===atual)))
-    por(`${nomeDe(p)}: a IA retirou ${p.ficaram>1?p.ficaram+" peças":"uma peça"} com resposta sua que ainda não foi enviada. A resposta continua no item. Confira e salve.`,"Entendi",()=>{p.ficaram=0;salvarAqui(p);faixas()});
+    por(`${nomeDe(p)}: a IA retirou ${p.ficaram>1?p.ficaram+" peças":"uma peça"} com texto seu que ainda não foi enviado. O texto está guardado no item. Leve para a nota ou apague.`,"Entendi",()=>{p.ficaram=0;salvarAqui(p);faixas()});
   if(atual)return;
   if(versaoErro&&!versaoNova&&!falha&&navigator.onLine)por("Não deu para conferir se há versão nova.","Tentar de novo",e=>{e.currentTarget.disabled=true;verificarVersao()});
   const abrir=p=>()=>abrirProjeto(p);
@@ -1140,10 +1140,11 @@ function barraDe(p,refazer){
   // Só consulta: diz em que etapa o projeto ficou, sem enviar nada.
   const conferirEtapa=async()=>{
     p.enviando=(p.enviando||0)+1;avisar();let m;
-    try{await naFila(p,()=>conferir(p));m="Etapa conferida: "+(ETAPAS[p.etapa]||"projeto pronto")+"."}catch(x){m=x instanceof TypeError?"Sem internet. Toque em Conferir etapa quando ela voltar.":x.message}
+    try{await naFila(p,()=>conferir(p));m="Etapa conferida: "+(ETAPAS[p.etapa]||"projeto pronto")+"."+(p.pendente?" Falta salvar.":"")}catch(x){m=x instanceof TypeError?"Sem internet. Toque em Conferir etapa quando ela voltar.":x.message}
     p.enviando--;renovar(p);if(aqui())avisar(m);
   };
-  const soConfere=()=>p.duvida==="etapa"&&!p.pendente;
+  // Enquanto não se sabe se a etapa mudou, primeiro confere. O que falta salvar espera.
+  const soConfere=()=>p.duvida==="etapa";
   const acao=botao("Salvar",()=>soConfere()?conferirEtapa():gravar(),"salvar"),grava=!!numeroIssue(p)&&!!chaveGH();
   const pedirChave=()=>{
     let c=document.getElementById("chaveAqui");
@@ -1154,7 +1155,7 @@ function barraDe(p,refazer){
   const some=m=>{barra.hidden=!(m||numeroIssue(p)&&SEGURO&&(!grava||!p.versao)||p.pendente||p.enviando||p.duvida)};
   const mostrar=m=>{
     acao.textContent=soConfere()?"Conferir etapa":"Salvar";acao.disabled=!!p.enviando||!p.pendente&&!!p.versao&&!p.duvida;some(m);
-    avisoBarra.textContent=p.enviando?"Enviando…":m||(p.pendente?"Há mudanças não enviadas":rodando&&!p.conferido?"Conferindo no GitHub…":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não foi salvo no GitHub");
+    avisoBarra.textContent=p.enviando?"Enviando…":m||(soConfere()?"Falta conferir se a etapa mudou":p.pendente?"Há mudanças não enviadas":rodando&&!p.conferido?"Conferindo no GitHub…":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não foi salvo no GitHub");
   };
   if(!numeroIssue(p))avisoBarra.textContent=p.fora?"Rascunho sem pedido: só neste aparelho":"Sem pedido aberto: fica só neste aparelho";
   else if(!SEGURO)avisoBarra.textContent="Endereço de teste: aqui não dá para salvar no GitHub";
@@ -1367,23 +1368,27 @@ function material(d,mudou,umSo,{livre,id,enviado,sobras,tirar,paraNota}){
     if(era==="mudar"&&v!=="mudar"){const foi=enviado(m);if((m.pedido||"")!==foi){rascunhos.set(r,m.pedido||"");m.pedido=foi}}
     if(v==="mudar"&&rascunhos.has(r)){m.pedido=rascunhos.get(r);rascunhos.delete(r)}
     // Gostei dispensa o que sobrou das versões anteriores. Só vale depois de gravado: se ele voltar atrás, o texto volta.
-    for(const x of sobras())if(umSo||x.nome===m.nome)if(v==="gostei"){x.s.quem=m.nome;x.s.para=m.arquivo}else if(x.s.quem===m.nome){delete x.s.quem;delete x.s.para}
+    for(const x of sobras())if(x.nome===m.nome)if(v==="gostei"){x.s.quem=m.nome;x.s.para=m.arquivo}else if(x.s.quem===m.nome){delete x.s.quem;delete x.s.para}
     return era;
   };
   // O texto não enviado aparece à parte, e só vai para a issue se ele quiser.
-  const trocada=x=>x.s.em?` A troca foi em ${new Date(x.s.em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`:"";
+  const qual=(x,i,l)=>(l.length>1?`Texto ${i+1} de ${l.length}. `:"")+(x.s.em?`A peça mudou em ${new Date(x.s.em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`:"");
   function mostrarSobras(onde,l,diz,usar){
     const nova=JSON.stringify([l.map(x=>[x.id,x.s]),!!usar,l.map(diz)]);if(onde.dataset.v===nova)return;onde.dataset.v=nova;onde.hidden=!l.length;
-    onde.replaceChildren(...l.map(x=>{
+    onde.replaceChildren(...l.map((x,i)=>{
       const c=no("div",null,"sobra"),b=no("div",null,"decisao");
       b.append(usar?botao("Usar este texto",()=>usar(x)):botao("Levar para a nota",()=>{paraNota(x.s.texto);tirar(x.id);mudou()}),botao("Apagar",()=>{if(!confirm("Apagar este texto deste aparelho? Não dá para desfazer."))return;tirar(x.id);pintar()}));
-      c.append(no("p",diz(x)+x.s.texto,"nota"),...trocada(x)?[no("p",trocada(x).trim(),"nota")]:[],b);return c}));
+      // A imagem que ele estava vendo quando escreveu: é o que mostra a qual versão o texto se refere.
+      const versao=no("div",null,"versao"),q=qual(x,i,l);
+      if(x.arquivo&&tipoDe(x.arquivo)==="imagem"){const u=enderecoDe(x.arquivo),v=botao("",()=>ampliar(u,x.nome),"verVersao"),m=no("img");m.alt=`Ampliar a versão de ${x.nome} em que você escreveu`;m.loading="lazy";m.onerror=()=>{v.hidden=true};m.src=u;v.append(m);versao.append(v)}
+      if(q)versao.append(no("p",q,"nota"));
+      c.append(no("p",diz(x)+x.s.texto,"nota"),...versao.childNodes.length?[versao]:[],b);return c}));
   }
   const soltas=no("div",null,"soltas"),atualizar=()=>pintar();
   // As opções de uma escolha ficam todas abertas, lado a lado; no resto, uma peça por vez.
   const abrirTodas=()=>telas.forEach(x=>x.abrir(umSo||x.nome===aberta));
   const filtrar=()=>telas.forEach(x=>{const m=acha(x.nome);x.peca.hidden=so&&!!m.decisao&&!x.agora||!(m.nome+" "+(m.quando||"")).toLowerCase().includes(busca)});
-  const contar=()=>{const n=paraVer(d()),m=pecas(d()).filter(x=>x.decisao==="mudar").length,x=umSo&&pecas(d()).find(x=>x.decisao==="gostei");conta.textContent=x?"Você escolheu: "+x.nome:umSo&&n?"Veja todos e escolha um"+(m?` · ${m} com mudança pedida`:""):(n?n+" esperando você":"Você já viu tudo")+(m?` · ${m} com mudança pedida`:"")};
+  const contar=()=>{const n=paraVer(d()),m=pecas(d()).filter(x=>x.decisao==="mudar").length,x=umSo&&pecas(d()).find(x=>x.decisao==="gostei");conta.textContent=x?"Você escolheu: "+x.nome:umSo&&n?"Veja todos e escolha um"+(m?` · ${m} com mudança pedida`:""):(n?n+" esperando você":"Você já viu tudo")+(m?` · ${m} com mudança pedida`:"");const s=sobras().filter(x=>!dispensou(x.s,d())).length;if(s)conta.textContent+=` · ${s} ${s>1?"textos não enviados":"texto não enviado"}`};
   function umaPeca({nome,arquivo:a}){
     const tipo=tipoDe(a),u=enderecoDe(a),peca=no("div",null,"peca "+tipo),topo=no("div",null,"topo"),dentro=no("div",null,"aberta"),cabeca=umSo?no("div",null,"nomePeca"):botao("",()=>{aberta=dentro.hidden?nome:"";abrirTodas()},"nomePeca"),marca=no("span"),legenda=no("small"),aviso=no("p",null,"nota");
     // Só responde pela peça e pelo arquivo que estão na tela, nunca por outro que tenha chegado no lugar.
