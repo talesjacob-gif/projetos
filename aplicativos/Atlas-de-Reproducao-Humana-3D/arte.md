@@ -32,6 +32,6 @@ Caminho A, **Corpo de células**, com o fundo **claro** (A3), escolhido pelo Tal
 | Letras | Fraunces nos títulos, Sora no texto, guardadas no atlas (`fontes/`). Nas listas de partes e camadas, a letra do aparelho |
 | Botões | Arredondados |
 | Abertura | O ovócito com as células que o envolvem (`img/abertura.webp`) |
-| Mergulho | Trilha Corpo, Órgão, Tecido, Célula, no pé da tela |
+| Mergulho | Do corpo ao órgão, ao tecido e à célula, por um círculo com ícone ligado ao lugar. A trilha no alto volta um nível ou até o corpo |
 
 O ícone e a imagem do projeto continuam os aprovados antes, de fundo escuro.

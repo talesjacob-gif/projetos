@@ -46,6 +46,7 @@ Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela
 | `modelos/` | Os dois corpos e o embrião, em GLB, gerados pela receita |
 | `dados/fichas.json` | Textos e fontes, gerados pela receita. Não editar à mão |
 | `receita/fichas.py` | Onde os textos e as fontes são editados, e onde se diz de que órgão sai cada cena (`LUGARES` e `ORGAO`), os textos das linhas do tempo (`SEMANAS` e `DIAS`) e a ligação entre embrião e adulto (`ADULTO` e `ORIGEM`). Falha se um campo clínico ficar sem fonte ou se uma ficha do corpo não tiver as quatro seções. O que não se aplica ou está pendente precisa ser declarado |
+| `painel/` | O que o Tales vê no Painel: todas as telas (`visual.html`), o vídeo e os sons. `node painel/capturar.cjs` refaz as telas e o vídeo; rode depois de mudar o visual |
 | `receita/preparar_modelos.py` | Baixa as peças dos acervos e monta os modelos. Pede `numpy scipy trimesh fast-simplification rtree scikit-image` |
 | `receita/embriao.py` | Modela o embrião da 6ª semana, por fora e por dentro, e grava `modelos/embriao.glb` |
 | `receita/pasta_de_teste.py` | Monta a pasta do link privado de teste |
