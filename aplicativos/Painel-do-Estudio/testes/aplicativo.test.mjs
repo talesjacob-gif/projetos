@@ -230,6 +230,32 @@ describe("Quinto parecer",{concurrency:4},()=>{
   });
 });
 
+// A IA mexe na peça, o Tales salva outra coisa, e a gravação demora: a tela não pode mostrar a peça antiga.
+describe("Peça retirada ou trocada no meio do uso",{concurrency:4},()=>{
+  const retirar=nome=>({material:[{parte:IDENTIDADE[0],item:IDENTIDADE[1],nome,quando:"",arquivo:null}]});
+  async function salvando(t,lua,antes,chega){
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[lua,["Sol",C]])}),{gh}=a;a.erros=[];a.pagina.on("pageerror",e=>a.erros.push(e.message));
+    await a.ir(IDENTIDADE);await a.mostrar(IDENTIDADE,"Lua");await antes(a);await a.nota(IDENTIDADE).fill("Nota");
+    gh.andamento(chega);a.envio=segurar(gh);await a.pagina.locator("#barra .salvar").click();await a.envio.veio;return a;
+  }
+  it("peça retirada sai da tela sem esperar o fim do envio",async t=>{
+    const a=await salvando(t,["Lua",A],async()=>{},retirar("Lua"));
+    assert.equal(await a.peca(IDENTIDADE,"Lua").count(),0);assert.equal(await a.peca(IDENTIDADE,"Sol").count(),1);
+    a.envio.soltar();await a.diz("Salvo no GitHub");assert.deepEqual([a.erros,a.gh.peca(IDENTIDADE,"Lua"),a.gh.item(IDENTIDADE).nota],[[],undefined,"Nota"]);
+  });
+  it("o que ele escreve na peça retirada continua no item e pode ser salvo",async t=>{
+    const a=await salvando(t,["Lua",A,"mudar","Mais luz"],a=>a.oQueMudar(IDENTIDADE,"Lua").fill("Mais luz e cor"),retirar("Lua")),c=a.oQueMudar(IDENTIDADE,"Lua");
+    await c.fill("Mais luz, cor e contraste");a.envio.soltar();await a.diz("Há mudanças");await a.pagina.getByText("a IA retirou uma peça com resposta sua").waitFor();
+    assert.equal(await c.inputValue(),"Mais luz, cor e contraste");await a.salvar();assert.deepEqual([a.erros,a.gh.peca(IDENTIDADE,"Lua").pedido],[[],"Mais luz, cor e contraste"]);
+  });
+  it("Gostei durante o envio vale para a peça que está na tela",async t=>{
+    const a=await salvando(t,["Lua",A],async()=>{},testando(IDENTIDADE,["Lua",B]));
+    assert.match(await a.peca(IDENTIDADE,"Lua").locator(".mini img").getAttribute("src"),/b{40}/);
+    await a.toque(IDENTIDADE,"Lua","Gostei");a.envio.soltar();await a.diz("Há mudanças");await a.salvar();
+    assert.deepEqual([a.erros,a.gh.peca(IDENTIDADE,"Lua").arquivo,a.gh.peca(IDENTIDADE,"Lua").decisao],[[],B,"gostei"]);
+  });
+});
+
 describe("O que não pode quebrar",{concurrency:4},()=>{
   it("aprovar avança uma etapa só, e cancelar não avança",async t=>{
     const a=await abrir(t,{muda:tudoPronto(2)}),b=()=>a.pagina.locator('.folha[data-etapa="2"]').getByRole("button",{name:"Aprovar esta etapa"});
