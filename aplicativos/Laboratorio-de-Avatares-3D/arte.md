@@ -12,7 +12,7 @@ O protótipo foi aprovado. Agora o Tales escolhe um dos três caminhos abaixo, e
 - O personagem ocupa a maior parte da tela. Controles embaixo, fora do rosto.
 - Estúdio de fundo liso, luz quente e uma marca de fita no chão, onde o ator para.
 - Amarelo de refletor só para a versão escolhida e para a ação principal. A escolha também aparece em texto.
-- **Ícone provisório:** dois atores sob refletores, um aceso e um apagado. Fonte em `icone/icone.svg`, feita para este projeto.
+- **Ícone provisório:** dois atores sob refletores, um aceso e um apagado. Feito para este projeto e substituído.
 
 ## Três caminhos
 
@@ -37,7 +37,7 @@ Depois de ver os três caminhos em movimento, o Tales não gostou e pediu para f
 - **Ideia central:** continua a mesma. As duas versões fazem o mesmo teste, e o diretor decide. Muda a forma de ver: uma no lugar da outra, e não lado a lado.
 - **Motivo:** o personagem ocupa a tela, e o que muda entre as versões aparece na hora.
 - **Referências:** [comparador de piscar](https://en.wikipedia.org/wiki/Blink_comparator), que alterna duas fotos no mesmo lugar; [Irving Penn](https://en.wikipedia.org/wiki/Irving_Penn), o retrato em fundo liso; e o teste de silhueta da animação. Só veio a ideia, nenhuma imagem.
-- **Ícone:** um rosto dividido pela linha, com uma versão de cada lado. Fonte em `icone/icone.svg`, feita para este projeto.
+- **Ícone:** veja [Ícone do aplicativo](#ícone-do-aplicativo). O da imagem acima, um rosto dividido pela linha, foi recusado.
 
 Como funciona:
 
@@ -55,5 +55,15 @@ Como funciona:
 - **Letras:** League Gothic nos títulos e nos botões grandes, Barlow nos textos. As duas são livres (OFL), em `letras/`.
 - **Forma** inverte: fundo creme, silhueta escura.
 - **Usar no jogo:** o título muda para "Ficou com o papel", a luz abre atrás de quem foi escolhido e ele comemora. **Desfazer** volta ao mesmo ponto.
-- **Como usar:** cinco telas curtas, com os dois rostos do ícone. Abre sozinho na primeira vez e pelo botão "?".
+- **Como usar:** cinco telas curtas, com o rosto dividido do primeiro ícone. Abre sozinho na primeira vez e pelo botão "?".
 - **Sons:** fazem parte da versão. Estão no [audio.md](audio.md).
+
+## Ícone do aplicativo
+
+![Ícone](icone/icone-512.png)
+
+- **Símbolo:** um personagem só, metade bicho de pelo e metade robô. Diz que aqui qualquer coisa vira personagem: gente, criatura ou objeto. A divisão no meio repete a linha que compara as duas versões na tela.
+- **Como chegou aqui:** o Tales recusou o rosto plano ("Não gostei. Sempre se inspire nos melhores do mercado") e três ícones de rosto humano ("o laboratório é para criação de qualquer tipo de personagem, não só humano, serve para objetos também"). Entre três ideias novas, gostou desta em 02/01/2027.
+- **Cores:** pelo turquesa `#0fb9cf`, metal amarelo `#ffae00` e roxo escuro `#2a0f45` sobre rosa `#ff6fa8` a `#b3175f`.
+- **Referências:** o [guia de ícones da Apple](https://developer.apple.com/design/human-interface-guidelines/app-icons) pede uma ideia só, fundo simples e nenhum texto. Ele desaconselha brilho e sombra desenhados; aqui o volume em 3D é de propósito, para combinar com o que o Laboratório faz.
+- **Fonte e direitos:** modelo original, feito por código em `icone/fonte/gerar_icone.py`, sem peça de terceiros. As reduções saem de `publicacao/icones.py`. O desenho recusado está em `icone/fonte/rosto-recusado.svg`.
