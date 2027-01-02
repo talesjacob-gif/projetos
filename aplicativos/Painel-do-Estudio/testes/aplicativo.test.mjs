@@ -258,6 +258,14 @@ describe("Sétimo parecer",{concurrency:4},()=>{
     await a.mostrar(IDENTIDADE,"Sol");await a.toque(IDENTIDADE,"Sol","Gostei");gh.andamento(retirar("Lua"));await a.sincronizar();
     assert.equal(await a.item(IDENTIDADE).getAttribute("data-s"),"Pronto");await a.salvar();assert.deepEqual([gh.item(IDENTIDADE).situacao,gh.item(IDENTIDADE).antes],["Pronto",undefined]);
   });
+  it("duas peças com o mesmo arquivo: o Gostei de uma não apaga o texto não enviado sobre a outra",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A],["Sol",B,"gostei"]])}),{gh}=a;await a.ir(IDENTIDADE);await pedir(a,"Lua","Antigo");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();await a.toque(IDENTIDADE,"Lua","Gostei");
+    await a.mostrar(IDENTIDADE,"Sol");await a.toque(IDENTIDADE,"Sol","Gostei");await a.toque(IDENTIDADE,"Sol","Gostei");
+    recusar(gh);await a.salvar("Não enviado");assert.ok((await guardado(a)).includes("Antigo"));
+    await a.mostrar(IDENTIDADE,"Lua");await a.toque(IDENTIDADE,"Lua","Gostei");await a.peca(IDENTIDADE,"Lua").getByText("não enviou: Antigo").waitFor();
+    await a.toque(IDENTIDADE,"Lua","Gostei");await a.salvar();assert.ok(!(await guardado(a)).includes("Antigo"));semTexto(gh,"Antigo");
+  });
   for(const [caso,prepara,volta] of [["a resposta se perdeu",cair,false],["o envio foi recusado",recusar,true]])
   it(`texto dispensado com Gostei, e ${caso}: ${volta?"continua guardado":"não volta na versão seguinte"}`,async t=>{
     const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);await pedir(a,"Lua","Antigo");

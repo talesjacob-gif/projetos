@@ -395,8 +395,10 @@ function juntarNotas(m,b,d){
 // base é o envio: assim, desfazer a edição também conta como mudança.
 const baseDe=(enviado,base,la)=>enviado!==undefined&&enviado===la?enviado:base;
 // "sobras": o que ele escreveu, sem enviar, para um arquivo que mudou no meio. Fica só no aparelho, fora da peça, uma
-// por arquivo de origem. Só sai quando o Tales usa, apaga ou grava um Gostei com ela à vista ("para" é esse arquivo).
+// por arquivo de origem. Só sai quando o Tales usa, apaga ou grava um Gostei com ela à vista ("quem" e "para" são a peça
+// e o arquivo desse Gostei: duas peças podem usar o mesmo arquivo).
 const chaveSobra=(k,nome,arquivo)=>JSON.stringify([k,nome,arquivo]);
+const dispensou=(s,d)=>!!s.para&&pecas(d).some(x=>x.nome===s.quem&&x.arquivo===s.para&&x.decisao==="gostei");
 function porSobra(l,id,texto){
   const ja=l[id]?.texto;l[id]={texto:!ja||texto.includes(ja)?texto:ja.includes(texto)?ja:ja+"\n"+texto,em:new Date().toISOString()};
 }
@@ -469,7 +471,7 @@ function soConfirmado(p){
     const b=pecas(p.base[k]).find(x=>x.nome===m.nome&&x.arquivo===m.arquivo);if(b&&(m.pedido||"")!==(b.pedido||""))m.pedido=b.pedido||"";
   }
   // O Gostei dado com a sobra à vista foi gravado: ela não serve mais.
-  for(const id in p.sobras){const [k]=JSON.parse(id),{para}=p.sobras[id];if(para&&pecas(p.base?.[k]).some(x=>x.arquivo===para&&x.decisao==="gostei"))delete p.sobras[id]}
+  for(const id in p.sobras)if(dispensou(p.sobras[id],p.base?.[JSON.parse(id)[0]]))delete p.sobras[id];
 }
 // Recebe o que está no GitHub. A etapa e as aprovações são sempre as de lá; o que falta enviar continua aqui.
 function receber(p,c){
@@ -1365,7 +1367,7 @@ function material(d,mudou,umSo,{livre,id,enviado,sobras,tirar,paraNota}){
     if(era==="mudar"&&v!=="mudar"){const foi=enviado(m);if((m.pedido||"")!==foi){rascunhos.set(r,m.pedido||"");m.pedido=foi}}
     if(v==="mudar"&&rascunhos.has(r)){m.pedido=rascunhos.get(r);rascunhos.delete(r)}
     // Gostei dispensa o que sobrou das versões anteriores. Só vale depois de gravado: se ele voltar atrás, o texto volta.
-    for(const x of sobras())if(umSo||x.nome===m.nome)if(v==="gostei")x.s.para=m.arquivo;else if(x.s.para===m.arquivo)delete x.s.para;
+    for(const x of sobras())if(umSo||x.nome===m.nome)if(v==="gostei"){x.s.quem=m.nome;x.s.para=m.arquivo}else if(x.s.quem===m.nome){delete x.s.quem;delete x.s.para}
     return era;
   };
   // O texto não enviado aparece à parte, e só vai para a issue se ele quiser.
@@ -1408,7 +1410,7 @@ function material(d,mudou,umSo,{livre,id,enviado,sobras,tirar,paraNota}){
       const resto=no("div"),usar=x=>{if(!minha()||!livre(minha()))return atualizar();if(minha().decisao!=="mudar")decide("mudar");const m=minha(),ja=m.pedido===enviado(m)?"":m.pedido||"";m.pedido=ja?ja+"\n"+x.s.texto:x.s.texto;tirar(x.id);mudou();texto.focus()};
       const decide=v=>{const m=minha();if(!m||!livre(m))return atualizar();const era=decidido(m,m.decisao===v?"":v);if(umSo&&m.decisao==="gostei")pecas(d()).forEach(x=>{if(x!==m&&x.decisao==="gostei")x.decisao=""});telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
       const sim=botao(umSo?"Escolher este":"Gostei",()=>decide("gostei"),"sim"),nao=botao("Pedir mudança",()=>decide("mudar"),"nao");dois.append(sim,nao);dentro.append(aviso,antes,resto,dois,pedido);
-      pintarDentro=()=>{const m=acha(nome),x=m.decisao||"",pode=livre(m);sim.disabled=nao.disabled=texto.readOnly=!pode;mostrarSobras(resto,sobras().filter(y=>y.nome===nome&&y.s.para!==a),y=>pode?y.arquivo===a?"Você escreveu e não enviou: ":"Você escreveu para outra versão e não enviou: ":"A decisão já estava gravada. Você escreveu e não enviou: ",pode&&usar);sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";antes.hidden=!m.pedido||x!=="";antes.textContent="Você tinha pedido: "+(m.pedido||"")};
+      pintarDentro=()=>{const m=acha(nome),x=m.decisao||"",pode=livre(m);sim.disabled=nao.disabled=texto.readOnly=!pode;mostrarSobras(resto,sobras().filter(y=>y.nome===nome&&!dispensou(y.s,d())),y=>pode?y.arquivo===a?"Você escreveu e não enviou: ":"Você escreveu para outra versão e não enviou: ":"A decisão já estava gravada. Você escreveu e não enviou: ",pode&&usar);sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";antes.hidden=!m.pedido||x!=="";antes.textContent="Você tinha pedido: "+(m.pedido||"")};
     };
     const pintar=()=>{const {decisao:x="",quando=""}=acha(nome);if(legenda.textContent!==quando)legenda.textContent=quando;legenda.hidden=!quando;marca.hidden=!x;if(x)pintarEstado(marca,x==="gostei"?"Pronto":"Fazendo",x==="gostei"?umSo?"Escolhido":"Gostei":"Mudança pedida");if(!umSo)cabeca.setAttribute("aria-label",`${nome}, ${x?marca.textContent:"esperando você"}`);pintarDentro()};
     const abrir=v=>{if(v&&!montado){montado=true;montar();pintar()}dentro.hidden=!v;if(!umSo)cabeca.setAttribute("aria-expanded",v);if(v)return;dentro.querySelector("video")?.pause();
@@ -1435,7 +1437,7 @@ function material(d,mudou,umSo,{livre,id,enviado,sobras,tirar,paraNota}){
   const pintar=v=>{
     const nova=JSON.stringify(pecas(d()).map(m=>[m.nome,m.quando,m.arquivo])),mudaram=nova!==assinatura;
     if(mudaram){assinatura=nova;refazer()}
-    const orfas=sobras().filter(x=>!acha(x.nome));mostrarSobras(soltas,orfas,x=>`Você escreveu sobre "${x.nome}", que saiu da lista, e não enviou: `);caixa.hidden=!telas.length&&!orfas.length;conta.hidden=!telas.length;
+    const orfas=sobras().filter(x=>!acha(x.nome)&&!dispensou(x.s,d()));mostrarSobras(soltas,orfas,x=>`Você escreveu sobre "${x.nome}", que saiu da lista, e não enviou: `);caixa.hidden=!telas.length&&!orfas.length;conta.hidden=!telas.length;
     if(!telas.length)return;
     telas.forEach(x=>x.pintar());contar();filtrar();
     // Os arquivos só são baixados quando o item está na tela.
