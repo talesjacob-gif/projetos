@@ -28,6 +28,10 @@ const foto=async(p,n)=>{if(pasta){await p.waitForTimeout(250);await p.screenshot
       const p=await abrir();await pronta(p);await p.evaluate(()=>elenco.ir(5));const g=()=>p.evaluate(()=>elenco.estado.giro),a=await g()
       await p.mouse.move(100,300);await p.mouse.down();await p.mouse.move(200,310,{steps:6});await p.mouse.up()
       assert.notEqual(await g(),a);assert.equal(await p.evaluate(()=>elenco.estado.escolha),null);await foto(p,'girada');await p.click('#centro');assert.equal(await g(),a);return p},
+    async 'a câmera acompanha cada personagem, em qualquer ângulo'(){
+      const p=await abrir();await pronta(p);const r=await p.evaluate(async()=>{let pior=0;const q=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+        for(const giro of [.1,1.57,3.1])for(let t=0;t<=11;t+=.5){elenco.estado.giro=giro;elenco.ir(t);await q();for(const n of [0,1])pior=Math.max(pior,elenco.desvio(n))}return pior})
+      assert(r<.35,'desvio '+r);await p.evaluate(()=>{elenco.estado.giro=1.57;elenco.ir(6.3)});await foto(p,'lado');return p},
     async 'dois dedos aproximam sem escolher'(){
       const p=await abrir();await pronta(p);const s=await p.context().newCDPSession(p),t=(type,x)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:x.map(([x,y],id)=>({x,y,id}))})
       await t('touchStart',[[150,300]]);await t('touchStart',[[150,300],[240,300]]);for(let i=1;i<6;i++)await t('touchMove',[[150-8*i,300],[240+8*i,300]]);await t('touchEnd',[])

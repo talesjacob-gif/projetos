@@ -1,12 +1,12 @@
 # Protótipo
 
-O Laboratório novo está em protótipo. Ele para aqui até o Tales testar no iPhone. Visual provisório e descartável.
+O Laboratório novo está em protótipo. Ele para aqui até o Tales aprovar. Visual provisório e descartável.
 
-**Pergunta do teste:** ver as duas versões atuando juntas ajuda a escolher?
+**Pergunta do teste:** ver as duas versões atuando juntas ajuda a escolher? O Tales testou no iPhone em janeiro de 2027: ajudou.
 
 ## O que já tem
 
-- Duas versões do mesmo figurante fazem a mesma cena, lado a lado, no mesmo instante, com a mesma luz e a mesma câmera. Só a atuação muda.
+- Duas versões do mesmo figurante fazem a mesma cena, lado a lado, no mesmo instante, com a mesma luz, o mesmo ângulo e a mesma distância. Só a atuação muda. O centro da câmera acompanha o personagem de cada lado, a pedido do Tales.
 - Rodar de novo, pausar, girar com um dedo, aproximar com dois e centralizar. Vale sempre para as duas.
 - Escolher pelo toque no personagem ou no nome, **Usar no jogo** e **Desfazer**.
 - Rascunho do guia **Como usar**: abre na primeira vez e pelo botão.
@@ -19,7 +19,7 @@ O Laboratório novo está em protótipo. Ele para aqui até o Tales testar no iP
 
 ## O que falta conferir
 
-- iPhone real: fluidez, toque, pinça e leitura. Até aqui só houve teste em navegador de computador com a tela de um celular.
+- No iPhone real: a câmera que acompanha o personagem, feita depois do primeiro teste. A fluidez não foi medida.
 - O figurante tem rosto fixo: não pisca nem muda de expressão. Esse ponto do Reprova se será testado com um personagem próprio.
 
 ## Peças

@@ -1,10 +1,10 @@
-// Protótipo do Teste de elenco: duas versões do mesmo figurante fazem a mesma cena, com a mesma luz e a mesma câmera.
+// Protótipo do Teste de elenco: duas versões do mesmo figurante fazem a mesma cena, com a mesma luz e o mesmo ângulo.
 // Descartável. Serve para responder se ver as duas atuando juntas ajuda a escolher. Nenhum jogo é alterado.
 import * as T from './vendor/three-elenco.js'
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const FIGURANTE='colecoes/aventureiros/knight.glb', BAU='colecoes/masmorras/chest.glb'
-const LARGADA=-4.7, NO_BAU=-1.15, FUSAO=.22
+const LARGADA=-4.7, NO_BAU=-1.15, FUSAO=.22, ALVO=1
 
 // A atuação é uma lista de trechos: [movimento, duração, onde termina, ritmo]. Tudo sai do tempo da cena,
 // então as duas versões ficam sempre no mesmo instante, também em pausa.
@@ -82,16 +82,24 @@ function atuar(c,trechos,t,fixo){
 }
 const suave=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
 
+// Onde o ator está no instante t. A câmera usa a média de um trecho curto, para acompanhar sem trancos.
+function lugar(trechos,t){let inicio=0,de=LARGADA
+  for(const [,dur,ate] of trechos){if(t<inicio+dur)return dur===Infinity?ate:de+(ate-de)*Math.max(0,t-inicio)/dur;inicio+=dur;de=ate}}
+function centro(n){if(estado.enviado)return NO_BAU
+  let soma=0;for(let i=0;i<=8;i++)soma+=lugar(VERSOES[n].trechos,estado.t-.3+i*.075);return soma/9}
+// O mesmo ângulo, a mesma distância e a mesma lente nos dois lados. Só o centro acompanha o ator de cada um.
+function apontar(n){
+  const d=7.9/estado.zoom,z=centro(n),plano=Math.cos(estado.altura)*d
+  camera.position.set(Math.sin(estado.giro)*plano,ALVO+Math.sin(estado.altura)*d,z+Math.cos(estado.giro)*plano)
+  camera.lookAt(0,ALVO,z);camera.updateMatrixWorld()
+}
+
 function desenhar(){
   const r=canvas.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(!w||!h)return
   if(canvas.dataset.tam!==w+'x'+h){canvas.dataset.tam=w+'x'+h;render.setPixelRatio(Math.min(devicePixelRatio,2));render.setSize(w,h,false)}
   const meio=Math.floor(w/2),vaos=[[0,meio-1],[meio+1,w-meio-1]]
-  // Uma câmera só para as duas: nenhuma versão ganha por ângulo ou distância.
   camera.aspect=(meio-1)/h
   camera.fov=Math.min(62,2*Math.atan(Math.tan(17*Math.PI/180)*Math.max(1,.62/camera.aspect))*180/Math.PI);camera.updateProjectionMatrix()
-  const d=7.9/estado.zoom,mira=new T.Vector3(0,.95,-2)
-  camera.position.set(Math.sin(estado.giro)*Math.cos(estado.altura)*d,mira.y+Math.sin(estado.altura)*d,mira.z+Math.cos(estado.giro)*Math.cos(estado.altura)*d)
-  camera.lookAt(mira)
   render.setScissorTest(false);render.setClearColor(0x171514,1);render.clear();render.setScissorTest(true)
   cenas.forEach((c,n)=>{
     if(!c)return
@@ -101,7 +109,7 @@ function desenhar(){
     c.tampa.rotation.x=-1.65*(estado.enviado?1:suave((estado.t-v.abre)/.5))
     const [x,larg]=vaos[n];render.setViewport(x,0,larg,h);render.setScissor(x,0,larg,h)
     render.toneMappingExposure=estado.enviado&&n!==estado.escolha?.45:1
-    render.render(c.cena,camera)
+    apontar(n);render.render(c.cena,camera)
   })
 }
 
@@ -188,4 +196,6 @@ try{
   if(!visto)abrirGuia()
 }catch(e){console.warn(e);$('#recado').textContent='Este aparelho não conseguiu abrir o 3D. Tente no Safari atualizado.';nomes.forEach(b=>b.disabled=true)}
 // Para os testes automáticos.
-window.elenco={estado,cenas,FIM,ir(t){estado.rodando=false;estado.t=t;atualizar()},quadros:()=>quadros}
+window.elenco={estado,cenas,FIM,ir(t){estado.rodando=false;estado.t=t;atualizar()},quadros:()=>quadros,
+  // Distância do ator ao meio da tela dele: 0 é o centro, 1 é a borda.
+  desvio(n){apontar(n);const p=new T.Vector3(0,ALVO,cenas[n].corpo.position.z).project(camera);return Math.max(Math.abs(p.x),Math.abs(p.y))}}
