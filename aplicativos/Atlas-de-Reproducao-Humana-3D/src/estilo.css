@@ -101,6 +101,7 @@ body:is(.nave,:has(#ficha:not([hidden]))) :is(#cortes,#fundo){visibility:hidden}
 #mergulho.cobre::before{opacity:1;transition:opacity .42s ease-in .42s}
 #mergulho i{opacity:0;background:repeating-conic-gradient(#fff0 0 5deg,#ffffff24 6deg,#fff0 7deg 11deg,#ffffff14 12deg,#fff0 13deg 17deg);-webkit-mask:radial-gradient(circle,#0000 12%,#000 45%);mask:radial-gradient(circle,#0000 12%,#000 45%);animation:vu 1.8s ease-in-out}
 #mergulho.sobe i{animation-direction:reverse}
+#mergulho.limpo i{display:none}
 @keyframes vu{0%{opacity:0;transform:scale(.7)}45%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
 
 #mostrar-tudo,#entrar-nave,#ver-dias,#ocultar-nomes{position:absolute;bottom:8px;font-size:14px;font-weight:600;background:var(--vidro);border:1px solid var(--linha);border-radius:99px}

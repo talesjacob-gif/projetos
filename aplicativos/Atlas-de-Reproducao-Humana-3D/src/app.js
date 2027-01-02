@@ -780,8 +780,9 @@ function moverNomes() {
 
 // ---------- mergulho: do órgão à célula e de volta ----------
 const entra = (k) => k ** 2.6, sai = (k) => 1 - (1 - k) ** 2.6;
-const viajar = (alvo, posicao, ms, ritmo) => new Promise((r) => voar(alvo, posicao, ms, r, ritmo));
 const quadros = (n) => new Promise((r) => { const f = () => (n-- ? requestAnimationFrame(f) : r()); f(); });
+/** Espera a viagem acabar: por chegar, ou porque algo a interrompeu ou trocou por outra. */
+async function viajar(alvo, posicao, ms, ritmo) { voar(alvo, posicao, ms, null, ritmo); for (const esta = voo; voo === esta;) await quadros(1); }
 let mergulhando = false;
 /** Avança (ou recua) até a cena sumir atrás do véu, troca de escala e chega na próxima no mesmo embalo. `chegada` devolve de onde a câmera parte na cena nova. */
 async function atravessar({ alvo, posicao, cor, subindo, abrir, chegada }) {
@@ -840,7 +841,8 @@ async function isolar(cenaNova, ponto) {
   const modelo = atual, dela = (m) => dados.estruturas[m.userData.id].mergulho === cenaNova, longe = (g) => new THREE.Box3().setFromObject(g).distanceToPoint(ponto);
   const grupos = [...new Set(modelo.pecas.filter(dela).map((m) => m.parent))].sort((a, b) => longe(a) - longe(b)), fica = grupos[0];
   const alfa = (a) => { for (const m of modelo.pecas) if (m.parent !== fica) { m.userData.alfa = a; m.userData.fora = a < 0.01; } pintar(); };
-  const antes = etapa, parado = calmo.matches;
+  const antes = etapa, parado = calmo.matches, veu = $('#mergulho');
+  veu.hidden = false; veu.className = 'limpo'; // transparente: só segura os toques até a célula chegar
   try {
     if (!parado) {
       const t0 = performance.now();
@@ -867,7 +869,7 @@ async function isolar(cenaNova, ponto) {
       Object.assign(giro, { minDistance, maxDistance });
     }
   } finally {
-    tela.style.opacity = ''; mergulhando = false; desenharMarcas();
+    veu.hidden = true; veu.className = ''; tela.style.opacity = ''; mergulhando = false; desenharMarcas();
     for (const m of modelo.pecas) { delete m.userData.alfa; m.userData.fora = false; } // o túbulo volta inteiro quando se sobe
   }
 }

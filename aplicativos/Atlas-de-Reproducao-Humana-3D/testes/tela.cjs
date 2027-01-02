@@ -1,15 +1,15 @@
 // Abre o atlas num navegador real, em tamanho de iPhone, e confere os usos principais.
-// Uso: node testes/tela.cjs [pasta para as capturas]. Roda onze partes ao mesmo tempo: sem internet, corpo, corte masculino, corte feminino, mergulho, formação, filme, células, zoom do espermatozoide, zoom do ovócito e nave.
+// Uso: node testes/tela.cjs [pasta para as capturas]. Roda doze partes ao mesmo tempo: sem internet, corpo, corte masculino, corte feminino, mergulho, isolamento do espermatozoide, formação, filme, células, zoom do espermatozoide, zoom do ovócito e nave.
 // Uma parte só: PARTE=zoom node testes/tela.cjs
 const { chromium, devices } = require('playwright');
 const { spawn } = require('child_process');
 if (!process.env.PARTE) {
-  const PARTES = ['sem-internet', 'corpo', 'corte-m', 'corte-f', 'mergulho', 'formacao', 'filme', 'celulas', 'zoom', 'ovocito', 'nave'];
+  const PARTES = ['sem-internet', 'corpo', 'corte-m', 'corte-f', 'mergulho', 'isolar', 'formacao', 'filme', 'celulas', 'zoom', 'ovocito', 'nave'];
   return Promise.all(PARTES.map((PARTE) => new Promise((r) => {
     let t = ''; const f = spawn(process.execPath, process.argv.slice(1), { env: { ...process.env, PARTE } });
     f.stdout.on('data', (d) => { t += d; }); f.stderr.on('data', (d) => { t += d; });
     f.on('close', (c) => { console.log(`== ${PARTE}\n${t}`); r(c); });
-  }))).then((c) => { console.log(c.some(Boolean) ? 'Há falhas' : 'As onze partes passaram'); process.exit(c.some(Boolean) ? 1 : 0); });
+  }))).then((c) => { console.log(c.some(Boolean) ? 'Há falhas' : 'As doze partes passaram'); process.exit(c.some(Boolean) ? 1 : 0); });
 }
 const parte = (x) => process.env.PARTE === x;
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -347,6 +347,34 @@ const srv = http.createServer((q, s) => {
       const d1 = await onde(); ok(await q.evaluate(() => document.querySelector('#titulo-cena strong').textContent) === 'Testículo' && d1[0] > 1 && d1[0] < 12 && d1[1] < 0.05 && await q.isHidden('#mergulho'), `com movimento, a chegada enquadra o testículo inteiro ${d1.map((x) => x.toFixed(2))}`);
       await q.click('#caminho .subir'); await la('masculino'); await q.waitForTimeout(300); const d2 = await onde();
       ok(Math.abs(d0[0] - d2[0]) < 0.02 && d2[1] < 0.02 && await q.isVisible('#marcas button'), `subir termina no corpo inteiro, no enquadramento inicial ${d2.map((x) => x.toFixed(2))}`);
+      await c2.close();
+    }
+    if (parte('isolar')) {
+      // mexer na tela durante o isolamento não prende a navegação: toque e arrasto em cada fase, e um botão acionado sem o dedo
+      const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), q = await c2.newPage(); q.setDefaultTimeout(60000); q.on('pageerror', (e) => erros.push(e.message)); q.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
+      const la = (m) => q.waitForFunction((x) => atlas.modo === x && atlas.atual && !atlas.voando, m), onde = () => q.evaluate(() => [atlas.camera.position.distanceTo(atlas.giro.target), atlas.giro.target.length()]);
+      await q.goto(p.url()); await q.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual);
+      const tubulo = async () => { await q.evaluate((e) => atlas.abrirModo('celulas', { etapaNova: e }), I.tubulo); await la('celulas'); await q.waitForTimeout(200); };
+      const chegando = () => q.waitForFunction(() => atlas.voando && document.querySelector('#titulo-cena strong').textContent === 'Espermatozoide' && document.querySelector('#palco').style.opacity !== '0');
+      const meio = await q.evaluate(() => { const r = document.querySelector('#palco').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+      await tubulo(); await q.click('#marcas [data-mergulho=espermatozoide]'); await la('celulas'); await q.waitForTimeout(300); const inteiro = await onde();
+      for (const [nome, espera, gesto] of [
+        ['tocar enquanto o resto some', () => q.waitForTimeout(200), () => q.touchscreen.tap(...meio)],
+        ['tocar na aproximação', chegando, () => q.touchscreen.tap(...meio)],
+        ['arrastar na aproximação', chegando, async () => { await q.mouse.move(...meio); await q.mouse.down(); await q.mouse.move(meio[0] + 60, meio[1] + 20, { steps: 3 }); await q.mouse.up(); }],
+        ['acionar uma parte na aproximação', chegando, () => q.evaluate(() => document.querySelector('#partes button').click())],
+      ]) {
+        await tubulo(); await q.click('#marcas [data-mergulho=espermatozoide]'); await espera(); const durante = await q.evaluate(() => atlas.voando); await gesto();
+        const livre = await q.waitForFunction(() => !atlas.voando && document.querySelector('#titulo-cena strong').textContent === 'Espermatozoide', null, { timeout: 15000 }).then(() => true, () => false);
+        ok(durante && livre, `isolar: ${nome} não prende a navegação`);
+        if (!livre) { await q.reload(); await q.waitForFunction(() => window.atlas?.modo === 'inicio' && atlas.atual); continue; }
+        await q.waitForTimeout(300); const d = await onde();
+        if (!nome.startsWith('acionar')) ok(Math.abs(d[0] - inteiro[0]) < 0.05 && d[1] < 0.05 && await q.evaluate(() => !atlas.escolha) && await q.isHidden('#mergulho'), `isolar: ${nome} ainda termina no espermatozoide inteiro ${d.map((x) => x.toFixed(2))}`);
+        else await q.evaluate(() => document.querySelector('#fechar')?.click());
+        await q.evaluate(() => document.querySelector('#caminho .subir:last-child').click()); await q.waitForTimeout(100); await la('celulas');
+        ok(await q.textContent('#titulo-cena strong') === 'Túbulo seminífero', `isolar: depois de ${nome}, a trilha volta ao túbulo`);
+        await q.click('nav [data-aba=feminino]'); await la('feminino'); ok(true, `isolar: depois de ${nome}, a aba Feminino abre`);
+      }
       await c2.close();
     }
     if (parte('formacao')) {
