@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>
+<radialGradient id="f" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#3a1f15"/><stop offset="1" stop-color="#0a0609"/></radialGradient>
+<linearGradient id="q" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1cf"/><stop offset="1" stop-color="#ffb648" stop-opacity=".62"/></linearGradient>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c0ff" stop-opacity=".85"/><stop offset="1" stop-color="#4f66c8" stop-opacity=".4"/></linearGradient>
+<radialGradient id="p"><stop offset="0" stop-color="#fff6de"/><stop offset=".75" stop-color="#ffcf7d"/><stop offset="1" stop-color="#ffb648"/></radialGradient></defs>
+<rect width="1024" height="1024" fill="url(#f)"/>
+<path d="M900-20h170L560 800a270 92 0 0 1-520 0z" fill="url(#a)" style="mix-blend-mode:screen"/><ellipse cx="300" cy="800" rx="262" ry="92" fill="#5d76d6" opacity=".55"/>
+<path d="M-60-20h190L1000 790H400z" fill="url(#q)" style="mix-blend-mode:screen"/>
+<ellipse cx="700" cy="790" rx="302" ry="118" fill="url(#p)"/>
+<polygon points="700,696 769,756 924,762 812,806 839,870 700,836 561,870 588,806 476,762 631,756" fill="#c5281c" stroke="#c5281c" stroke-width="16" stroke-linejoin="round"/></svg>

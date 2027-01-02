@@ -1,6 +1,6 @@
 # Arte · Laboratório de Avatares 3D
 
-Proposta inicial. O visual definitivo sai dos [três caminhos](../../biblioteca/DIRECAO-CRIATIVA.md#2-pré-produção-três-caminhos), depois que o Tales aprovar o protótipo.
+O protótipo foi aprovado. Agora o Tales escolhe um dos três caminhos abaixo, e ele vira a identidade do aplicativo.
 
 - **Ideia central:** um set de filmagem onde duas versões do personagem fazem a mesma cena e você, o diretor, decide quem fica com o papel.
 - **Três palavras:** Comparação, Expressividade, Preservação.
@@ -13,3 +13,15 @@ Proposta inicial. O visual definitivo sai dos [três caminhos](../../biblioteca/
 - Estúdio de fundo liso, luz quente e uma marca de fita no chão, onde o ator para.
 - Amarelo de refletor só para a versão escolhida e para a ação principal. A escolha também aparece em texto.
 - **Ícone provisório:** dois atores sob refletores, um aceso e um apagado. Fonte em `icone/icone.svg`, feita para este projeto.
+
+## Três caminhos
+
+Mesma tela e mesmo momento nos três: a versão 1 comemora, a 2 levanta a guarda, e a 1 está escolhida. Antes da escolha, as duas têm a mesma luz e o mesmo destaque.
+
+| Caminho | Composição | Luz e material | Referências | Letras (OFL) |
+| --- | --- | --- | --- | --- |
+| [1. Dois Refletores](caminhos/dois-refletores.webp) | Um palco só, sem divisão. Os nomes são projetados no chão | Noite, fachos de luz, madeira e veludo | [Josef Svoboda](https://en.wikipedia.org/wiki/Josef_Svoboda), a luz como cenário; [luz-fantasma](https://en.wikipedia.org/wiki/Ghost_light_(theatre)) do teatro vazio; [INSIDE](https://en.wikipedia.org/wiki/Inside_(video_game)), pouca cor e luz colocada à mão | League Gothic, Barlow Semi Condensed |
+| [2. Teatro de Papel](caminhos/teatro-de-papel.webp) | Dois teatros, um sobre o outro, com a cena vista de lado | Dia, folhas recortadas com sombra | [Teatro de brinquedo](https://en.wikipedia.org/wiki/Toy_theater) do século 19; [Tearaway](https://en.wikipedia.org/wiki/Tearaway_(video_game)), mundo de papel; bilhete de teatro no botão | Gravitas One, Alegreya Sans |
+| [3. Lápis Vermelho](caminhos/lapis-vermelho.webp), o que arrisca mais | Duas tiras de filme: antes, agora e depois | Mesa de luz branca, filme preto, lápis de cera | [Folha de contato](https://en.wikipedia.org/wiki/Contact_print) do fotógrafo; [lápis de cera](https://en.wikipedia.org/wiki/Grease_pencil); [IMMORTALITY](https://en.wikipedia.org/wiki/Immortality_(video_game)), escolher mexendo no filme | Reenie Beanie, Archivo Narrow |
+
+Das referências só veio a ideia: nenhuma imagem delas foi usada. Cavaleiro e baú são do [KayKit](PACOTES.md), CC0. Cenários e ícones foram feitos para este projeto. O que gerou as imagens está em `caminhos/fonte/`; para abrir de novo, faltam o Three.js 0.180 e as letras acima.

@@ -1,0 +1,64 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Três caminhos</title>
+<style>
+@font-face{font-family:Refletor;src:url(f/refletor.ttf)}@font-face{font-family:RefletorT;src:url(f/refletor-t.ttf)}
+@font-face{font-family:Papel;src:url(f/papel.ttf)}@font-face{font-family:PapelT;src:url(f/papel-t.ttf)}
+@font-face{font-family:Lapis;src:url(f/lapis.ttf)}@font-face{font-family:LapisT;src:url(f/lapis-t.ttf);font-weight:400 700}
+*{box-sizing:border-box;margin:0}body{width:390px;height:844px;overflow:hidden;position:relative}
+canvas{display:block}svg{display:block}.abs{position:absolute}
+.c1{background:#07060a;color:#fff3df;font-family:RefletorT}
+.c1 h1{font:400 50px/1 Refletor;letter-spacing:.5px;color:#ffe2b0}
+.c1 .fim{left:0;right:0;bottom:0;height:200px;padding:16px 18px 0;background:linear-gradient(#2a1a12,#120b08);border-top:3px solid #5d3b25}
+.c1 .ctl{display:flex;justify-content:space-between}.c1 .ctl span{display:flex;gap:7px;align-items:center;font-size:17px;height:44px}
+.c1 .usar{margin-top:16px;height:60px;display:grid;place-items:center;font:400 34px/1 Refletor;letter-spacing:.8px;color:#1a0e06;background:radial-gradient(120% 220% at 50% 120%,#fff0cf,#ffc870 70%);box-shadow:0 -10px 46px #ffb95766}
+.c2{background:#f3e6cb;color:#1d3a44;font-family:PapelT}
+.c2 h1{font:400 26px/1 Papel;color:#c5372a}
+.c2 .etq{background:#fff8ea;height:44px;padding:0 16px 0 8px;display:flex;align-items:center;gap:9px;font:400 19px/1 Papel;filter:drop-shadow(0 3px 2px #5a3b1855)}
+.c2 .etq i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#1f6f73;color:#fff8ea}
+.c2 .etq.sim{background:#dd4b35;color:#fff8ea}.c2 .etq.sim i{background:#fff8ea;color:#c5372a}
+.c2 .ctl{left:14px;right:14px;bottom:96px;display:flex;justify-content:space-between}.c2 .ctl span{display:flex;gap:7px;align-items:center;font-size:18px;height:44px}
+.c2 .usar{left:14px;right:14px;bottom:28px;height:60px;filter:drop-shadow(0 4px 3px #5a3b1866)}.c2 .usar b{height:60px;display:grid;place-items:center;font:400 24px/1 Papel;color:#fff8ea;background:#1f6f73;-webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.c3{background:radial-gradient(90% 60% at 50% 42%,#fff 30%,#f4f3ee 70%,#e2e0d8);color:#1b1a19;font-family:LapisT}
+.c3 h1{font:400 50px/.8 Lapis;-webkit-text-stroke:1.1px #cf1f1a;color:#cf1f1a;transform:rotate(-2deg)}
+.filme{background:#16120f;width:170px;box-shadow:0 2px 5px #0004,0 14px 26px #0002}.filme canvas{border-radius:3px}
+.cod{position:absolute;font:600 11px/1 LapisT;color:#f0a33c;letter-spacing:.6px;white-space:nowrap}
+.c3 .ctl{left:18px;right:18px;bottom:98px;display:flex;justify-content:space-between}.c3 .ctl span{display:flex;gap:7px;align-items:center;font:600 17px LapisT;height:44px}
+.c3 .usar{left:16px;right:16px;bottom:26px;height:64px;display:grid;place-items:center;font:700 24px LapisT;color:#fff}
+</style><body><script type="module">
+import {refletores,papel,quadro} from './cena.js'
+await Promise.all([...document.fonts].map(f=>f.load()))
+const k=new URLSearchParams(location.search).get('c'),b=document.body;b.className='c'+k
+const el=(h,p=b)=>{const t=document.createElement('template');t.innerHTML=h.trim();const e=t.content.firstChild;p.append(e);return e}
+const I={volta:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.6h4.6"/></svg>',
+ pausa:'<svg width="20" height="22" viewBox="0 0 20 24" fill="currentColor"><path d="M4 4h4.4v16H4zM11.6 4H16v16h-4.4z"/></svg>',
+ meio:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>'}
+const ctl=`<div class="abs ctl"><span>${I.volta}Rodar de novo</span><span>${I.pausa}Pausar</span><span>${I.meio}Centralizar</span></div>`
+const ajuda=(c,f)=>`<div class="abs" style="right:16px;top:58px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2.5px solid ${c};color:${c};font:${f}">?</div>`
+if(k==='1'){
+  const p=el('<div class="abs" style="left:0;top:0"></div>');refletores(p,390,650)
+  el('<h1 class="abs" style="left:18px;top:56px">TESTE DE ELENCO</h1>');el(ajuda('#ffe2b0','400 30px/1 Refletor'))
+  el(`<div class="abs fim">${ctl.replace('abs ','')}<div class="usar">USAR A 1 NO JOGO</div></div>`)
+}
+if(k==='2'){
+  const a=el('<div class="abs" style="left:0;top:108px"></div>'),c=el('<div class="abs" style="left:0;top:406px"></div>');papel(a,390,298,0);papel(c,390,298,1)
+  el('<h1 class="abs" style="left:16px;top:68px">Teste de elenco</h1>');el(ajuda('#1f6f73','400 20px/1 Papel'))
+  el('<div class="abs etq sim" style="left:14px;top:356px;transform:rotate(-1.5deg)"><i>1</i>Corajosa</div>');el('<div class="abs etq" style="left:14px;top:654px;transform:rotate(1deg)"><i>2</i>Desconfiada</div>')
+  el(ctl);el('<div class="abs usar"><b>Usar a 1 no jogo</b></div>')
+}
+if(k==='3'){
+  // Traço de lápis de cera: várias passadas finas, com falhas.
+  const cera='<filter id="cera" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".9 .5" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.6" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>'
+  const filme=(x,y,g,n,poses,cods)=>{const f=el(`<div class="abs filme" style="left:${x}px;top:${y}px;height:1000px;transform:rotate(${g}deg)"></div>`)
+    const H=[176,262,176,176];let t=14;poses.forEach((p,i)=>{const d=el(`<div class="abs" style="left:17px;top:${t}px;${i===1?'':'filter:grayscale(1) contrast(1.12) brightness(.8)'}"></div>`,f);quadro(d,136,H[i],p);if(i<3)el(`<div class="cod" style="left:17px;top:${t+H[i]+4}px">${n}${'ABCD'[i]} ▸ ${cods}</div>`,f);t+=H[i]+20})
+    let furos='';for(let q=0;q<46;q++)furos+=`<rect x="4" y="${q*22+4}" width="9" height="13" rx="2.5"/><rect x="157" y="${q*22+4}" width="9" height="13" rx="2.5"/>`
+    el(`<svg class="abs" style="inset:0" width="170" height="1000" fill="#f7f6f1">${furos}</svg>`,f);return f}
+  filme(17,10,-1.6,1,['corre','festa','abre','festa'],'CORAJOSA');filme(203,-28,1.4,2,['anda','guarda','abre2','abre2'],'DESCONFIADA')
+  el('<div class="abs" style="left:0;right:0;top:0;height:128px;background:linear-gradient(#fff 72%,#fff0)"></div>')
+  el('<div class="abs" style="left:0;right:0;bottom:0;height:210px;background:linear-gradient(#f4f3ee00,#f6f5f0 22%)"></div>')
+  el('<h1 class="abs" style="left:18px;top:62px">Teste de elenco</h1>');el(ajuda('#cf1f1a','400 40px/.9 Lapis'))
+  el(`<svg class="abs" style="left:0;top:0" width="390" height="844" fill="none" stroke="#d81f18" stroke-linecap="round"><defs>${cera}</defs><g filter="url(#cera)"><path stroke-width="7" d="M62 224C18 268 4 380 30 452c24 52 118 58 148 6 30-60 28-190-10-234C140 190 84 194 46 236"/><path stroke-width="5" d="M70 214C26 250 12 372 36 444c20 46 104 58 138 14 32-52 32-178-2-226"/></g></svg>`)
+  const fita=(x,y,g,t)=>el(`<div class="abs" style="left:${x}px;top:${y}px;transform:rotate(${g}deg);height:38px;padding:0 11px;background:linear-gradient(90deg,#efe3bdee,#f6ecccee 30%,#eadcb2ee);box-shadow:0 2px 4px #0005;font:400 33px/39px Lapis;-webkit-text-stroke:.9px #1b1a19;white-space:nowrap;clip-path:polygon(0 0,2% 12%,0 25%,2% 38%,0 50%,2% 62%,0 75%,2% 88%,0 100%,100% 100%,98% 88%,100% 75%,98% 62%,100% 50%,98% 38%,100% 25%,98% 12%,100% 0)">${t}</div>`)
+  fita(30,500,-3,'1 corajosa');fita(203,462,2,'2 desconfiada')
+  el(ctl);el(`<div class="abs usar"><svg class="abs" style="inset:0" width="358" height="64" fill="none" stroke="#cf1f1a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13 346 9 12 23 348 21 10 34 347 33 11 45 348 44 12 55 345 54"/></svg><span style="position:relative">Usar a 1 no jogo</span></div>`)
+}
+window.pronto=1
+</script></body></html>
