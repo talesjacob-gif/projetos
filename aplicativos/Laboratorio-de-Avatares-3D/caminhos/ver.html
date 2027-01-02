@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Três caminhos em movimento</title><meta name="robots" content="noindex">
+<link rel="icon" href="../icone/icone-192.png"><link rel="stylesheet" href="ver.css">
+</head>
+<body data-caminho="1">
+<nav aria-label="Caminho"><button data-c="1" aria-pressed="true">1</button><button data-c="2" aria-pressed="false">2</button><button data-c="3" aria-pressed="false">3</button></nav>
+<h1>Dois Refletores</h1>
+<main id="area">
+  <div class="tira" data-n="0"></div><div class="tira" data-n="1"></div>
+  <canvas id="palco" aria-label="Duas versões do cavaleiro fazendo a mesma cena"></canvas>
+  <div class="vaga" data-n="0"><span class="nome"><b>1</b> Corajosa</span></div>
+  <div class="vaga" data-n="1"><span class="nome"><b>2</b> Desconfiada</span></div>
+  <p id="aviso" role="status">Preparando os atores…</p>
+</main>
+<div class="controles"><button id="denovo">Rodar de novo</button><button id="pausar">Pausar</button><button id="centro">Centralizar</button></div>
+<p class="dica">Arraste para girar, dois dedos para aproximar, toque para escolher.</p>
+<script type="module" src="ver.js"></script>
+</body></html>
