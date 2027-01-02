@@ -13,6 +13,7 @@ O que cada arquivo desta pasta faz. As regras estão no [README principal](../..
 | [Atualizar o catálogo e as prévias](atualizar-previas.yml) | Depois da exportação do Godot, em mudança de jogo ou de protótipo na `main`, ou à mão | Atualiza as listas que o Painel lê e as prévias do botão Testar | Nada de IA |
 | [Conferir links](conferir-links.yml) | À mão ou ao mudar a pasta `publicacao` | Abre cada endereço do site e compara com o repositório | Nada de IA |
 | [Conferir exportação Web sem publicar](previa-web.yml) | À mão, pelo Tales, na página Actions | Confere o pacote de uma versão. Não publica | Nada de IA |
+| [Testar o Painel](testar-painel.yml) | Pull request que muda o Painel do Estúdio | Abre o Painel num navegador, com dados fictícios, e repete os casos dos pareceres de Qualidade | Nada de IA |
 | [Testar o Laboratório](laboratorio-celular.yml) e [Reconstruir Pasqualin V3](pasqualin-v3.yml) | Só no ramo `ficha/Laboratorio-de-Avatares-3D` | Testam o Laboratório no celular simulado e refazem o modelo 3D | Nada de IA |
 
 **Leitura da biblioteca:** o `claude.yml` comenta na primeira entrega quais guias o Claude abriu, pelo registro da rodada. O `gerar-jogo-godot.yml` avisa junto com o link quando falta o bloco [Biblioteca aplicada](../../biblioteca/README.md#biblioteca-aplicada), seja qual for a IA. Nenhum dos dois barra a entrega nem gasta IA.

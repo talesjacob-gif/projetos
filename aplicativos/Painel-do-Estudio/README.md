@@ -30,6 +30,6 @@ A chave do GitHub fica só no aparelho do Tales. Nunca vai para o repositório, 
 - `index.html`: o aplicativo inteiro, com a lista das etapas e dos itens. Mudou um item? Mude também em [Andamento no Painel](../../biblioteca/PAINEL.md) ou em [Qualidade](../../biblioteca/QUALIDADE.md).
 - `sw.js`: abre o Painel sem internet e avisa quando há versão nova.
 - `automacao/registrar.mjs`: lê o bloco da issue com as mesmas regras do aplicativo. Teste: `node --test aplicativos/Painel-do-Estudio/automacao/registrar.test.mjs`.
-- `testes/aplicativo.test.mjs`: abre o Painel num navegador, com GitHub simulado, e repete os casos dos pareceres de Qualidade. Rode antes de publicar qualquer mudança no `index.html`. Precisa do Playwright com o Chromium. Teste: `node --test aplicativos/Painel-do-Estudio/testes/aplicativo.test.mjs`.
+- `testes/aplicativo.test.mjs`: abre o Painel num navegador, com GitHub simulado, e repete os casos dos pareceres de Qualidade. Rode antes de publicar qualquer mudança no `index.html`. Precisa do Playwright com o Chromium. Falha nova apontada num parecer vira um teste aqui, antes da correção. Roda sozinho em todo [pull request do Painel](../../.github/workflows/testar-painel.yml). Teste: `node --test aplicativos/Painel-do-Estudio/testes/aplicativo.test.mjs`.
 - `arte.md`: a identidade visual aprovada.
 - `LETRA.txt` e `DESENHOS.txt`: as licenças da letra e dos desenhos.

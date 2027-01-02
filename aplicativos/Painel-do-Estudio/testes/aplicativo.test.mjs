@@ -25,7 +25,7 @@ before(async()=>{
 after(async()=>{await navegador?.close();servidor?.close()});
 
 // Um GitHub de mentira com um projeto, o 900. "muda" prepara o planejamento que já está salvo.
-async function abrir(t,{etapa=2,muda=()=>{},chave=true,corpo="### Categoria\n\nAplicativos\n",largura=390}={}){
+async function abrir(t,{etapa=2,muda=()=>{},chave=true,corpo="### Categoria\n\nAplicativos\n",largura=390,publicados=[]}={}){
   const plano={tipo:TIPO,etapa,itens:{},aprovacoes:[],reprovacoes:[]};
   for(let e=0;e<etapa;e++)plano.aprovacoes.push({etapa:e,data:"01/01/2027"});
   muda(plano);
@@ -45,7 +45,7 @@ async function abrir(t,{etapa=2,muda=()=>{},chave=true,corpo="### Categoria\n\nA
   await contexto.route(u=>u.hostname!=="localhost",async rota=>{
     const q=rota.request(),u=new URL(q.url()),c=u.pathname.replace("/repos/talesjacob-gif/projetos","");
     if(q.method()==="OPTIONS")return json(rota,{});
-    if(u.hostname==="raw.githubusercontent.com")return rota.fulfill({contentType:"image/png",body:PIXEL});
+    if(u.hostname==="raw.githubusercontent.com"||publicados.some(x=>u.pathname.endsWith("/Projeto-Teste/"+x)))return rota.fulfill({contentType:"image/png",body:PIXEL});
     if(u.hostname!=="api.github.com")return u.pathname.endsWith(".json")?json(rota,u.pathname.endsWith("previas.json")?{}:[]):rota.fulfill({status:404,headers:{"Access-Control-Allow-Origin":"*"}});
     if(u.pathname==="/user")return json(rota,{login:"talesjacob-gif"});
     if(c==="/issues")return json(rota,[issue]);
@@ -227,6 +227,31 @@ describe("Quinto parecer",{concurrency:4},()=>{
     const a=await abrir(t,{largura,muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
     await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Rascunho A");gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();
     for(const l of [a.nota(IDENTIDADE),a.item(IDENTIDADE).locator(".marcar"),...["Gostei","Pedir mudança","Usar este texto"].map(n=>a.peca(IDENTIDADE,"Lua").getByRole("button",{name:n}))]){const c=await l.boundingBox();assert.ok(c.height>=44&&c.width>=44&&c.x>=0&&c.x+c.width<=largura,JSON.stringify(c))}
+  });
+});
+
+// Sem imagem do projeto, o Resumo mostra o ícone; sem ícone, o desenho do próximo passo. "publicados" são os arquivos da pasta dele.
+describe("Resumo sem imagem e tela inicial",{concurrency:4},()=>{
+  const ICONE=["Visual","Ícone e imagem do projeto"],recebido=com(ICONE,"Testando",[["Ícone do aplicativo",A]]);
+  for(const [caso,opcoes,quer] of [
+    ["ícone publicado",{publicados:["icone/icone-192.png"]},"img.oIcone"],
+    ["ícone recebido e ainda não publicado",{muda:recebido},"img.oIcone"],
+    ["sem ícone, o desenho do próximo passo",{},"svg"],
+    ["com imagem do projeto, a imagem",{publicados:["icone/icone-192.png","fundo.jpg"]},"i"]])
+  it("no lugar da imagem do Resumo: "+caso,async t=>{
+    const a=await abrir(t,opcoes),foto=a.pagina.locator(".oResumo > .foto"),parte=foto.locator(":scope > "+quer);
+    await a.pagina.waitForLoadState("networkidle");await parte.waitFor();assert.equal(await foto.locator(":scope > *").count(),1);
+    const c=await parte.boundingBox();assert.ok(c.width>=44&&c.height>=44,JSON.stringify(c));
+    if(quer==="img.oIcone"){const f=await foto.boundingBox();assert.ok(c.x>=0&&c.x+c.width<=390&&c.y>=f.y&&c.y+c.height<=f.y+f.height,JSON.stringify([c,f]))}
+  });
+  for(const largura of [320,390,430])
+  it(`filtros da tela inicial: 48 px de largura e 44 px de altura ou mais em ${largura} px`,async t=>{
+    const a=await abrir(t,{largura}),g=await a.contexto.newPage();await g.goto(`http://localhost:${porta}/`);await g.locator(".filtro button").first().waitFor();await g.waitForFunction(()=>rodando===null);
+    const filtros=g.locator(".filtro button"),n=await filtros.count();assert.equal(n,3);
+    // O filtro escolhido fica mais largo: cada um é escolhido uma vez.
+    for(let k=0;k<n;k++){await filtros.nth(k).click();
+      for(let i=0;i<n;i++){const c=await filtros.nth(i).boundingBox();assert.ok(c.width>=48&&c.height>=44&&c.x>=0&&c.x+c.width<=largura,`${k}/${i} ${JSON.stringify(c)}`)}}
+    assert.equal(await g.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   });
 });
 
