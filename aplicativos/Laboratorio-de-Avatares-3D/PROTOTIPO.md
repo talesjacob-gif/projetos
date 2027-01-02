@@ -1,13 +1,22 @@
-# Protótipo
+# Protótipo e demo
 
-O protótipo foi testado pelo Tales e deu lugar à [tela de amostra](arte.md#tela-de-amostra), que é o `index.html`. Ele está guardado em `prototipo.html`, só para consulta.
+A demo é o `index.html`. Parte da [tela de amostra](arte.md#tela-de-amostra) e faz o caminho inteiro: abrir, escolher dois personagens, comparar, usar no jogo e desfazer.
 
-## O que é simulação na tela de amostra
+## O que a demo faz
 
-- **Usar no jogo** não grava nada e não muda nenhum jogo. Fechar o aplicativo apaga a escolha.
+- **Lembra.** Fechar e abrir continua de onde estava: os dois personagens, a versão na tela e a escolha. Fica só no aparelho (`elenco-demo`).
+- **Um papel por jogo.** Quem é escolhido toma o lugar de quem estava, e **Desfazer** devolve. O sinal ao lado do nome mostra quem está no jogo.
+- **Só confirma depois da resposta.** Sem internet, avisa, mantém a escolha na tela e oferece **Tentar de novo**. Tocar várias vezes não envia de novo.
+- **Três sons do aplicativo:** trocar, usar no jogo e desfazer. Veja o [audio.md](audio.md).
+
+O protótipo anterior, testado pelo Tales, está guardado em `prototipo.html`, só para consulta.
+
+## O que é simulação na demo
+
+- **Usar no jogo** não muda nenhum jogo. A escolha fica só no aparelho, e a resposta conferida é a do endereço do Laboratório. Pelo Painel, na Produção, será a do GitHub.
 - A entrada pelo Painel ainda não existe. O teste abre pelo botão Testar.
 - Sem internet, a tela avisa, mas ainda não guarda os personagens no aparelho.
-- Falta conferir no iPhone real a fluidez, os sons e o ícone na Tela de Início. Teste automático: `testes/teste.cjs`.
+- Falta conferir no iPhone real a fluidez, os sons do aplicativo, o ícone na Tela de Início e o caminho inteiro, com um erro e uma interrupção. Teste automático: `testes/teste.cjs`.
 
 O resto desta página fala do protótipo.
 

@@ -1,9 +1,9 @@
 // Teste de elenco: um personagem por vez, em tela cheia; a outra versão entra no mesmo lugar, na mesma pose e no mesmo instante.
-// Tela de amostra. Usar no jogo é simulação: nada é gravado.
+// Demo. Usar no jogo é simulação: a escolha fica só neste aparelho e nenhum jogo muda.
 import * as T from './vendor/three-teste.js'
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],prende=(x,a,b)=>Math.max(a,Math.min(b,x)),COL='colecoes/'
 const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches
-const e={par:['aventureiros/knight','aventureiros/knight#1'],ver:0,corte:.5,foco:'corpo',acao:'Parado',t:0,roda:!calmo,giro:0,altura:0,zoom:1,usado:null}
+const e={par:['aventureiros/knight','aventureiros/knight#1'],ver:0,corte:.5,foco:'corpo',acao:'Parado',t:0,roda:!calmo,giro:0,altura:0,zoom:1,usado:null,papel:null,anterior:null,envio:false,falhou:''}
 // Armas que cada um segura. O resto do equipamento vem junto no modelo e fica escondido.
 const ARMAS=/^(?:[12]H_|Knife|Throwable|Spellbook|Mug|.*_Shield$)/,LEVA={knight:['1H_Sword','Round_Shield'],mage:['2H_Staff'],barbarian:['2H_Axe'],rogue:['Knife'],rogue_hooded:['Knife']}
 const ACOES={Parado:'Idle',Andar:'Walking_A',Correr:'Running_A',Pular:'Jump_Full_Short',Festejar:'Cheer',Defender:'Blocking',Atacar:'1H_Melee_Attack_Chop',Sentar:'Sit_Floor_Idle'}
@@ -80,14 +80,17 @@ const SONS={'aventureiros/knight':'cavaleiro','aventureiros/knight#1':'cavaleiro
 // [instante na animação, som, de quantas em quantas voltas; 0 é só na primeira]. Os instantes foram medidos no pé e na mão do personagem.
 const HORA={Andar:[[.08,'passo-1',1],[.61,'passo-2',1]],Correr:[[.12,'passo-1',1],[.52,'passo-2',1]],Pular:[[.27,'voz-pulo',2],[.29,'pulo',1],[.64,'queda',1]],Festejar:[[.06,'voz-festa',2],[.07,'armadura',1],[.83,'armadura',1]],
   Defender:[[0,'escudo',0],[.03,'voz-defesa',0]],Atacar:[[.5,'voz-ataque',2],[.52,'espada',1],[.63,'passo-1',1]],Sentar:[[0,'armadura',0]]}
-const som={liga:true,ctx:null,geral:null,canal:[],caixas:new Map(),t:-1,acao:'',tocados:[]};try{som.liga=localStorage.getItem('elenco-som')!=='nao'}catch(x){}
+const som={liga:true,ctx:null,geral:null,canal:[],caixas:new Map(),t:-1,acao:'',tocados:[],app:[]};try{som.liga=localStorage.getItem('elenco-som')!=='nao'}catch(x){}
+// Sons do aplicativo: ficam só no Laboratório e não mudam com o personagem.
+const DO_APP=['trocar-1','trocar-2','usar','desfazer']
+function avisoSonoro(n){const c=som.ctx,b=som.caixas.get('aplicativo')?.[n];if(!som.liga||!c||!b)return;const ja=()=>{const f=c.createBufferSource();f.buffer=b;f.connect(som.geral);f.start();som.app.push(n)};c.state==='running'?ja():c.resume().then(ja).catch(()=>{})}
 const ouvido=()=>e.ver==='meio'?(e.corte>=.5?0:1):e.ver // com a linha no meio, ouve-se o lado maior
 function ligarSom(){ // O iPhone só libera o som depois de um toque.
   try{if(!som.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;som.ctx=new C();const c=som.ctx.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=4;som.geral=som.ctx.createGain();som.geral.gain.value=som.liga?1:0;som.geral.connect(c).connect(som.ctx.destination)
       som.canal=[0,1].map(i=>{const g=som.ctx.createGain();g.gain.value=ouvido()===i?1:0;g.connect(som.geral);return g})}
     if(som.ctx.state!=='running'&&!document.hidden)som.ctx.resume().catch(()=>{});buscarSons()}catch(x){console.warn(x)}}
-function buscarSons(){if(som.ctx)for(const id of e.par){const pasta=SONS[id];if(!pasta||som.caixas.has(pasta))continue;const caixa={};som.caixas.set(pasta,caixa)
-  Promise.all(PECAS.map(async n=>{const r=await fetch(`sons/${pasta}/${n}.wav`);if(!r.ok)throw Error(n);const b=await r.arrayBuffer();caixa[n]=await new Promise((ok,nao)=>som.ctx.decodeAudioData(b,ok,nao))})).catch(x=>{console.warn('som',x);som.caixas.delete(pasta)})}}
+function buscarSons(){if(som.ctx)for(const pasta of ['aplicativo',...e.par.map(id=>SONS[id])]){if(!pasta||som.caixas.has(pasta))continue;const caixa={};som.caixas.set(pasta,caixa)
+  Promise.all((pasta==='aplicativo'?DO_APP:PECAS).map(async n=>{const r=await fetch(`sons/${pasta}/${n}.wav`);if(!r.ok)throw Error(n);const b=await r.arrayBuffer();caixa[n]=await new Promise((ok,nao)=>som.ctx.decodeAudioData(b,ok,nao))})).catch(x=>{console.warn('som',x);som.caixas.delete(pasta)})}}
 function mixar(){if(!som.ctx)return;const t=som.ctx.currentTime;som.geral.gain.setTargetAtTime(som.liga?1:0,t,.008);som.canal.forEach((g,i)=>g.gain.setTargetAtTime(ouvido()===i?1:0,t,.008))}
 function soar(){
   if(som.acao!==e.acao||e.t<som.t){som.acao=e.acao;som.t=e.t>.12?e.t:-1} // ação nova começa do zero; Desfazer continua de onde estava
@@ -105,33 +108,49 @@ const ALTO='<svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="
 const PAUSA='<svg width="22" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M4 4h4.4v16H4zM11.6 4H16v16h-4.4z"/></svg>',TOCA='<svg width="22" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M4 3l14 9-14 9z"/></svg>'
 function atualizar(){
   const forma=e.foco==='forma',meio=e.ver==='meio',u=e.usado,nome=i=>item(e.par[i]).nome;teste.classList.toggle('forma',forma);teste.classList.toggle('usado',!!u)
-  $('#titulo').textContent=u?'Ficou com o papel':'Teste de elenco';$('#usar').hidden=!!u;$('#depois').hidden=!u;$('#usar').disabled=meio||!atores[e.ver];$('#usar').textContent=meio?'Toque em 1 ou 2 para usar':`Usar a ${e.ver+1} no jogo`
+  $('#titulo').textContent=u?'Ficou com o papel':'Teste de elenco';$('#usar').hidden=!!u;$('#depois').hidden=!u;const ja=!meio&&!u&&e.papel?.id===e.par[e.ver];$('#usar').disabled=meio||!atores[e.ver]||e.envio;$('#usar').classList.toggle('ja',ja);$('#usar').textContent=e.envio?'Enviando…':meio?'Toque em 1 ou 2 para usar':e.falhou?'Tentar de novo':ja?'Já no jogo. Desfazer':`Usar a ${e.ver+1} no jogo`;$('#desfazer').disabled=$('#novo').disabled=e.envio;$('#desfazer').textContent=e.envio?'Enviando…':'Desfazer'
   $$('#focos [data-foco]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.foco===e.foco))
-  $$('#quem button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===String(e.ver)));$$('#quem span').forEach((s,i)=>s.textContent=item(e.par[i]).nome)
-  $('#pausa').innerHTML=e.roda?PAUSA:TOCA;$('#pausa').setAttribute('aria-label',e.roda?'Pausar':'Continuar');const tem=e.par.some((p,i)=>SONS[p]&&atores[i]);$('#som').innerHTML=som.liga&&tem?COM:SEM;$('#som').disabled=!tem;$('#som').setAttribute('aria-label',!tem?'Estes personagens ainda não têm som':som.liga?'Desligar som':'Ligar som');mixar();$('#corte').hidden=!meio||forma;$('#corte').style.left=e.corte*100+'%';$('#corte').setAttribute('aria-valuenow',Math.round(e.corte*100))
+  $$('#quem button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===String(e.ver)));$$('#quem span').forEach((s,i)=>{s.textContent=nome(i);const no=e.papel?.id===e.par[i];s.parentNode.classList.toggle('papel',no);s.parentNode.setAttribute('aria-label',`Versão ${i+1}, ${nome(i)}${no?', já no jogo':''}`)})
+  $('#pausa').innerHTML=e.roda?PAUSA:TOCA;$('#pausa').setAttribute('aria-label',e.roda?'Pausar':'Continuar');const tem=e.par.some((p,i)=>SONS[p]&&atores[i]);$('#som').innerHTML=som.liga?COM:SEM;$('#som').setAttribute('aria-label',som.liga?'Desligar som':'Ligar som');mixar();$('#corte').hidden=!meio||forma;$('#corte').style.left=e.corte*100+'%';$('#corte').setAttribute('aria-valuenow',Math.round(e.corte*100))
   $('#centro').hidden=!(e.giro||e.altura||e.zoom!==1);$$('#quem button').forEach(b=>b.disabled=b.dataset.ver==='meio'?!atores.every(Boolean):!atores[b.dataset.ver])
-  $('#dica').textContent=u?`A versão ${e.ver+1}, ${nome(e.ver)}, vai para o jogo. A ${2-e.ver} fica guardada. Simulação: nenhum jogo mudou.`:!atores.every(Boolean)?'':!meio?'Toque no personagem para trocar.':forma?'Laranja: só na 1. Azul: só na 2. Escuro: igual.':'Arraste a linha para comparar.'
+  $('#dica').classList.toggle('falha',!!e.falhou);$('#dica').textContent=e.falhou?`Não deu para ${e.falhou==='usar'?'mandar para o jogo':'desfazer'}. Confira a internet e toque de novo.`:u?`A versão ${e.ver+1}, ${nome(e.ver)}, vai para o jogo${e.anterior?` no lugar de ${item(e.anterior.id).nome}`:''}. A ${2-e.ver} fica guardada. Simulação: nenhum jogo mudou.`:!atores.every(Boolean)?'':!meio?tem?'Toque no personagem para trocar.':'Toque para trocar. Ainda sem som próprio.':forma?'Laranja: só na 1. Azul: só na 2. Escuro: igual.':'Arraste a linha para comparar.'
   if(atores.some(Boolean)){const l=acoesDoPar(),k=l.join();if($('#acoes').dataset.k!==k){$('#acoes').dataset.k=k;$('#acoes').innerHTML=l.map(([a,n])=>`<button data-a="${a}">${n}</button>`).join('')}}
-  $$('#acoes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===e.acao));sujo=true}
+  $$('#acoes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===e.acao));guardar();sujo=true}
 $('#focos').onclick=v=>{const f=v.target.closest('[data-foco]')?.dataset.foco;if(f){e.foco=f;e.zoom=1;atualizar()}}
 $('#acoes').onclick=v=>{const b=v.target.closest('button');if(b){e.acao=b.dataset.a;e.t=0;b.scrollIntoView({inline:'center',block:'nearest'});atualizar()}}
-$('#quem').onclick=v=>{const q=v.target.closest('button')?.dataset.ver;if(q){e.ver=q==='meio'?q:+q;atualizar()}}
+$('#quem').onclick=v=>{const q=v.target.closest('button')?.dataset.ver;if(q)mostrar(q==='meio'?q:+q)}
 $('#som').onclick=()=>{som.liga=!som.liga;try{localStorage.setItem('elenco-som',som.liga?'sim':'nao')}catch(x){}atualizar()}
 $('#pausa').onclick=()=>{e.roda=!e.roda;atualizar()};$('#centro').onclick=()=>{Object.assign(e,{giro:0,altura:0,zoom:1});atualizar()}
 
-// Usar no jogo: quem ficou com o papel comemora. Desfazer volta ao ponto em que estava.
-$('#usar').onclick=()=>{const {foco,acao,t,roda,giro,altura,zoom}=e;e.usado={foco,acao,t,roda,giro,altura,zoom};Object.assign(e,{foco:'corpo',acao:atores[e.ver].humano?'Festejar':'Gesto',t:0,roda:!calmo,giro:0,altura:0,zoom:1});atualizar();$('#desfazer').focus({preventScroll:true})}
-$('#desfazer').onclick=()=>{Object.assign(e,e.usado,{usado:null});atualizar();$('#usar').focus({preventScroll:true})}
-$('#novo').onclick=()=>{$('#desfazer').onclick();$('#elenco').onclick()}
+function mostrar(v){if(v===e.ver)return;e.ver=v;e.falhou='';avisoSonoro(v===0?'trocar-1':'trocar-2');atualizar()}
+// Usar no jogo: só confirma depois da resposta. Na demo, a resposta é a do endereço do Laboratório; no Painel, será a do GitHub.
+async function enviar(oque){if(e.envio)return false;e.envio=true;e.falhou='';teste.inert=true;atualizar();const corta=new AbortController(),q=setTimeout(()=>corta.abort(),8000);let foi=false
+  try{foi=(await fetch(COL+'catalogo.json',{method:'HEAD',cache:'no-store',signal:corta.signal})).ok}catch(x){console.warn(x)}
+  clearTimeout(q);e.envio=false;teste.inert=false;if(!foi){e.falhou=oque;atualizar();$(e.usado?'#desfazer':'#usar').focus({preventScroll:true})}return foi}
+// Um papel por jogo: quem entra toma o lugar, e Desfazer devolve a quem estava. Quem ficou com o papel comemora.
+async function usar(){if(!await enviar('usar'))return;const {foco,acao,t,roda,giro,altura,zoom}=e;e.anterior=e.papel;e.papel={id:e.par[e.ver],quando:new Date().toISOString()};e.usado={foco,acao,t,roda,giro,altura,zoom}
+  Object.assign(e,{foco:'corpo',acao:atores[e.ver].humano?'Festejar':'Gesto',t:0,roda:!calmo,giro:0,altura:0,zoom:1});avisoSonoro('usar');atualizar();$('#desfazer').focus({preventScroll:true})}
+async function desfazer(){if(!await enviar('desfazer'))return;Object.assign(e,e.usado,{usado:null,papel:e.anterior,anterior:null});avisoSonoro('desfazer');atualizar();$('#usar').focus({preventScroll:true})}
+$('#usar').onclick=()=>e.falhou==='desfazer'||!e.falhou&&e.papel?.id===e.par[e.ver]?desfazer():usar();$('#desfazer').onclick=desfazer
+$('#novo').onclick=()=>{Object.assign(e,e.usado,{usado:null,falhou:''});atualizar();$('#elenco').onclick()} // a escolha continua valendo
 
 const dedos=new Map();let toque=null,pinca=0;const vao=()=>{const [a,b]=[...dedos.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 palco.onpointerdown=v=>{palco.setPointerCapture(v.pointerId);dedos.set(v.pointerId,{x:v.clientX,y:v.clientY});toque=dedos.size===1?{x:v.clientX,y:v.clientY,q:performance.now()}:null;if(dedos.size===2)pinca=vao()}
 palco.onpointermove=v=>{const p=dedos.get(v.pointerId);if(!p)return;const dx=v.clientX-p.x,dy=v.clientY-p.y;p.x=v.clientX;p.y=v.clientY;if(toque&&Math.hypot(v.clientX-toque.x,v.clientY-toque.y)>8)toque=null
   if(dedos.size===2){const d=vao();e.zoom=prende(e.zoom*d/pinca,.6,4);pinca=d;atualizar()}else if(dedos.size===1&&!toque){e.giro+=dx*.01;e.altura=prende(e.altura+dy*.006,-.18,1.22);atualizar()}}
-palco.onpointerup=palco.onpointercancel=v=>{dedos.delete(v.pointerId);if(v.type==='pointerup'&&toque&&performance.now()-toque.q<500&&e.ver!=='meio'&&!e.usado&&atores[1-e.ver]){e.ver=1-e.ver;atualizar()}toque=null;if(dedos.size===2)pinca=vao()}
+palco.onpointerup=palco.onpointercancel=v=>{dedos.delete(v.pointerId);if(v.type==='pointerup'&&toque&&performance.now()-toque.q<500&&e.ver!=='meio'&&!e.usado&&atores[1-e.ver])mostrar(1-e.ver);toque=null;if(dedos.size===2)pinca=vao()}
 palco.addEventListener('wheel',v=>{v.preventDefault();e.zoom=prende(e.zoom*Math.exp(-v.deltaY*.001),.6,4);atualizar()},{passive:false})
 const corte=$('#corte');corte.onpointerdown=v=>corte.setPointerCapture(v.pointerId);corte.onpointermove=v=>{if(!corte.hasPointerCapture(v.pointerId))return;const r=area.getBoundingClientRect();e.corte=prende((v.clientX-r.left)/r.width,.04,.96);atualizar()}
 corte.onkeydown=v=>{const d={ArrowLeft:-.05,ArrowRight:.05}[v.key];if(d){e.corte=prende(e.corte+d,.04,.96);atualizar()}}
+
+// O teste fica guardado no aparelho: fechar e abrir continua de onde estava.
+const GUARDA='elenco-demo',LEMBRA=['par','ver','corte','foco','acao','usado','papel','anterior'];let guardado='',lido=false
+function guardar(){if(!lido)return;const t=JSON.stringify(Object.fromEntries(LEMBRA.map(k=>[k,e[k]])));if(t!==guardado)try{localStorage.setItem(GUARDA,guardado=t)}catch(x){}}
+function lembrar(){lido=true;try{const g=JSON.parse(localStorage.getItem(GUARDA));if(!g||!Array.isArray(g.par)||g.par.length!==2||g.par[0]===g.par[1]||!g.par.every(p=>catalogo.has(p)))return
+  const quem=p=>p&&catalogo.has(p.id)?{id:p.id,quando:String(p.quando)}:null;e.par=g.par;if([0,1,'meio'].includes(g.ver))e.ver=g.ver;if(g.corte>=.04&&g.corte<=.96)e.corte=g.corte;if(['corpo','rosto','forma'].includes(g.foco))e.foco=g.foco
+  if(g.acao in ACOES||g.acao==='Gesto')e.acao=g.acao;e.papel=quem(g.papel);e.anterior=quem(g.anterior)
+  const u=g.usado;if(u&&e.papel&&e.papel.id===e.par[e.ver])e.usado={foco:['rosto','forma'].includes(u.foco)?u.foco:'corpo',acao:u.acao in ACOES||u.acao==='Gesto'?u.acao:'Parado',t:+u.t||0,roda:!calmo&&u.roda!==false,giro:+u.giro||0,altura:+u.altura||0,zoom:prende(+u.zoom||1,.6,4)}
+}catch(x){console.warn(x)}}
 
 // Escolha: todos os personagens 3D com movimento que o Estúdio já tem.
 let marcados=[],tipo='Todos';const liso=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
@@ -144,14 +163,14 @@ const fechar=()=>{$('#escolha').hidden=true;teste.inert=false;$('#elenco').focus
 $('#lista').onclick=v=>{const id=v.target.closest('button')?.dataset.id;if(!id)return;const n=marcados.indexOf(id);if(n>=0)marcados[n]=null;else{const livre=[0,1].find(i=>!marcados[i]);marcados[livre??1]=id}marcar()}
 $('#busca').oninput=()=>{listar();$('#lista').scrollTop=0};const tipos=()=>{$('#tipos').innerHTML=['Todos',...new Set([...catalogo.values()].map(i=>i.tipo))].map(t=>`<button aria-pressed="${t===tipo}">${t}</button>`).join('')}
 $('#tipos').onclick=v=>{const b=v.target.closest('button');if(b){tipo=b.textContent;$$('#tipos button').forEach(x=>x.setAttribute('aria-pressed',x===b));listar();$('#lista').scrollTop=0}}
-$('#comparar').onclick=()=>{fechar();Object.assign(e,{ver:0,giro:0,altura:0,zoom:1,t:0});chamar([...marcados])}
+$('#comparar').onclick=()=>{fechar();Object.assign(e,{ver:0,falhou:'',giro:0,altura:0,zoom:1,t:0});chamar([...marcados])}
 
 // A lista de personagens vem do catálogo das coleções.
 async function comecar(){$('#aviso').className='';$('#aviso').textContent='Chamando os atores…'
   try{const c=await (await fetch(COL+'catalogo.json')).json(),por=(p,i,x={})=>{const id=p+'/'+i.id+(x.v??'');catalogo.set(id,{id,nome:x.nome??i.nome,tipo:i.tipo,gesto:i.gesto,previa:`${p}/previas/${i.id}.webp`})}
     for(const p of ['aventureiros','esqueletos','fauna'])for(const i of c[p].itens)if(i.clipes){por(p,i);if(i.id==='knight')por(p,i,{v:'#1',nome:'Cavaleiro azul'})}
   }catch(x){console.warn(x);return avisar('A lista de personagens não abriu. Confira a internet.',comecar)}
-  atualizar();return chamar(e.par)}
+  lembrar();atualizar();return chamar(e.par)}
 
 // Como usar: abre sozinho na primeira vez e pelo botão.
 const A='#ff9a4d',B='#6f9bff',OURO='#ffc870',CREME2='#fff1da',cara=(x,y,c,bravo,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="34" ry="38" fill="${c}"/><circle cx="-12" cy="-4" r="5" fill="#1a0e06"/><circle cx="12" cy="-4" r="5" fill="#1a0e06"/><path d="${bravo?'M-11 15h22M-19-17l12 5M19-17l-12 5':'M-14 11q14 15 28 0'}" stroke="#1a0e06" stroke-width="4.5" stroke-linecap="round" fill="none"/></g>`
@@ -162,7 +181,7 @@ const GUIA=[
   ['Toque para trocar','Toque no personagem. O outro entra no mesmo lugar, na mesma pose, e o que mudou aparece na hora.',fig(`${cara(96,65,A)}${cara(204,65,B,1)}<path d="M137 55h26m-9-9l9 9-9 9M163 79h-26m9-9l-9 9 9 9" ${traco}/>${dedo(108,102)}`)],
   ['Arraste a linha','No botão do meio, aparece metade de cada um. Arraste a linha para comparar.',fig(`<clipPath id="ge"><path d="M0 0h150v130H0z"/></clipPath><clipPath id="gd"><path d="M150 0h150v130H150z"/></clipPath><g clip-path="url(#ge)">${cara(150,62,A,0,1.4)}</g><g clip-path="url(#gd)">${cara(150,66,B,1,1.15)}</g><path d="M150 4v122" ${traco}/><circle cx="150" cy="108" r="15" fill="${OURO}"/><path d="M108 108H84m9-9l-9 9 9 9M192 108h24m-9-9l9 9-9 9" ${traco}/>`)],
   ['Olhe de perto','Rosto e Forma levam a câmera ao que interessa. Arraste um dedo para girar e use dois para aproximar.',fig(`${cara(72,65,A,0,1.1)}<g transform="translate(160 65)"><ellipse rx="34" ry="38" fill="#14100f"/></g><path d="M205 92c14 20 60 20 74 0M205 92l1 14M205 92l14 1M279 92l-1 14M279 92l-14 1" ${traco}/>${cara(242,52,B,1,.85)}`)],
-  ['Use no jogo','Quem você escolher vai para o jogo, e o outro continua guardado. Errou? Toque em Desfazer. Nesta amostra, nenhum jogo muda.',fig(`${cara(82,65,A)}<path d="M134 65h38m-13-13l13 13-13 13" ${traco}/><rect x="196" y="8" width="64" height="114" rx="11" fill="#14100f"/><rect x="203" y="20" width="50" height="86" rx="3" fill="${OURO}"/>${cara(228,63,A,0,.55)}`)]]
+  ['Use no jogo','Quem você escolher vai para o jogo, e o outro continua guardado. Errou? Toque em Desfazer. Nesta demo, nenhum jogo muda.',fig(`${cara(82,65,A)}<path d="M134 65h38m-13-13l13 13-13 13" ${traco}/><rect x="196" y="8" width="64" height="114" rx="11" fill="#14100f"/><rect x="203" y="20" width="50" height="86" rx="3" fill="${OURO}"/>${cara(228,63,A,0,.55)}`)]]
 const guia=$('#guia');let passo=0,rodava=false
 function mostrarGuia(){const [t,x,f]=GUIA[passo];$('#guiaPasso').textContent=`${passo+1} de ${GUIA.length}`;$('#guiaTitulo').textContent=t;$('#guiaTexto').textContent=x;$('#guiaFigura').innerHTML=f;$('#guiaSeguir').textContent=passo===GUIA.length-1?'Começar':'Próximo'}
 function abrirGuia(){passo=0;mostrarGuia();rodava=e.roda;e.roda=false;atualizar();guia.showModal();$('#guiaSeguir').focus()}

@@ -1,4 +1,4 @@
-"""Sons dos dois cavaleiros de teste, feitos por código. Nada foi gravado nem baixado.
+"""Sons dos dois cavaleiros de teste e do aplicativo, feitos por código. Nada foi gravado nem baixado.
 Uso: python3 sons/fonte/gerar_sons.py   (precisa de numpy e, para as amostras, ffmpeg)
 Cada voz é um pulso de garganta passado por quatro ressonâncias, que formam as vogais."""
 from pathlib import Path
@@ -147,6 +147,25 @@ def golpe(d, baixo, alto):
     return y * np.sin(np.pi * u ** .7) ** 1.6 * .3
 
 
+def nota(d, f, queda):
+    """Nota macia de sino: entra sem estalo e some sozinha."""
+    t = tempo(d)
+    return sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * queda * k ** .7) for k, a in ((1, 1), (2, .32), (3, .1))) * np.minimum(1, t / .006)
+
+
+def chave(grave):
+    """A chave do refletor: um clique curto."""
+    return somar((0, .7 * chiado(.03, 900, 4200, 160)), (.004, .5 * baque(.05, 900 * grave, 420 * grave, 90)))
+
+
+def aplicativo():
+    """Ficam só no Laboratório: baixos, para não competir com o personagem."""
+    troca = lambda f: somar((0, .25 * chiado(.02, 1200, 5000, 220)), (0, nota(.09, f, 42)))
+    return {"trocar-1": (troca(587), -29), "trocar-2": (troca(784), -29),
+            "usar": (somar((0, 1.1 * chave(1)), (.07, .5 * nota(.9, 523, 5)), (.19, .6 * nota(1.0, 784, 4.5))), -24),
+            "desfazer": (somar((0, .5 * nota(.3, 784, 14)), (.1, .6 * nota(.4, 523, 11)), (.2, .5 * chave(.7))), -26)}
+
+
 if __name__ == "__main__":
     for nome, pecas in (("cavaleiro", cavaleiro()), ("cavaleiro-azul", cavaleiro_azul())):
         pasta = PASTA / nome; pasta.mkdir(exist_ok=True)
@@ -162,3 +181,9 @@ if __name__ == "__main__":
         y = np.clip(somar(*[(q, ler(n)) for q, n in hora]), -1, 1)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(R), "-ac", "1", "-i", "-", "-b:a", "128k", str(pasta / "amostra.mp3")],
                        input=(y * 32000).astype("<i2").tobytes(), check=True)
+    pasta = PASTA / "aplicativo"; pasta.mkdir(exist_ok=True)
+    for arquivo, (x, alvo) in aplicativo().items():
+        gravar(pasta / f"{arquivo}.wav", x, alvo)
+    y = somar(*[(q, ler(n)) for q, n in ((.2, "trocar-2"), (1, "trocar-1"), (1.8, "trocar-2"), (3, "usar"), (5, "desfazer"), (6.2, "trocar-1"))])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(R), "-ac", "1", "-i", "-", "-b:a", "128k", str(pasta / "amostra.mp3")],
+                   input=(y * 32000).astype("<i2").tobytes(), check=True)
