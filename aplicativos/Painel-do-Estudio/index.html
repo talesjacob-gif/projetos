@@ -123,7 +123,7 @@ textarea{min-height:80px;display:block}select:disabled{background:var(--mesa);co
 .nomePeca::after{content:"›";grid-column:2;grid-row:1/4;color:var(--azul);font-size:22px;font-weight:700;transition:transform .15s}.nomePeca[aria-expanded=true]::after{transform:rotate(90deg)}
 .aberta{padding:2px 18px 18px}.aberta img,.aberta video{display:block;width:100%;max-height:42vh;object-fit:contain;background:var(--escuro)}.aberta .ver{width:100%;padding:0}.aberta a.leve{width:100%}
 .tocador{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;color:var(--cinza);font-size:15px;font-variant-numeric:tabular-nums}.tocador input{margin:0;padding:0;border:0;min-height:44px;accent-color:var(--azul)}
-.aberta .nota{margin:12px 0 0}
+.aberta .nota{margin:12px 0 0}.sobra{white-space:pre-line}.sobra+.sobra{margin-top:16px}.sobra .decisao{margin-top:10px}.soltas{padding:0 18px 18px}
 .decisao{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.decisao button{text-align:center;border-radius:4px;min-height:52px;font:800 17px/1.1 Cartaz,sans-serif;font-stretch:82%;background:var(--claro);color:var(--fundo-azul)}
 .decisao .sim[aria-pressed=true]{background:var(--verde);color:#fff}.decisao .nao[aria-pressed=true]{background:var(--ambar);color:var(--tinta)}.decisao button:disabled:not([aria-pressed=true]){display:none}
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#0e1338}dialog div{width:100%;height:100%;overflow:auto;display:grid;place-items:center}
@@ -267,6 +267,11 @@ const pecas=d=>d?.material||[];
 const escolhe=nome=>/para o Tales escolher$/.test(nome||""),escolhida=(d,nome)=>escolhe(nome)?pecas(d).find(m=>m.decisao==="gostei"):undefined;
 const paraVer=(d,nome)=>escolhida(d,nome)?0:pecas(d).filter(m=>!m.decisao).length;
 const porMudar=(d,nome)=>escolhida(d,nome)?0:pecas(d).filter(m=>m.decisao==="mudar").length;
+// O item estava em Fazendo só por uma mudança pedida, e a peça dela saiu: volta ao que era. Sem nada por ver, fica Pronto.
+function fecharPedido(d,nome){
+  if(d.situacao!=="Fazendo"||!d.antes||!pecas(d).length||porMudar(d,nome))return;
+  d.situacao=d.antes==="Testando"&&!paraVer(d,nome)?"Pronto":d.antes;delete d.antes;
+}
 // O que impede aprovar um item já marcado como Pronto.
 const emAberto=(d,nome)=>d.situacao==="Pronto"&&escolhe(nome)&&pecas(d).length&&!escolhida(d,nome)?"Falta escolher uma das opções deste item.":porMudar(d,nome)?"Este item ainda tem mudança pedida. Toque em Gostei, se já serve, ou espere a peça nova.":"";
 const cheio=d=>!!d&&(d.nota!==""||d.situacao!=="A fazer"||!!d.ia||pecas(d).length>0);
@@ -389,15 +394,25 @@ function juntarNotas(m,b,d){
 // O último envio pode ter chegado sem a resposta voltar. Em cada campo, se o que está lá é o que foi enviado, a
 // base é o envio: assim, desfazer a edição também conta como mudança.
 const baseDe=(enviado,base,la)=>enviado!==undefined&&enviado===la?enviado:base;
-// "sobras": o que ele escreveu, sem enviar, para um arquivo que mudou no meio. Fica só no aparelho, fora da peça.
-function juntarMaterial(meu,base,dele,envio=[]){
+// "sobras": o que ele escreveu, sem enviar, para um arquivo que mudou no meio. Fica só no aparelho, fora da peça, uma
+// por arquivo de origem. Só sai quando o Tales usa, apaga ou grava um Gostei com ela à vista ("quem" e "para" são a peça
+// e o arquivo desse Gostei: duas peças podem usar o mesmo arquivo).
+const chaveSobra=(k,nome,arquivo)=>JSON.stringify([k,nome,arquivo]);
+const dispensou=(s,d)=>!!s.para&&pecas(d).some(x=>x.nome===s.quem&&x.arquivo===s.para&&x.decisao==="gostei");
+function porSobra(l,id,texto){
+  const ja=l[id]?.texto;l[id]={texto:!ja||texto.includes(ja)?texto:ja.includes(texto)?ja:ja+"\n"+texto,em:new Date().toISOString()};
+}
+const somarSobras=(l,novas)=>{const t={...l};for(const id in novas)porSobra(t,id,novas[id].texto);return t};
+// O Painel de 02/01/2027 guardava só o texto, um por peça.
+const lerSobras=l=>Object.fromEntries(Object.entries(l||{}).map(([id,v])=>{if(id[0]==="[")return [id,v];const q=id.split("|");return [chaveSobra(q.slice(0,3).join("|"),q.slice(3).join("|"),""),{texto:v}]}));
+function juntarMaterial(k,meu,base,dele,envio=[]){
   const acha=(l,n)=>l.find(m=>m.nome===n),lista=[...dele,...meu.filter(m=>!acha(dele,m.nome))],sobras={};let dois=0,ficaram=0;
   const juntas=lista.map(({nome})=>{
     const m=acha(meu,nome),b=acha(base,nome),d=acha(dele,nome),t=acha(envio,nome);
     if(!m)return d;
     // A IA retirou a peça. Ela só sai se o Tales não deixou nela uma resposta que ainda falta enviar.
     if(!d){if(!b)return m;if((m.decisao||"")===(b.decisao||"")&&(m.pedido||"")===(b.pedido||""))return null;ficaram++;return m}
-    const sobra=(de,fica)=>{const x=de.pedido||"";if(de.decisao==="mudar"&&x&&x!==(b?.pedido||"")&&x!==(fica.pedido||""))sobras[nome]=x};
+    const sobra=(de,fica)=>{const x=de.pedido||"";if(de.decisao==="mudar"&&x&&x!==(b?.pedido||"")&&x!==(fica.pedido||""))porSobra(sobras,chaveSobra(k,nome,de.arquivo),x)};
     // Arquivos diferentes: vale o mais novo, com o pedido dele. O texto escrito para o outro não passa para este.
     if(m.arquivo!==d.arquivo){const [novo,velho]=m.arquivo===(b||m).arquivo?[d,m]:[m,d];sobra(velho,novo);return {...novo}}
     const n={...d};
@@ -417,38 +432,59 @@ function juntarItens(meus,base,deles,envio){
     const ia=(m.ia||"")===(b.ia||"")?d.ia:m.ia;if(ia)n.ia=ia;if(m.ficha||d.ficha)n.ficha=true;
     // Situações diferentes nas duas: vale a que ainda pede trabalho.
     n.situacao=m.situacao===d.situacao||m.situacao===situacao?d.situacao:d.situacao===situacao||feito(d.situacao)?m.situacao:d.situacao;
-    const mat=juntarMaterial(pecas(m),pecas(b),pecas(d),pecas(t));dois+=mat.dois;ficaram+=mat.ficaram;for(const n in mat.sobras)sobras[k+"|"+n]=mat.sobras[n];if(mat.juntas.length)n.material=mat.juntas;
+    const mat=juntarMaterial(k,pecas(m),pecas(b),pecas(d),pecas(t));dois+=mat.dois;ficaram+=mat.ficaram;Object.assign(sobras,mat.sobras);if(mat.juntas.length)n.material=mat.juntas;
     if(mat.ficaram&&feito(n.situacao)&&porMudar(n,k.split("|")[2]))n.situacao="Fazendo";
     // Escolhas diferentes em dois aparelhos: fica só a deste.
     const nome=k.split("|")[2];if(escolhe(nome)&&pecas(n).filter(x=>x.decisao==="gostei").length>1){const minha=escolhida(m,nome)?.nome;n.material=pecas(n).map(x=>x.decisao==="gostei"&&x.nome!==minha?{...x,decisao:""}:x)}
     // Chegou peça nova num item que eu tinha acabado de dar como pronto: falta ver.
     if(n.situacao===m.situacao&&m.situacao!==situacao&&m.situacao!==d.situacao&&feito(m.situacao)&&paraVer(d,nome)&&pecas(d).some(x=>!pecas(m).some(y=>y.arquivo===x.arquivo)))n.situacao="Testando";
-    const antes=[m,d].find(x=>x.antes&&x.situacao===n.situacao)?.antes;if(antes)n.antes=antes;
+    // O item só estava em Fazendo por causa de uma mudança pedida na peça que saiu: vale a entrega nova.
+    const pede=i=>pecas(i).some(x=>x.decisao==="mudar");
+    if(m.antes&&m.situacao==="Fazendo"&&n.situacao==="Fazendo"&&pede(m)&&!pede(n))n.situacao=d.situacao;
+    // A junção devolveu o item para Testando, mas tudo nele já tem o Gostei do Tales.
+    if(n.situacao==="Testando"&&m.situacao!=="Testando"&&pecas(n).length&&!paraVer(n,nome)&&(escolhe(nome)||!pede(n))&&pecas(n).some(x=>pecas(d).some(y=>y.nome===x.nome&&!y.decisao&&x.decisao)))n.situacao="Pronto";
+    const antes=d.situacao===n.situacao?d.antes||pede(n)&&m.situacao===n.situacao&&m.antes:m.situacao===n.situacao&&m.antes;if(antes)n.antes=antes;
+    fecharPedido(n,nome);
     itens[k]=n;
   }
   return {itens,dois,ficaram,sobras};
 }
-// A issue é pública: fora de "Pedir mudança", o pedido de uma peça é sempre o que o GitHub confirmou, nunca um
-// texto que só existe aqui. Vale antes de cada envio e sempre que chega uma confirmação, porque a decisão pode
-// ter sido trocada no meio do caminho.
+// Etapa que o GitHub já aprovou: a situação e as decisões gravadas lá são as que valem, aconteça o que acontecer no
+// caminho. Só a peça sem decisão ainda pode ser decidida, e a nota é livre. O texto que não pôde valer vira sobra.
+function protegerAprovadas(p){
+  if(!numeroIssue(p)||!p.versao||!p.base||p.etapa===null)return;
+  for(const [k,b] of Object.entries(p.base)){
+    const [e,,nome]=k.split("|"),n=p.itens[k];if(+e>=p.etapa||!feito(b.situacao)&&p.etapa<4||!n)continue;
+    n.situacao=b.situacao;if(b.antes)n.antes=b.antes;else delete n.antes;
+    const escolheu=!!escolhida(b,nome),devolver=m=>{if(m.decisao==="mudar"&&m.pedido&&!pecas(b).some(y=>y.nome===m.nome&&y.pedido===m.pedido))p.sobras=somarSobras(p.sobras,{[chaveSobra(k,m.nome,m.arquivo)]:{texto:m.pedido}})};
+    const l=pecas(n).filter(m=>{const y=pecas(b).find(y=>y.nome===m.nome&&y.arquivo===m.arquivo);if(y&&!y.decisao&&!escolheu&&p.etapa<4)return true;if(!y||(y.decisao||"")!==(m.decisao||"")||(y.pedido||"")!==(m.pedido||""))devolver(m);return false});
+    const fica=pecas(b).map(y=>l.find(m=>m.nome===y.nome)||{...y});if(fica.length)n.material=fica;else delete n.material;
+  }
+}
+// O que vale antes de cada envio e sempre que chega uma confirmação, porque a decisão pode ter mudado no meio do caminho.
+// A issue é pública: fora de "Pedir mudança", o pedido de uma peça é sempre o que o GitHub confirmou, nunca um texto
+// que só existe aqui.
 function soConfirmado(p){
+  protegerAprovadas(p);
   if(p.base)for(const [k,d] of Object.entries(p.itens))for(const m of pecas(d)){
     if(m.decisao==="mudar")continue;
     const b=pecas(p.base[k]).find(x=>x.nome===m.nome&&x.arquivo===m.arquivo);if(b&&(m.pedido||"")!==(b.pedido||""))m.pedido=b.pedido||"";
   }
+  // O Gostei dado com a sobra à vista foi gravado: ela não serve mais.
+  for(const id in p.sobras)if(dispensou(p.sobras[id],p.base?.[JSON.parse(id)[0]]))delete p.sobras[id];
 }
-// Depois que a decisão sobre a peça nova foi gravada, o que sobrou da anterior não serve mais.
-function limparSobras(p){for(const c in p.sobras){const [e,parte,nome,...peca]=c.split("|"),m=pecas(p.itens[[e,parte,nome].join("|")]).find(m=>m.nome===peca.join("|")),b=pecas(p.base?.[[e,parte,nome].join("|")]).find(x=>x.nome===m?.nome&&x.arquivo===m.arquivo);if(!m||b?.decisao)delete p.sobras[c]}}
 // Recebe o que está no GitHub. A etapa e as aprovações são sempre as de lá; o que falta enviar continua aqui.
 function receber(p,c){
   const d=ler(c),igualAo=i=>i&&resumoItens(i)===resumoItens(d.itens);
   // A resposta do último envio pode ter se perdido no caminho: se é o que está lá, esta é a base.
   const base=!p.pendente?p.itens:igualAo(p.tentativa)?p.tentativa:p.base,{itens,dois,ficaram,sobras}=juntarItens(p.itens,base,d.itens,p.pendente&&p.tentativa);
-  Object.assign(p,{itens,etapa:d.etapa,aprovacoes:d.aprovacoes,reprovacoes:d.reprovacoes,versao:c.updated_at,base:copiaItens(d.itens),tentativa:undefined,juntou:(p.juntou||0)+dois,ficaram:(p.ficaram||0)+ficaram,chegou:(p.chegou||0)+1,sobras:{...p.sobras,...sobras}});
+  Object.assign(p,{itens,etapa:d.etapa,aprovacoes:d.aprovacoes,reprovacoes:d.reprovacoes,versao:c.updated_at,base:copiaItens(d.itens),tentativa:undefined,duvida:undefined,juntou:(p.juntou||0)+dois,ficaram:(p.ficaram||0)+ficaram,chegou:(p.chegou||0)+1,sobras:somarSobras(p.sobras,sobras)});
   soConfirmado(p);p.pendente=!igualAo(p.itens);p.enviar=p.enviar&&p.pendente;salvarAqui(p);
-  // A tela aberta acompanha na hora. Esperar o fim do envio deixaria à mão uma peça que já saiu ou que já foi trocada.
-  if(atual===p&&etapaVista!==null&&telaProjeto?.id===idDe(p))telaProjeto.campos();
+  acompanhar(p);
 }
+// A tela aberta acompanha na hora. Esperar o fim do envio deixaria à mão uma peça que já saiu, que já foi trocada ou
+// que está sendo gravada.
+function acompanhar(p){if(atual===p&&etapaVista!==null&&telaProjeto?.id===idDe(p))telaProjeto.campos()}
 async function conferir(p){
   const c=await registro(p);
   if(c&&c.updated_at>(p.versao||""))receber(p,c);
@@ -459,6 +495,8 @@ async function conferir(p){
     // Versão antiga do aplicativo guardou sem o material: volta do GitHub.
     for(const k in itens)if(pecas(itens[k]).length&&!p.itens[k]?.material)(p.itens[k]=p.itens[k]||{situacao:"A fazer",nota:""}).material=copiaItens(itens[k].material);
   }
+  // O GitHub respondeu: já se sabe o que aconteceu com o último envio.
+  if(p.duvida){p.duvida=undefined;salvarAqui(p)}
   p.conferido=true;return c;
 }
 // O GitHub não avisa quando duas gravações se cruzam: a segunda apaga a primeira. Por isso, só vale depois de
@@ -467,8 +505,11 @@ const CONFERE=2000;
 async function escrever(p,c,muda={}){
   soConfirmado(p);
   const itens=copiaItens(p.itens),corpo={body:texto({...p,...muda,itens})};
-  p.tentativa=itens;salvarAqui(p);
-  const feito=c?await gh(REPO+"issues/comments/"+c.id,{metodo:"PATCH",corpo}):await gh(`${REPO}issues/${numeroIssue(p)}/comments`,{metodo:"POST",corpo});
+  // Até a resposta chegar, não se sabe se valeu: o que o envio aprova ou decide fica preso. Só uma recusa clara solta.
+  p.tentativa=itens;p.duvida="etapa" in muda?"etapa":"envio";salvarAqui(p);acompanhar(p);
+  let feito;
+  try{feito=c?await gh(REPO+"issues/comments/"+c.id,{metodo:"PATCH",corpo}):await gh(`${REPO}issues/${numeroIssue(p)}/comments`,{metodo:"POST",corpo})}
+  catch(e){if(e.status>=400&&e.status<500){p.duvida=undefined;salvarAqui(p)}throw e}
   if(feito.author_association!=="OWNER")throw Object.assign(new Error("O GitHub não reconheceu a conta do dono. Confira a chave."),{status:200});
   await new Promise(r=>setTimeout(r,CONFERE));
   const la=c?await gh(REPO+"issues/comments/"+feito.id):await registro(p);
@@ -477,8 +518,8 @@ async function escrever(p,c,muda={}){
     if(la.id!==feito.id)await gh(REPO+"issues/comments/"+feito.id,{metodo:"PATCH",corpo:{body:"Planejamento repetido, sem uso. Vale o outro comentário do Painel do Estúdio."}}).catch(()=>{});
     receber(p,la);return la;
   }
-  Object.assign(p,muda,{versao:feito.updated_at,base:itens,tentativa:undefined});
-  soConfirmado(p);limparSobras(p);
+  Object.assign(p,muda,{versao:feito.updated_at,base:itens,tentativa:undefined,duvida:undefined});
+  soConfirmado(p);
   // O que foi escrito durante o envio continua pendente.
   p.pendente=resumoItens(p.itens)!==resumoItens(itens);salvarAqui(p);
 }
@@ -489,7 +530,7 @@ async function enviar(p){
   try{
     await naFila(p,async()=>{
       // Sem versão, o projeto nunca foi salvo: grava mesmo sem nada escrito.
-      const falta=()=>p.pendente||!p.versao;if(!falta())return;
+      const falta=()=>p.pendente||!p.versao;if(!falta()&&!p.duvida)return;
       await conferirConta();let c=await conferir(p);
       // Se o Tales escreveu mais enquanto conferia, espera outro toque em Salvar.
       for(let vez=1;falta()&&p.enviar;vez++){
@@ -511,7 +552,7 @@ async function decidir(p,{pode,pergunta,muda}){
       // A pergunta pode ter ficado aberta por um tempo: confere de novo antes de gravar.
       c=await conferir(p);mudou();const nova=muda();let outra;
       try{outra=await escrever(p,c,nova)}
-      catch(e){if(e instanceof TypeError||!e.status)throw new Error("O sinal caiu no meio. Toque de novo para conferir se a etapa mudou.");throw e}
+      catch(e){if(e instanceof TypeError||!e.status)throw new Error("O sinal caiu no meio. Toque em Conferir etapa para saber se ela mudou.");throw e}
       if(outra&&p.etapa!==nova.etapa)throw new Error("Outra gravação entrou ao mesmo tempo, e a etapa não mudou. Confira e toque de novo.");
       if(!p.pedidos){p.enviar=false;salvarAqui(p)}
       return true;
@@ -620,14 +661,14 @@ const PREFIXO="painel-estudio-v4:";
 // Pedido se identifica pelo número da issue; os outros, pela pasta. Nome repetido não mistura.
 const idDe=p=>numeroIssue(p)?"i"+numeroIssue(p):p.caminho||p.tipo+":"+p.pasta;
 const lerCru=id=>{try{return localStorage.getItem(PREFIXO+id)}catch(e){return null}};
-const paraGuardar=p=>JSON.stringify(Object.fromEntries(["nome","tipo","pasta","caminho","issue","etapa","itens","base","tentativa","aprovacoes","reprovacoes","versao","pendente","enviar","juntou","ficaram","sobras"].map(k=>[k,p[k]])));
+const paraGuardar=p=>JSON.stringify(Object.fromEntries(["nome","tipo","pasta","caminho","issue","etapa","itens","base","tentativa","aprovacoes","reprovacoes","versao","pendente","enviar","juntou","ficaram","sobras","duvida"].map(k=>[k,p[k]])));
 // Outra aba gravou o mesmo projeto: junta, sem perder o que cada uma escreveu.
 function deOutraAba(p,o){
   const antes=p.cru?JSON.parse(p.cru):{},{itens,dois,ficaram,sobras}=juntarItens(p.itens,antes.itens,o.itens);
   // Sobra que uma das abas já usou não volta.
-  const todas={...o.sobras,...p.sobras};for(const c in antes.sobras)if(!o.sobras?.[c]||!p.sobras?.[c])delete todas[c];p.sobras={...todas,...sobras};
+  const dela=lerSobras(o.sobras),tinha=lerSobras(antes.sobras),todas={...dela,...p.sobras};for(const c in tinha)if(!dela[c]||!p.sobras?.[c])delete todas[c];p.sobras=somarSobras(todas,sobras);
   p.itens=itens;p.juntou=Math.max(p.juntou||0,o.juntou||0)+dois;p.ficaram=Math.max(p.ficaram||0,o.ficaram||0)+ficaram;
-  if((o.versao||"")>(p.versao||""))for(const k of ["versao","base","tentativa","etapa","aprovacoes","reprovacoes"])p[k]=o[k],p.chegou=(p.chegou||0)+1;
+  if((o.versao||"")>(p.versao||""))for(const k of ["versao","base","tentativa","duvida","etapa","aprovacoes","reprovacoes"])p[k]=o[k],p.chegou=(p.chegou||0)+1;
   else if(!numeroIssue(p)&&p.etapa===antes.etapa)p.etapa=o.etapa;
   soConfirmado(p);p.pendente=p.versao?resumoItens(p.itens)!==resumoItens(p.base):p.pendente||o.pendente;p.enviar=p.pendente&&(p.enviar||o.enviar);
 }
@@ -654,7 +695,7 @@ function novoProjeto(x,cru){
   // Registro da versão anterior: a etapa que vale é a confirmada pelo GitHub.
   if(g.etapaGH!=null&&numeroIssue(p))p.etapa=g.etapaGH;delete p.etapaGH;
   if(!g.base&&!p.pendente)p.base=copiaItens(p.itens);
-  p.aprovacoes=validas(p.etapa,p.aprovacoes);return p;
+  p.sobras=lerSobras(p.sobras);p.aprovacoes=validas(p.etapa,p.aprovacoes);return p;
 }
 // Usa sempre o mesmo objeto por projeto: a lista nova não troca nada por baixo de quem escreve.
 function montar(l){
@@ -1096,16 +1137,23 @@ function barraDe(p,refazer){
     try{await envio;m=p.pendente?"":"Salvo no GitHub."}catch(x){m=naoFoi(p,x)}
     renovar(p);if(aqui())avisar(m);
   };
-  const acao=botao("Salvar",()=>gravar(),"salvar"),grava=!!numeroIssue(p)&&!!chaveGH();
+  // Só consulta: diz em que etapa o projeto ficou, sem enviar nada.
+  const conferirEtapa=async()=>{
+    p.enviando=(p.enviando||0)+1;avisar();let m;
+    try{await naFila(p,()=>conferir(p));m="Etapa conferida: "+(ETAPAS[p.etapa]||"projeto pronto")+"."}catch(x){m=x instanceof TypeError?"Sem internet. Toque em Conferir etapa quando ela voltar.":x.message}
+    p.enviando--;renovar(p);if(aqui())avisar(m);
+  };
+  const soConfere=()=>p.duvida==="etapa"&&!p.pendente;
+  const acao=botao("Salvar",()=>soConfere()?conferirEtapa():gravar(),"salvar"),grava=!!numeroIssue(p)&&!!chaveGH();
   const pedirChave=()=>{
     let c=document.getElementById("chaveAqui");
     if(!c){c=no("div",null,"caixa");c.id="chaveAqui";c.append(no("strong","Chave do GitHub"),campoChave(()=>{c.remove();refazer()}));rolo.children[naTela()].querySelector(".recado,.pe,.dentro").after(c)}
     c.scrollIntoView({block:"center"});c.querySelector("input").focus({preventScroll:true});
   };
   // Nas folhas a barra só aparece quando há o que fazer: falta a chave, o primeiro registro ou enviar uma mudança.
-  const some=m=>{barra.hidden=!(m||numeroIssue(p)&&SEGURO&&(!grava||!p.versao)||p.pendente||p.enviando)};
+  const some=m=>{barra.hidden=!(m||numeroIssue(p)&&SEGURO&&(!grava||!p.versao)||p.pendente||p.enviando||p.duvida)};
   const mostrar=m=>{
-    acao.disabled=!!p.enviando||!p.pendente&&!!p.versao;some(m);
+    acao.textContent=soConfere()?"Conferir etapa":"Salvar";acao.disabled=!!p.enviando||!p.pendente&&!!p.versao&&!p.duvida;some(m);
     avisoBarra.textContent=p.enviando?"Enviando…":m||(p.pendente?"Há mudanças não enviadas":rodando&&!p.conferido?"Conferindo no GitHub…":p.versao?"Igual ao GitHub em "+new Date(p.versao).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não foi salvo no GitHub");
   };
   if(!numeroIssue(p))avisoBarra.textContent=p.fora?"Rascunho sem pedido: só neste aparelho":"Sem pedido aberto: fica só neste aparelho";
@@ -1218,8 +1266,12 @@ function umItem(p,e,x,nome,tocou,mudou){
   const d=()=>item(p,e,x.nome,nome),caixa=no("section",null,"item"),cab=no("div",null,"cab"),marca=botao("",()=>{tocou();situar(d().situacao!=="Pronto"?"Pronto":antesDoPronto||(e<3&&d().nota.trim()?"Fazendo":"A fazer"))},"marcar"),rotulo=botao("",()=>{tocou();abrir(estados.hidden)},"rotulo"),diz=no("small"),estados=no("div",null,"estados"),nota=no("textarea",null,"escrito"),daIA=no("div",null,"ia");
   // Em etapa aprovada, só o item que ficou aberto pode ser completado. No item pronto, só a peça que ainda espera
   // decisão: ela fica livre até a decisão ser gravada, e a situação do item não muda.
-  const chave=[e,x.nome,nome].join("|"),passada=p.etapa<4&&e<p.etapa,livre=e===p.etapa||passada&&!feito(d().situacao),
-    livrePeca=m=>{if(livre||!passada)return livre;const b=p.base?.[chave];return !escolhida(b,nome)&&!pecas(b).find(y=>y.nome===m.nome&&y.arquivo===m.arquivo)?.decisao},preso=livre?"":p.etapa===null?"escolha a etapa no Resumo":p.etapa>3?"projeto pronto":e<p.etapa?"etapa aprovada":"etapa futura";
+  const chave=[e,x.nome,nome].join("|"),passada=()=>p.etapa<4&&p.etapa!==null&&e<p.etapa,inicio=d().situacao,
+    // Enquanto não se sabe se o último envio valeu, ele conta como gravado. Se ele mudava a etapa, a situação e as decisões esperam.
+    gravados=()=>[p.base?.[chave],...p.duvida?[p.tentativa?.[chave]]:[]],esperaEtapa=()=>p.duvida==="etapa",
+    livre=()=>!esperaEtapa()&&(e===p.etapa||passada()&&!(p.versao?gravados().some(i=>feito(i?.situacao)):feito(inicio))),
+    livrePeca=m=>livre()||!esperaEtapa()&&passada()&&!gravados().some(i=>escolhida(i,nome)||pecas(i).some(y=>y.nome===m.nome&&y.arquivo===m.arquivo&&y.decisao)),
+    preso=()=>livre()?"":esperaEtapa()?"confira a etapa":p.etapa===null?"escolha a etapa no Resumo":p.etapa>3?"projeto pronto":e<p.etapa?"etapa aprovada":"etapa futura";
   let antesDoPronto="",sozinho=false;
   const por=s=>{const v=d();if(s==="Pronto"&&v.situacao!=="Pronto")antesDoPronto=v.situacao;v.situacao=s;delete v.antes;if(feito(s))caixa.querySelector(".faltando")?.remove()};
   const recado=t=>{caixa.querySelector(".faltando")?.remove();const m=no("p",t,"faltando");m.setAttribute("role","alert");caixa.prepend(m);return m};
@@ -1235,8 +1287,8 @@ function umItem(p,e,x,nome,tocou,mudou){
     sozinho=false;por(s);pintar();mudou();
   };
   // Um item aberto por vez: as situações aparecem acima do texto, e ele não sai do lugar.
-  const abrir=v=>{if(!livre||v===!estados.hidden)return;semPulo(nota,()=>{if(v)caixa.parentNode.querySelectorAll(".estados:not([hidden])").forEach(z=>{z.hidden=true;z.parentNode.querySelector(".rotulo").setAttribute("aria-expanded",false)});estados.hidden=!v;rotulo.setAttribute("aria-expanded",v)})};
-  rotulo.append(no("strong",nome===x.nome?"Situação":nome),diz);marca.disabled=rotulo.disabled=!livre;if(livre)rotulo.setAttribute("aria-expanded",false);
+  const abrir=v=>{if(v&&!livre()||v===!estados.hidden)return;semPulo(nota,()=>{if(v)caixa.parentNode.querySelectorAll(".estados:not([hidden])").forEach(z=>{z.hidden=true;z.parentNode.querySelector(".rotulo").setAttribute("aria-expanded",false)});estados.hidden=!v;rotulo.setAttribute("aria-expanded",v)})};
+  rotulo.append(no("strong",nome===x.nome?"Situação":nome),diz);
   estados.hidden=true;estados.setAttribute("role","group");estados.setAttribute("aria-label","Situação de "+nome);
   for(const s of SITUACOES)if(s!=="Reprovado"||e===3){const b=botao("",()=>{situar(s);abrir(false);rotulo.focus({preventScroll:true})});b.innerHTML=marcaDe(s);b.append(s);b.dataset.v=s;estados.append(b)}
   // Texto curto vira título gigante; a letra diminui conforme ele cresce, e o campo mostra tudo.
@@ -1250,7 +1302,7 @@ function umItem(p,e,x,nome,tocou,mudou){
   nota.oninput=()=>{
     d().nota=nota.value;const tem=!!nota.value.trim();
     // Começou a escrever: o item passa para Fazendo. Apagou tudo: volta.
-    if(livre&&e<3)if(tem&&d().situacao==="A fazer"){por("Fazendo");sozinho=true;pintar()}else if(!tem&&sozinho&&d().situacao==="Fazendo"){por("A fazer");sozinho=false;pintar()}
+    if(livre()&&e<3)if(tem&&d().situacao==="A fazer"){por("Fazendo");sozinho=true;pintar()}else if(!tem&&sozinho&&d().situacao==="Fazendo"){por("A fazer");sozinho=false;pintar()}
     medir();mudou();
   };
   nota.onfocus=()=>{tocou();nota.closest(".folha").classList.add("escrevendo");caixa.classList.add("escreve");abrir(true)};nota.onblur=()=>caixa.classList.remove("escreve");
@@ -1258,7 +1310,7 @@ function umItem(p,e,x,nome,tocou,mudou){
   // tudo do seu gosto, e a IA já tendo entregado (Testando), vira Pronto.
   const mat=material(d,q=>{
     tocou();
-    if(q&&livre){
+    if(q&&livre()){
       const v=d(),tem=pecas(v).some(m=>m.decisao==="mudar");
       sozinho=false;
       if(escolhida(v,nome))por("Pronto");
@@ -1270,10 +1322,13 @@ function umItem(p,e,x,nome,tocou,mudou){
     }
     pintar();mudou();
   },escolhe(nome),{livre:livrePeca,id:idDe(p)+"|"+chave,enviado:m=>pecas(p.base?.[chave]).find(y=>y.nome===m.nome&&y.arquivo===m.arquivo)?.pedido||"",
-    sobra:n=>p.sobras?.[chave+"|"+n]||"",usada:n=>{delete p.sobras[chave+"|"+n]}});
+    sobras:()=>Object.entries(p.sobras||{}).map(([id,s])=>{const [k,nome,arquivo]=JSON.parse(id);return {id,k,nome,arquivo,s}}).filter(x=>x.k===chave),
+    tirar:id=>{delete p.sobras[id];salvarAqui(p)},paraNota:t=>{const v=d();v.nota=(v.nota.trim()?v.nota+"\n":"")+t}});
   const pintar=()=>{
-    const v=d(),n=paraVer(v,nome);caixa.dataset.s=v.situacao;marca.innerHTML=marcaDe(v.situacao);marca.setAttribute("aria-label","Pronto: "+nome);marca.setAttribute("aria-pressed",v.situacao==="Pronto");
-    diz.textContent=[v.situacao,...v.ficha&&v.nota&&v.nota===p.ficha?.[["0",x.nome,nome].join("|")]&&!e?["veio do pedido"]:[],...n?[escolhe(nome)?"escolher um":n+" para ver"]:[],...preso?[preso]:[]].join(" · ");
+    const v=d(),n=paraVer(v,nome),solto=livre(),porque=preso();caixa.dataset.s=v.situacao;
+    marca.disabled=rotulo.disabled=!solto;if(!solto){abrir(false);rotulo.removeAttribute("aria-expanded")}else if(!rotulo.hasAttribute("aria-expanded"))rotulo.setAttribute("aria-expanded",!estados.hidden);
+marca.innerHTML=marcaDe(v.situacao);marca.setAttribute("aria-label","Pronto: "+nome);marca.setAttribute("aria-pressed",v.situacao==="Pronto");
+    diz.textContent=[v.situacao,...v.ficha&&v.nota&&v.nota===p.ficha?.[["0",x.nome,nome].join("|")]&&!e?["veio do pedido"]:[],...n?[escolhe(nome)?"escolher um":n+" para ver"]:[],...porque?[porque]:[]].join(" · ");
     for(const b of estados.children)b.setAttribute("aria-pressed",b.dataset.v===v.situacao);
     if(nota.value!==v.nota){nota.value=v.nota;medir()}pintarIA(daIA,v.ia);mat.pintar();
   };
@@ -1303,7 +1358,7 @@ function ampliar(u,nome){
 // Pedido de mudança que o Tales trocou por Gostei antes de enviar: fica só aqui, e volta se ele pedir mudança de novo
 // no mesmo arquivo. Na peça refeita, ele já não vale.
 const rascunhos=new Map();
-function material(d,mudou,umSo,{livre,id,enviado,sobra,usada}){
+function material(d,mudou,umSo,{livre,id,enviado,sobras,tirar,paraNota}){
   const caixa=no("section",null,"material"+(umSo?" escolha":""));let assinatura="",aberta="",so=false,busca="",telas=[],conta,procura=[];const trilho=no("div",null,"trilho");
   const acha=nome=>pecas(d()).find(m=>m.nome===nome);
   // A issue é pública: o texto que saiu da tela sem ser enviado não vai junto com a decisão.
@@ -1311,8 +1366,20 @@ function material(d,mudou,umSo,{livre,id,enviado,sobra,usada}){
     const era=m.decisao||"",r=[id,m.nome,m.arquivo].join("|");m.decisao=v;
     if(era==="mudar"&&v!=="mudar"){const foi=enviado(m);if((m.pedido||"")!==foi){rascunhos.set(r,m.pedido||"");m.pedido=foi}}
     if(v==="mudar"&&rascunhos.has(r)){m.pedido=rascunhos.get(r);rascunhos.delete(r)}
+    // Gostei dispensa o que sobrou das versões anteriores. Só vale depois de gravado: se ele voltar atrás, o texto volta.
+    for(const x of sobras())if(umSo||x.nome===m.nome)if(v==="gostei"){x.s.quem=m.nome;x.s.para=m.arquivo}else if(x.s.quem===m.nome){delete x.s.quem;delete x.s.para}
     return era;
   };
+  // O texto não enviado aparece à parte, e só vai para a issue se ele quiser.
+  const trocada=x=>x.s.em?` A troca foi em ${new Date(x.s.em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}.`:"";
+  function mostrarSobras(onde,l,diz,usar){
+    const nova=JSON.stringify([l.map(x=>[x.id,x.s]),!!usar,l.map(diz)]);if(onde.dataset.v===nova)return;onde.dataset.v=nova;onde.hidden=!l.length;
+    onde.replaceChildren(...l.map(x=>{
+      const c=no("div",null,"sobra"),b=no("div",null,"decisao");
+      b.append(usar?botao("Usar este texto",()=>usar(x)):botao("Levar para a nota",()=>{paraNota(x.s.texto);tirar(x.id);mudou()}),botao("Apagar",()=>{if(!confirm("Apagar este texto deste aparelho? Não dá para desfazer."))return;tirar(x.id);pintar()}));
+      c.append(no("p",diz(x)+x.s.texto,"nota"),...trocada(x)?[no("p",trocada(x).trim(),"nota")]:[],b);return c}));
+  }
+  const soltas=no("div",null,"soltas"),atualizar=()=>pintar();
   // As opções de uma escolha ficam todas abertas, lado a lado; no resto, uma peça por vez.
   const abrirTodas=()=>telas.forEach(x=>x.abrir(umSo||x.nome===aberta));
   const filtrar=()=>telas.forEach(x=>{const m=acha(x.nome);x.peca.hidden=so&&!!m.decisao&&!x.agora||!(m.nome+" "+(m.quando||"")).toLowerCase().includes(busca)});
@@ -1340,11 +1407,10 @@ function material(d,mudou,umSo,{livre,id,enviado,sobra,usada}){
         b.oninput=()=>{if(meu())som.currentTime=b.value*som.duration};
       }
       const dois=no("div",null,"decisao"),antes=no("p",null,"nota"),pedido=campo("O que mudar","Escreva a mudança","",v=>{const m=minha();if(m)m.pedido=v}),texto=pedido.querySelector("textarea");
-      // A peça foi refeita enquanto ele escrevia: o texto não enviado aparece à parte, e só vai se ele quiser.
-      const resto=no("div"),doResto=no("p",null,"nota"),usar=botao("Usar este texto",()=>{const v=sobra(nome);if(!v||!minha())return mudou();decide("mudar");minha().pedido=v;usada(nome);mudou();texto.focus()},"leve");usar.style.marginTop="10px";resto.append(doResto,usar);
-      const decide=v=>{const m=minha();if(!m)return mudou();const era=decidido(m,m.decisao===v?"":v);if(umSo&&m.decisao==="gostei")pecas(d()).forEach(x=>{if(x!==m&&x.decisao==="gostei")x.decisao=""});telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
+      const resto=no("div"),usar=x=>{if(!minha()||!livre(minha()))return atualizar();if(minha().decisao!=="mudar")decide("mudar");const m=minha(),ja=m.pedido===enviado(m)?"":m.pedido||"";m.pedido=ja?ja+"\n"+x.s.texto:x.s.texto;tirar(x.id);mudou();texto.focus()};
+      const decide=v=>{const m=minha();if(!m||!livre(m))return atualizar();const era=decidido(m,m.decisao===v?"":v);if(umSo&&m.decisao==="gostei")pecas(d()).forEach(x=>{if(x!==m&&x.decisao==="gostei")x.decisao=""});telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
       const sim=botao(umSo?"Escolher este":"Gostei",()=>decide("gostei"),"sim"),nao=botao("Pedir mudança",()=>decide("mudar"),"nao");dois.append(sim,nao);dentro.append(aviso,antes,resto,dois,pedido);
-      pintarDentro=()=>{const m=acha(nome),x=m.decisao||"",s=sobra(nome);sim.disabled=nao.disabled=texto.readOnly=!livre(m);resto.hidden=!s||x!==""||!livre(m);doResto.textContent="Você escreveu para outra versão e não enviou: "+s;sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";antes.hidden=!m.pedido||x!=="";antes.textContent="Você tinha pedido: "+(m.pedido||"")};
+      pintarDentro=()=>{const m=acha(nome),x=m.decisao||"",pode=livre(m);sim.disabled=nao.disabled=texto.readOnly=!pode;mostrarSobras(resto,sobras().filter(y=>y.nome===nome&&!dispensou(y.s,d())),y=>pode?y.arquivo===a?"Você escreveu e não enviou: ":"Você escreveu para outra versão e não enviou: ":"A decisão já estava gravada. Você escreveu e não enviou: ",pode&&usar);sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";antes.hidden=!m.pedido||x!=="";antes.textContent="Você tinha pedido: "+(m.pedido||"")};
     };
     const pintar=()=>{const {decisao:x="",quando=""}=acha(nome);if(legenda.textContent!==quando)legenda.textContent=quando;legenda.hidden=!quando;marca.hidden=!x;if(x)pintarEstado(marca,x==="gostei"?"Pronto":"Fazendo",x==="gostei"?umSo?"Escolhido":"Gostei":"Mudança pedida");if(!umSo)cabeca.setAttribute("aria-label",`${nome}, ${x?marca.textContent:"esperando você"}`);pintarDentro()};
     const abrir=v=>{if(v&&!montado){montado=true;montar();pintar()}dentro.hidden=!v;if(!umSo)cabeca.setAttribute("aria-expanded",v);if(v)return;dentro.querySelector("video")?.pause();
@@ -1354,8 +1420,7 @@ function material(d,mudou,umSo,{livre,id,enviado,sobra,usada}){
   }
   function refazer(){
     const l=pecas(d()),chave=m=>[m.nome,m.arquivo].join("|");
-    if(!conta){conta=no("p");caixa.append(no("h2","Material"),conta);if(umSo)caixa.append(trilho)}
-    caixa.hidden=!l.length;
+    if(!conta){conta=no("p");caixa.append(no("h2","Material"),conta);if(umSo)caixa.append(trilho);caixa.append(soltas)}
     // Peça de mesmo arquivo não sai do lugar, nem quando a legenda muda: quem está escrevendo nela não perde o teclado.
     for(const x of telas)if(!l.some(m=>chave(m)===x.chave)){if(tocando&&x.peca.contains(tocando))parar();x.peca.remove()}
     telas=l.map(m=>telas.find(x=>x.chave===chave(m))||umaPeca(m));
@@ -1372,6 +1437,7 @@ function material(d,mudou,umSo,{livre,id,enviado,sobra,usada}){
   const pintar=v=>{
     const nova=JSON.stringify(pecas(d()).map(m=>[m.nome,m.quando,m.arquivo])),mudaram=nova!==assinatura;
     if(mudaram){assinatura=nova;refazer()}
+    const orfas=sobras().filter(x=>!acha(x.nome)&&!dispensou(x.s,d()));mostrarSobras(soltas,orfas,x=>`Você escreveu sobre "${x.nome}", que saiu da lista, e não enviou: `);caixa.hidden=!telas.length&&!orfas.length;conta.hidden=!telas.length;
     if(!telas.length)return;
     telas.forEach(x=>x.pintar());contar();filtrar();
     // Os arquivos só são baixados quando o item está na tela.
