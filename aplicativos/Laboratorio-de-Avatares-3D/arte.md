@@ -27,3 +27,13 @@ Mesma tela e mesmo momento nos três: a versão 1 comemora, a 2 levanta a guarda
 Das referências só veio a ideia: nenhuma imagem delas foi usada. Cavaleiro e baú são do [KayKit](PACOTES.md), CC0. Cenários e ícones foram feitos para este projeto. O que gerou as imagens está em `caminhos/fonte/`; para abrir de novo, faltam o Three.js 0.180 e as letras acima.
 
 **Em movimento:** `caminhos/ver.html` mostra os três com a mesma cena do protótipo, para o Tales ver em qual enxerga melhor. Trocar de caminho mantém o momento, o giro e a aproximação. Nos Dois Refletores, o giro move a câmera: chão, baú e refletor ficam no lugar, e cada lado tem a própria câmera, no mesmo ângulo. É uma página de teste e sai depois da escolha. Licenças das letras em `caminhos/letras/LICENCA.txt`.
+
+## Ideia nova em teste: os dois no mesmo lugar
+
+Depois de ver os três caminhos em movimento, o Tales não gostou e pediu para focar no personagem, e não no cenário. Nenhum dos três foi escolhido. A ideia nova está em [`foco/`](foco/index.html), como teste, e ainda depende da aprovação dele.
+
+- Um personagem por vez, em tela cheia, sem cenário. Um toque põe a outra versão no mesmo lugar, na mesma pose e no mesmo instante.
+- No meio, uma linha mostra metade de cada versão. Em **Forma**, laranja é o que só a 1 tem e azul é o que só a 2 tem.
+- **Corpo, Rosto e Forma** levam a câmera ao que interessa. Ações soltas substituem a cena do baú.
+- Entram os 9 personagens com esqueleto e os 450 animais das [coleções](colecoes/README.md), de licença CC0. O tamanho na tela é ajustado sozinho. Da mesma família, a escala é igual para as duas; em famílias diferentes, cada um ocupa a tela, então o tamanho real não se compara.
+- O "Cavaleiro azul", com cabeça menor e capa azul, é o cavaleiro do pacote alterado na hora, só para haver uma segunda versão.

@@ -1,0 +1,123 @@
+// Teste: os dois no mesmo lugar. Um personagem por vez, em tela cheia; a outra versão entra na mesma pose e no mesmo instante.
+import * as T from './three-foco.js'
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],prende=(x,a,b)=>Math.max(a,Math.min(b,x)),COL='../colecoes/'
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches
+const e={par:['aventureiros/knight','aventureiros/knight#1'],ver:0,corte:.5,foco:'corpo',acao:'Parado',t:0,roda:!calmo,giro:0,altura:0,zoom:1}
+// Armas que cada um segura. O resto do equipamento vem junto no modelo e fica escondido.
+const ARMAS=/^(?:[12]H_|Knife|Throwable|Spellbook|Mug|.*_Shield$)/,LEVA={knight:['1H_Sword','Round_Shield'],mage:['2H_Staff'],barbarian:['2H_Axe'],rogue:['Knife'],rogue_hooded:['Knife']}
+const ACOES={Parado:'Idle',Andar:'Walking_A',Correr:'Running_A',Pular:'Jump_Full_Short',Festejar:'Cheer',Defender:'Blocking',Atacar:'1H_Melee_Attack_Chop',Sentar:'Sit_Floor_Idle'}
+const palco=$('#palco'),area=$('#area'),teste=$('#teste');let sujo=true,atores=[null,null],catalogo=new Map(),vez=0,render,cam,cena,chao
+
+const abertos=new Map(),arquivo=id=>{const a=id.split('#')[0];if(!abertos.has(a))abertos.set(a,new Promise((ok,nao)=>new T.GLTFLoader().load(COL+a+'.glb',ok,undefined,nao)).catch(x=>{abertos.delete(a);throw x}));return abertos.get(a)}
+function azul(m){const i=m.map.image,k=document.createElement('canvas');k.width=i.width;k.height=i.height;const x=k.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,k.width,k.height),p=d.data
+  for(let q=0;q<p.length;q+=4)if(p[q]>p[q+1]*1.6&&p[q]>p[q+2]*1.6){const v=p[q];p[q]=v*.18;p[q+1]=v*.5;p[q+2]=Math.min(255,v*1.05)}x.putImageData(d,0,0)
+  const t=new T.CanvasTexture(k);t.colorSpace=m.map.colorSpace;t.flipY=m.map.flipY;const n=m.clone();n.map=t;return n}
+
+// Qualquer personagem entra: mede o corpo, ajusta o tamanho, põe no centro e acha o rosto.
+async function montar(id){
+  const g=await arquivo(id),nome=id.split('/')[1].split('#')[0],variante=id.includes('#'),corpo=T.clone(g.scene),grupo=new T.Group(),humano=!id.startsWith('fauna/'),olhos=[]
+  let novo=null;const sobra=[];corpo.traverse(o=>{if(ARMAS.test(o.name)&&!LEVA[nome]?.includes(o.name))sobra.push(o)});sobra.forEach(o=>o.removeFromParent())
+  corpo.traverse(o=>{if(!o.isMesh)return;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;if(variante)o.material=novo??=azul(o.material);if(/olho|iris/.test(o.material.name))olhos.push(o)})
+  const mixer=new T.AnimationMixer(corpo),acoes={};const poe=(k,c)=>{const q=g.animations.find(a=>a.name===c);if(q){const a=mixer.clipAction(q);a.play();a.setEffectiveWeight(0);acoes[k]=a}}
+  if(humano)for(const [k,c] of Object.entries(ACOES))poe(k,c);else{poe('Parado',g.animations[0].name);poe('Gesto',g.animations.at(-1).name)}
+  const cabeca=humano?corpo.getObjectByName('head'):null,testa=humano?null:corpo.getObjectByName('rig_cabeca'),a={id,humano,corpo,grupo,mixer,acoes,cabeca,testa,menor:variante,olhos,antes:null,agora:null,novo}
+  acoes.Parado.setEffectiveWeight(1);mixer.update(0);if(variante)cabeca.scale.setScalar(.8);corpo.updateMatrixWorld(true)
+  const cx=new T.Box3().setFromObject(corpo,true),tam=cx.getSize(new T.Vector3()),m=cx.getCenter(new T.Vector3())
+  corpo.position.set(-m.x,-cx.min.y,-m.z);grupo.add(corpo);grupo.rotation.y=humano?-.12:Math.PI+.95 // os animais do pacote olham para trás, e de lado se lê melhor
+  a.tam=tam;a.cabe=Math.min(2.05/tam.y,(humano?2.05:1.85)/Math.hypot(tam.x,tam.z*(humano?.4:1)));return a}
+const familia=()=>atores[0]?.humano&&atores[1]?.humano
+function medir(){ // Da mesma família, a escala é a mesma: a diferença de tamanho é de verdade.
+  const s=familia()?Math.min(atores[0].cabe,atores[1].cabe):0;atores.forEach(a=>{a.grupo.scale.setScalar(s||a.cabe);a.s=s||a.cabe})}
+const v3=new T.Vector3(),caixa=new T.Box3()
+function rosto(a,p){if(a.cabeca){a.cabeca.getWorldPosition(p);p.y+=.42*a.s;return .78*a.s}
+  if(a.testa){caixa.setFromObject(a.testa).getCenter(p);return prende(caixa.getSize(v3).length()*.5,.16,.8)}
+  if(a.olhos.length){caixa.makeEmpty();a.olhos.forEach(o=>caixa.expandByObject(o));caixa.getCenter(p);return prende(caixa.getSize(v3).length()*1.5,.24,.5)}
+  p.set(0,a.tam.y*a.s*.55,0).addScaledVector(v3.set(0,0,-1).applyQuaternion(a.grupo.quaternion),a.tam.z*a.s*.3);return .6}
+
+async function chamar(par){
+  const minha=++vez;$('#aviso').textContent='Chamando os atores…'
+  try{const novos=await Promise.all(par.map(montar));if(minha!==vez)return
+    atores.forEach(a=>{if(a){cena.remove(a.grupo);a.mixer.stopAllAction();a.mixer.uncacheRoot(a.corpo);a.corpo.traverse(o=>o.skeleton?.dispose());a.novo?.map.dispose();a.novo?.dispose()}})
+    e.par=par;atores=novos;atores.forEach(a=>cena.add(a.grupo));medir()
+    for(const [id,g] of abertos)if(!par.some(p=>p.split('#')[0]===id)){abertos.delete(id);g.then(x=>x.scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [].concat(o.material)){m.map?.dispose();m.dispose()}}})).catch(()=>{})}
+    if(!acoesDoPar().some(([k])=>k===e.acao))e.acao='Parado';mirando=null;$('#aviso').textContent=''}
+  catch(x){console.warn(x);if(minha!==vez)return;$('#aviso').innerHTML='<span>Um dos atores não abriu. Confira a internet.</span>';const b=document.createElement('button');b.textContent='Tentar de novo';b.onclick=()=>chamar(par);$('#aviso').append(b)}
+  atualizar()}
+const item=id=>catalogo.get(id)??{nome:id}
+function acoesDoPar(){if(familia())return Object.keys(ACOES).filter(k=>atores.every(a=>a.acoes[k])).map(k=>[k,k])
+  const g=[...new Set(e.par.map(p=>item(p).gesto))];return[['Parado','Parado'],['Gesto',g.length===1&&g[0]?g[0]:'Em ação']]}
+function atuar(a){const quero=a.acoes[e.acao]??a.acoes[e.acao==='Gesto'?'Festejar':'Parado'];if(quero!==a.agora){a.antes=a.agora;a.agora=quero;a.mudou=performance.now()}
+  const p=a.antes&&e.roda&&!calmo?prende((performance.now()-a.mudou)/220,0,1):1;for(const x of Object.values(a.acoes))x.setEffectiveWeight(0)
+  if(p<1){a.antes.time=e.t%a.antes.getClip().duration;a.antes.setEffectiveWeight(1-p);sujo=true}else a.antes=null
+  quero.time=e.t%quero.getClip().duration;quero.setEffectiveWeight(p);a.mixer.update(0);if(a.menor)a.cabeca.scale.setScalar(.8);a.grupo.updateMatrixWorld(true)}
+
+let mirando=null;const alvo=new T.Vector3(),q0=new T.Vector3()
+function mirar(dt){ // Para onde cada câmera olha. Da mesma família, as duas olham para o mesmo ponto.
+  const pontos=atores.map(a=>{const p=new T.Vector3();let r;if(e.foco==='rosto')r=rosto(a,p);else{p.set(0,a.tam.y*a.s*.5,0);r=.97}return{p,r}})
+  if(familia()){pontos[0].p.add(pontos[1].p).multiplyScalar(.5);pontos[1].p.copy(pontos[0].p);pontos[0].r=pontos[1].r=Math.max(pontos[0].r,pontos[1].r)}
+  if(!mirando||calmo||!e.roda&&dt===null){mirando=pontos;return}
+  const k=1-Math.exp(-(dt||.016)*9);pontos.forEach((n,i)=>{const m=mirando[i];if(m.p.distanceTo(n.p)+Math.abs(m.r-n.r)>.002)sujo=true;m.p.lerp(n.p,k);m.r+=(n.r-m.r)*k})}
+function camera(i,asp){const {p,r}=mirando[i],meia=Math.tan(cam.fov*Math.PI/360),d=Math.max(r*1.2/meia,r/(meia*asp))/e.zoom,a=prende(.13+e.altura,-.05,1.35),g=-e.giro
+  cam.position.set(p.x+Math.sin(g)*Math.cos(a)*d,p.y+Math.sin(a)*d,p.z+Math.cos(g)*Math.cos(a)*d);cam.lookAt(p);cam.updateMatrixWorld()}
+const cor=(c,x={})=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide,toneMapped:false,...x}),CREME=0xf4e9d4
+let SOMBRA,TINTA
+function desenhar(dt){
+  const w=area.clientWidth,h=area.clientHeight;if(!w||!h)return
+  if(palco.dataset.tam!==w+'x'+h){palco.dataset.tam=w+'x'+h;render.setPixelRatio(Math.min(devicePixelRatio,2));render.setSize(w,h,false)}
+  const forma=e.foco==='forma',meio=e.ver==='meio';render.setScissorTest(false);render.setClearColor(forma?CREME:0,forma?1:0);render.clear();if(atores.some(a=>!a))return
+  atores.forEach(atuar);mirar(dt);cam.aspect=w/h;cam.updateProjectionMatrix();chao.visible=!forma;render.shadowMap.enabled=!forma
+  const um=i=>{atores.forEach((a,n)=>a.grupo.visible=n===i);camera(i,w/h);render.render(cena,cam)}
+  if(forma&&meio){for(const i of [0,1]){cena.overrideMaterial=TINTA[i];um(i)}}
+  else if(meio){render.setScissorTest(true);const x=Math.round(w*e.corte);if(x>0){render.setScissor(0,0,x,h);um(0)}if(x<w){render.setScissor(x,0,w-x,h);um(1)}}
+  else{cena.overrideMaterial=forma?SOMBRA:null;um(e.ver)}
+  cena.overrideMaterial=null}
+let antes=0;const quadros=[]
+function quadro(agora){const dt=Math.min(.1,(agora-antes)/1000);antes=agora;if(e.roda&&atores[0]&&$('#escolha').hidden){e.t+=dt;sujo=true;quadros.push(dt);if(quadros.length>300)quadros.shift()}if(sujo){sujo=false;desenhar(dt)}requestAnimationFrame(quadro)}
+
+const PAUSA='<svg width="22" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M4 4h4.4v16H4zM11.6 4H16v16h-4.4z"/></svg>',TOCA='<svg width="22" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M4 3l14 9-14 9z"/></svg>'
+function atualizar(){
+  const forma=e.foco==='forma',meio=e.ver==='meio';teste.classList.toggle('forma',forma);$$('#focos [data-foco]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.foco===e.foco))
+  $$('#quem button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===String(e.ver)));$$('#quem span').forEach((s,i)=>s.textContent=item(e.par[i]).nome)
+  $('#pausa').innerHTML=e.roda?PAUSA:TOCA;$('#pausa').setAttribute('aria-label',e.roda?'Pausar':'Continuar');$('#corte').hidden=!meio||forma;$('#corte').style.left=e.corte*100+'%';$('#corte').setAttribute('aria-valuenow',Math.round(e.corte*100))
+  $('#centro').hidden=!(e.giro||e.altura||e.zoom!==1);$('#dica').textContent=!meio?'Toque no personagem para trocar.':forma?'Laranja: só na 1. Azul: só na 2. Escuro: igual.':'Arraste a linha para comparar.'
+  if(atores[0]){const l=acoesDoPar(),k=l.join();if($('#acoes').dataset.k!==k){$('#acoes').dataset.k=k;$('#acoes').innerHTML=l.map(([a,n])=>`<button data-a="${a}">${n}</button>`).join('')}}
+  $$('#acoes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===e.acao));sujo=true}
+$('#focos').onclick=v=>{const f=v.target.closest('[data-foco]')?.dataset.foco;if(f){e.foco=f;e.zoom=1;atualizar()}}
+$('#acoes').onclick=v=>{const b=v.target.closest('button');if(b){e.acao=b.dataset.a;e.t=0;b.scrollIntoView({inline:'center',block:'nearest'});atualizar()}}
+$('#quem').onclick=v=>{const q=v.target.closest('button')?.dataset.ver;if(q){e.ver=q==='meio'?q:+q;atualizar()}}
+$('#pausa').onclick=()=>{e.roda=!e.roda;atualizar()};$('#centro').onclick=()=>{Object.assign(e,{giro:0,altura:0,zoom:1});atualizar()}
+
+const dedos=new Map();let toque=null,pinca=0;const vao=()=>{const [a,b]=[...dedos.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
+palco.onpointerdown=v=>{palco.setPointerCapture(v.pointerId);dedos.set(v.pointerId,{x:v.clientX,y:v.clientY});toque=dedos.size===1?{x:v.clientX,y:v.clientY,q:performance.now()}:null;if(dedos.size===2)pinca=vao()}
+palco.onpointermove=v=>{const p=dedos.get(v.pointerId);if(!p)return;const dx=v.clientX-p.x,dy=v.clientY-p.y;p.x=v.clientX;p.y=v.clientY;if(toque&&Math.hypot(v.clientX-toque.x,v.clientY-toque.y)>8)toque=null
+  if(dedos.size===2){const d=vao();e.zoom=prende(e.zoom*d/pinca,.6,4);pinca=d;atualizar()}else if(dedos.size===1&&!toque){e.giro+=dx*.01;e.altura=prende(e.altura+dy*.006,-.18,1.22);atualizar()}}
+palco.onpointerup=palco.onpointercancel=v=>{dedos.delete(v.pointerId);if(v.type==='pointerup'&&toque&&performance.now()-toque.q<500&&e.ver!=='meio'){e.ver=1-e.ver;atualizar()}toque=null;if(dedos.size===2)pinca=vao()}
+palco.addEventListener('wheel',v=>{v.preventDefault();e.zoom=prende(e.zoom*Math.exp(-v.deltaY*.001),.6,4);atualizar()},{passive:false})
+const corte=$('#corte');corte.onpointerdown=v=>corte.setPointerCapture(v.pointerId);corte.onpointermove=v=>{if(!corte.hasPointerCapture(v.pointerId))return;const r=area.getBoundingClientRect();e.corte=prende((v.clientX-r.left)/r.width,.04,.96);atualizar()}
+corte.onkeydown=v=>{const d={ArrowLeft:-.05,ArrowRight:.05}[v.key];if(d){e.corte=prende(e.corte+d,.04,.96);atualizar()}}
+
+// Escolha: todos os personagens 3D com movimento que o Estúdio já tem.
+let marcados=[],tipo='Todos';const liso=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function listar(){const b=liso($('#busca').value.trim()),l=[...catalogo.values()].filter(i=>(tipo==='Todos'||i.tipo===tipo)&&(!b||liso(i.nome).includes(b)))
+  $('#lista').innerHTML=l.map(i=>`<button data-id="${i.id}" class="${i.id.includes('#')?'v1':''}"><img loading="lazy" alt="" width="92" height="92" src="${COL}${i.previa}"><span>${i.nome}</span></button>`).join('')||'<p>Ninguém com esse nome.</p>';marcar()}
+function marcar(){$$('#lista button').forEach(b=>{const n=marcados.indexOf(b.dataset.id);b.setAttribute('aria-pressed',n>=0);b.querySelector('u')?.remove();if(n>=0)b.insertAdjacentHTML('afterbegin',`<u>${n+1}</u>`)})
+  const c=$('#comparar'),q=marcados.filter(Boolean);c.disabled=q.length<2;c.textContent=q.length<2?`Escolha ${q.length?'mais um':'dois'}`:`Comparar ${item(marcados[0]).nome} e ${item(marcados[1]).nome}`}
+$('#elenco').onclick=()=>{marcados=[...e.par];$('#busca').value='';tipo='Todos';tipos();listar();$('#escolha').hidden=false;teste.inert=true;$('#volta').focus()}
+const fechar=()=>{$('#escolha').hidden=true;teste.inert=false;$('#elenco').focus();sujo=true};$('#volta').onclick=fechar;$('#escolha').onkeydown=v=>{if(v.key==='Escape')fechar()}
+$('#lista').onclick=v=>{const id=v.target.closest('button')?.dataset.id;if(!id)return;const n=marcados.indexOf(id);if(n>=0)marcados[n]=null;else{const livre=[0,1].find(i=>!marcados[i]);marcados[livre??1]=id}marcar()}
+$('#busca').oninput=()=>{listar();$('#lista').scrollTop=0};const tipos=()=>{$('#tipos').innerHTML=['Todos',...new Set([...catalogo.values()].map(i=>i.tipo))].map(t=>`<button aria-pressed="${t===tipo}">${t}</button>`).join('')}
+$('#tipos').onclick=v=>{const b=v.target.closest('button');if(b){tipo=b.textContent;$$('#tipos button').forEach(x=>x.setAttribute('aria-pressed',x===b));listar();$('#lista').scrollTop=0}}
+$('#comparar').onclick=()=>{fechar();Object.assign(e,{ver:0,giro:0,altura:0,zoom:1,t:0});chamar([...marcados])}
+
+try{
+  render=new T.WebGLRenderer({canvas:palco,antialias:true,alpha:true,stencil:true});render.autoClear=false;render.toneMapping=T.ACESFilmicToneMapping;render.toneMappingExposure=1.15;render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap
+  cam=new T.PerspectiveCamera(26,1,.05,80);cena=new T.Scene();cena.add(new T.HemisphereLight(0xfff3e0,0x6a4b3a,1.7))
+  const l=new T.DirectionalLight(0xffe7c4,3.2);l.position.set(-3,6,6);l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.normalBias=.02;l.shadow.radius=5;Object.assign(l.shadow.camera,{left:-2.6,right:2.6,top:2.8,bottom:-2.4,near:1,far:16});cena.add(l);const c=new T.DirectionalLight(0x9fb9ff,2);c.position.set(4,4,-5);cena.add(c)
+  chao=new T.Mesh(new T.PlaneGeometry(30,30),new T.ShadowMaterial({opacity:.34}));chao.rotation.x=-Math.PI/2;chao.receiveShadow=true;cena.add(chao)
+  SOMBRA=cor(0x241a14);TINTA=[0xff9a4d,0x6f9bff].map((x,i)=>cor(x,{blending:T.MultiplyBlending,premultipliedAlpha:true,transparent:true,depthTest:false,depthWrite:false,stencilWrite:true,stencilRef:i+1,stencilFunc:T.NotEqualStencilFunc,stencilZPass:T.ReplaceStencilOp})) // cada ponto da tela recebe a tinta de cada versão uma vez só
+  new ResizeObserver(()=>{sujo=true}).observe(area);requestAnimationFrame(t=>{antes=t;quadro(t)})
+  const c0=await (await fetch(COL+'catalogo.json')).json(),por=(p,i,x={})=>{const id=p+'/'+i.id+(x.v??'');catalogo.set(id,{id,nome:x.nome??i.nome,tipo:i.tipo,gesto:i.gesto,previa:`${p}/previas/${i.id}.webp`})}
+  for(const p of ['aventureiros','esqueletos','fauna'])for(const i of c0[p].itens)if(i.clipes){por(p,i,i.id==='knight'?{nome:'Cavaleiro'}:{});if(i.id==='knight')por(p,i,{v:'#1',nome:'Cavaleiro azul'})}
+  atualizar();chamar(e.par)
+}catch(x){console.warn(x);$('#aviso').textContent=render?'O catálogo não abriu. Confira a internet e abra a página de novo.':'Este aparelho não conseguiu abrir o 3D.'}
+window.foco={e,rosto:i=>{const p=new T.Vector3(),r=rosto(atores[i],p);return[p.x,p.y,p.z,r]},quadros,chamar,atualizar,total:()=>catalogo.size,pronto:()=>atores.every(Boolean)&&!$('#aviso').textContent,ir(t){e.roda=false;e.t=t;mirando=null;atualizar()},atores:()=>atores}
