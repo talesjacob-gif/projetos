@@ -108,6 +108,46 @@
    "titulo": "Ovary. Leeds Histology Guide",
    "link": "https://histology.leeds.ac.uk/home/female/ovary/"
   },
+  "hTuba": {
+   "titulo": "Oviduct. Leeds Histology Guide",
+   "link": "https://www.histology.leeds.ac.uk/female/oviduct.php"
+  },
+  "hTubaP": {
+   "titulo": "Fallopian tube. Dictionary of normal tissue, Human Protein Atlas",
+   "link": "https://v20.proteinatlas.org/learn/dictionary/normal/fallopian+tube"
+  },
+  "hTubaS": {
+   "titulo": "Oviduct. Histology at SIU",
+   "link": "https://histology.siu.edu/erg/oviduct.htm"
+  },
+  "hUteroL": {
+   "titulo": "Uterus. Leeds Histology Guide",
+   "link": "https://histology.leeds.ac.uk/home/female/uterus/"
+  },
+  "hUteroS": {
+   "titulo": "Uterus. Histology at SIU",
+   "link": "https://histology.siu.edu/erg/uterus.htm"
+  },
+  "hUteroM": {
+   "titulo": "Uterus. Histology Guide, University of Minnesota",
+   "link": "https://histologyguide.com/slideview/MHS-223-uterus/18-slide-1.html"
+  },
+  "hEndS": {
+   "titulo": "Endometrium, secretory. Histology at SIU",
+   "link": "https://histology.siu.edu/erg/RE023b.htm"
+  },
+  "hCiclo": {
+   "titulo": "Uterine Cycle. Anatomy and Physiology, UEN Pressbooks",
+   "link": "https://uen.pressbooks.pub/anatomyphysiology2/chapter/uterine-cycle/"
+  },
+  "endAtlas": {
+   "titulo": "Single-cell transcriptomic atlas of the human endometrium. bioRxiv",
+   "link": "https://www.biorxiv.org/content/biorxiv/early/2019/05/08/350538.full.pdf"
+  },
+  "decid": {
+   "titulo": "Decidualization of the human endometrium. PMC",
+   "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6046526/"
+  },
   "seer": {
    "titulo": "Testes. SEER Training Modules, National Cancer Institute",
    "link": "https://training.seer.cancer.gov/anatomy/reproductive/male/testes.html"
@@ -765,7 +805,8 @@
    "origem": {
     "id": "em_canal",
     "semana": 12
-   }
+   },
+   "mergulho": "utero"
   },
   "istmo_utero": {
    "nome": "Istmo do útero (segmento inferior)",
@@ -1083,7 +1124,8 @@
    "origem": {
     "id": "em_muller",
     "semana": 12
-   }
+   },
+   "mergulho": "tuba"
   },
   "infundibulo_tuba": {
    "nome": "Infundíbulo da tuba uterina",
@@ -4462,6 +4504,530 @@
     }
    ]
   },
+  "tb_pregas": {
+   "nome": "Pregas da mucosa da tuba",
+   "latim": "Plicae tubariae",
+   "ingles": "Mucosal folds of uterine tube",
+   "camada": "celulas",
+   "cor": "#e77f85",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Dobras da mucosa que correm ao longo da tuba. São muito desenvolvidas na ampola e no infundíbulo, e poucas no istmo.",
+     "fontes": [
+      "hTuba",
+      "hTubaS"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Aproximam do ovócito as células com cílios, que o movem para o lado do útero.",
+     "fontes": [
+      "hTubaS",
+      "tubaR"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhadas maiores e em menor número do que são.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "tuba_parede"
+  },
+  "tb_serosa": {
+   "nome": "Serosa da tuba",
+   "latim": "Tunica serosa tubae uterinae",
+   "ingles": "Serosa of uterine tube",
+   "camada": "celulas",
+   "cor": "#f0cfc0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada de fora, do peritônio: a tuba corre dentro da borda de cima do ligamento largo.",
+     "fontes": [
+      "hTubaP",
+      "largo"
+     ]
+    }
+   ]
+  },
+  "tb_longitudinal": {
+   "nome": "Músculo longitudinal da tuba",
+   "latim": "Stratum longitudinale",
+   "ingles": "Longitudinal muscle of uterine tube",
+   "camada": "celulas",
+   "cor": "#c9616a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada externa de músculo liso, fina e esparsa. No corte de través, as fibras aparecem como pontos.",
+     "fontes": [
+      "hTubaP"
+     ]
+    }
+   ]
+  },
+  "tb_circular": {
+   "nome": "Músculo circular da tuba",
+   "latim": "Stratum circulare",
+   "ingles": "Circular muscle of uterine tube",
+   "camada": "celulas",
+   "cor": "#b9525a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada interna de músculo liso, a maior parte do músculo da tuba. A parede é fina na ampola e mais grossa no istmo.",
+     "fontes": [
+      "hTubaP",
+      "hTuba"
+     ]
+    }
+   ]
+  },
+  "tb_lamina": {
+   "nome": "Lâmina própria da tuba",
+   "latim": "Lamina propria",
+   "ingles": "Lamina propria of uterine tube",
+   "camada": "celulas",
+   "cor": "#f0c3b0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Tecido conjuntivo rico em vasos, no miolo de cada prega.",
+     "fontes": [
+      "hTuba",
+      "hTubaP"
+     ]
+    }
+   ]
+  },
+  "tb_epitelio": {
+   "nome": "Epitélio da tuba",
+   "latim": "Epithelium tubae uterinae",
+   "ingles": "Epithelium of uterine tube",
+   "camada": "celulas",
+   "cor": "#f08a94",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Uma só camada de células em coluna, ciliadas e secretoras, que forra as pregas.",
+     "fontes": [
+      "hTubaS",
+      "hTubaP"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As células foram desenhadas muito maiores do que são. O desenho mostra a ampola; no istmo as pregas são poucas.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "tuba_celulas"
+  },
+  "te_ciliada": {
+   "nome": "Células ciliadas da tuba",
+   "latim": "Epitheliocyti ciliati",
+   "ingles": "Ciliated cells of uterine tube",
+   "camada": "celulas",
+   "cor": "#f2a0a0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células em coluna com cílios móveis no alto. São mais comuns perto do ovário.",
+     "fontes": [
+      "hTuba",
+      "hTubaP"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "O batimento dos cílios leva o ovócito para o lado do útero. Uma fonte o considera mais importante que a contração do músculo.",
+     "fontes": [
+      "hTubaS"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Numa referência, são 20 a 30% das células do epitélio.",
+     "fontes": [
+      "hTubaP"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Cada célula foi desenhada com poucos cílios, mais grossos do que são. A velocidade do batimento é ilustrativa.",
+     "fontes": []
+    }
+   ]
+  },
+  "te_secretora": {
+   "nome": "Células secretoras da tuba",
+   "latim": "Epitheliocyti secretorii",
+   "ingles": "Secretory cells of uterine tube",
+   "camada": "celulas",
+   "cor": "#f3bf72",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células sem cílios, que produzem o líquido da tuba. Algumas fontes as chamam de células em cavilha (peg cells).",
+     "fontes": [
+      "hTuba",
+      "hTubaP"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Numa referência, são 55 a 60% das células do epitélio. Ficam mais salientes perto da ovulação.",
+     "fontes": [
+      "hTubaP",
+      "hTuba"
+     ]
+    }
+   ]
+  },
+  "te_intercalar": {
+   "nome": "Células intercalares da tuba",
+   "latim": "",
+   "ingles": "Intercalated cells of uterine tube",
+   "camada": "celulas",
+   "cor": "#a97fb4",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células estreitas entre as outras, a menor parte do epitélio. Podem ser uma variação das secretoras: as fontes não concordam.",
+     "fontes": [
+      "hTubaP"
+     ]
+    }
+   ]
+  },
+  "te_lamina": {
+   "nome": "Lâmina própria da prega",
+   "latim": "Lamina propria",
+   "ingles": "Lamina propria of mucosal fold",
+   "camada": "celulas",
+   "cor": "#eeb7a6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Tecido frouxo logo abaixo do epitélio, com células alongadas e esparsas entre as fibras.",
+     "fontes": [
+      "hTubaP"
+     ]
+    }
+   ]
+  },
+  "te_vasos": {
+   "nome": "Vasos da lâmina própria",
+   "latim": "Vasa sanguinea",
+   "ingles": "Blood vessels of lamina propria",
+   "camada": "celulas",
+   "cor": "#d2323b",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Vasos pequenos, numerosos nesta camada. Aparecem cortados, com as hemácias dentro.",
+     "fontes": [
+      "hTuba"
+     ]
+    }
+   ]
+  },
+  "ut_perimetrio": {
+   "nome": "Perimétrio",
+   "latim": "Perimetrium",
+   "ingles": "Perimetrium",
+   "camada": "celulas",
+   "cor": "#f3d2c6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada de fora: o peritônio que cobre o útero.",
+     "fontes": [
+      "hCiclo",
+      "hUteroS"
+     ]
+    }
+   ]
+  },
+  "ut_miometrio": {
+   "nome": "Miométrio",
+   "latim": "Myometrium",
+   "ingles": "Myometrium",
+   "camada": "celulas",
+   "cor": "#b9555a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A camada mais grossa: feixes de músculo liso entrelaçados em várias direções, com as artérias arqueadas e radiais.",
+     "fontes": [
+      "hUteroS",
+      "utero"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Contrai no parto.",
+     "fontes": [
+      "uteroF"
+     ]
+    }
+   ]
+  },
+  "ut_endometrio": {
+   "nome": "Endométrio (no corte do útero)",
+   "latim": "Endometrium",
+   "ingles": "Endometrium, in section",
+   "camada": "celulas",
+   "cor": "#e27f83",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Mucosa que forra a cavidade. Tem uma camada basal, fina, e uma camada funcional, mais grossa.",
+     "fontes": [
+      "uteroF",
+      "hCiclo"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "A camada funcional engrossa a cada ciclo e se desprende na menstruação. É onde o blastocisto se implanta.",
+     "fontes": [
+      "hCiclo",
+      "sem1"
+     ]
+    }
+   ],
+   "mergulho": "endometrio"
+  },
+  "ut_cavidade": {
+   "nome": "Cavidade do útero",
+   "latim": "Cavitas uteri",
+   "ingles": "Uterine cavity",
+   "camada": "celulas",
+   "cor": "#c9505f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Espaço forrado pelo endométrio. Liga-se às tubas, em cima, e ao canal do colo, embaixo.",
+     "fontes": [
+      "utero",
+      "genF"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhada mais aberta do que é, para mostrar a parede de trás. Os pontos são as bocas das glândulas.",
+     "fontes": []
+    }
+   ]
+  },
+  "en_epitelio": {
+   "nome": "Epitélio da superfície do endométrio",
+   "latim": "Epithelium superficiale",
+   "ingles": "Surface epithelium of endometrium",
+   "camada": "celulas",
+   "cor": "#f4929f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Uma só camada de células em coluna, que se dobra para dentro e forma as glândulas.",
+     "fontes": [
+      "hUteroS"
+     ]
+    }
+   ]
+  },
+  "en_glandulas": {
+   "nome": "Glândulas do endométrio",
+   "latim": "Glandulae uterinae",
+   "ingles": "Endometrial glands",
+   "camada": "celulas",
+   "cor": "#f2849a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Tubos que descem da superfície até a camada basal. Depois da ovulação ficam em saca-rolhas e cheios de secreção.",
+     "fontes": [
+      "hUteroS",
+      "hUteroL",
+      "hEndS"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "O fundo das glândulas fica na camada basal e refaz o revestimento depois da menstruação.",
+     "fontes": [
+      "hCiclo"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhadas mais largas e em menor número do que são.",
+     "fontes": []
+    }
+   ],
+   "mergulho": "endometrio_celulas"
+  },
+  "en_funcional": {
+   "nome": "Camada funcional do endométrio",
+   "latim": "Stratum functionale",
+   "ingles": "Functional layer of endometrium",
+   "camada": "celulas",
+   "cor": "#eeb0a6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A parte de cima e mais grossa. Responde aos hormônios do ciclo e se desprende na menstruação.",
+     "fontes": [
+      "hCiclo",
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "en_basal": {
+   "nome": "Camada basal do endométrio",
+   "latim": "Stratum basale",
+   "ingles": "Basal layer of endometrium",
+   "camada": "celulas",
+   "cor": "#d98a86",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A parte de baixo, junto do músculo. Não se desprende na menstruação e refaz a camada funcional.",
+     "fontes": [
+      "hCiclo",
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "en_espirais": {
+   "nome": "Artérias espirais",
+   "latim": "Arteriae spirales",
+   "ingles": "Spiral arteries",
+   "camada": "celulas",
+   "cor": "#d92f39",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Ramos enrolados das artérias radiais, que levam sangue à camada funcional.",
+     "fontes": [
+      "hCiclo",
+      "utero"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "No fim do ciclo, sem gravidez, elas se contraem; a camada funcional fica sem sangue e se desprende.",
+     "fontes": [
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "en_retas": {
+   "nome": "Artérias basais (retas)",
+   "latim": "Arteriae basales",
+   "ingles": "Straight (basal) arteries",
+   "camada": "celulas",
+   "cor": "#f0703f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Ramos curtos e retos que irrigam a camada basal. Por isso ela resiste à menstruação.",
+     "fontes": [
+      "hCiclo",
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "ee_ciliada": {
+   "nome": "Células ciliadas do endométrio",
+   "latim": "Epitheliocyti ciliati",
+   "ingles": "Ciliated cells of endometrium",
+   "camada": "celulas",
+   "cor": "#f2a0a0",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células em coluna com cílios, entre as secretoras. Existem na superfície e também nas glândulas.",
+     "fontes": [
+      "hUteroM",
+      "endAtlas"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "A proporção entre ciliadas e secretoras é ilustrativa.",
+     "fontes": []
+    }
+   ]
+  },
+  "ee_secretora": {
+   "nome": "Células secretoras do endométrio",
+   "latim": "Epitheliocyti secretorii",
+   "ingles": "Secretory cells of endometrium",
+   "camada": "celulas",
+   "cor": "#f6b3a8",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Células em coluna, sem cílios. Depois da ovulação as glândulas se enchem de glicogênio, mostrado aqui em grãos claros.",
+     "fontes": [
+      "hUteroM",
+      "hUteroL"
+     ]
+    }
+   ]
+  },
+  "ee_secrecao": {
+   "nome": "Secreção da glândula",
+   "latim": "",
+   "ingles": "Glandular secretion",
+   "camada": "celulas",
+   "cor": "#ffd98a",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Na fase depois da ovulação, a luz das glândulas fica larga e cheia de secreção.",
+     "fontes": [
+      "hEndS"
+     ]
+    }
+   ]
+  },
+  "ee_estroma": {
+   "nome": "Estroma do endométrio",
+   "latim": "Stroma endometriale",
+   "ingles": "Endometrial stroma",
+   "camada": "celulas",
+   "cor": "#eeb0a6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Tecido de sustentação entre as glândulas, com muitas células e vasos.",
+     "fontes": [
+      "hUteroS"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Depois da ovulação, a progesterona faz as células do estroma crescerem e se transformarem em células deciduais.",
+     "fontes": [
+      "decid"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "As células cheias, em volta da artéria, representam essa mudança; as finas ainda não mudaram.",
+     "fontes": []
+    }
+   ]
+  },
   "fo_teca": {
    "nome": "Tecas interna e externa",
    "latim": "Theca folliculi",
@@ -5456,6 +6022,98 @@
    "pai": "ovario"
   },
   {
+   "id": "tuba",
+   "nome": "Tuba uterina",
+   "quando": "Aberta pela frente, esquemática",
+   "partes": [
+    "istmo_tuba",
+    "ampola_tuba",
+    "infundibulo_tuba",
+    "fimbrias",
+    "tb_pregas"
+   ],
+   "dica": "Toque nas pregas para ver a parede cortada",
+   "orgao": "ampola_tuba"
+  },
+  {
+   "id": "tuba_parede",
+   "nome": "Parede da tuba",
+   "quando": "Ampola cortada de través",
+   "partes": [
+    "tb_epitelio",
+    "tb_lamina",
+    "tb_circular",
+    "tb_longitudinal",
+    "tb_serosa"
+   ],
+   "dica": "Toque no epitélio para ver as células",
+   "orgao": "ampola_tuba",
+   "pai": "tuba"
+  },
+  {
+   "id": "tuba_celulas",
+   "nome": "Células da tuba",
+   "quando": "O epitélio de perto",
+   "partes": [
+    "te_ciliada",
+    "te_secretora",
+    "te_intercalar",
+    "te_lamina",
+    "te_vasos"
+   ],
+   "dica": "",
+   "orgao": "ampola_tuba",
+   "pai": "tuba_parede"
+  },
+  {
+   "id": "utero",
+   "nome": "Útero",
+   "quando": "Corte de frente, esquemático",
+   "partes": [
+    "ut_perimetrio",
+    "ut_miometrio",
+    "ut_endometrio",
+    "ut_cavidade",
+    "istmo_utero",
+    "colo_utero",
+    "istmo_tuba"
+   ],
+   "dica": "Toque no endométrio para entrar nele",
+   "orgao": "corpo_utero"
+  },
+  {
+   "id": "endometrio",
+   "nome": "Endométrio",
+   "quando": "Depois da ovulação",
+   "partes": [
+    "en_epitelio",
+    "en_glandulas",
+    "en_funcional",
+    "en_basal",
+    "en_espirais",
+    "en_retas",
+    "ut_miometrio"
+   ],
+   "dica": "Toque numa glândula para ver as células",
+   "orgao": "corpo_utero",
+   "pai": "utero"
+  },
+  {
+   "id": "endometrio_celulas",
+   "nome": "Células do endométrio",
+   "quando": "Boca da glândula",
+   "partes": [
+    "ee_ciliada",
+    "ee_secretora",
+    "ee_secrecao",
+    "ee_estroma",
+    "en_espirais"
+   ],
+   "dica": "",
+   "orgao": "corpo_utero",
+   "pai": "endometrio"
+  },
+  {
    "id": "testiculo",
    "nome": "Testículo",
    "quando": "Corte de lado, esquemático",
@@ -5818,13 +6476,13 @@
    "corpo": "feminino",
    "nome": "Tuba uterina",
    "lado": "E",
-   "cena": null
+   "cena": "tuba"
   },
   "corpo_utero": {
    "corpo": "feminino",
    "nome": "Útero",
    "lado": null,
-   "cena": null
+   "cena": "utero"
   }
  },
  "niveis": {

@@ -5,7 +5,7 @@ Atlas de consulta para profissional de saúde. A tela inicial tem duas entradas,
 ## Como usar
 
 - Um dedo gira, dois dedos aproximam, um toque na estrutura abre a ficha. Tocar de novo na aba aberta volta ao enquadramento inicial.
-- Os círculos sobre os órgãos mergulham no microscópico: testículo (o órgão em corte, depois o túbulo seminífero e o espermatozoide), ovário (o órgão em corte, depois o folículo maduro e o ovócito). Na tuba e no útero, as camadas ainda estão em produção. O caminho no alto à esquerda volta a qualquer camada já atravessada. O aparelho só desenha a etapa aberta.
+- Os círculos sobre os órgãos mergulham no microscópico: testículo (o órgão em corte, depois o túbulo seminífero e o espermatozoide), ovário (o órgão em corte, depois o folículo maduro e o ovócito). Na tuba uterina, o órgão aberto, a parede cortada e as células do epitélio. No útero, o órgão em corte, o endométrio e as células dele. O caminho no alto à esquerda volta a qualquer camada já atravessada. O aparelho só desenha a etapa aberta.
 - No corpo feminino, Primeiros dias abre a linha do tempo, separada do mergulho: toca um filme de cerca de 25 segundos: o folículo, a ovulação, a fecundação, as divisões e a implantação, numa imagem contínua. A barra vai a qualquer dia, o desenho da etapa acende conforme o filme anda, tocar numa estrutura pausa e abre a ficha, e o mapa pequeno mostra o lugar no corpo.
 - No túbulo seminífero, Isolar tira tudo em volta e abre só o espermatozoide.
 - Na barra do alto, com Inteiro e Cortes, Formação no embrião começa pelo embrião inteiro, abre as camadas até as gônadas e os ductos, e mostra como eles seguem para menino ou menina, da semana 6 à 12. A outra aba mostra o outro sexo desde o começo da linha do tempo. A ficha do órgão adulto leva à estrutura que o originou, e a da estrutura leva ao órgão.
@@ -41,7 +41,7 @@ Abrir `http://localhost:8000`. O teste de tela usa Playwright: `node testes/tela
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio. `testiculo.js` é o testículo em corte, `ovario.js`, o ovário em corte e o folículo maduro, `tubulo.js` é o túbulo seminífero, `formacao.js`, a formação dos órgãos no embrião, e `filme.js`, o filme da ovulação à implantação. `corte.js` é o corte do corpo e a escolha dos nomes à vista. O mergulho fica em `app.js` |
+| `src/` | Tela, câmera, materiais e os modelos de células, feitos por código. `nave.js` é o voo e `som.js`, o som dos propulsores, gerado pelo aparelho, sem arquivo de áudio. `testiculo.js` é o testículo em corte, `ovario.js`, o ovário em corte e o folículo maduro, `tuba.js` e `utero.js`, as três camadas da tuba e do útero, `formas.js`, as peças comuns a esses cortes, `tubulo.js` é o túbulo seminífero, `formacao.js`, a formação dos órgãos no embrião, e `filme.js`, o filme da ovulação à implantação. `corte.js` é o corte do corpo e a escolha dos nomes à vista. O mergulho fica em `app.js` |
 | `fontes/`, `img/` | As letras (Sora e Fraunces) e a imagem da tela inicial |
 | `modelos/` | Os dois corpos e o embrião, em GLB, gerados pela receita |
 | `dados/fichas.json` | Textos e fontes, gerados pela receita. Não editar à mão |

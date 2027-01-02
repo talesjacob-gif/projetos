@@ -3,20 +3,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from '../bibliotecas/three/utils/BufferGeometryUtils.js';
 import { tecido } from './materiais.js';
 import { V, sorteio, peca, varias } from './celulas.js';
+import { VOLTA, curva, tubo } from './formas.js';
 
-const VOLTA = Math.PI * 2, A = 0.74, B = 1, C = 0.56; // meias medidas: largura, altura e espessura
+const A = 0.74, B = 1, C = 0.56; // meias medidas: largura, altura e espessura
 const REDE = V(0.575, 0.05, 0); // mediastino, no lado de trás
-const curva = (pts) => new THREE.CatmullRomCurve3(pts);
-/** Tubo que muda de grossura no caminho; as pontas fecham. */
-function tubo(pts, raio, n, lados = 8, achata = 1, fecha = true) {
-  const c = curva(pts), geo = new THREE.TubeGeometry(c, n, 1, lados), p = geo.attributes.position, o = V(0, 0, 0), v = V(0, 0, 0);
-  for (let i = 0, k = 0; i <= n; i++) {
-    c.getPointAt(i / n, o); const f = raio(i / n) * (!fecha ? 1 : i === 0 || i === n ? 0.05 : i === 1 || i === n - 1 ? 0.8 : 1);
-    for (let j = 0; j <= lados; j++, k++) { v.fromBufferAttribute(p, k).sub(o).multiplyScalar(f); v.z *= achata; v.add(o); p.setXYZ(k, v.x, v.y, v.z); }
-  }
-  if (achata !== 1 || n < 60) geo.computeVertexNormals();
-  return geo;
-}
 
 export function criarTesticulo() {
   const fora = new THREE.Group(), g = new THREE.Group(), s = sorteio(11), cor = new THREE.Color(), reto = new THREE.Quaternion();

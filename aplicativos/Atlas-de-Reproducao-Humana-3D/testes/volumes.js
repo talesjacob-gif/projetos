@@ -8,14 +8,19 @@ const JUNTAS = [
   ['tu_tubulos', 'tu_rede'], ['tu_septos', 'tu_rede'], ['tu_eferentes', 'tu_rede'], ['tu_eferentes', 'epididimo'], ['epididimo', 'ducto_deferente'], ['fo_cumulus', 'fo_granulosa'], // o cumulus é a granulosa em volta do ovócito
   ...['od_medula', 'jo_primordiais', 'od_crescimento', 'od_maduro', 'od_luteo'].flatMap((x) => [['od_cortex', x], ['od_albuginea', x]]), ['od_cortex', 'od_albuginea'], // embutidos no córtex e dentro da casca
   ...['tu_septos', 'tu_tubulos', 'tu_rede', 'tu_eferentes'].map((x) => ['tu_albuginea', x]), ...['fo_granulosa', 'fo_antro', 'fo_cumulus', 'fo_ovocito'].map((x) => ['fo_teca', x]), ['fo_antro', 'fo_granulosa'], ['fo_antro', 'fo_cumulus'], ['fo_antro', 'fo_ovocito'], // dentro da casca e da cavidade, que são abertas na frente
+  ...[['tb_lamina', 'tb_epitelio'], ['tb_lamina', 'tb_circular'], ['tb_circular', 'tb_longitudinal'], ['tb_longitudinal', 'tb_serosa'], ['istmo_tuba', 'ampola_tuba'], ['ampola_tuba', 'infundibulo_tuba'], ['infundibulo_tuba', 'fimbrias'], ['fimbrias', 'tb_pregas'], ['ampola_tuba', 'tb_pregas'], ['infundibulo_tuba', 'tb_pregas'], ['te_lamina', 'te_vasos'], ['te_lamina', 'te_ciliada'], ['te_lamina', 'te_secretora'], ['te_lamina', 'te_intercalar']], // camadas que encostam uma na outra, ou vasos embutidos
+  ...[['ut_miometrio', ['ut_perimetrio', 'ut_endometrio', 'istmo_utero']], ['ut_endometrio', ['ut_cavidade', 'istmo_utero', 'colo_utero']], ['istmo_utero', ['ut_perimetrio', 'colo_utero']], ['colo_utero', ['ut_cavidade']], ['istmo_tuba', ['ut_perimetrio', 'ut_miometrio', 'ut_endometrio', 'ut_cavidade']]].flatMap(([x, t]) => t.map((y) => [x, y])), // um órgão só: regiões vizinhas, e a tuba que entra por todas
+  ...['en_funcional', 'en_basal', 'ut_miometrio'].flatMap((x, i, t) => [...t.slice(i + 1), 'en_glandulas', 'en_epitelio', 'en_espirais', 'en_retas'].map((y) => [x, y])), ['en_epitelio', 'en_glandulas'], ['en_espirais', 'en_retas'], // glândulas e artérias embutidas no estroma
+  ['ee_estroma', 'ee_ciliada'], ['ee_estroma', 'ee_secretora'], ['ee_estroma', 'en_espirais'],
   // no testículo, um canal continua no outro, e os septos saem do mediastino
   ['fu_microtubulos', 'fu_cromossomos'], ['fu_microtubulos', 'fu_cinetocoros'], ['fu_cinetocoros', 'fu_cromossomos'], // as fibras se prendem ao cromossomo
   ...['ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_barreira'].map((x) => ['ts_sertoli', x]), // encaixadas na célula de Sertoli
   ['em_muller', 'em_canal'], ['em_wolff', 'em_mesonefro'], ['em_gonada', 'em_mesonefro'], ['em_gonada', 'em_gubernaculo'], ['em_wolff', 'em_vesicula'], ...['em_wolff', 'em_muller', 'em_canal', 'em_prostata'].map((x) => ['em_seio', x]), // um nasce do outro ou chega a ele
 ];
-const UNIDAS = new Set(['fo_teca', 'tu_albuginea', 'tu_septos', 'tu_tubulos', 'tu_rede', 'tu_eferentes', 'epididimo', 'ducto_deferente', 'od_cortex', 'od_medula', 'od_albuginea', 'jo_primordiais', 'od_crescimento', 'od_maduro', 'od_luteo', 'fo_granulosa', 'fo_cumulus', 'fo_ovocito', 'em_gonada', 'em_wolff', 'em_muller', 'em_mesonefro', 'em_gubernaculo', 'em_canal', 'em_seio', 'em_prostata', 'em_vesicula', 'ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_espermatozoides', 'ts_sertoli', 'ts_parede', 'ts_leydig', 'fe_penetra', 'fe_espermatozoides', 'im_endometrio', 'im_sincicio', 'ov_fuso', 'fu_microtubulos']); // partes do mesmo corpo
+const UNIDAS = new Set(['istmo_tuba', 'ampola_tuba', 'infundibulo_tuba', 'fimbrias', 'tb_pregas', 'tb_serosa', 'tb_longitudinal', 'tb_circular', 'tb_lamina', 'tb_epitelio', 'te_ciliada', 'te_secretora', 'te_intercalar', 'te_lamina', 'te_vasos', 'ut_perimetrio', 'ut_miometrio', 'ut_endometrio', 'ut_cavidade', 'istmo_utero', 'colo_utero', 'en_epitelio', 'en_glandulas', 'en_funcional', 'en_basal', 'en_espirais', 'en_retas', 'ee_ciliada', 'ee_secretora', 'ee_secrecao', 'ee_estroma', 'fo_teca', 'tu_albuginea', 'tu_septos', 'tu_tubulos', 'tu_rede', 'tu_eferentes', 'epididimo', 'ducto_deferente', 'od_cortex', 'od_medula', 'od_albuginea', 'jo_primordiais', 'od_crescimento', 'od_maduro', 'od_luteo', 'fo_granulosa', 'fo_cumulus', 'fo_ovocito', 'em_gonada', 'em_wolff', 'em_muller', 'em_mesonefro', 'em_gubernaculo', 'em_canal', 'em_seio', 'em_prostata', 'em_vesicula', 'ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_espermatozoides', 'ts_sertoli', 'ts_parede', 'ts_leydig', 'fe_penetra', 'fe_espermatozoides', 'im_endometrio', 'im_sincicio', 'ov_fuso', 'fu_microtubulos']); // partes do mesmo corpo
 /** Quem pode estar inteiro dentro de quem. */
 const DENTRO = [
+  ['tb_epitelio', 'tb_serosa'], ['ut_endometrio', 'ut_perimetrio'], ['ut_cavidade', 'ut_perimetrio'], ['ut_cavidade', 'ut_miometrio'],
   ...['em_gonada', 'em_wolff', 'em_muller', 'em_mesonefro', 'em_gubernaculo', 'em_seio', 'em_canal', 'em_coracao', 'em_figado', 'em_intestino', 'em_coluna'].map((x) => [x, 'em_corpo']),
   ['zi_pronucleos', 'zi_celula'], ['zi_celula', 'zi_celula'], ['zi_pronucleos', 'zi_pronucleos'],
   ['cl_blastomeros', 'cl_blastomeros'], ['ov_fuso', 'ov_citoplasma'], ['fu_microtubulos', 'ov_citoplasma'], ['fu_cromossomos', 'ov_citoplasma'], ['fu_cinetocoros', 'ov_citoplasma'], ['ov_citoplasma', 'ov_citoplasma'],
@@ -24,7 +29,7 @@ const DENTRO = [
 function solidos(pecas) {
   const r = [], v = new THREE.Vector3(), mt = new THREE.Matrix4();
   for (const m of pecas) {
-    if (m.userData.fora) continue;
+    if (m.userData.fora || m.userData.mole) continue; // os cílios se dobram sobre as vizinhas
     m.updateWorldMatrix(true, false);
     const p = m.geometry.attributes.position, ix = m.geometry.index, n = ix ? ix.count : p.count;
     for (let k = 0; k < (m.isInstancedMesh ? m.count : 1); k++) {
@@ -49,7 +54,7 @@ const naCaixa = (s, c) => {
 function fura(t, k, p, q, reta = false) {
   const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], a = [t[k + 3] - t[k], t[k + 4] - t[k + 1], t[k + 5] - t[k + 2]], b = [t[k + 6] - t[k], t[k + 7] - t[k + 1], t[k + 8] - t[k + 2]];
   const h = [d[1] * b[2] - d[2] * b[1], d[2] * b[0] - d[0] * b[2], d[0] * b[1] - d[1] * b[0]], det = a[0] * h[0] + a[1] * h[1] + a[2] * h[2];
-  if (Math.abs(det) < 1e-18) return null;
+  if (Math.abs(det) < 1e-9 * Math.hypot(...a) * Math.hypot(...b) * Math.hypot(...d)) return null; // no mesmo plano, encosta mas não fura: o resto seria arredondamento
   const s = [p[0] - t[k], p[1] - t[k + 1], p[2] - t[k + 2]], u = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / det;
   if (u < 0 || u > 1) return null;
   const c = [s[1] * a[2] - s[2] * a[1], s[2] * a[0] - s[0] * a[2], s[0] * a[1] - s[1] * a[0]], w = (d[0] * c[0] + d[1] * c[1] + d[2] * c[2]) / det;

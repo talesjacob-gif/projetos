@@ -328,6 +328,16 @@ const srv = http.createServer((q, s) => {
       await p.click('#marcas [data-mergulho=espermatozoide]'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Espermatozoide' && await p.isHidden('#marcas'), 'a marca Isolar, no túbulo, abre só o espermatozoide');
       await p.click('#caminho .subir:last-child'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Túbulo seminífero' && await p.textContent('#caminho') === 'CorpoTestículo', 'subir volta ao túbulo');
       await p.click('#caminho .subir:last-child'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === 'Testículo' && await p.textContent('#caminho') === 'Corpo', 'do túbulo se sobe para o órgão aberto'); await p.click('#marcas [data-mergulho=tubulo]'); await chegou('celulas'); await p.click('#caminho .subir:first-child'); await chegou('masculino'); ok(await p.locator('#marcas button').count() === 1, 'e subir de novo volta ao corpo, com uma só entrada para o microscópio');
+      for (const [orgao, trilha] of [['tuba', [['Tuba uterina', 'Corpo'], ['Parede da tuba', 'CorpoTuba'], ['Células da tuba', 'CorpoTubaParede']]], ['utero', [['Útero', 'Corpo'], ['Endométrio', 'CorpoÚtero'], ['Células do endométrio', 'CorpoÚteroEndométrio']]]]) { // do órgão à célula, e de volta
+        await p.evaluate(() => atlas.abrirModo('feminino')); await chegou('feminino'); await p.click(`#marcas [data-mergulho=${orgao}]`); await chegou('celulas');
+        for (const [i, [nome, acima]] of trilha.entries()) {
+          ok(await p.textContent('#titulo-cena strong') === nome && await p.textContent('#caminho') === acima, `${nome}: chega pela camada de cima (${acima})`);
+          if (i < 2) { await p.click('#marcas button'); await chegou('celulas'); }
+        }
+        ok(await p.isHidden('#marcas') && await p.isHidden('#etapas') && await p.evaluate(() => Boolean(atlas.atual.animar)), `${trilha[2][0]}: é a última camada, e os cílios se movem`);
+        await p.click('#caminho .subir:nth-child(2)'); await chegou('celulas'); ok(await p.textContent('#titulo-cena strong') === trilha[0][0], `${trilha[2][0]}: um toque na trilha volta ao órgão`);
+        await p.click('#caminho .subir:first-child'); await chegou('feminino'); ok(await p.locator('#marcas button').count() === 3, `${trilha[0][0]}: volta ao corpo, com ovário, tuba e útero`);
+      }
       // com movimento: a viagem termina no lugar certo e o toque duplo não quebra
       const c2 = await b.newContext({ ...iphone, reducedMotion: 'no-preference' }), q = await c2.newPage(); q.setDefaultTimeout(60000); q.on('pageerror', (e) => erros.push(e.message)); q.on('console', (m) => m.type() === 'error' && erros.push(m.text()));
       const la = (m) => q.waitForFunction((x) => atlas.modo === x && atlas.atual && !atlas.voando, m), onde = () => q.evaluate(() => [atlas.camera.position.distanceTo(atlas.giro.target), atlas.giro.target.length()]);

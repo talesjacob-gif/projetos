@@ -34,6 +34,16 @@ FONTES = {
     "doisCel": ("Physiology, Ovarian Follicle. StatPearls", "https://www.statpearls.com/point-of-care/26448"),
     "leeds": ("Ovarian follicles. Histology Guide, University of Leeds", "https://www.histology.leeds.ac.uk/female/FRS_ovarian_fol.php"),
     "hOvario": ("Ovary. Leeds Histology Guide", "https://histology.leeds.ac.uk/home/female/ovary/"),
+    "hTuba": ("Oviduct. Leeds Histology Guide", "https://www.histology.leeds.ac.uk/female/oviduct.php"),
+    "hTubaP": ("Fallopian tube. Dictionary of normal tissue, Human Protein Atlas", "https://v20.proteinatlas.org/learn/dictionary/normal/fallopian+tube"),
+    "hTubaS": ("Oviduct. Histology at SIU", "https://histology.siu.edu/erg/oviduct.htm"),
+    "hUteroL": ("Uterus. Leeds Histology Guide", "https://histology.leeds.ac.uk/home/female/uterus/"),
+    "hUteroS": ("Uterus. Histology at SIU", "https://histology.siu.edu/erg/uterus.htm"),
+    "hUteroM": ("Uterus. Histology Guide, University of Minnesota", "https://histologyguide.com/slideview/MHS-223-uterus/18-slide-1.html"),
+    "hEndS": ("Endometrium, secretory. Histology at SIU", "https://histology.siu.edu/erg/RE023b.htm"),
+    "hCiclo": ("Uterine Cycle. Anatomy and Physiology, UEN Pressbooks", "https://uen.pressbooks.pub/anatomyphysiology2/chapter/uterine-cycle/"),
+    "endAtlas": ("Single-cell transcriptomic atlas of the human endometrium. bioRxiv", "https://www.biorxiv.org/content/biorxiv/early/2019/05/08/350538.full.pdf"),
+    "decid": ("Decidualization of the human endometrium. PMC", P + "PMC6046526/"),
     "seer": ("Testes. SEER Training Modules, National Cancer Institute", "https://training.seer.cancer.gov/anatomy/reproductive/male/testes.html"),
     "testis": ("Anatomy, Abdomen and Pelvis: Testes. StatPearls", N + "NBK470201/"),
     "escroto": ("Acute Scrotum Pain. StatPearls", N + "NBK470335/"),
@@ -630,6 +640,72 @@ ficha("od_maduro", "Folículo maduro", "Folliculus ovaricus tertiarius", "Mature
 ficha("od_luteo", "Corpo lúteo", "Corpus luteum", "Corpus luteum", C, "#eab945",
       (O, "Depois da ovulação, o folículo vazio vira o corpo lúteo, com as células da granulosa e da teca transformadas.", "folEst"),
       (NOTA, "Aparece junto do folículo maduro para comparação. No ciclo, vem depois dele.", ""))
+ficha("tb_pregas", "Pregas da mucosa da tuba", "Plicae tubariae", "Mucosal folds of uterine tube", C, "#e77f85",
+      (O, "Dobras da mucosa que correm ao longo da tuba. São muito desenvolvidas na ampola e no infundíbulo, e poucas no istmo.", "hTuba hTubaS"),
+      (FUN, "Aproximam do ovócito as células com cílios, que o movem para o lado do útero.", "hTubaS tubaR"),
+      (NOTA, "Desenhadas maiores e em menor número do que são.", ""))
+ficha("tb_serosa", "Serosa da tuba", "Tunica serosa tubae uterinae", "Serosa of uterine tube", C, "#f0cfc0",
+      (O, "Camada de fora, do peritônio: a tuba corre dentro da borda de cima do ligamento largo.", "hTubaP largo"))
+ficha("tb_longitudinal", "Músculo longitudinal da tuba", "Stratum longitudinale", "Longitudinal muscle of uterine tube", C, "#c9616a",
+      (O, "Camada externa de músculo liso, fina e esparsa. No corte de través, as fibras aparecem como pontos.", "hTubaP"))
+ficha("tb_circular", "Músculo circular da tuba", "Stratum circulare", "Circular muscle of uterine tube", C, "#b9525a",
+      (O, "Camada interna de músculo liso, a maior parte do músculo da tuba. A parede é fina na ampola e mais grossa no istmo.", "hTubaP hTuba"))
+ficha("tb_lamina", "Lâmina própria da tuba", "Lamina propria", "Lamina propria of uterine tube", C, "#f0c3b0",
+      (O, "Tecido conjuntivo rico em vasos, no miolo de cada prega.", "hTuba hTubaP"))
+ficha("tb_epitelio", "Epitélio da tuba", "Epithelium tubae uterinae", "Epithelium of uterine tube", C, "#f08a94",
+      (O, "Uma só camada de células em coluna, ciliadas e secretoras, que forra as pregas.", "hTubaS hTubaP"),
+      (NOTA, "As células foram desenhadas muito maiores do que são. O desenho mostra a ampola; no istmo as pregas são poucas.", ""))
+ficha("te_ciliada", "Células ciliadas da tuba", "Epitheliocyti ciliati", "Ciliated cells of uterine tube", C, "#f2a0a0",
+      (O, "Células em coluna com cílios móveis no alto. São mais comuns perto do ovário.", "hTuba hTubaP"),
+      (FUN, "O batimento dos cílios leva o ovócito para o lado do útero. Uma fonte o considera mais importante que a contração do músculo.", "hTubaS"),
+      (Q, "Numa referência, são 20 a 30% das células do epitélio.", "hTubaP"),
+      (NOTA, "Cada célula foi desenhada com poucos cílios, mais grossos do que são. A velocidade do batimento é ilustrativa.", ""))
+ficha("te_secretora", "Células secretoras da tuba", "Epitheliocyti secretorii", "Secretory cells of uterine tube", C, "#f3bf72",
+      (O, "Células sem cílios, que produzem o líquido da tuba. Algumas fontes as chamam de células em cavilha (peg cells).", "hTuba hTubaP"),
+      (Q, "Numa referência, são 55 a 60% das células do epitélio. Ficam mais salientes perto da ovulação.", "hTubaP hTuba"))
+ficha("te_intercalar", "Células intercalares da tuba", "", "Intercalated cells of uterine tube", C, "#a97fb4",
+      (O, "Células estreitas entre as outras, a menor parte do epitélio. Podem ser uma variação das secretoras: as fontes não concordam.", "hTubaP"))
+ficha("te_lamina", "Lâmina própria da prega", "Lamina propria", "Lamina propria of mucosal fold", C, "#eeb7a6",
+      (O, "Tecido frouxo logo abaixo do epitélio, com células alongadas e esparsas entre as fibras.", "hTubaP"))
+ficha("te_vasos", "Vasos da lâmina própria", "Vasa sanguinea", "Blood vessels of lamina propria", C, "#d2323b",
+      (O, "Vasos pequenos, numerosos nesta camada. Aparecem cortados, com as hemácias dentro.", "hTuba"))
+ficha("ut_perimetrio", "Perimétrio", "Perimetrium", "Perimetrium", C, "#f3d2c6",
+      (O, "Camada de fora: o peritônio que cobre o útero.", "hCiclo hUteroS"))
+ficha("ut_miometrio", "Miométrio", "Myometrium", "Myometrium", C, "#b9555a",
+      (O, "A camada mais grossa: feixes de músculo liso entrelaçados em várias direções, com as artérias arqueadas e radiais.", "hUteroS utero"),
+      (FUN, "Contrai no parto.", "uteroF"))
+ficha("ut_endometrio", "Endométrio (no corte do útero)", "Endometrium", "Endometrium, in section", C, "#e27f83",
+      (O, "Mucosa que forra a cavidade. Tem uma camada basal, fina, e uma camada funcional, mais grossa.", "uteroF hCiclo"),
+      (FUN, "A camada funcional engrossa a cada ciclo e se desprende na menstruação. É onde o blastocisto se implanta.", "hCiclo sem1"))
+ficha("ut_cavidade", "Cavidade do útero", "Cavitas uteri", "Uterine cavity", C, "#c9505f",
+      (O, "Espaço forrado pelo endométrio. Liga-se às tubas, em cima, e ao canal do colo, embaixo.", "utero genF"),
+      (NOTA, "Desenhada mais aberta do que é, para mostrar a parede de trás. Os pontos são as bocas das glândulas.", ""))
+ficha("en_epitelio", "Epitélio da superfície do endométrio", "Epithelium superficiale", "Surface epithelium of endometrium", C, "#f4929f",
+      (O, "Uma só camada de células em coluna, que se dobra para dentro e forma as glândulas.", "hUteroS"))
+ficha("en_glandulas", "Glândulas do endométrio", "Glandulae uterinae", "Endometrial glands", C, "#f2849a",
+      (O, "Tubos que descem da superfície até a camada basal. Depois da ovulação ficam em saca-rolhas e cheios de secreção.", "hUteroS hUteroL hEndS"),
+      (Q, "O fundo das glândulas fica na camada basal e refaz o revestimento depois da menstruação.", "hCiclo"),
+      (NOTA, "Desenhadas mais largas e em menor número do que são.", ""))
+ficha("en_funcional", "Camada funcional do endométrio", "Stratum functionale", "Functional layer of endometrium", C, "#eeb0a6",
+      (O, "A parte de cima e mais grossa. Responde aos hormônios do ciclo e se desprende na menstruação.", "hCiclo hUteroL"))
+ficha("en_basal", "Camada basal do endométrio", "Stratum basale", "Basal layer of endometrium", C, "#d98a86",
+      (O, "A parte de baixo, junto do músculo. Não se desprende na menstruação e refaz a camada funcional.", "hCiclo hUteroL"))
+ficha("en_espirais", "Artérias espirais", "Arteriae spirales", "Spiral arteries", C, "#d92f39",
+      (O, "Ramos enrolados das artérias radiais, que levam sangue à camada funcional.", "hCiclo utero"),
+      (Q, "No fim do ciclo, sem gravidez, elas se contraem; a camada funcional fica sem sangue e se desprende.", "hUteroL"))
+ficha("en_retas", "Artérias basais (retas)", "Arteriae basales", "Straight (basal) arteries", C, "#f0703f",
+      (O, "Ramos curtos e retos que irrigam a camada basal. Por isso ela resiste à menstruação.", "hCiclo hUteroL"))
+ficha("ee_ciliada", "Células ciliadas do endométrio", "Epitheliocyti ciliati", "Ciliated cells of endometrium", C, "#f2a0a0",
+      (O, "Células em coluna com cílios, entre as secretoras. Existem na superfície e também nas glândulas.", "hUteroM endAtlas"),
+      (NOTA, "A proporção entre ciliadas e secretoras é ilustrativa.", ""))
+ficha("ee_secretora", "Células secretoras do endométrio", "Epitheliocyti secretorii", "Secretory cells of endometrium", C, "#f6b3a8",
+      (O, "Células em coluna, sem cílios. Depois da ovulação as glândulas se enchem de glicogênio, mostrado aqui em grãos claros.", "hUteroM hUteroL"))
+ficha("ee_secrecao", "Secreção da glândula", "", "Glandular secretion", C, "#ffd98a",
+      (O, "Na fase depois da ovulação, a luz das glândulas fica larga e cheia de secreção.", "hEndS"))
+ficha("ee_estroma", "Estroma do endométrio", "Stroma endometriale", "Endometrial stroma", C, "#eeb0a6",
+      (O, "Tecido de sustentação entre as glândulas, com muitas células e vasos.", "hUteroS"),
+      (Q, "Depois da ovulação, a progesterona faz as células do estroma crescerem e se transformarem em células deciduais.", "decid"),
+      (NOTA, "As células cheias, em volta da artéria, representam essa mudança; as finas ainda não mudaram.", ""))
 ficha("fo_teca", "Tecas interna e externa", "Theca folliculi", "Theca interna and externa", C, "#e3a48c",
       (O, "Camadas de células que se formam em volta do folículo, fora da granulosa.", "leeds folEst"),
       (FUN, "A teca interna responde ao hormônio LH e produz andrógenos.", "doisCel"))
@@ -793,7 +869,7 @@ NIVEIS = {
     "ov_mito": ("Mitocôndria do ovócito", "Redonda, com poucas cristas", "ov_interior", "ov_mitocondrias",
                 ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
 }
-DICAS = {"ovario": "Toque no folículo maduro para entrar nele", "foliculo": "Toque no ovócito para ver a célula", "testiculo": "Toque nos túbulos seminíferos para entrar neles", "tubulo": "Toque em Isolar para estudar só o espermatozoide", "ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
+DICAS = {"ovario": "Toque no folículo maduro para entrar nele", "foliculo": "Toque no ovócito para ver a célula", "testiculo": "Toque nos túbulos seminíferos para entrar neles", "tuba": "Toque nas pregas para ver a parede cortada", "tuba_parede": "Toque no epitélio para ver as células", "utero": "Toque no endométrio para entrar nele", "endometrio": "Toque numa glândula para ver as células", "tubulo": "Toque em Isolar para estudar só o espermatozoide", "ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
 for k, n in NIVEIS.items():
     assert n[2] in NIVEIS or n[2] in [x for x in DICAS], n[2]
     E[n[3]]["dentro"] = k
@@ -802,13 +878,19 @@ for k, n in NIVEIS.items():
 LUGARES = {
     "testiculo": ("masculino", "Testículo", "E", "testiculo"),
     "ovario": ("feminino", "Ovário", "D", "ovario"),
-    "ampola_tuba": ("feminino", "Tuba uterina", "E", None),  # sem mergulho até a camada do órgão existir: a fecundação é da linha do tempo
-    "corpo_utero": ("feminino", "Útero", None, None),
+    "ampola_tuba": ("feminino", "Tuba uterina", "E", "tuba"),
+    "corpo_utero": ("feminino", "Útero", None, "utero"),
 }
-ORGAO = dict(ovario="ovario", foliculo="ovario", testiculo="testiculo", tubulo="testiculo", espermatozoide="testiculo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero")  # as outras ficam na tuba
+ORGAO = dict(ovario="ovario", foliculo="ovario", testiculo="testiculo", tubulo="testiculo", espermatozoide="testiculo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero", utero="corpo_utero", endometrio="corpo_utero", endometrio_celulas="corpo_utero")  # as outras ficam na tuba
 CENAS = [
     ["ovario", "Ovário", "Corte, esquemático", ["od_albuginea", "od_cortex", "od_medula", "jo_primordiais", "od_crescimento", "od_maduro", "od_luteo"]],
     ["foliculo", "Folículo maduro", "Pouco antes da ovulação", ["fo_teca", "fo_granulosa", "fo_antro", "fo_cumulus", "fo_ovocito"]],
+    ["tuba", "Tuba uterina", "Aberta pela frente, esquemática", ["istmo_tuba", "ampola_tuba", "infundibulo_tuba", "fimbrias", "tb_pregas"]],
+    ["tuba_parede", "Parede da tuba", "Ampola cortada de través", ["tb_epitelio", "tb_lamina", "tb_circular", "tb_longitudinal", "tb_serosa"]],
+    ["tuba_celulas", "Células da tuba", "O epitélio de perto", ["te_ciliada", "te_secretora", "te_intercalar", "te_lamina", "te_vasos"]],
+    ["utero", "Útero", "Corte de frente, esquemático", ["ut_perimetrio", "ut_miometrio", "ut_endometrio", "ut_cavidade", "istmo_utero", "colo_utero", "istmo_tuba"]],
+    ["endometrio", "Endométrio", "Depois da ovulação", ["en_epitelio", "en_glandulas", "en_funcional", "en_basal", "en_espirais", "en_retas", "ut_miometrio"]],
+    ["endometrio_celulas", "Células do endométrio", "Boca da glândula", ["ee_ciliada", "ee_secretora", "ee_secrecao", "ee_estroma", "en_espirais"]],
     ["testiculo", "Testículo", "Corte de lado, esquemático", ["tu_albuginea", "tu_septos", "tu_tubulos", "tu_rede", "tu_eferentes", "epididimo", "ducto_deferente"]],
     ["tubulo", "Túbulo seminífero", "Cerca de 180 µm de diâmetro", ["ts_gonia", "ts_citos", "ts_espermatides", "ts_espermatozoides", "ts_sertoli", "ts_barreira", "ts_parede", "ts_leydig"]],
     ["espermatozoide", "Espermatozoide", "Gameta masculino", ["sp_acrossomo", "sp_cabeca", "sp_intermediaria", "sp_cauda"]],
@@ -827,7 +909,7 @@ CENAS = [
 ]
 # linha do tempo: o texto de cada semana, com as mesmas fontes das fichas
 IGUAL = "Igual nos dois sexos: uma gônada e dois pares de ductos"
-PAI = {"espermatozoide": "tubulo", "tubulo": "testiculo", "foliculo": "ovario"}
+PAI = {"espermatozoide": "tubulo", "tubulo": "testiculo", "foliculo": "ovario", "tuba_parede": "tuba", "tuba_celulas": "tuba_parede", "endometrio": "utero", "endometrio_celulas": "endometrio"}
 ACIMA = {"ovocito": "foliculo"}  # camada de cima que não tira a cena da fileira de etapas  # cena que só se abre de dentro de outra
 # antes da semana 6 na barra: o embrião inteiro e as camadas até os órgãos sexuais. Não são semanas, são degraus de aproximação
 ONDE = {4: "O embrião inteiro, com cerca de 11 mm", 4.7: "Por dentro: na frente, coração, fígado e intestino", 5.25: "Atrás deles, junto da coluna: gônadas e ductos"}
@@ -843,6 +925,10 @@ DIAS = {-1: "Formado antes do nascimento, o ovócito amadurece", -0.62: "Ovulaç
 E["ts_espermatozoides"]["mergulho"] = "espermatozoide"
 E["tu_tubulos"]["mergulho"] = "tubulo"
 E["od_maduro"]["mergulho"] = "foliculo"
+E["tb_pregas"]["mergulho"] = "tuba_parede"
+E["tb_epitelio"]["mergulho"] = "tuba_celulas"
+E["ut_endometrio"]["mergulho"] = "endometrio"
+E["en_glandulas"]["mergulho"] = "endometrio_celulas"
 E["fo_ovocito"]["mergulho"] = "ovocito"
 for i, l in LUGARES.items():
     if l[3]: E[i]["mergulho"] = l[3]

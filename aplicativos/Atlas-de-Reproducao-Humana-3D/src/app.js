@@ -11,6 +11,8 @@ import { criarOvocito } from './ovocito.js';
 import { criarTubulo } from './tubulo.js';
 import { criarTesticulo } from './testiculo.js';
 import { criarOvario, criarFoliculo } from './ovario.js';
+import { criarTuba, criarParedeDaTuba, criarCelulasDaTuba } from './tuba.js';
+import { criarUtero, criarEndometrio, criarCelulasDoEndometrio } from './utero.js';
 import { criarFormacao } from './formacao.js';
 import { criarFilme } from './filme.js';
 import { criarNave } from './nave.js';
@@ -307,8 +309,9 @@ function escolher(chave, ponto) {
   }));
   $('#isolar').setAttribute('aria-pressed', isolado);
   const adulto = noAdulto(e);
-  $('#entrar').textContent = adulto ? 'No adulto' : e.mergulho ? (modo === 'celulas' ? 'Estudar isolado' : 'Mergulhar') : 'Ver por dentro';
-  $('#entrar').hidden = !e.mergulho && !adulto && (!atual.zoom || !e.dentro || e.dentro === nivel);
+  const desce = e.mergulho && !(modo === 'celulas' && dados.cenas[etapa].id === e.mergulho) ? e.mergulho : null; // a cena aberta não oferece ela mesma
+  $('#entrar').textContent = adulto ? 'No adulto' : desce ? (desce === 'espermatozoide' ? 'Estudar isolado' : 'Mergulhar') : 'Ver por dentro';
+  $('#entrar').hidden = !desce && !adulto && (!atual.zoom || !e.dentro || e.dentro === nivel);
   $('#ficha').hidden = nave.ligada; // voando, só o nome
   t.scrollTop = 0;
   for (const b of document.querySelectorAll('#partes button')) b.setAttribute('aria-pressed', b.dataset.chave === chave);
@@ -435,14 +438,14 @@ function frear() {
   camera.position.copy(p); giro.target.copy(a); giro.update();
 }
 // raio que a câmera precisa enquadrar, quando foge do padrão
-const RAIOS = { ovario: 1.2, foliculo: 1.36, testiculo: 1.4, tubulo: 1.42, implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
+const RAIOS = { ovario: 1.2, foliculo: 1.36, tuba: 1.3, tuba_parede: 1.32, tuba_celulas: 1.3, utero: 1.3, endometrio: 1.32, endometrio_celulas: 1.3, testiculo: 1.4, tubulo: 1.42, implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
 let deOnde = null; // a cena de onde se mergulhou, quando não foi do corpo
 const lugarDaCena = (e) => { const c = dados.cenas[e]; return eTempo(c) ? { corpo: c.corpo, nome: `Corpo ${c.corpo}`, lado: null } : dados.lugares[c.orgao]; };
 const cenaDaFormacao = (corpo) => dados.cenas.findIndex((c) => c.semanas && c.corpo === corpo);
 const noAdulto = (e) => (modo === 'celulas' && dados.cenas[etapa].semanas && e.adulto?.[dados.cenas[etapa].corpo]) || null;
 const abaDe = (m, e) => (m === 'celulas' ? lugarDaCena(e).corpo : m); // toda cena microscópica pertence a um dos corpos
 /** Etapas da mesma fileira. A cena que se abre de dentro de outra, como o espermatozoide, não tem botão próprio. */
-const ORGAOS = new Set(['testiculo', 'ovario']); // a camada do órgão: fica fora da fileira de etapas
+const ORGAOS = new Set(['testiculo', 'ovario', 'tuba', 'utero']); // a camada do órgão: fica fora da fileira de etapas
 const irmas = (e) => (dados.cenas[e].semanas || dados.cenas[e].pai || ORGAOS.has(dados.cenas[e].id) ? [] : dados.cenas.map((x, i) => [x, i]).filter(([x, i]) => !eTempo(x) && !x.pai && !ORGAOS.has(x.id) && abaDe('celulas', i) === abaDe('celulas', e)));
 const paiDe = (e) => { const pai = dados.cenas[e].pai ?? dados.cenas[e].acima; return pai ? dados.cenas.findIndex((c) => c.id === pai) : null; };
 /** Troca o que está à volta do palco: tela inicial, corpo ou células. */
@@ -486,7 +489,7 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null, naLinha = 
       let m = modelos[id];
       if (!m && c.semanas) { const r = criarFormacao(c.corpo, embriao); m = modelos[id] = registrar(r.grupo, { semana: r.semana, quando: r.quando, raio: 1.24 }); }
       if (!m && c.dias) { const r = criarFilme(); m = modelos[id] = registrar(r.grupo, { semana: r.tempo, quando: r.quando, animar: r.animar, raio: 2.75 }); }
-      if (!m) { const r = { testiculo: criarTesticulo, ovario: criarOvario, foliculo: criarFoliculo, tubulo: criarTubulo, espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
+      if (!m) { const r = { testiculo: criarTesticulo, ovario: criarOvario, foliculo: criarFoliculo, tuba: criarTuba, tuba_parede: criarParedeDaTuba, tuba_celulas: criarCelulasDaTuba, utero: criarUtero, endometrio: criarEndometrio, endometrio_celulas: criarCelulasDoEndometrio, tubulo: criarTubulo, espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
       desenharEtapas(); medirTitulo();
       ajustar(); mostrar(m);
       if (eTempo(c)) porSemana(linhaDoTempo().valor);
@@ -522,7 +525,7 @@ function desenharCaminho() {
     const acima = [];
     for (let i = deOnde; i !== null && i !== undefined; i = paiDe(i)) acima.unshift(i);
     if (dados.cenas[etapa].semanas) return $('#caminho').replaceChildren(); // a formação volta pela barra do alto
-    return $('#caminho').replaceChildren(passo('Corpo', () => voltarAte(null)), ...acima.map((i) => passo(dados.cenas[i].nome.replace(/ (seminífero|maduro)$/, ''), () => voltarAte(i))));
+    return $('#caminho').replaceChildren(passo('Corpo', () => voltarAte(null)), ...acima.map((i) => passo(dados.cenas[i].nome.replace(/ (seminífero|maduro|uterina|da tuba)$/, ''), () => voltarAte(i))));
   }
   $('#caminho').replaceChildren(...volta.slice(0, -1).map((id) => {
     const b = document.createElement('button');
@@ -895,7 +898,7 @@ async function voltarAte(alvo) {
 }
 const pecasDoLugar = (id, lado) => { const t = atual.pecas.filter((m) => m.userData.id === id); return lado ? t.filter((m) => m.userData.lado === lado) : t; };
 /** Marcas dos órgãos que têm uma cena microscópica: o botão fica ao lado, ligado ao órgão por uma linha. Afastamento em pixels. */
-const AO_LADO = { testiculo: [92, 34], ovario: [-22, 104] };
+const AO_LADO = { testiculo: [92, 34], ovario: [-22, 104], ampola_tuba: [26, 104], corpo_utero: [-50, -98] };
 let marcas = [];
 function desenharMarcas() {
   marcas = [];
@@ -913,7 +916,7 @@ function desenharMarcas() {
     const so = filha.id === 'espermatozoide'; // os outros degraus dizem o nome de onde levam
     nome.textContent = so ? 'Isolar' : filha.nome; b.innerHTML = ICONES[filha.id]; b.append(nome); b.dataset.mergulho = filha.id; b.ariaLabel = `${so ? 'Isolar' : 'Entrar'}: ${filha.nome}`; b.className = 'ao-lado';
     b.onclick = () => mergulhar(filha.id, ponto);
-    marcas = [{ b, linha, ponto, pecas, ao: so ? [44, -118] : filha.id === 'foliculo' ? [-96, -116] : [-70, 96] }];
+    marcas = [{ b, linha, ponto, pecas, ao: so ? [44, -118] : filha.id === 'foliculo' ? [-96, -116] : filha.id === 'tuba_parede' ? [-34, -118] : [-70, 96] }];
   }
   $('#ver-dias').hidden = modo !== 'feminino' || Boolean(corte);
   $('#marcas').replaceChildren(...marcas.flatMap((m) => [m.linha, m.b]));

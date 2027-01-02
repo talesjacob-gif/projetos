@@ -3,13 +3,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from '../bibliotecas/three/utils/BufferGeometryUtils.js';
 import { tecido, membrana } from './materiais.js';
 import { V, sorteio, direcoes, peca, varias, bolha } from './celulas.js';
+import { VOLTA, meiaConta, junta } from './formas.js';
 
-const VOLTA = Math.PI * 2;
 const bola = (x, y, z, r, achata = 1) => new THREE.SphereGeometry(r, 18, 12).scale(1, 1, achata).translate(x, y, z);
 const anel = (x, y, z, r, grosso) => new THREE.TorusGeometry(r, grosso, 8, 36).translate(x, y, z);
-/** Conta redonda só do lado que se vê, virada para +Z: metade dos triângulos de uma esfera. */
-const meiaConta = (n, m) => new THREE.SphereGeometry(1, n, m, 0, VOLTA, 0, Math.PI * 0.62).rotateX(Math.PI / 2);
-const junta = (g) => mergeGeometries(g.map((x) => (x.index ? x.toNonIndexed() : x)));
 
 /** Ovário cortado ao meio, com volume: a casca por trás, a face do corte com as células do córtex e cada folículo escavado nela. */
 export function criarOvario() {
