@@ -28,9 +28,18 @@ Das referências só veio a ideia: nenhuma imagem delas foi usada. Cavaleiro e b
 
 **Em movimento:** `caminhos/ver.html` mostra os três com a mesma cena do protótipo, para o Tales ver em qual enxerga melhor. Trocar de caminho mantém o momento, o giro e a aproximação. Nos Dois Refletores, o giro move a câmera: chão, baú e refletor ficam no lugar, e cada lado tem a própria câmera, no mesmo ângulo. É uma página de teste e sai depois da escolha. Licenças das letras em `caminhos/letras/LICENCA.txt`.
 
-## Ideia nova em teste: os dois no mesmo lugar
+## Aprovada: os dois no mesmo lugar
 
-Depois de ver os três caminhos em movimento, o Tales não gostou e pediu para focar no personagem, e não no cenário. Nenhum dos três foi escolhido. A ideia nova está em [`foco/`](foco/index.html), como teste, e ainda depende da aprovação dele.
+Depois de ver os três caminhos em movimento, o Tales não gostou e pediu para focar no personagem, e não no cenário. Nenhum dos três foi escolhido. Ele testou a ideia nova em [`foco/`](foco/index.html) e aprovou em 01/01/2027: "Ficou muito bom agora".
+
+![Tela e ícone do caminho 4](caminhos/mesmo-lugar.webp)
+
+- **Ideia central:** continua a mesma. As duas versões fazem o mesmo teste, e o diretor decide. Muda a forma de ver: uma no lugar da outra, e não lado a lado.
+- **Motivo:** o personagem ocupa a tela, e o que muda entre as versões aparece na hora.
+- **Referências:** [comparador de piscar](https://en.wikipedia.org/wiki/Blink_comparator), que alterna duas fotos no mesmo lugar; [Irving Penn](https://en.wikipedia.org/wiki/Irving_Penn), o retrato em fundo liso; e o teste de silhueta da animação. Só veio a ideia, nenhuma imagem.
+- **Ícone proposto:** um rosto dividido pela linha, com uma versão de cada lado. Fonte em `foco/icone.svg`, feita para este projeto.
+
+Como funciona:
 
 - Um personagem por vez, em tela cheia, sem cenário. Um toque põe a outra versão no mesmo lugar, na mesma pose e no mesmo instante.
 - No meio, uma linha mostra metade de cada versão. Em **Forma**, laranja é o que só a 1 tem e azul é o que só a 2 tem.
