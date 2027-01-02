@@ -30,25 +30,24 @@ const montar={
 1(){
   const s=new T.Scene();s.background=new T.Color(0x07060a);s.fog=new T.Fog(0x07060a,18,32)
   const tabua=tela(1024,1024,(x,W,H)=>{for(let i=0;i<16;i++){const q=.75+rnd()*.5;x.fillStyle=`rgb(${92*q|0},${64*q|0},${46*q|0})`;x.fillRect(i*64,0,62,H);x.globalAlpha=.16;for(let k=0;k<26;k++){x.fillStyle=rnd()>.5?'#20140c':'#a97e5c';x.fillRect(i*64+rnd()*60,rnd()*H,1.5,80+rnd()*340)}x.globalAlpha=1;x.fillStyle='#120b07';x.fillRect(i*64+62,0,2,H);x.fillRect(i*64,rnd()*H,62,3)}})
-  tabua.wrapS=tabua.wrapT=T.RepeatWrapping;tabua.repeat.set(3,3);piso(s,new T.MeshStandardMaterial({map:tabua,roughness:.55}),28,28)
+  tabua.wrapS=tabua.wrapT=T.RepeatWrapping;tabua.repeat.set(6,6);piso(s,new T.MeshStandardMaterial({map:tabua,roughness:.55}),56,56)
   const g=new T.PlaneGeometry(28,16,300,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setZ(i,Math.sin(x*5.2)*.22+Math.sin(x*2.1+1)*.2)}g.computeVertexNormals()
   const pano=new T.Mesh(g,new T.MeshStandardMaterial({color:0x6b1019,roughness:.85}));pano.position.set(0,8,-9);s.add(pano);s.add(new T.HemisphereLight(0x5a6688,0x1a0d08,.45))
   const QUENTE=new T.Color(0xffd9a0),FRIO=new T.Color(0xa9c0ff)
-  const focos=[-1,1].map(l=>{const luz=new T.SpotLight(0xffffff,7,0,.185,.28,0);sombra(luz,1024);luz.shadow.bias=-.0004;s.add(luz,luz.target)
-    const perto=new T.PointLight(0xffffff,6,7,1.5);s.add(perto)
-    const d=14.5,feixe=new T.Mesh(new T.ConeGeometry(Math.tan(.178)*d,d,64,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color()},k:{value:.5}},
-      vertexShader:'varying vec3 n,v;varying float a;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;a=uv.y;gl_Position=projectionMatrix*m;}',
-      fragmentShader:'uniform vec3 c;uniform float k;varying vec3 n,v;varying float a;void main(){float f=pow(abs(dot(normalize(n),normalize(v))),1.7);gl_FragColor=vec4(c*f*k*(.18+.95*a*a),1.);}'}));s.add(feixe);return{luz,perto,feixe,l}})
-  return{cena:s,tom:T.ACESFilmicToneMapping,expo:1.25,vagas:()=>[palco],antes(){
-    const cs=[0,1].map(n=>centro(n,e.t)),meio=(cs[0]+cs[1])/2
-    focos.forEach((f,n)=>{const x=f.l*1.16,z=cs[n],apagada=e.escolha!==null&&e.escolha!==n,cor=apagada?FRIO:QUENTE,de=new T.Vector3(f.l*3.4,12.5,z+8.8),para=new T.Vector3(x,0,z-.15)
-      // O refletor segue o ator.
-      f.luz.position.copy(de);f.luz.target.position.copy(para);f.luz.color.copy(cor);f.luz.intensity=apagada?2.6:7;f.perto.color.copy(cor);f.perto.intensity=apagada?3.5:6;f.perto.position.set(x,1.5,z+4.7)
-      f.feixe.position.copy(de).add(para).multiplyScalar(.5);f.feixe.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),de.clone().sub(para).normalize());f.feixe.material.uniforms.c.value.copy(cor);f.feixe.material.uniforms.k.value=apagada?.25:.45
-      por(n,x,z,e.giro+f.l*-.1,cs[n])})
-    this.meio=meio},
-  olhar(n,asp){const d=14.5/Math.min(e.zoom,1.3),a=prende(.24+e.altura,.1,.75),h=2*Math.atan(Math.tan(2*Math.atan(2.3/14.5)/2)/asp);cam.fov=Math.min(60,h*180/Math.PI)
-    cam.position.set(0,.9+Math.sin(a)*d,this.meio+Math.cos(a)*d);cam.lookAt(0,.9,this.meio)}}
+  const luz=new T.SpotLight(0xffffff,7,0,.17,.55,0);sombra(luz,1024);luz.shadow.bias=-.0004;s.add(luz,luz.target);const perto=new T.PointLight(0xffffff,6,8,1.3);s.add(perto)
+  const d=14.5,feixe=new T.Mesh(new T.ConeGeometry(Math.tan(.15)*d,d,64,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color()},k:{value:.5}},
+    vertexShader:'varying vec3 n,v;varying float a;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;a=uv.y;gl_Position=projectionMatrix*m;}',
+    fragmentShader:'uniform vec3 c;uniform float k;varying vec3 n,v;varying float a;void main(){float f=pow(abs(dot(normalize(n),normalize(v))),1.7);gl_FragColor=vec4(c*f*k*(.18+.95*a*a),1.);}'}));s.add(feixe)
+  // Um palco para cada lado da tela. O giro move a câmera: chão, baú e refletor ficam onde estão.
+  return{cena:s,tom:T.ACESFilmicToneMapping,expo:1.25,vagas:()=>vagas,antes(n){
+    const z=this.c=centro(n,e.t),l=n?1:-1,apagada=e.escolha!==null&&e.escolha!==n,cor=apagada?FRIO:QUENTE,de=new T.Vector3(l*2.4,12.5,z+8.8),para=new T.Vector3(0,0,z+.1)
+    atores.forEach((a,i)=>a.pivo.visible=i===n);por(n,0,z,0,z)
+    luz.position.copy(de);luz.target.position.copy(para);luz.color.copy(cor);luz.intensity=apagada?2.6:7;perto.color.copy(cor);perto.intensity=apagada?6:9
+    feixe.position.copy(de).add(para).multiplyScalar(.5);feixe.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),de.clone().sub(para).normalize());feixe.material.uniforms.c.value.copy(cor);feixe.material.uniforms.k.value=apagada?.25:.45},
+  olhar(n,asp){const d=14.5/e.zoom,a=prende(.24+e.altura,.08,1.1),g=-e.giro;cam.fov=Math.min(50,2*Math.atan(Math.max(1.28/14.5/asp,.155))*180/Math.PI)
+    cam.position.set(Math.sin(g)*Math.cos(a)*d,1+Math.sin(a)*d,this.c+Math.cos(g)*Math.cos(a)*d);cam.lookAt(0,1,this.c)
+    // Luz fraca que vem da câmera, para o personagem aparecer de qualquer ângulo.
+    perto.position.set(Math.sin(g)*4.4,2,this.c+Math.cos(g)*4.4)}}
 },
 2(){
   const s=new T.Scene();s.background=new T.Color(0xf3e6cb)
@@ -123,4 +122,4 @@ async function comecar(){
 }
 try{render=new T.WebGLRenderer({canvas:palco,antialias:true,alpha:true});render.autoClear=false;render.setClearColor(0,0);render.shadowMap.enabled=true;render.shadowMap.type=T.PCFSoftShadowMap;cam=new T.PerspectiveCamera(30,1,.1,80)
   new ResizeObserver(()=>{sujo=true}).observe(palco);atualizar();comecar();requestAnimationFrame(t=>{antes=t;quadro(t)})}catch(x){console.warn(x);$('#aviso').textContent='Este aparelho não conseguiu abrir o 3D.'}
-window.ver={e,quadros,pronto:()=>!!atores,ir(t){e.roda=false;e.t=t;atualizar()}}
+window.ver={e,quadros,pronto:()=>!!atores,ir(t){e.roda=false;e.t=t;atualizar()},bau:n=>{desenhar();const m=atores[n].dentro.children[1];m.updateWorldMatrix(true,false);return m.matrixWorld.elements.map(x=>+x.toFixed(4))}}

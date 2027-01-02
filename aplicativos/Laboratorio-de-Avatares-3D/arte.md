@@ -26,4 +26,4 @@ Mesma tela e mesmo momento nos três: a versão 1 comemora, a 2 levanta a guarda
 
 Das referências só veio a ideia: nenhuma imagem delas foi usada. Cavaleiro e baú são do [KayKit](PACOTES.md), CC0. Cenários e ícones foram feitos para este projeto. O que gerou as imagens está em `caminhos/fonte/`; para abrir de novo, faltam o Three.js 0.180 e as letras acima.
 
-**Em movimento:** `caminhos/ver.html` mostra os três com a mesma cena do protótipo, para o Tales ver em qual enxerga melhor. Trocar de caminho mantém o momento, o giro e a aproximação. É uma página de teste e sai depois da escolha. Licenças das letras em `caminhos/letras/LICENCA.txt`.
+**Em movimento:** `caminhos/ver.html` mostra os três com a mesma cena do protótipo, para o Tales ver em qual enxerga melhor. Trocar de caminho mantém o momento, o giro e a aproximação. Nos Dois Refletores, o giro move a câmera: chão, baú e refletor ficam no lugar, e cada lado tem a própria câmera, no mesmo ângulo. É uma página de teste e sai depois da escolha. Licenças das letras em `caminhos/letras/LICENCA.txt`.
