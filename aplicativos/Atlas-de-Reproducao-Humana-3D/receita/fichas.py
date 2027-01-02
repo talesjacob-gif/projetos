@@ -802,8 +802,8 @@ for k, n in NIVEIS.items():
 LUGARES = {
     "testiculo": ("masculino", "Testículo", "E", "testiculo"),
     "ovario": ("feminino", "Ovário", "D", "ovario"),
-    "ampola_tuba": ("feminino", "Tuba uterina", "E", "fecundacao"),
-    "corpo_utero": ("feminino", "Útero", None, "blastocisto"),
+    "ampola_tuba": ("feminino", "Tuba uterina", "E", None),  # sem mergulho até a camada do órgão existir: a fecundação é da linha do tempo
+    "corpo_utero": ("feminino", "Útero", None, None),
 }
 ORGAO = dict(ovario="ovario", foliculo="ovario", testiculo="testiculo", tubulo="testiculo", espermatozoide="testiculo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero")  # as outras ficam na tuba
 CENAS = [
@@ -845,7 +845,7 @@ E["tu_tubulos"]["mergulho"] = "tubulo"
 E["od_maduro"]["mergulho"] = "foliculo"
 E["fo_ovocito"]["mergulho"] = "ovocito"
 for i, l in LUGARES.items():
-    E[i]["mergulho"] = l[3]
+    if l[3]: E[i]["mergulho"] = l[3]
 for i, e in E.items():
     if e["camada"] != C:  # no corpo, as quatro seções da ficha aprovada são obrigatórias, nesta ordem
         titulos = [c["titulo"] for c in e["campos"] if c["titulo"] not in (NOTA, ORI)]

@@ -765,8 +765,7 @@
    "origem": {
     "id": "em_canal",
     "semana": 12
-   },
-   "mergulho": "blastocisto"
+   }
   },
   "istmo_utero": {
    "nome": "Istmo do útero (segmento inferior)",
@@ -1084,8 +1083,7 @@
    "origem": {
     "id": "em_muller",
     "semana": 12
-   },
-   "mergulho": "fecundacao"
+   }
   },
   "infundibulo_tuba": {
    "nome": "Infundíbulo da tuba uterina",
@@ -5820,13 +5818,13 @@
    "corpo": "feminino",
    "nome": "Tuba uterina",
    "lado": "E",
-   "cena": "fecundacao"
+   "cena": null
   },
   "corpo_utero": {
    "corpo": "feminino",
    "nome": "Útero",
    "lado": null,
-   "cena": "blastocisto"
+   "cena": null
   }
  },
  "niveis": {

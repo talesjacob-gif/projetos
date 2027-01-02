@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from '../bibliotecas/three/controls/OrbitControls.js';
 import { GLTFLoader } from '../bibliotecas/three/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '../bibliotecas/three/environments/RoomEnvironment.js';
-import { tecido, membrana } from './materiais.js';
+import { tecido, membrana, olho } from './materiais.js';
 import { CORTES, criarCorte, apontar, arrumar, noPlano } from './corte.js';
 import { APAGADA } from './face.js';
 import { criarCena } from './celulas.js';
@@ -70,6 +70,7 @@ const FASES = { ovocito: [-1, -1], fecundacao: [-0.15, 0.12], zigoto: [0.45, 0.9
 const linhaDoTempo = () => (!dados.cenas[etapa].semanas
   ? { de: -1, ate: 7, valor: dia, marcas: ['Dia', '0', '1', '2', '3', '4', '5', '6', '7'], paradas: dados.cenas[FILME].dias.map(([d]) => d).concat(7), ritmo: dia < 0.5 ? 0.17 : 0.4, tocar: 'Ver o filme, da ovulação à implantação', nome: 'Dia desde a fecundação' }
   : { de: 4, ate: 12, valor: semana, marcas: ['Onde', '', '6', '', '8', '', '10', '', '12'], paradas: [4, 4.8, 5.35, 6, 7, 8, 9, 10, 12], ritmo: semana < 6 ? 0.36 : 0.8, tocar: 'Ver onde ficam e como se formam, até a semana 12', nome: 'Semana' });
+let linha = false; // a cena aberta faz parte da linha do tempo dos primeiros dias. O ovócito também é a última camada do ovário, e lá não tem barra
 const noInteiro = () => Boolean(dados.cenas[etapa].semanas) && semana < 5.95; // ainda na aproximação, do embrião inteiro aos órgãos
 const modelos = {};           // modo -> { grupo, pecas, camadas, ocultas, animar }
 let modo = null, atual = null, etapa = 0, nivel = null, escolha = null, isolado = false, cameraAntes = null, pedidoModelo = 0;
@@ -434,7 +435,7 @@ function frear() {
   camera.position.copy(p); giro.target.copy(a); giro.update();
 }
 // raio que a câmera precisa enquadrar, quando foge do padrão
-const RAIOS = { ovario: 1.3, foliculo: 1.36, testiculo: 1.4, tubulo: 1.42, implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
+const RAIOS = { ovario: 1.2, foliculo: 1.36, testiculo: 1.4, tubulo: 1.42, implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
 let deOnde = null; // a cena de onde se mergulhou, quando não foi do corpo
 const lugarDaCena = (e) => { const c = dados.cenas[e]; return eTempo(c) ? { corpo: c.corpo, nome: `Corpo ${c.corpo}`, lado: null } : dados.lugares[c.orgao]; };
 const cenaDaFormacao = (corpo) => dados.cenas.findIndex((c) => c.semanas && c.corpo === corpo);
@@ -449,21 +450,23 @@ function vestirTela(novo, etapaNova) {
   const celula = novo === 'celulas', casa = novo === 'inicio', aba = abaDe(novo, etapaNova);
   $('#inicio').hidden = !casa; $('#faixa').hidden = $('footer').hidden = casa;
   for (const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed', b.dataset.aba === aba);
-  $('#camadas').hidden = celula; $('#etapas').hidden = $('#partes').hidden = $('#titulo-cena').hidden = $('#entrar-nave').hidden = !celula;
+  $('#camadas').hidden = celula; $('#etapas').hidden = !linha; $('#partes').hidden = $('#titulo-cena').hidden = $('#entrar-nave').hidden = !celula;
   const tempo = celula && eTempo(dados.cenas[etapaNova]);
-  const fase = celula && FASES[dados.cenas[etapaNova].id];
+  const fase = linha && FASES[dados.cenas[etapaNova].id];
   if (tempo) $('#entrar-nave').hidden = true;
-  if (celula && irmas(etapaNova).length < 2) $('#etapas').hidden = true;
   if (fase) dia = fase[1];
-  $('#semanas').hidden = !tempo && !fase; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('formacao', Boolean(tempo && dados.cenas[etapaNova].semanas)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-formacao').hidden = casa || celula; tocando = false;
+  $('#semanas').hidden = !tempo && !linha; $('#mapa').toggleAttribute('hidden', !(tempo && dados.cenas[etapaNova].dias)); document.body.classList.toggle('formacao', Boolean(tempo && dados.cenas[etapaNova].semanas)); document.body.classList.toggle('filme', Boolean(tempo && dados.cenas[etapaNova].dias)); $('#ver-dias').hidden = novo !== 'feminino' || Boolean(corte); tocando = false;
   $('#mostrar-tudo').hidden = true;
   if (casa) corte = null;
-  $('#cortes').hidden = casa || celula; if (casa || celula) { $('#fundo').hidden = $('#nomes').hidden = true; document.body.classList.remove('corte'); }
+  $('#cortes').hidden = casa || (celula && !dados.cenas[etapaNova].semanas); marcarCampo(celula); if (casa || celula) { $('#fundo').hidden = $('#nomes').hidden = true; document.body.classList.remove('corte'); }
   giro.enabled = !casa;
   if (casa || celula) { marcas = []; $('#marcas').replaceChildren(); }
 }
-async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
-  deOnde = novo === 'celulas' ? paiDe(etapaNova) : null;
+/** `naLinha`: o ovócito aberto pela linha do tempo, e não pelo mergulho. */
+async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null, naLinha = false } = {}) {
+  const alvo = dados.cenas[etapaNova];
+  linha = novo === 'celulas' && Boolean(alvo.dias || (alvo.id in FASES && (naLinha || alvo.id !== 'ovocito')));
+  deOnde = novo === 'celulas' && !linha ? paiDe(etapaNova) : null;
   const senha = ++pedidoModelo;
   if (nave.ligada) pousar(false);
   fechar(false); frear();
@@ -518,11 +521,7 @@ function desenharCaminho() {
     const passo = (nome, ir) => { const b = document.createElement('button'); b.className = 'subir'; b.textContent = nome; b.ariaLabel = `Voltar para: ${nome}`; b.onclick = ir; return b; };
     const acima = [];
     for (let i = deOnde; i !== null && i !== undefined; i = paiDe(i)) acima.unshift(i);
-    const raiz = acima[0] ?? etapa;
-    if (!ORGAOS.has(dados.cenas[raiz].id)) { // nos outros órgãos ainda falta a camada do órgão
-      const i = deOnde;
-      return $('#caminho').replaceChildren(passo(i === null ? lugarDaCena(etapa).nome : dados.cenas[i].nome, () => emergir()));
-    }
+    if (dados.cenas[etapa].semanas) return $('#caminho').replaceChildren(); // a formação volta pela barra do alto
     return $('#caminho').replaceChildren(passo('Corpo', () => voltarAte(null)), ...acima.map((i) => passo(dados.cenas[i].nome.replace(/ (seminífero|maduro)$/, ''), () => voltarAte(i))));
   }
   $('#caminho').replaceChildren(...volta.slice(0, -1).map((id) => {
@@ -570,11 +569,11 @@ function desenharEtapas() {
   $('#etapas').replaceChildren(...so.map(([x, i]) => {
     const b = document.createElement('button'), nome = document.createElement('span');
     nome.textContent = x.nome; b.innerHTML = ICONES[x.id]; b.append(nome); b.title = x.nome; b.dataset.etapa = i;
-    b.onclick = () => abrirModo('celulas', { etapaNova: i });
+    b.onclick = () => abrirModo('celulas', { etapaNova: i, naLinha: true });
     if (i === etapa) b.setAttribute('aria-current', 'step');
     return b;
   }));
-  if (dados.cenas[etapa].dias || FASES[dados.cenas[etapa].id]) prepararBarra();
+  if (linha) prepararBarra();
 }
 function prepararBarra() {
   const l = linhaDoTempo(), r = $('#semana'); r.min = l.de; r.max = l.ate; r.step = 0.02; r.ariaLabel = l.nome;
@@ -667,12 +666,17 @@ function moverMapa() {
   $('#mapa circle').setAttribute('cx', p.x); $('#mapa circle').setAttribute('cy', p.y);
 }
 const centroDoCorpo = () => new THREE.Vector3(0, 0, 0);
-$('#ver-formacao').onclick = async () => {
+/** Do corpo à linha do tempo dos primeiros dias, que começa no ovário. */
+$('#ver-dias').onclick = async () => {
   if (mergulhando) return;
+  fechar(false); dia = -1; await mergulhar('filme', atual.marcas?.ovario ?? centroDoCorpo());
+  if (!calmo.matches && etapa === FILME && atual?.semana && dia === -1) { tocando = true; escreverSemana(); }
+};
+async function verFormacao() {
   const cenaNova = dados.cenas[cenaDaFormacao(modo)].id;
   fechar(false); semana = 4; await mergulhar(cenaNova, centroDoCorpo());
   if (!calmo.matches && atual?.semana && dados.cenas[etapa].id === cenaNova && semana === 4) { tocando = true; escreverSemana(); }
-};
+}
 /** Da ficha do órgão adulto à estrutura do embrião que o formou. */
 async function verOrigem() {
   if (mergulhando) return;
@@ -694,18 +698,32 @@ function vestirCorte(m, ja = true) {
   }
   nomes = []; $('#nomes').hidden = true;
   document.body.classList.toggle('corte', Boolean(corte)); $('#fundo').hidden = !corte;
-  for (const b of document.querySelectorAll('#cortes button')) b.setAttribute('aria-pressed', b.dataset.corte === (corte ?? ''));
+  marcarCampo(false);
+  for (const b of document.querySelectorAll('[data-corte]')) b.setAttribute('aria-pressed', b.dataset.corte === corte);
   if (corte) { const { de, ate, alvo } = m.fatia; $('#fundo input').value = 1000 * (alvo - de) / (ate - de); }
 }
 function cortar(tipo, parado = false) {
   if (mergulhando || !atual?.fatia) return;
   if (!parado) fechar(false);
   if (tipo === corte) return parado ? null : deFrente();
-  corte = tipo; vestirCorte(atual, calmo.matches || parado);
+  corte = tipo; ultimoCorte = tipo ?? ultimoCorte; vestirCorte(atual, calmo.matches || parado);
   desenharCamadas(); pintar(); ajustar(); desenharMarcas();
   if (!parado) deFrente(900);
 }
-for (const b of document.querySelectorAll('#cortes button')) b.onclick = () => cortar(b.dataset.corte || null);
+for (const b of document.querySelectorAll('[data-corte]')) b.onclick = () => cortar(b.dataset.corte);
+/** Barra do alto: o corpo inteiro, os cortes e a formação no embrião. */
+function marcarCampo(formacao) {
+  const campo = formacao ? 'formacao' : corte ? 'cortes' : 'inteiro';
+  for (const b of document.querySelectorAll('[data-campo]')) b.setAttribute('aria-pressed', b.dataset.campo === campo);
+}
+let ultimoCorte = 'lado';
+for (const b of document.querySelectorAll('[data-campo]')) b.onclick = () => {
+  const { campo } = b.dataset, daFormacao = modo === 'celulas', tipo = campo === 'cortes' ? corte ?? ultimoCorte : null;
+  if (mergulhando || !atual) return;
+  if (campo === 'formacao') return daFormacao ? irPara(null) : verFormacao();
+  if (!daFormacao) return cortar(tipo);
+  corte = tipo; emergir();
+};
 $('#fundo input').oninput = (e) => { const { de, ate } = atual.fatia; atual.fatia.ir(de + (ate - de) * e.target.value / 1000, true); redesenhar(); };
 
 const CURTO = / \(.*\)$| do pênis$| urinária$| masculina$| feminina$/;
@@ -877,11 +895,11 @@ async function voltarAte(alvo) {
 }
 const pecasDoLugar = (id, lado) => { const t = atual.pecas.filter((m) => m.userData.id === id); return lado ? t.filter((m) => m.userData.lado === lado) : t; };
 /** Marcas dos órgãos que têm uma cena microscópica: o botão fica ao lado, ligado ao órgão por uma linha. Afastamento em pixels. */
-const AO_LADO = { testiculo: [92, 34], ovario: [-22, 104], ampola_tuba: [22, 104], corpo_utero: [0, -148] };
+const AO_LADO = { testiculo: [92, 34], ovario: [-22, 104] };
 let marcas = [];
 function desenharMarcas() {
   marcas = [];
-  if ((modo === 'feminino' || modo === 'masculino') && !corte) marcas = Object.entries(dados.lugares).filter(([, l]) => l.corpo === modo).map(([id, l]) => {
+  if ((modo === 'feminino' || modo === 'masculino') && !corte) marcas = Object.entries(dados.lugares).filter(([, l]) => l.corpo === modo && l.cena).map(([id, l]) => {
     const b = document.createElement('button'), linha = document.createElement('i'), nome = document.createElement('span'), c = dados.cenas.find((x) => x.id === l.cena), pecas = pecasDoLugar(id, l.lado);
     nome.textContent = c.nome.replace(/ \(.*\)$/, ''); b.innerHTML = ICONES[l.cena]; b.append(nome); b.dataset.mergulho = l.cena; b.ariaLabel = `Mergulhar: ${l.nome}, ${nome.textContent}`;
     const ponto = atual.marcas?.[id] ?? pontoDe(pecas).clone(); (atual.marcas ??= {})[id] = ponto;
@@ -897,7 +915,7 @@ function desenharMarcas() {
     b.onclick = () => mergulhar(filha.id, ponto);
     marcas = [{ b, linha, ponto, pecas, ao: so ? [44, -118] : filha.id === 'foliculo' ? [-96, -116] : [-70, 96] }];
   }
-  $('#ver-formacao').hidden = !marcas.length || modo === 'celulas';
+  $('#ver-dias').hidden = modo !== 'feminino' || Boolean(corte);
   $('#marcas').replaceChildren(...marcas.flatMap((m) => [m.linha, m.b]));
   redesenhar();
 }
@@ -1093,7 +1111,7 @@ render.setAnimationLoop((t) => {
   $('#titulo-cena').classList.toggle('perto', modo === 'celulas' && Boolean(atual) && camera.position.distanceTo(giro.target) < distancia() * 0.75);
   if (depois && !voo) { const f = depois; depois = null; f(); }
   if (!pedido) return;
-  pedido = false;
+  pedido = false; olho.copy(camera.position);
   render.render(cena, camera);
   etiqueta(); moverMarcas(); moverNomes(t);
 });

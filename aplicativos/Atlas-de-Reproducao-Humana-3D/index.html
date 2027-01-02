@@ -26,15 +26,15 @@
   <canvas id="palco" aria-label="Modelo em 3D. Arraste para girar, pince para aproximar e toque numa estrutura. A busca traz a mesma lista em texto."></canvas>
   <div id="marcas" role="group" aria-label="Mergulhar no microscópico"></div>
   <div id="nomes" role="group" aria-label="Estruturas no corte" hidden><svg aria-hidden="true"><path class="halo"/><path class="fio"/></svg></div>
-  <div id="cortes" role="group" aria-label="Corte" hidden><button data-corte="" aria-pressed="true"><span>Inteiro</span></button><button data-corte="lado" aria-label="Corte de lado" aria-pressed="false"><span><i>Corte de </i>lado</span></button><button data-corte="frente" aria-label="Corte de frente" aria-pressed="false"><span><i>Corte de </i>frente</span></button></div>
-  <div id="fundo" hidden><span>Mover o corte</span><input type="range" min="0" max="1000" step="1" aria-label="Mover o corte"></div>
+  <div id="cortes" role="group" aria-label="Como ver o corpo" hidden><button data-campo="inteiro" aria-pressed="true"><span>Inteiro</span></button><button data-campo="cortes" aria-pressed="false"><span>Cortes</span></button><button data-campo="formacao" id="ver-formacao" aria-label="Formação no embrião" aria-pressed="false"><span>Formação<i> no embrião</i></span></button></div>
+  <div id="fundo" role="group" aria-label="Corte" hidden><button data-corte="lado" aria-label="Corte de lado" aria-pressed="false"><span>De lado</span></button><button data-corte="frente" aria-label="Corte de frente" aria-pressed="false"><span>De frente</span></button><input type="range" min="0" max="1000" step="1" aria-label="Mover o corte"></div>
   <div id="etiqueta" hidden><i></i><span></span></div>
   <p id="aviso" role="status">Abrindo…</p>
   <div id="titulo-cena" hidden><div id="caminho" role="group" aria-label="Níveis acima"></div><strong></strong> <span></span><em></em></div>
   <button id="ocultar-nomes" hidden>Ocultar nomes</button>
   <button id="mostrar-tudo" hidden>Mostrar tudo</button>
   <button id="entrar-nave" hidden><svg viewBox="0 0 24 24"><path d="M12 3c3.2 2.6 4.6 6 4.6 9.6L12 16l-4.6-3.4C7.4 9 8.8 5.6 12 3ZM7.6 11 4 14.5V19l4.5-3M16.4 11l3.6 3.5V19l-4.5-3M12 18.5V21"/></svg>Nave</button>
-  <button id="ver-formacao" hidden><svg viewBox="0 0 24 24"><path d="M5 3.5c0 6 6 5.5 6 11V20M19 3.5c0 6-6 5.5-6 11V20"/><circle cx="8.6" cy="4.6" r="1.6"/><circle cx="15.4" cy="4.6" r="1.6"/></svg>Formação no embrião</button>
+  <button id="ver-dias" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2.5"/></svg>Primeiros dias</button>
   <svg id="mapa" viewBox="0 0 120 84" role="img" aria-label="Lugar no corpo" hidden><path class="corpo" d="M60 22c10 0 19 3 22 9 3 8-9 17-12 27-1 6-2 14-3 20H53c-1-6-2-14-3-20-3-10-15-19-12-27 3-6 12-9 22-9ZM81 28c9-5 16-14 24-13 8 2 7 12 2 17M39 28c-9-5-16-14-24-13-8 2-7 12-2 17"/><ellipse class="corpo" cx="97" cy="39" rx="9" ry="6.5"/><ellipse class="corpo" cx="23" cy="39" rx="9" ry="6.5"/><path class="caminho" d="M97 39 107 32c5-5 6-15-2-17-8-1-15 8-24 13-6 3-12 4-17 5l-4 9"/><circle r="4.2" cx="97" cy="39"/></svg>
   <div id="nave" role="group" aria-label="Controles da nave" hidden>
     <div class="alto">
@@ -91,14 +91,14 @@
     <h3>Ver</h3>
     <ul><li><b>Girar:</b> arraste um dedo.</li><li><b>Aproximar:</b> afaste dois dedos sobre o ponto que interessa.</li><li><b>Ler a ficha:</b> toque na estrutura ou no nome dela embaixo.</li><li><b>Voltar ao enquadramento inicial:</b> toque de novo na aba aberta, no alto.</li></ul>
     <h3>Cortar o corpo</h3>
-    <p>No corpo, toque em Corte de lado ou Corte de frente. O corpo se abre, cada parte cortada mostra a parede e a textura, em desenho ilustrativo, e tem o nome. Toque num nome para ler a ficha. Ocultar nomes deixa a imagem limpa. A barra Mover o corte leva o corte para outro ponto do corpo. As abas Feminino e Masculino comparam os dois no mesmo corte.</p>
+    <p>No corpo, toque em Cortes e escolha De lado ou De frente. O corpo se abre, cada parte cortada mostra a parede e a textura, em desenho ilustrativo, e tem o nome. Toque num nome para ler a ficha. Ocultar nomes deixa a imagem limpa. A barra ao lado leva o corte para outro ponto do corpo. As abas Feminino e Masculino comparam os dois no mesmo corte.</p>
     <p>Os quadradinhos embaixo ligam e desligam as camadas: pele, músculos, ossos, órgãos, vias urinárias e vasos. Com o corpo inteiro, a pele fica transparente, para mostrar onde ficam os órgãos.</p>
     <h3>Mergulhar até a célula</h3>
-    <p>No corpo, toque num dos círculos sobre os órgãos. No testículo, o mergulho vai por camadas: o órgão em corte, o túbulo seminífero e o espermatozoide. No ovário: o órgão em corte, o folículo maduro e o ovócito. Na tuba e no útero, por enquanto, a imagem vai direto à célula. Para voltar, toque no caminho no alto à esquerda.</p>
+    <p>No corpo, toque num dos círculos sobre os órgãos. No testículo, o mergulho vai por camadas: o órgão em corte, o túbulo seminífero e o espermatozoide. No ovário: o órgão em corte, o folículo maduro e o ovócito. Na tuba e no útero, as camadas ainda estão em produção. Para voltar, toque no caminho no alto à esquerda.</p>
     <h3>Filme da ovulação à implantação</h3>
-    <p>No ovócito e nas etapas do embrião, toque no botão ao lado da linha do tempo. Em menos de meio minuto, o ovócito amadurece, é fecundado, se divide e chega ao útero. Arraste a barra para ir a qualquer dia. Os desenhos das etapas acendem conforme o filme anda, e tocar num deles abre aquela etapa de perto. Toque numa estrutura para abrir a ficha. O desenho pequeno mostra em que parte do corpo ele está.</p>
+    <p>No corpo feminino, toque em Primeiros dias. Em menos de meio minuto, o ovócito amadurece, é fecundado, se divide e chega ao útero. Arraste a barra para ir a qualquer dia. Os desenhos das etapas acendem conforme o filme anda, e tocar num deles abre aquela etapa de perto. Toque numa estrutura para abrir a ficha. O desenho pequeno mostra em que parte do corpo ele está.</p>
     <h3>Formação no embrião</h3>
-    <p>No corpo, toque em Formação no embrião. Primeiro aparece o embrião inteiro. Depois, camada por camada, onde ficam os órgãos sexuais. Da semana 6 à 12, eles seguem para menino ou menina. Arraste a linha do tempo ou toque no botão ao lado. As abas Feminino e Masculino comparam os dois na mesma semana. Na ficha, No adulto leva ao órgão formado, e Ver a formação faz o caminho de volta.</p>
+    <p>No alto, ao lado de Cortes, toque em Formação no embrião. Primeiro aparece o embrião inteiro. Depois, camada por camada, onde ficam os órgãos sexuais. Da semana 6 à 12, eles seguem para menino ou menina. Arraste a linha do tempo ou toque no botão ao lado. As abas Feminino e Masculino comparam os dois na mesma semana. Na ficha, No adulto leva ao órgão formado, e Ver a formação faz o caminho de volta.</p>
     <h3>Nave, no microscópico</h3>
     <ul><li><b>Manche, à esquerda:</b> acelera para a frente, para trás e para os lados.</li><li><b>Subir e Descer:</b> aceleram na vertical.</li><li><b>Frear:</b> a nave freia sozinha quando você solta o manche, Subir e Descer. O botão Frear para mesmo com eles apertados.</li><li><b>Olhar em volta:</b> arraste a tela. Gire dois dedos para inclinar a nave.</li><li><b>Saber o nome:</b> toque na estrutura.</li><li><b>Achar o modelo:</b> quando ele sai da tela, toque na seta que aparece.</li></ul>
     <p>A nave vai mais devagar perto das estruturas. Os pontos claros ao redor só mostram o movimento e não representam nada do corpo.</p>

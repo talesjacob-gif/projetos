@@ -26,8 +26,19 @@ const CORTE = 'uniform vec3 cNorma;uniform float cAbre;varying vec3 vCor;';
 const CORTAR = 'if(cAbre>0.&&dot(vCor,cNorma)>0.&&tec(vCor*7.)<cAbre*1.05)discard;';
 const ligarCorte = (u, c) => Object.assign(u, { cNorma: c.norma, cAbre: c.abre });
 
+/** Onde está a câmera: a página atualiza a cada quadro. */
+export const olho = new THREE.Vector3(0, 0, 9);
+const NA_FRENTE = 0.43; // cosseno do ângulo em que a peça já sumiu pela metade
+const fC = new THREE.Vector3(), fI = new THREE.Vector3(), fM = new THREE.Matrix4();
+/** A peça repetida sumiu por estar na frente? O toque passa por ela. */
+export function sumiuNaFrente({ object: o, instanceId: i, point }) {
+  fC.setFromMatrixPosition(o.matrixWorld);
+  if (i === undefined) fI.copy(point); else { o.getMatrixAt(i, fM); fI.setFromMatrixPosition(fM).applyMatrix4(o.matrixWorld); }
+  return fI.sub(fC).normalize().dot(fC.subVectors(olho, fC).normalize()) > NA_FRENTE;
+}
+
 /** Tecido: brilho úmido, manchas suaves e relevo fino. `escala` é a frequência da textura. */
-export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela = null, repouso = false, some = null, corte = null, amplo = false, fatia = false } = {}) {
+export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela = null, repouso = false, some = null, corte = null, amplo = false, fatia = false, frente = false } = {}) {
   const m = new THREE.MeshPhysicalMaterial({
     color: cor, roughness: osso ? 0.78 : 0.46, clearcoat: osso ? 0 : 0.4, clearcoatRoughness: 0.38,
     sheen: osso ? 0 : 0.35, sheenColor: new THREE.Color(cor).lerp(new THREE.Color('#fff'), 0.4), sheenRoughness: 0.5,
@@ -83,6 +94,17 @@ export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela =
       s.fragmentShader = s.fragmentShader.replace('varying vec3 vLocal;', `varying vec3 vLocal;${CORTE}`).replace('float mancha=', `${CORTAR}\nfloat mancha=`);
     };
   }
+  if (frente) { // peças repetidas em volta de um centro: as que ficam entre ele e a câmera encolhem até sumir, de qualquer lado que se olhe
+    const antes = m.onBeforeCompile;
+    m.onBeforeCompile = (s) => {
+      antes(s);
+      s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#ifdef USE_INSTANCING
+        vec3 fC=modelMatrix[3].xyz,fI=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz-fC;
+        transformed*=1.-smoothstep(${NA_FRENTE - 0.07},${NA_FRENTE + 0.07},dot(fI,cameraPosition-fC)/max(1e-6,length(fI)*length(cameraPosition-fC)));
+        #endif
+        #include <project_vertex>`);
+    };
+  }
   if (fatia) { // corte por um plano: o avesso ganha cor lisa, e a peça parece maciça
     const antes = m.onBeforeCompile, liso = fatia === true ? 'diffuseColor.rgb*.72' : `vec3(${new THREE.Color(fatia).toArray().map((x) => (x * 0.72).toFixed(4))})`;
     m.onBeforeCompile = (s) => {
@@ -90,7 +112,7 @@ export function tecido(cor, { escala = 9, relevo = 0.035, osso = false, janela =
       s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'if(!gl_FrontFacing)outgoingLight=' + liso + '+totalEmissiveRadiance;\n#include <opaque_fragment>');
     };
   }
-  m.customProgramCacheKey = () => `tecido${janela ? 'J' : ''}${repouso ? 'R' : ''}${some ? 'S' : ''}${corte ? 'C' : ''}${amplo ? 'A' : ''}${fatia ? `F${fatia}` : ''}`;
+  m.customProgramCacheKey = () => `tecido${janela ? 'J' : ''}${repouso ? 'R' : ''}${some ? 'S' : ''}${corte ? 'C' : ''}${amplo ? 'A' : ''}${fatia ? `F${fatia}` : ''}${frente ? 'E' : ''}`;
   return m;
 }
 

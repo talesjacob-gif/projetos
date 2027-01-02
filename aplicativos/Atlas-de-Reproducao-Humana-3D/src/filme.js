@@ -1,7 +1,7 @@
 // Filme em linha do tempo: do folículo à implantação, numa imagem só. O embrião fica no centro e o corpo passa por ele.
 // O tempo `t` é o dia contado da fecundação. De -1 a 0 está o que vem antes, sem escala. Modelo esquemático: o embrião aparece muito aumentado.
 import * as THREE from 'three';
-import { tecido } from './materiais.js';
+import { tecido, sumiuNaFrente } from './materiais.js';
 import { V, sorteio, direcoes, varias, criarCena, espermatozoide } from './celulas.js';
 
 const PI = Math.PI, mix = THREE.MathUtils.lerp;
@@ -130,9 +130,9 @@ export function criarFilme() {
   const sincicio = doId(fases.implantacao, 'im_sincicio')[0], POUSO = 0.62 / 0.884; // raio do blastocisto na implantação
 
   // ---------- corona e espermatozoides ----------
-  const janela = V(0.2, 0.15, 0.97).normalize(), s = sorteio(17);
-  const nuvem = [1.12, 1.33, 1.55].flatMap((r, i) => direcoes(130 - i * 25).filter((d) => d.dot(janela) < 0.56).map((d) => ({ d, r: r + (s() - 0.5) * 0.08, e: 0.115 + s() * 0.03, solta: s() })));
-  const corona = varias('ov_corona', new THREE.SphereGeometry(1, 8, 6), tecido('#f2c879', { escala: 3 }), nuvem.map(() => FORA)); corona.frustumCulled = false; centro.add(corona);
+  const s = sorteio(17);
+  const nuvem = [1.12, 1.33, 1.55].flatMap((r, i) => direcoes(130 - i * 25).map((d) => ({ d, r: r + (s() - 0.5) * 0.08, e: 0.115 + s() * 0.03, solta: s() })));
+  const corona = varias('ov_corona', new THREE.SphereGeometry(1, 8, 6), tecido('#f2c879', { escala: 3, frente: true }), nuvem.map(() => FORA)); corona.frustumCulled = false; corona.userData.furo = sumiuNaFrente; centro.add(corona);
   const nadam = [[-0.78, 0.1, 0.62], [-0.2, -0.9, 0.4], [0.9, -0.35, 0.3], [-0.95, -0.4, -0.1], [0.55, 0.1, 0.85], [-0.6, 0.8, 0.05], [0.85, 0.5, -0.3], [0.2, 0.95, 0.3], [-0.45, -0.75, -0.4], [0.6, -0.7, 0.35], [0.95, 0.15, 0.1], [-0.15, 0.6, 0.78], [-0.75, 0.5, -0.4]].map((v, i) => {
     const e = espermatozoide(i ? 'fe_espermatozoides' : 'fe_penetra', i ? undefined : ['#3ee6a8', '#d6f58a', '#2fb98a', '#a5f0d2']), dir = V(...v).normalize();
     e.grupo.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().negate()); centro.add(e.grupo);
