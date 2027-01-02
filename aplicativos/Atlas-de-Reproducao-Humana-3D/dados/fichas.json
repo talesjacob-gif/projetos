@@ -92,6 +92,22 @@
    "titulo": "Anatomy, Abdomen and Pelvis: Bones (Ilium, Ischium, and Pubis). StatPearls",
    "link": "https://www.ncbi.nlm.nih.gov/books/NBK519524/"
   },
+  "folEst": {
+   "titulo": "Physiology, Ovarian Follicle Development. StatPearls",
+   "link": "https://www.ncbi.nlm.nih.gov/books/NBK532300/"
+  },
+  "doisCel": {
+   "titulo": "Physiology, Ovarian Follicle. StatPearls",
+   "link": "https://www.statpearls.com/point-of-care/26448"
+  },
+  "leeds": {
+   "titulo": "Ovarian follicles. Histology Guide, University of Leeds",
+   "link": "https://www.histology.leeds.ac.uk/female/FRS_ovarian_fol.php"
+  },
+  "hOvario": {
+   "titulo": "Ovary. Leeds Histology Guide",
+   "link": "https://histology.leeds.ac.uk/home/female/ovary/"
+  },
   "seer": {
    "titulo": "Testes. SEER Training Modules, National Cancer Institute",
    "link": "https://training.seer.cancer.gov/anatomy/reproductive/male/testes.html"
@@ -619,10 +635,6 @@
   "hUreter": {
    "titulo": "Urinary system: Ureter. Leeds Histology Guide",
    "link": "https://www.histology.leeds.ac.uk/urinary/ureter.php"
-  },
-  "hOvario": {
-   "titulo": "Ovary. Leeds Histology Guide",
-   "link": "https://histology.leeds.ac.uk/home/female/ovary/"
   },
   "hOsso": {
    "titulo": "Anatomy, Bones. StatPearls",
@@ -1227,7 +1239,7 @@
     "id": "em_gonada",
     "semana": 12
    },
-   "mergulho": "ovocito"
+   "mergulho": "ovario"
   },
   "ligamento_ovario": {
    "nome": "Ligamento útero-ovárico",
@@ -4337,6 +4349,220 @@
     }
    ]
   },
+  "od_albuginea": {
+   "nome": "Túnica albugínea do ovário",
+   "latim": "Tunica albuginea ovarii",
+   "ingles": "Tunica albuginea of ovary",
+   "camada": "celulas",
+   "cor": "#e4d9cc",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camada de tecido conjuntivo na superfície do ovário, logo acima do córtex.",
+     "fontes": [
+      "hOvario"
+     ]
+    }
+   ]
+  },
+  "od_cortex": {
+   "nome": "Córtex do ovário",
+   "latim": "Cortex ovarii",
+   "ingles": "Ovarian cortex",
+   "camada": "celulas",
+   "cor": "#e8b7a4",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Parte de fora do ovário, onde ficam os folículos.",
+     "fontes": [
+      "hOvario"
+     ]
+    }
+   ]
+  },
+  "od_medula": {
+   "nome": "Medula do ovário",
+   "latim": "Medulla ovarii",
+   "ingles": "Ovarian medulla",
+   "camada": "celulas",
+   "cor": "#cf7f7f",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Parte central do ovário, com os vasos.",
+     "fontes": [
+      "hOvario"
+     ]
+    }
+   ]
+  },
+  "od_crescimento": {
+   "nome": "Folículos em crescimento",
+   "latim": "Folliculi ovarici crescentes",
+   "ingles": "Growing follicles",
+   "camada": "celulas",
+   "cor": "#e6a98e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "O folículo ganha camadas de células em volta do ovócito e, depois, uma cavidade com líquido.",
+     "fontes": [
+      "folEst",
+      "leeds"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Desenhados muito aumentados e em pequeno número.",
+     "fontes": []
+    }
+   ]
+  },
+  "od_maduro": {
+   "nome": "Folículo maduro",
+   "latim": "Folliculus ovaricus tertiarius",
+   "ingles": "Mature (Graafian) follicle",
+   "camada": "celulas",
+   "cor": "#e79c8c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Folículo com uma grande cavidade e o ovócito preso à parede pelo cumulus.",
+     "fontes": [
+      "leeds"
+     ]
+    },
+    {
+     "titulo": "Quando",
+     "texto": "Um folículo dominante é escolhido, e a cavidade dele cresce depressa antes da ovulação.",
+     "fontes": [
+      "folEst"
+     ]
+    }
+   ],
+   "mergulho": "foliculo"
+  },
+  "od_luteo": {
+   "nome": "Corpo lúteo",
+   "latim": "Corpus luteum",
+   "ingles": "Corpus luteum",
+   "camada": "celulas",
+   "cor": "#eab945",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Depois da ovulação, o folículo vazio vira o corpo lúteo, com as células da granulosa e da teca transformadas.",
+     "fontes": [
+      "folEst"
+     ]
+    },
+    {
+     "titulo": "Sobre este modelo",
+     "texto": "Aparece junto do folículo maduro para comparação. No ciclo, vem depois dele.",
+     "fontes": []
+    }
+   ]
+  },
+  "fo_teca": {
+   "nome": "Tecas interna e externa",
+   "latim": "Theca folliculi",
+   "ingles": "Theca interna and externa",
+   "camada": "celulas",
+   "cor": "#e3a48c",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Camadas de células que se formam em volta do folículo, fora da granulosa.",
+     "fontes": [
+      "leeds",
+      "folEst"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "A teca interna responde ao hormônio LH e produz andrógenos.",
+     "fontes": [
+      "doisCel"
+     ]
+    }
+   ]
+  },
+  "fo_granulosa": {
+   "nome": "Células da granulosa",
+   "latim": "Stratum granulosum",
+   "ingles": "Granulosa cells",
+   "camada": "celulas",
+   "cor": "#d98ca6",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Forram a parede do folículo, por dentro das tecas.",
+     "fontes": [
+      "leeds"
+     ]
+    },
+    {
+     "titulo": "Função",
+     "texto": "Sob o hormônio FSH, transformam os andrógenos da teca em estrogênio.",
+     "fontes": [
+      "doisCel"
+     ]
+    }
+   ]
+  },
+  "fo_antro": {
+   "nome": "Antro folicular",
+   "latim": "Antrum folliculare",
+   "ingles": "Follicular antrum",
+   "camada": "celulas",
+   "cor": "#f3dcae",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A cavidade do folículo, cheia de líquido.",
+     "fontes": [
+      "leeds",
+      "folEst"
+     ]
+    }
+   ]
+  },
+  "fo_cumulus": {
+   "nome": "Cumulus oophorus",
+   "latim": "Cumulus oophorus",
+   "ingles": "Cumulus oophorus",
+   "camada": "celulas",
+   "cor": "#f0bd6e",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "Monte de células da granulosa que envolve o ovócito. A camada mais interna é a corona radiata.",
+     "fontes": [
+      "leeds",
+      "cumulus"
+     ]
+    }
+   ]
+  },
+  "fo_ovocito": {
+   "nome": "Ovócito no folículo",
+   "latim": "Ovocytus",
+   "ingles": "Oocyte",
+   "camada": "celulas",
+   "cor": "#f28d72",
+   "campos": [
+    {
+     "titulo": "O que é",
+     "texto": "A célula germinativa feminina, envolvida pela zona pelúcida, dentro do folículo.",
+     "fontes": [
+      "cumulus",
+      "ooc"
+     ]
+    }
+   ],
+   "mergulho": "ovocito"
+  },
   "ts_parede": {
    "nome": "Células peritubulares",
    "latim": "Cellulae myoideae peritubulares",
@@ -5201,6 +5427,37 @@
  },
  "cenas": [
   {
+   "id": "ovario",
+   "nome": "Ovário",
+   "quando": "Corte, esquemático",
+   "partes": [
+    "od_albuginea",
+    "od_cortex",
+    "od_medula",
+    "jo_primordiais",
+    "od_crescimento",
+    "od_maduro",
+    "od_luteo"
+   ],
+   "dica": "Toque no folículo maduro para entrar nele",
+   "orgao": "ovario"
+  },
+  {
+   "id": "foliculo",
+   "nome": "Folículo maduro",
+   "quando": "Pouco antes da ovulação",
+   "partes": [
+    "fo_teca",
+    "fo_granulosa",
+    "fo_antro",
+    "fo_cumulus",
+    "fo_ovocito"
+   ],
+   "dica": "Toque no ovócito para ver a célula",
+   "orgao": "ovario",
+   "pai": "ovario"
+  },
+  {
    "id": "testiculo",
    "nome": "Testículo",
    "quando": "Corte de lado, esquemático",
@@ -5260,7 +5517,8 @@
     "ov_polar1"
    ],
    "dica": "Aproxime o ovócito ou o fuso para ver por dentro",
-   "orgao": "ovario"
+   "orgao": "ovario",
+   "acima": "foliculo"
   },
   {
    "id": "fecundacao",
@@ -5556,7 +5814,7 @@
    "corpo": "feminino",
    "nome": "Ovário",
    "lado": "D",
-   "cena": "ovocito"
+   "cena": "ovario"
   },
   "ampola_tuba": {
    "corpo": "feminino",

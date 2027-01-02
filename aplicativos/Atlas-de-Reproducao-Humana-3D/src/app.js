@@ -10,6 +10,7 @@ import { criarEspermatozoide } from './espermatozoide.js';
 import { criarOvocito } from './ovocito.js';
 import { criarTubulo } from './tubulo.js';
 import { criarTesticulo } from './testiculo.js';
+import { criarOvario, criarFoliculo } from './ovario.js';
 import { criarFormacao } from './formacao.js';
 import { criarFilme } from './filme.js';
 import { criarNave } from './nave.js';
@@ -433,15 +434,16 @@ function frear() {
   camera.position.copy(p); giro.target.copy(a); giro.update();
 }
 // raio que a câmera precisa enquadrar, quando foge do padrão
-const RAIOS = { testiculo: 1.4, tubulo: 1.42, implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
+const RAIOS = { ovario: 1.3, foliculo: 1.36, testiculo: 1.4, tubulo: 1.42, implantacao: 1.75, espermatozoide: 1.75, ovocito: 1.8, fecundacao: 1.75 };
 let deOnde = null; // a cena de onde se mergulhou, quando não foi do corpo
 const lugarDaCena = (e) => { const c = dados.cenas[e]; return eTempo(c) ? { corpo: c.corpo, nome: `Corpo ${c.corpo}`, lado: null } : dados.lugares[c.orgao]; };
 const cenaDaFormacao = (corpo) => dados.cenas.findIndex((c) => c.semanas && c.corpo === corpo);
 const noAdulto = (e) => (modo === 'celulas' && dados.cenas[etapa].semanas && e.adulto?.[dados.cenas[etapa].corpo]) || null;
 const abaDe = (m, e) => (m === 'celulas' ? lugarDaCena(e).corpo : m); // toda cena microscópica pertence a um dos corpos
 /** Etapas da mesma fileira. A cena que se abre de dentro de outra, como o espermatozoide, não tem botão próprio. */
-const irmas = (e) => (dados.cenas[e].semanas ? [] : dados.cenas.map((x, i) => [x, i]).filter(([x, i]) => !eTempo(x) && !x.pai && abaDe('celulas', i) === abaDe('celulas', e)));
-const paiDe = (e) => { const { pai } = dados.cenas[e]; return pai ? dados.cenas.findIndex((c) => c.id === pai) : null; };
+const ORGAOS = new Set(['testiculo', 'ovario']); // a camada do órgão: fica fora da fileira de etapas
+const irmas = (e) => (dados.cenas[e].semanas || dados.cenas[e].pai || ORGAOS.has(dados.cenas[e].id) ? [] : dados.cenas.map((x, i) => [x, i]).filter(([x, i]) => !eTempo(x) && !x.pai && !ORGAOS.has(x.id) && abaDe('celulas', i) === abaDe('celulas', e)));
+const paiDe = (e) => { const pai = dados.cenas[e].pai ?? dados.cenas[e].acima; return pai ? dados.cenas.findIndex((c) => c.id === pai) : null; };
 /** Troca o que está à volta do palco: tela inicial, corpo ou células. */
 function vestirTela(novo, etapaNova) {
   const celula = novo === 'celulas', casa = novo === 'inicio', aba = abaDe(novo, etapaNova);
@@ -481,7 +483,7 @@ async function abrirModo(novo, { etapaNova = etapa, nivelNovo = null } = {}) {
       let m = modelos[id];
       if (!m && c.semanas) { const r = criarFormacao(c.corpo, embriao); m = modelos[id] = registrar(r.grupo, { semana: r.semana, quando: r.quando, raio: 1.24 }); }
       if (!m && c.dias) { const r = criarFilme(); m = modelos[id] = registrar(r.grupo, { semana: r.tempo, quando: r.quando, animar: r.animar, raio: 2.75 }); }
-      if (!m) { const r = { testiculo: criarTesticulo, tubulo: criarTubulo, espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
+      if (!m) { const r = { testiculo: criarTesticulo, ovario: criarOvario, foliculo: criarFoliculo, tubulo: criarTubulo, espermatozoide: criarEspermatozoide, ovocito: criarOvocito }[id]?.() ?? criarCena(id); m = modelos[id] = registrar(r.grupo, { animar: r.animar, zoom: r.atualizar && r, raio: RAIOS[id] ?? 1.45 }); }
       desenharEtapas(); medirTitulo();
       ajustar(); mostrar(m);
       if (eTempo(c)) porSemana(linhaDoTempo().valor);
@@ -517,11 +519,11 @@ function desenharCaminho() {
     const acima = [];
     for (let i = deOnde; i !== null && i !== undefined; i = paiDe(i)) acima.unshift(i);
     const raiz = acima[0] ?? etapa;
-    if (dados.cenas[raiz].id !== 'testiculo') { // nos outros órgãos ainda falta a camada do órgão
+    if (!ORGAOS.has(dados.cenas[raiz].id)) { // nos outros órgãos ainda falta a camada do órgão
       const i = deOnde;
       return $('#caminho').replaceChildren(passo(i === null ? lugarDaCena(etapa).nome : dados.cenas[i].nome, () => emergir()));
     }
-    return $('#caminho').replaceChildren(passo('Corpo', () => voltarAte(null)), ...acima.map((i) => passo(dados.cenas[i].nome.replace(' seminífero', ''), () => voltarAte(i))));
+    return $('#caminho').replaceChildren(passo('Corpo', () => voltarAte(null)), ...acima.map((i) => passo(dados.cenas[i].nome.replace(/ (seminífero|maduro)$/, ''), () => voltarAte(i))));
   }
   $('#caminho').replaceChildren(...volta.slice(0, -1).map((id) => {
     const b = document.createElement('button');
@@ -887,13 +889,13 @@ function desenharMarcas() {
     b.classList.toggle('ao-lado', AO_LADO[id][1] < 0);
     return { b, linha, ponto, pecas, ao: AO_LADO[id] };
   });
-  const c = modo === 'celulas' && dados.cenas[etapa], filha = c && dados.cenas.find((x) => x.pai === c.id);
+  const c = modo === 'celulas' && dados.cenas[etapa], filha = c && dados.cenas.find((x) => (x.pai ?? x.acima) === c.id);
   if (filha) {
     const b = document.createElement('button'), linha = document.createElement('i'), nome = document.createElement('span'), pecas = atual.pecas.filter((m) => dados.estruturas[m.userData.id].mergulho === filha.id), ponto = pontoDe(pecas).clone();
     const so = filha.id === 'espermatozoide'; // os outros degraus dizem o nome de onde levam
     nome.textContent = so ? 'Isolar' : filha.nome; b.innerHTML = ICONES[filha.id]; b.append(nome); b.dataset.mergulho = filha.id; b.ariaLabel = `${so ? 'Isolar' : 'Entrar'}: ${filha.nome}`; b.className = 'ao-lado';
     b.onclick = () => mergulhar(filha.id, ponto);
-    marcas = [{ b, linha, ponto, pecas, ao: so ? [44, -118] : [-70, 96] }];
+    marcas = [{ b, linha, ponto, pecas, ao: so ? [44, -118] : filha.id === 'foliculo' ? [-96, -116] : [-70, 96] }];
   }
   $('#ver-formacao').hidden = !marcas.length || modo === 'celulas';
   $('#marcas').replaceChildren(...marcas.flatMap((m) => [m.linha, m.b]));

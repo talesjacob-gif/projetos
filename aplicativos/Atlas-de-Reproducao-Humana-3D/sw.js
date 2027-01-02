@@ -25,6 +25,7 @@ const ARQUIVOS = [
   "src/materiais.js",
   "src/mitocondria.js",
   "src/nave.js",
+  "src/ovario.js",
   "src/ovocito.js",
   "src/som.js",
   "src/testiculo.js",

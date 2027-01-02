@@ -310,7 +310,7 @@ const srv = http.createServer((q, s) => {
         await p.evaluate((x) => atlas.abrirModo(x), l.corpo); await chegou(l.corpo);
         await p.click(`[data-mergulho=${l.cena}]`); await chegou('celulas');
         const r = await p.evaluate(() => ({ t: document.querySelector('#titulo-cena strong').textContent, c: document.querySelector('#caminho').textContent, a: document.querySelector('nav [aria-pressed=true]').dataset.aba, d: atlas.giro.maxDistance }));
-        ok(r.t === await p.evaluate((i) => atlas.dados.cenas[i].nome, I[l.cena]) && r.c === (l.cena === 'testiculo' ? 'Corpo' : l.nome) && r.a === l.corpo && Number.isFinite(r.d), `${l.nome}: a marca mergulha em ${r.t}`);
+        ok(r.t === await p.evaluate((i) => atlas.dados.cenas[i].nome, I[l.cena]) && r.c === (['testiculo', 'ovario'].includes(l.cena) ? 'Corpo' : l.nome) && r.a === l.corpo && Number.isFinite(r.d), `${l.nome}: a marca mergulha em ${r.t}`);
         await p.click('#caminho .subir'); await chegou(l.corpo);
         ok(await p.isVisible('#marcas button') && await p.isHidden('#mergulho'), `${l.nome}: subir volta ao corpo, com as marcas`);
         await p.evaluate(([i, lado]) => atlas.escolher(atlas.atual.pecas.find((m) => m.userData.id === i && (!lado || m.userData.lado === lado)).userData.chave), [id, l.lado]);
@@ -404,7 +404,7 @@ const srv = http.createServer((q, s) => {
     if (parte('filme')) {
       const chegou = (m) => p.waitForFunction((x) => atlas.modo === x && atlas.atual && !atlas.voando, m).then(quadro);
       const ver = () => p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), t = r('#titulo-cena'), m = r('#mapa'), c = r('#palco'); return { nome: document.querySelector('#titulo-cena strong').textContent, quando: document.querySelector('#titulo-cena span').textContent, em: document.querySelector('#titulo-cena em').textContent, alto: t.height, palco: c.height, partes: [...document.querySelectorAll('#partes button')].map((b) => b.dataset.chave), mapa: m.width > 80 && m.right <= c.right + 1 && m.bottom <= c.bottom + 1 && m.top > t.bottom, dia: atlas.dia, tri: atlas.render.info.render.triangles }; });
-      await p.evaluate(() => atlas.abrirModo('feminino')); await chegou('feminino'); await p.click('[data-mergulho=ovocito]'); await chegou('celulas');
+      await p.evaluate(() => atlas.abrirModo('feminino')); await chegou('feminino'); await p.click('[data-mergulho=ovario]'); await chegou('celulas'); await p.click('#marcas [data-mergulho=foliculo]'); await chegou('celulas'); await p.click('#marcas [data-mergulho=ovocito]'); await chegou('celulas');
       ok(await p.isVisible('#semana') && await p.isVisible('#tocar') && await p.isVisible('#etapas') && (await ver()).nome.startsWith('Ovócito'), 'a linha do tempo está na tela do ovócito, com as etapas'); await foto('79-ovocito');
       await p.click('#tocar'); await p.waitForFunction(() => atlas.atual?.semana); await quadro();
       { const v = await ver(); ok(v.nome === 'Os primeiros dias' && v.quando === 'Antes da fecundação' && v.dia === -1 && v.mapa && await p.isVisible('#semana') && await p.isVisible('#etapas') && await p.isHidden('#entrar-nave'), 'o botão do ovócito abre o filme no começo, com a barra, as etapas e o mapa'); }

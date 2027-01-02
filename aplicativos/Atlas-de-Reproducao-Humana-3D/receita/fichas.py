@@ -30,6 +30,10 @@ FONTES = {
     "traumaGU": ("Lower Genitourinary Trauma. StatPearls", N + "NBK557527/"),
     "reto": ("Anatomy, Abdomen and Pelvis, Rectum. StatPearls", N + "NBK537245/"),
     "ossos": ("Anatomy, Abdomen and Pelvis: Bones (Ilium, Ischium, and Pubis). StatPearls", N + "NBK519524/"),
+    "folEst": ("Physiology, Ovarian Follicle Development. StatPearls", N + "NBK532300/"),
+    "doisCel": ("Physiology, Ovarian Follicle. StatPearls", "https://www.statpearls.com/point-of-care/26448"),
+    "leeds": ("Ovarian follicles. Histology Guide, University of Leeds", "https://www.histology.leeds.ac.uk/female/FRS_ovarian_fol.php"),
+    "hOvario": ("Ovary. Leeds Histology Guide", "https://histology.leeds.ac.uk/home/female/ovary/"),
     "seer": ("Testes. SEER Training Modules, National Cancer Institute", "https://training.seer.cancer.gov/anatomy/reproductive/male/testes.html"),
     "testis": ("Anatomy, Abdomen and Pelvis: Testes. StatPearls", N + "NBK470201/"),
     "escroto": ("Acute Scrotum Pain. StatPearls", N + "NBK470335/"),
@@ -611,6 +615,33 @@ ficha("tu_rede", "Rede testicular", "Rete testis", "Rete testis", C, "#b96f8e",
       (O, "Rede de canais que recebe os túbulos e leva aos dúctulos eferentes.", "seer eferE"))
 ficha("tu_eferentes", "Dúctulos eferentes", "Ductuli efferentes testis", "Efferent ductules", C, "#e0b052",
       (O, "Canais curtos que saem do testículo e formam a maior parte da cabeça do epidídimo.", "seer eferE"))
+ficha("od_albuginea", "Túnica albugínea do ovário", "Tunica albuginea ovarii", "Tunica albuginea of ovary", C, "#e4d9cc",
+      (O, "Camada de tecido conjuntivo na superfície do ovário, logo acima do córtex.", "hOvario"))
+ficha("od_cortex", "Córtex do ovário", "Cortex ovarii", "Ovarian cortex", C, "#e8b7a4",
+      (O, "Parte de fora do ovário, onde ficam os folículos.", "hOvario"))
+ficha("od_medula", "Medula do ovário", "Medulla ovarii", "Ovarian medulla", C, "#cf7f7f",
+      (O, "Parte central do ovário, com os vasos.", "hOvario"))
+ficha("od_crescimento", "Folículos em crescimento", "Folliculi ovarici crescentes", "Growing follicles", C, "#e6a98e",
+      (O, "O folículo ganha camadas de células em volta do ovócito e, depois, uma cavidade com líquido.", "folEst leeds"),
+      (NOTA, "Desenhados muito aumentados e em pequeno número.", ""))
+ficha("od_maduro", "Folículo maduro", "Folliculus ovaricus tertiarius", "Mature (Graafian) follicle", C, "#e79c8c",
+      (O, "Folículo com uma grande cavidade e o ovócito preso à parede pelo cumulus.", "leeds"),
+      (Q, "Um folículo dominante é escolhido, e a cavidade dele cresce depressa antes da ovulação.", "folEst"))
+ficha("od_luteo", "Corpo lúteo", "Corpus luteum", "Corpus luteum", C, "#eab945",
+      (O, "Depois da ovulação, o folículo vazio vira o corpo lúteo, com as células da granulosa e da teca transformadas.", "folEst"),
+      (NOTA, "Aparece junto do folículo maduro para comparação. No ciclo, vem depois dele.", ""))
+ficha("fo_teca", "Tecas interna e externa", "Theca folliculi", "Theca interna and externa", C, "#e3a48c",
+      (O, "Camadas de células que se formam em volta do folículo, fora da granulosa.", "leeds folEst"),
+      (FUN, "A teca interna responde ao hormônio LH e produz andrógenos.", "doisCel"))
+ficha("fo_granulosa", "Células da granulosa", "Stratum granulosum", "Granulosa cells", C, "#d98ca6",
+      (O, "Forram a parede do folículo, por dentro das tecas.", "leeds"),
+      (FUN, "Sob o hormônio FSH, transformam os andrógenos da teca em estrogênio.", "doisCel"))
+ficha("fo_antro", "Antro folicular", "Antrum folliculare", "Follicular antrum", C, "#f3dcae",
+      (O, "A cavidade do folículo, cheia de líquido.", "leeds folEst"))
+ficha("fo_cumulus", "Cumulus oophorus", "Cumulus oophorus", "Cumulus oophorus", C, "#f0bd6e",
+      (O, "Monte de células da granulosa que envolve o ovócito. A camada mais interna é a corona radiata.", "leeds cumulus"))
+ficha("fo_ovocito", "Ovócito no folículo", "Ovocytus", "Oocyte", C, "#f28d72",
+      (O, "A célula germinativa feminina, envolvida pela zona pelúcida, dentro do folículo.", "cumulus ooc"))
 ficha("ts_parede", "Células peritubulares", "Cellulae myoideae peritubulares", "Peritubular myoid cells", C, "#b5545c",
       (O, "Células contráteis, parecidas com as do músculo liso. No homem, formam várias camadas em volta do túbulo, com matriz extracelular entre elas.", "peritub peritubC"),
       (D, "O túbulo mede cerca de 180 µm de diâmetro. Num estudo com 43 homens de 50 a 74 anos, os valores foram de 151 a 221 µm.", "tubMed"),
@@ -762,7 +793,7 @@ NIVEIS = {
     "ov_mito": ("Mitocôndria do ovócito", "Redonda, com poucas cristas", "ov_interior", "ov_mitocondrias",
                 ["mi_externa", "mi_espaco", "mi_interna", "mi_cristas", "mi_atp", "mi_matriz", "mi_dna"], ""),
 }
-DICAS = {"testiculo": "Toque nos túbulos seminíferos para entrar neles", "tubulo": "Toque em Isolar para estudar só o espermatozoide", "ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
+DICAS = {"ovario": "Toque no folículo maduro para entrar nele", "foliculo": "Toque no ovócito para ver a célula", "testiculo": "Toque nos túbulos seminíferos para entrar neles", "tubulo": "Toque em Isolar para estudar só o espermatozoide", "ovocito": "Aproxime o ovócito ou o fuso para ver por dentro", "espermatozoide": "Aproxime a peça intermediária ou a cauda para ver por dentro"}
 for k, n in NIVEIS.items():
     assert n[2] in NIVEIS or n[2] in [x for x in DICAS], n[2]
     E[n[3]]["dentro"] = k
@@ -770,12 +801,14 @@ for k, n in NIVEIS.items():
 # de que órgão do corpo sai cada mergulho. id do órgão: corpo, nome curto, lado do marcador, primeira cena
 LUGARES = {
     "testiculo": ("masculino", "Testículo", "E", "testiculo"),
-    "ovario": ("feminino", "Ovário", "D", "ovocito"),
+    "ovario": ("feminino", "Ovário", "D", "ovario"),
     "ampola_tuba": ("feminino", "Tuba uterina", "E", "fecundacao"),
     "corpo_utero": ("feminino", "Útero", None, "blastocisto"),
 }
-ORGAO = dict(testiculo="testiculo", tubulo="testiculo", espermatozoide="testiculo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero")  # as outras ficam na tuba
+ORGAO = dict(ovario="ovario", foliculo="ovario", testiculo="testiculo", tubulo="testiculo", espermatozoide="testiculo", ovocito="ovario", blastocisto="corpo_utero", implantacao="corpo_utero")  # as outras ficam na tuba
 CENAS = [
+    ["ovario", "Ovário", "Corte, esquemático", ["od_albuginea", "od_cortex", "od_medula", "jo_primordiais", "od_crescimento", "od_maduro", "od_luteo"]],
+    ["foliculo", "Folículo maduro", "Pouco antes da ovulação", ["fo_teca", "fo_granulosa", "fo_antro", "fo_cumulus", "fo_ovocito"]],
     ["testiculo", "Testículo", "Corte de lado, esquemático", ["tu_albuginea", "tu_septos", "tu_tubulos", "tu_rede", "tu_eferentes", "epididimo", "ducto_deferente"]],
     ["tubulo", "Túbulo seminífero", "Cerca de 180 µm de diâmetro", ["ts_gonia", "ts_citos", "ts_espermatides", "ts_espermatozoides", "ts_sertoli", "ts_barreira", "ts_parede", "ts_leydig"]],
     ["espermatozoide", "Espermatozoide", "Gameta masculino", ["sp_acrossomo", "sp_cabeca", "sp_intermediaria", "sp_cauda"]],
@@ -794,7 +827,8 @@ CENAS = [
 ]
 # linha do tempo: o texto de cada semana, com as mesmas fontes das fichas
 IGUAL = "Igual nos dois sexos: uma gônada e dois pares de ductos"
-PAI = {"espermatozoide": "tubulo", "tubulo": "testiculo"}  # cena que só se abre de dentro de outra
+PAI = {"espermatozoide": "tubulo", "tubulo": "testiculo", "foliculo": "ovario"}
+ACIMA = {"ovocito": "foliculo"}  # camada de cima que não tira a cena da fileira de etapas  # cena que só se abre de dentro de outra
 # antes da semana 6 na barra: o embrião inteiro e as camadas até os órgãos sexuais. Não são semanas, são degraus de aproximação
 ONDE = {4: "O embrião inteiro, com cerca de 11 mm", 4.7: "Por dentro: na frente, coração, fígado e intestino", 5.25: "Atrás deles, junto da coluna: gônadas e ductos"}
 CAMADAS_EMBRIAO = ["em_corpo", "em_coracao", "em_figado", "em_intestino", "em_coluna", "em_gonada", "em_wolff"]
@@ -808,6 +842,8 @@ DIAS = {-1: "Formado antes do nascimento, o ovócito amadurece", -0.62: "Ovulaç
 
 E["ts_espermatozoides"]["mergulho"] = "espermatozoide"
 E["tu_tubulos"]["mergulho"] = "tubulo"
+E["od_maduro"]["mergulho"] = "foliculo"
+E["fo_ovocito"]["mergulho"] = "ovocito"
 for i, l in LUGARES.items():
     E[i]["mergulho"] = l[3]
 for i, e in E.items():
@@ -872,6 +908,6 @@ print("Pendentes:", ", ".join(f"{i} ({c['titulo']})" for i, e in E.items() for c
 destino = Path(__file__).resolve().parent.parent / "dados" / "fichas.json"
 destino.write_text(json.dumps(dict(
     fontes={k: dict(titulo=t, link=u) for k, (t, u) in FONTES.items() if k in usadas},
-    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d, dica=DICAS.get(a, ""), **(dict(corpo={"f": "feminino", "m": "masculino"}[a[-1]], semanas=SEMANAS[a], onde=list(ONDE.items()), antes=CAMADAS_EMBRIAO) if a in SEMANAS else dict(corpo="feminino", dias=list(DIAS.items())) if a == "filme" else dict(orgao=ORGAO.get(a, "ampola_tuba"), **(dict(pai=PAI[a]) if a in PAI else {})))) for a, b, c, d in CENAS],
+    estruturas=E, modelos=MODELOS, cenas=[dict(id=a, nome=b, quando=c, partes=d, dica=DICAS.get(a, ""), **(dict(corpo={"f": "feminino", "m": "masculino"}[a[-1]], semanas=SEMANAS[a], onde=list(ONDE.items()), antes=CAMADAS_EMBRIAO) if a in SEMANAS else dict(corpo="feminino", dias=list(DIAS.items())) if a == "filme" else dict(orgao=ORGAO.get(a, "ampola_tuba"), **(dict(pai=PAI[a]) if a in PAI else {}), **(dict(acima=ACIMA[a]) if a in ACIMA else {})))) for a, b, c, d in CENAS],
     lugares={k: dict(corpo=a, nome=b, lado=c, cena=d) for k, (a, b, c, d) in LUGARES.items()},
     niveis={k: dict(nome=a, quando=b, pai=c, partes=e, dica=f) for k, (a, b, c, _, e, f) in NIVEIS.items()}), ensure_ascii=False, indent=1))
