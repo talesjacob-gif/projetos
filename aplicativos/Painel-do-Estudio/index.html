@@ -446,6 +446,8 @@ function receber(p,c){
   const base=!p.pendente?p.itens:igualAo(p.tentativa)?p.tentativa:p.base,{itens,dois,ficaram,sobras}=juntarItens(p.itens,base,d.itens,p.pendente&&p.tentativa);
   Object.assign(p,{itens,etapa:d.etapa,aprovacoes:d.aprovacoes,reprovacoes:d.reprovacoes,versao:c.updated_at,base:copiaItens(d.itens),tentativa:undefined,juntou:(p.juntou||0)+dois,ficaram:(p.ficaram||0)+ficaram,chegou:(p.chegou||0)+1,sobras:{...p.sobras,...sobras}});
   soConfirmado(p);p.pendente=!igualAo(p.itens);p.enviar=p.enviar&&p.pendente;salvarAqui(p);
+  // A tela aberta acompanha na hora. Esperar o fim do envio deixaria à mão uma peça que já saiu ou que já foi trocada.
+  if(atual===p&&etapaVista!==null&&telaProjeto?.id===idDe(p))telaProjeto.campos();
 }
 async function conferir(p){
   const c=await registro(p);
@@ -1317,6 +1319,8 @@ function material(d,mudou,umSo,{livre,id,enviado,sobra,usada}){
   const contar=()=>{const n=paraVer(d()),m=pecas(d()).filter(x=>x.decisao==="mudar").length,x=umSo&&pecas(d()).find(x=>x.decisao==="gostei");conta.textContent=x?"Você escolheu: "+x.nome:umSo&&n?"Veja todos e escolha um"+(m?` · ${m} com mudança pedida`:""):(n?n+" esperando você":"Você já viu tudo")+(m?` · ${m} com mudança pedida`:"")};
   function umaPeca({nome,arquivo:a}){
     const tipo=tipoDe(a),u=enderecoDe(a),peca=no("div",null,"peca "+tipo),topo=no("div",null,"topo"),dentro=no("div",null,"aberta"),cabeca=umSo?no("div",null,"nomePeca"):botao("",()=>{aberta=dentro.hidden?nome:"";abrirTodas()},"nomePeca"),marca=no("span"),legenda=no("small"),aviso=no("p",null,"nota");
+    // Só responde pela peça e pelo arquivo que estão na tela, nunca por outro que tenha chegado no lugar.
+    const minha=()=>pecas(d()).find(m=>m.nome===nome&&m.arquivo===a);
     let mini,montado=false,repetir=false,pintarDentro=()=>{};aviso.hidden=true;aviso.setAttribute("role","status");
     const falhou=()=>{aviso.textContent=navigator.onLine?"Este arquivo não abriu. Avise quem produziu.":"Sem internet, o arquivo não abre.";aviso.hidden=false;repetir=true;aberta=nome;abrirTodas()};
     if(tipo==="som"){mini=botao("",()=>{aviso.hidden=true;ouvir(mini,u,falhou)},"mini");mini.innerHTML=figura("toca");mini.setAttribute("aria-label","Ouvir "+nome);mini.setAttribute("aria-pressed","false")}
@@ -1335,10 +1339,10 @@ function material(d,mudou,umSo,{livre,id,enviado,sobra,usada}){
         mini.andar=()=>{if(meu()){b.value=som.currentTime/som.duration;s.textContent=relogio(som.currentTime)+" de "+relogio(Math.ceil(som.duration))}};
         b.oninput=()=>{if(meu())som.currentTime=b.value*som.duration};
       }
-      const dois=no("div",null,"decisao"),antes=no("p",null,"nota"),pedido=campo("O que mudar","Escreva a mudança","",v=>{acha(nome).pedido=v}),texto=pedido.querySelector("textarea");
+      const dois=no("div",null,"decisao"),antes=no("p",null,"nota"),pedido=campo("O que mudar","Escreva a mudança","",v=>{const m=minha();if(m)m.pedido=v}),texto=pedido.querySelector("textarea");
       // A peça foi refeita enquanto ele escrevia: o texto não enviado aparece à parte, e só vai se ele quiser.
-      const resto=no("div"),doResto=no("p",null,"nota"),usar=botao("Usar este texto",()=>{const v=sobra(nome);decide("mudar");acha(nome).pedido=v;usada(nome);mudou();texto.focus()},"leve");usar.style.marginTop="10px";resto.append(doResto,usar);
-      const decide=v=>{const m=acha(nome),era=decidido(m,m.decisao===v?"":v);if(umSo&&m.decisao==="gostei")pecas(d()).forEach(x=>{if(x!==m&&x.decisao==="gostei")x.decisao=""});telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
+      const resto=no("div"),doResto=no("p",null,"nota"),usar=botao("Usar este texto",()=>{const v=sobra(nome);if(!v||!minha())return mudou();decide("mudar");minha().pedido=v;usada(nome);mudou();texto.focus()},"leve");usar.style.marginTop="10px";resto.append(doResto,usar);
+      const decide=v=>{const m=minha();if(!m)return mudou();const era=decidido(m,m.decisao===v?"":v);if(umSo&&m.decisao==="gostei")pecas(d()).forEach(x=>{if(x!==m&&x.decisao==="gostei")x.decisao=""});telas.find(x=>x.nome===nome).agora=true;mudou({era,ficou:m.decisao});if(m.decisao==="mudar")texto.focus()};
       const sim=botao(umSo?"Escolher este":"Gostei",()=>decide("gostei"),"sim"),nao=botao("Pedir mudança",()=>decide("mudar"),"nao");dois.append(sim,nao);dentro.append(aviso,antes,resto,dois,pedido);
       pintarDentro=()=>{const m=acha(nome),x=m.decisao||"",s=sobra(nome);sim.disabled=nao.disabled=texto.readOnly=!livre(m);resto.hidden=!s||x!==""||!livre(m);doResto.textContent="Você escreveu para outra versão e não enviou: "+s;sim.setAttribute("aria-pressed",x==="gostei");nao.setAttribute("aria-pressed",x==="mudar");pedido.hidden=x!=="mudar";if(texto.value!==(m.pedido||""))texto.value=m.pedido||"";antes.hidden=!m.pedido||x!=="";antes.textContent="Você tinha pedido: "+(m.pedido||"")};
     };
