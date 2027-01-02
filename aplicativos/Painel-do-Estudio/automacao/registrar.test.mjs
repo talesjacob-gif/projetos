@@ -155,3 +155,9 @@ test("a ficha só completa item intocado, nunca marca Pronto e não traz de volt
   assert.ok(Object.values(p.itens).every(i=>!i.ficha||i.situacao==="Testando"));
   p.itens[d]={...p.itens[d],situacao:"A fazer",nota:""};const v=volta(p);assert.equal(preencherDaFicha(v,f),0);assert.equal(v.itens[d].nota,"");assert.equal(v.etapa,0);
 });
+test("retirar a última peça com mudança pedida devolve o item ao que era; com tudo do gosto do Tales, fica Pronto",()=>{
+  const parte="Visual",nome="Identidade aplicada em todas as telas",arq=c=>c.repeat(40)+"/x/a.png",com=(antes,sol)=>({etapa:2,tipo:"Aplicativo",aprovacoes:[],reprovacoes:[],itens:{[chave("Aplicativo",2,nome)]:{situacao:"Fazendo",nota:"",...antes&&{antes},material:[{nome:"Lua",arquivo:arq("a"),decisao:"mudar",pedido:"Tirar"},{nome:"Sol",arquivo:arq("b"),...sol&&{decisao:sol}}]}}});
+  const fica=(antes,sol,arquivo=null)=>{const d=Object.values(registrarAndamento(com(antes,sol),{quem:"Claude",etapa:2,itens:{},material:[{parte,item:nome,nome:"Lua",quando:"",arquivo}]},"Aplicativo","02/01/2027").itens)[0];return [d.situacao,"antes" in d]};
+  assert.deepEqual(fica("Testando","gostei"),["Pronto",false]);assert.deepEqual(fica("Testando",""),["Testando",false]);assert.deepEqual(fica("Testando","gostei",arq("c")),["Testando",false]);
+  assert.deepEqual(fica("Testando","mudar"),["Fazendo",true]);assert.deepEqual(fica("","gostei"),["Fazendo",false]);
+});

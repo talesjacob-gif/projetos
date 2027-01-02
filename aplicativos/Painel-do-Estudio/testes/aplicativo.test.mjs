@@ -13,7 +13,7 @@ const {chromium}=createRequire(import.meta.url)("playwright");
 // A espera de conferência do GitHub é encurtada só aqui, para o teste não demorar.
 const original=readFileSync(process.env.PAINEL_HTML||new URL("../index.html",import.meta.url),"utf8"),html=original.replace("const CONFERE=2000;","const CONFERE=60;");
 assert.notEqual(html,original,"Não achei a espera de conferência no index.html.");
-const TIPO="Aplicativo",A="a".repeat(40)+"/x/lua.png",B="b".repeat(40)+"/x/lua.png",C="c".repeat(40)+"/x/sol.png";
+const TIPO="Aplicativo",A="a".repeat(40)+"/x/lua.png",B="b".repeat(40)+"/x/lua.png",C="c".repeat(40)+"/x/sol.png",D="d".repeat(40)+"/x/lua.png";
 const IDENTIDADE=["Visual","Identidade aplicada em todas as telas"],PROGRAMAR=["Programação das funções e dados","Programar o que foi definido na Pré-produção"],CAMINHOS=["Telas e identidade visual","Três caminhos para o visual e o ícone, para o Tales escolher"];
 const PIXEL=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==","base64");
 
@@ -183,6 +183,91 @@ describe("Sexto parecer",{concurrency:4},()=>{
   });
 });
 
+describe("Sétimo parecer",{concurrency:4},()=>{
+  const cair=gh=>{gh.antesDeGravar=()=>{gh.antesDeGravar=null;return "perder a resposta"}},recusar=gh=>{gh.antesDeGravar=()=>{gh.antesDeGravar=null;return "recusar"}};
+  const retirar=nome=>({material:[{parte:IDENTIDADE[0],item:IDENTIDADE[1],nome,quando:"",arquivo:null}]}),guardado=a=>a.pagina.evaluate(()=>JSON.stringify(localStorage));
+  const pedir=async(a,nome,t)=>{await a.mostrar(IDENTIDADE,nome);await a.toque(IDENTIDADE,nome,"Pedir mudança");await a.oQueMudar(IDENTIDADE,nome).fill(t)};
+  it("duas trocas de arquivo: os dois textos não enviados continuam à vista, e cada um pode ser usado",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);await pedir(a,"Lua","Primeiro texto");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();await a.reabrir(IDENTIDADE);await pedir(a,"Lua","Segundo texto");await a.reabrir(IDENTIDADE);
+    gh.andamento(testando(IDENTIDADE,["Lua",D]));await a.sincronizar();await a.reabrir(IDENTIDADE);await a.mostrar(IDENTIDADE,"Lua");
+    for(const x of ["Primeiro texto","Segundo texto"])await a.peca(IDENTIDADE,"Lua").getByText("não enviou: "+x).waitFor();
+    assert.equal(gh.escritas.length,0);
+    const usar=()=>a.peca(IDENTIDADE,"Lua").getByRole("button",{name:"Usar este texto"});await usar().first().click();await usar().first().click();
+    assert.equal(await a.oQueMudar(IDENTIDADE,"Lua").inputValue(),"Primeiro texto\nSegundo texto");assert.equal(await usar().count(),0);
+    await a.salvar();assert.equal(gh.peca(IDENTIDADE,"Lua").pedido,"Primeiro texto\nSegundo texto");
+  });
+  it("peça retirada depois da troca: o texto continua no item, mesmo salvando outra coisa e reabrindo",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);await pedir(a,"Lua","Primeiro texto");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();gh.andamento(retirar("Lua"));await a.sincronizar();
+    await a.nota(IDENTIDADE).fill("Nota");await a.salvar();await a.reabrir(IDENTIDADE);
+    await a.item(IDENTIDADE).getByText('sobre "Lua", que saiu da lista, e não enviou: Primeiro texto').waitFor();semTexto(gh,"Primeiro texto");
+    await a.item(IDENTIDADE).getByRole("button",{name:"Levar para a nota"}).click();assert.equal(await a.nota(IDENTIDADE).inputValue(),"Nota\nPrimeiro texto");
+    await a.salvar();assert.equal(gh.item(IDENTIDADE).nota,"Nota\nPrimeiro texto");assert.equal(await a.item(IDENTIDADE).getByText("não enviou").count(),0);
+  });
+  it("apagar o texto não enviado pergunta antes e não deixa nada para salvar",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);await pedir(a,"Lua","Primeiro texto");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();const s=a.peca(IDENTIDADE,"Lua").getByText("Primeiro texto");
+    a.responder=false;await a.toque(IDENTIDADE,"Lua","Apagar");assert.equal(await s.count(),1);a.responder=true;await a.toque(IDENTIDADE,"Lua","Apagar");assert.equal(await s.count(),0);
+    assert.equal(a.perguntas.length,2);assert.ok(!(await guardado(a)).includes("Primeiro texto"));assert.equal(await a.pagina.evaluate(()=>atual.pendente),false);
+  });
+  const PRONTA=juntos(com(IDENTIDADE,"Pronto",[["Lua",A,"gostei"]]),tudoPronto(2)),aprovar=async a=>{await a.pagina.locator('[data-foco="aba3"]').click();await a.pagina.locator('.folha[data-etapa="2"]').getByRole("button",{name:"Aprovar esta etapa"}).click()};
+  it("aprovação sem resposta: a situação e a decisão esperam, a nota continua livre, e nada aprovado muda",async t=>{
+    const a=await abrir(t,{muda:PRONTA}),{gh}=a;cair(gh);await aprovar(a);await a.diz("O sinal caiu no meio");assert.equal(gh.lido().etapa,3);
+    await a.ir(IDENTIDADE);await a.mostrar(IDENTIDADE,"Lua");
+    assert.equal(await a.item(IDENTIDADE).locator(".marcar").isEnabled(),false);for(const b of [".sim",".nao"])assert.equal(await a.peca(IDENTIDADE,"Lua").locator(b).isEnabled(),false);
+    await a.nota(IDENTIDADE).fill("Nota livre");await a.salvar();
+    assert.deepEqual([gh.lido().etapa,gh.lido().aprovacoes.length,gh.item(IDENTIDADE).situacao,gh.item(IDENTIDADE).nota,gh.peca(IDENTIDADE,"Lua").decisao],[3,3,"Pronto","Nota livre","gostei"]);
+  });
+  for(const [caso,prepara,fica] of [["aceita",cair,"Qualidade"],["recusada",recusar,"Produção"]])
+  it(`aprovação ${caso}: Conferir etapa só consulta, e a tela mostra ${fica}`,async t=>{
+    const a=await abrir(t,{muda:PRONTA}),{gh}=a;prepara(gh);await aprovar(a);await a.parado();const conferir=a.pagina.locator("#barra").getByRole("button",{name:"Conferir etapa"}),antes=gh.escritas.length;
+    if(caso==="aceita"){await a.diz("O sinal caiu no meio");await conferir.click();await a.diz("Etapa conferida: "+fica)}else await a.diz("O GitHub recusou");
+    assert.equal(await conferir.count(),0);assert.deepEqual([gh.escritas.length,ETAPAS[await a.pagina.evaluate(()=>atual.etapa)]],[antes,fica]);
+    await a.ir(IDENTIDADE);assert.equal(await a.item(IDENTIDADE).locator(".marcar").isEnabled(),caso==="recusada");
+  });
+  it("mudança feita sobre uma etapa que o GitHub já tinha aprovado não passa, e o texto é devolvido à parte",async t=>{
+    const a=await abrir(t,{muda:PRONTA}),{gh}=a;await a.ir(IDENTIDADE);await pedir(a,"Lua","Nova ideia");
+    const d=gh.lido();gh.gravar(texto({...d,tipo:TIPO,etapa:3,aprovacoes:[...d.aprovacoes,{etapa:2,data:"01/01/2027"}]}));
+    await a.sincronizar();await a.ir(IDENTIDADE);assert.deepEqual([await a.pagina.evaluate(()=>atual.pendente),await a.item(IDENTIDADE).getAttribute("data-s")],[false,"Pronto"]);
+    await a.mostrar(IDENTIDADE,"Lua");await a.peca(IDENTIDADE,"Lua").getByText("Nova ideia").waitFor();await a.nota(IDENTIDADE).fill("Nota");await a.salvar();
+    assert.deepEqual([gh.item(IDENTIDADE).situacao,gh.peca(IDENTIDADE,"Lua").decisao,gh.item(IDENTIDADE).nota],["Pronto","gostei","Nota"]);semTexto(gh,"Nova ideia");
+  });
+  const APROVADA={etapa:3,muda:juntos(com(IDENTIDADE,"Pronto",[["Lua",A]]),tudoPronto(2))};
+  for(const caso of ["durante o envio","depois da resposta perdida"])
+  it("decisão enviada de etapa aprovada não muda "+caso+", e a nota não a apaga",async t=>{
+    const a=await abrir(t,APROVADA),{gh}=a,sim=()=>a.peca(IDENTIDADE,"Lua").locator(".sim");await a.ir(IDENTIDADE);await a.mostrar(IDENTIDADE,"Lua");await sim().click();
+    if(caso==="durante o envio"){const envio=segurar(gh);await a.pagina.locator("#barra .salvar").click();await envio.veio;assert.equal(await sim().isEnabled(),false);assert.equal(await sim().getAttribute("aria-pressed"),"true");envio.soltar();await a.diz("Salvo no GitHub")}
+    else{cair(gh);await a.salvar("Não enviado");assert.equal(await sim().isEnabled(),false)}
+    await a.nota(IDENTIDADE).fill("Nota");await a.salvar();await a.reabrir(IDENTIDADE);await a.mostrar(IDENTIDADE,"Lua");
+    assert.deepEqual([gh.peca(IDENTIDADE,"Lua").decisao,gh.item(IDENTIDADE).nota,gh.item(IDENTIDADE).situacao,await sim().isEnabled()],["gostei","Nota","Pronto",false]);
+  });
+  it("decisão recusada de etapa aprovada volta a ficar livre",async t=>{
+    const a=await abrir(t,APROVADA),{gh}=a;await a.ir(IDENTIDADE);await a.mostrar(IDENTIDADE,"Lua");await a.toque(IDENTIDADE,"Lua","Gostei");
+    recusar(gh);await a.salvar("Não enviado");assert.equal(await a.peca(IDENTIDADE,"Lua").locator(".sim").isEnabled(),true);
+    await pedir(a,"Lua","Clarear");await a.salvar();assert.deepEqual([gh.peca(IDENTIDADE,"Lua").decisao,gh.peca(IDENTIDADE,"Lua").pedido,gh.item(IDENTIDADE).situacao],["mudar","Clarear","Pronto"]);
+  });
+  it("gostar da peça refeita fecha o item, mesmo com texto não enviado sobre a anterior",async t=>{
+    const a=await abrir(t,{muda:juntos(com(IDENTIDADE,"Testando",[["Lua",A]]),tudoPronto(2))}),{gh}=a;await a.ir(IDENTIDADE);await pedir(a,"Lua","Antigo");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();assert.equal(await a.item(IDENTIDADE).getAttribute("data-s"),"Testando");
+    await a.toque(IDENTIDADE,"Lua","Gostei");await a.salvar();await a.carregar();assert.equal(gh.item(IDENTIDADE).situacao,"Pronto");
+    await aprovar(a);await a.diz("Salvo no GitHub");assert.equal(gh.lido().etapa,3);semTexto(gh,"Antigo");
+  });
+  it("retirar a única peça com mudança pedida fecha o item, se o resto já tem Gostei",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A],["Sol",C]])}),{gh}=a;await a.ir(IDENTIDADE);await pedir(a,"Lua","Tirar");await a.salvar();
+    await a.mostrar(IDENTIDADE,"Sol");await a.toque(IDENTIDADE,"Sol","Gostei");gh.andamento(retirar("Lua"));await a.sincronizar();
+    assert.equal(await a.item(IDENTIDADE).getAttribute("data-s"),"Pronto");await a.salvar();assert.deepEqual([gh.item(IDENTIDADE).situacao,gh.item(IDENTIDADE).antes],["Pronto",undefined]);
+  });
+  for(const [caso,prepara,volta] of [["a resposta se perdeu",cair,false],["o envio foi recusado",recusar,true]])
+  it(`texto dispensado com Gostei, e ${caso}: ${volta?"continua guardado":"não volta na versão seguinte"}`,async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);await pedir(a,"Lua","Antigo");
+    gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();await a.toque(IDENTIDADE,"Lua","Gostei");prepara(gh);await a.salvar("Não enviado");
+    if(!volta){await a.reabrir(IDENTIDADE);assert.equal(gh.peca(IDENTIDADE,"Lua").decisao,"gostei");assert.ok(!(await guardado(a)).includes("Antigo"))}
+    gh.andamento(testando(IDENTIDADE,["Lua",D]));await a.sincronizar();await a.mostrar(IDENTIDADE,"Lua");
+    assert.equal(await a.peca(IDENTIDADE,"Lua").getByText("não enviou: Antigo").count(),volta?1:0);semTexto(gh,"Antigo");
+  });
+});
+
 describe("Quinto parecer",{concurrency:4},()=>{
   for(const certo of ["Original",""])
   it(certo?"desfazer o texto depois da resposta perdida continua valendo":"apagar o texto depois da resposta perdida continua valendo",async t=>{
@@ -300,7 +385,7 @@ describe("O que não pode quebrar",{concurrency:4},()=>{
   it("duas abas: o rascunho guardado aparece nas duas, e o que uma usou some da outra",async t=>{
     const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
     const b=await a.contexto.newPage();await b.goto(`http://localhost:${porta}/`);await b.waitForFunction(()=>rodando===null);
-    const sobras=()=>b.evaluate(()=>{const p=projetos.find(p=>numeroIssue(p)==="900");reler(p);return Object.values(p.sobras||{})});
+    const sobras=()=>b.evaluate(()=>{const p=projetos.find(p=>numeroIssue(p)==="900");reler(p);return Object.values(p.sobras||{}).map(s=>s.texto)});
     await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Rascunho A");
     gh.andamento(testando(IDENTIDADE,["Lua",B]));await a.sincronizar();assert.deepEqual(await sobras(),["Rascunho A"]);
     await a.toque(IDENTIDADE,"Lua","Usar este texto");assert.deepEqual(await sobras(),[]);

@@ -7,7 +7,7 @@ import {fileURLToPath} from "node:url";
 // As mesmas regras do aplicativo: lidas do próprio index.html, para nunca ficarem diferentes.
 const pagina=readFileSync(new URL("../index.html",import.meta.url),"utf8");
 const nucleo=pagina.match(/\/\/ <nucleo>[\s\S]*?\/\/ <\/nucleo>/)[0];
-export const {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,porMudar,escolhida,tipoDe,pecaCerta,lerFicha,preencherDaFicha}=new Function(nucleo+"\nreturn {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,porMudar,escolhida,tipoDe,pecaCerta,lerFicha,preencherDaFicha};")();
+export const {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,porMudar,fecharPedido,escolhida,tipoDe,pecaCerta,lerFicha,preencherDaFicha}=new Function(nucleo+"\nreturn {ETAPAS,SITUACOES,PARTES,MARCA,item,validas,ler,texto,pecas,paraVer,porMudar,fecharPedido,escolhida,tipoDe,pecaCerta,lerFicha,preencherDaFicha};")();
 
 const PRE=1,PRODUCAO=2,QUALIDADE=3;
 export const SO_TALES="Teste no iPhone";
@@ -146,6 +146,7 @@ export function registrarAndamento(plano,andamento,tipo,data){
   for(const [d,nome] of new Map([...chegou,...daIA]))if(fechado(d.situacao)&&paraVer(d,nome))d.situacao="Testando";
   // Mudança pedida fecha com a peça refeita ou retirada, nunca só com a palavra da IA. Item que o Tales já tinha fechado fica.
   for(const [d,nome] of daIA)if(fechado(d.situacao)&&!eram.has(d)&&porMudar(d,nome))d.situacao="Fazendo";
+  for(const m of andamento.material||[])fecharPedido(item(p,andamento.etapa,m.parte,m.item),m.item);
   // A situação de antes do pedido de mudança só vale enquanto o item continua em Fazendo.
   for(const d of Object.values(p.itens))if(d.situacao!=="Fazendo")delete d.antes;
   return p;
