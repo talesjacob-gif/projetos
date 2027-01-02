@@ -1,4 +1,4 @@
-// Protótipo do Teste de elenco no celular simulado. Uso: node testes/elenco.cjs http://127.0.0.1:8000/ [pasta das telas]
+// Protótipo do Teste de elenco no celular simulado. Uso: node testes/elenco.cjs http://127.0.0.1:8000/prototipo.html [pasta das telas]
 const {chromium}=require('playwright'),assert=require('node:assert')
 const [url,pasta,so='']=process.argv.slice(2) // o terceiro roda só os casos com esse texto
 const pronta=p=>p.waitForFunction(()=>window.elenco?.cenas.every(Boolean),null,{timeout:60000})

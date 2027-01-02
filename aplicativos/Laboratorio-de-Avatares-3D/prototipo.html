@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Teste de elenco · Laboratório de Avatares 3D</title>
+<meta name="theme-color" content="#171514">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Elenco">
+<link rel="manifest" href="elenco.webmanifest">
+<link rel="icon" href="icone/icone-192.png">
+<link rel="apple-touch-icon" href="icone/icone-180.png">
+<link rel="stylesheet" href="elenco.css">
+</head>
+<body>
+<header>
+  <div><h1>Teste de elenco</h1><p>Cena: o baú</p></div>
+  <button id="ajuda">Como usar</button>
+</header>
+<main id="set">
+  <canvas id="palco" aria-label="Duas versões do cavaleiro fazendo a mesma cena. Arraste para girar as duas."></canvas>
+  <div class="lado" data-lado="0"><p class="aviso" role="status"></p><button class="repetir" hidden>Tentar de novo</button></div>
+  <div class="lado" data-lado="1"><p class="aviso" role="status"></p><button class="repetir" hidden>Tentar de novo</button></div>
+</main>
+<div class="nomes" role="group" aria-label="Escolher a versão">
+  <button class="nome" data-lado="0" aria-pressed="false"><b>1</b><span>Corajosa</span></button>
+  <button class="nome" data-lado="1" aria-pressed="false"><b>2</b><span>Desconfiada</span></button>
+</div>
+<div class="controles">
+  <button id="denovo">Rodar de novo</button>
+  <button id="pausar">Pausar</button>
+  <button id="centro">Centralizar</button>
+</div>
+<footer>
+  <p id="recado" role="status">Veja as duas e toque na melhor.</p>
+  <button id="usar" disabled>Usar no jogo</button>
+  <button id="desfazer" hidden>Desfazer</button>
+</footer>
+<dialog id="guia" aria-labelledby="guiaTitulo">
+  <p id="guiaPasso"></p>
+  <div id="guiaFigura" aria-hidden="true"></div>
+  <h2 id="guiaTitulo"></h2>
+  <p id="guiaTexto"></p>
+  <div class="guiaBotoes"><button id="guiaPular">Fechar</button><button id="guiaSeguir">Próximo</button></div>
+</dialog>
+<script type="module" src="elenco.js"></script>
+</body>
+</html>

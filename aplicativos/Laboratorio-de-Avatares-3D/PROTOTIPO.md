@@ -1,6 +1,15 @@
 # Protótipo
 
-O Laboratório novo está em protótipo. Ele para aqui até o Tales aprovar. Visual provisório e descartável.
+O protótipo foi testado pelo Tales e deu lugar à [tela de amostra](arte.md#tela-de-amostra), que é o `index.html`. Ele está guardado em `prototipo.html`, só para consulta.
+
+## O que é simulação na tela de amostra
+
+- **Usar no jogo** não grava nada e não muda nenhum jogo. Fechar o aplicativo apaga a escolha.
+- A entrada pelo Painel ainda não existe. O teste abre pelo botão Testar.
+- Sem internet, a tela avisa, mas ainda não guarda os personagens no aparelho.
+- Falta conferir no iPhone real a fluidez e o ícone na Tela de Início. Teste automático: `testes/teste.cjs`.
+
+O resto desta página fala do protótipo.
 
 **Pergunta do teste:** ver as duas versões atuando juntas ajuda a escolher? O Tales testou no iPhone em janeiro de 2027: ajudou.
 
@@ -24,8 +33,8 @@ O Laboratório novo está em protótipo. Ele para aqui até o Tales aprovar. Vis
 
 ## Peças
 
-- `index.html`, `elenco.js`, `elenco.css`, `elenco.webmanifest` e `icone/`: o protótipo.
+- `prototipo.html`, `elenco.js`, `elenco.css`, `elenco.webmanifest` e `icone/`: o protótipo.
 - Figurante e baú: [KayKit](PACOTES.md), CC0, sem alteração nos arquivos.
 - `vendor/three-elenco.js`: Three.js 0.180.0, licença MIT, só com as partes usadas.
-- `visor-anterior.html`: a tela inicial do Laboratório anterior, guardada sem mudança. Neste ramo, os links das outras páginas antigas para `index.html` abrem o protótipo.
+- `visor-anterior.html`: a tela inicial do Laboratório anterior, guardada sem mudança. Neste ramo, os links das outras páginas antigas para `index.html` abrem a tela de amostra.
 - Teste automático: `testes/elenco.cjs`.

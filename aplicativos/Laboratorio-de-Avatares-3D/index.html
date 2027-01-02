@@ -1,49 +1,45 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Teste de elenco · Laboratório de Avatares 3D</title>
-<meta name="theme-color" content="#171514">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Elenco">
-<link rel="manifest" href="elenco.webmanifest">
-<link rel="icon" href="icone/icone-192.png">
-<link rel="apple-touch-icon" href="icone/icone-180.png">
-<link rel="stylesheet" href="elenco.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Teste de elenco · Laboratório de Avatares 3D</title><meta name="theme-color" content="#14100f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Elenco">
+<link rel="manifest" href="elenco.webmanifest"><link rel="icon" href="icone/icone-192.png"><link rel="apple-touch-icon" href="icone/icone-180.png">
+<link rel="stylesheet" href="teste.css">
 </head>
 <body>
-<header>
-  <div><h1>Teste de elenco</h1><p>Cena: o baú</p></div>
-  <button id="ajuda">Como usar</button>
-</header>
-<main id="set">
-  <canvas id="palco" aria-label="Duas versões do cavaleiro fazendo a mesma cena. Arraste para girar as duas."></canvas>
-  <div class="lado" data-lado="0"><p class="aviso" role="status"></p><button class="repetir" hidden>Tentar de novo</button></div>
-  <div class="lado" data-lado="1"><p class="aviso" role="status"></p><button class="repetir" hidden>Tentar de novo</button></div>
-</main>
-<div class="nomes" role="group" aria-label="Escolher a versão">
-  <button class="nome" data-lado="0" aria-pressed="false"><b>1</b><span>Corajosa</span></button>
-  <button class="nome" data-lado="1" aria-pressed="false"><b>2</b><span>Desconfiada</span></button>
+<div id="teste">
+  <header><h1 id="titulo">Teste de elenco</h1><button id="elenco">Trocar elenco</button><button id="ajuda" aria-label="Como usar">?</button></header>
+  <div class="linha" id="focos" role="group" aria-label="O que olhar">
+    <button data-foco="corpo">Corpo</button><button data-foco="rosto">Rosto</button><button data-foco="forma">Forma</button>
+    <button id="pausa" aria-label="Pausar"></button>
+  </div>
+  <main id="area">
+    <canvas id="palco" aria-label="Personagem do teste. Toque para trocar de versão, arraste para girar."></canvas>
+    <div id="corte" role="slider" tabindex="0" aria-label="Linha entre as duas versões" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
+    <button id="centro" hidden>Centralizar</button>
+    <div id="aviso" role="status"></div>
+  </main>
+  <p id="dica" role="status"></p>
+  <div class="linha" id="acoes" role="group" aria-label="Ação"></div>
+  <div id="quem" role="group" aria-label="Versão">
+    <button data-ver="0"><b>1</b><span></span></button>
+    <button data-ver="meio" aria-label="As duas juntas"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2v22M9 8l-5 5 5 5M21 8l5 5-5 5"/></svg></button>
+    <button data-ver="1"><b>2</b><span></span></button>
+  </div>
+  <button id="usar" class="grande" disabled></button>
+  <div id="depois" hidden><button id="desfazer" class="grande">Desfazer</button><button id="novo">Novo teste</button></div>
 </div>
-<div class="controles">
-  <button id="denovo">Rodar de novo</button>
-  <button id="pausar">Pausar</button>
-  <button id="centro">Centralizar</button>
+<div id="escolha" role="dialog" aria-modal="true" aria-labelledby="tit" hidden>
+  <header><h1 id="tit">Quem vai fazer o teste?</h1><button id="volta">Voltar</button></header>
+  <input id="busca" type="search" placeholder="Buscar pelo nome" aria-label="Buscar pelo nome" autocomplete="off">
+  <div class="linha" id="tipos" role="group" aria-label="Tipo"></div>
+  <div id="lista"></div>
+  <button id="comparar" class="grande"></button>
 </div>
-<footer>
-  <p id="recado" role="status">Veja as duas e toque na melhor.</p>
-  <button id="usar" disabled>Usar no jogo</button>
-  <button id="desfazer" hidden>Desfazer</button>
-</footer>
 <dialog id="guia" aria-labelledby="guiaTitulo">
-  <p id="guiaPasso"></p>
-  <div id="guiaFigura" aria-hidden="true"></div>
-  <h2 id="guiaTitulo"></h2>
-  <p id="guiaTexto"></p>
-  <div class="guiaBotoes"><button id="guiaPular">Fechar</button><button id="guiaSeguir">Próximo</button></div>
+  <p id="guiaPasso"></p><div id="guiaFigura" aria-hidden="true"></div><h2 id="guiaTitulo"></h2><p id="guiaTexto"></p>
+  <div class="botoes"><button id="guiaPular">Fechar</button><button id="guiaSeguir" class="grande">Próximo</button></div>
 </dialog>
-<script type="module" src="elenco.js"></script>
-</body>
-</html>
+<script type="module" src="teste.js"></script>
+</body></html>

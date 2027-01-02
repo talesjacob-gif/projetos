@@ -1,5 +1,5 @@
-/* Teste: os dois no mesmo lugar. O personagem ocupa a tela, sem cenário. */
-@font-face{font-family:F;src:url(../caminhos/letras/refletor.ttf)}@font-face{font-family:T;src:url(../caminhos/letras/refletor-t.ttf)}
+/* Teste de elenco: os dois no mesmo lugar. O personagem ocupa a tela, sem cenário. */
+@font-face{font-family:F;src:url(letras/refletor.ttf)}@font-face{font-family:T;src:url(letras/refletor-t.ttf)}
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 html,body{height:100%;background:#14100f}
 body{--tx:#fff1da;--ap:#cdbda6;--luz:#ffc870;--cx:#2c2320;color:var(--tx);font:17px/1.25 T,sans-serif;height:100dvh;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -7,8 +7,9 @@ body{--tx:#fff1da;--ap:#cdbda6;--luz:#ffc870;--cx:#2c2320;color:var(--tx);font:1
 #teste{background:radial-gradient(330px 380px at 50% 46%,#8a5c3c,#4b3026 48%,#14100f00),#14100f}
 button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;min-height:44px;touch-action:manipulation}
 button:focus-visible,#corte:focus-visible i,input:focus-visible{outline:3px solid var(--luz);outline-offset:2px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px}
 h1{font:400 34px/1 F;text-transform:uppercase}
+header h1{margin-right:auto}header #ajuda{width:44px;padding:0;border-radius:50%;font:400 24px/1 F}
 header button{border:1.5px solid var(--ap);border-radius:8px;padding:0 12px;white-space:nowrap}
 .linha{display:flex;gap:20px;padding:0 16px;overflow-x:auto;scrollbar-width:none;flex:none}.linha::-webkit-scrollbar{display:none}
 .linha button{flex:none;color:var(--ap);font-size:18px;padding:0;min-width:44px;border-bottom:3px solid transparent}.linha [aria-pressed=true]{color:var(--luz);border-color:var(--luz)}
@@ -19,11 +20,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #corte::before{content:"";position:absolute;left:26.5px;top:0;bottom:0;width:3px;background:var(--luz)}
 #corte i{position:absolute;left:2px;bottom:18px;width:52px;height:52px;border-radius:50%;background:var(--luz) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 20' fill='none' stroke='%231a0e06' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 3L2 10l7 7M25 3l7 7-7 7'/%3E%3C/svg%3E") center/34px no-repeat}
 #centro{position:absolute;right:12px;top:8px;background:var(--cx);border-radius:8px;padding:0 12px}
-#aviso{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;font-size:19px;pointer-events:none}#aviso:empty{display:none}#aviso button{pointer-events:auto;background:var(--luz);color:#1a0e06;border-radius:8px;padding:0 18px}
-#dica{text-align:center;color:var(--ap);font-size:16px;padding:4px 16px;min-height:28px}
+#aviso{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;font-size:19px;pointer-events:none}#aviso:empty{display:none}#aviso.parte{inset:auto 12px 0;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:8px 8px 8px 14px;font-size:16px;background:var(--cx);border-radius:10px}#aviso.parte:empty{display:none}#aviso.parte button{flex:none}#aviso button{pointer-events:auto;background:var(--luz);color:#1a0e06;border-radius:8px;padding:0 18px}
+#dica{text-align:center;text-wrap:balance;color:var(--ap);font-size:16px;padding:4px 16px;min-height:28px}
 #quem{display:grid;grid-template-columns:1fr 62px 1fr;margin:10px 14px 0;min-height:68px;border-radius:12px;overflow:hidden;background:var(--cx);flex:none}
 #quem button{display:flex;align-items:center;justify-content:center;gap:9px;padding:4px 8px;font:400 23px/1 F;text-transform:uppercase;text-align:left}#quem b{font:400 42px/1 F}
-#quem [data-ver=meio]{border:solid #14100f;border-width:0 2px}#quem [aria-pressed=true]{background:var(--luz);color:#1a0e06}#quem button:focus-visible{outline-offset:-4px}
+#quem [data-ver=meio]{border:solid #14100f;border-width:0 2px}#quem button:disabled{opacity:.4}#quem [aria-pressed=true]{background:var(--luz);color:#1a0e06}#quem button:focus-visible{outline-offset:-4px}
 /* Forma: silhueta escura em fundo claro. */
 #teste.forma{--tx:#241a14;--ap:#6b5a4b;--luz:#b3401f;--cx:#e0d2ba;background:#f4e9d4;color:var(--tx)}.forma #quem [aria-pressed=true]{color:#fff}.forma #quem [data-ver=meio]{border-color:#f4e9d4}
 #escolha{position:fixed;inset:0;background:#14100f;z-index:5}
@@ -33,6 +34,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #lista img{width:92px;height:92px;object-fit:contain}#lista .v1 img{filter:hue-rotate(215deg)}
 #lista [aria-pressed=true]{outline:3px solid var(--luz);outline-offset:-3px}#lista u{position:absolute;left:6px;top:6px;width:32px;height:32px;border-radius:50%;background:var(--luz);color:#1a0e06;display:grid;place-items:center;font:400 23px/1 F;text-decoration:none}
 #lista p{grid-column:1/-1;text-align:center;padding:30px 0;color:var(--ap)}
-#comparar{margin:8px 14px 0;min-height:60px;border-radius:12px;background:var(--luz);color:#1a0e06;font:400 24px/1.05 F;text-transform:uppercase;padding:4px 12px;flex:none}#comparar:disabled{background:#2c2320;color:var(--ap)}
-@media (max-height:520px){h1{font-size:24px}#dica{display:none}#quem{min-height:48px;margin-top:4px}#quem b{font-size:28px}#teste header{position:absolute;right:env(safe-area-inset-right);top:6px;z-index:2}#teste h1{display:none}#pausa{margin-left:0}}
-@media (max-width:350px){h1{font-size:28px}#quem button{font-size:19px}}
+.grande{margin:10px 14px 0;min-height:54px;border-radius:12px;background:var(--luz);color:#1a0e06;font:400 24px/1.05 F;text-transform:uppercase;padding:4px 12px;flex:none}.grande:disabled{background:var(--cx);color:var(--ap)}.forma .grande:not(:disabled){color:#fff}
+/* Depois de usar no jogo: a luz abre em quem ficou com o papel. */
+#teste.usado{background:radial-gradient(420px 460px at 50% 44%,#ffc870,#b4703a 42%,#4b3026 72%,#14100f00),#14100f}.usado #focos,.usado #acoes,.usado #quem,.usado #elenco{display:none}
+.usado #dica{color:var(--tx);font-size:19px;padding:12px 22px 6px}#depois{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 14px 0}#depois .grande{margin:0}#novo{border:1.5px solid var(--ap);border-radius:12px;font:400 24px/1 F;text-transform:uppercase}
+#guia{margin:auto;width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:16px;background:#2c2320;color:var(--tx);padding:18px}#guia::backdrop{background:#0b0908cc}
+#guiaPasso{color:#cdbda6;font-size:16px}#guiaFigura{margin:10px 0 14px;border-radius:10px;background:#4b3026}#guiaFigura svg{display:block;width:100%;height:auto}#guia h2{font:400 32px/1 F;text-transform:uppercase}#guiaTexto{margin:8px 0 16px;font-size:18px;min-height:92px}
+.botoes{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}.botoes .grande{margin:0}.botoes #guiaPular{border:1.5px solid #cdbda6;border-radius:12px}
+@media (max-height:520px){h1{font-size:24px}#dica{display:none}#quem{min-height:48px;margin-top:4px}#quem b{font-size:28px}#teste .grande{min-height:44px;margin-top:4px}#depois{margin-top:4px}#guiaTexto{min-height:0}#guiaFigura svg{height:92px}#teste header{position:absolute;right:env(safe-area-inset-right);top:6px;z-index:2}#teste h1{display:none}#pausa{margin-left:0}}
+@media (max-width:350px){h1{font-size:25px}header{padding:0 12px;gap:8px}header button{padding:0 8px}#quem button{font-size:19px}}

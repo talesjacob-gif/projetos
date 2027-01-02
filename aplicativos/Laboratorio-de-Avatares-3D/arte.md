@@ -30,14 +30,14 @@ Das referências só veio a ideia: nenhuma imagem delas foi usada. Cavaleiro e b
 
 ## Aprovada: os dois no mesmo lugar
 
-Depois de ver os três caminhos em movimento, o Tales não gostou e pediu para focar no personagem, e não no cenário. Nenhum dos três foi escolhido. Ele testou a ideia nova em [`foco/`](foco/index.html) e aprovou em 01/01/2027: "Ficou muito bom agora".
+Depois de ver os três caminhos em movimento, o Tales não gostou e pediu para focar no personagem, e não no cenário. Nenhum dos três foi escolhido. Ele testou a ideia nova em uma página à parte e aprovou em 01/01/2027: "Ficou muito bom agora". No Painel, escolheu o caminho 4, com a tela e o ícone.
 
 ![Tela e ícone do caminho 4](caminhos/mesmo-lugar.webp)
 
 - **Ideia central:** continua a mesma. As duas versões fazem o mesmo teste, e o diretor decide. Muda a forma de ver: uma no lugar da outra, e não lado a lado.
 - **Motivo:** o personagem ocupa a tela, e o que muda entre as versões aparece na hora.
 - **Referências:** [comparador de piscar](https://en.wikipedia.org/wiki/Blink_comparator), que alterna duas fotos no mesmo lugar; [Irving Penn](https://en.wikipedia.org/wiki/Irving_Penn), o retrato em fundo liso; e o teste de silhueta da animação. Só veio a ideia, nenhuma imagem.
-- **Ícone proposto:** um rosto dividido pela linha, com uma versão de cada lado. Fonte em `foco/icone.svg`, feita para este projeto.
+- **Ícone:** um rosto dividido pela linha, com uma versão de cada lado. Fonte em `icone/icone.svg`, feita para este projeto.
 
 Como funciona:
 
@@ -46,3 +46,13 @@ Como funciona:
 - **Corpo, Rosto e Forma** levam a câmera ao que interessa. Ações soltas substituem a cena do baú.
 - Entram os 9 personagens com esqueleto e os 450 animais das [coleções](colecoes/README.md), de licença CC0. O tamanho na tela é ajustado sozinho. Da mesma família, a escala é igual para as duas; em famílias diferentes, cada um ocupa a tela, então o tamanho real não se compara.
 - O "Cavaleiro azul", com cabeça menor e capa azul, é o cavaleiro do pacote alterado na hora, só para haver uma segunda versão.
+
+## Tela de amostra
+
+É a tela inicial do Laboratório, [`index.html`](index.html), e espera o Tales testar. Aprovada, vira a referência das outras telas.
+
+- **Cores:** marrom de estúdio (`#8a5c3c` a `#14100f`), creme nos textos (`#fff1da`) e amarelo de refletor (`#ffc870`) só no que está ligado ou é a ação principal. Laranja é sempre a versão 1, e azul, a 2.
+- **Letras:** League Gothic nos títulos e nos botões grandes, Barlow nos textos. As duas são livres (OFL), em `letras/`.
+- **Forma** inverte: fundo creme, silhueta escura.
+- **Usar no jogo:** o título muda para "Ficou com o papel", a luz abre atrás de quem foi escolhido e ele comemora. **Desfazer** volta ao mesmo ponto.
+- **Como usar:** cinco telas curtas, com os dois rostos do ícone. Abre sozinho na primeira vez e pelo botão "?".
