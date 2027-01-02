@@ -792,34 +792,61 @@ async function atravessar({ alvo, posicao, cor, subindo, abrir, chegada }) {
 function mergulhar(cenaNova, ponto) {
   const dir = camera.position.clone().sub(giro.target).normalize(), id = escolha?.id, cor = dados.estruturas[id ?? dados.cenas.find((c) => c.id === cenaNova).orgao]?.cor ?? '#c98a7a';
   const antes = modo === 'celulas' ? etapa : null;
-  if (cenaNova === 'espermatozoide' && paiDe(dados.cenas.findIndex((c) => c.id === cenaNova)) === antes) return isolar(cenaNova, ponto, dir);
+  if (cenaNova === 'espermatozoide' && paiDe(dados.cenas.findIndex((c) => c.id === cenaNova)) === antes) return isolar(cenaNova, ponto);
   return atravessar({
     alvo: ponto.clone(), posicao: ponto.clone().addScaledVector(dir, atual.raio * 0.07), cor,
     abrir: async () => { await abrirModo('celulas', { etapaNova: dados.cenas.findIndex((c) => c.id === cenaNova) }); if (antes !== null) deOnde = antes; desenharCaminho(); },
     chegada: (p1, a1) => ({ alvo: a1.clone(), posicao: p1.clone().sub(a1).multiplyScalar(5).add(a1) }),
   });
 }
-/** Isolamento: tudo em volta some, só a célula escolhida fica, e ela abre sozinha na tela. */
-async function isolar(cenaNova, ponto, dir) {
+/** Onde um objeto aparece na tela, em pixels: o meio e o tamanho. */
+function naImagem(obj) {
+  const c = new THREE.Box3().setFromObject(obj), r = tela.getBoundingClientRect(), v = new THREE.Vector3(), x = [], y = [];
+  camera.lookAt(giro.target); camera.updateMatrixWorld();
+  for (let i = 0; i < 8; i++) {
+    v.set(i & 1 ? c.max.x : c.min.x, i & 2 ? c.max.y : c.min.y, i & 4 ? c.max.z : c.min.z).project(camera);
+    x.push(r.left + (v.x + 1) / 2 * r.width); y.push(r.top + (1 - v.y) / 2 * r.height);
+  }
+  const lado = (l) => Math.max(...l) - Math.min(...l), meio = (l) => (Math.max(...l) + Math.min(...l)) / 2;
+  return { x: meio(x), y: meio(y), d: Math.hypot(lado(x), lado(y)) };
+}
+/** Isolamento: tudo em volta some, só a célula escolhida fica, e um movimento só a leva até o meio da tela. */
+async function isolar(cenaNova, ponto) {
   if (mergulhando) return;
   mergulhando = true; redesenhar();
   const modelo = atual, dela = (m) => dados.estruturas[m.userData.id].mergulho === cenaNova, longe = (g) => new THREE.Box3().setFromObject(g).distanceToPoint(ponto);
-  const grupos = [...new Set(modelo.pecas.filter(dela).map((m) => m.parent))].sort((a, b) => longe(a) - longe(b)), fica = grupos[0], meio = new THREE.Box3().setFromObject(fica).getCenter(new THREE.Vector3());
+  const grupos = [...new Set(modelo.pecas.filter(dela).map((m) => m.parent))].sort((a, b) => longe(a) - longe(b)), fica = grupos[0];
   const alfa = (a) => { for (const m of modelo.pecas) if (m.parent !== fica) { m.userData.alfa = a; m.userData.fora = a < 0.01; } pintar(); };
-  const antes = etapa;
-  if (!calmo.matches) {
-    const t0 = performance.now();
-    voar(meio, meio.clone().addScaledVector(dir, modelo.raio * 0.75), 900);
-    for (let k = 0; k < 1;) { k = Math.min(1, (performance.now() - t0) / 800); alfa(1 - k); await quadros(1); }
-    while (voo) await quadros(1);
+  const antes = etapa, parado = calmo.matches;
+  try {
+    if (!parado) {
+      const t0 = performance.now();
+      for (let k = 0; k < 1;) { k = Math.min(1, (performance.now() - t0) / 700); alfa(1 - k); await quadros(1); }
+      tocarVu(false);
+    }
+    const de = naImagem(fica); // onde a célula está agora: a cena nova começa dali
+    if (!parado) tela.style.opacity = '0';
+    await abrirModo('celulas', { etapaNova: dados.cenas.findIndex((c) => c.id === cenaNova) });
+    deOnde = antes; desenharCaminho();
+    if (voo && !parado) {
+      const { p1, a1 } = voo, { minDistance, maxDistance } = giro;
+      voo = null; giro.minDistance = 0; giro.maxDistance = Infinity;
+      camera.position.copy(p1); giro.target.copy(a1);
+      await quadros(2); // a barra de baixo muda de altura antes de medir
+      const ate = naImagem(atual.grupo), longeDe = Math.min(80, p1.distanceTo(a1) * ate.d / Math.max(8, de.d)); // sem passar do alcance da câmera
+      camera.position.copy(p1).sub(a1).setLength(longeDe).add(a1);
+      const agora = naImagem(atual.grupo), passo = 2 * longeDe * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / tela.clientHeight;
+      const desvio = new THREE.Vector3((agora.x - de.x) * passo, (de.y - agora.y) * passo, 0).applyQuaternion(camera.quaternion);
+      camera.position.add(desvio); giro.target.add(desvio);
+      redesenhar(); await quadros(2);
+      tela.style.opacity = '';
+      await viajar(a1, p1, 1100, (k) => k * k * (3 - 2 * k));
+      Object.assign(giro, { minDistance, maxDistance });
+    }
+  } finally {
+    tela.style.opacity = ''; mergulhando = false; desenharMarcas();
+    for (const m of modelo.pecas) { delete m.userData.alfa; m.userData.fora = false; } // o túbulo volta inteiro quando se sobe
   }
-  mergulhando = false;
-  await atravessar({
-    alvo: meio.clone(), posicao: meio.clone().addScaledVector(dir, modelo.raio * 0.4), cor: '#f7e4dd',
-    abrir: async () => { await abrirModo('celulas', { etapaNova: dados.cenas.findIndex((c) => c.id === cenaNova) }); deOnde = antes; desenharCaminho(); },
-    chegada: (p1, a1) => ({ alvo: a1.clone(), posicao: p1.clone().sub(a1).multiplyScalar(1.6).add(a1) }),
-  });
-  for (const m of modelo.pecas) { delete m.userData.alfa; m.userData.fora = false; } // o túbulo volta inteiro quando se sobe
 }
 /** Sobe um degrau: da célula para o órgão, ou para a cena de onde se mergulhou. `destino` é um órgão a mostrar na chegada. */
 async function emergir(destino = null) {
