@@ -13,7 +13,7 @@ header h1{margin-right:auto}header #ajuda{width:44px;padding:0;border-radius:50%
 header button{border:1.5px solid var(--ap);border-radius:8px;padding:0 12px;white-space:nowrap}
 .linha{display:flex;gap:20px;padding:0 16px;overflow-x:auto;scrollbar-width:none;flex:none}.linha::-webkit-scrollbar{display:none}
 .linha button{flex:none;color:var(--ap);font-size:18px;padding:0;min-width:44px;border-bottom:3px solid transparent}.linha [aria-pressed=true]{color:var(--luz);border-color:var(--luz)}
-#pausa{margin-left:auto;display:grid;place-items:center;color:var(--tx)}
+#som{margin-left:auto}.linha #som,.linha #pausa{display:grid;place-items:center;color:var(--tx)}#som:disabled{opacity:.35}#som+#pausa{margin-left:-14px}
 main{position:relative;flex:1;min-height:0;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #corte{position:absolute;top:0;bottom:0;width:56px;margin-left:-28px;touch-action:none;cursor:ew-resize;outline:0}
@@ -41,5 +41,5 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #guia{margin:auto;width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:16px;background:#2c2320;color:var(--tx);padding:18px}#guia::backdrop{background:#0b0908cc}
 #guiaPasso{color:#cdbda6;font-size:16px}#guiaFigura{margin:10px 0 14px;border-radius:10px;background:#4b3026}#guiaFigura svg{display:block;width:100%;height:auto}#guia h2{font:400 32px/1 F;text-transform:uppercase}#guiaTexto{margin:8px 0 16px;font-size:18px;min-height:92px}
 .botoes{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}.botoes .grande{margin:0}.botoes #guiaPular{border:1.5px solid #cdbda6;border-radius:12px}
-@media (max-height:520px){h1{font-size:24px}#dica{display:none}#quem{min-height:48px;margin-top:4px}#quem b{font-size:28px}#teste .grande{min-height:44px;margin-top:4px}#depois{margin-top:4px}#guiaTexto{min-height:0}#guiaFigura svg{height:92px}#teste header{position:absolute;right:env(safe-area-inset-right);top:6px;z-index:2}#teste h1{display:none}#pausa{margin-left:0}}
+@media (max-height:520px){h1{font-size:24px}#dica{display:none}#quem{min-height:48px;margin-top:4px}#quem b{font-size:28px}#teste .grande{min-height:44px;margin-top:4px}#depois{margin-top:4px}#guiaTexto{min-height:0}#guiaFigura svg{height:92px}#teste header{position:absolute;right:env(safe-area-inset-right);top:6px;z-index:2}#teste h1{display:none}#som{margin-left:0}}
 @media (max-width:350px){h1{font-size:25px}header{padding:0 12px;gap:8px}header button{padding:0 8px}#quem button{font-size:19px}}

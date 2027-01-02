@@ -42,7 +42,7 @@ async function chamar(par){
   const r=await Promise.allSettled(par.map(montar));if(minha!==vez)return
   atores.forEach(livrar);e.par=par;atores=r.map(x=>{if(x.reason)console.warn(x.reason);return x.value??null});atores.forEach(a=>{if(a)cena.add(a.grupo)});medir()
   for(const [id,g] of abertos)if(!par.some(p=>p.split('#')[0]===id)){abertos.delete(id);g.then(x=>x.scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of [].concat(o.material)){m.map?.dispose();m.dispose()}}})).catch(()=>{})}
-  const foi=atores.findIndex(a=>!a),tem=atores.some(Boolean);aviso.textContent='';mirando=null
+  buscarSons();const foi=atores.findIndex(a=>!a),tem=atores.some(Boolean);aviso.textContent='';mirando=null
   if(tem){if(foi>=0)e.ver=1-foi;if(!acoesDoPar().some(([k])=>k===e.acao))e.acao='Parado'}
   if(foi>=0){aviso.className=tem?'parte':'';avisar(tem?`A ${foi+1}, ${item(par[foi]).nome}, não abriu. A ${2-foi} continua funcionando.`:'Nenhum dos dois abriu. Confira a internet.',()=>chamar(par))}
   atualizar()}
@@ -75,16 +75,40 @@ function desenhar(dt){
   else if(meio){render.setScissorTest(true);const x=Math.round(w*e.corte);if(x>0){render.setScissor(0,0,x,h);um(0)}if(x<w){render.setScissor(x,0,w-x,h);um(1)}}
   else{cena.overrideMaterial=forma?SOMBRA:null;um(e.ver)}
   cena.overrideMaterial=null}
-let antes=0;const quadros=[]
-function quadro(agora){const dt=Math.min(.1,(agora-antes)/1000);antes=agora;if(e.roda&&atores.some(Boolean)&&$('#escolha').hidden){e.t+=dt;sujo=true;quadros.push(dt);if(quadros.length>300)quadros.shift()}if(sujo){sujo=false;desenhar(dt)}requestAnimationFrame(quadro)}
+// Sons do personagem: fazem parte da versão. Os dois tocam juntos, e só se ouve quem está na tela; trocar de versão troca o som no mesmo instante.
+const SONS={'aventureiros/knight':'cavaleiro','aventureiros/knight#1':'cavaleiro-azul'},PECAS=['passo-1','passo-2','pulo','queda','espada','escudo','armadura','voz-festa','voz-ataque','voz-pulo','voz-defesa']
+// [instante na animação, som, de quantas em quantas voltas; 0 é só na primeira]. Os instantes foram medidos no pé e na mão do personagem.
+const HORA={Andar:[[.08,'passo-1',1],[.61,'passo-2',1]],Correr:[[.12,'passo-1',1],[.52,'passo-2',1]],Pular:[[.27,'voz-pulo',2],[.29,'pulo',1],[.64,'queda',1]],Festejar:[[.06,'voz-festa',2],[.07,'armadura',1],[.83,'armadura',1]],
+  Defender:[[0,'escudo',0],[.03,'voz-defesa',0]],Atacar:[[.5,'voz-ataque',2],[.52,'espada',1],[.63,'passo-1',1]],Sentar:[[0,'armadura',0]]}
+const som={liga:true,ctx:null,geral:null,canal:[],caixas:new Map(),t:-1,acao:'',tocados:[]};try{som.liga=localStorage.getItem('elenco-som')!=='nao'}catch(x){}
+const ouvido=()=>e.ver==='meio'?(e.corte>=.5?0:1):e.ver // com a linha no meio, ouve-se o lado maior
+function ligarSom(){ // O iPhone só libera o som depois de um toque.
+  try{if(!som.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;som.ctx=new C();const c=som.ctx.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=4;som.geral=som.ctx.createGain();som.geral.gain.value=som.liga?1:0;som.geral.connect(c).connect(som.ctx.destination)
+      som.canal=[0,1].map(i=>{const g=som.ctx.createGain();g.gain.value=ouvido()===i?1:0;g.connect(som.geral);return g})}
+    if(som.ctx.state!=='running'&&!document.hidden)som.ctx.resume().catch(()=>{});buscarSons()}catch(x){console.warn(x)}}
+function buscarSons(){if(som.ctx)for(const id of e.par){const pasta=SONS[id];if(!pasta||som.caixas.has(pasta))continue;const caixa={};som.caixas.set(pasta,caixa)
+  Promise.all(PECAS.map(async n=>{const r=await fetch(`sons/${pasta}/${n}.wav`);if(!r.ok)throw Error(n);const b=await r.arrayBuffer();caixa[n]=await new Promise((ok,nao)=>som.ctx.decodeAudioData(b,ok,nao))})).catch(x=>{console.warn('som',x);som.caixas.delete(pasta)})}}
+function mixar(){if(!som.ctx)return;const t=som.ctx.currentTime;som.geral.gain.setTargetAtTime(som.liga?1:0,t,.008);som.canal.forEach((g,i)=>g.gain.setTargetAtTime(ouvido()===i?1:0,t,.008))}
+function soar(){
+  if(som.acao!==e.acao||e.t<som.t){som.acao=e.acao;som.t=e.t>.12?e.t:-1} // ação nova começa do zero; Desfazer continua de onde estava
+  const de=som.t;som.t=e.t;if(!som.liga||som.ctx?.state!=='running')return
+  atores.forEach((a,i)=>{const caixa=som.caixas.get(SONS[a?.id]),d=a?.acoes[e.acao]?.getClip().duration;if(!caixa||!d)return
+    for(const [q,n,cada] of HORA[e.acao]??[]){const k=Math.floor((e.t-q)/d);if(k<0||k<=Math.floor((de-q)/d)&&de>=0||(cada?k%cada:k)||!caixa[n])continue
+      const f=som.ctx.createBufferSource();f.buffer=caixa[n];f.connect(som.canal[i]);f.start();som.tocados.push([i,n,+e.t.toFixed(3),q+k*d]);if(som.tocados.length>200)som.tocados.shift()}})}
+for(const g of ['pointerup','click','keydown'])document.addEventListener(g,ligarSom,true)
+document.addEventListener('visibilitychange',()=>{if(som.ctx)(document.hidden?som.ctx.suspend():som.ctx.resume()).catch(()=>{})})
 
+let antes=0;const quadros=[]
+function quadro(agora){const dt=Math.min(.1,(agora-antes)/1000);antes=agora;if(e.roda&&atores.some(Boolean)&&$('#escolha').hidden){e.t+=dt;soar();sujo=true;quadros.push(dt);if(quadros.length>300)quadros.shift()}if(sujo){sujo=false;desenhar(dt)}requestAnimationFrame(quadro)}
+
+const ALTO='<svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/>',COM=ALTO+'<path d="M17 8.5q3 3.5 0 7M20.5 5.5q5.5 6.5 0 13"/></svg>',SEM=ALTO+'<path d="M17.5 9l6 6M23.5 9l-6 6"/></svg>'
 const PAUSA='<svg width="22" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M4 4h4.4v16H4zM11.6 4H16v16h-4.4z"/></svg>',TOCA='<svg width="22" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M4 3l14 9-14 9z"/></svg>'
 function atualizar(){
   const forma=e.foco==='forma',meio=e.ver==='meio',u=e.usado,nome=i=>item(e.par[i]).nome;teste.classList.toggle('forma',forma);teste.classList.toggle('usado',!!u)
   $('#titulo').textContent=u?'Ficou com o papel':'Teste de elenco';$('#usar').hidden=!!u;$('#depois').hidden=!u;$('#usar').disabled=meio||!atores[e.ver];$('#usar').textContent=meio?'Toque em 1 ou 2 para usar':`Usar a ${e.ver+1} no jogo`
   $$('#focos [data-foco]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.foco===e.foco))
   $$('#quem button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===String(e.ver)));$$('#quem span').forEach((s,i)=>s.textContent=item(e.par[i]).nome)
-  $('#pausa').innerHTML=e.roda?PAUSA:TOCA;$('#pausa').setAttribute('aria-label',e.roda?'Pausar':'Continuar');$('#corte').hidden=!meio||forma;$('#corte').style.left=e.corte*100+'%';$('#corte').setAttribute('aria-valuenow',Math.round(e.corte*100))
+  $('#pausa').innerHTML=e.roda?PAUSA:TOCA;$('#pausa').setAttribute('aria-label',e.roda?'Pausar':'Continuar');const tem=e.par.some((p,i)=>SONS[p]&&atores[i]);$('#som').innerHTML=som.liga&&tem?COM:SEM;$('#som').disabled=!tem;$('#som').setAttribute('aria-label',!tem?'Estes personagens ainda não têm som':som.liga?'Desligar som':'Ligar som');mixar();$('#corte').hidden=!meio||forma;$('#corte').style.left=e.corte*100+'%';$('#corte').setAttribute('aria-valuenow',Math.round(e.corte*100))
   $('#centro').hidden=!(e.giro||e.altura||e.zoom!==1);$$('#quem button').forEach(b=>b.disabled=b.dataset.ver==='meio'?!atores.every(Boolean):!atores[b.dataset.ver])
   $('#dica').textContent=u?`A versão ${e.ver+1}, ${nome(e.ver)}, vai para o jogo. A ${2-e.ver} fica guardada. Simulação: nenhum jogo mudou.`:!atores.every(Boolean)?'':!meio?'Toque no personagem para trocar.':forma?'Laranja: só na 1. Azul: só na 2. Escuro: igual.':'Arraste a linha para comparar.'
   if(atores.some(Boolean)){const l=acoesDoPar(),k=l.join();if($('#acoes').dataset.k!==k){$('#acoes').dataset.k=k;$('#acoes').innerHTML=l.map(([a,n])=>`<button data-a="${a}">${n}</button>`).join('')}}
@@ -92,6 +116,7 @@ function atualizar(){
 $('#focos').onclick=v=>{const f=v.target.closest('[data-foco]')?.dataset.foco;if(f){e.foco=f;e.zoom=1;atualizar()}}
 $('#acoes').onclick=v=>{const b=v.target.closest('button');if(b){e.acao=b.dataset.a;e.t=0;b.scrollIntoView({inline:'center',block:'nearest'});atualizar()}}
 $('#quem').onclick=v=>{const q=v.target.closest('button')?.dataset.ver;if(q){e.ver=q==='meio'?q:+q;atualizar()}}
+$('#som').onclick=()=>{som.liga=!som.liga;try{localStorage.setItem('elenco-som',som.liga?'sim':'nao')}catch(x){}atualizar()}
 $('#pausa').onclick=()=>{e.roda=!e.roda;atualizar()};$('#centro').onclick=()=>{Object.assign(e,{giro:0,altura:0,zoom:1});atualizar()}
 
 // Usar no jogo: quem ficou com o papel comemora. Desfazer volta ao ponto em que estava.
@@ -154,4 +179,4 @@ try{
   palco.addEventListener('webglcontextlost',v=>{v.preventDefault();avisar('O 3D parou. Abra o Laboratório de novo.',()=>location.reload())});palco.addEventListener('webglcontextrestored',()=>{$('#aviso').textContent='';sujo=true})
   atualizar();comecar();let visto=null;try{visto=localStorage.getItem('elenco-guia-2')}catch(x){}if(!visto)abrirGuia()
 }catch(x){console.warn(x);avisar('Este aparelho não conseguiu abrir o 3D. Tente no Safari atualizado.')}
-window.foco={e,rosto:i=>{const p=new T.Vector3(),r=rosto(atores[i],p);return[p.x,p.y,p.z,r]},quadros,chamar,atualizar,total:()=>catalogo.size,pronto:()=>atores.every(Boolean)&&!$('#aviso').textContent,ir(t){e.roda=false;e.t=t;mirando=null;atualizar()},atores:()=>atores}
+window.foco={e,som,rosto:i=>{const p=new T.Vector3(),r=rosto(atores[i],p);return[p.x,p.y,p.z,r]},quadros,chamar,atualizar,total:()=>catalogo.size,pronto:()=>atores.every(Boolean)&&!$('#aviso').textContent,ir(t){e.roda=false;e.t=t;mirando=null;atualizar()},atores:()=>atores}

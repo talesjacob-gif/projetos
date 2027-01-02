@@ -7,7 +7,7 @@ O protótipo foi testado pelo Tales e deu lugar à [tela de amostra](arte.md#tel
 - **Usar no jogo** não grava nada e não muda nenhum jogo. Fechar o aplicativo apaga a escolha.
 - A entrada pelo Painel ainda não existe. O teste abre pelo botão Testar.
 - Sem internet, a tela avisa, mas ainda não guarda os personagens no aparelho.
-- Falta conferir no iPhone real a fluidez e o ícone na Tela de Início. Teste automático: `testes/teste.cjs`.
+- Falta conferir no iPhone real a fluidez, os sons e o ícone na Tela de Início. Teste automático: `testes/teste.cjs`.
 
 O resto desta página fala do protótipo.
 

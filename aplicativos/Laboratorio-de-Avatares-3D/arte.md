@@ -56,3 +56,4 @@ Como funciona:
 - **Forma** inverte: fundo creme, silhueta escura.
 - **Usar no jogo:** o título muda para "Ficou com o papel", a luz abre atrás de quem foi escolhido e ele comemora. **Desfazer** volta ao mesmo ponto.
 - **Como usar:** cinco telas curtas, com os dois rostos do ícone. Abre sozinho na primeira vez e pelo botão "?".
+- **Sons:** fazem parte da versão. Estão no [audio.md](audio.md).
