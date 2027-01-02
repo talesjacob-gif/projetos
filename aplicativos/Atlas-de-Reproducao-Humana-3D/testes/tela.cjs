@@ -347,6 +347,15 @@ const srv = http.createServer((q, s) => {
       const d1 = await onde(); ok(await q.evaluate(() => document.querySelector('#titulo-cena strong').textContent) === 'Testículo' && d1[0] > 1 && d1[0] < 12 && d1[1] < 0.05 && await q.isHidden('#mergulho'), `com movimento, a chegada enquadra o testículo inteiro ${d1.map((x) => x.toFixed(2))}`);
       await q.click('#caminho .subir'); await la('masculino'); await q.waitForTimeout(300); const d2 = await onde();
       ok(Math.abs(d0[0] - d2[0]) < 0.02 && d2[1] < 0.02 && await q.isVisible('#marcas button'), `subir termina no corpo inteiro, no enquadramento inicial ${d2.map((x) => x.toFixed(2))}`);
+      for (const jeito of ['palco', 'legenda']) { // mexer na tela enquanto o espermatozoide se aproxima não prende a navegação
+        await q.evaluate(() => atlas.abrirModo('celulas', { etapaNova: atlas.dados.cenas.findIndex((c) => c.id === 'tubulo') })); await la('celulas'); await q.click('#marcas button');
+        await q.waitForFunction(() => document.querySelector('#titulo-cena strong').textContent === 'Espermatozoide' && document.querySelector('#palco').style.opacity === '' && atlas.voando); await q.waitForTimeout(250);
+        const noMeio = await q.evaluate(() => atlas.voando); if (jeito === 'palco') await q.touchscreen.tap(195, 330); else await q.evaluate(() => document.querySelector('#partes button').click());
+        const solta = await q.waitForFunction(() => !atlas.voando, null, { timeout: 8000 }).then(() => true, () => false);
+        ok(noMeio && solta, `tocar ${jeito === 'palco' ? 'no modelo' : 'na legenda'} durante a aproximação do espermatozoide não prende a navegação`); if (!solta) break;
+        if (jeito === 'palco') { const [d] = await onde(); ok(d > 1 && d < 12 && await q.isHidden('#ficha'), `a aproximação termina no lugar certo ${d.toFixed(2)}`); }
+        await q.evaluate(() => document.querySelector('nav [data-aba=feminino]').click()); await la('feminino');
+      }
       await c2.close();
     }
     if (parte('formacao')) {

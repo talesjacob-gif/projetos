@@ -780,7 +780,8 @@ function moverNomes() {
 
 // ---------- mergulho: do órgão à célula e de volta ----------
 const entra = (k) => k ** 2.6, sai = (k) => 1 - (1 - k) ** 2.6;
-const viajar = (alvo, posicao, ms, ritmo) => new Promise((r) => voar(alvo, posicao, ms, r, ritmo));
+/** Resolve na chegada, ou quando outra viagem ou um gesto toma o lugar desta: quem espera por ela nunca fica preso. */
+const viajar = (alvo, posicao, ms, ritmo) => new Promise((r) => { voar(alvo, posicao, ms, r, ritmo); const esta = voo, ver = () => { if (voo === esta) requestAnimationFrame(ver); else r(); }; ver(); });
 const quadros = (n) => new Promise((r) => { const f = () => (n-- ? requestAnimationFrame(f) : r()); f(); });
 let mergulhando = false;
 /** Avança (ou recua) até a cena sumir atrás do véu, troca de escala e chega na próxima no mesmo embalo. `chegada` devolve de onde a câmera parte na cena nova. */
@@ -836,7 +837,7 @@ function naImagem(obj) {
 /** Isolamento: tudo em volta some, só a célula escolhida fica, e um movimento só a leva até o meio da tela. */
 async function isolar(cenaNova, ponto) {
   if (mergulhando) return;
-  mergulhando = true; redesenhar();
+  mergulhando = true; redesenhar(); tela.style.pointerEvents = 'none'; // aqui não há véu: o modelo só volta a receber toques na chegada
   const modelo = atual, dela = (m) => dados.estruturas[m.userData.id].mergulho === cenaNova, longe = (g) => new THREE.Box3().setFromObject(g).distanceToPoint(ponto);
   const grupos = [...new Set(modelo.pecas.filter(dela).map((m) => m.parent))].sort((a, b) => longe(a) - longe(b)), fica = grupos[0];
   const alfa = (a) => { for (const m of modelo.pecas) if (m.parent !== fica) { m.userData.alfa = a; m.userData.fora = a < 0.01; } pintar(); };
@@ -867,7 +868,7 @@ async function isolar(cenaNova, ponto) {
       Object.assign(giro, { minDistance, maxDistance });
     }
   } finally {
-    tela.style.opacity = ''; mergulhando = false; desenharMarcas();
+    tela.style.opacity = tela.style.pointerEvents = ''; mergulhando = false; desenharMarcas();
     for (const m of modelo.pecas) { delete m.userData.alfa; m.userData.fora = false; } // o túbulo volta inteiro quando se sobe
   }
 }
