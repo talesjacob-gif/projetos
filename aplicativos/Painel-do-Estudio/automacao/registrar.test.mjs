@@ -161,3 +161,9 @@ test("retirar a última peça com mudança pedida devolve o item ao que era; com
   assert.deepEqual(fica("Testando","gostei"),["Pronto",false]);assert.deepEqual(fica("Testando",""),["Testando",false]);assert.deepEqual(fica("Testando","gostei",arq("c")),["Testando",false]);
   assert.deepEqual(fica("Testando","mudar"),["Fazendo",true]);assert.deepEqual(fica("","gostei"),["Fazendo",false]);
 });
+test("retirar a única peça com mudança pedida fecha o item comum; o de escolha continua aberto",()=>{
+  const fica=(etapa,parte,nome)=>Object.values(registrarAndamento({etapa,tipo:"Aplicativo",aprovacoes:[],reprovacoes:[],itens:{[chave("Aplicativo",etapa,nome)]:{situacao:"Fazendo",antes:"Testando",nota:"",material:[{nome:"Lua",arquivo:"a".repeat(40)+"/x/a.png",decisao:"mudar",pedido:"Retirar"}]}}},
+    {quem:"Claude",etapa,itens:{},material:[{parte,item:nome,nome:"Lua",quando:"",arquivo:null}]},"Aplicativo","02/01/2027").itens)[0].situacao;
+  assert.equal(fica(2,"Visual","Identidade aplicada em todas as telas"),"Pronto");
+  assert.equal(fica(1,"Telas e identidade visual","Três caminhos para o visual e o ícone, para o Tales escolher"),"Fazendo");
+});

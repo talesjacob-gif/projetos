@@ -216,7 +216,7 @@ describe("Sétimo parecer",{concurrency:4},()=>{
     const a=await abrir(t,{muda:PRONTA}),{gh}=a;cair(gh);await aprovar(a);await a.diz("O sinal caiu no meio");assert.equal(gh.lido().etapa,3);
     await a.ir(IDENTIDADE);await a.mostrar(IDENTIDADE,"Lua");
     assert.equal(await a.item(IDENTIDADE).locator(".marcar").isEnabled(),false);for(const b of [".sim",".nao"])assert.equal(await a.peca(IDENTIDADE,"Lua").locator(b).isEnabled(),false);
-    await a.nota(IDENTIDADE).fill("Nota livre");await a.salvar();
+    await a.nota(IDENTIDADE).fill("Nota livre");await a.pagina.locator("#barra").getByRole("button",{name:"Conferir etapa"}).click();await a.diz("Etapa conferida: Qualidade");await a.salvar();
     assert.deepEqual([gh.lido().etapa,gh.lido().aprovacoes.length,gh.item(IDENTIDADE).situacao,gh.item(IDENTIDADE).nota,gh.peca(IDENTIDADE,"Lua").decisao],[3,3,"Pronto","Nota livre","gostei"]);
   });
   for(const [caso,prepara,fica] of [["aceita",cair,"Qualidade"],["recusada",recusar,"Produção"]])
@@ -273,6 +273,51 @@ describe("Sétimo parecer",{concurrency:4},()=>{
     if(!volta){await a.reabrir(IDENTIDADE);assert.equal(gh.peca(IDENTIDADE,"Lua").decisao,"gostei");assert.ok(!(await guardado(a)).includes("Antigo"))}
     gh.andamento(testando(IDENTIDADE,["Lua",D]));await a.sincronizar();await a.mostrar(IDENTIDADE,"Lua");
     assert.equal(await a.peca(IDENTIDADE,"Lua").getByText("não enviou: Antigo").count(),volta?1:0);semTexto(gh,"Antigo");
+  });
+});
+
+describe("Oitavo parecer",{concurrency:4},()=>{
+  const cair=gh=>{gh.antesDeGravar=()=>{gh.antesDeGravar=null;return "perder a resposta"}},retirar=(nome,onde=IDENTIDADE)=>({material:[{parte:onde[0],item:onde[1],nome,quando:"",arquivo:null}]});
+  const guardado=a=>a.pagina.evaluate(()=>JSON.stringify(localStorage)),botaoBarra=(a,name)=>a.pagina.locator("#barra").getByRole("button",{name});
+  for(const sai of [false,true])
+  it(`escolher Sol não apaga o texto não enviado sobre Lua${sai?", nem com Lua retirada":""}`,async t=>{
+    const a=await abrir(t,{etapa:1,muda:com(CAMINHOS,"Testando",[["Sol",C],["Lua",A]],"",1)}),{gh}=a;await a.ir(CAMINHOS,1);
+    await a.toque(CAMINHOS,"Lua","Pedir mudança");await a.oQueMudar(CAMINHOS,"Lua").fill("Lua sem nuvens");gh.andamento(testando(CAMINHOS,["Lua",B]));await a.sincronizar();
+    if(sai){gh.andamento(retirar("Lua",CAMINHOS));await a.sincronizar()}
+    await a.carregar();await a.ir(CAMINHOS,1);await a.toque(CAMINHOS,"Sol","Escolher este");await a.salvar();await a.carregar();await a.ir(CAMINHOS,1);
+    assert.deepEqual([gh.item(CAMINHOS,1).situacao,gh.peca(CAMINHOS,"Sol",1).decisao],["Pronto","gostei"]);
+    await a.item(CAMINHOS).getByText("não enviou: Lua sem nuvens").waitFor();semTexto(gh,"Lua sem nuvens");
+  });
+  for(const [caso,prepara] of [["antes de salvar outra tela",()=>{}],["e a resposta do envio se perde",cair]])
+  it(`peça retirada ${caso}: ela não volta, e o texto fica só no aparelho`,async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);await a.mostrar(IDENTIDADE,"Lua");await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Observação azul");
+    await a.ir(PROGRAMAR);await a.nota(PROGRAMAR).fill("Outra tarefa");gh.andamento(retirar("Lua"));prepara(gh);await a.salvar(prepara===cair?"Não enviado":undefined);
+    await a.pagina.getByText("a IA retirou uma peça com texto seu").waitFor();await a.reabrir(PROGRAMAR);if(prepara===cair)await a.sincronizar();
+    assert.deepEqual([gh.item(PROGRAMAR).nota,gh.peca(IDENTIDADE,"Lua"),gh.item(IDENTIDADE).situacao],["Outra tarefa",undefined,"Testando"]);semTexto(gh,"Observação azul");
+    await a.ir(IDENTIDADE);await a.item(IDENTIDADE).getByText('sobre "Lua", que saiu da lista, e não enviou: Observação azul').waitFor();
+    await a.item(IDENTIDADE).getByRole("button",{name:"Levar para a nota"}).click();await a.salvar();assert.equal(gh.item(IDENTIDADE).nota,"Observação azul");
+  });
+  for(const aceita of [true,false])
+  it(`aprovação ${aceita?"aceita":"que não chegou"}, sem resposta e com nota por salvar: Conferir etapa só consulta`,async t=>{
+    const a=await abrir(t,{muda:tudoPronto(2)}),{gh}=a;await a.ir(PROGRAMAR);await a.nota(PROGRAMAR).fill("Nota por salvar");await a.carregar();
+    if(aceita)cair(gh);else await a.contexto.route(u=>u.pathname.endsWith("/issues/comments/1"),r=>r.request().method()==="PATCH"?r.abort():r.fallback());
+    await a.pagina.locator('[data-foco="aba3"]').click();await a.pagina.locator('.folha[data-etapa="2"]').getByRole("button",{name:"Aprovar esta etapa"}).click();await a.diz("O sinal caiu no meio. Toque em Conferir etapa");
+    const n=gh.escritas.length;assert.equal(n,aceita?1:0);assert.equal(await botaoBarra(a,"Salvar").count(),0);
+    await a.ir(IDENTIDADE);assert.doesNotMatch(await a.pagina.locator("#barra").innerText(),/Igual ao GitHub/);
+    await botaoBarra(a,"Conferir etapa").click();await a.diz("Etapa conferida: "+(aceita?"Qualidade":"Produção"));assert.equal(gh.escritas.length,n);
+    // A nota foi junto com a aprovação. Se ela não chegou, continua por salvar.
+    assert.equal(await botaoBarra(a,"Salvar").isEnabled(),!aceita);assert.deepEqual([gh.lido().etapa,gh.item(PROGRAMAR).nota],aceita?[3,"Nota por salvar"]:[2,""]);
+  });
+  it("retirar a única peça do item, com mudança pedida, fecha o item, e a etapa pode ser aprovada",async t=>{
+    const a=await abrir(t,{muda:juntos(com(IDENTIDADE,"Testando",[["Lua",A]]),tudoPronto(2))}),{gh}=a;await a.ir(IDENTIDADE);await a.mostrar(IDENTIDADE,"Lua");await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill("Retirar Lua");await a.salvar();
+    gh.andamento(retirar("Lua"));await a.sincronizar();await a.reabrir(IDENTIDADE);assert.equal(await a.item(IDENTIDADE).getAttribute("data-s"),"Pronto");await a.carregar();
+    await a.pagina.locator('[data-foco="aba3"]').click();await a.pagina.locator('.folha[data-etapa="2"]').getByRole("button",{name:"Aprovar esta etapa"}).click();await a.diz("Salvo no GitHub");assert.equal(gh.lido().etapa,3);
+  });
+  it("dois textos não enviados sobre a mesma peça: cada um mostra a versão dele",async t=>{
+    const a=await abrir(t,{muda:com(IDENTIDADE,"Testando",[["Lua",A]])}),{gh}=a;await a.ir(IDENTIDADE);
+    for(const [x,novo] of [["Um",B],["Dois",D]]){await a.mostrar(IDENTIDADE,"Lua");await a.toque(IDENTIDADE,"Lua","Pedir mudança");await a.oQueMudar(IDENTIDADE,"Lua").fill(x);gh.andamento(testando(IDENTIDADE,["Lua",novo]));await a.sincronizar()}
+    await a.mostrar(IDENTIDADE,"Lua");const l=a.peca(IDENTIDADE,"Lua").locator(".sobra");assert.equal(await l.count(),2);
+    for(const [i,x,letra] of [[0,"Um","a"],[1,"Dois","b"]]){const s=l.nth(i);await s.getByText("não enviou: "+x).waitFor();await s.getByText(`Texto ${i+1} de 2`).waitFor();assert.match(await s.locator("img").getAttribute("src"),new RegExp(letra+"{40}"))}
   });
 });
 
@@ -361,10 +406,11 @@ describe("Peça retirada ou trocada no meio do uso",{concurrency:4},()=>{
     assert.equal(await a.peca(IDENTIDADE,"Lua").count(),0);assert.equal(await a.peca(IDENTIDADE,"Sol").count(),1);
     a.envio.soltar();await a.diz("Salvo no GitHub");assert.deepEqual([a.erros,a.gh.peca(IDENTIDADE,"Lua"),a.gh.item(IDENTIDADE).nota],[[],undefined,"Nota"]);
   });
-  it("o que ele escreve na peça retirada continua no item e pode ser salvo",async t=>{
-    const a=await salvando(t,["Lua",A,"mudar","Mais luz"],a=>a.oQueMudar(IDENTIDADE,"Lua").fill("Mais luz e cor"),retirar("Lua")),c=a.oQueMudar(IDENTIDADE,"Lua");
-    await c.fill("Mais luz, cor e contraste");a.envio.soltar();await a.diz("Há mudanças");await a.pagina.getByText("a IA retirou uma peça com resposta sua").waitFor();
-    assert.equal(await c.inputValue(),"Mais luz, cor e contraste");await a.salvar();assert.deepEqual([a.erros,a.gh.peca(IDENTIDADE,"Lua").pedido],[[],"Mais luz, cor e contraste"]);
+  it("o que ele escreveu na peça retirada durante o envio fica à parte, e a peça não volta",async t=>{
+    const a=await salvando(t,["Lua",A,"mudar","Mais luz"],a=>a.oQueMudar(IDENTIDADE,"Lua").fill("Mais luz e cor"),retirar("Lua"));
+    const texto=a.item(IDENTIDADE).getByText("não enviou: Mais luz e cor");await texto.waitFor();assert.equal(await a.peca(IDENTIDADE,"Lua").count(),0);
+    a.envio.soltar();await a.diz("Salvo no GitHub");await a.pagina.getByText("a IA retirou uma peça com texto seu").waitFor();assert.equal(await texto.count(),1);
+    assert.deepEqual([a.erros,a.gh.peca(IDENTIDADE,"Lua"),a.gh.item(IDENTIDADE).nota],[[],undefined,"Nota"]);semTexto(a.gh,"e cor");
   });
   it("Gostei durante o envio vale para a peça que está na tela",async t=>{
     const a=await salvando(t,["Lua",A],async()=>{},testando(IDENTIDADE,["Lua",B]));
