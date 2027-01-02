@@ -125,7 +125,7 @@ $('#pausa').onclick=()=>{e.roda=!e.roda;atualizar()};$('#centro').onclick=()=>{O
 function mostrar(v){if(v===e.ver)return;e.ver=v;e.falhou='';avisoSonoro(v===0?'trocar-1':'trocar-2');atualizar()}
 // Usar no jogo: só confirma depois da resposta. Na demo, a resposta é a do endereço do Laboratório; no Painel, será a do GitHub.
 async function enviar(oque){if(e.envio)return false;e.envio=true;e.falhou='';teste.inert=true;atualizar();const corta=new AbortController(),q=setTimeout(()=>corta.abort(),8000);let foi=false
-  try{foi=(await fetch(COL+'catalogo.json',{method:'HEAD',cache:'no-store',signal:corta.signal})).ok}catch(x){console.warn(x)}
+  try{foi=(await fetch('elenco.webmanifest?envio',{cache:'no-store',signal:corta.signal})).ok}catch(x){console.warn(x)}
   clearTimeout(q);e.envio=false;teste.inert=false;if(!foi){e.falhou=oque;atualizar();$(e.usado?'#desfazer':'#usar').focus({preventScroll:true})}return foi}
 // Um papel por jogo: quem entra toma o lugar, e Desfazer devolve a quem estava. Quem ficou com o papel comemora.
 async function usar(){if(!await enviar('usar'))return;const {foco,acao,t,roda,giro,altura,zoom}=e;e.anterior=e.papel;e.papel={id:e.par[e.ver],quando:new Date().toISOString()};e.usado={foco,acao,t,roda,giro,altura,zoom}
