@@ -7,12 +7,13 @@ const JUNTAS = [
   ['fe_penetra', 'ov_zona'], // é o espermatozoide que está atravessando a zona
   ['tu_tubulos', 'tu_rede'], ['tu_septos', 'tu_rede'], ['tu_eferentes', 'tu_rede'], ['tu_eferentes', 'epididimo'], ['epididimo', 'ducto_deferente'], ['fo_cumulus', 'fo_granulosa'], // o cumulus é a granulosa em volta do ovócito
   ...['od_medula', 'jo_primordiais', 'od_crescimento', 'od_maduro', 'od_luteo'].flatMap((x) => [['od_cortex', x], ['od_albuginea', x]]), ['od_cortex', 'od_albuginea'], // embutidos no córtex e dentro da casca
+  ...['tu_septos', 'tu_tubulos', 'tu_rede', 'tu_eferentes'].map((x) => ['tu_albuginea', x]), ...['fo_granulosa', 'fo_antro', 'fo_cumulus', 'fo_ovocito'].map((x) => ['fo_teca', x]), ['fo_antro', 'fo_granulosa'], ['fo_antro', 'fo_cumulus'], ['fo_antro', 'fo_ovocito'], // dentro da casca e da cavidade, que são abertas na frente
   // no testículo, um canal continua no outro, e os septos saem do mediastino
   ['fu_microtubulos', 'fu_cromossomos'], ['fu_microtubulos', 'fu_cinetocoros'], ['fu_cinetocoros', 'fu_cromossomos'], // as fibras se prendem ao cromossomo
   ...['ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_barreira'].map((x) => ['ts_sertoli', x]), // encaixadas na célula de Sertoli
   ['em_muller', 'em_canal'], ['em_wolff', 'em_mesonefro'], ['em_gonada', 'em_mesonefro'], ['em_gonada', 'em_gubernaculo'], ['em_wolff', 'em_vesicula'], ...['em_wolff', 'em_muller', 'em_canal', 'em_prostata'].map((x) => ['em_seio', x]), // um nasce do outro ou chega a ele
 ];
-const UNIDAS = new Set(['od_cortex', 'od_medula', 'od_albuginea', 'jo_primordiais', 'od_crescimento', 'od_maduro', 'od_luteo', 'fo_granulosa', 'fo_cumulus', 'fo_ovocito', 'em_gonada', 'em_wolff', 'em_muller', 'em_mesonefro', 'em_gubernaculo', 'em_canal', 'em_seio', 'em_prostata', 'em_vesicula', 'ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_espermatozoides', 'ts_sertoli', 'ts_parede', 'ts_leydig', 'fe_penetra', 'fe_espermatozoides', 'im_endometrio', 'im_sincicio', 'ov_fuso', 'fu_microtubulos']); // partes do mesmo corpo
+const UNIDAS = new Set(['fo_teca', 'tu_albuginea', 'tu_septos', 'tu_tubulos', 'tu_rede', 'tu_eferentes', 'epididimo', 'ducto_deferente', 'od_cortex', 'od_medula', 'od_albuginea', 'jo_primordiais', 'od_crescimento', 'od_maduro', 'od_luteo', 'fo_granulosa', 'fo_cumulus', 'fo_ovocito', 'em_gonada', 'em_wolff', 'em_muller', 'em_mesonefro', 'em_gubernaculo', 'em_canal', 'em_seio', 'em_prostata', 'em_vesicula', 'ts_gonia', 'ts_citos', 'ts_espermatides', 'ts_espermatozoides', 'ts_sertoli', 'ts_parede', 'ts_leydig', 'fe_penetra', 'fe_espermatozoides', 'im_endometrio', 'im_sincicio', 'ov_fuso', 'fu_microtubulos']); // partes do mesmo corpo
 /** Quem pode estar inteiro dentro de quem. */
 const DENTRO = [
   ...['em_gonada', 'em_wolff', 'em_muller', 'em_mesonefro', 'em_gubernaculo', 'em_seio', 'em_canal', 'em_coracao', 'em_figado', 'em_intestino', 'em_coluna'].map((x) => [x, 'em_corpo']),

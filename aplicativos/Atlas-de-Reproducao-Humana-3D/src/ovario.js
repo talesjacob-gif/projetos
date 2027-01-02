@@ -1,14 +1,10 @@
 // Ovário em corte e o folículo maduro de perto: as camadas entre o órgão e o ovócito. Modelos esquemáticos feitos por código.
 import * as THREE from 'three';
 import { mergeGeometries } from '../bibliotecas/three/utils/BufferGeometryUtils.js';
-import { tecido } from './materiais.js';
+import { tecido, membrana } from './materiais.js';
 import { V, sorteio, direcoes, peca, varias, bolha } from './celulas.js';
 
 const VOLTA = Math.PI * 2;
-const elipse = (a, b) => new THREE.Shape().absellipse(0, 0, a, b, 0, VOLTA);
-const furada = (forma, a, b, x = 0, y = 0) => (forma.holes.push(new THREE.Path().absellipse(x, y, a, b, 0, VOLTA, true)), forma);
-/** Fatia plana com a frente em z = `ate`. */
-const chapa = (forma, de, ate) => new THREE.ExtrudeGeometry(forma, { depth: ate - de, bevelEnabled: false, curveSegments: 48 }).translate(0, 0, de);
 const bola = (x, y, z, r, achata = 1) => new THREE.SphereGeometry(r, 18, 12).scale(1, 1, achata).translate(x, y, z);
 const anel = (x, y, z, r, grosso) => new THREE.TorusGeometry(r, grosso, 8, 36).translate(x, y, z);
 /** Conta redonda só do lado que se vê, virada para +Z: metade dos triângulos de uma esfera. */
@@ -132,28 +128,87 @@ export function criarOvario() {
   return { grupo: fora };
 }
 
+/** Folículo maduro cortado ao meio: as tecas na parede, as camadas da granulosa forrando a cavidade e o ovócito no seu monte de células. */
 export function criarFoliculo() {
-  const g = new THREE.Group(), s = sorteio(23), m = (x, y, z, r, achata = 0.75) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion(), V(r, r, r * achata));
-  const ovo = [0, -0.4];
-  g.add(peca('fo_teca', chapa(furada(elipse(1.16, 1.16), 1.075, 1.075), -0.12, -0.02), tecido('#c98d83', { escala: 7 })),
-    peca('fo_teca', chapa(furada(elipse(1.062, 1.062), 0.955, 0.955), -0.12, -0.02), tecido('#e3a48c', { escala: 11 })),
-    peca('fo_antro', chapa(elipse(0.942, 0.942), -0.22, -0.2), tecido('#fbe9c6', { escala: 2 })));
+  const fora = new THREE.Group(), g = new THREE.Group(), s = sorteio(23), q = new THREE.Quaternion(), reto = new THREE.Quaternion(), Z = V(0, 0, 1), cor = new THREE.Color();
+  fora.add(g); g.rotation.set(0.16, -0.26, 0);
+  const onda = (d) => 1 + 0.012 * (Math.sin(d.x * 5 + d.y * 3) + Math.sin(d.y * 6 - d.z * 4)), EXT = 1.16, MEIO = 1.05, INT = 0.945;
+  const em = (x, y, z, r, k = r) => new THREE.Matrix4().compose(V(x, y, z), reto, V(r, r, k));
+  const pintadas = (id, geo, lista, base, varia = 0.07, sombra = () => 1) => { const c = varias(id, geo, tecido('#ffffff', { escala: 1.6, relevo: 0.03 }), lista); lista.forEach((m, i) => c.setColorAt(i, cor.set(base).offsetHSL((s() - 0.5) * 0.02, 0, (s() - 0.5) * varia).multiplyScalar(sombra(m.elements)))); g.add(c); return c; };
 
-  const parede = [];
-  for (let c = 0; c < 3; c++) {
-    const r = 0.885 - c * 0.097, n = 60 - c * 8;
-    for (let i = 0; i < n; i++) { const a = ((i + (c % 2) * 0.5) / n) * VOLTA; parede.push(m(Math.cos(a) * r, Math.sin(a) * r, -0.06, 0.044 + s() * 0.004)); }
+  // ----- parede: a casca por trás e, na face do corte, a teca externa e a interna -----
+  const casca = new THREE.SphereGeometry(1, 80, 30, 0, VOLTA, 0, Math.PI / 2).rotateX(-Math.PI / 2), pc = casca.attributes.position, d = V(0, 0, 0);
+  for (let i = 0; i < pc.count; i++) { d.fromBufferAttribute(pc, i); const k = EXT * onda(d); pc.setXYZ(i, d.x * k, d.y * k, d.z * k); }
+  casca.computeVertexNormals();
+  const beira = (r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 60 }, (_, i) => { const a = i / 60 * VOLTA, v = V(Math.cos(a), Math.sin(a), 0), k = r * onda(v); return V(v.x * k, v.y * k, -0.01); }), true), 160, 0.016, 8, true);
+  g.add(peca('fo_teca', casca, tecido('#d08f84', { escala: 6, relevo: 0.07 })), peca('fo_teca', beira(EXT - 0.008), tecido('#e7b3a4', { escala: 12, relevo: 0.05 })),
+    peca('fo_teca', new THREE.RingGeometry(MEIO, EXT - 0.006, 140, 2).translate(0, 0, -0.02), tecido('#bd6e68', { escala: 12, relevo: 0.1, amplo: true })),
+    peca('fo_teca', new THREE.RingGeometry(INT, MEIO, 140, 2).translate(0, 0, -0.026), tecido('#d97f62', { escala: 14, relevo: 0.08, amplo: true })),
+    peca('fo_teca', anel(0, 0, -0.016, INT + 0.004, 0.006), tecido('#f7e3d2', { escala: 10 }))); // a membrana que separa a teca da granulosa
+
+  g.add(peca('fo_teca', new THREE.SphereGeometry(INT + 0.004, 44, 14, 0, VOLTA, 0, Math.PI / 2).rotateX(-Math.PI / 2).translate(0, 0, -0.024), tecido('#a8545c', { escala: 8, relevo: 0.06 }))); // o avesso da parede, atrás das células
+
+  // vasos da teca: um anel sinuoso entre as duas camadas, com ramos, e outros por fora
+  const fio = (pts, r, n = pts.length * 4) => { const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n, r, 7), c = geo.parameters.path, p = geo.attributes.position, o = V(0, 0, 0), v = V(0, 0, 0); for (const i of [0, 1, n - 1, n]) { c.getPointAt(i / n, o); for (let j = 0, k = i * 8; j <= 7; j++, k++) { v.fromBufferAttribute(p, k).sub(o).multiplyScalar(i % n ? 0.75 : 0.05).add(o); p.setXYZ(k, v.x, v.y, v.z); } } return geo; }, polo = (a, r, z = -0.008) => V(Math.cos(a) * r, Math.sin(a) * r, z);
+  const vermelhos = [], azuis = [], ocupado = [];
+  for (let k = 0; k < 11; k++) {
+    const a0 = k / 11 * VOLTA + 0.1, pts = Array.from({ length: 9 }, (_, i) => polo(a0 + i * 0.052, MEIO + (i % 2 ? 0.014 : -0.014) + (i > 6 ? (k % 2 ? 0.03 : -0.03) : 0)));
+    (k % 2 ? azuis : vermelhos).push(fio(pts, 0.0125)); ocupado.push(...pts.flatMap((p, i) => (i ? [p, p.clone().lerp(pts[i - 1], 0.5)] : [p])));
   }
-  g.add(varias('fo_granulosa', new THREE.SphereGeometry(1, 10, 8), tecido('#d98ca6', { escala: 4 }), parede));
+  const sobre = (pts) => pts.map(([a, e]) => { const v = V(Math.cos(a) * Math.cos(e), Math.sin(a) * Math.cos(e), -Math.sin(e)); return v.multiplyScalar((EXT + 0.004) * onda(v)); });
+  for (let k = 0; k < 7; k++) {
+    const a = k / 7 * VOLTA, lista = k % 2 ? azuis : vermelhos;
+    lista.push(fio(sobre([0, 1, 2, 3, 4, 5, 6].map((i) => [a + 0.16 * Math.sin(i * 1.3 + k), 0.06 + i * 0.2])), 0.014, 40));
+    for (const [e, l] of [[0.46, 1], [0.86, -1]]) { const i = (e - 0.06) / 0.2; lista.push(fio(sobre([0, 1, 2, 3].map((j) => [a + 0.16 * Math.sin(i * 1.3 + k) + l * j * 0.13, e - j * 0.07 + 0.03 * Math.sin(j * 2)])), 0.009, 22)); }
+  }
+  g.add(peca('fo_teca', mergeGeometries(vermelhos), tecido('#cf2f3a', { escala: 10 })), peca('fo_teca', mergeGeometries(azuis), tecido('#4f72bf', { escala: 10 })));
 
-  // cumulus: o monte de células que prende o ovócito à parede, e a coroa em volta dele
-  const monte = [];
-  for (let i = 0; i < 22; i++) { const a = (i / 22) * VOLTA; monte.push(m(ovo[0] + Math.cos(a) * 0.25, ovo[1] + Math.sin(a) * 0.25, -0.03, 0.037, 0.9)); }
-  for (const [y, n, l] of [[-0.71, 7, 0.23], [-0.66, 4, 0.12]]) for (let i = 0; i < n; i++) monte.push(m((i / (n - 1) - 0.5) * 2 * l, y, -0.06, 0.04));
-  g.add(varias('fo_cumulus', new THREE.SphereGeometry(1, 10, 8), tecido('#f0bd6e', { escala: 4 }), monte));
+  const livre = (x, y, f) => ocupado.every((p) => Math.hypot(p.x - x, p.y - y) > f), fusos = [], gordas = [], gN = [];
+  for (let r = MEIO + 0.03; r < EXT - 0.03; r += 0.017) for (let i = 0, n = Math.round(r * VOLTA / 0.056), a0 = s(); i < n; i++) { // externa: fusos em camadas
+    const a = (i + a0 + (s() - 0.5) * 0.3) / n * VOLTA, x = Math.cos(a) * r, y = Math.sin(a) * r; if (!livre(x, y, 0.03)) continue;
+    q.setFromAxisAngle(Z, a + Math.PI / 2 + (s() - 0.5) * 0.14); fusos.push(new THREE.Matrix4().compose(V(x, y, -0.014), q, V(0.022 + s() * 0.005, 0.0058, 0.006)));
+  }
+  for (let r = INT + 0.029; r < MEIO - 0.012; r += 0.034) for (let i = 0, n = Math.round(r * VOLTA / 0.041), a0 = s(); i < n; i++) { // interna: células cheias, que fazem hormônio
+    const a = (i + a0 + (s() - 0.5) * 0.25) / n * VOLTA, x = Math.cos(a) * r, y = Math.sin(a) * r; if (!livre(x, y, 0.029)) continue;
+    const e = 0.0155 + s() * 0.002; gordas.push(em(x, y, -0.018, e)); gN.push(em(x, y, -0.018 + e * 0.78, e * 0.45, e * 0.3));
+  }
+  pintadas('fo_teca', meiaConta(6, 2), fusos, '#e6a294'); pintadas('fo_teca', meiaConta(7, 3), gordas, '#f29a63', 0.08);
 
-  g.add(peca('fo_ovocito', anel(ovo[0], ovo[1], -0.03, 0.18, 0.024), tecido('#bfe6ee', { escala: 5 })),
-    peca('fo_ovocito', bolha(0.148, 0.012, 16, 3).translate(ovo[0], ovo[1], -0.03), tecido('#f28d72', { escala: 6 })),
-    peca('fo_ovocito', bola(ovo[0] - 0.035, ovo[1] + 0.035, 0.11, 0.035), tecido('#b9567a', { escala: 9 })));
-  return { grupo: g };
+  // ----- granulosa: cinco camadas na beira e a cavidade toda forrada -----
+  const e = 0.0285, CAMADAS = 5, contas = [], nucleos = [], sombra = (m) => 1 - 0.6 * Math.min(1, Math.max(0, -m[14] - 0.02) / 0.72) ** 0.8;
+  for (let k = 0; k < CAMADAS; k++) {
+    const r = INT - 0.012 - e - k * e * 1.82, ate = k === CAMADAS - 1 ? 2 : (e * 2.4) / r;
+    for (let t = 0, fila = 0; t < ate && r * Math.cos(t) > e * 0.6; t += (e * 1.84) / r, fila++) {
+      const rr = r * Math.cos(t), n = Math.max(1, Math.round(rr * VOLTA / (e * 2.03))), a0 = s() * 6;
+      for (let i = 0; i < n; i++) { const a = a0 + i / n * VOLTA, j = r + (s() - 0.5) * e * 0.3, u = e * (0.92 + s() * 0.1), x = Math.cos(a) * Math.cos(t) * j, y = Math.sin(a) * Math.cos(t) * j, z = -0.03 - Math.sin(t) * j; contas.push(em(x, y, z, u)); if (!fila) nucleos.push(em(x, y, z + u * 0.77, u * 0.46, u * 0.3)); }
+    }
+  }
+  const DENTRO = INT - 0.012 - e - (CAMADAS - 1) * e * 1.82 - e; // onde a cavidade começa
+  pintadas('fo_granulosa', meiaConta(7, 3), contas, '#e58a9c', 0.06, sombra);
+  g.add(varias('fo_granulosa', meiaConta(6, 2), tecido('#8d3560', { escala: 2 }), nucleos), varias('fo_teca', meiaConta(6, 2), tecido('#8a3a2c', { escala: 2 }), gN));
+  // o líquido da cavidade: transparente, com o brilho da borda
+  const liquido = peca('fo_antro', new THREE.SphereGeometry(DENTRO - 0.012, 56, 20, 0, VOLTA, 0, Math.PI / 2).rotateX(-Math.PI / 2).translate(0, 0, -0.03), membrana('#ffd98f', { centro: 0.1, borda: 0.5, curva: 2, dentro: true }));
+  liquido.userData.toca = true; g.add(liquido); // tocar na cavidade escolhe o líquido, e não a parede atrás dele
+
+  // ----- cumulus, corona e ovócito -----
+  const RO = 0.145, ZP = 0.18, O = V(-0.05, -DENTRO + 0.315, -0.1), soltas = [], coroa = [], cN = [];
+  for (const v of direcoes(150)) { // corona: células alongadas, apontadas para o ovócito
+    if (v.z > 0.42) continue;
+    q.setFromUnitVectors(V(0, 1, 0), v); const l = ZP + 0.041; coroa.push(new THREE.Matrix4().compose(v.clone().multiplyScalar(l).add(O), q, V(0.02, 0.034, 0.02)));
+  }
+  const postos = [], cabe = (p, u) => postos.every((c) => c.distanceTo(p) > u * 1.86);
+  for (let i = 0; i < 16000 && soltas.length < 420; i++) { // o monte: uma nuvem em volta da corona, que se alarga até a parede
+    const u = 0.0265, k = Math.sqrt(s()), a = s() * VOLTA, h = s(), largo = h < 0.3 ? 0.4 - h * 0.5 : 0.325, p = V(Math.cos(a) * k * largo, 0, Math.sin(a) * k * largo);
+    p.y = -DENTRO + 0.02 + h * 0.62; p.x += O.x; p.z += O.z;
+    const doOvo = p.distanceTo(O); if (doOvo < ZP + 0.1 || (h >= 0.3 && doOvo > 0.34) || p.z > 0.01 || Math.hypot(p.x, p.y, p.z + 0.03) > DENTRO - 0.012 || (p.z - O.z > 0.4 * doOvo) || !cabe(p, u)) continue;
+    postos.push(p); soltas.push(em(p.x, p.y, p.z, u * (0.94 + s() * 0.1)));
+  }
+  pintadas('fo_cumulus', meiaConta(8, 3), soltas, '#f3b457', 0.07, (m) => 1 - 0.45 * Math.min(1, Math.max(0, -m[14] - 0.02) / 0.5));
+  pintadas('fo_cumulus', new THREE.SphereGeometry(1, 8, 6), coroa, '#f6c768', 0.06);
+  const graos = []; for (const v of direcoes(150)) graos.push(em(O.x + v.x * RO * 0.985, O.y + v.y * RO * 0.985, O.z + v.z * RO * 0.985, 0.0075));
+  const nucleo = [O.x - 0.03, O.y + 0.035, O.z + RO * 0.78];
+  g.add(peca('fo_ovocito', bolha(RO, 0.01, 12, 3).translate(O.x, O.y, O.z), tecido('#f59377', { escala: 9, relevo: 0.04 })), varias('fo_ovocito', meiaConta(6, 2), tecido('#ffd0b3', { escala: 2 }), graos),
+    peca('fo_ovocito', bola(...nucleo, 0.045, 0.9), tecido('#b9567a', { escala: 9 })), peca('fo_ovocito', bola(nucleo[0] + 0.008, nucleo[1] + 0.006, nucleo[2] + 0.034, 0.014), tecido('#6d2347', { escala: 9 })),
+    peca('fo_ovocito', new THREE.SphereGeometry(ZP, 32, 20).translate(O.x, O.y, O.z), membrana('#bfe6ee', { centro: 0.12, borda: 0.95, curva: 2 })));
+  return { grupo: fora };
 }

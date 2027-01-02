@@ -256,7 +256,7 @@ function tocado(x, y) {
   let ultima = null;
   for (const h of raio.intersectObjects(atual.pecas.filter((m) => m.visible && !(isolado && escolha && !eDa(m, escolha.chave))), false)) {
     if (h.object.userData.furo?.(h)) continue; // ali a parede está aberta
-    if (!h.object.material.userData.membrana) { if (atual.corte) h.point.copy(noPlano(h, raio)); return h; }
+    if (!h.object.material.userData.membrana || h.object.userData.toca) { if (atual.corte) h.point.copy(noPlano(h, raio)); return h; }
     n.copy(h.face.normal).transformDirection(h.object.matrixWorld);
     const frente = Math.abs(n.dot(raio.ray.direction));
     if (frente < 0.42) return h;
